@@ -1,0 +1,49 @@
+import { clone } from "std/memory";
+import { infiniteQuery, InfiniteQueryOptions } from "std/query";
+import { EffectContext } from "std/reactivity";
+import { expect } from "std/testing";
+
+struct Page {
+    names: string[];
+    after: string | null;
+}
+
+async fn load(topic: string, cursor: string, context: EffectContext): Result<Page, string> {
+    if cursor == "" {
+        return Ok(new Page { names: [topic, "Music"], after: "more" });
+    }
+
+    return Ok(new Page { names: ["Music", "Art"], after: null });
+}
+
+test "resume from a cached page and merge overlapping rows" {
+    const feed = infiniteQuery(new InfiniteQueryOptions<string, Page, string, string> {
+        handler: load,
+        items: page => clone(page.names),
+        keyBy: name => clone(name),
+        nextCursor: page => clone(page.after)
+    });
+
+    feed.seed("Travel", new Page { names: ["Travel", "Music"], after: "more" })?;
+    expect(feed.hasMore.value).toBeTrue();
+
+    const cancelled = feed.next();
+    expect(feed.abort()).toBe(1);
+    expect(await cancelled).toBeErr();
+    expect(feed.items.value.length).toBe(2);
+
+    const first = feed.next();
+    const repeated = feed.next();
+    expect(await first).toBeOk();
+    expect(await repeated).toBeOk();
+    expect(feed.items.value.join(",")).toBe("Travel,Music,Art");
+    expect(feed.hasMore.value).toBeFalse();
+    expect(await feed.next()).toBeErr();
+
+    expect(await feed.refresh()).toBeOk();
+    expect(feed.items.value.join(",")).toBe("Travel,Music");
+    expect(await feed.call("Books", true)).toBeOk();
+    expect(feed.items.value.join(",")).toBe("Books,Music");
+    feed.reset()?;
+    expect(feed.items.value.length).toBe(0);
+}

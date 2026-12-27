@@ -1,0 +1,50 @@
+import { jsonQueryHandler, query, QueryError, QueryJsonError, QueryOptions } from "std/query";
+import { EffectContext } from "std/reactivity";
+import { expect } from "std/testing";
+
+struct Profile {
+    name: string;
+}
+
+async fn readText(id: int, context: EffectContext): Result<string, string> {
+    if id == 0 {
+        return Err("offline");
+    }
+
+    return Ok(id == 1 ? "{\"name\":\"Ada\"}" : "{}");
+}
+
+fn cause(error: QueryError<QueryJsonError<string>> | null): string {
+    match error {
+        problem: QueryError<QueryJsonError<string>> => {
+            match problem {
+                QueryError.Handler(reason) => {
+                    return match reason {
+                        QueryJsonError.Decode(details) => details.path,
+                        QueryJsonError.Source(message) => message
+                    };
+                },
+                _ => { return "interrupted"; }
+            }
+        },
+        null => { return ""; }
+    }
+}
+
+test "distinguish transport failure from a missing JSON field" {
+    const profile = query(new QueryOptions<int, Profile, QueryJsonError<string>> {
+        handler: jsonQueryHandler<int, Profile, string>(readText)
+    });
+
+    expect(await profile.call(1)).toBeOk();
+    match profile.data.get() {
+        row: Profile => { expect(row.name).toBe("Ada"); },
+        null => { panic("missing profile"); }
+    }
+
+    expect(await profile.call(2)).toBeErr();
+    expect(cause(profile.error.get())).toBe("/name");
+
+    expect(await profile.call(0)).toBeErr();
+    expect(cause(profile.error.get())).toBe("offline");
+}

@@ -1,0 +1,140 @@
+[
+  {
+    "module": "std/query",
+    "symbols": [
+      "query",
+      "Query.call",
+      "Query.invalidate",
+      "Query.refresh",
+      "Query.reset"
+    ],
+    "question": [
+      "Как повторить запрос после обрыва и оставить последнюю цену на экране?",
+      "How do I retry a failed request and keep showing the last price?"
+    ],
+    "answer": [
+      "Покажите `initialData` до ответа. `times: 1` даёт одну повторную попытку на вызов. Когда цена устарела, пометьте её через `invalidate()` и отдельно вызовите `refresh()`. Счётчик в обработчике имитирует нестабильное соединение.",
+      "Display `initialData` until the first response. `times: 1` allows one retry per call. Mark a price as stale with `invalidate()` and reload it with `refresh()`. The counter simulates an unreliable connection."
+    ],
+    "file": "recipe-state-retry-test.te",
+    "expect": [
+      "Вторая попытка даёт 100. Две неудачные попытки обновления сохраняют 100. `reset()` возвращает 90 и забывает параметры повтора.",
+      "Attempt two returns 100. Two failed refresh attempts leave 100 on screen. `reset()` restores 90 and clears the previous parameters."
+    ],
+    "guide": "state/query"
+  },
+  {
+    "module": "std/query",
+    "symbols": [
+      "query",
+      "Query.call",
+      "Query.run",
+      "Query.abort"
+    ],
+    "question": [
+      "Как искать при вводе, отправлять сразу по Enter и отменять при закрытии?",
+      "How can I search as the user types, submit on Enter and cancel on close?"
+    ],
+    "answer": [
+      "Для ввода задайте `debounceMs`. При подтверждении `call(text, true)` пропустит задержку. Стратегия по умолчанию `TakeLatest` отменяет незавершённый поиск. При закрытии панели отмените работу через `abort()`.",
+      "Set `debounceMs` for typing. On submit, `call(text, true)` skips the delay. The default `TakeLatest` strategy cancels unfinished searches. Call `abort()` when the panel closes."
+    ],
+    "file": "main/recipe-state-search-test.te",
+    "expect": [
+      "Запрос `ca` отменён. Сразу приходит длина `cat`, равная 3. Отмена `cats` сохраняет этот результат.",
+      "The `ca` request is cancelled. The length of `cat` arrives immediately as 3. Cancelling `cats` keeps that result."
+    ],
+    "guide": "state/query"
+  },
+  {
+    "module": "std/query",
+    "symbols": [
+      "trigger",
+      "Query.refresh"
+    ],
+    "question": [
+      "Как подключить поиск к событию только на время жизни экрана?",
+      "How do I connect search to edits only while a screen is open?"
+    ],
+    "answer": [
+      "Создайте связь через `trigger` в области экрана. Сохраните возвращённую функцию и вызовите её при закрытии. В примере `deferred` позволяет дождаться ответа без таймера.",
+      "Create the `trigger` subscription in the screen scope. Keep its disconnect function and call it when the screen closes. A `deferred` waits for the first result without a timer."
+    ],
+    "file": "main/query-trigger-test.te",
+    "expect": [
+      "После отключения слово `ignored` не заменяет `notes`. Повторный запрос по-прежнему возвращает 5.",
+      "After disconnecting, `ignored` never replaces `notes`. Refresh still returns 5."
+    ],
+    "guide": "state/query"
+  },
+  {
+    "module": "std/query",
+    "symbols": [
+      "jsonQueryHandler",
+      "Query.call"
+    ],
+    "question": [
+      "Как отличить ошибку сети от пропущенного поля JSON?",
+      "How can I tell a network failure from a missing JSON field?"
+    ],
+    "answer": [
+      "Оберните источник текста в `jsonQueryHandler` и задайте тип ответа `Profile`. Разберите `QueryError.Handler` в сигнале `error`. Для ошибки схемы покажите путь к полю, для недоступного источника предложите повтор.",
+      "Wrap the text source in `jsonQueryHandler` and set `Profile` as the response type. Match `QueryError.Handler` in the `error` signal. Show a field path for a schema error and offer a retry if the source is unavailable."
+    ],
+    "file": "recipe-state-decode-test.te",
+    "expect": [
+      "Корректный документ даёт имя Ada, пустой объект — путь `/name`, отказ источника — `offline`.",
+      "A valid document gives the name Ada, an empty object gives the path `/name` and a source failure gives `offline`."
+    ],
+    "guide": "state/query"
+  },
+  {
+    "module": "std/query",
+    "symbols": [
+      "mutation",
+      "Mutation.call",
+      "Mutation.abort",
+      "Query.invalidate"
+    ],
+    "question": [
+      "Как сразу изменить счётчик и отменить только отвергнутое изменение?",
+      "How can I update a counter immediately and undo only the rejected edit?"
+    ],
+    "answer": [
+      "Передайте величину изменения в `mutation`. При старте прибавьте её в `optimistic`, при отказе вычтите в `rollback`. После подтверждения пометьте связанный итог устаревшим через `invalidates`.",
+      "Pass the delta to `mutation`. Add it in `optimistic` at start and subtract it in `rollback` on failure. On success, use `invalidates` to mark the related total stale."
+    ],
+    "file": "recipe-state-save-test.te",
+    "expect": [
+      "Прибавка 4 превышает лимит и откатывается до 5. Прибавка 2 подтверждена, счётчик равен 7, итог пора обновить.",
+      "Adding 4 exceeds the limit and rolls back to 5. Adding 2 succeeds, leaving the count at 7 and the total ready for refresh."
+    ],
+    "guide": "state/query"
+  },
+  {
+    "module": "std/query",
+    "symbols": [
+      "infiniteQuery",
+      "InfiniteQuery.seed",
+      "InfiniteQuery.call",
+      "InfiniteQuery.next",
+      "InfiniteQuery.abort",
+      "InfiniteQuery.reset",
+      "InfiniteQuery.refresh"
+    ],
+    "question": [
+      "Как открыть ленту из кэша и подгружать страницы без дублей?",
+      "How do I resume a cached feed and load more rows without duplicates?"
+    ],
+    "answer": [
+      "Восстановите полный ответ через `seed`. Выделите ключ строки и курсор следующей страницы. Когда список доходит до края, вызывайте `next()` при наличии `hasMore`. Повторные события делят текущий запрос. Для новой темы передайте другой фильтр в `call`.",
+      "Restore the whole response with `seed`. Select a row key and the next cursor. At the end of the list, call `next()` if `hasMore` is true. Repeated events share the active request. Pass another filter to `call` to change topics."
+    ],
+    "file": "main/recipe-state-pages-test.te",
+    "expect": [
+      "После отмены остаются две строки. При повторной загрузке `Music` встречается один раз, `Art` добавляется в конец. `refresh()` возвращает первую страницу.",
+      "Two rows survive cancellation. Retrying keeps one copy of `Music` and appends `Art`. Refresh returns to page one."
+    ],
+    "guide": "state/query"
+  }
+]

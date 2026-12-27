@@ -1,0 +1,288 @@
+{
+  "std/query": {
+    "intro": [
+      "Запрос хранит последние данные, ошибку и состояние загрузки в текущей области `Scope`. Обработчик выбираете вы. Им может быть чтение файла, сетевой вызов или расчёт. Для изменения данных есть `mutation`, для ленты с курсором — `infiniteQuery`.",
+      "Each query tracks the latest data, error and loading state in the current `Scope`. Its handler can read a file, send a request or compute a value. Use `mutation` to change data and `infiniteQuery` to load a feed by cursor."
+    ],
+    "calls": {
+      "query": {
+        "params": {
+          "options": [
+            "Задайте `handler`. По умолчанию `TakeLatest` отменяет предыдущую попытку. `TakeFirst` делит текущий вызов между потребителями, `TakeEvery` допускает параллельное выполнение, `Queue` сохраняет порядок. `timeoutMs` относится к каждой попытке, `debounceMs` задерживает только старт.",
+            "Supply a `handler`. The default `TakeLatest` cancels the previous request. `TakeFirst` shares the running call, `TakeEvery` permits concurrent runs and `Queue` preserves order. `timeoutMs` applies per attempt, while `debounceMs` delays the initial start."
+          ]
+        },
+        "returns": [
+          "Модель без запущенных запросов. `data` начинается с `initialData`, `stale` истинно при отсутствии начальных данных. `pending` показывает, идёт ли работа, а `inFlight` считает активные вызовы.",
+          "An idle model. `data` starts at `initialData` and `stale` is true if no initial value exists. `pending` indicates work in progress and `inFlight` counts active calls."
+        ],
+        "errors": [
+          "Вне допустимых границ конструктор вызывает `panic`. Число повторов `retry.times` от 0 до 32, `queueLimit` от 1 до 10 000, задержки и таймаут от 0 до 86 400 000 мс. Нулевой таймаут отключает ограничение.",
+          "Invalid limits panic at construction. Use 0–32 retries in `retry.times`, 1–10,000 entries in `queueLimit` and 0–86,400,000 ms for each delay and timeout. Zero disables the timeout."
+        ]
+      },
+      "Query.call(params)": {
+        "params": {
+          "params": [
+            "Вход обработчика. Принятый вызов сохраняет аргумент для `refresh()`.",
+            "Input to the handler. An accepted call records this argument for `refresh()`."
+          ]
+        },
+        "returns": [
+          "Ожидайте результат через `await`. Успех обновляет `data`, очищает `error` и снимает `stale`. После исчерпания повторов `fallback`, если он задан, даёт успешный результат. `run(params)` эквивалентен `call(params)`.",
+          "Await the result. Success updates `data`, clears `error` and resets `stale`. When retries run out, an optional `fallback` can supply a successful result. `run(params)` is equivalent to `call(params)`."
+        ],
+        "errors": [
+          "Без `fallback` отказ обработчика или таймаут оставляет предыдущие данные и выставляет `stale`. Отмена приходит отдельно как `EffectError.Cancelled`. Переполненная очередь даёт `EffectError.Unavailable`.",
+          "Without `fallback`, a handler failure or timeout keeps previous data and marks it stale. Cancellation produces `EffectError.Cancelled` separately. A full queue produces `EffectError.Unavailable`."
+        ]
+      },
+      "Query.run": {
+        "params": {
+          "params": [
+            "Вход обработчика. Принятый вызов сохраняет аргумент для `refresh()`.",
+            "Input to the handler. An accepted call records this argument for `refresh()`."
+          ]
+        },
+        "returns": [
+          "Ожидайте результат через `await`. Успех обновляет `data`, очищает `error` и снимает `stale`. После исчерпания повторов `fallback`, если он задан, даёт успешный результат. `run(params)` эквивалентен `call(params)`.",
+          "Await the result. Success updates `data`, clears `error` and resets `stale`. When retries run out, an optional `fallback` can supply a successful result. `run(params)` is equivalent to `call(params)`."
+        ],
+        "errors": [
+          "Без `fallback` отказ обработчика или таймаут оставляет предыдущие данные и выставляет `stale`. Отмена приходит отдельно как `EffectError.Cancelled`. Переполненная очередь даёт `EffectError.Unavailable`.",
+          "Without `fallback`, a handler failure or timeout keeps previous data and marks it stale. Cancellation produces `EffectError.Cancelled` separately. A full queue produces `EffectError.Unavailable`."
+        ]
+      },
+      "Query.call(params,immediate)": {
+        "params": {
+          "params": [
+            "Вход обработчика. Принятый вызов сохраняет аргумент для `refresh()`.",
+            "Input to the handler. An accepted call records this argument for `refresh()`."
+          ],
+          "immediate": [
+            "При `true` запрос стартует без задержки `debounceMs`. Таймаут и повторы сохраняются.",
+            "Pass `true` to skip `debounceMs`. Timeouts and retries still apply."
+          ]
+        },
+        "returns": [
+          "Ожидаемый результат вызова с явным выбором задержки. Удобно использовать один запрос для ввода текста и для отправки по Enter.",
+          "An awaitable result with an explicit debounce choice. The same query can handle both typing and pressing Enter."
+        ],
+        "errors": [
+          "В режиме `TakeLatest` заменённый вызов завершается с отменой, даже если ещё не успел запустить обработчик.",
+          "With `TakeLatest`, the superseded call ends in cancellation even if its handler has not started."
+        ]
+      },
+      "Query.refresh": {
+        "returns": [
+          "Повторяет последний принятый вызов с обычными настройками задержки. До результата в `data` остаётся прежнее значение.",
+          "Repeats the last accepted call with the normal debounce settings. The previous value stays in `data` until the result arrives."
+        ],
+        "errors": [
+          "До первого вызова и после `reset()` возвращает `EffectError.Unavailable`. Одного `initialData` для повтора недостаточно.",
+          "Returns `EffectError.Unavailable` before the first call or after `reset()`. Supplying `initialData` alone provides no parameters to repeat."
+        ]
+      },
+      "Query.abort": {
+        "returns": [
+          "Число вызовов в текущей области, для которых впервые удалось запросить отмену. Завершённые вызовы не учитываются. Данные и параметры остаются доступны.",
+          "The number of calls in this scope that newly accepted cancellation. Completed calls do not count. Data and parameters remain available."
+        ]
+      },
+      "Query.invalidate": {
+        "returns": [
+          "При `Ok` данные помечены устаревшими. Запросы, начатые до этой отметки, не смогут перезаписать `data`. Для загрузки вызовите `refresh()` отдельно.",
+          "On `Ok`, the data is stale. Calls started before invalidation can no longer overwrite `data`. Call `refresh()` separately to fetch new data."
+        ],
+        "errors": [
+          "`Err` содержит сообщение об ошибке изменения реактивного состояния.",
+          "`Err` carries the reactive state update error."
+        ]
+      },
+      "Query.reset": {
+        "returns": [
+          "Запрашивает отмену работы, возвращает `initialData` и очищает ошибку, параметры и историю повтора. Если начального значения нет, `stale` станет истинным.",
+          "Requests cancellation, restores `initialData` and clears the error, parameters and refresh history. Without initial data `stale` becomes true."
+        ],
+        "errors": [
+          "При отказе записи возвращает `Err` с сообщением. Уже отправленную отмену откатить нельзя.",
+          "A failed state write returns `Err` with a message. Cancellation already requested cannot be undone."
+        ]
+      },
+      "trigger": {
+        "params": {
+          "target": [
+            "Запрос, которому передаётся значение события в области отправителя.",
+            "The query that receives the event payload in the emitting scope."
+          ],
+          "source": [
+            "Событие только для чтения с тем же типом параметров, что и у запроса. Для `Event` передайте `readonly()`.",
+            "A read-only event whose payload matches the query input. Pass `readonly()` for an `Event`."
+          ]
+        },
+        "returns": [
+          "Функция отключения связи. После её вызова новые события не запускают запрос. Для остановки уже начатого вызова используйте `abort()`.",
+          "A disconnect function. Once called, future events no longer launch the query. Use `abort()` to cancel work that has already started."
+        ]
+      },
+      "jsonQueryHandler": {
+        "params": {
+          "handler": [
+            "Асинхронный источник текста. Верните `Ok` с целым документом JSON либо `Err` с ошибкой получения.",
+            "An asynchronous text source. Return `Ok` with the complete JSON document or `Err` with a retrieval error."
+          ]
+        },
+        "returns": [
+          "Обработчик для `QueryOptions`, который проверяет JSON по типу `T`. Он сохраняет возможность отмены исходной операции. Повторы и таймаут настраиваются у запроса.",
+          "A `QueryOptions` handler that validates JSON against `T`. It preserves cancellation of the original operation. Configure retries and timeouts on the query."
+        ],
+        "errors": [
+          "`QueryJsonError.Source` несёт исходную ошибку. `QueryJsonError.Decode` содержит `SchemaError` с типом проблемы и путём к полю, например `/name`.",
+          "`QueryJsonError.Source` carries the original failure. `QueryJsonError.Decode` carries a `SchemaError` with the problem kind and field path, such as `/name`."
+        ]
+      },
+      "mutation": {
+        "params": {
+          "options": [
+            "`optimistic` применяет изменение при старте, `rollback` отменяет его при ошибке или прерывании начатого вызова в живой области. После успеха функции `invalidates` выполняются по очереди.",
+            "`optimistic` applies the change at start. `rollback` reverses it on failure or cancellation of a started call while its scope is live. On success, the `invalidates` functions run in order."
+          ]
+        },
+        "returns": [
+          "Модель записи с политикой `TakeEvery`. Её `query` предоставляет `pending`, `inFlight` и события результата для всех параллельных операций.",
+          "A write model using `TakeEvery`. Its `query` exposes `pending`, `inFlight` and outcome events for concurrent writes."
+        ]
+      },
+      "Mutation.call": {
+        "params": {
+          "params": [
+            "Изменение, которое получат `optimistic`, обработчик и при необходимости `rollback`. Для параллельных операций передавайте идентификатор или величину изменения.",
+            "The change passed to `optimistic`, the handler and, if needed, `rollback`. Include an ID or a delta to distinguish concurrent changes."
+          ]
+        },
+        "returns": [
+          "Результат отдельной записи. Дождитесь `Ok`, если следующий шаг должен видеть подтверждённые данные.",
+          "The result of one write. Await `Ok` when the next step depends on confirmed data."
+        ],
+        "errors": [
+          "При отказе обработчика вызов возвращает ошибку после `rollback`. Остальные записи продолжают выполняться.",
+          "A handler failure returns an error after `rollback`. Other writes continue."
+        ]
+      },
+      "Mutation.abort": {
+        "returns": [
+          "Число вызовов записи, принявших отмену в этой области. Отмена локальной задачи не гарантирует, что сервер отменил уже принятую запись.",
+          "The number of writes that accepted cancellation in this scope. Cancelling a local task cannot guarantee that a server reversed a write it already accepted."
+        ]
+      },
+      "infiniteQuery": {
+        "params": {
+          "options": [
+            "Обработчик получает параметры и курсор. Для первой страницы курсор — пустая строка. `items` извлекает записи, `keyBy` даёт стабильный ключ, `nextCursor` читает следующий курсор из полного ответа.",
+            "The handler receives parameters and a cursor. The first cursor is an empty string. `items` extracts rows, `keyBy` supplies a stable key and `nextCursor` reads the next cursor from the full response."
+          ]
+        },
+        "returns": [
+          "Пустая лента. `items` содержит объединённые записи, `firstPage` — исходную первую страницу, `hasMore` показывает наличие следующего курсора. `pending` охватывает любую загрузку, `appending` только дозагрузку.",
+          "An empty feed. `items` holds the merged rows, `firstPage` preserves the first response and `hasMore` tracks the next cursor. `pending` covers any load and `appending` only a load of more rows."
+        ],
+        "errors": [
+          "Те же границы времени и повторов, что у `query`. Пустой, повторный или отсутствующий курсор означает конец ленты.",
+          "The same timing and retry limits as `query` apply. An empty, repeated or missing cursor ends the feed."
+        ]
+      },
+      "InfiniteQuery.call(params)": {
+        "params": {
+          "params": [
+            "Фильтр или ключ новой ленты. `next()` передаст его вместе с очередным курсором.",
+            "The filter or key for the new feed. `next()` passes it along with each subsequent cursor."
+          ]
+        },
+        "returns": [
+          "Сразу очищает окно и запрашивает первую страницу с настроенной задержкой. Результат `await` содержит исходную страницу. Для отрисовки читайте `items`.",
+          "Clears the window immediately and fetches page one with the configured delay. Awaiting it returns the original page. Render from `items`."
+        ],
+        "errors": [
+          "Если очистить старое состояние не удалось, возвращает `EffectError.Unavailable`. При ошибке первой загрузки прежняя лента уже очищена.",
+          "A failure to clear existing state yields `EffectError.Unavailable`. The previous feed is already cleared if the first load fails."
+        ]
+      },
+      "InfiniteQuery.call(params,immediate)": {
+        "params": {
+          "params": [
+            "Фильтр или ключ новой ленты. `next()` передаст его вместе с очередным курсором.",
+            "The filter or key for the new feed. `next()` passes it along with each subsequent cursor."
+          ],
+          "immediate": [
+            "При `true` запрос стартует без задержки `debounceMs`. Таймаут и повторы сохраняются.",
+            "Pass `true` to skip `debounceMs`. Timeouts and retries still apply."
+          ]
+        },
+        "returns": [
+          "Начинает новую ленту с пустого курсора. Можно обойти задержку ввода при явном подтверждении поиска.",
+          "Starts a new feed with an empty cursor. You can bypass the typing delay when the user explicitly submits a search."
+        ],
+        "errors": [
+          "Если очистить старое состояние не удалось, возвращает `EffectError.Unavailable`. При ошибке первой загрузки прежняя лента уже очищена.",
+          "A failure to clear existing state yields `EffectError.Unavailable`. The previous feed is already cleared if the first load fails."
+        ]
+      },
+      "InfiniteQuery.seed": {
+        "params": {
+          "params": [
+            "Параметры, по которым сохранена страница. Ими воспользуются `next()` и `refresh()`.",
+            "The parameters used to cache this page. `next()` and `refresh()` reuse them."
+          ],
+          "page": [
+            "Полный ответ с записями и курсором. Одного массива недостаточно, если курсор лежит в отдельном поле.",
+            "The complete response, including its cursor. An array alone is insufficient if the cursor is in a separate field."
+          ]
+        },
+        "returns": [
+          "При `Ok` первая страница уже отображается без запроса. Предыдущая работа отменяется. Проверки ключей и курсора те же, что при загрузке.",
+          "On `Ok` the first page is available without a request. Previous work is cancelled. Keys and cursors follow the same rules as fetched data."
+        ],
+        "errors": [
+          "`Err` содержит причину сбоя при записи состояния страницы.",
+          "`Err` describes a failure to update the page state."
+        ]
+      },
+      "InfiniteQuery.next": {
+        "returns": [
+          "Загружает продолжение без задержки ввода и объединяет записи по `keyBy`. Повторный вызов во время загрузки ждёт уже начатую работу. После ошибки курсор сохраняется для повтора.",
+          "Loads more without a typing delay and merges rows by `keyBy`. Repeated calls during a load share the pending work. A failed load keeps the cursor for another attempt."
+        ],
+        "errors": [
+          "Вне загрузки при отсутствии курсора возвращает `EffectError.Unavailable`. Проверяйте `hasMore` перед запросом продолжения.",
+          "While idle, a missing cursor produces `EffectError.Unavailable`. Check `hasMore` before requesting another page."
+        ]
+      },
+      "InfiniteQuery.refresh": {
+        "returns": [
+          "Очищает ленту и сразу заново загружает первую страницу с последними параметрами, включая переданные в `seed`.",
+          "Clears the feed and immediately reloads the first page with the last parameters, including those supplied by `seed`."
+        ],
+        "errors": [
+          "Без параметров от `call` или `seed` возвращает `EffectError.Unavailable`.",
+          "Returns `EffectError.Unavailable` without parameters from `call` or `seed`."
+        ]
+      },
+      "InfiniteQuery.abort": {
+        "returns": [
+          "Число запросов страниц, принявших отмену. Уже загруженные записи и курсор сохранены. Можно повторить `next()`.",
+          "The number of page requests that accepted cancellation. Previously loaded rows and the cursor remain available for another `next()`."
+        ]
+      },
+      "InfiniteQuery.reset": {
+        "returns": [
+          "Отменяет загрузку и очищает записи, первую страницу, курсор и список пройденных курсоров. Новую ленту начните через `call` или `seed`.",
+          "Cancels the load and clears rows, the first page, the cursor and remembered cursors. Start another feed with `call` or `seed`."
+        ],
+        "errors": [
+          "`Err` сообщает об ошибке сброса состояния. Вызов не загружает данные.",
+          "`Err` reports a state reset failure. No data is fetched."
+        ]
+      }
+    }
+  }
+}

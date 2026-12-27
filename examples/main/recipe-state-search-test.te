@@ -1,0 +1,27 @@
+import { query, QueryOptions } from "std/query";
+import { EffectContext } from "std/reactivity";
+import { expect } from "std/testing";
+
+async fn search(text: string, context: EffectContext): Result<int, string> {
+    return Ok(text.length);
+}
+
+test "submit without waiting for the typing delay" {
+    const results = query(new QueryOptions<string, int, string> {
+        handler: search,
+        debounceMs: 250
+    });
+
+    const typing = results.run("ca");
+    expect(results.pending.value).toBeTrue();
+    const submitted = results.call("cat", true);
+
+    expect(await typing).toBeErr();
+    expect(await submitted).toBeOk();
+    expect(results.data.value ?? 0).toBe(3);
+
+    const abandoned = results.call("cats");
+    expect(results.abort()).toBe(1);
+    expect(await abandoned).toBeErr();
+    expect(results.data.value ?? 0).toBe(3);
+}
