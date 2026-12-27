@@ -1,0 +1,41 @@
+import { expect } from "std/testing";
+
+enum PortError {
+    OutOfRange(int),
+    Reserved
+}
+
+fn checkedPort(port: int): Result<int, PortError> {
+    if port < 1 || port > 65535 {
+        return Err(PortError.OutOfRange(port));
+    }
+
+    if port == 9000 {
+        return Err(PortError.Reserved);
+    }
+
+    return Ok(port);
+}
+
+fn endpoint(port: int): Result<string, PortError> {
+    const valid = checkedPort(port)?;
+    return Ok(`localhost:${valid}`);
+}
+
+fn display(port: int): string {
+    return match endpoint(port) {
+        Ok(address) => address,
+        Err(reason) => match reason {
+            PortError.OutOfRange(value) => `Invalid port ${value}`,
+            PortError.Reserved => "Reserved for diagnostics",
+        },
+    };
+}
+
+test "the endpoint preserves both errors and accepts both limits" {
+    expect(display(0)).toBe("Invalid port 0");
+    expect(display(1)).toBe("localhost:1");
+    expect(display(9000)).toBe("Reserved for diagnostics");
+    expect(display(65535)).toBe("localhost:65535");
+    expect(display(65536)).toBe("Invalid port 65536");
+}

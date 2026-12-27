@@ -1,0 +1,40 @@
+import { expect } from "std/testing";
+
+struct Box<T> {
+    value: T;
+}
+
+fn Box<T>.view(self: &Self): &T => &self.value;
+
+enum Delivery {
+    Pending,
+    Shipped(string),
+    Returned(string)
+}
+
+fn label(delivery: &Delivery): string {
+    return match &delivery {
+        Delivery.Pending => "Preparing order",
+        Delivery.Shipped(code) => `Tracking: ${code}`,
+        Delivery.Returned(reason) => `Return: ${reason}`,
+    };
+}
+
+test "a tracking code and a return reason have distinct roles" {
+    const outgoing = new Box<Delivery> {
+        value: Delivery.Shipped("AB123")
+    };
+
+    const incoming = new Box<Delivery> {
+        value: Delivery.Returned("damaged")
+    };
+
+    const count = new Box<int> {
+        value: 2
+    };
+
+    expect(label(outgoing.view())).toBe("Tracking: AB123");
+    expect(label(incoming.view())).toBe("Return: damaged");
+    expect(label(Delivery.Pending)).toBe("Preparing order");
+    expect(count.value).toBe(2);
+}

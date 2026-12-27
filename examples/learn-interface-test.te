@@ -1,0 +1,47 @@
+import { expect } from "std/testing";
+import { isType, tryView } from "std/types";
+
+interface Counter {
+    readonly count: int;
+    advance(self: &mut Self): void;
+}
+
+struct Single {
+    count: int;
+}
+
+struct Pair {
+    count: int;
+}
+
+fn Single.advance(self: &mut Self) {
+    self.count += 1;
+}
+
+fn Pair.advance(self: &mut Self) {
+    self.count += 2;
+}
+
+fn reached<T: Counter>(value: &T, goal: int): bool => value.count >= goal;
+
+fn step(value: &mut dyn Counter): int {
+    value.advance();
+    return value.count;
+}
+
+test "the concrete counter determines the step" {
+    const sample = new Single {
+        count: 9
+    };
+
+    expect(reached(sample, 10)).toBe(false);
+    let counter: dyn Counter = sample;
+    expect(step(counter)).toBe(10);
+    counter = new Pair {
+        count: 9
+    };
+
+    expect(step(counter)).toBe(11);
+    expect(isType<Pair>(counter)).toBe(true);
+    expect(tryView<Single>(counter)).toBeErr();
+}

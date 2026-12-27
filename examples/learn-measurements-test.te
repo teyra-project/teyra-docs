@@ -1,0 +1,31 @@
+import { BoundsError } from "std/collections";
+import { expect } from "std/testing";
+
+fn firstPair(samples: int[]): string {
+    return match samples {
+        [a, b] => `${a} -> ${b}`,
+        [a] => `only ${a}`,
+        [] => "empty",
+    };
+}
+
+fn last(samples: &int[]): Result<int, BoundsError> => samples.at(-1);
+
+fn lastOr(samples: &int[], fallback: int): int {
+    if samples.length < 1 {
+        return fallback;
+    }
+
+    return samples.at(-1);
+}
+
+test "prefix patterns and the final reading answer different questions" {
+    const empty: int[] = [];
+    const readings = [9, 12, 0];
+    expect(firstPair([])).toBe("empty");
+    expect(firstPair([9])).toBe("only 9");
+    expect(firstPair([9, 12, 0])).toBe("9 -> 12");
+    expect(last(empty)).toBeErr();
+    expect(lastOr(empty, -1)).toBe(-1);
+    expect(lastOr(readings, -1)).toBe(0);
+}

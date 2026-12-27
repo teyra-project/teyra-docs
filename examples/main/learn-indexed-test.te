@@ -1,0 +1,18 @@
+import { expect } from "std/testing";
+
+fn invalidLine(prices: &int[]): int {
+    for (const [index, price] of prices.entries()) {
+        if price < 0 {
+            return index + 1;
+        }
+    }
+
+    return 0;
+}
+
+test "line numbers begin at one and the first error wins" {
+    expect(invalidLine([4500, -10, -20])).toBe(2);
+    expect(invalidLine([-1])).toBe(1);
+    expect(invalidLine([0, 499])).toBe(0);
+    expect(invalidLine([])).toBe(0);
+}

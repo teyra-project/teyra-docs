@@ -1,0 +1,23 @@
+import { expect } from "std/testing";
+
+fn checkout(prices: &int[], delivery: int = 350): int {
+    let subtotal = 0;
+    for (let i = 0; i < prices.length; i += 1) {
+        subtotal += prices[i];
+    }
+
+    if prices.length == 0 || subtotal >= 5000 {
+        return subtotal;
+    }
+
+    return subtotal + delivery;
+}
+
+test "delivery applies only to small nonempty orders" {
+    const empty: int[] = [];
+    const basket = [4500, 499];
+    expect(checkout(empty)).toBe(0);
+    expect(checkout(basket)).toBe(5349);
+    expect(checkout(basket, delivery: 0)).toBe(4999);
+    expect(checkout([4500, 500])).toBe(5000);
+}

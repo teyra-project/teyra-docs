@@ -1,0 +1,19 @@
+import { expect } from "std/testing";
+
+fn guest(calls: &mut int): string {
+    calls += 1;
+    return "Guest";
+}
+
+test "an empty name is present and a missing name is filled once" {
+    let calls = 0;
+    let name: string | null = "";
+    expect(name ?? guest(calls)).toBe("");
+    name ??= guest(calls);
+    expect(calls).toBe(0);
+    name = null;
+    name ??= guest(calls);
+    name ??= guest(calls);
+    expect(name).toBe("Guest");
+    expect(calls).toBe(1);
+}

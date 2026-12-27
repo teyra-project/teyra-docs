@@ -1,0 +1,15 @@
+import { expect } from "std/testing";
+
+fn route(a: int, b: int, show: &fn(int): string): string {
+    return show(a) + " + " + show(b);
+}
+
+test "the caller chooses how to display each leg" {
+    let unit = "m";
+    const metres: fn(int): string = n => `${n} ${unit}`;
+    unit = "cm";
+    const centimetres: fn(int): string = n => `${n * 100} ${unit}`;
+    expect(route(20, 18, metres)).toBe("20 m + 18 m");
+    expect(route(20, 18, centimetres)).toBe("2000 cm + 1800 cm");
+    expect(metres(38)).toBe("38 m");
+}
