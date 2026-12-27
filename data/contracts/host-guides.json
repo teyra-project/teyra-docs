@@ -1,0 +1,1576 @@
+{
+  "std/router_host_sync": {
+    "intro": [
+      "Для авторов хоста навигации. Свяжите отдельные переходы с ответами через `hostSync`, а при обмене целой историей сравнивайте снимки через `hostSnapshotSync`. Время переходов задаётся в секундах, время снимков в миллисекундах.",
+      "For navigation host authors. Correlate individual actions with callbacks via `hostSync`. Use `hostSnapshotSync` to compare full histories. Navigation timestamps use seconds and snapshot timestamps use milliseconds."
+    ],
+    "types": {
+      "HostNavigationKind": {
+        "description": [
+          "Вид операции, которую хост передаёт модели навигации.",
+          "Operation forwarded by the host to the navigation model."
+        ],
+        "members": {
+          "Push": [
+            "Добавление записи.",
+            "Append an entry."
+          ],
+          "Replace": [
+            "Замена текущей записи.",
+            "Replace the current entry."
+          ],
+          "Back": [
+            "Переход к предыдущей записи.",
+            "Move to the previous entry."
+          ],
+          "Forward": [
+            "Переход к следующей записи.",
+            "Move to the next entry."
+          ]
+        }
+      },
+      "HostSync": {
+        "description": [
+          "Учитывает до восьми ожидающих действий. Применение перехода остаётся у роутера.",
+          "Tracks up to eight pending actions. The router applies the actual navigation."
+        ]
+      },
+      "HostSyncSnapshot": {
+        "description": [
+          "Состояние ожидающих подтверждений и накопленные счётчики.",
+          "Pending acknowledgements and accumulated counters."
+        ],
+        "members": {
+          "generation": [
+            "Поколение подключения. Увеличьте при замене хоста, чтобы отделить запоздалые сообщения.",
+            "Connection generation. Increment on host replacement to isolate late messages."
+          ],
+          "pending": [
+            "Число ожидающих идентификаторов.",
+            "Pending token count."
+          ],
+          "accepted": [
+            "Успешные подтверждения.",
+            "Accepted acknowledgements."
+          ],
+          "rejected": [
+            "Подтверждения с несовпавшим URL.",
+            "Acknowledgements with mismatched URLs."
+          ],
+          "lastSequence": [
+            "Номер последнего подтверждённого действия.",
+            "Last acknowledged action sequence."
+          ],
+          "lastOrigin": [
+            "Источник последнего принятого перехода.",
+            "Origin of the last accepted navigation."
+          ],
+          "closed": [
+            "После закрытия новые операции недоступны.",
+            "New operations are unavailable after closing."
+          ]
+        }
+      },
+      "HostSnapshot": {
+        "description": [
+          "Передаваемая между роутером и хостом история адресов.",
+          "URL history exchanged between a router and a host."
+        ],
+        "members": {
+          "generation": [
+            "Поколение подключения. Увеличьте при замене хоста, чтобы отделить запоздалые сообщения.",
+            "Connection generation. Increment on host replacement to isolate late messages."
+          ],
+          "sequence": [
+            "Положительный номер сообщения внутри поколения.",
+            "Positive message number within the generation."
+          ],
+          "entries": [
+            "Адреса в порядке истории.",
+            "URLs in history order."
+          ],
+          "index": [
+            "Текущий индекс с нуля или `-1` для пустой истории.",
+            "Zero-based cursor or `-1` for empty history."
+          ],
+          "atMs": [
+            "Метка создания снимка в миллисекундах.",
+            "Snapshot creation timestamp in milliseconds."
+          ]
+        }
+      },
+      "HostSnapshotDecision": {
+        "description": [
+          "Выберите действие для входящей истории, прежде чем вызывать `restore`.",
+          "Choose how to handle received history before calling `restore`."
+        ],
+        "members": {
+          "Adopt": [
+            "История отличается. Примените её и сообщите результат.",
+            "History differs. Apply it and report the outcome."
+          ],
+          "Echo": [
+            "Хост вернул недавно отправленную историю.",
+            "Host returned a recently written history."
+          ],
+          "Same": [
+            "История уже совпадает с текущей.",
+            "History already matches the current one."
+          ],
+          "Stale": [
+            "Старое поколение или уже обработанный номер.",
+            "Older generation or already processed sequence."
+          ],
+          "Closed": [
+            "Синхронизация закрыта.",
+            "Synchronization is closed."
+          ]
+        }
+      },
+      "HostSnapshotSync": {
+        "description": [
+          "Учитывает последние отправленные истории, чтобы ответ хоста не запустил повторное восстановление.",
+          "Tracks recently written histories to prevent a callback from triggering a repeated restore."
+        ]
+      },
+      "HostSnapshotSyncSnapshot": {
+        "description": [
+          "Счётчики обработки снимков в синхронизаторе.",
+          "Counters for snapshot handling."
+        ],
+        "members": {
+          "generation": [
+            "Поколение подключения. Увеличьте при замене хоста, чтобы отделить запоздалые сообщения.",
+            "Connection generation. Increment on host replacement to isolate late messages."
+          ],
+          "lastIncoming": [
+            "Последний обработанный номер в этом поколении.",
+            "Latest processed sequence in this generation."
+          ],
+          "pendingEchoes": [
+            "Недавние записи, ожидающие подтверждения.",
+            "Recent writes awaiting an echo."
+          ],
+          "adopted": [
+            "Подтверждённые применения новой истории.",
+            "Reported successful adoptions."
+          ],
+          "echoes": [
+            "Опознанные ответы на собственные записи.",
+            "Recognized echoes of local writes."
+          ],
+          "same": [
+            "Совпадения с текущей историей.",
+            "Matches with current history."
+          ],
+          "stale": [
+            "Устаревшие сообщения.",
+            "Stale messages."
+          ],
+          "rejected": [
+            "Отмеченные отказы применения.",
+            "Reported adoption failures."
+          ],
+          "closed": [
+            "После закрытия новые операции недоступны.",
+            "New operations are unavailable after closing."
+          ]
+        }
+      }
+    },
+    "calls": {
+      "hostSync": {
+        "returns": [
+          "Новая очередь подтверждений без ожидающих действий.",
+          "Fresh acknowledgement queue with no pending actions."
+        ],
+        "params": {
+          "generation": [
+            "Поколение подключения. Увеличьте при замене хоста, чтобы отделить запоздалые сообщения.",
+            "Connection generation. Increment on host replacement to isolate late messages."
+          ]
+        }
+      },
+      "HostSync.begin": {
+        "returns": [
+          "Ненулевой идентификатор для `acknowledge` или `cancel`. Более новое поколение очищает предыдущую очередь.",
+          "Nonzero token for `acknowledge` or `cancel`. A newer generation clears the previous queue."
+        ],
+        "errors": [
+          "Повтор ожидающих действия и URL, переполненная или закрытая очередь, старое поколение, неверное время или адрес дают `Err`.",
+          "Duplicate pending action and URL, full or closed queue, stale generation, invalid time or URL yield `Err`."
+        ],
+        "params": {
+          "generation": [
+            "Поколение подключения. Увеличьте при замене хоста, чтобы отделить запоздалые сообщения.",
+            "Connection generation. Increment on host replacement to isolate late messages."
+          ],
+          "kind": [
+            "Добавление, замена или перемещение по истории.",
+            "Push, replace or history traversal."
+          ],
+          "url": [
+            "Ожидаемый адрес длиной 1–8192 единицы UTF-16.",
+            "Expected URL of 1–8192 UTF-16 units."
+          ],
+          "now": [
+            "Неотрицательное время в секундах на одних монотонных часах.",
+            "Nonnegative timestamp in seconds on one monotonic clock."
+          ]
+        }
+      },
+      "HostSync.acknowledge": {
+        "returns": [
+          "При совпадении снимает ожидание и возвращает `Ok(true)`. Повторный, запоздавший или отменённый ответ даёт `Ok(false)`.",
+          "Removes a matching pending operation and returns `Ok(true)`. Duplicate, late or cancelled callbacks yield `Ok(false)`."
+        ],
+        "errors": [
+          "Нулевой идентификатор или другой URL дают `Err`. При несовпадении URL ожидание сохраняется.",
+          "Zero token or mismatched URL returns `Err`. A URL mismatch keeps the operation pending."
+        ],
+        "params": {
+          "token": [
+            "Ненулевой идентификатор, полученный из `begin`.",
+            "Nonzero identifier returned by `begin`."
+          ],
+          "generation": [
+            "Поколение подключения. Увеличьте при замене хоста, чтобы отделить запоздалые сообщения.",
+            "Connection generation. Increment on host replacement to isolate late messages."
+          ],
+          "appliedUrl": [
+            "Фактически применённый адрес. Должен точно совпасть с URL из `begin`.",
+            "Applied URL. Must exactly match the URL from `begin`."
+          ],
+          "origin": [
+            "Фактический источник из `router.origin()`.",
+            "Actual source from `router.origin()`."
+          ]
+        }
+      },
+      "HostSync.cancel": {
+        "returns": [
+          "Удаляет ожидающее действие. Для отсутствующего идентификатора даёт `Ok(false)`.",
+          "Removes a pending operation. A missing token yields `Ok(false)`."
+        ],
+        "errors": [
+          "Нулевой идентификатор даёт `Err`.",
+          "A zero token yields `Err`."
+        ],
+        "params": {
+          "token": [
+            "Ненулевой идентификатор, полученный из `begin`.",
+            "Nonzero identifier returned by `begin`."
+          ]
+        }
+      },
+      "HostSync.cancelAll": {
+        "returns": [
+          "Очищает очередь и возвращает число снятых ожиданий.",
+          "Clears the queue and returns the number of cancelled waits."
+        ]
+      },
+      "HostSync.sweep": {
+        "returns": [
+          "Число удалённых действий старше допустимого возраста. На самой границе ожидание сохраняется.",
+          "Count removed for exceeding the age limit. Entries exactly at the limit remain pending."
+        ],
+        "errors": [
+          "Отрицательные и неконечные значения дают `Err`.",
+          "Negative or nonfinite times yield `Err`."
+        ],
+        "params": {
+          "now": [
+            "Неотрицательное время в секундах на одних монотонных часах.",
+            "Nonnegative timestamp in seconds on one monotonic clock."
+          ],
+          "maxAgeSeconds": [
+            "Неотрицательное время ожидания в секундах.",
+            "Nonnegative allowed wait in seconds."
+          ]
+        }
+      },
+      "HostSync.close": {
+        "returns": [
+          "Закрывает очередь и снимает все ожидания. При повторном закрытии даёт `Ok(false)`.",
+          "Closes the queue and clears pending actions. Closing again gives `Ok(false)`."
+        ]
+      },
+      "HostSync.snapshot": {
+        "returns": [
+          "Счётчики и состояние очереди без удаления ожидающих действий.",
+          "Counters and queue state without consuming pending actions."
+        ]
+      },
+      "hostSnapshotSync": {
+        "returns": [
+          "Новый синхронизатор снимков с пустой историей отправок.",
+          "New snapshot synchronizer without recorded writes."
+        ],
+        "params": {
+          "generation": [
+            "Поколение подключения. Увеличьте при замене хоста, чтобы отделить запоздалые сообщения.",
+            "Connection generation. Increment on host replacement to isolate late messages."
+          ]
+        }
+      },
+      "hostSnapshotOf": {
+        "returns": [
+          "Копирует историю роутера в сообщение с номером и поколением.",
+          "Copies router history into a sequenced, generation-tagged event."
+        ],
+        "errors": [
+          "Некорректный индекс, версия, более 4096 записей или свыше 1048576 единиц UTF-16 дают `Err`.",
+          "Invalid index or version, more than 4096 entries or over 1048576 UTF-16 units yield `Err`."
+        ],
+        "params": {
+          "generation": [
+            "Поколение подключения. Увеличьте при замене хоста, чтобы отделить запоздалые сообщения.",
+            "Connection generation. Increment on host replacement to isolate late messages."
+          ],
+          "sequence": [
+            "Положительный номер сообщения внутри поколения.",
+            "Positive message number within the generation."
+          ],
+          "router": [
+            "Снимок роутера версии `1` с корректным индексом. Для пустой истории нужен `-1`.",
+            "Version `1` router snapshot with a valid index. Empty history requires `-1`."
+          ],
+          "atMs": [
+            "Неотрицательная метка в миллисекундах на общих часах обмена.",
+            "Nonnegative timestamp in milliseconds on the shared synchronization clock."
+          ]
+        }
+      },
+      "hostSnapshotRouter": {
+        "returns": [
+          "Преобразует входящее сообщение в `RouterSnapshot` версии `1` для проверки и восстановления.",
+          "Converts an incoming event to a version `1` `RouterSnapshot` for validation and restoration."
+        ],
+        "errors": [
+          "Нулевые поколение или номер, некорректная история либо превышение лимитов дают `Err`.",
+          "Zero generation or sequence, invalid history or oversized data yields `Err`."
+        ],
+        "params": {
+          "event": [
+            "Полная история с поколением и порядковым номером от хоста.",
+            "Full history with generation and sequence from the host."
+          ]
+        }
+      },
+      "HostSnapshotSync.recordWrite": {
+        "returns": [
+          "Число отслеживаемых отправок после записи. Хранятся до восьми последних отправок за 30 секунд. Вызывайте после принятия истории хостом.",
+          "Tracked writes after recording. Keeps up to eight recent writes for 30 seconds. Call after the host has accepted the history."
+        ],
+        "errors": [
+          "Неверный снимок или отрицательное время дают `Err`.",
+          "Invalid snapshots or negative times yield `Err`."
+        ],
+        "params": {
+          "snapshot": [
+            "Снимок роутера версии `1` с корректным индексом. Для пустой истории нужен `-1`.",
+            "Version `1` router snapshot with a valid index. Empty history requires `-1`."
+          ],
+          "nowMs": [
+            "Неотрицательная метка в миллисекундах на общих часах обмена.",
+            "Nonnegative timestamp in milliseconds on the shared synchronization clock."
+          ]
+        }
+      },
+      "HostSnapshotSync.classify": {
+        "returns": [
+          "Решение для входящего снимка. Только `Adopt` требует восстановления. Метод меняет учёт сообщений, применение к роутеру выполняет вызывающий код.",
+          "Incoming snapshot decision. Only `Adopt` requires restoration. This updates message tracking and leaves the router change to the caller."
+        ],
+        "errors": [
+          "Неверные снимки, нулевые идентификаторы или отрицательное время дают `Err`.",
+          "Invalid snapshots, zero identifiers or negative time yield `Err`."
+        ],
+        "params": {
+          "event": [
+            "Полная история с поколением и порядковым номером от хоста.",
+            "Full history with generation and sequence from the host."
+          ],
+          "current": [
+            "Снимок роутера версии `1` с корректным индексом. Для пустой истории нужен `-1`.",
+            "Version `1` router snapshot with a valid index. Empty history requires `-1`."
+          ],
+          "nowMs": [
+            "Неотрицательная метка в миллисекундах на общих часах обмена.",
+            "Nonnegative timestamp in milliseconds on the shared synchronization clock."
+          ]
+        }
+      },
+      "HostSnapshotSync.adopted": {
+        "purpose": [
+          "Отметьте успешное применение после `await router.restore(...)`.",
+          "Report a successful application after `await router.restore(...)`."
+        ],
+        "returns": [
+          "`Ok(true)` для номера последнего сообщения. После закрытия или для другого номера даёт `Ok(false)`.",
+          "`Ok(true)` for the latest message sequence. After closure or for another sequence returns `Ok(false)`."
+        ],
+        "errors": [
+          "Нулевой номер даёт `Err`.",
+          "A zero sequence yields `Err`."
+        ],
+        "params": {
+          "sequence": [
+            "Положительный номер сообщения внутри поколения.",
+            "Positive message number within the generation."
+          ]
+        }
+      },
+      "HostSnapshotSync.rejected": {
+        "purpose": [
+          "Отметьте отказ или ошибку восстановления.",
+          "Report a declined or failed restoration."
+        ],
+        "returns": [
+          "`Ok(true)` для номера последнего сообщения. После закрытия или для другого номера даёт `Ok(false)`.",
+          "`Ok(true)` for the latest message sequence. After closure or for another sequence returns `Ok(false)`."
+        ],
+        "errors": [
+          "Нулевой номер даёт `Err`.",
+          "A zero sequence yields `Err`."
+        ],
+        "params": {
+          "sequence": [
+            "Положительный номер сообщения внутри поколения.",
+            "Positive message number within the generation."
+          ]
+        }
+      },
+      "HostSnapshotSync.sweep": {
+        "returns": [
+          "Число удалённых отправок старше предела или с меткой из будущего.",
+          "Count of removed writes exceeding the age limit or dated in the future."
+        ],
+        "errors": [
+          "При неверных временных границах даёт `Err`.",
+          "Invalid time bounds yield `Err`."
+        ],
+        "params": {
+          "nowMs": [
+            "Неотрицательная метка в миллисекундах на общих часах обмена.",
+            "Nonnegative timestamp in milliseconds on the shared synchronization clock."
+          ],
+          "maxAgeMs": [
+            "Допустимый возраст от `0` до `86400000` мс.",
+            "Allowed age from `0` through `86400000` ms."
+          ]
+        }
+      },
+      "HostSnapshotSync.resetGeneration": {
+        "returns": [
+          "Для нового поколения сбрасывает номер последнего сообщения и список отправок. При закрытии или прежнем поколении даёт `Ok(false)`.",
+          "Resets the last sequence and recent writes for a newer generation. Closed or non-increasing generations yield `Ok(false)`."
+        ],
+        "errors": [
+          "Нулевое поколение недопустимо.",
+          "Generation zero is invalid."
+        ],
+        "params": {
+          "generation": [
+            "Поколение подключения. Увеличьте при замене хоста, чтобы отделить запоздалые сообщения.",
+            "Connection generation. Increment on host replacement to isolate late messages."
+          ]
+        }
+      },
+      "HostSnapshotSync.close": {
+        "returns": [
+          "Очищает последние отправки и закрывает синхронизацию. При повторе даёт `Ok(false)`.",
+          "Clears recent writes and closes synchronization. A second call yields `Ok(false)`."
+        ]
+      },
+      "HostSnapshotSync.snapshot": {
+        "returns": [
+          "Текущее поколение, число ожидающих ответов и результаты классификации.",
+          "Current generation, pending echoes and classification counts."
+        ]
+      }
+    }
+  },
+  "std/mobile_android_lifecycle": {
+    "intro": [
+      "Для авторов Android-хоста. Храните состояние Activity отдельно от окна. Передавайте каждый полученный вызов в `transition` и сохраняйте `current` для следующего. Проверить последовательность можно без устройства.",
+      "For Android host authors. Keep activity state separate from window state. Feed each callback into `transition` and retain `current` for the next one. You can test the sequence without a device."
+    ],
+    "types": {
+      "ActivityState": {
+        "description": [
+          "Состояние Activity между системными вызовами.",
+          "Activity state between system callbacks."
+        ],
+        "members": {
+          "Created": [
+            "Стартовое состояние при создании Activity.",
+            "Initial state when creating the activity."
+          ],
+          "Started": [
+            "Activity запущена или приостановлена и может получить `Resume`.",
+            "The activity has started or paused and can receive `Resume`."
+          ],
+          "Resumed": [
+            "Активная фаза. Для ввода также проверьте фокус и окно.",
+            "Active phase. Check focus and window state separately before dispatching input."
+          ],
+          "Stopped": [
+            "Фоновая фаза. Для возвращения сначала нужен `Start`.",
+            "Background phase. Returning requires `Start` first."
+          ],
+          "Destroyed": [
+            "Терминальная фаза. Допустим только повторный `Destroy`.",
+            "Terminal phase. Only another `Destroy` is accepted."
+          ]
+        }
+      },
+      "ActivityEvent": {
+        "description": [
+          "Уведомление, доставленное самой Activity.",
+          "A callback delivered by the activity."
+        ],
+        "members": {
+          "Start": [
+            "Начало работы после создания или остановки.",
+            "Start after creation or stop."
+          ],
+          "Resume": [
+            "Переход из `Started` в активную фазу.",
+            "Move from `Started` into the active phase."
+          ],
+          "Pause": [
+            "Возврат из `Resumed` в `Started`.",
+            "Move from `Resumed` back to `Started`."
+          ],
+          "Stop": [
+            "Переход из `Started` в фон.",
+            "Move from `Started` to the background."
+          ],
+          "Destroy": [
+            "Завершение Activity из любой фазы.",
+            "End the activity from any phase."
+          ]
+        }
+      },
+      "ActivityTransition": {
+        "description": [
+          "Решение о смене состояния и завершении работы ресурсов.",
+          "Decision on phase change and resource teardown."
+        ],
+        "members": {
+          "previous": [
+            "Состояние до события.",
+            "State before the event."
+          ],
+          "current": [
+            "Состояние для следующего вызова.",
+            "State for the next call."
+          ],
+          "changed": [
+            "`true`, если `current` отличается от `previous`.",
+            "`true` when `current` differs from `previous`."
+          ],
+          "cleanupResources": [
+            "Освободите ресурсы Activity один раз при первом входе в `Destroyed`.",
+            "Release activity resources once, on first entry into `Destroyed`."
+          ]
+        }
+      }
+    },
+    "calls": {
+      "transition": {
+        "returns": [
+          "Новое состояние и флаг очистки. Повтор `Destroy` безопасен и не запускает очистку снова.",
+          "Next activity state and cleanup flag. A repeated `Destroy` is safe and does not request cleanup again."
+        ],
+        "errors": [
+          "`Err` при `Resume` до запуска, `Stop` без паузы из `Resumed` или попытке продолжить работу после уничтожения.",
+          "`Err` on `Resume` before start, `Stop` from `Resumed` without pausing, or an attempt to continue after destruction."
+        ],
+        "params": {
+          "current": [
+            "Последний `current` или `ActivityState.Created` для новой Activity.",
+            "Last `current` or `ActivityState.Created` for a new activity."
+          ],
+          "event": [
+            "Фактически полученное событие жизненного цикла.",
+            "Lifecycle event actually received."
+          ]
+        }
+      },
+      "hostPhase": {
+        "returns": [
+          "Общая фаза мобильного хоста. Например, `Started` соответствует `Inactive`, а `Resumed` соответствует `Active`.",
+          "Shared mobile host phase. `Started` maps to `Inactive` and `Resumed` to `Active`."
+        ],
+        "params": {
+          "state": [
+            "Текущая фаза Activity.",
+            "Current activity phase."
+          ]
+        }
+      },
+      "hostEvent": {
+        "returns": [
+          "Событие общей модели хоста. При первом `Start` возвращает `Start`, при последующих запусках возвращает `Activate`. Проверяйте сам переход через `transition`.",
+          "Shared host event. The first `Start` maps to `Start` and restarts map to `Activate`. Use `transition` to validate the state change."
+        ],
+        "params": {
+          "state": [
+            "Фаза до обработки события.",
+            "Phase before processing the event."
+          ],
+          "event": [
+            "Событие для передачи общему владельцу ресурсов.",
+            "Event to pass to the shared resource owner."
+          ]
+        }
+      }
+    }
+  },
+  "std/mobile_android_surface": {
+    "intro": [
+      "События окна Android превращаются в команды для отрисовки. Хост сам создаёт поверхность, рисует кадр и освобождает ресурсы по возвращённым флагам.",
+      "Android window callbacks become rendering instructions. The host creates the surface, draws frames and releases resources according to the returned flags."
+    ],
+    "types": {
+      "SurfaceState": {
+        "description": [
+          "Состояние связи с текущим окном.",
+          "Attachment state of the current window."
+        ],
+        "members": {
+          "Detached": [
+            "Окно ещё не создано или уже потеряно.",
+            "The window has yet to be created or has been lost."
+          ],
+          "Attached": [
+            "Окно доступно для обновления кадра.",
+            "The window accepts frame updates."
+          ]
+        }
+      },
+      "SurfaceEvent": {
+        "description": [
+          "Событие системного окна Android.",
+          "Android system window event."
+        ],
+        "members": {
+          "Created": [
+            "Подготовить поверхность и первый кадр.",
+            "Prepare the surface and first frame."
+          ],
+          "Resized": [
+            "Перерисовать существующую поверхность после изменения размеров.",
+            "Redraw the existing surface after resizing."
+          ],
+          "RedrawNeeded": [
+            "Обновить кадр по запросу системы.",
+            "Draw a frame at the system’s request."
+          ],
+          "Destroyed": [
+            "Отключить окно и освободить связанную поверхность.",
+            "Detach the window and release its surface."
+          ]
+        }
+      },
+      "SurfaceTransition": {
+        "description": [
+          "Команды хосту на один вызов окна.",
+          "Host instructions for one window callback."
+        ],
+        "members": {
+          "state": [
+            "Состояние для следующего события окна.",
+            "State to pass into the next window event."
+          ],
+          "createSurface": [
+            "Создать ресурсы отрисовки для нового окна до первого кадра.",
+            "Create rendering resources for the new window before drawing the first frame."
+          ],
+          "drawFrame": [
+            "Нарисовать кадр на подключённой поверхности.",
+            "Draw a frame on the attached surface."
+          ],
+          "destroySurface": [
+            "Освободить ресурсы потерянного окна один раз.",
+            "Release resources for the lost window once."
+          ]
+        }
+      }
+    },
+    "calls": {
+      "transitionSurface": {
+        "returns": [
+          "Первый `Created` выставляет сразу `createSurface` и `drawFrame`. Повтор `Destroyed` оставляет все флаги выключенными.",
+          "The first `Created` sets both `createSurface` and `drawFrame`. A repeated `Destroyed` leaves all flags off."
+        ],
+        "errors": [
+          "Второе создание подряд и запрос кадра или изменения размеров без окна дают `Err`.",
+          "A second creation in a row and redraw or resize requests without a window return `Err`."
+        ],
+        "params": {
+          "state": [
+            "Последнее состояние или `Detached` при запуске.",
+            "Previous state, initially `Detached`."
+          ],
+          "event": [
+            "Вызов окна, полученный от Android.",
+            "Window callback delivered by Android."
+          ]
+        }
+      }
+    }
+  },
+  "std/mobile_android_input": {
+    "intro": [
+      "Минимальная проверка клавиши для диагностики NativeActivity. Для ввода в приложении используйте `androidKeyEvent` из `std/mobile_android_ui_input`.",
+      "Minimal diagnostic key check for NativeActivity. For application input, use `androidKeyEvent` from `std/mobile_android_ui_input`."
+    ],
+    "calls": {
+      "shouldHandleKeyCode": {
+        "returns": [
+          "`true` только для кода `29` клавиши A. «Назад» и прочие клавиши проходят дальше по системной обработке.",
+          "`true` only for A, key code `29`. Back and other keys are left to the system."
+        ],
+        "params": {
+          "keyCode": [
+            "Код Android `KeyEvent`, до преобразования в код UI.",
+            "Android `KeyEvent` code before conversion to a UI key code."
+          ]
+        }
+      }
+    }
+  },
+  "std/mobile_android_focus": {
+    "intro": [
+      "Для собственного хоста Android. Сводите события окна, фокуса и Activity в одно состояние. Ввод разрешён только после подтверждения размеров окна. При `cancelPointer` завершите текущий жест в UI.",
+      "For custom Android hosts. Combine window, focus and activity callbacks into a single state. Input requires confirmed viewport dimensions. End the current UI gesture on `cancelPointer`."
+    ],
+    "types": {
+      "AndroidFocusState": {
+        "description": [
+          "Последние сведения от хоста. Начните с выключенных флагов.",
+          "Latest facts from the host. Start with all flags off."
+        ],
+        "members": {
+          "resumed": [
+            "Activity получила `Resume` и ещё не приостановлена.",
+            "The activity has resumed and has yet to pause."
+          ],
+          "focused": [
+            "Окно получило фокус ввода.",
+            "The window holds input focus."
+          ],
+          "windowAvailable": [
+            "Системное окно создано и доступно.",
+            "A system window is attached."
+          ],
+          "viewportValid": [
+            "Размер и плотность окна подтверждены после последнего изменения.",
+            "Window dimensions and density were confirmed after the last change."
+          ],
+          "pointerActive": [
+            "Хост отслеживает начавшийся жест.",
+            "The host is tracking a gesture."
+          ]
+        }
+      },
+      "AndroidFocusEvent": {
+        "description": [
+          "Факт изменения состояния, который хост передаёт в `transitionAndroidFocus`.",
+          "State change reported by the host to `transitionAndroidFocus`."
+        ],
+        "members": {
+          "Resume": [
+            "Возобновить работу и запросить размеры доступного окна.",
+            "Resume and request measurements for an attached window."
+          ],
+          "Pause": [
+            "Приостановить ввод и сбросить измерения.",
+            "Suspend input and invalidate measurements."
+          ],
+          "Stop": [
+            "Остановить обработку ввода до `Resume`.",
+            "Stop accepting input until `Resume`."
+          ],
+          "Destroy": [
+            "Сбросить состояние окна, ввода и фокуса.",
+            "Clear window, input and focus state."
+          ],
+          "FocusGained": [
+            "Отметить получение фокуса и обновить размеры окна.",
+            "Mark focus acquisition and refresh the viewport."
+          ],
+          "FocusLost": [
+            "Запретить ввод, отменить жест и сбросить измерения.",
+            "Disable input, cancel the gesture and invalidate measurements."
+          ],
+          "WindowCreated": [
+            "Подключить новое окно и запросить измерения.",
+            "Attach the new window and request measurements."
+          ],
+          "WindowResized": [
+            "Запросить повторный замер и отменить текущий жест.",
+            "Request fresh dimensions and cancel the current gesture."
+          ],
+          "WindowDestroyed": [
+            "Пометить окно недоступным и отменить жест.",
+            "Mark the window unavailable and cancel the gesture."
+          ],
+          "ViewportValidated": [
+            "Подтвердить актуальные размеры подключённого окна.",
+            "Confirm current dimensions for the attached window."
+          ],
+          "ViewportInvalidated": [
+            "Приостановить ввод, пока размер окна неизвестен.",
+            "Suspend input while dimensions are unknown."
+          ],
+          "PointerStarted": [
+            "Начать отслеживать жест при разрешённом вводе.",
+            "Start tracking a gesture while input is enabled."
+          ],
+          "PointerEnded": [
+            "Завершить отслеживание жеста.",
+            "Stop tracking the gesture."
+          ]
+        }
+      },
+      "AndroidFocusTransition": {
+        "description": [
+          "Результат обработки одного события. Хост выполняет запрошенные действия самостоятельно.",
+          "Outcome of one event. The host performs the requested actions."
+        ],
+        "members": {
+          "state": [
+            "Следующее состояние для сохранения между вызовами.",
+            "Next state to retain between callbacks."
+          ],
+          "dispatchEnabled": [
+            "Можно отправлять ввод в интерфейс.",
+            "Input can be delivered to the UI."
+          ],
+          "refreshViewport": [
+            "Измерьте окно и передайте результат через `ViewportValidated` либо `ViewportInvalidated`.",
+            "Measure the window and report `ViewportValidated` or `ViewportInvalidated`."
+          ],
+          "cancelPointer": [
+            "Прервите активное перетаскивание и сбросьте сохранённый ID касания.",
+            "Interrupt the drag and clear the stored touch ID."
+          ]
+        }
+      }
+    },
+    "calls": {
+      "androidFocusDispatchEnabled": {
+        "returns": [
+          "`true`, когда Activity активна, у окна есть фокус, оно подключено и его размеры подтверждены. Наличие жеста не влияет на проверку.",
+          "`true` when the activity is resumed and its focused, attached window has a valid viewport. Gesture state does not affect the check."
+        ],
+        "params": {
+          "state": [
+            "Последнее сохранённое состояние фокуса и окна.",
+            "Last saved focus and window state."
+          ]
+        }
+      },
+      "transitionAndroidFocus": {
+        "returns": [
+          "Новое состояние, допуск к вводу и две команды хосту для измерений и отмены жеста.",
+          "Next state, input eligibility and two host instructions for measurement and gesture cancellation."
+        ],
+        "errors": [
+          "`Err` при повторном создании, изменении размера или подтверждении размеров без окна и попытке начать жест при запрещённом вводе.",
+          "`Err` on duplicate creation, resize or validation without a window, or a gesture started while input is disabled."
+        ],
+        "params": {
+          "state": [
+            "Последнее сохранённое состояние фокуса и окна.",
+            "Last saved focus and window state."
+          ],
+          "event": [
+            "Событие Android или результат измерения окна.",
+            "Android callback or window measurement result."
+          ]
+        }
+      }
+    }
+  },
+  "std/mobile_android_ui_input": {
+    "intro": [
+      "Преобразуйте пиксели и наносекунды из NativeActivity в логические координаты и секунды `std/ui`. Хост хранит ID активного касания и передаёт события в дерево UI только при разрешённом вводе.",
+      "Convert pixels and nanoseconds from NativeActivity into `std/ui` logical coordinates and seconds. The host retains the active pointer ID and forwards events to the UI tree only while input is enabled."
+    ],
+    "types": {
+      "AndroidViewport": {
+        "description": [
+          "Размеры одного окна в пикселях и логических единицах.",
+          "Size of a window in pixels and logical units."
+        ],
+        "members": {
+          "widthPx": [
+            "Положительная ширина окна в физических пикселях.",
+            "Positive window width in physical pixels."
+          ],
+          "heightPx": [
+            "Положительная высота окна в физических пикселях.",
+            "Positive window height in physical pixels."
+          ],
+          "densityDpi": [
+            "Плотность от `1` до `2000` dpi. Входное значение `0` заменяется на `160`.",
+            "Density from `1` to `2000` dpi. An input of `0` defaults to `160`."
+          ],
+          "widthDp": [
+            "Ширина в dp, равная `widthPx / scale`.",
+            "Width in dp, calculated as `widthPx / scale`."
+          ],
+          "heightDp": [
+            "Высота в dp, равная `heightPx / scale`.",
+            "Height in dp, calculated as `heightPx / scale`."
+          ],
+          "scale": [
+            "Физических пикселей на одну логическую единицу, `densityDpi / 160`.",
+            "Physical pixels per logical unit, `densityDpi / 160`."
+          ]
+        }
+      },
+      "AndroidPointerUpdate": {
+        "description": [
+          "Результат преобразования одного события касания.",
+          "Conversion result for one pointer event."
+        ],
+        "members": {
+          "activePointerId": [
+            "ID для следующего вызова или `null` после отпускания и отмены.",
+            "ID to carry into the next call or `null` after release or cancellation."
+          ],
+          "event": [
+            "Событие в dp или `null`, если нечего передавать в UI.",
+            "Event in dp or `null` when there is nothing to deliver."
+          ],
+          "cancelled": [
+            "При `true` отмените жест в интерфейсе. `PointerUp` при отмене не приходит.",
+            "On `true`, cancel the gesture in the UI. Cancellation emits no `PointerUp`."
+          ]
+        }
+      }
+    },
+    "calls": {
+      "androidViewport": {
+        "returns": [
+          "Проверенные размеры окна. При `480` dpi ширина `1080` пикселей равна `360` dp.",
+          "Validated window measurements. At `480` dpi a width of `1080` pixels equals `360` dp."
+        ],
+        "errors": [
+          "Неположительный размер или плотность вне `0..2000` дают `Err`.",
+          "Nonpositive dimensions or density outside `0..2000` return `Err`."
+        ],
+        "params": {
+          "widthPx": [
+            "Положительная ширина окна в физических пикселях.",
+            "Positive window width in physical pixels."
+          ],
+          "heightPx": [
+            "Положительная высота окна в физических пикселях.",
+            "Positive window height in physical pixels."
+          ],
+          "densityDpi": [
+            "Плотность от `1` до `2000` dpi. Входное значение `0` заменяется на `160`.",
+            "Density from `1` to `2000` dpi. An input of `0` defaults to `160`."
+          ]
+        }
+      },
+      "androidKeyEvent": {
+        "returns": [
+          "`KeyDown` либо `KeyUp` с кодом UI. «Назад», неизвестные коды и неподдерживаемые действия возвращают `Ok(null)`.",
+          "`KeyDown` or `KeyUp` with a UI code. Back, unmapped keys and unsupported actions return `Ok(null)`."
+        ],
+        "errors": [
+          "Отрицательное время, неверный размер окна или плотность дают `Err`.",
+          "Negative time, invalid window dimensions or density return `Err`."
+        ],
+        "params": {
+          "action": [
+            "`0` для нажатия и `1` для отпускания.",
+            "`0` for key down and `1` for key up."
+          ],
+          "androidCode": [
+            "Системный код клавиши. Например, `29` преобразуется в `65` для A.",
+            "Platform key code. For example, `29` maps to `65` for A."
+          ],
+          "metaState": [
+            "Маска Android для Shift, Control, Alt и Meta.",
+            "Android bitmask for Shift, Control, Alt and Meta."
+          ],
+          "viewport": [
+            "Актуальные размеры и плотность из `androidViewport`.",
+            "Current dimensions and density from `androidViewport`."
+          ],
+          "eventTimeNs": [
+            "Монотонная метка Android в наносекундах. В событии делится на миллиард.",
+            "Monotonic Android timestamp in nanoseconds. The event stores it divided by one billion."
+          ]
+        }
+      },
+      "androidPointerEvent": {
+        "returns": [
+          "`Down` начинает жест. События движения и отпускания учитываются только для активного ID. Дополнительное касание не меняет его. При отмене проверяйте отдельный флаг `cancelled`.",
+          "`Down` starts a gesture. Moves and releases apply only to the active ID. A secondary touch leaves it unchanged. On cancellation inspect the separate `cancelled` flag."
+        ],
+        "errors": [
+          "Отрицательное время, неверный размер окна или плотность дают `Err`.",
+          "Negative time, invalid window dimensions or density return `Err`."
+        ],
+        "params": {
+          "rawAction": [
+            "Действие Android. Младший байт задаёт `0` нажатие, `1` отпускание, `2` движение, `3` отмену, `5` и `6` дополнительное касание и отпускание.",
+            "Android action. Its low byte is `0` down, `1` up, `2` move, `3` cancel, `5` secondary down or `6` secondary up."
+          ],
+          "pointerId": [
+            "Стабильный ID касания, полученный из события Android.",
+            "Stable pointer ID from the Android event."
+          ],
+          "activePointerId": [
+            "`null` при первом касании, затем ID из предыдущего результата.",
+            "`null` for the first touch, then the ID from the previous result."
+          ],
+          "xPx": [
+            "Координата X в физических пикселях окна.",
+            "X in physical window pixels."
+          ],
+          "yPx": [
+            "Координата Y в физических пикселях окна.",
+            "Y in physical window pixels."
+          ],
+          "eventTimeNs": [
+            "Монотонная метка Android в наносекундах. В событии делится на миллиард.",
+            "Monotonic Android timestamp in nanoseconds. The event stores it divided by one billion."
+          ],
+          "viewport": [
+            "Актуальные размеры и плотность из `androidViewport`.",
+            "Current dimensions and density from `androidViewport`."
+          ]
+        }
+      },
+      "androidResizeEvent": {
+        "returns": [
+          "Событие `Resized` с шириной и высотой в dp и масштабом экрана. Каждый вызов создаёт событие.",
+          "A `Resized` event with width and height in dp and the display scale. Each call creates an event."
+        ],
+        "errors": [
+          "Отрицательное время, неверный размер окна или плотность дают `Err`.",
+          "Negative time, invalid window dimensions or density return `Err`."
+        ],
+        "params": {
+          "viewport": [
+            "Актуальные размеры и плотность из `androidViewport`.",
+            "Current dimensions and density from `androidViewport`."
+          ],
+          "eventTimeNs": [
+            "Монотонная метка Android в наносекундах. В событии делится на миллиард.",
+            "Monotonic Android timestamp in nanoseconds. The event stores it divided by one billion."
+          ]
+        }
+      }
+    }
+  },
+  "std/mobile_ios_ui_input": {
+    "intro": [
+      "Хост iOS передаёт размеры, отступы и касания в точках, время в секундах. `IOSViewport.scale` сохраняет плотность экрана для снимков, а события `std/ui` приходят с `scale` равным `1`.",
+      "The iOS host supplies dimensions, insets and touches in points and timestamps in seconds. `IOSViewport.scale` preserves display density for snapshots and `std/ui` events use `scale` of `1`."
+    ],
+    "types": {
+      "IOSViewport": {
+        "description": [
+          "Геометрия окна, включая безопасные отступы с каждой стороны.",
+          "Window geometry including safe insets on every edge."
+        ],
+        "members": {
+          "widthPoints": [
+            "Ширина окна в точках, больше `0` и не больше `1000000`.",
+            "Window width in points, greater than `0` and at most `1000000`."
+          ],
+          "heightPoints": [
+            "Высота окна в точках, больше `0` и не больше `1000000`.",
+            "Window height in points, greater than `0` and at most `1000000`."
+          ],
+          "scale": [
+            "Число пикселей на точку от `1` до `4`.",
+            "Pixels per point, from `1` through `4`."
+          ],
+          "safeTop": [
+            "Верхний безопасный отступ в точках, от `0`.",
+            "Nonnegative top safe inset in points."
+          ],
+          "safeBottom": [
+            "Нижний безопасный отступ в точках, от `0`.",
+            "Nonnegative bottom safe inset in points."
+          ],
+          "safeLeft": [
+            "Левый безопасный отступ в точках, от `0`.",
+            "Nonnegative left safe inset in points."
+          ],
+          "safeRight": [
+            "Правый безопасный отступ в точках, от `0`.",
+            "Nonnegative right safe inset in points."
+          ]
+        }
+      },
+      "IOSSafeArea": {
+        "description": [
+          "Предыдущие отступы для сравнения в `iosResizeEvent`.",
+          "Previous insets for comparison in `iosResizeEvent`."
+        ],
+        "members": {
+          "top": [
+            "Верхний безопасный отступ в точках, от `0`.",
+            "Nonnegative top safe inset in points."
+          ],
+          "bottom": [
+            "Нижний безопасный отступ в точках, от `0`.",
+            "Nonnegative bottom safe inset in points."
+          ],
+          "left": [
+            "Левый безопасный отступ в точках, от `0`.",
+            "Nonnegative left safe inset in points."
+          ],
+          "right": [
+            "Правый безопасный отступ в точках, от `0`.",
+            "Nonnegative right safe inset in points."
+          ]
+        }
+      },
+      "IOSPointerUpdate": {
+        "description": [
+          "Состояние одного отслеживаемого касания.",
+          "State of a single tracked touch."
+        ],
+        "members": {
+          "activeTouchId": [
+            "Перенесите этот ID в следующий вызов. После завершения и отмены он равен `null`.",
+            "Carry this ID into the next call. It becomes `null` on end or cancellation."
+          ],
+          "event": [
+            "Событие указателя в точках. Для постороннего движения или отмены возвращается `null`.",
+            "Pointer event in points. Unrelated moves and cancellations yield `null`."
+          ],
+          "cancelled": [
+            "Хост должен прервать текущий жест в UI.",
+            "The host should abort the current UI gesture."
+          ]
+        }
+      }
+    },
+    "calls": {
+      "iosViewport": {
+        "returns": [
+          "Геометрия окна для дальнейших вызовов. Координаты остаются в точках даже на экране с масштабом `3`.",
+          "Window geometry for subsequent calls. Coordinates stay in points even on a display with scale `3`."
+        ],
+        "errors": [
+          "Неконечные числа, выход за границы диапазонов или отступы, не оставляющие места для содержимого, дают `Err`.",
+          "Nonfinite values, invalid ranges or insets leaving no usable space return `Err`."
+        ],
+        "params": {
+          "widthPoints": [
+            "Ширина окна в точках, больше `0` и не больше `1000000`.",
+            "Window width in points, greater than `0` and at most `1000000`."
+          ],
+          "heightPoints": [
+            "Высота окна в точках, больше `0` и не больше `1000000`.",
+            "Window height in points, greater than `0` and at most `1000000`."
+          ],
+          "scale": [
+            "Число пикселей на точку от `1` до `4`.",
+            "Pixels per point, from `1` through `4`."
+          ],
+          "safeTop": [
+            "Верхний безопасный отступ в точках, от `0`.",
+            "Nonnegative top safe inset in points."
+          ],
+          "safeBottom": [
+            "Нижний безопасный отступ в точках, от `0`.",
+            "Nonnegative bottom safe inset in points."
+          ],
+          "safeLeft": [
+            "Левый безопасный отступ в точках, от `0`.",
+            "Nonnegative left safe inset in points."
+          ],
+          "safeRight": [
+            "Правый безопасный отступ в точках, от `0`.",
+            "Nonnegative right safe inset in points."
+          ]
+        }
+      },
+      "iosPointerEvent": {
+        "returns": [
+          "Первое касание получает `PointerDown`. Движение и отпускание требуют совпадения ID. Дополнительное касание игнорируется. Фаза отмены снимает активное касание и выставляет `cancelled`.",
+          "The first touch gets `PointerDown`. Moves and releases require a matching ID. Additional touches are ignored. Cancellation clears a tracked touch and sets `cancelled`."
+        ],
+        "errors": [
+          "Неизвестная фаза, неверный ID, точка вне окна, некорректная геометрия или время дают `Err`.",
+          "Unknown phase, invalid ID, out-of-window point, invalid geometry or time return `Err`."
+        ],
+        "params": {
+          "phase": [
+            "Код адаптера `0` для начала, `1` для движения, `2` для завершения или `3` для отмены.",
+            "Adapter phase `0` for begin, `1` for move, `2` for end or `3` for cancellation."
+          ],
+          "touchId": [
+            "ID текущего касания от `0` до `32`.",
+            "Current touch ID from `0` through `32`."
+          ],
+          "activeTouchId": [
+            "`null` до начала жеста, затем ID из предыдущего результата.",
+            "`null` before the gesture, then the ID from the previous result."
+          ],
+          "xPoints": [
+            "Координата X от `0` до ширины окна в точках.",
+            "X from `0` through the window width in points."
+          ],
+          "yPoints": [
+            "Координата Y от `0` до высоты окна в точках.",
+            "Y from `0` through the window height in points."
+          ],
+          "seconds": [
+            "Конечная неотрицательная метка времени в секундах.",
+            "Finite nonnegative timestamp in seconds."
+          ],
+          "viewport": [
+            "Проверенная геометрия текущего окна из `iosViewport`.",
+            "Validated geometry from `iosViewport` for the current window."
+          ]
+        }
+      },
+      "iosKeyEvent": {
+        "returns": [
+          "`KeyDown` или `KeyUp` с нормализованным кодом и модификаторами. Для неизвестной клавиши даёт `Ok(null)`.",
+          "`KeyDown` or `KeyUp` with a normalized key code and modifiers. Unknown keys yield `Ok(null)`."
+        ],
+        "errors": [
+          "Неверная маска, время или геометрия окна дают `Err`.",
+          "Invalid mask, timestamp or viewport returns `Err`."
+        ],
+        "params": {
+          "down": [
+            "`true` при нажатии и `false` при отпускании.",
+            "`true` on press and `false` on release."
+          ],
+          "hidUsage": [
+            "Код `UIKeyboardHIDUsage`, например `4` для A.",
+            "`UIKeyboardHIDUsage` code, such as `4` for A."
+          ],
+          "modifierFlags": [
+            "Маска `0..8388607`. Учитываются Shift, Control, Option и Command.",
+            "Mask in `0..8388607`. Shift, Control, Option and Command are mapped."
+          ],
+          "seconds": [
+            "Конечная неотрицательная метка времени в секундах.",
+            "Finite nonnegative timestamp in seconds."
+          ],
+          "viewport": [
+            "Проверенная геометрия текущего окна из `iosViewport`.",
+            "Validated geometry from `iosViewport` for the current window."
+          ]
+        }
+      },
+      "iosTextEvent": {
+        "returns": [
+          "`EventKind.Text` для вставки подтверждённой строки.",
+          "`EventKind.Text` for inserting committed text."
+        ],
+        "errors": [
+          "Свыше `65536` единиц UTF-16, неверное время или геометрия окна дают `Err`.",
+          "More than `65536` UTF-16 units, invalid timestamp or viewport return `Err`."
+        ],
+        "params": {
+          "text": [
+            "Подтверждённая строка от клавиатуры или редактора.",
+            "Text committed by the keyboard or editor."
+          ],
+          "seconds": [
+            "Конечная неотрицательная метка времени в секундах.",
+            "Finite nonnegative timestamp in seconds."
+          ],
+          "viewport": [
+            "Проверенная геометрия текущего окна из `iosViewport`.",
+            "Validated geometry from `iosViewport` for the current window."
+          ]
+        }
+      },
+      "iosPreeditEvent": {
+        "returns": [
+          "`EventKind.Preedit` для обновления ещё не подтверждённой части ввода.",
+          "`EventKind.Preedit` for updating an uncommitted composition."
+        ],
+        "errors": [
+          "Свыше `65536` единиц UTF-16, неверное время или геометрия окна дают `Err`.",
+          "More than `65536` UTF-16 units, invalid timestamp or viewport return `Err`."
+        ],
+        "params": {
+          "text": [
+            "Текущий промежуточный текст метода ввода.",
+            "Current composition from the input method."
+          ],
+          "seconds": [
+            "Конечная неотрицательная метка времени в секундах.",
+            "Finite nonnegative timestamp in seconds."
+          ],
+          "viewport": [
+            "Проверенная геометрия текущего окна из `iosViewport`.",
+            "Validated geometry from `iosViewport` for the current window."
+          ]
+        }
+      },
+      "iosSelectionEvent": {
+        "returns": [
+          "`SetSelection` с исходным направлением выделения. Одинаковые концы задают позицию курсора.",
+          "`SetSelection` preserving selection direction. Equal endpoints place the caret."
+        ],
+        "errors": [
+          "Выход за границы строки, неверная длина, геометрия или время дают `Err`. Проверяется диапазон индексов, границы символов определяет хост.",
+          "Out-of-range endpoints, invalid length, geometry or time return `Err`. The host determines character boundaries within the index range."
+        ],
+        "params": {
+          "anchor": [
+            "Неподвижный край выделения от `0` до `textLength`.",
+            "Fixed endpoint from `0` through `textLength`."
+          ],
+          "focus": [
+            "Подвижный край в тех же границах, может быть меньше `anchor`.",
+            "Moving endpoint in the same range. May precede `anchor`."
+          ],
+          "textLength": [
+            "Длина строки от `0` до `65536` единиц UTF-16.",
+            "Text length from `0` through `65536` UTF-16 units."
+          ],
+          "seconds": [
+            "Конечная неотрицательная метка времени в секундах.",
+            "Finite nonnegative timestamp in seconds."
+          ],
+          "viewport": [
+            "Проверенная геометрия текущего окна из `iosViewport`.",
+            "Validated geometry from `iosViewport` for the current window."
+          ]
+        }
+      },
+      "iosAccessibilityFocusEvent": {
+        "returns": [
+          "Событие `AccessibilityFocus`. В проверенных версиях SDK даже для входного ключа `42` поле `event.key` равно `0`. Сохраните ID отдельно и проверьте поле при обновлении SDK.",
+          "An `AccessibilityFocus` event. In the tested SDK versions even input key `42` leaves `event.key` at `0`. Keep the ID separately and check the field after upgrading."
+        ],
+        "errors": [
+          "Неподходящий ключ, неверное время или геометрия окна дают `Err`.",
+          "Invalid key, timestamp or viewport returns `Err`."
+        ],
+        "params": {
+          "key": [
+            "Положительный ключ элемента меньше `2^63`.",
+            "Positive element key below `2^63`."
+          ],
+          "seconds": [
+            "Конечная неотрицательная метка времени в секундах.",
+            "Finite nonnegative timestamp in seconds."
+          ],
+          "viewport": [
+            "Проверенная геометрия текущего окна из `iosViewport`.",
+            "Validated geometry from `iosViewport` for the current window."
+          ]
+        }
+      },
+      "iosResizeEvent": {
+        "returns": [
+          "`Resized`, если изменился хотя бы один безопасный отступ. При тех же отступах возвращается `Ok(null)`, даже когда размеры окна изменились.",
+          "`Resized` if any safe inset changed. Unchanged insets yield `Ok(null)` even after a window size change."
+        ],
+        "errors": [
+          "Неверное время или новая геометрия окна дают `Err`.",
+          "Invalid time or new viewport geometry yields `Err`."
+        ],
+        "params": {
+          "previous": [
+            "Сохранённые значения четырёх отступов до нового измерения.",
+            "Saved values for all four insets before remeasurement."
+          ],
+          "viewport": [
+            "Проверенная геометрия текущего окна из `iosViewport`.",
+            "Validated geometry from `iosViewport` for the current window."
+          ],
+          "seconds": [
+            "Конечная неотрицательная метка времени в секундах.",
+            "Finite nonnegative timestamp in seconds."
+          ]
+        }
+      }
+    }
+  },
+  "std/mobile_android_navigation": {
+    "intro": [
+      "Адаптер Android выбирает действие кнопки «Назад» по истории текущей вкладки и сохраняет стеки в байтах. Сам переход выполняет вызывающий код. Логику можно проверить без JNI и телефона.",
+      "The Android adapter selects a Back action from the active tab’s history and serializes tab stacks to bytes. The caller performs navigation. You can test this logic without JNI or a phone."
+    ],
+    "types": {
+      "androidNavigationSavedStateMaxBytes": {
+        "description": [
+          "Предел `65536` байт для снимка навигации в UTF-8. Действует при записи и чтении.",
+          "Limit of `65536` bytes for a UTF-8 navigation snapshot. Applies on both write and read."
+        ]
+      },
+      "AndroidBackRootPolicy": {
+        "description": [
+          "Как поступить, когда в текущей вкладке больше некуда возвращаться.",
+          "What to do when the active tab has no earlier page."
+        ],
+        "members": {
+          "FinishActivity": [
+            "Попросить хост завершить текущую Activity.",
+            "Ask the host to finish the current activity."
+          ],
+          "DelegateToSystem": [
+            "Передать обработку системной кнопки Android.",
+            "Let Android perform its default Back handling."
+          ]
+        }
+      },
+      "AndroidBackAction": {
+        "description": [
+          "Решение для одного нажатия «Назад».",
+          "Decision for one Back press."
+        ],
+        "members": {
+          "PopSelectedStack": [
+            "Вызвать `await tabs.back()` для возврата внутри активной вкладки.",
+            "Call `await tabs.back()` to step back inside the active tab."
+          ],
+          "FinishActivity": [
+            "Попросить хост завершить текущую Activity.",
+            "Ask the host to finish the current activity."
+          ],
+          "DelegateToSystem": [
+            "Передать обработку системной кнопки Android.",
+            "Let Android perform its default Back handling."
+          ]
+        }
+      }
+    },
+    "calls": {
+      "encodeAndroidNavigationSnapshot": {
+        "returns": [
+          "Байты JSON в UTF-8 с выбранной вкладкой, адресами и индексами истории. Сохраняйте их как состояние навигации.",
+          "UTF-8 JSON bytes with the selected tab, URLs and history indices. Store them as navigation state."
+        ],
+        "errors": [
+          "`Err` при неизвестной версии, пропавшей выбранной вкладке, повторе ID, неверном индексе, повреждённой строке или размере свыше `65536` байт.",
+          "`Err` for unknown versions, missing selection, duplicate IDs, invalid indices, malformed strings or more than `65536` bytes."
+        ],
+        "params": {
+          "snapshot": [
+            "Снимок версии `1` от `tabs.snapshot()`. От `1` до `128` вкладок с уникальными ID длиной `1..128` и до `4096` записей истории суммарно.",
+            "Version `1` snapshot from `tabs.snapshot()`. Use `1..128` tabs with unique IDs of length `1..128` and at most `4096` history entries in total."
+          ]
+        }
+      },
+      "decodeAndroidNavigationSnapshot": {
+        "returns": [
+          "Проверенный снимок для `await tabs.restore(&snapshot)`. Чтение не меняет текущий стек.",
+          "Validated snapshot for `await tabs.restore(&snapshot)`. Decoding leaves the active stack unchanged."
+        ],
+        "errors": [
+          "Невалидный UTF-8 или JSON, неизвестные, повторные или пропущенные поля, неверные версии, вкладки и индексы дают `Err`.",
+          "Malformed UTF-8 or JSON, unknown, duplicate or missing fields, invalid versions, tabs and indices yield `Err`."
+        ],
+        "params": {
+          "bytes": [
+            "От `1` до `65536` байт из `encodeAndroidNavigationSnapshot`.",
+            "From `1` to `65536` bytes from `encodeAndroidNavigationSnapshot`."
+          ]
+        }
+      },
+      "openAndroidBackSession": {
+        "returns": [
+          "Ненулевой ID, связывающий системные вызовы с живыми стеками вкладок. Освободите его через `closeAndroidBackSession`.",
+          "Nonzero ID associating system callbacks with live tab stacks. Release it with `closeAndroidBackSession`."
+        ],
+        "errors": [
+          "`Err` при исчерпании доступных ID.",
+          "`Err` if session IDs are exhausted."
+        ],
+        "params": {
+          "tabs": [
+            "Действующая навигация с историей каждой вкладки.",
+            "Live navigator with a history for each tab."
+          ],
+          "rootPolicy": [
+            "Действие хоста, когда индекс истории выбранной вкладки не больше нуля.",
+            "Host action when the selected tab’s history index is zero or less."
+          ]
+        }
+      },
+      "androidBackSessionTabs": {
+        "returns": [
+          "Доступ к навигатору сессии для переходов и восстановления. Изменения истории видны при следующем запросе действия.",
+          "The session navigator for navigation and restoration. History changes affect the next action query."
+        ],
+        "errors": [
+          "Для закрытой или неизвестной сессии возвращает `Err`.",
+          "A closed or unknown session returns `Err`."
+        ],
+        "params": {
+          "id": [
+            "Ненулевой ID от `openAndroidBackSession`.",
+            "Nonzero ID returned by `openAndroidBackSession`."
+          ]
+        }
+      },
+      "androidBackAction": {
+        "returns": [
+          "`PopSelectedStack` при индексе истории больше `0`. Иначе применяется `rootPolicy`, в том числе при отсутствии выбранной вкладки.",
+          "`PopSelectedStack` for a history index above `0`. Otherwise `rootPolicy` applies, including when no selected tab matches."
+        ],
+        "params": {
+          "tabs": [
+            "Действующая навигация с историей каждой вкладки.",
+            "Live navigator with a history for each tab."
+          ],
+          "rootPolicy": [
+            "Действие хоста, когда индекс истории выбранной вкладки не больше нуля.",
+            "Host action when the selected tab’s history index is zero or less."
+          ]
+        }
+      },
+      "androidBackSessionAction": {
+        "returns": [
+          "Действие для последнего состояния вкладок по сохранённой политике. Запрашивайте заново при каждом нажатии.",
+          "Action for the current tabs under the saved policy. Query again for each press."
+        ],
+        "errors": [
+          "Для закрытой или неизвестной сессии возвращает `Err`.",
+          "A closed or unknown session returns `Err`."
+        ],
+        "params": {
+          "id": [
+            "Ненулевой ID от `openAndroidBackSession`.",
+            "Nonzero ID returned by `openAndroidBackSession`."
+          ]
+        }
+      },
+      "closeAndroidBackSession": {
+        "returns": [
+          "Сначала удаляет ID, затем отменяет незавершённую навигацию роутеров. При успехе возвращает `Ok(null)`.",
+          "Removes the ID before cancelling pending router operations. Returns `Ok(null)` on success."
+        ],
+        "errors": [
+          "Ошибка отмены возвращается после удаления ID. Повторное закрытие или неизвестный ID дают `Err`.",
+          "Cancellation errors propagate after ID removal. Repeated closure or an unknown ID yields `Err`."
+        ],
+        "params": {
+          "id": [
+            "Ненулевой ID от `openAndroidBackSession`.",
+            "Nonzero ID returned by `openAndroidBackSession`."
+          ]
+        }
+      }
+    }
+  }
+}
