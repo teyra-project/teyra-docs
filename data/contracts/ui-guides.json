@@ -6430,5 +6430,2133 @@
         ]
       }
     }
+  },
+  "std/router": {
+    "intro": [
+      "Опишите шаблоны адресов через `route` и создайте `router` один раз. Храните этот экземпляр рядом с моделью. Для каждого окна используйте отдельную область реактивности. Подключайте страницы через `std/ui/router`.",
+      "Declare URL patterns with `route` and create a `router` once. Keep that instance with the model. Give each window its own reactive scope. Bind pages through `std/ui/router`."
+    ],
+    "types": {
+      "Params": {
+        "description": [
+          "Словарь строковых значений пути или одиночных параметров запроса. Для повторяющихся ключей нужен `QueryParams`.",
+          "String map of path parameters or single query values. Use `QueryParams` for repeated keys."
+        ]
+      },
+      "QueryParams": {
+        "description": [
+          "Для каждого ключа массив значений. `null` означает флаг, пустая строка означает явное `=`.",
+          "A list of values per key. `null` denotes a bare flag and an empty string denotes an explicit `=`."
+        ]
+      },
+      "Location": {
+        "description": [
+          "Разобранный адрес для приложений с одним значением на ключ запроса.",
+          "Parsed address for apps with a single value per query key."
+        ],
+        "members": {
+          "pathname": [
+            "Путь без строки запроса и фрагмента.",
+            "Path without a query string or fragment."
+          ],
+          "query": [
+            "По одному строковому значению на каждый ключ запроса. Для пустого набора используйте `Params.make()`.",
+            "One string value per query key. Use `Params.make()` for no query."
+          ],
+          "hash": [
+            "Декодированный фрагмент без `#`. При отсутствии фрагмента строка пустая.",
+            "Decoded fragment without `#`. Empty if omitted."
+          ]
+        }
+      },
+      "QueryLocation": {
+        "description": [
+          "Адрес с сохранением повторов и различия между `flag` и `flag=`.",
+          "Address retaining repeated values and distinguishing `flag` from `flag=`."
+        ],
+        "members": {
+          "pathname": [
+            "Путь без строки запроса и фрагмента.",
+            "Path without a query string or fragment."
+          ],
+          "query": [
+            "Для каждого ключа массив значений. `null` означает флаг, пустая строка означает явное `=`.",
+            "A list of values per key. `null` denotes a bare flag and an empty string denotes an explicit `=`."
+          ],
+          "hash": [
+            "Декодированный фрагмент без `#`. При отсутствии фрагмента строка пустая.",
+            "Decoded fragment without `#`. Empty if omitted."
+          ]
+        }
+      },
+      "Activation": {
+        "description": [
+          "Данные открытия страницы для проверки перехода и обработки результата.",
+          "Page activation data used to check a transition and handle the result."
+        ],
+        "members": {
+          "location": [
+            "Адрес с простым представлением параметров запроса.",
+            "Address with scalar query parameters."
+          ],
+          "params": [
+            "Значения именованных частей пути до кодирования, например `id` равный `\"42\"`.",
+            "Unencoded values for named path segments, such as `id` set to `\"42\"`."
+          ],
+          "replace": [
+            "Режим замены текущего адреса при открытии.",
+            "Whether the opening replaces the current address."
+          ]
+        }
+      },
+      "Path": {
+        "description": [
+          "Проверенный шаблон. Для многократного разбора сохраните результат `compilePath`.",
+          "Validated path pattern. Reuse the result of `compilePath` when parsing repeatedly."
+        ]
+      },
+      "RouteActivity": {
+        "description": [
+          "Состояние активности для отображения и индикатора перехода.",
+          "Activity for rendering and navigation indicators."
+        ],
+        "members": {
+          "isOpened": [
+            "Сигнал активности маршрута в текущей области.",
+            "Whether the route is active in the current scope."
+          ],
+          "isPending": [
+            "Сигнал ожидания проверки `beforeOpen`.",
+            "Whether the `beforeOpen` check is pending."
+          ]
+        }
+      },
+      "RouteOptions": {
+        "description": [
+          "Шаблон и правила допуска к маршруту.",
+          "Pattern and access rules for the route."
+        ],
+        "members": {
+          "path": [
+            "Шаблон с начальным `/`, например `/books/:id<uint>`.",
+            "Pattern starting with `/`, for example `/books/:id<uint>`."
+          ],
+          "exact": [
+            "При `false` маршрут может оставаться открытым для дочерних путей.",
+            "When `false`, the route may stay active on child paths."
+          ],
+          "beforeOpen": [
+            "Асинхронная проверка получает `Activation` и `EffectContext`. Верните `Ok(false)` для отказа, `Err` для сбоя.",
+            "Async check receiving `Activation` and `EffectContext`. Return `Ok(false)` to decline and `Err` for failure."
+          ]
+        }
+      },
+      "Route": {
+        "description": [
+          "Модель одной страницы или раздела. После регистрации передавайте один и тот же экземпляр в навигацию и представления.",
+          "Model of a page or section. Reuse the registered instance across navigation and views."
+        ],
+        "members": {
+          "path": [
+            "Скомпилированный шаблон.",
+            "Compiled pattern."
+          ],
+          "isOpened": [
+            "Сигнал активности маршрута в текущей области.",
+            "Whether the route is active in the current scope."
+          ],
+          "isPending": [
+            "Сигнал ожидания проверки `beforeOpen`.",
+            "Whether the `beforeOpen` check is pending."
+          ],
+          "params": [
+            "Сигнал текущих параметров пути.",
+            "Current path parameter signal."
+          ],
+          "query": [
+            "Сигнал первых значений параметров запроса. Все значения доступны через `Router.queryLocation()`.",
+            "Signal of first query values. Use `Router.queryLocation()` for all values."
+          ],
+          "opened": [
+            "Событие открытия с данными активации.",
+            "Opening event with activation data."
+          ],
+          "closed": [
+            "Событие выхода из маршрута.",
+            "Event emitted on leaving the route."
+          ]
+        }
+      },
+      "RouterOptions": {
+        "description": [
+          "Настройки регистрации, истории и перенаправлений.",
+          "Registration, history and redirect settings."
+        ],
+        "members": {
+          "routes": [
+            "От 1 до 1024 объектов `Route` с разными сочетаниями шаблона и точности.",
+            "From 1 to 1024 `Route` objects with distinct pattern and exactness combinations."
+          ],
+          "historyLimit": [
+            "От 1 до 10000 адресов. По умолчанию `256`.",
+            "From 1 to 10000 URLs. Defaults to `256`."
+          ],
+          "redirects": [
+            "До 128 правил перенаправления.",
+            "Up to 128 redirect rules."
+          ]
+        }
+      },
+      "Router": {
+        "description": [
+          "Координатор маршрутов с отдельным состоянием в каждой реактивной области.",
+          "Route coordinator with independent state in each reactive scope."
+        ],
+        "members": {
+          "routes": [
+            "От 1 до 1024 объектов `Route` с разными сочетаниями шаблона и точности.",
+            "From 1 to 1024 `Route` objects with distinct pattern and exactness combinations."
+          ],
+          "location": [
+            "Сигнал текущего адреса или `null` до первого перехода.",
+            "Current address signal or `null` before navigation."
+          ],
+          "history": [
+            "Сигнал списка адресов и текущего индекса.",
+            "Signal containing URLs and the current cursor."
+          ],
+          "notificationErrors": [
+            "Сбои подписчиков после перехода. Проверяйте отдельно от результата `navigate`.",
+            "Subscriber failures following navigation. Inspect separately from the `navigate` result."
+          ]
+        }
+      },
+      "Redirect": {
+        "description": [
+          "Правило переписывания адреса до выбора страницы.",
+          "Address rewrite rule applied before page selection."
+        ],
+        "members": {
+          "from": [
+            "Шаблон исходного пути.",
+            "Source path pattern."
+          ],
+          "to": [
+            "Преобразует адрес и найденные параметры в новый URL или ошибку.",
+            "Turn the location and captured parameters into a URL or an error."
+          ]
+        }
+      },
+      "History": {
+        "description": [
+          "История в текущей области с возможностью движения назад и вперёд.",
+          "History in the current scope with back and forward traversal."
+        ],
+        "members": {
+          "entries": [
+            "Адреса в порядке истории.",
+            "Addresses in history order."
+          ],
+          "index": [
+            "Текущая позиция с нуля. Для пустого списка `-1`.",
+            "Zero-based cursor, or `-1` for empty history."
+          ]
+        }
+      },
+      "NavigationOrigin": {
+        "description": [
+          "Источник последнего перехода для согласования с внешним хостом.",
+          "Last navigation origin for synchronization with the host."
+        ],
+        "members": {
+          "Unknown": [
+            "Источник пока не определён.",
+            "No known origin yet."
+          ],
+          "Programmatic": [
+            "Переход из модели приложения.",
+            "Navigation from the app model."
+          ],
+          "External": [
+            "Событие внешнего хоста.",
+            "External host event."
+          ],
+          "Restored": [
+            "Восстановление из снимка.",
+            "Restored from a snapshot."
+          ]
+        }
+      },
+      "HistoryOperation": {
+        "description": [
+          "Действие над историей переходов.",
+          "Navigation history operation."
+        ],
+        "members": {
+          "Push": [
+            "Добавление записи.",
+            "Append an entry."
+          ],
+          "Replace": [
+            "Замена текущей записи.",
+            "Replace the current entry."
+          ],
+          "Back": [
+            "Переход к предыдущей записи.",
+            "Move to the previous entry."
+          ],
+          "Forward": [
+            "Переход к следующей записи.",
+            "Move to the next entry."
+          ]
+        }
+      },
+      "HistoryChange": {
+        "description": [
+          "Операция и адрес после перехода.",
+          "Operation and address after navigation."
+        ],
+        "members": {
+          "operation": [
+            "Вид перехода.",
+            "Kind of navigation."
+          ],
+          "url": [
+            "Внутренний адрес от `/`, включая при необходимости параметры запроса и фрагмент.",
+            "Internal URL starting with `/`, optionally including a query string and fragment."
+          ]
+        }
+      },
+      "HistoryCommit": {
+        "description": [
+          "Событие принятого изменения истории с его источником.",
+          "Accepted history change and its origin."
+        ],
+        "members": {
+          "origin": [
+            "Кто инициировал изменение.",
+            "Who initiated the change."
+          ],
+          "change": [
+            "Операция и адрес.",
+            "Operation and URL."
+          ]
+        }
+      },
+      "RouterSnapshot": {
+        "description": [
+          "Сохраняемые адреса и индекс. Ключи экземпляров экранов действуют только в памяти текущего процесса.",
+          "Persistable URLs and cursor. Screen instance IDs exist only in the current process."
+        ],
+        "members": {
+          "version": [
+            "Поддерживается версия `1`.",
+            "Supported version is `1`."
+          ],
+          "history": [
+            "Записи и текущая позиция.",
+            "Entries and cursor."
+          ]
+        }
+      },
+      "RouterRestorePlan": {
+        "description": [
+          "Проверенный план от `prepareRestore`. Для нескольких стеков передайте планы вместе в `commitRestoreBatch`.",
+          "Validated plan from `prepareRestore`. Submit plans for multiple stacks together with `commitRestoreBatch`."
+        ]
+      }
+    },
+    "calls": {
+      "compilePath": {
+        "returns": [
+          "Шаблон для разбора и построения пути. Имена параметров доступны через `parameterNames()`.",
+          "A pattern for parsing and building paths. Inspect parameter names with `parameterNames()`."
+        ],
+        "errors": [
+          "Некорректный шаблон даёт `Err`. Для динамической конфигурации проверьте его до создания `route`.",
+          "Invalid patterns yield `Err`. Check dynamic configuration before constructing a `route`."
+        ],
+        "params": {
+          "template": [
+            "Шаблон с начальным `/`, например `/books/:id<uint>`.",
+            "Pattern starting with `/`, for example `/books/:id<uint>`."
+          ]
+        }
+      },
+      "Path.parse": {
+        "returns": [
+          "`Ok` с параметрами при совпадении. `Ok(null)` при несовпадении, в том числе с типом части пути. После проверки числа значение остаётся строкой.",
+          "`Ok` with parameters on a match. `Ok(null)` on a mismatch, including a segment type mismatch. A validated number remains a string."
+        ],
+        "errors": [
+          "Ошибка структуры или кодирования пути даёт `Err`.",
+          "Malformed path structure or encoding yields `Err`."
+        ],
+        "params": {
+          "pathname": [
+            "Путь без строки запроса и фрагмента.",
+            "Path without a query string or fragment."
+          ],
+          "exact": [
+            "`true` требует совпадения всего пути. `false` позволяет совпадение префикса.",
+            "`true` requires the full path. `false` accepts a prefix."
+          ]
+        }
+      },
+      "Path.matchPath": {
+        "returns": [
+          "`Ok` с параметрами при совпадении. `Ok(null)` при несовпадении, в том числе с типом части пути. После проверки числа значение остаётся строкой.",
+          "`Ok` with parameters on a match. `Ok(null)` on a mismatch, including a segment type mismatch. A validated number remains a string."
+        ],
+        "errors": [
+          "Ошибка структуры или кодирования пути даёт `Err`.",
+          "Malformed path structure or encoding yields `Err`."
+        ],
+        "params": {
+          "pathname": [
+            "Путь без строки запроса и фрагмента.",
+            "Path without a query string or fragment."
+          ],
+          "options": [
+            "Правила точного совпадения и обработки завершающей косой черты.",
+            "Exactness and trailing-slash rules."
+          ]
+        }
+      },
+      "Path.build": {
+        "returns": [
+          "Путь с проверенными и закодированными значениями параметров.",
+          "Path with validated, encoded parameter values."
+        ],
+        "errors": [
+          "Нехватка обязательного параметра, лишнее имя или нарушение типа дают `Err`.",
+          "Missing required values, extra names or type violations yield `Err`."
+        ],
+        "params": {
+          "params": [
+            "Значения именованных частей пути до кодирования, например `id` равный `\"42\"`.",
+            "Unencoded values for named path segments, such as `id` set to `\"42\"`."
+          ]
+        }
+      },
+      "Path.depth": {
+        "returns": [
+          "Число частей шаблона. Используется при выборе вложенной страницы.",
+          "Segment count, used when selecting nested views."
+        ]
+      },
+      "Path.template": {
+        "returns": [
+          "Копия исходной строки шаблона.",
+          "Copy of the original pattern string."
+        ]
+      },
+      "Path.trailingSlash": {
+        "returns": [
+          "Признак завершающей косой черты в шаблоне.",
+          "Whether the pattern has a trailing slash."
+        ]
+      },
+      "Path.hasCatchAll": {
+        "returns": [
+          "`true`, если последняя часть захватывает остаток пути.",
+          "`true` if the final segment captures the path remainder."
+        ]
+      },
+      "Path.parameterNames": {
+        "returns": [
+          "Имена параметров в порядке появления в шаблоне.",
+          "Parameter names in pattern order."
+        ]
+      },
+      "Path.specificity": {
+        "returns": [
+          "Оценка длины и точности шаблона. Для сравнения маршрутов по сегментам используйте `compare`.",
+          "Score based on pattern length and specificity. Use `compare` for segment-wise route precedence."
+        ]
+      },
+      "Path.compare": {
+        "returns": [
+          "Положительное число при большем приоритете текущего пути. Сначала сравниваются типы сегментов, затем длина. Ноль означает равный приоритет.",
+          "Positive when this pattern has higher priority. Compares segment kinds first and length second. Zero means equal precedence."
+        ],
+        "params": {
+          "other": [
+            "Второй скомпилированный шаблон.",
+            "Other compiled pattern."
+          ]
+        }
+      },
+      "Path.conflicts": {
+        "returns": [
+          "`true`, если одинаковый приоритет и пересекающаяся форма путей допускают неоднозначный выбор.",
+          "`true` if equal precedence and overlapping patterns allow ambiguity."
+        ],
+        "params": {
+          "other": [
+            "Второй скомпилированный шаблон.",
+            "Other compiled pattern."
+          ],
+          "options": [
+            "Правила сравнения, включая политику завершающей косой черты.",
+            "Matching rules including trailing-slash policy."
+          ]
+        }
+      },
+      "encodeComponent": {
+        "returns": [
+          "Строка с процентным кодированием одного компонента адреса.",
+          "Percent-encoded URL component."
+        ],
+        "errors": [
+          "Ошибка преобразования исходного текста в байты передаётся вызывающему коду.",
+          "Errors converting input text to bytes propagate to the caller."
+        ],
+        "params": {
+          "value": [
+            "Исходный текст одного параметра до кодирования.",
+            "Raw text of a single component."
+          ]
+        }
+      },
+      "decodeComponent": {
+        "returns": [
+          "Декодированное значение одного компонента адреса.",
+          "Decoded value of a single URL component."
+        ],
+        "errors": [
+          "Повреждённые последовательности, неверный UTF-8 и нулевые символы дают `Err`.",
+          "Broken escapes, invalid UTF-8 and NUL characters yield `Err`."
+        ],
+        "params": {
+          "value": [
+            "Текст с последовательностями `%HH`.",
+            "Text with `%HH` escape sequences."
+          ]
+        }
+      },
+      "parseLocation": {
+        "returns": [
+          "Адрес с одним значением на ключ. Для повторов и сохранения флагов используйте `parseQueryLocation`.",
+          "Address with one value per key. Use `parseQueryLocation` to keep repeats and bare flags."
+        ],
+        "errors": [
+          "Повтор ключа даёт `Err` даже при одинаковых значениях. Также проверяются путь, длина и кодирование.",
+          "Duplicate keys yield `Err` even for identical values. Path, length and encoding are checked as well."
+        ],
+        "params": {
+          "url": [
+            "Внутренний адрес от `/`, включая при необходимости параметры запроса и фрагмент.",
+            "Internal URL starting with `/`, optionally including a query string and fragment."
+          ]
+        }
+      },
+      "parseQueryLocation": {
+        "returns": [
+          "Сохраняет все значения одного ключа и различает `?flag` и `?flag=`. Для обратной сборки используйте `queryLocationUrl`.",
+          "Retains all values for each key and distinguishes `?flag` from `?flag=`. Use `queryLocationUrl` to rebuild."
+        ],
+        "errors": [
+          "`Err` при неверном пути, кодировании, более 1024 параметрах или длине свыше 131072 единиц UTF-16.",
+          "`Err` for invalid paths or encoding, more than 1024 parameters or lengths above 131072 UTF-16 units."
+        ],
+        "params": {
+          "url": [
+            "Внутренний адрес от `/`, включая при необходимости параметры запроса и фрагмент.",
+            "Internal URL starting with `/`, optionally including a query string and fragment."
+          ]
+        }
+      },
+      "queryParams": {
+        "returns": [
+          "Новый словарь из одноэлементных массивов для каждого ключа.",
+          "A new map containing a single-element array for each key."
+        ],
+        "params": {
+          "params": [
+            "По одному строковому значению на каждый ключ запроса. Для пустого набора используйте `Params.make()`.",
+            "One string value per query key. Use `Params.make()` for no query."
+          ]
+        }
+      },
+      "locationUrl": {
+        "returns": [
+          "Внутренний адрес с закодированными параметрами и фрагментом.",
+          "Internal URL with encoded parameters and fragment."
+        ],
+        "errors": [
+          "`Err` при неверном пути, кодировании, более 1024 параметрах или длине свыше 131072 единиц UTF-16.",
+          "`Err` for invalid paths or encoding, more than 1024 parameters or lengths above 131072 UTF-16 units."
+        ],
+        "params": {
+          "location": [
+            "Путь, однозначные параметры и фрагмент.",
+            "Path, single-value query and fragment."
+          ]
+        }
+      },
+      "queryLocationUrl": {
+        "returns": [
+          "Собранный адрес с повторяющимися значениями и флагами без знака равенства.",
+          "Rebuilt address including repeated values and bare flags."
+        ],
+        "errors": [
+          "`Err` при неверном пути, кодировании, более 1024 параметрах или длине свыше 131072 единиц UTF-16.",
+          "`Err` for invalid paths or encoding, more than 1024 parameters or lengths above 131072 UTF-16 units."
+        ],
+        "params": {
+          "location": [
+            "Результат `parseQueryLocation` или собранный `QueryLocation`.",
+            "A `parseQueryLocation` result or a constructed `QueryLocation`."
+          ]
+        }
+      },
+      "route": {
+        "returns": [
+          "Модель со своими сигналами и событиями. Строковая форма выбирает точное совпадение.",
+          "Model with its own signals and events. The string form requests an exact match."
+        ],
+        "errors": [
+          "Недопустимый шаблон вызывает `panic`. Для проверки используйте `compilePath`.",
+          "An invalid pattern triggers `panic`. Use `compilePath` for validation."
+        ],
+        "params": {
+          "options": [
+            "Шаблон, точность совпадения и проверка перехода.",
+            "Pattern, exactness and navigation check."
+          ],
+          "path": [
+            "Шаблон с начальным `/`, например `/books/:id<uint>`.",
+            "Pattern starting with `/`, for example `/books/:id<uint>`."
+          ]
+        }
+      },
+      "Route.activity": {
+        "returns": [
+          "Сигналы `isOpened` и `isPending` для наблюдения без доступа к модели целиком.",
+          "The `isOpened` and `isPending` signals for observation without the full route."
+        ]
+      },
+      "Route.isExact": {
+        "returns": [
+          "`true` при требовании полного совпадения пути.",
+          "`true` when the entire path must match."
+        ]
+      },
+      "Route.link": {
+        "returns": [
+          "Адрес для внутреннего перехода. Пробелы в запросе кодируются как `%20`.",
+          "Internal navigation URL. Spaces in the query become `%20`."
+        ],
+        "errors": [
+          "`Err` при недопустимых параметрах или ошибке кодирования.",
+          "`Err` for invalid parameters or encoding failures."
+        ],
+        "params": {
+          "params": [
+            "Значения именованных частей пути до кодирования, например `id` равный `\"42\"`.",
+            "Unencoded values for named path segments, such as `id` set to `\"42\"`."
+          ],
+          "query": [
+            "По одному строковому значению на каждый ключ запроса. Для пустого набора используйте `Params.make()`.",
+            "One string value per query key. Use `Params.make()` for no query."
+          ]
+        }
+      },
+      "Route.linkWire": {
+        "returns": [
+          "Адрес с кодированием запроса для внешней формы. Пробел даёт `+`, знак плюс даёт `%2B`.",
+          "URL with form-encoded query for external use. Spaces become `+` and literal plus signs become `%2B`."
+        ],
+        "errors": [
+          "`Err` при недопустимых параметрах или ошибке кодирования.",
+          "`Err` for invalid parameters or encoding failures."
+        ],
+        "params": {
+          "params": [
+            "Значения именованных частей пути до кодирования, например `id` равный `\"42\"`.",
+            "Unencoded values for named path segments, such as `id` set to `\"42\"`."
+          ],
+          "query": [
+            "По одному строковому значению на каждый ключ запроса. Для пустого набора используйте `Params.make()`.",
+            "One string value per query key. Use `Params.make()` for no query."
+          ]
+        }
+      },
+      "Route.open": {
+        "returns": [
+          "После `await` получаете `Ok(true)` при успехе, `Ok(false)` при отказе или отмене.",
+          "After `await`, expect `Ok(true)` on success and `Ok(false)` on refusal or cancellation."
+        ],
+        "errors": [
+          "Возможны ошибки перехода, подстановки параметров и регистрации маршрута в другом роутере.",
+          "Navigation and parameter errors propagate. Opening in a different router also fails."
+        ],
+        "params": {
+          "router": [
+            "Роутер, в котором зарегистрирован маршрут.",
+            "Router that owns the route."
+          ],
+          "params": [
+            "Значения именованных частей пути до кодирования, например `id` равный `\"42\"`.",
+            "Unencoded values for named path segments, such as `id` set to `\"42\"`."
+          ],
+          "query": [
+            "По одному строковому значению на каждый ключ запроса. Для пустого набора используйте `Params.make()`.",
+            "One string value per query key. Use `Params.make()` for no query."
+          ]
+        }
+      },
+      "Route.sameIdentity": {
+        "returns": [
+          "`true` для двух дескрипторов одного экземпляра. Одинаковая конфигурация двух новых объектов даёт `false`.",
+          "`true` for two handles to the same instance. Two new objects with identical configuration give `false`."
+        ],
+        "params": {
+          "other": [
+            "Второй объект для сравнения идентичности.",
+            "Other object whose identity is checked."
+          ]
+        }
+      },
+      "Router.sameIdentity": {
+        "returns": [
+          "`true` для двух дескрипторов одного экземпляра. Одинаковая конфигурация двух новых объектов даёт `false`.",
+          "`true` for two handles to the same instance. Two new objects with identical configuration give `false`."
+        ],
+        "params": {
+          "other": [
+            "Второй объект для сравнения идентичности.",
+            "Other object whose identity is checked."
+          ]
+        }
+      },
+      "router": {
+        "returns": [
+          "Роутер с пустой историей. Для начального адреса вызовите `replace`.",
+          "Router with empty history. Call `replace` to set the initial URL."
+        ],
+        "errors": [
+          "Неверные размеры конфигурации и повтор шаблона с той же точностью вызывают `panic`.",
+          "Invalid configuration sizes or duplicate patterns with the same exactness trigger `panic`."
+        ],
+        "params": {
+          "options": [
+            "Перечень маршрутов, ограничение истории и правила перенаправления.",
+            "Routes, history limit and redirects."
+          ]
+        }
+      },
+      "routerFromRoutes": {
+        "returns": [
+          "Роутер со стандартным лимитом истории и без перенаправлений.",
+          "Router with the default history limit and no redirects."
+        ],
+        "errors": [
+          "Неверные размеры конфигурации и повтор шаблона с той же точностью вызывают `panic`.",
+          "Invalid configuration sizes or duplicate patterns with the same exactness trigger `panic`."
+        ],
+        "params": {
+          "routes": [
+            "От 1 до 1024 объектов `Route` с разными сочетаниями шаблона и точности.",
+            "From 1 to 1024 `Route` objects with distinct pattern and exactness combinations."
+          ]
+        }
+      },
+      "resolveRedirects": {
+        "returns": [
+          "Итоговый адрес после цепочки перенаправлений. Если правило не подошло, адрес остаётся прежним.",
+          "Final location after following redirects. With no matching rule, the input is unchanged."
+        ],
+        "errors": [
+          "Неоднозначное совпадение, цикл, слишком длинная цепочка или ошибка преобразования дают `Err`.",
+          "Ambiguity, a cycle, an excessive chain or a rewrite error yields `Err`."
+        ],
+        "params": {
+          "location": [
+            "Исходный адрес.",
+            "Starting location."
+          ],
+          "rules": [
+            "Набор проверяемых правил.",
+            "Redirect rules to check."
+          ]
+        }
+      },
+      "Router.navigate": {
+        "purpose": [
+          "Добавление записи.",
+          "Append an entry."
+        ],
+        "returns": [
+          "После `await` получаете `Ok(true)` при успехе, `Ok(false)` при отказе или отмене.",
+          "After `await`, expect `Ok(true)` on success and `Ok(false)` on refusal or cancellation."
+        ],
+        "errors": [
+          "`Err` при ошибке адреса, неоднозначном или отсутствующем маршруте либо сбое `beforeOpen`.",
+          "`Err` for invalid addresses, missing or ambiguous routes, or a `beforeOpen` error."
+        ],
+        "params": {
+          "url": [
+            "Внутренний адрес от `/`, включая при необходимости параметры запроса и фрагмент.",
+            "Internal URL starting with `/`, optionally including a query string and fragment."
+          ]
+        }
+      },
+      "Router.navigateExternal": {
+        "purpose": [
+          "Добавление записи. Помечает переход как `External` для синхронизации с хостом.",
+          "Append an entry. Marks navigation as `External` for host synchronization."
+        ],
+        "returns": [
+          "После `await` получаете `Ok(true)` при успехе, `Ok(false)` при отказе или отмене.",
+          "After `await`, expect `Ok(true)` on success and `Ok(false)` on refusal or cancellation."
+        ],
+        "errors": [
+          "`Err` при ошибке адреса, неоднозначном или отсутствующем маршруте либо сбое `beforeOpen`.",
+          "`Err` for invalid addresses, missing or ambiguous routes, or a `beforeOpen` error."
+        ],
+        "params": {
+          "url": [
+            "Внутренний адрес от `/`, включая при необходимости параметры запроса и фрагмент.",
+            "Internal URL starting with `/`, optionally including a query string and fragment."
+          ]
+        }
+      },
+      "Router.replace": {
+        "purpose": [
+          "Замена текущей записи.",
+          "Replace the current entry."
+        ],
+        "returns": [
+          "После `await` получаете `Ok(true)` при успехе, `Ok(false)` при отказе или отмене.",
+          "After `await`, expect `Ok(true)` on success and `Ok(false)` on refusal or cancellation."
+        ],
+        "errors": [
+          "`Err` при ошибке адреса, неоднозначном или отсутствующем маршруте либо сбое `beforeOpen`.",
+          "`Err` for invalid addresses, missing or ambiguous routes, or a `beforeOpen` error."
+        ],
+        "params": {
+          "url": [
+            "Внутренний адрес от `/`, включая при необходимости параметры запроса и фрагмент.",
+            "Internal URL starting with `/`, optionally including a query string and fragment."
+          ]
+        }
+      },
+      "Router.replaceExternal": {
+        "purpose": [
+          "Замена текущей записи. Помечает переход как `External` для синхронизации с хостом.",
+          "Replace the current entry. Marks navigation as `External` for host synchronization."
+        ],
+        "returns": [
+          "После `await` получаете `Ok(true)` при успехе, `Ok(false)` при отказе или отмене.",
+          "After `await`, expect `Ok(true)` on success and `Ok(false)` on refusal or cancellation."
+        ],
+        "errors": [
+          "`Err` при ошибке адреса, неоднозначном или отсутствующем маршруте либо сбое `beforeOpen`.",
+          "`Err` for invalid addresses, missing or ambiguous routes, or a `beforeOpen` error."
+        ],
+        "params": {
+          "url": [
+            "Внутренний адрес от `/`, включая при необходимости параметры запроса и фрагмент.",
+            "Internal URL starting with `/`, optionally including a query string and fragment."
+          ]
+        }
+      },
+      "Router.back": {
+        "purpose": [
+          "Переход к предыдущей записи.",
+          "Move to the previous entry."
+        ],
+        "returns": [
+          "`Ok(false)` на границе истории, при отказе или отмене. `Ok(true)` при успешном переходе.",
+          "`Ok(false)` at history limits, on refusal or cancellation. `Ok(true)` on successful navigation."
+        ],
+        "errors": [
+          "`Err` при ошибке адреса, неоднозначном или отсутствующем маршруте либо сбое `beforeOpen`.",
+          "`Err` for invalid addresses, missing or ambiguous routes, or a `beforeOpen` error."
+        ]
+      },
+      "Router.backExternal": {
+        "purpose": [
+          "Переход к предыдущей записи. Помечает переход как `External` для синхронизации с хостом.",
+          "Move to the previous entry. Marks navigation as `External` for host synchronization."
+        ],
+        "returns": [
+          "`Ok(false)` на границе истории, при отказе или отмене. `Ok(true)` при успешном переходе.",
+          "`Ok(false)` at history limits, on refusal or cancellation. `Ok(true)` on successful navigation."
+        ],
+        "errors": [
+          "`Err` при ошибке адреса, неоднозначном или отсутствующем маршруте либо сбое `beforeOpen`.",
+          "`Err` for invalid addresses, missing or ambiguous routes, or a `beforeOpen` error."
+        ]
+      },
+      "Router.forward": {
+        "purpose": [
+          "Переход к следующей записи.",
+          "Move to the next entry."
+        ],
+        "returns": [
+          "`Ok(false)` на границе истории, при отказе или отмене. `Ok(true)` при успешном переходе.",
+          "`Ok(false)` at history limits, on refusal or cancellation. `Ok(true)` on successful navigation."
+        ],
+        "errors": [
+          "`Err` при ошибке адреса, неоднозначном или отсутствующем маршруте либо сбое `beforeOpen`.",
+          "`Err` for invalid addresses, missing or ambiguous routes, or a `beforeOpen` error."
+        ]
+      },
+      "Router.forwardExternal": {
+        "purpose": [
+          "Переход к следующей записи. Помечает переход как `External` для синхронизации с хостом.",
+          "Move to the next entry. Marks navigation as `External` for host synchronization."
+        ],
+        "returns": [
+          "`Ok(false)` на границе истории, при отказе или отмене. `Ok(true)` при успешном переходе.",
+          "`Ok(false)` at history limits, on refusal or cancellation. `Ok(true)` on successful navigation."
+        ],
+        "errors": [
+          "`Err` при ошибке адреса, неоднозначном или отсутствующем маршруте либо сбое `beforeOpen`.",
+          "`Err` for invalid addresses, missing or ambiguous routes, or a `beforeOpen` error."
+        ]
+      },
+      "Router.origin": {
+        "returns": [
+          "Сигнал источника последнего принятого перехода.",
+          "Signal of the last accepted navigation origin."
+        ]
+      },
+      "Router.historyCommit": {
+        "returns": [
+          "Сигнал операции и источника. Используйте его, чтобы не отправлять внешний переход обратно хосту.",
+          "Signal of the operation and origin. Use it to avoid echoing external navigation to the host."
+        ]
+      },
+      "Router.currentEntryId": {
+        "returns": [
+          "Ключ текущей записи. До открытия равен `0`. Сохраняется при возврате и движении вперёд. Два добавления одного URL создают разные ключи.",
+          "Current entry ID, or `0` before navigation. Stable across back and forward. Two pushes of one URL create separate IDs."
+        ]
+      },
+      "Router.queryLocation": {
+        "returns": [
+          "Сигнал текущего адреса со всеми значениями запроса, включая повторения и флаги. До перехода содержит `null`.",
+          "Current address signal retaining repeated values and bare flags. Contains `null` before navigation."
+        ]
+      },
+      "Router.cancel": {
+        "returns": [
+          "Отменяет ожидающие проверки и не позволяет устаревшему переходу изменить историю.",
+          "Cancels pending checks and prevents stale navigation from changing history."
+        ],
+        "errors": [
+          "Ошибка записи состояния отмены даёт `Err`.",
+          "A failure writing cancellation state yields `Err`."
+        ]
+      },
+      "Router.snapshot": {
+        "returns": [
+          "Проверенный снимок истории текущей области.",
+          "Validated snapshot of the current scope’s history."
+        ],
+        "errors": [
+          "Некорректная версия, история, адрес или индекс дают `Err`. Учитывается лимит истории роутера и максимум 4096 записей в снимке.",
+          "Invalid version, history, URL or cursor yields `Err`. Both the router history limit and a 4096-entry snapshot cap apply."
+        ]
+      },
+      "Router.validateSnapshot": {
+        "returns": [
+          "Нормализованный снимок для текущих маршрутов. История остаётся прежней.",
+          "Normalized snapshot for the current routes. History stays unchanged."
+        ],
+        "errors": [
+          "Некорректная версия, история, адрес или индекс дают `Err`. Учитывается лимит истории роутера и максимум 4096 записей в снимке.",
+          "Invalid version, history, URL or cursor yields `Err`. Both the router history limit and a 4096-entry snapshot cap apply."
+        ],
+        "params": {
+          "snapshot": [
+            "Снимок из `snapshot()` этого роутера или совместимой конфигурации.",
+            "Snapshot from this router’s `snapshot()` or a compatible configuration."
+          ]
+        }
+      },
+      "Router.prepareRestore": {
+        "returns": [
+          "После проверок возвращает план без применения. `Ok(null)` при отказе проверки или отмене.",
+          "Returns a plan after checks without applying it. `Ok(null)` on refusal or cancellation."
+        ],
+        "errors": [
+          "Некорректная версия, история, адрес или индекс дают `Err`. Учитывается лимит истории роутера и максимум 4096 записей в снимке.",
+          "Invalid version, history, URL or cursor yields `Err`. Both the router history limit and a 4096-entry snapshot cap apply."
+        ],
+        "params": {
+          "snapshot": [
+            "Снимок из `snapshot()` этого роутера или совместимой конфигурации.",
+            "Snapshot from this router’s `snapshot()` or a compatible configuration."
+          ]
+        }
+      },
+      "Router.restore": {
+        "purpose": [
+          "Проверяет снимок и допуск к активному адресу перед заменой истории.",
+          "Checks the snapshot and active route guard before replacing history."
+        ],
+        "returns": [
+          "После `await` получаете `Ok(true)` при успехе, `Ok(false)` при отказе или отмене.",
+          "After `await`, expect `Ok(true)` on success and `Ok(false)` on refusal or cancellation."
+        ],
+        "errors": [
+          "Некорректная версия, история, адрес или индекс дают `Err`. Учитывается лимит истории роутера и максимум 4096 записей в снимке.",
+          "Invalid version, history, URL or cursor yields `Err`. Both the router history limit and a 4096-entry snapshot cap apply."
+        ],
+        "params": {
+          "snapshot": [
+            "Снимок из `snapshot()` этого роутера или совместимой конфигурации.",
+            "Snapshot from this router’s `snapshot()` or a compatible configuration."
+          ]
+        }
+      },
+      "commitRestoreBatch": {
+        "returns": [
+          "Применяет подготовленные планы одной транзакцией. Если один план устарел, возвращает `Ok(false)`.",
+          "Commits prepared plans in one transaction. Returns `Ok(false)` if any plan is stale."
+        ],
+        "errors": [
+          "`Err` при пустом наборе, превышении лимита, повторном роутере или ошибке применения.",
+          "`Err` for empty or oversized batches, repeated routers or a commit failure."
+        ],
+        "params": {
+          "plans": [
+            "От 1 до 128 планов разных роутеров.",
+            "From 1 to 128 plans for separate routers."
+          ],
+          "selected": [
+            "Хранилище активной вкладки или `null`.",
+            "Active tab store or `null`."
+          ],
+          "selectedId": [
+            "Идентификатор вкладки для записи вместе с планами.",
+            "Tab ID to save together with the plans."
+          ]
+        }
+      }
+    }
+  },
+  "std/ui/router": {
+    "intro": [
+      "Опишите модели в `std/router`. Свяжите каждую с компонентом через `routeView` и соберите общий компонент через `routesView`. Для экранов приложения подключите стек или вкладки с независимой историей.",
+      "Define route models in `std/router`. Pair each with its component using `routeView` and assemble a shared component through `routesView`. Use a stack or tabs with independent histories for application screens."
+    ],
+    "calls": {
+      "RouterProvider": {
+        "returns": [
+          "Результат функции `body`. Внутри неё доступны роутер и область окна. После выполнения восстанавливается внешний контекст.",
+          "Result of `body`. It runs with the supplied router and window scope, restoring the enclosing context afterward."
+        ],
+        "params": {
+          "router": [
+            "Роутер, в котором зарегистрирован маршрут.",
+            "Router that owns the route."
+          ],
+          "scope": [
+            "Область состояния окна. Используйте её и для переходов, и для отрисовки.",
+            "Window state scope. Use it for both navigation and rendering."
+          ],
+          "body": [
+            "Постройте представление или ссылку в этом контексте.",
+            "Build a view or link in this context."
+          ]
+        }
+      },
+      "useRouter": {
+        "returns": [
+          "Роутер ближайшего `RouterProvider`.",
+          "Router from the nearest `RouterProvider`."
+        ],
+        "errors": [
+          "Без провайдера обязательный контекст отсутствует. Перенесите вызов внутрь `RouterProvider`.",
+          "Requires provider context. Call it inside `RouterProvider`."
+        ]
+      },
+      "routeView": {
+        "returns": [
+          "Связь маршрута с представлением. Переход при создании не выполняется.",
+          "A route-to-view binding. Creation does not navigate."
+        ],
+        "params": {
+          "options": [
+            "Маршрут, компонент и при необходимости обёртка и дочерние страницы.",
+            "Route, component, optional layout and child pages."
+          ],
+          "route": [
+            "Тот же объект `Route`, который зарегистрирован в роутере. Совпадения строк пути недостаточно.",
+            "The same `Route` object that was registered with the router. Matching path strings alone do not establish identity."
+          ],
+          "view": [
+            "В позиционной форме получает данные `Activation`.",
+            "Receives `Activation` in the positional overload."
+          ]
+        }
+      },
+      "routeViewGroup": {
+        "returns": [
+          "Группа с активностью, вычисляемой в текущей области. Доступна до запуска роутера.",
+          "Group with activity derived in the current scope. Can be created before router startup."
+        ],
+        "errors": [
+          "Пустая, слишком большая группа или повтор маршрута вызывают `panic`.",
+          "An empty or oversized group or repeated route triggers `panic`."
+        ],
+        "params": {
+          "options": [
+            "От 1 до 1024 разных представлений и общая обёртка.",
+            "From 1 to 1024 distinct bindings and a shared layout."
+          ]
+        }
+      },
+      "routesView(options)": {
+        "returns": [
+          "Компонент `fn(): Node` для JSX. При вызове выбирает самый глубокий открытый маршрут. При равной глубине выигрывает точный, затем последний равнозначный. При отсутствии открытых маршрутов показывает `otherwise`.",
+          "A `fn(): Node` JSX component. Each call selects the deepest open route. Exact matches win depth ties, then the last equally ranked view. With no open routes it shows `otherwise`."
+        ],
+        "params": {
+          "options": [
+            "Страницы, резервный экран и общая обёртка. Сохраните результат как `Pages` для `<Pages />`.",
+            "Pages, fallback and common layout. Save the result as `Pages` for `<Pages />`."
+          ]
+        }
+      },
+      "routesView(views,fallback)": {
+        "returns": [
+          "Готовый узел. Для позиционных связей цепочка идёт от родителя к детям через `Outlet`. Для декларативных страниц выбирается самое глубокое совпадение.",
+          "A rendered node. Positional bindings form a parent-first chain through `Outlet`. Declarative pages select the deepest match."
+        ],
+        "errors": [
+          "Без явного роутера требуется `RouterProvider`.",
+          "Without an explicit router this overload requires `RouterProvider`."
+        ],
+        "params": {
+          "views": [
+            "Связи маршрутов и компонентов в порядке объявления.",
+            "Route bindings in declaration order."
+          ],
+          "fallback": [
+            "Строит содержимое при отсутствии открытого экрана.",
+            "Builds content when no page is open."
+          ]
+        }
+      },
+      "routesView(router,views,fallback)": {
+        "returns": [
+          "Готовый узел. Для позиционных связей цепочка идёт от родителя к детям через `Outlet`. Для декларативных страниц выбирается самое глубокое совпадение.",
+          "A rendered node. Positional bindings form a parent-first chain through `Outlet`. Declarative pages select the deepest match."
+        ],
+        "params": {
+          "router": [
+            "Роутер, в котором зарегистрирован маршрут.",
+            "Router that owns the route."
+          ],
+          "views": [
+            "Связи маршрутов и компонентов в порядке объявления.",
+            "Route bindings in declaration order."
+          ],
+          "fallback": [
+            "Строит содержимое при отсутствии открытого экрана.",
+            "Builds content when no page is open."
+          ]
+        }
+      },
+      "Outlet": {
+        "returns": [
+          "Открытый дочерний экран в текущем родителе. При отсутствии вложенной страницы возвращает пустой узел.",
+          "Active child page of the current parent. Returns an empty node when no child is open."
+        ]
+      },
+      "withLayout": {
+        "returns": [
+          "Одна или несколько связей с обновлённой обёрткой. Маршруты сохраняют свою идентичность.",
+          "One or more bindings wrapped in a layout. Route identity is preserved."
+        ],
+        "params": {
+          "view": [
+            "Одна связь `routeView`.",
+            "One `routeView` binding."
+          ],
+          "layout": [
+            "Оборачивает готовый узел общим содержимым. По умолчанию возвращает его без изменений.",
+            "Wraps a built node in common UI. By default returns the node unchanged."
+          ],
+          "views": [
+            "Связи маршрутов и компонентов в порядке объявления.",
+            "Route bindings in declaration order."
+          ]
+        }
+      },
+      "useIsOpened": {
+        "returns": [
+          "Текущее реактивное значение `route.isOpened` в этой области.",
+          "Current reactive value of `route.isOpened` in this scope."
+        ],
+        "params": {
+          "route": [
+            "Тот же объект `Route`, который зарегистрирован в роутере. Совпадения строк пути недостаточно.",
+            "The same `Route` object that was registered with the router. Matching path strings alone do not establish identity."
+          ]
+        }
+      },
+      "Link": {
+        "returns": [
+          "Кнопка, открывающая маршрут в области ближайшего `RouterProvider`.",
+          "A button navigating in the nearest `RouterProvider` scope."
+        ],
+        "errors": [
+          "Требуется провайдер. При ошибке открытия вызывается `onError`.",
+          "Requires a provider. Opening failures go to `onError`."
+        ],
+        "params": {
+          "options": [
+            "Подпись, ключ, маршрут, параметры и обработчик ошибок.",
+            "Label, key, route, parameters and error callback."
+          ]
+        }
+      },
+      "useLink": {
+        "returns": [
+          "Адреса для внутреннего и внешнего перехода и действие `open` для собственного элемента.",
+          "Internal and external URLs plus an `open` action for a custom control."
+        ],
+        "errors": [
+          "Используйте внутри `RouterProvider`. Чужой маршрут или неверные параметры дают `Err`.",
+          "Use within `RouterProvider`. An unregistered route or invalid parameters yield `Err`."
+        ],
+        "params": {
+          "to": [
+            "Тот же объект `Route`, который зарегистрирован в роутере. Совпадения строк пути недостаточно.",
+            "The same `Route` object that was registered with the router. Matching path strings alone do not establish identity."
+          ],
+          "params": [
+            "Значения именованных частей пути до кодирования, например `id` равный `\"42\"`.",
+            "Unencoded values for named path segments, such as `id` set to `\"42\"`."
+          ],
+          "query": [
+            "По одному строковому значению на каждый ключ запроса. Для пустого набора используйте `Params.make()`.",
+            "One string value per query key. Use `Params.make()` for no query."
+          ]
+        }
+      },
+      "stackNavigator": {
+        "returns": [
+          "Стек с отдельной областью переходов. Для отдельного стека вызовите `start()`. В приложении подключите `applicationNavigation()` и `renderContent`.",
+          "Stack with its own transition scope. Call `start()` for a standalone stack. In an application wire `applicationNavigation()` and `renderContent`."
+        ],
+        "errors": [
+          "Непустой список `routes` при заданном `view` вызывает `panic`.",
+          "A nonempty `routes` list alongside `view` triggers `panic`."
+        ],
+        "params": {
+          "options": [
+            "Роутер, начальный адрес и либо `routes`, либо `view`.",
+            "Router, initial URL and either `routes` or `view`."
+          ]
+        }
+      },
+      "StackNavigator.applicationNavigation": {
+        "returns": [
+          "Настройки `UIApplication.navigation` с тем же роутером и текущей областью. Связывают системное действие возврата со стеком.",
+          "`UIApplication.navigation` settings using the same router and current scope. Connects host Back actions to the stack."
+        ]
+      },
+      "StackNavigator.renderContent": {
+        "returns": [
+          "Содержимое страницы в контексте роутера и границы перехода. Подходит для `UIApplication.view` с навигацией приложения.",
+          "Page content in a router context and transition boundary. Use for `UIApplication.view` with application navigation."
+        ],
+        "params": {
+          "fallback": [
+            "Строит содержимое при отсутствии открытого экрана.",
+            "Builds content when no page is open."
+          ]
+        }
+      },
+      "StackNavigator.render": {
+        "returns": [
+          "Представление отдельного стека в указанной области, включая настроенный заголовок.",
+          "Standalone stack view in the supplied scope including its configured header."
+        ],
+        "params": {
+          "scope": [
+            "Область состояния окна. Используйте её и для переходов, и для отрисовки.",
+            "Window state scope. Use it for both navigation and rendering."
+          ]
+        }
+      },
+      "StackNavigator.start": {
+        "returns": [
+          "Открывает `initialUrl` через замену при пустой истории. Для уже открытой страницы даёт `Ok(true)` без повторного перехода.",
+          "Replaces an empty history with `initialUrl`. An already open page yields `Ok(true)` without navigating again."
+        ],
+        "errors": [
+          "`Err` при ошибке адреса, неоднозначном или отсутствующем маршруте либо сбое `beforeOpen`.",
+          "`Err` for invalid addresses, missing or ambiguous routes, or a `beforeOpen` error."
+        ]
+      },
+      "StackNavigator.push": {
+        "purpose": [
+          "Добавляет адрес в историю. После возврата снова видна предыдущая страница.",
+          "Pushes a URL so Back returns to the previous page."
+        ],
+        "returns": [
+          "После `await` получаете `Ok(true)` при успехе, `Ok(false)` при отказе или отмене.",
+          "After `await`, expect `Ok(true)` on success and `Ok(false)` on refusal or cancellation."
+        ],
+        "errors": [
+          "`Err` при ошибке адреса, неоднозначном или отсутствующем маршруте либо сбое `beforeOpen`.",
+          "`Err` for invalid addresses, missing or ambiguous routes, or a `beforeOpen` error."
+        ],
+        "params": {
+          "url": [
+            "Внутренний адрес от `/`, включая при необходимости параметры запроса и фрагмент.",
+            "Internal URL starting with `/`, optionally including a query string and fragment."
+          ]
+        }
+      },
+      "StackNavigator.replace": {
+        "purpose": [
+          "Заменяет текущую страницу. Подходит для выхода с экрана входа после авторизации.",
+          "Replaces the current page. Useful for leaving sign-in after authentication."
+        ],
+        "returns": [
+          "После `await` получаете `Ok(true)` при успехе, `Ok(false)` при отказе или отмене.",
+          "After `await`, expect `Ok(true)` on success and `Ok(false)` on refusal or cancellation."
+        ],
+        "errors": [
+          "`Err` при ошибке адреса, неоднозначном или отсутствующем маршруте либо сбое `beforeOpen`.",
+          "`Err` for invalid addresses, missing or ambiguous routes, or a `beforeOpen` error."
+        ],
+        "params": {
+          "url": [
+            "Внутренний адрес от `/`, включая при необходимости параметры запроса и фрагмент.",
+            "Internal URL starting with `/`, optionally including a query string and fragment."
+          ]
+        }
+      },
+      "StackNavigator.back": {
+        "returns": [
+          "`Ok(true)` при возврате на предыдущую страницу. Без предыдущего адреса или при отмене даёт `Ok(false)`.",
+          "`Ok(true)` when returning to the previous page. No previous entry or cancellation gives `Ok(false)`."
+        ],
+        "errors": [
+          "`Err` при ошибке адреса, неоднозначном или отсутствующем маршруте либо сбое `beforeOpen`.",
+          "`Err` for invalid addresses, missing or ambiguous routes, or a `beforeOpen` error."
+        ]
+      },
+      "StackNavigator.snapshot": {
+        "returns": [
+          "Проверенная история роутера для сохранения позиции в стеке.",
+          "Validated router history for saving the stack position."
+        ],
+        "errors": [
+          "Некорректная версия, история, адрес или индекс дают `Err`. Учитывается лимит истории роутера и максимум 4096 записей в снимке.",
+          "Invalid version, history, URL or cursor yields `Err`. Both the router history limit and a 4096-entry snapshot cap apply."
+        ]
+      },
+      "StackNavigator.restore": {
+        "purpose": [
+          "Применяет снимок после проверки активного маршрута.",
+          "Applies a snapshot after checking the active route."
+        ],
+        "returns": [
+          "После `await` получаете `Ok(true)` при успехе, `Ok(false)` при отказе или отмене.",
+          "After `await`, expect `Ok(true)` on success and `Ok(false)` on refusal or cancellation."
+        ],
+        "errors": [
+          "Некорректная версия, история, адрес или индекс дают `Err`. Учитывается лимит истории роутера и максимум 4096 записей в снимке.",
+          "Invalid version, history, URL or cursor yields `Err`. Both the router history limit and a 4096-entry snapshot cap apply."
+        ],
+        "params": {
+          "snapshot": [
+            "Снимок из `snapshot()` этого роутера или совместимой конфигурации.",
+            "Snapshot from this router’s `snapshot()` or a compatible configuration."
+          ]
+        }
+      },
+      "topTabsNavigator": {
+        "returns": [
+          "Навигатор с предпочтением верхней панели. При адаптивной отрисовке телефон сохраняет нижнюю панель.",
+          "Navigator preferring a top bar. Adaptive rendering keeps the bar at the bottom on phones."
+        ],
+        "errors": [
+          "Недопустимое число вкладок, неверные или повторные идентификаторы и отсутствующий `initialId` вызывают `panic`.",
+          "Invalid counts, invalid or repeated IDs and a missing `initialId` trigger `panic`."
+        ],
+        "params": {
+          "options": [
+            "Вкладки, начальная вкладка и ключ панели.",
+            "Tabs, initial tab and bar key."
+          ]
+        }
+      },
+      "bottomTabsNavigator": {
+        "returns": [
+          "Навигатор с панелью у нижней границы.",
+          "Navigator with a bottom tab bar."
+        ],
+        "errors": [
+          "Недопустимое число вкладок, неверные или повторные идентификаторы и отсутствующий `initialId` вызывают `panic`.",
+          "Invalid counts, invalid or repeated IDs and a missing `initialId` trigger `panic`."
+        ],
+        "params": {
+          "options": [
+            "Вкладки, начальная вкладка и ключ панели.",
+            "Tabs, initial tab and bar key."
+          ]
+        }
+      },
+      "TabsNavigator.position": {
+        "returns": [
+          "Исходное предпочтение расположения вкладок до адаптации к окну.",
+          "Initial tab bar placement preference before viewport adaptation."
+        ]
+      },
+      "TabsNavigator.start": {
+        "returns": [
+          "Запускает стек выбранной вкладки и сохраняет существующую историю.",
+          "Starts the selected tab’s stack while preserving existing history."
+        ],
+        "errors": [
+          "`Err` при ошибке адреса, неоднозначном или отсутствующем маршруте либо сбое `beforeOpen`.",
+          "`Err` for invalid addresses, missing or ambiguous routes, or a `beforeOpen` error."
+        ]
+      },
+      "TabsNavigator.select": {
+        "returns": [
+          "После запуска стека выбирает вкладку и даёт `Ok(true)`. Неизвестный идентификатор, отказ или более новый выбор дают `Ok(false)`.",
+          "Selects the tab after stack startup and yields `Ok(true)`. Unknown IDs, refusals or a newer selection give `Ok(false)`."
+        ],
+        "errors": [
+          "`Err` при ошибке адреса, неоднозначном или отсутствующем маршруте либо сбое `beforeOpen`.",
+          "`Err` for invalid addresses, missing or ambiguous routes, or a `beforeOpen` error."
+        ],
+        "params": {
+          "id": [
+            "Постоянный идентификатор вкладки от 1 до 128 единиц UTF-16.",
+            "Stable tab ID from 1 through 128 UTF-16 units."
+          ]
+        }
+      },
+      "TabsNavigator.back": {
+        "returns": [
+          "Возврат внутри выбранной вкладки. На первой странице даёт `Ok(false)`.",
+          "Back within the selected tab. Yields `Ok(false)` on the first page."
+        ],
+        "errors": [
+          "`Err` при ошибке адреса, неоднозначном или отсутствующем маршруте либо сбое `beforeOpen`.",
+          "`Err` for invalid addresses, missing or ambiguous routes, or a `beforeOpen` error."
+        ]
+      },
+      "TabsNavigator.render": {
+        "returns": [
+          "Узел с выбранным стеком и панелью вкладок.",
+          "Node with the selected stack and tab bar."
+        ],
+        "params": {
+          "scope": [
+            "Область состояния окна. Используйте её и для переходов, и для отрисовки.",
+            "Window state scope. Use it for both navigation and rendering."
+          ]
+        }
+      },
+      "TabsNavigator.renderSized": {
+        "returns": [
+          "Размещает панель на выбранной границе с высотой панели телефона.",
+          "Places the bar at the configured edge with handset bar height."
+        ],
+        "params": {
+          "scope": [
+            "Область состояния окна. Используйте её и для переходов, и для отрисовки.",
+            "Window state scope. Use it for both navigation and rendering."
+          ],
+          "height": [
+            "Высота области в пунктах.",
+            "Viewport height in points."
+          ],
+          "bottomInset": [
+            "Нижний безопасный отступ в пунктах.",
+            "Bottom safe inset in points."
+          ]
+        }
+      },
+      "TabsNavigator.renderAdaptive": {
+        "returns": [
+          "Узел с учётом безопасных отступов. Верхняя панель доступна на планшете при полезной ширине от 700 пунктов.",
+          "Node respecting safe insets. A top bar is available on tablets with at least 700 usable points."
+        ],
+        "errors": [
+          "Недопустимые размеры или отступы возвращают `Err`.",
+          "Invalid viewport dimensions or insets yield `Err`."
+        ],
+        "params": {
+          "scope": [
+            "Область состояния окна. Используйте её и для переходов, и для отрисовки.",
+            "Window state scope. Use it for both navigation and rendering."
+          ],
+          "idiom": [
+            "`Phone` для телефона или `Pad` для планшета.",
+            "`Phone` for a handset or `Pad` for a tablet."
+          ],
+          "metrics": [
+            "Размеры окна и безопасные отступы в логических пунктах.",
+            "Viewport size and safe insets in logical points."
+          ]
+        }
+      },
+      "TabsNavigator.adaptiveContentHeight": {
+        "returns": [
+          "Высота за вычетом вертикальных отступов и панели вкладок, минимум ноль.",
+          "Height after vertical insets and the tab bar, clamped to zero."
+        ],
+        "errors": [
+          "Недопустимые размеры или отступы возвращают `Err`.",
+          "Invalid viewport dimensions or insets yield `Err`."
+        ],
+        "params": {
+          "idiom": [
+            "`Phone` для телефона или `Pad` для планшета.",
+            "`Phone` for a handset or `Pad` for a tablet."
+          ],
+          "metrics": [
+            "Размеры окна и безопасные отступы в логических пунктах.",
+            "Viewport size and safe insets in logical points."
+          ]
+        }
+      },
+      "TabsNavigator.validateSnapshot": {
+        "returns": [
+          "Нормализованные истории в порядке настроенных вкладок без изменения состояния.",
+          "Normalized histories in configured tab order without state changes."
+        ],
+        "errors": [
+          "Проверьте независимость роутеров и маршрутов, идентификаторы, версию и лимиты. Общие пределы составляют 4096 адресов и 1048576 единиц UTF-16.",
+          "Check router and route independence, IDs, version and limits. Combined limits are 4096 URLs and 1048576 UTF-16 units."
+        ],
+        "params": {
+          "snapshot": [
+            "Снимок всего набора вкладок.",
+            "Snapshot of the whole tab set."
+          ]
+        }
+      },
+      "TabsNavigator.snapshot": {
+        "returns": [
+          "Снимок выбранной вкладки и отдельных стеков для последующего восстановления.",
+          "Snapshot of the selection and individual stacks for later restoration."
+        ],
+        "errors": [
+          "Проверьте независимость роутеров и маршрутов, идентификаторы, версию и лимиты. Общие пределы составляют 4096 адресов и 1048576 единиц UTF-16.",
+          "Check router and route independence, IDs, version and limits. Combined limits are 4096 URLs and 1048576 UTF-16 units."
+        ]
+      },
+      "TabsNavigator.restore": {
+        "returns": [
+          "Подготавливает все стеки до применения. `Ok(false)` означает, что восстановление не было принято.",
+          "Prepares all stacks before applying. `Ok(false)` indicates restoration was declined."
+        ],
+        "errors": [
+          "Проверьте независимость роутеров и маршрутов, идентификаторы, версию и лимиты. Общие пределы составляют 4096 адресов и 1048576 единиц UTF-16.",
+          "Check router and route independence, IDs, version and limits. Combined limits are 4096 URLs and 1048576 UTF-16 units."
+        ],
+        "params": {
+          "snapshot": [
+            "Снимок всего набора вкладок.",
+            "Snapshot of the whole tab set."
+          ]
+        }
+      }
+    },
+    "types": {
+      "RouteView": {
+        "description": [
+          "Шаблон и состояние берутся из зарегистрированного маршрута. Сохраните связь один раз и используйте для всех окон.",
+          "Pattern and state come from the registered route. Create the binding once and reuse it across windows."
+        ],
+        "members": {
+          "route": [
+            "Тот же объект `Route`, который зарегистрирован в роутере. Совпадения строк пути недостаточно.",
+            "The same `Route` object that was registered with the router. Matching path strings alone do not establish identity."
+          ],
+          "view": [
+            "Строит узел по текущим данным `Activation`.",
+            "Build a node from the current `Activation`."
+          ]
+        }
+      },
+      "RouteViewOptions": {
+        "description": [
+          "Настройки одной страницы. Для параметров прочитайте `route.params` в компоненте.",
+          "Settings for one page. Read `route.params` in the component to access parameters."
+        ],
+        "members": {
+          "route": [
+            "Тот же объект `Route`, который зарегистрирован в роутере. Совпадения строк пути недостаточно.",
+            "The same `Route` object that was registered with the router. Matching path strings alone do not establish identity."
+          ],
+          "view": [
+            "Функция построения узла страницы.",
+            "Function building a page node."
+          ],
+          "layout": [
+            "Оборачивает готовый узел общим содержимым. По умолчанию возвращает его без изменений.",
+            "Wraps a built node in common UI. By default returns the node unchanged."
+          ],
+          "children": [
+            "Дочерние страницы. Добавьте `Outlet()` в представление родителя.",
+            "Child pages. Place `Outlet()` in the parent view."
+          ]
+        }
+      },
+      "RouteViewGroupOptions": {
+        "description": [
+          "Общая обёртка для нескольких страниц.",
+          "Shared layout for a set of pages."
+        ],
+        "members": {
+          "views": [
+            "Связи маршрутов и компонентов в порядке объявления.",
+            "Route bindings in declaration order."
+          ],
+          "layout": [
+            "Оборачивает готовый узел общим содержимым. По умолчанию возвращает его без изменений.",
+            "Wraps a built node in common UI. By default returns the node unchanged."
+          ]
+        }
+      },
+      "RouteViewGroup": {
+        "description": [
+          "Связанные страницы с общим оформлением и сигналами активности.",
+          "Related pages sharing a layout and activity signals."
+        ],
+        "members": {
+          "route": [
+            "Открыта или ожидает открытия хотя бы одна страница группы.",
+            "Whether any member is open or pending."
+          ],
+          "views": [
+            "Связи маршрутов и компонентов в порядке объявления.",
+            "Route bindings in declaration order."
+          ],
+          "layout": [
+            "Оборачивает готовый узел общим содержимым. По умолчанию возвращает его без изменений.",
+            "Wraps a built node in common UI. By default returns the node unchanged."
+          ]
+        }
+      },
+      "RouteViewEntry": {
+        "description": [
+          "Одна связь `RouteView` или группа `RouteViewGroup` в списке страниц.",
+          "A `RouteView` or `RouteViewGroup` in the page list."
+        ]
+      },
+      "RoutesViewOptions": {
+        "description": [
+          "Описание компонента, выбирающего экран по открытым маршрутам.",
+          "Definition of a component that selects a page from open routes."
+        ],
+        "members": {
+          "routes": [
+            "Представления и группы. Для выбора учитывается глубина конкретной открытой страницы.",
+            "Views and groups. Selection uses the depth of the matching page."
+          ],
+          "otherwise": [
+            "Строит содержимое при отсутствии открытого экрана.",
+            "Builds content when no page is open."
+          ],
+          "layout": [
+            "Общая обёртка применяется и к резервной странице.",
+            "Common layout, also applied to the fallback."
+          ]
+        }
+      },
+      "LinkOptions": {
+        "description": [
+          "Параметры навигационной кнопки.",
+          "Options for a navigation button."
+        ],
+        "members": {
+          "key": [
+            "Постоянный ключ узла. Для интерактивных элементов используйте уникальные ненулевые ключи. Строку из JSX можно воспроизвести через `uiKey`.",
+            "Stable node key. Give interactive elements unique nonzero keys. Reproduce a JSX string key with `uiKey`."
+          ],
+          "to": [
+            "Тот же объект `Route`, который зарегистрирован в роутере. Совпадения строк пути недостаточно.",
+            "The same `Route` object that was registered with the router. Matching path strings alone do not establish identity."
+          ],
+          "text": [
+            "Видимая подпись кнопки.",
+            "Visible button label."
+          ],
+          "params": [
+            "Значения именованных частей пути до кодирования, например `id` равный `\"42\"`.",
+            "Unencoded values for named path segments, such as `id` set to `\"42\"`."
+          ],
+          "query": [
+            "По одному строковому значению на каждый ключ запроса. Для пустого набора используйте `Params.make()`.",
+            "One string value per query key. Use `Params.make()` for no query."
+          ],
+          "onError": [
+            "Получает текст `Err` при переходе. Отказ `Ok(false)` ошибкой не считается.",
+            "Receives the navigation `Err` message. A declined `Ok(false)` is not an error."
+          ]
+        }
+      },
+      "RouteLink": {
+        "description": [
+          "Два представления адреса и функция открытия в области провайдера.",
+          "Two forms of a URL and an opener bound to the provider scope."
+        ],
+        "members": {
+          "path": [
+            "Внутренняя ссылка с пробелами как `%20`.",
+            "Internal URL with spaces encoded as `%20`."
+          ],
+          "wirePath": [
+            "Форма внешнего запроса с пробелами как `+`.",
+            "Form-encoded external URL with spaces as `+`."
+          ],
+          "open": [
+            "Открывает адрес в сохранённой области. Если область уже закрыта, вернёт `Err`.",
+            "Navigates in the captured scope. A disposed scope yields `Err`."
+          ]
+        }
+      },
+      "StackOptions": {
+        "description": [
+          "Стек с одной историей и собственным начальным адресом.",
+          "Stack with one history and its own initial URL."
+        ],
+        "members": {
+          "router": [
+            "Роутер, в котором зарегистрирован маршрут.",
+            "Router that owns the route."
+          ],
+          "routes": [
+            "Связи маршрутов и компонентов в порядке объявления.",
+            "Route bindings in declaration order."
+          ],
+          "view": [
+            "Готовая функция экрана, например результат `routesView`. Для неё оставьте `routes` пустым.",
+            "Ready page function such as the result of `routesView`. Leave `routes` empty when providing it."
+          ],
+          "initialUrl": [
+            "Адрес `start()` при пустой истории.",
+            "URL opened by `start()` for empty history."
+          ],
+          "headerShown": [
+            "Показывать заголовок с возвратом при наличии предыдущего адреса.",
+            "Show a header with Back when history permits."
+          ],
+          "backKey": [
+            "Уникальный ключ действия возврата.",
+            "Unique back action key."
+          ],
+          "backLabel": [
+            "Подпись действия возврата в языке приложения.",
+            "Back label in your app’s language."
+          ]
+        }
+      },
+      "StackNavigator": {
+        "description": [
+          "Одна история экранов. Создайте один раз на стек, чтобы сохранять состояние при отрисовке.",
+          "One screen history. Create once per stack to retain state across renders."
+        ],
+        "members": {
+          "router": [
+            "Роутер, в котором зарегистрирован маршрут.",
+            "Router that owns the route."
+          ],
+          "routes": [
+            "Связи маршрутов и компонентов в порядке объявления.",
+            "Route bindings in declaration order."
+          ]
+        }
+      },
+      "Tab": {
+        "description": [
+          "Вкладка со своим стеком. Для сохранения истории выделите ей отдельный роутер и отдельные модели маршрутов.",
+          "Tab with a stack. Give it a dedicated router and route models to support history snapshots."
+        ],
+        "members": {
+          "id": [
+            "Постоянный идентификатор вкладки от 1 до 128 единиц UTF-16.",
+            "Stable tab ID from 1 through 128 UTF-16 units."
+          ],
+          "label": [
+            "Подпись вкладки.",
+            "Tab label."
+          ],
+          "stack": [
+            "Стек этой вкладки.",
+            "This tab’s stack."
+          ]
+        }
+      },
+      "TabPosition": {
+        "description": [
+          "Предпочтительное положение панели вкладок.",
+          "Preferred tab bar position."
+        ],
+        "members": {
+          "Bottom": [
+            "У нижнего края.",
+            "At the bottom edge."
+          ],
+          "Top": [
+            "У верхнего края.",
+            "At the top edge."
+          ]
+        }
+      },
+      "TabsOptions": {
+        "description": [
+          "Неизменяемая конфигурация вкладок при создании навигатора.",
+          "Tab configuration at navigator creation."
+        ],
+        "members": {
+          "key": [
+            "Постоянный ключ узла. Для интерактивных элементов используйте уникальные ненулевые ключи. Строку из JSX можно воспроизвести через `uiKey`.",
+            "Stable node key. Give interactive elements unique nonzero keys. Reproduce a JSX string key with `uiKey`."
+          ],
+          "tabs": [
+            "От 1 до 128 вкладок с уникальными идентификаторами.",
+            "From 1 to 128 tabs with unique IDs."
+          ],
+          "initialId": [
+            "Идентификатор существующей вкладки при запуске.",
+            "ID of an existing tab to show on startup."
+          ]
+        }
+      },
+      "TabsNavigator": {
+        "description": [
+          "Навигатор с отдельной историей каждой вкладки.",
+          "Navigator with per-tab histories."
+        ],
+        "members": {
+          "tabs": [
+            "От 1 до 128 вкладок с уникальными идентификаторами.",
+            "From 1 to 128 tabs with unique IDs."
+          ],
+          "selected": [
+            "Сигнал текущего идентификатора. Для смены используйте `select`.",
+            "Current tab ID signal. Call `select` to change it."
+          ]
+        }
+      },
+      "TabSnapshot": {
+        "description": [
+          "Сохранённая история одной вкладки.",
+          "Saved history of a single tab."
+        ],
+        "members": {
+          "id": [
+            "Постоянный идентификатор вкладки от 1 до 128 единиц UTF-16.",
+            "Stable tab ID from 1 through 128 UTF-16 units."
+          ],
+          "router": [
+            "Снимок роутера вкладки.",
+            "Snapshot of the tab’s router."
+          ]
+        }
+      },
+      "TabsNavigatorSnapshot": {
+        "description": [
+          "Истории всех вкладок и текущий выбор.",
+          "All tab histories and current selection."
+        ],
+        "members": {
+          "version": [
+            "Поддерживается версия `1`.",
+            "Supported version is `1`."
+          ],
+          "selectedId": [
+            "Идентификатор открытой вкладки.",
+            "ID of the active tab."
+          ],
+          "tabs": [
+            "По одному снимку на каждую настроенную вкладку.",
+            "One snapshot per configured tab."
+          ]
+        }
+      }
+    }
+  },
+  "std/mobile_navigation_layout": {
+    "intro": [
+      "Для собственного мобильного контейнера передайте размеры и безопасные отступы хоста. Геометрия рассчитывается в логических пунктах. Для готовых вкладок используйте `TabsNavigator.renderAdaptive`.",
+      "Supply host size and safe insets for a custom mobile container. Geometry uses logical points. For built-in tabs use `TabsNavigator.renderAdaptive`."
+    ],
+    "types": {
+      "MobileNavigationMetrics": {
+        "description": [
+          "Размеры окна и безопасные отступы в логических пунктах.",
+          "Viewport size and safe insets in logical points."
+        ],
+        "members": {
+          "width": [
+            "Полная ширина окна до вычета отступов.",
+            "Full viewport width before insets."
+          ],
+          "height": [
+            "Полная высота окна до вычета отступов.",
+            "Full viewport height before insets."
+          ],
+          "topInset": [
+            "Верхний отступ.",
+            "Top inset."
+          ],
+          "bottomInset": [
+            "Нижний отступ.",
+            "Bottom inset."
+          ],
+          "leftInset": [
+            "Левый отступ.",
+            "Left inset."
+          ],
+          "rightInset": [
+            "Правый отступ.",
+            "Right inset."
+          ]
+        }
+      },
+      "MobileIdiom": {
+        "description": [
+          "Класс устройства, который сообщает хост.",
+          "Device class supplied by the host."
+        ],
+        "members": {
+          "Phone": [
+            "Телефон.",
+            "Phone."
+          ],
+          "Pad": [
+            "Планшет.",
+            "Tablet."
+          ]
+        }
+      },
+      "MobileWidthClass": {
+        "description": [
+          "Класс полезной ширины после вычета отступов.",
+          "Width class after horizontal insets."
+        ],
+        "members": {
+          "Compact": [
+            "Меньше 700 пунктов.",
+            "Below 700 points."
+          ],
+          "Regular": [
+            "От 700 пунктов.",
+            "At least 700 points."
+          ]
+        }
+      },
+      "MobileOrientation": {
+        "description": [
+          "Ориентация полной области окна.",
+          "Orientation of the full viewport."
+        ],
+        "members": {
+          "Landscape": [
+            "Ширина больше высоты.",
+            "Wider than tall."
+          ],
+          "Portrait": [
+            "Высота не меньше ширины.",
+            "At least as tall as wide."
+          ]
+        }
+      },
+      "MobileTabPlacement": {
+        "description": [
+          "Рекомендуемое положение панели вкладок.",
+          "Recommended tab bar placement."
+        ],
+        "members": {
+          "Bottom": [
+            "Внизу.",
+            "At the bottom."
+          ],
+          "Top": [
+            "Вверху.",
+            "At the top."
+          ]
+        }
+      },
+      "MobileSplitMode": {
+        "description": [
+          "Число одновременно видимых колонок.",
+          "Number of concurrently visible columns."
+        ],
+        "members": {
+          "Single": [
+            "Один экран.",
+            "One pane."
+          ],
+          "TwoColumn": [
+            "Две колонки.",
+            "Two panes."
+          ],
+          "ThreeColumn": [
+            "Три колонки.",
+            "Three panes."
+          ]
+        }
+      }
+    },
+    "calls": {
+      "validateMetrics": {
+        "returns": [
+          "`Ok(null)` для допустимой области и отступов.",
+          "`Ok(null)` for a valid viewport and insets."
+        ],
+        "errors": [
+          "Каждый размер должен быть положительным и не больше `100000` пунктов. Отступы неотрицательны и оставляют место содержимому.",
+          "Dimensions must be positive and at most `100000` points. Insets must be nonnegative and leave space for content."
+        ],
+        "params": {
+          "metrics": [
+            "Размеры окна и безопасные отступы в логических пунктах.",
+            "Viewport size and safe insets in logical points."
+          ]
+        }
+      },
+      "widthClass": {
+        "returns": [
+          "`Regular` при полезной ширине от 700 пунктов, иначе `Compact`.",
+          "`Regular` at 700 usable points and above, otherwise `Compact`."
+        ],
+        "params": {
+          "metrics": [
+            "Размеры окна и безопасные отступы в логических пунктах.",
+            "Viewport size and safe insets in logical points."
+          ]
+        }
+      },
+      "orientation": {
+        "returns": [
+          "Ориентация по полным размерам. Квадратное окно считается портретным.",
+          "Orientation from full dimensions. A square viewport counts as portrait."
+        ],
+        "params": {
+          "metrics": [
+            "Размеры окна и безопасные отступы в логических пунктах.",
+            "Viewport size and safe insets in logical points."
+          ]
+        }
+      },
+      "tabPlacement": {
+        "returns": [
+          "`Top` для планшета с полезной шириной от 700 при `preferTop`. В остальных случаях `Bottom`.",
+          "`Top` for a tablet at 700 usable points and above when `preferTop` is set. Otherwise `Bottom`."
+        ],
+        "params": {
+          "metrics": [
+            "Размеры окна и безопасные отступы в логических пунктах.",
+            "Viewport size and safe insets in logical points."
+          ],
+          "idiom": [
+            "`Phone` для телефона или `Pad` для планшета.",
+            "`Phone` for a handset or `Pad` for a tablet."
+          ],
+          "preferTop": [
+            "Разрешить верхнее расположение вкладок.",
+            "Allow top placement."
+          ]
+        }
+      },
+      "sidebarRecommended": {
+        "returns": [
+          "`true` на планшете с полезной шириной от 1000 пунктов. Приложение само выбирает вид боковой панели.",
+          "`true` on a tablet with at least 1000 usable points. The app chooses the sidebar design."
+        ],
+        "params": {
+          "metrics": [
+            "Размеры окна и безопасные отступы в логических пунктах.",
+            "Viewport size and safe insets in logical points."
+          ],
+          "idiom": [
+            "`Phone` для телефона или `Pad` для планшета.",
+            "`Phone` for a handset or `Pad` for a tablet."
+          ]
+        }
+      },
+      "splitMode": {
+        "returns": [
+          "Телефон всегда показывает одну колонку. На планшете при полезной ширине от 700 доступно две, от 1200 доступны три.",
+          "Phones always get one column. Tablets get two at 700 usable points and three at 1200."
+        ],
+        "params": {
+          "metrics": [
+            "Размеры окна и безопасные отступы в логических пунктах.",
+            "Viewport size and safe insets in logical points."
+          ],
+          "idiom": [
+            "`Phone` для телефона или `Pad` для планшета.",
+            "`Phone` for a handset or `Pad` for a tablet."
+          ]
+        }
+      },
+      "tabBarHeight": {
+        "returns": [
+          "Высота панели без отступов. На телефоне 56 пунктов, на планшете 48.",
+          "Bar height before insets. Phones use 56 points and tablets 48."
+        ],
+        "params": {
+          "idiom": [
+            "`Phone` для телефона или `Pad` для планшета.",
+            "`Phone` for a handset or `Pad` for a tablet."
+          ]
+        }
+      },
+      "contentHeight": {
+        "returns": [
+          "Вычитает из высоты окна вертикальные безопасные отступы и высоту панели. Минимум ноль.",
+          "Subtracts vertical safe insets and tab bar height from the viewport height. Minimum zero."
+        ],
+        "errors": [
+          "Каждый размер должен быть положительным и не больше `100000` пунктов. Отступы неотрицательны и оставляют место содержимому.",
+          "Dimensions must be positive and at most `100000` points. Insets must be nonnegative and leave space for content."
+        ],
+        "params": {
+          "metrics": [
+            "Размеры окна и безопасные отступы в логических пунктах.",
+            "Viewport size and safe insets in logical points."
+          ],
+          "idiom": [
+            "`Phone` для телефона или `Pad` для планшета.",
+            "`Phone` for a handset or `Pad` for a tablet."
+          ]
+        }
+      },
+      "preservesSelection": {
+        "returns": [
+          "`true`, когда идентификаторы и их порядок совпадают и текущая вкладка присутствует.",
+          "`true` when IDs and order match and the current selection is present."
+        ],
+        "params": {
+          "previousTabs": [
+            "Идентификаторы до перестройки.",
+            "IDs before reconfiguration."
+          ],
+          "nextTabs": [
+            "Идентификаторы после перестройки.",
+            "IDs after reconfiguration."
+          ],
+          "selected": [
+            "Выбранная вкладка.",
+            "Selected tab ID."
+          ]
+        }
+      }
+    }
   }
 }
