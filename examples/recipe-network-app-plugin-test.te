@@ -1,0 +1,27 @@
+import { App, Plugin, Response } from "std/app";
+import { HttpRequest } from "std/http1_request";
+import { clone } from "std/memory";
+import { expect } from "std/testing";
+import { fromUtf8 } from "std/text";
+
+fn get(path: string): HttpRequest => new HttpRequest {
+    method: "GET",
+    target: path,
+    version: "HTTP/1.1",
+    headers: [],
+    body: [],
+    keepAlive: false,
+};
+
+test "mount a reusable plugin under a versioned path" {
+    const catalog = Plugin.make("catalog").get("/books", _ctx => Response.text("Shelf"));
+    const app = App.make("library")
+        .group("/v1", api => api.use(clone(catalog)))
+        .fallback(_ctx => Ok(Response.empty(404)));
+
+    const reply = app.dispatch(get("/v1/books"));
+    expect(reply.status).toBe(200);
+    expect(fromUtf8(&reply.body)?).toBe("Shelf");
+    expect(app.dispatch(get("/books")).status).toBe(404);
+    expect(app.tryGet("/v1/books", _ctx => Response.text("duplicate"))).toBeErr();
+}

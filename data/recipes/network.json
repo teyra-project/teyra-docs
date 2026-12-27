@@ -683,5 +683,83 @@
       "`rename` sets the title to `Orbit`, `archive` reaches `unmatched`, and the two-byte attachment goes to `binary` without JSON parsing."
     ],
     "guide": "network/websocket"
+  },
+  {
+    "module": "std/app",
+    "symbols": [
+      "App.onBeforeHandle",
+      "App.onAfterHandle",
+      "Context.header",
+      "Response.empty",
+      "Response.withHeader",
+      "Response.text",
+      "App.dispatch"
+    ],
+    "question": [
+      "Как проверить заголовок перед обработчиком и добавить свой заголовок в ответ?",
+      "How do I check a header before the handler and add a response header?"
+    ],
+    "answer": [
+      "В `onBeforeHandle` верните ранний ответ `400`, когда `X-Api-Version` отсутствует. `Ok(null)` пропустит запрос дальше. В `onAfterHandle` добавьте `X-Service` к копии ответа.",
+      "Return an early `400` from `onBeforeHandle` if `X-Api-Version` is absent. `Ok(null)` lets the request continue. Add `X-Service` to a copy of the response in `onAfterHandle`."
+    ],
+    "file": "recipe-network-app-hooks-test.te",
+    "expect": [
+      "Без заголовка ответ пустой со статусом `400`. С заголовком в нижнем регистре запрос получает `200`, текст `ready` и поле `X-Service`.",
+      "The missing header produces an empty `400`. A lowercase header name is recognized, so the response contains `200`, the text `ready` and `X-Service`."
+    ],
+    "guide": "network/server"
+  },
+  {
+    "module": "std/app",
+    "symbols": [
+      "Plugin.make",
+      "Plugin.get",
+      "App.group",
+      "App.use",
+      "App.fallback",
+      "App.tryGet",
+      "App.dispatch"
+    ],
+    "question": [
+      "Как добавить версии API без повторения префикса в каждом пути?",
+      "How do I version an API without repeating a prefix on every path?"
+    ],
+    "answer": [
+      "Объедините связанные маршруты в `Plugin`. Подключите его через `use` внутри `group(\"/v1\", ...)`. Для неизвестных путей добавьте `fallback`. Проверьте повторную регистрацию через `tryGet`.",
+      "Group related routes in a `Plugin`. Mount it with `use` inside `group(\"/v1\", ...)`. Configure a `fallback` for missing paths and test a duplicate registration with `tryGet`."
+    ],
+    "file": "recipe-network-app-plugin-test.te",
+    "expect": [
+      "Путь `/v1/books` возвращает `Shelf`. Запрос без префикса `/books` даёт `404`. Повторная регистрация `GET /v1/books` возвращает `Err`.",
+      "`/v1/books` returns `Shelf`. The unprefixed `/books` returns `404`. A duplicate registration of `GET /v1/books` yields `Err`."
+    ],
+    "guide": "network/server"
+  },
+  {
+    "module": "std/app",
+    "symbols": [
+      "App.post",
+      "Context.bodyJson",
+      "HttpError.make",
+      "App.onError",
+      "Response.text",
+      "Response.withStatus",
+      "Response.empty"
+    ],
+    "question": [
+      "Как различать ошибку формата JSON и отсутствие обязательного поля?",
+      "How do I distinguish malformed JSON from a missing required field?"
+    ],
+    "answer": [
+      "Прочитайте `bodyJson()` и проверьте наличие заголовка заметки. Для пустого `title` верните `HttpError` с кодом `TitleRequired`. В `onError` сохраните HTTP-статус и отдайте клиенту только короткий код.",
+      "Read `bodyJson()` and check the note title. For an empty `title`, return an `HttpError` with the code `TitleRequired`. Preserve the HTTP status in `onError` and return just the short code."
+    ],
+    "file": "recipe-network-app-errors-test.te",
+    "expect": [
+      "Незавершённый JSON даёт `400` и `InvalidJson`, объект `{}` даёт `422` и `TitleRequired`. Объект с заголовком получает `201`.",
+      "Incomplete JSON gives `400` and `InvalidJson`. An empty object `{}` produces `422` and `TitleRequired`. Supplying a title yields `201`."
+    ],
+    "guide": "network/server"
   }
 ]

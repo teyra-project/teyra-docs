@@ -2662,12 +2662,1296 @@
           "Если запрос не соответствует схеме, ошибка возвращается до вызова обработчика. Ошибки регистрации проверяйте через `compile()`.",
           "Requests that fail schema validation are rejected before the handler runs. Check registration errors with `compile()`."
         ]
+      },
+      "App.name": {
+        "returns": [
+          "Имя, переданное в `App.make`. Используйте для подписей в диагностике.",
+          "The name supplied to `App.make`, useful when labeling diagnostics."
+        ]
+      },
+      "App.onBeforeHandle": {
+        "returns": [
+          "Регистрирует проверку для выбранного маршрута. Ранний ответ позволяет пропустить основной обработчик.",
+          "Registers a check for the matched route. An early response bypasses the main handler."
+        ],
+        "params": {
+          "hook": [
+            "Проверьте данные запроса и верните `Ok(null)` для продолжения, `Ok(response)` для раннего ответа или `Err(error)`.",
+            "Inspect the request and return `Ok(null)` to continue, `Ok(response)` to end early or `Err(error)`."
+          ]
+        }
+      },
+      "App.onRequest": {
+        "returns": [
+          "Регистрирует проверку запроса до вызова маршрута. Подходит для общей политики, которую должны проходить входящие запросы.",
+          "Registers a check before route handling. Use it for policies shared by incoming requests."
+        ],
+        "params": {
+          "hook": [
+            "Для продолжения цепочки верните `Ok(null)`. Чтобы сразу ответить клиенту, верните `Ok(response)`.",
+            "Return `Ok(null)` to continue the chain or `Ok(response)` to answer immediately."
+          ]
+        }
+      },
+      "App.onAfterHandle": {
+        "returns": [
+          "Добавляет обработку уже подготовленного ответа, например общий заголовок. Может изменить и ранний ответ из `onBeforeHandle`.",
+          "Adds a step for an already prepared response, such as attaching a common header. Can also change an early response from `onBeforeHandle`."
+        ],
+        "params": {
+          "hook": [
+            "Принимает ссылки на контекст и ответ. Для добавления заголовка верните `Ok(clone(response).withHeader(...))`.",
+            "Receives borrowed context and response values. To add a header, return `Ok(clone(response).withHeader(...))`."
+          ]
+        }
+      },
+      "App.onError": {
+        "returns": [
+          "Задаёт обработку `HttpError`. Используйте для единого формата ошибок запроса, включая ошибки декодирования.",
+          "Sets how `HttpError` is handled. Use it for a shared failure format including decoding errors."
+        ],
+        "params": {
+          "hook": [
+            "Получает контекст и ошибку. Для сохранения статуса укажите `error.status` в возвращаемом ответе.",
+            "Receives the context and error. To preserve the original status, use `error.status` in the returned response."
+          ]
+        }
+      },
+      "App.fallback": {
+        "returns": [
+          "Задаёт ответ, когда ни один маршрут не подходит по пути и методу.",
+          "Supplies a response when no route matches the path and method."
+        ],
+        "params": {
+          "handler": [
+            "Принимает `Context` запроса и возвращает `Result<Response, HttpError>`.",
+            "Receives the request `Context` and returns a `Result<Response, HttpError>`."
+          ]
+        }
+      },
+      "App.group": {
+        "returns": [
+          "Объединяет маршруты под общим префиксом. При вложении групп префиксы складываются.",
+          "Registers routes under one prefix. Nested groups combine their prefixes."
+        ],
+        "params": {
+          "prefix": [
+            "Общий префикс путей, например `/v1`.",
+            "Shared route prefix, such as `/v1`."
+          ],
+          "builder": [
+            "Получает приложение группы. Верните его после регистрации обработчиков или подключения плагинов.",
+            "Receives the grouped app. Return it after adding routes or mounting plugins."
+          ]
+        }
+      },
+      "App.use": {
+        "returns": [
+          "Подключает маршруты и обработчики плагина в текущей группе.",
+          "Mounts a plugin’s routes and handlers in the current group."
+        ],
+        "params": {
+          "plugin": [
+            "Подготовленный `Plugin`. Если используете один экземпляр в нескольких местах, передайте копию через `clone`.",
+            "Prepared `Plugin`. Pass a copy through `clone` when mounting the same instance in multiple places."
+          ]
+        }
+      },
+      "App.environment": {
+        "returns": [
+          "Текущий режим приложения. `App.make` выбирает `Production`.",
+          "Current app mode. `App.make` defaults to `Production`."
+        ]
+      },
+      "App.setEnvironment": {
+        "returns": [
+          "Возвращает приложение после настройки режима. Установите `Development` перед подключением инструментов разработки.",
+          "Returns the app after setting its mode. Set `Development` before enabling development features."
+        ],
+        "params": {
+          "environment": [
+            "`Environment.Development` или `Environment.Production`.",
+            "`Environment.Development` or `Environment.Production`."
+          ]
+        }
+      },
+      "Plugin.make": {
+        "returns": [
+          "Создаёт пустой набор маршрутов и обработчиков, который можно подключить через `App.use`.",
+          "Creates an empty collection of routes and hooks that can be mounted with `App.use`."
+        ],
+        "params": {
+          "name": [
+            "Имя группы функциональности, например `catalog`.",
+            "A feature name, for example `catalog`."
+          ]
+        }
+      },
+      "Plugin.name": {
+        "returns": [
+          "Имя, заданное через `Plugin.make`.",
+          "Name supplied to `Plugin.make`."
+        ]
+      },
+      "Plugin.group": {
+        "returns": [
+          "Добавляет префикс только ко вложенным маршрутам этого плагина.",
+          "Adds a prefix to the nested plugin routes."
+        ],
+        "params": {
+          "prefix": [
+            "Общий префикс путей, например `/v1`.",
+            "Shared route prefix, such as `/v1`."
+          ],
+          "builder": [
+            "Получает и возвращает плагин с маршрутами группы.",
+            "Receives and returns the plugin containing the group’s routes."
+          ]
+        }
+      },
+      "Plugin.use": {
+        "returns": [
+          "Включает другой плагин в текущий набор маршрутов и обработчиков.",
+          "Includes another plugin in this set of routes and handlers."
+        ],
+        "params": {
+          "plugin": [
+            "Подготовленный `Plugin`. Если используете один экземпляр в нескольких местах, передайте копию через `clone`.",
+            "Prepared `Plugin`. Pass a copy through `clone` when mounting the same instance in multiple places."
+          ]
+        }
+      },
+      "Response.make": {
+        "returns": [
+          "Создаёт ответ без тела и заголовков с выбранным статусом.",
+          "Builds a response with the supplied status, empty body and no headers."
+        ],
+        "params": {
+          "status": [
+            "Код HTTP-ответа, например `201` после создания ресурса.",
+            "HTTP status such as `201` after creating a resource."
+          ]
+        }
+      },
+      "Response.empty": {
+        "returns": [
+          "Возвращает пустой ответ. Подходит для `204`, когда клиенту достаточно статуса.",
+          "Returns an empty response. Useful for `204` when the client only needs a status."
+        ],
+        "params": {
+          "status": [
+            "Код HTTP-ответа, например `201` после создания ресурса.",
+            "HTTP status such as `201` after creating a resource."
+          ]
+        }
+      },
+      "Response.text": {
+        "returns": [
+          "Ответ `200` с типом `text/plain` и телом в UTF-8.",
+          "A `200` response with `text/plain` content and a UTF-8 body."
+        ],
+        "params": {
+          "text": [
+            "Обычный текст ответа.",
+            "Plain text to return."
+          ]
+        },
+        "errors": [
+          "Ошибка преобразования текста в UTF-8 даёт `HttpError.internal()`.",
+          "Failure to encode the text as UTF-8 yields `HttpError.internal()`."
+        ]
+      },
+      "Response.html": {
+        "returns": [
+          "Ответ `200` с типом `text/html` и телом в UTF-8.",
+          "A `200` response with `text/html` content and a UTF-8 body."
+        ],
+        "params": {
+          "text": [
+            "Готовая разметка HTML. Метод не экранирует вставленные значения.",
+            "Complete HTML markup. The method does not escape interpolated values."
+          ]
+        },
+        "errors": [
+          "Ошибка преобразования текста в UTF-8 даёт `HttpError.internal()`.",
+          "Failure to encode the text as UTF-8 yields `HttpError.internal()`."
+        ]
+      },
+      "Response.json": {
+        "returns": [
+          "Сериализует значение и готовит ответ `200` с типом `application/json`.",
+          "Serializes the value and prepares a `200` response with `application/json`."
+        ],
+        "params": {
+          "value": [
+            "Значение `Json`. Если строка уже содержит JSON-документ, вызовите `jsonText`.",
+            "A `Json` value. If a string already holds a serialized document, use `jsonText`."
+          ]
+        },
+        "errors": [
+          "Сбой сериализации даёт внутреннюю ошибку HTTP.",
+          "Serialization failure produces an internal HTTP error."
+        ]
+      },
+      "Response.jsonText": {
+        "returns": [
+          "Проверяет готовую JSON-строку и сохраняет её исходное представление в теле ответа `200`.",
+          "Validates a serialized JSON string and preserves its original text in the `200` response body."
+        ],
+        "params": {
+          "text": [
+            "Строка с готовым JSON-документом.",
+            "String containing an already serialized JSON document."
+          ]
+        },
+        "errors": [
+          "Невалидный JSON ответа даёт `500` с кодом `InvalidResponse`.",
+          "Invalid response JSON yields `500` with code `InvalidResponse`."
+        ]
+      },
+      "Response.bytes": {
+        "returns": [
+          "Копирует байты в ответ `200`. Если клиенту нужен тип содержимого, задайте `Content-Type` через `withHeader`.",
+          "Copies bytes into a `200` response. Use `withHeader` to specify `Content-Type` when needed."
+        ],
+        "params": {
+          "body": [
+            "Двоичное содержимое, например байты изображения.",
+            "Binary payload, such as image bytes."
+          ]
+        }
+      },
+      "Response.withHeader": {
+        "returns": [
+          "Принимает ответ по перемещению и возвращает его с указанным заголовком. Последнее значение для этого имени заменяет старое.",
+          "Consumes the response and returns it with the specified header. The latest value replaces the previous one for that name."
+        ],
+        "params": {
+          "name": [
+            "Имя заголовка. Замена выполняется без учёта регистра.",
+            "Header name. Matching for replacement is case-insensitive."
+          ],
+          "value": [
+            "Новое значение поля без имени заголовка.",
+            "New value without the header name."
+          ]
+        }
+      },
+      "Response.setHeader": {
+        "returns": [
+          "Обновляет заголовок на месте в изменяемом ответе. При отсутствии заголовка добавляет его.",
+          "Updates a mutable response in place, adding the header if it does not exist."
+        ],
+        "params": {
+          "name": [
+            "Имя заголовка. Замена выполняется без учёта регистра.",
+            "Header name. Matching for replacement is case-insensitive."
+          ],
+          "value": [
+            "Новое значение поля без имени заголовка.",
+            "New value without the header name."
+          ]
+        }
+      },
+      "Response.withStatus": {
+        "returns": [
+          "Принимает ответ по перемещению и возвращает его с новым статусом. Заголовки и тело сохраняются.",
+          "Consumes the response and returns it with a new status. Preserves its headers and body."
+        ],
+        "params": {
+          "status": [
+            "Код HTTP-ответа, например `201` после создания ресурса.",
+            "HTTP status such as `201` after creating a resource."
+          ]
+        }
+      },
+      "Context.method": {
+        "returns": [
+          "HTTP-метод исходного запроса по ссылке, например `GET`.",
+          "Borrowed HTTP method of the original request, such as `GET`."
+        ]
+      },
+      "Context.target": {
+        "returns": [
+          "Исходная цель запроса вместе со строкой запроса, например `/notes?limit=10`. Для одного пути используйте `ctx.path`.",
+          "Original request target including the query, such as `/notes?limit=10`. Use `ctx.path` for the path alone."
+        ]
+      },
+      "Context.version": {
+        "returns": [
+          "Версия протокола HTTP входящего запроса по ссылке.",
+          "Borrowed HTTP version from the request."
+        ]
+      },
+      "Context.header": {
+        "returns": [
+          "Значение первого заголовка с этим именем или `null`, если он отсутствует.",
+          "First matching header value, or `null` if absent."
+        ],
+        "params": {
+          "name": [
+            "Имя поля без двоеточия. Регистр не важен.",
+            "Header name without a colon. Case is ignored."
+          ]
+        }
+      },
+      "Context.headers": {
+        "returns": [
+          "Все заголовки входящего запроса по ссылке. Используйте, когда важно получить несколько значений с одинаковым именем.",
+          "All incoming headers by reference. Use this to inspect repeated header fields."
+        ]
+      },
+      "Context.body": {
+        "returns": [
+          "Исходные байты запроса по ссылке без декодирования. Подходит для двоичных данных.",
+          "Raw request bytes by reference without decoding. Suitable for binary inputs."
+        ]
+      },
+      "Context.bodyLength": {
+        "returns": [
+          "Размер фактического тела в байтах. Для текста в UTF-8 он может отличаться от длины строки.",
+          "Actual body size in bytes. UTF-8 text may have a different string length."
+        ]
+      },
+      "Context.bodyText": {
+        "returns": [
+          "Текст входящего тела после декодирования UTF-8.",
+          "Request body text decoded as UTF-8."
+        ],
+        "errors": [
+          "Неверный UTF-8 возвращает `400` с кодом `InvalidBodyEncoding`.",
+          "Invalid UTF-8 returns `400` with code `InvalidBodyEncoding`."
+        ]
+      },
+      "Context.bodyJson": {
+        "returns": [
+          "Читает тело как UTF-8 и возвращает разобранное `Json`. Обязательные поля проверьте сами или задайте схему через `postJson`.",
+          "Reads UTF-8 and returns parsed `Json`. Check required fields yourself or use `postJson` with a schema."
+        ],
+        "errors": [
+          "Неверная кодировка или синтаксис JSON дают `400` до проверки прикладных полей.",
+          "Invalid encoding or JSON syntax yields `400` before application field checks."
+        ]
+      },
+      "Context.param": {
+        "returns": [
+          "Значение из шаблона маршрута или `null`, если параметра с таким именем нет.",
+          "Value captured from the route template, or `null` if the name was not captured."
+        ],
+        "params": {
+          "name": [
+            "Имя параметра без скобок. Для шаблона `/notes/{id}` передайте `id`.",
+            "Parameter name without braces. For `/notes/{id}`, pass `id`."
+          ]
+        }
+      },
+      "Context.paramInt": {
+        "returns": [
+          "Обязательное целое число из шаблона пути.",
+          "A required integer parsed from the route path."
+        ],
+        "params": {
+          "name": [
+            "Имя параметра без скобок. Для шаблона `/notes/{id}` передайте `id`.",
+            "Parameter name without braces. For `/notes/{id}`, pass `id`."
+          ]
+        },
+        "errors": [
+          "Ожидается десятичное число от `-2147483648` до `2147483647` без лишних ведущих нулей. Отсутствующее или неверное значение даёт `400`.",
+          "Expects a decimal number from `-2147483648` to `2147483647` without redundant leading zeros. A missing or invalid value yields `400`."
+        ]
+      },
+      "Context.queryInt": {
+        "returns": [
+          "Обязательное целое число из строки запроса.",
+          "A required integer from the query string."
+        ],
+        "params": {
+          "name": [
+            "Имя поля в строке запроса без префикса `?`, например `page`.",
+            "Query key without a leading `?`, for example `page`."
+          ]
+        },
+        "errors": [
+          "Ожидается десятичное число от `-2147483648` до `2147483647` без лишних ведущих нулей. Отсутствующее или неверное значение даёт `400`.",
+          "Expects a decimal number from `-2147483648` to `2147483647` without redundant leading zeros. A missing or invalid value yields `400`."
+        ]
+      },
+      "Context.paramUuid": {
+        "returns": [
+          "Разбирает обязательный UUID из параметра пути.",
+          "Parses a required UUID from the route path."
+        ],
+        "params": {
+          "name": [
+            "Имя параметра без скобок. Для шаблона `/notes/{id}` передайте `id`.",
+            "Parameter name without braces. For `/notes/{id}`, pass `id`."
+          ]
+        },
+        "errors": [
+          "Отсутствие параметра даёт `MissingParameter`. Неканонический UUID даёт `InvalidUuid`. В обоих случаях статус равен `400`.",
+          "An absent parameter yields `MissingParameter`. A noncanonical UUID yields `InvalidUuid`. Both carry status `400`."
+        ]
+      },
+      "Context.queryParam": {
+        "returns": [
+          "Строковое значение поля запроса или `null`, если поле отсутствует.",
+          "String value of a query field or `null` if missing."
+        ],
+        "params": {
+          "name": [
+            "Имя поля в строке запроса без префикса `?`, например `page`.",
+            "Query key without a leading `?`, for example `page`."
+          ]
+        }
+      },
+      "Context.queryValue": {
+        "returns": [
+          "Читает то же поле запроса, что и `queryParam`. Для отсутствующего поля возвращает `null`.",
+          "Reads the same query field as `queryParam`. Returns `null` when absent."
+        ],
+        "params": {
+          "name": [
+            "Имя поля в строке запроса без префикса `?`, например `page`.",
+            "Query key without a leading `?`, for example `page`."
+          ]
+        }
+      },
+      "HttpError.make": {
+        "returns": [
+          "Формирует прикладную ошибку для `Err` в обработчике HTTP.",
+          "Creates an application error to return via `Err` in an HTTP handler."
+        ],
+        "params": {
+          "status": [
+            "Статус HTTP-ошибки, например `422`.",
+            "HTTP failure status, such as `422`."
+          ],
+          "code": [
+            "Короткий стабильный код ошибки, например `TitleRequired`.",
+            "Short stable error code such as `TitleRequired`."
+          ],
+          "message": [
+            "Понятное получателю описание без внутренних подробностей сервера.",
+            "A recipient-facing description without internal server details."
+          ]
+        }
+      },
+      "HttpError.withDetails": {
+        "returns": [
+          "Добавляет сведения к ошибке и возвращает её для передачи в `Err`.",
+          "Attaches details to the error and returns it for use in `Err`."
+        ],
+        "params": {
+          "details": [
+            "Структурированные сведения JSON, которые можно показать клиенту.",
+            "Structured JSON information suitable for the client."
+          ]
+        }
+      },
+      "HttpError.badRequest": {
+        "returns": [
+          "Готовая ошибка `400` с вашими кодом и сообщением.",
+          "A `400` error with a supplied code and message."
+        ],
+        "params": {
+          "code": [
+            "Короткий стабильный код ошибки, например `TitleRequired`.",
+            "Short stable error code such as `TitleRequired`."
+          ],
+          "message": [
+            "Понятное получателю описание без внутренних подробностей сервера.",
+            "A recipient-facing description without internal server details."
+          ]
+        }
+      },
+      "HttpError.notFound": {
+        "returns": [
+          "Ошибка `404` с кодом `NotFound`.",
+          "A `404` error with code `NotFound`."
+        ],
+        "params": {
+          "message": [
+            "Понятное получателю описание без внутренних подробностей сервера.",
+            "A recipient-facing description without internal server details."
+          ]
+        }
+      },
+      "HttpError.internal": {
+        "returns": [
+          "Стандартная ошибка `500` с кодом `InternalServerError` без внутренних подробностей.",
+          "Standard `500` error with code `InternalServerError` and no internal details."
+        ]
+      },
+      "App.tryGet": {
+        "returns": [
+          "Пытается зарегистрировать `GET` и сразу возвращает результат. Полезно при динамическом добавлении маршрутов.",
+          "Attempts to register `GET` and immediately returns the result. Useful for dynamically added routes."
+        ],
+        "params": {
+          "path": [
+            "Шаблон пути относительно корня сервера, например `/notes/{id}`.",
+            "A route template relative to the server root, such as `/notes/{id}`."
+          ],
+          "handler": [
+            "Принимает `Context` запроса и возвращает `Result<Response, HttpError>`.",
+            "Receives the request `Context` and returns a `Result<Response, HttpError>`."
+          ]
+        },
+        "errors": [
+          "Некорректный путь или уже зарегистрированная пара метода и пути дают `AppError`.",
+          "Malformed paths or duplicate method and path pairs yield `AppError`."
+        ]
+      },
+      "Plugin.get": {
+        "returns": [
+          "Добавляет `GET` в плагин. Итоговый путь зависит от префикса группы в месте подключения.",
+          "Adds `GET` to the plugin. Its effective path includes the group prefix at the mount point."
+        ],
+        "params": {
+          "path": [
+            "Шаблон пути относительно корня сервера, например `/notes/{id}`.",
+            "A route template relative to the server root, such as `/notes/{id}`."
+          ],
+          "handler": [
+            "Принимает `Context` запроса и возвращает `Result<Response, HttpError>`.",
+            "Receives the request `Context` and returns a `Result<Response, HttpError>`."
+          ]
+        }
+      },
+      "App.tryPost": {
+        "returns": [
+          "Пытается зарегистрировать `POST` и сразу возвращает результат. Полезно при динамическом добавлении маршрутов.",
+          "Attempts to register `POST` and immediately returns the result. Useful for dynamically added routes."
+        ],
+        "params": {
+          "path": [
+            "Шаблон пути относительно корня сервера, например `/notes/{id}`.",
+            "A route template relative to the server root, such as `/notes/{id}`."
+          ],
+          "handler": [
+            "Принимает `Context` запроса и возвращает `Result<Response, HttpError>`.",
+            "Receives the request `Context` and returns a `Result<Response, HttpError>`."
+          ]
+        },
+        "errors": [
+          "Некорректный путь или уже зарегистрированная пара метода и пути дают `AppError`.",
+          "Malformed paths or duplicate method and path pairs yield `AppError`."
+        ]
+      },
+      "Plugin.post": {
+        "returns": [
+          "Добавляет `POST` в плагин. Итоговый путь зависит от префикса группы в месте подключения.",
+          "Adds `POST` to the plugin. Its effective path includes the group prefix at the mount point."
+        ],
+        "params": {
+          "path": [
+            "Шаблон пути относительно корня сервера, например `/notes/{id}`.",
+            "A route template relative to the server root, such as `/notes/{id}`."
+          ],
+          "handler": [
+            "Принимает `Context` запроса и возвращает `Result<Response, HttpError>`.",
+            "Receives the request `Context` and returns a `Result<Response, HttpError>`."
+          ]
+        }
+      },
+      "App.tryPut": {
+        "returns": [
+          "Пытается зарегистрировать `PUT` и сразу возвращает результат. Полезно при динамическом добавлении маршрутов.",
+          "Attempts to register `PUT` and immediately returns the result. Useful for dynamically added routes."
+        ],
+        "params": {
+          "path": [
+            "Шаблон пути относительно корня сервера, например `/notes/{id}`.",
+            "A route template relative to the server root, such as `/notes/{id}`."
+          ],
+          "handler": [
+            "Принимает `Context` запроса и возвращает `Result<Response, HttpError>`.",
+            "Receives the request `Context` and returns a `Result<Response, HttpError>`."
+          ]
+        },
+        "errors": [
+          "Некорректный путь или уже зарегистрированная пара метода и пути дают `AppError`.",
+          "Malformed paths or duplicate method and path pairs yield `AppError`."
+        ]
+      },
+      "Plugin.put": {
+        "returns": [
+          "Добавляет `PUT` в плагин. Итоговый путь зависит от префикса группы в месте подключения.",
+          "Adds `PUT` to the plugin. Its effective path includes the group prefix at the mount point."
+        ],
+        "params": {
+          "path": [
+            "Шаблон пути относительно корня сервера, например `/notes/{id}`.",
+            "A route template relative to the server root, such as `/notes/{id}`."
+          ],
+          "handler": [
+            "Принимает `Context` запроса и возвращает `Result<Response, HttpError>`.",
+            "Receives the request `Context` and returns a `Result<Response, HttpError>`."
+          ]
+        }
+      },
+      "App.tryPatch": {
+        "returns": [
+          "Пытается зарегистрировать `PATCH` и сразу возвращает результат. Полезно при динамическом добавлении маршрутов.",
+          "Attempts to register `PATCH` and immediately returns the result. Useful for dynamically added routes."
+        ],
+        "params": {
+          "path": [
+            "Шаблон пути относительно корня сервера, например `/notes/{id}`.",
+            "A route template relative to the server root, such as `/notes/{id}`."
+          ],
+          "handler": [
+            "Принимает `Context` запроса и возвращает `Result<Response, HttpError>`.",
+            "Receives the request `Context` and returns a `Result<Response, HttpError>`."
+          ]
+        },
+        "errors": [
+          "Некорректный путь или уже зарегистрированная пара метода и пути дают `AppError`.",
+          "Malformed paths or duplicate method and path pairs yield `AppError`."
+        ]
+      },
+      "Plugin.patch": {
+        "returns": [
+          "Добавляет `PATCH` в плагин. Итоговый путь зависит от префикса группы в месте подключения.",
+          "Adds `PATCH` to the plugin. Its effective path includes the group prefix at the mount point."
+        ],
+        "params": {
+          "path": [
+            "Шаблон пути относительно корня сервера, например `/notes/{id}`.",
+            "A route template relative to the server root, such as `/notes/{id}`."
+          ],
+          "handler": [
+            "Принимает `Context` запроса и возвращает `Result<Response, HttpError>`.",
+            "Receives the request `Context` and returns a `Result<Response, HttpError>`."
+          ]
+        }
+      },
+      "App.tryDelete": {
+        "returns": [
+          "Пытается зарегистрировать `DELETE` и сразу возвращает результат. Полезно при динамическом добавлении маршрутов.",
+          "Attempts to register `DELETE` and immediately returns the result. Useful for dynamically added routes."
+        ],
+        "params": {
+          "path": [
+            "Шаблон пути относительно корня сервера, например `/notes/{id}`.",
+            "A route template relative to the server root, such as `/notes/{id}`."
+          ],
+          "handler": [
+            "Принимает `Context` запроса и возвращает `Result<Response, HttpError>`.",
+            "Receives the request `Context` and returns a `Result<Response, HttpError>`."
+          ]
+        },
+        "errors": [
+          "Некорректный путь или уже зарегистрированная пара метода и пути дают `AppError`.",
+          "Malformed paths or duplicate method and path pairs yield `AppError`."
+        ]
+      },
+      "Plugin.delete": {
+        "returns": [
+          "Добавляет `DELETE` в плагин. Итоговый путь зависит от префикса группы в месте подключения.",
+          "Adds `DELETE` to the plugin. Its effective path includes the group prefix at the mount point."
+        ],
+        "params": {
+          "path": [
+            "Шаблон пути относительно корня сервера, например `/notes/{id}`.",
+            "A route template relative to the server root, such as `/notes/{id}`."
+          ],
+          "handler": [
+            "Принимает `Context` запроса и возвращает `Result<Response, HttpError>`.",
+            "Receives the request `Context` and returns a `Result<Response, HttpError>`."
+          ]
+        }
       }
     },
     "intro": [
       "Начните с обработчика и локального `dispatch`. Когда модели запроса и ответа совпадают, тот же маршрут можно проверить через типизированный клиент и открыть для сетевых запросов через `listen`.",
       "Start with a handler and local `dispatch`. Once the request and response models agree, test the same route through the typed client and expose it to network requests with `listen`."
-    ]
+    ],
+    "types": {
+      "App": {
+        "description": [
+          "Маршруты, обработчики запросов и настройки одного приложения. Создайте через `App.make`, добавьте маршруты, затем вызовите `dispatch` для тестов или `listen` для сетевого сервера.",
+          "Routes, request hooks and settings for one application. Create it with `App.make`, add routes, then use `dispatch` for tests or `listen` to run a network server."
+        ]
+      },
+      "Context": {
+        "description": [
+          "Входные данные одного HTTP-запроса. Для типизированного обработчика параметры пути, запроса и тела также передаются отдельными аргументами.",
+          "Inputs for one HTTP request. Typed handlers also receive decoded path, query and body values as separate arguments."
+        ],
+        "members": {
+          "request": [
+            "Исходный `HttpRequest`. Содержит метод, цель, версию, заголовки и байты тела.",
+            "Original `HttpRequest`, including method, target, version, headers and body bytes."
+          ],
+          "path": [
+            "Путь без строки запроса. Чтобы получить исходную цель вместе с параметрами, используйте `target()`.",
+            "Path without the query string. Call `target()` for the original request target with parameters."
+          ],
+          "query": [
+            "Разобранные параметры после `?`. Для обязательного целого числа есть `queryInt`.",
+            "Parsed fields following `?`. Use `queryInt` for a required integer."
+          ],
+          "params": [
+            "Значения из шаблона пути. Для `/notes/{id}` используйте `param(\"id\")` или `paramInt(\"id\")`.",
+            "Values captured from the path template. For `/notes/{id}`, call `param(\"id\")` or `paramInt(\"id\")`."
+          ]
+        }
+      },
+      "HttpError": {
+        "description": [
+          "Ошибка одного запроса. Верните её из обработчика через `Err` и при необходимости настройте общий формат в `onError`.",
+          "An error processing a single request. Return it through `Err` and optionally set a shared response format in `onError`."
+        ],
+        "members": {
+          "status": [
+            "HTTP-статус ошибки, например `400` для неверных данных.",
+            "HTTP error status, for example `400` for malformed input."
+          ],
+          "code": [
+            "Стабильное имя ошибки, по которому клиент может выбирать действие.",
+            "Stable error name a client can branch on."
+          ],
+          "message": [
+            "Объяснение для получателя ответа. Не помещайте сюда внутренние данные сервера.",
+            "Explanation for the recipient. Keep internal server data out of this field."
+          ],
+          "details": [
+            "Необязательный JSON с дополнительными сведениями, например списком ошибочных полей.",
+            "Optional JSON with further information, such as a list of invalid fields."
+          ]
+        }
+      },
+      "AppError": {
+        "description": [
+          "Ошибка настройки маршрутов, запуска или работы сервера. Получите общее сообщение через `message()`.",
+          "An application configuration, startup or serving error. Use `message()` for the combined message."
+        ],
+        "members": {
+          "messages": [
+            "Отдельные замечания, например о двух регистрациях одного маршрута.",
+            "Individual diagnostics, such as a duplicate route registration."
+          ]
+        }
+      },
+      "Response": {
+        "description": [
+          "Ответ, который возвращает обработчик маршрута. Для текста, JSON и двоичных данных есть отдельные конструкторы.",
+          "Response returned by a route handler. Separate constructors cover text, JSON and binary data."
+        ],
+        "members": {
+          "status": [
+            "Код HTTP-ответа. Через `withStatus` можно поменять статус уже подготовленного ответа.",
+            "HTTP status. Use `withStatus` to change a prepared response’s status."
+          ],
+          "headers": [
+            "Поля ответа. Для замены значения по имени используйте `setHeader` или `withHeader`.",
+            "Response headers. Use `setHeader` or `withHeader` to replace a value by name."
+          ],
+          "body": [
+            "Массив байтов. `text` и `json` подготавливают тело в UTF-8.",
+            "A byte array. The `text` and `json` helpers prepare the body as UTF-8."
+          ]
+        }
+      },
+      "Handler": {
+        "description": [
+          "Обработчик получает `Context` и возвращает готовый `Response` или `HttpError`. Выберите его, когда нужно управлять статусом, заголовками и форматом тела.",
+          "Receives a `Context` and returns a complete `Response` or an `HttpError`. Use when controlling status, headers and body format."
+        ]
+      },
+      "RequestHook": {
+        "description": [
+          "Перед обработчиком верните `Ok(null)` для продолжения, `Ok(response)` для раннего ответа или `Err(error)` для обработки ошибки.",
+          "Before the handler, return `Ok(null)` to continue, `Ok(response)` for an early response or `Err(error)` for error handling."
+        ]
+      },
+      "AfterHandleHook": {
+        "description": [
+          "Принимает контекст и подготовленный ответ по ссылке. Верните итоговый ответ, например копию с дополнительным заголовком.",
+          "Receives the context and a borrowed prepared response. Return the final response, for instance a copy with an added header."
+        ]
+      },
+      "ErrorHook": {
+        "description": [
+          "Получает контекст и `HttpError`. Для собственного ответа верните `Ok(response)`. Чтобы передать ошибку следующему обработчику, верните `Err`.",
+          "Receives the context and an `HttpError`. Return `Ok(response)` to supply a response or `Err` to pass the error along."
+        ]
+      },
+      "Plugin": {
+        "description": [
+          "Набор связанных маршрутов и обработчиков. Зарегистрируйте его через `app.use` внутри нужной группы, чтобы применить префикс один раз.",
+          "A set of related routes and hooks. Register it with `app.use` in the desired group to apply a prefix once."
+        ]
+      },
+      "ListenOptions": {
+        "description": [
+          "Лимиты HTTP-сервера для `listenWith`. Отдельно задаются общее число соединений, одновременная нагрузка и повторное использование одного подключения.",
+          "HTTP server limits for `listenWith`. Configure total connections, concurrent load and reuse of each connection independently."
+        ],
+        "members": {
+          "maxConnections": [
+            "Максимум принятых соединений за время работы. `null` снимает предел общего количества.",
+            "Maximum connections accepted over the server lifetime. `null` leaves the total unbounded."
+          ],
+          "maxConcurrent": [
+            "Число одновременно обслуживаемых подключений. По умолчанию `64`.",
+            "Connections that can be served concurrently. Defaults to `64`."
+          ],
+          "maxRequestsPerConnection": [
+            "Число запросов по одному соединению с сохранением подключения. По умолчанию `16`.",
+            "Requests per keep-alive connection. Defaults to `16`."
+          ],
+          "readTimeoutMillis": [
+            "Сколько миллисекунд ждать чтения. По умолчанию `30000`.",
+            "Read timeout in milliseconds. Defaults to `30000`."
+          ],
+          "writeTimeoutMillis": [
+            "Сколько миллисекунд ждать записи ответа. По умолчанию `30000`.",
+            "Response write timeout in milliseconds. Defaults to `30000`."
+          ],
+          "fullPolicy": [
+            "Политика при исчерпании мест. По умолчанию `Wait` ждёт свободного места.",
+            "Policy when capacity is reached. The default `Wait` waits for a free slot."
+          ]
+        }
+      },
+      "ShutdownOptions": {
+        "description": [
+          "Дополнительное действие при остановке сервера с ожиданием активных запросов.",
+          "Optional action for shutting down while allowing active requests to finish."
+        ],
+        "members": {
+          "hook": [
+            "Необязательная функция, принимающая снимок `DrainStatus`.",
+            "Optional function receiving a `DrainStatus` snapshot."
+          ]
+        }
+      },
+      "ShutdownHook": {
+        "description": [
+          "Функция, которую сервер вызывает при переходе к завершению активной работы. Получает статус остановки по ссылке.",
+          "Callback invoked as the server starts draining active work. Receives a borrowed shutdown snapshot."
+        ]
+      },
+      "DrainStatus": {
+        "description": [
+          "Текущее состояние обработки запросов и ожидания остановки. Удобно для отчёта о прогрессе.",
+          "Current request activity and shutdown progress. Useful for live status reporting."
+        ],
+        "members": {
+          "draining": [
+            "Сервер начал завершение активной работы.",
+            "The server has started draining active work."
+          ],
+          "inFlight": [
+            "Число запросов, для которых обработка ещё не завершена.",
+            "Requests with work still in progress."
+          ],
+          "peakInFlight": [
+            "Наибольшее число запросов, обрабатывавшихся одновременно.",
+            "Peak number of requests being handled concurrently."
+          ],
+          "requests": [
+            "Число запросов, обработка которых началась с момента запуска сервера.",
+            "Requests that began processing since the server started."
+          ],
+          "elapsedMillis": [
+            "Миллисекунды с начала остановки.",
+            "Milliseconds since shutdown began."
+          ],
+          "deadlineExceeded": [
+            "Истёк отведённый для штатной остановки срок.",
+            "Whether the graceful shutdown deadline expired."
+          ],
+          "hookCalled": [
+            "Вызван ли обработчик `ShutdownOptions.hook`.",
+            "Whether `ShutdownOptions.hook` has run."
+          ],
+          "remainingMillis": [
+            "Время, оставшееся до срока остановки, в миллисекундах.",
+            "Milliseconds left before the shutdown deadline."
+          ]
+        }
+      },
+      "ShutdownReport": {
+        "description": [
+          "Итоги остановки сервера. Сравните `drained` и `forced`, чтобы понять, успели ли завершиться активные операции.",
+          "Final shutdown report. Compare `drained` and `forced` to see whether active work finished in time."
+        ],
+        "members": {
+          "accepted": [
+            "Всего принятых соединений.",
+            "Total connections accepted."
+          ],
+          "completed": [
+            "Завершённые соединения по статистике HTTP-сервера.",
+            "Connections completed according to the HTTP server statistics."
+          ],
+          "failed": [
+            "Число сбоев при обслуживании соединений.",
+            "Failures while serving connections."
+          ],
+          "inFlight": [
+            "Число запросов, для которых обработка ещё не завершена.",
+            "Requests with work still in progress."
+          ],
+          "peakInFlight": [
+            "Наибольшее число запросов, обрабатывавшихся одновременно.",
+            "Peak number of requests being handled concurrently."
+          ],
+          "requests": [
+            "Число запросов, обработка которых началась с момента запуска сервера.",
+            "Requests that began processing since the server started."
+          ],
+          "elapsedMillis": [
+            "Миллисекунды с начала остановки.",
+            "Milliseconds since shutdown began."
+          ],
+          "deadlineExceeded": [
+            "Истёк отведённый для штатной остановки срок.",
+            "Whether the graceful shutdown deadline expired."
+          ],
+          "hookCalled": [
+            "Вызван ли обработчик `ShutdownOptions.hook`.",
+            "Whether `ShutdownOptions.hook` has run."
+          ],
+          "drained": [
+            "Активная работа завершилась штатно.",
+            "Active work drained normally."
+          ],
+          "forced": [
+            "Сервер завершил работу принудительно.",
+            "Shutdown had to be forced."
+          ],
+          "statsAvailable": [
+            "Есть ли итоговая статистика сервера. Учитывайте это поле перед использованием счётчиков.",
+            "Whether final server statistics were available. Check before interpreting the counters."
+          ]
+        }
+      },
+      "Environment": {
+        "description": [
+          "Режим приложения для функций разработки, включая интерактивную документацию.",
+          "Application mode used by development features such as the interactive playground."
+        ],
+        "members": {
+          "Development": [
+            "Явно включаемый режим разработки.",
+            "Opt-in development mode."
+          ],
+          "Production": [
+            "Режим, выбранный по умолчанию в `App.make`.",
+            "Default mode selected by `App.make`."
+          ]
+        }
+      },
+      "DispatchInfo": {
+        "description": [
+          "Общие сведения, передаваемые через цепочку перехватчиков одного запроса.",
+          "Information shared across one request’s interceptor chain."
+        ],
+        "members": {
+          "route": [
+            "Сопоставленный маршрут или `null`, пока подходящий маршрут не определён.",
+            "Matched route, or `null` when none has been resolved."
+          ]
+        }
+      },
+      "DispatchNext": {
+        "description": [
+          "Следующий шаг цепочки. Передайте запрос и общий `DispatchInfo`, затем верните или обработайте полученный HTTP-ответ.",
+          "Next step in the chain. Pass the request and shared `DispatchInfo`, then return or inspect the resulting HTTP response."
+        ]
+      },
+      "DispatchInterceptor": {
+        "description": [
+          "Оборачивает обработку HTTP-запроса. Вызовите `next`, чтобы передать управление дальше и измерить время до ответа.",
+          "Wraps HTTP request dispatch. Call `next` to pass control down the chain and measure response time."
+        ]
+      },
+      "JsonHandler": {
+        "description": [
+          "После `Context` получает проверенное тело `Input`. Верните `Output` или `HttpError`. Для запроса без тела используйте `null` как `Input`.",
+          "Receives the validated `Input` body after `Context`. Return `Output` or `HttpError`. Use `null` for `Input` on a bodyless request."
+        ]
+      },
+      "QueryHandler": {
+        "description": [
+          "Второй аргумент содержит разобранную строку запроса типа `Query`, включая значения по умолчанию из схемы.",
+          "The second argument carries the decoded `Query` value, including schema defaults."
+        ]
+      },
+      "PathHandler": {
+        "description": [
+          "Получает контекст и типизированные значения из шаблона пути. Для `/notes/{id}` опишите поле `id` в `Params`.",
+          "Receives the context and typed path values. For `/notes/{id}`, declare `id` in `Params`."
+        ]
+      },
+      "PathQueryHandler": {
+        "description": [
+          "Порядок аргументов — `Context`, параметры пути `Params`, затем строка запроса `Query`. Каждая группа проверяется по собственной схеме.",
+          "Arguments are `Context`, path `Params` and then `Query`. The two groups have independent schemas."
+        ]
+      },
+      "JsonQueryHandler": {
+        "description": [
+          "В обработчик передаются `Context`, затем `Query` и тело `Input`. В списке параметров типа `Input` указан первым.",
+          "The callback receives `Context`, then `Query` and the `Input` body. The generic type list places `Input` first."
+        ]
+      },
+      "FullTypedHandler": {
+        "description": [
+          "Контекст, параметры пути, параметры запроса и тело передаются отдельными аргументами в таком порядке. Результат `Output` кодируется автоматически.",
+          "Receives the context, path values, query values and body as separate arguments in that order. The `Output` is encoded automatically."
+        ]
+      },
+      "TypedRouteOptions": {
+        "description": [
+          "Статус успешного ответа, ограничение тела и метаданные страницы API для одного типизированного маршрута.",
+          "Success status, body bound and API documentation metadata for one typed route."
+        ],
+        "members": {
+          "successStatus": [
+            "Укажите `200…299` или `0` для стандартного выбора. `POST` получает `201`, `DELETE` получает `204`, остальные методы получают `200`.",
+            "Use `200…299` or `0` for method defaults. `POST` gets `201`, `DELETE` gets `204`, and other methods get `200`."
+          ],
+          "maxBodyBytes": [
+            "Предельный размер входного тела в байтах. От `0` до `1048576` включительно.",
+            "Request body limit in bytes. From `0` through `1048576` inclusive."
+          ],
+          "summary": [
+            "Краткое описание операции в OpenAPI длиной до `512` кодовых единиц.",
+            "OpenAPI operation summary, up to `512` code units."
+          ],
+          "tags": [
+            "До `16` меток для группировки операций в документации.",
+            "Up to `16` tags for grouping operations in the documentation."
+          ]
+        }
+      },
+      "ResourceOptions": {
+        "description": [
+          "Общие настройки маршрутов одного CRUD-ресурса.",
+          "Shared options for the routes of one CRUD resource."
+        ],
+        "members": {
+          "maxBodyBytes": [
+            "Предельный размер входного тела в байтах. От `0` до `1048576` включительно.",
+            "Request body limit in bytes. From `0` through `1048576` inclusive."
+          ]
+        }
+      },
+      "TypedRouteInfo": {
+        "description": [
+          "Описание зарегистрированного маршрута для проверки типов клиента до отправки запроса.",
+          "Registered route metadata used to check client types before sending a request."
+        ],
+        "members": {
+          "method": [
+            "HTTP-метод маршрута.",
+            "The route’s HTTP method."
+          ],
+          "path": [
+            "Зарегистрированный шаблон пути.",
+            "Registered path template."
+          ],
+          "inputType": [
+            "Тип входных данных, если он задан.",
+            "Input type when declared."
+          ],
+          "outputType": [
+            "Тип выходных данных, если он задан.",
+            "Output type when declared."
+          ],
+          "successStatus": [
+            "Итоговый статус успеха с учётом настроек и метода.",
+            "Effective successful response status after method defaults and overrides."
+          ]
+        }
+      },
+      "ClientTransport": {
+        "description": [
+          "Способ обращения к типизированному маршруту.",
+          "Transport for invoking a typed route."
+        ],
+        "members": {
+          "None": [
+            "Транспорт не настроен. Создание клиента завершится ошибкой.",
+            "No transport configured. Client creation fails."
+          ],
+          "InProcess": [
+            "Вызов зарегистрированного обработчика в том же процессе. Внешний сервер не нужен.",
+            "Invoke the registered handler in the same process without an external server."
+          ],
+          "Http": [
+            "Запрос к серверу по абсолютному адресу `http://` или `https://`.",
+            "Send requests to an absolute `http://` or `https://` origin."
+          ]
+        }
+      },
+      "ClientRedirectPolicy": {
+        "description": [
+          "Обработка перенаправлений сетевым клиентом.",
+          "Redirect policy used by the network client."
+        ],
+        "members": {
+          "None": [
+            "Клиент не переходит по перенаправлению автоматически.",
+            "The client does not follow redirects automatically."
+          ],
+          "Follow": [
+            "Переходы разрешены в пределах положительного `maxRedirects` и ограничений транспорта.",
+            "Follow redirects subject to a positive `maxRedirects` value and transport restrictions."
+          ]
+        }
+      },
+      "ClientAuthHook": {
+        "description": [
+          "Получает метод и путь запроса. Верните `Ok(null)`, чтобы пропустить заголовок, или полное значение `Authorization`, включая схему. Одновременно задавать этот заголовок в `defaultHeaders` нельзя.",
+          "Receives the method and request path. Return `Ok(null)` to skip a header, or the full `Authorization` value including its scheme. Do not supply this header both here and in `defaultHeaders`."
+        ]
+      },
+      "ClientOptions": {
+        "description": [
+          "Настройки транспорта и ограничений клиента. `app.clientWith` учитывает выбор транспорта, а `app.httpClient` выбирает HTTP.",
+          "Client transport and limits. `app.clientWith` respects the chosen transport and `app.httpClient` selects HTTP."
+        ],
+        "members": {
+          "maxBodyBytes": [
+            "Предел тела запроса в байтах от `0` до `1048576`.",
+            "Request body limit in bytes, from `0` to `1048576`."
+          ],
+          "transport": [
+            "По умолчанию `InProcess`. Сетевому транспорту нужен абсолютный базовый URL.",
+            "Defaults to `InProcess`. A network transport needs an absolute base URL."
+          ],
+          "baseUrl": [
+            "Базовый адрес. При передаче адреса ещё и в аргументе `clientWith` значения должны совпадать.",
+            "Base URL. If also supplied as an argument to `clientWith`, the two values must agree."
+          ],
+          "connectTimeoutMillis": [
+            "От `1` до `3600000` мс. Время подключения не должно превышать общее время запроса.",
+            "From `1` to `3600000` ms. Connection timeout cannot exceed the overall request timeout."
+          ],
+          "timeoutMillis": [
+            "Общий срок запроса от `1` до `3600000` мс, по умолчанию `60000`.",
+            "Overall request timeout from `1` to `3600000` ms, default `60000`."
+          ],
+          "maxResponseBytes": [
+            "Предельный размер ответа в байтах от `1` до `67108864`. По умолчанию 1 МиБ.",
+            "Response limit from `1` through `67108864` bytes. Defaults to 1 MiB."
+          ],
+          "defaultHeaders": [
+            "Заголовки всех запросов. Заголовками, отвечающими за передачу тела, управляет транспорт.",
+            "Headers applied to requests. The transport manages message framing headers."
+          ],
+          "auth": [
+            "Поставщик заголовка `Authorization` по методу и пути запроса.",
+            "`Authorization` header provider for a method and path."
+          ],
+          "redirect": [
+            "Политика перенаправлений. По умолчанию `None`.",
+            "Redirect policy, default `None`."
+          ],
+          "maxRedirects": [
+            "До `10` переходов. Для `Follow` нужен минимум один.",
+            "At most `10` redirects. `Follow` requires at least one."
+          ]
+        }
+      },
+      "Client": {
+        "description": [
+          "Клиент, связанный со схемами конкретного приложения. Используйте `app.client` для тестов в памяти или `app.httpClient` для обращения к серверу.",
+          "Client bound to one application’s route schemas. Use `app.client` for in-memory tests or `app.httpClient` for a network call."
+        ]
+      },
+      "StreamHandler": {
+        "description": [
+          "Обработчик получает `Context` и возвращает `ServerStreamResponse` для постепенной отправки данных или `HttpError` до начала ответа.",
+          "Receives `Context` and returns a `ServerStreamResponse` for incremental output, or an `HttpError` before the response starts."
+        ]
+      },
+      "WebSocketListenOptions": {
+        "description": [
+          "Параметры приёма WebSocket на сервере. Запросы на другие пути обрабатывает обычная HTTP-маршрутизация приложения.",
+          "WebSocket server settings. Requests on other paths are handled by the app’s normal HTTP routing."
+        ],
+        "members": {
+          "path": [
+            "Путь от корня без `?` и `#`. По умолчанию `/chat`.",
+            "Root-relative path without `?` or `#`. Defaults to `/chat`."
+          ],
+          "protocols": [
+            "До `32` имён поддерживаемых подпротоколов в порядке предпочтения.",
+            "Up to `32` supported subprotocol names in preference order."
+          ],
+          "frameLimit": [
+            "Максимум от `1` до `16777216` байтов данных одного кадра. По умолчанию 1 МиБ.",
+            "Single-frame payload limit from `1` through `16777216` bytes. Defaults to 1 MiB."
+          ],
+          "readAheadLimit": [
+            "До `1048576` байтов, прочитанных вместе с заголовками сверх запроса. По умолчанию `16384`.",
+            "Limit for bytes read beyond the request along with its headers, up to `1048576`. Defaults to `16384`."
+          ],
+          "maxConnections": [
+            "Максимум принятых соединений за время работы. `null` снимает предел общего количества.",
+            "Maximum connections accepted over the server lifetime. `null` leaves the total unbounded."
+          ],
+          "maxConcurrent": [
+            "Разрешено от `1` до `4096` одновременно активных сеансов. По умолчанию `64`.",
+            "From `1` to `4096` concurrent sessions. Defaults to `64`."
+          ],
+          "handshakeTimeoutMillis": [
+            "Ожидание перехода на WebSocket от `100` до `86400000` мс, по умолчанию `5000`.",
+            "Upgrade timeout from `100` to `86400000` ms, default `5000`."
+          ]
+        }
+      },
+      "WebSocketServeStats": {
+        "description": [
+          "Счётчики сервера HTTP и WebSocket. Одно подключение может попасть в несколько счётчиков, например `accepted` и `upgraded`.",
+          "HTTP and WebSocket server counters. A single connection can be counted in several categories such as `accepted` and `upgraded`."
+        ],
+        "members": {
+          "accepted": [
+            "Принятые сетевые соединения.",
+            "Network connections accepted."
+          ],
+          "upgraded": [
+            "Успешные переходы на WebSocket.",
+            "Successful WebSocket upgrades."
+          ],
+          "served": [
+            "Обслуженные запросы, включая обычный HTTP и переходы на WebSocket.",
+            "Served requests including regular HTTP and WebSocket upgrades."
+          ],
+          "rejected": [
+            "Отклонённые запросы на переход.",
+            "Upgrade requests rejected."
+          ],
+          "failed": [
+            "Ошибки обработки соединений или сеансов.",
+            "Connection or session handling failures."
+          ],
+          "completed": [
+            "Завершённые запросы HTTP и сеансы WebSocket.",
+            "Completed HTTP requests and WebSocket sessions."
+          ],
+          "peakActive": [
+            "Наибольшее число одновременно активных сеансов.",
+            "Peak number of concurrent active sessions."
+          ]
+        }
+      },
+      "WebSocketSessionHandler": {
+        "description": [
+          "Функция получает поток после согласования и возвращает `Future` на время жизни сеанса. По завершении верните `Ok(null)` или `Err` с причиной сбоя.",
+          "Receives the upgraded stream and returns a `Future` covering the session lifetime. Complete with `Ok(null)` or `Err` with the failure reason."
+        ]
+      }
+    }
   },
   "std/db/core": {
     "calls": {

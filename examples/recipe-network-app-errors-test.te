@@ -1,0 +1,37 @@
+import { App, HttpError, Response } from "std/app";
+import { HttpRequest } from "std/http1_request";
+import { expect } from "std/testing";
+import { fromUtf8, utf8 } from "std/text";
+
+fn post(body: string): Result<HttpRequest, string> {
+    return Ok(new HttpRequest {
+        method: "POST",
+        target: "/notes",
+        version: "HTTP/1.1",
+        headers: [],
+        body: utf8(&body)?,
+        keepAlive: false,
+    });
+}
+
+test "give malformed JSON and missing data different error codes" {
+    const app = App.make("notes")
+        .onError((_ctx, error) => Ok(Response.text(&error.code)?.withStatus(error.status)))
+        .post("/notes", ctx => {
+            const data = ctx.bodyJson()?;
+            if data.textOr("title", "") == "" {
+                return Err(HttpError.make(422, "TitleRequired", "Provide a title"));
+            }
+
+            return Ok(Response.empty(201));
+        });
+
+    const malformed = app.dispatch(post("{")?);
+    expect(malformed.status).toBe(400);
+    expect(fromUtf8(&malformed.body)?).toBe("InvalidJson");
+
+    const empty = app.dispatch(post("{}")?);
+    expect(empty.status).toBe(422);
+    expect(fromUtf8(&empty.body)?).toBe("TitleRequired");
+    expect(app.dispatch(post("{\"title\":\"Orbit\"}")?).status).toBe(201);
+}
