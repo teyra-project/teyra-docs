@@ -1,8 +1,10 @@
-import { callForm, callKey, importFor, isFunction, paramPrefix, typeIndex } from './call-examples.mjs';
+import { callForm, callKey, importFor, isFunction, paramPrefix, typeIndex, publicType } from './call-examples.mjs';
 import { noteFor, readNotes, coverage } from './annotations.mjs';
 import { allProbes } from './probes.mjs';
 import { loadTestExamples } from './test-examples.mjs';
 import { loadChecks } from './check-calls.mjs';
+import { loadReaders, readerCommand, readerProgram } from './reader-report.mjs';
+import { explainIssue } from './preview-issues.mjs';
 
 export const escape = value => String(value)
   .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
@@ -98,6 +100,8 @@ export function prepare(catalog, link) {
   const names = new Map(catalog.modules.map(m => [m.path, new Set(m.api.map(i => i.name))]));
   const data = new WeakMap();
   const probes = allProbes(catalog);
+  const editions = { main: [], preview: [] };
+  const examples = [];
   for (const m of catalog.modules) for (const item of m.api) for (const v of item.variants) {
     if (!isFunction(v)) continue;
     const probe = probes.next().value;
@@ -105,15 +109,37 @@ export function prepare(catalog, link) {
     const key = callKey(m, item, v);
     const plan = callForm(m, item, v);
     if (!plan.code?.trim()) throw new Error('Empty call ' + m.path + '.' + item.name);
-    data.set(v, { plan, probe, note: noteFor(rules, m, item, v), sample: programs.examples[key], checked: !failed.has(probe.name) });
+    const entry = { plan, probe, note: noteFor(rules, m, item, v), sample: programs.examples[key], checked: !failed.has(probe.name) };
+    data.set(v, entry);
+    if (v.call.native) continue;
+    if (v.versions & 2) editions.main.push(probe);
+    if (v.versions & 1) editions.preview.push(probe);
+    examples.push([v, entry]);
+  }
+  const readers = loadReaders(catalog, editions, typedSample);
+  if (readers) for (const [v, entry] of examples) {
+    entry.readers = {};
+    for (const [edition, bit] of [['main', 2], ['preview', 1]]) {
+      if (!(v.versions & bit)) continue;
+      const report = readers[edition];
+      const failure = report.errors.get(entry.probe.name);
+      const code = failure?.startsWith('!') ? failure : undefined;
+      entry.readers[edition] = {
+        ref: edition === 'preview' ? report.version : report.revision,
+        target: entry.probe.target,
+        passed: !report.errors.has(entry.probe.name),
+        location: code ? null : failure ?? null,
+        ...(code && { diagnostic: code }),
+      };
+    }
   }
   const lookup = (locale, m, v) => word => {
-    const pair = typeOf(m, v, word);
+    const pair = publicType(m, v, typeOf(m, v, word));
     if (!pair || !names.get(pair[0])?.has(pair[1])) return;
     const [path, name] = pair;
     return (path === m.path ? '' : link(locale, ...path.split('/'))) + '#' + id(name);
   };
-  return { data, programs, info, checks, lookup, byPath: new Map(catalog.modules.map(m => [m.path, m])) };
+  return { data, programs, info, checks, readers, lookup, byPath: new Map(catalog.modules.map(m => [m.path, m])) };
 }
 
 // Provide the declarations needed by the reader. The compiler's structural
@@ -140,7 +166,7 @@ export function typedSample(probe) {
     if (!imports.has(path)) imports.set(path, new Set());
     imports.get(path).add(name);
   };
-  for (const [local, [path, name]] of probe.imports) {
+  for (const [local, [path, name]] of probe.readerImports ?? probe.imports) {
     if (name === 'MysqlTransportFailure' && !probe.source.includes(name)) continue;
     include(path, name === local ? local : name + ' as ' + local);
   }
@@ -192,9 +218,20 @@ export function typedSample(probe) {
   return [...lines, '', signature].join('\n').trim();
 }
 
+export function previewWarning(locale, check) {
+  const place = check.location ? ' (`' + check.location + '`)' : '';
+  const issue = explainIssue(check.ref, check.location ?? check.diagnostic)?.[locale];
+  const reason = issue ? ' ' + issue : '';
+  return locale === 'ru'
+    ? 'В `' + check.ref + '` объявление есть, но пример не прошёл проверку типов для `' +
+      check.target + '`' + place + '.' + reason + ' На `main` проверка прошла.'
+    : 'The declaration is present in `' + check.ref + '`, but the example failed type checking for `' +
+      check.target + '`' + place + '.' + reason + ' The same example passed on `main`.';
+}
+
 export function renderCall(locale, m, item, v, catalog, context) {
   const t = labels[locale];
-  const { plan: p, probe, note, sample, checked } = context.data.get(v);
+  const { plan: p, probe, note, sample, checked, readers } = context.data.get(v);
   const call = v.call;
   const lookup = context.lookup(locale, m, v);
   const type = text => '<code>' + highlight(text, lookup) + '</code>';
@@ -227,7 +264,11 @@ export function renderCall(locale, m, item, v, catalog, context) {
   parts.push('<dl class="api-types">' + details.join('') + '</dl>');
   const imported = importFor(m, item, v);
   const code = [imported, p.code].filter(Boolean).join('\n\n');
-  const check = checked ? '<span class="passed" title="' + escape(probe.target) + '">' + t.checked + '</span>' : '';
+  const editions = readers?.preview?.passed ? 'main · Preview' : 'main';
+  const check = checked ? '<span class="passed" title="' + escape(probe.target) + '">' + t.checked + ' · ' + editions + '</span>' : '';
+  if (readers?.preview?.passed === false) {
+    parts.push('<p class="warning preview-error">' + inline(previewWarning(locale, readers.preview)) + '</p>');
+  }
   if (call.native || call.unsafe) parts.push('<p class="call-note">' + (call.native ? t.callbackNote : t.rawNote) + '</p>');
   parts.push(codeBlock(code, locale, call.native ? t.callback : t.usage, check));
   const hints = [p.wait && t.async, p.error && t.propagate].filter(Boolean);
@@ -235,7 +276,7 @@ export function renderCall(locale, m, item, v, catalog, context) {
   if (!checked) parts.push('<p class="warning">' + t.retry + '</p>');
   const full = checked && !call.native && typedSample(probe);
   if (full) {
-    parts.push('<details class="typed"><summary>' + t.full + '</summary>' + codeBlock(full, locale, t.full, '<span class="sample-source">' + escape(probe.target) + '</span>') + '</details>');
+    parts.push('<details class="typed"><summary>' + t.full + '</summary>' + codeBlock(readerProgram(full), locale, 'example.te', '<span class="sample-source">' + escape(readerCommand(probe.target)) + '</span>') + '</details>');
   }
   if (sample) {
     const location = sourceLocation(sample.file, sample.line);

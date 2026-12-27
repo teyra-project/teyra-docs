@@ -74,6 +74,8 @@ test('an exact qualified name returns one entry with distinct source locations',
   assert.equal(row.signature, 'export fn Dial.step(self: &Self): int');
   assert.equal(row.import, 'import { Dial } from "std/demo";');
   assert.match(row.example, /fn example\(dial: &Dial\)/);
+  assert.match(row.example, /\n\nfn main\(\) \{\}$/);
+  assert.equal(row.checkCommand, 'teyra check example.te --target ' + row.checkedTarget);
   assert.match(row.call, /dial\.step\(\)/);
   assert.deepEqual(row.versions, ['main', 'preview']);
   assert.deepEqual(row.sources.main, { ref: '1234567890abcdef', file: 'std/demo/index.te', line: 12 });
@@ -195,4 +197,40 @@ test('help and usage errors are independent of the catalog, stale data stays fat
   }
   assert.equal(loads, 0);
   assert.deepEqual(await cli(['step', '--json'], stale), { status: 2, out: '', error: 'Stale SDK data' });
+});
+
+test('a rejected Preview call keeps its declaration and warning without a copyable example', async () => {
+  const refs = fixture();
+  const variant = refs.catalog.modules[0].api.find(i => i.name === 'Dial.step').variants[0];
+  const readers = {
+    main: { ref: refs.catalog.revision, target: 'host-a', passed: true, location: null },
+    preview: { ref: refs.catalog.version, target: 'host-a', passed: false, location: 'std/demo:10:2' },
+  };
+  refs.context.data.get(variant).readers = readers;
+  const get = async edition => {
+    const response = await cli(['std/demo#Dial.step', '--json', '--version', edition], () => refs);
+    assert.equal(response.status, 0, response.error);
+    return JSON.parse(response.out).results[0];
+  };
+  const old = await get('preview');
+  assert.match(old.warning, /std\/demo:10:2/);
+  assert.match(old.signature, /Dial\.step/);
+  assert.equal(old.example, null);
+  assert.equal(old.checkedRef, null);
+  assert.equal(old.checkedTarget, null);
+  assert.equal(old.call, null);
+  assert.deepEqual(old.exampleChecks, { preview: readers.preview });
+  const current = await get('main');
+  assert.match(current.example, /dial\.step\(/);
+  assert.equal(current.warning, null);
+  const plain = await cli(['std/demo#Dial.step', '--version', 'preview', '--lang', 'en'], () => refs);
+  assert.match(plain.out, /failed type checking/);
+  assert.doesNotMatch(plain.out, /fn example/);
+
+  readers.preview.passed = true;
+  readers.preview.location = null;
+  const accepted = await get('preview');
+  assert.equal(accepted.warning, null);
+  assert.equal(accepted.checkedRef, refs.catalog.version);
+  assert.match(accepted.example, /dial\.step\(/);
 });

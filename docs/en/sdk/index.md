@@ -9,11 +9,13 @@ Choose a task below or find a function in the [API reference](/en/sdk/api/). It 
 
 ## Reading the examples
 
-This reference describes `main` <code>{{ data.revision || 'local' }}</code> and compares declarations against <code>{{ data.release }}</code>. Run `teyra --version` to check your installation. [API search](/en/sdk/api/) lets you filter declarations by release and platform.
+This reference describes `main` <code>{{ data.revision || 'local' }}</code> and compares declarations against <code>{{ data.release }}</code>. The output of `teyra --version` can be identical for Preview and a build from source. [API search](/en/sdk/api/) lets you filter declarations by release and platform.
+
+The installer provides Preview. [Preview compatibility](/en/sdk/api/compatibility/) lists examples that trigger a type error in the released SDK. A call marked `main · Preview` passed type checking with both editions on the indicated target.
 
 - **Signature** shows which inputs the function owns, what it borrows and what it returns. The [references chapter](/en/book/references/) explains `&` and `&mut`.
 - **Call** shows how to write an expression. Supply variables such as `request` and `session` from your program. Expand the full example for types and imports.
-- **Example with typed inputs** gives the imports and a function called `example`. You can copy it into your project and call it with your own data. For native callbacks, the reference only shows argument order because the host supplies the context.
+- **Example with typed inputs** can be saved as `example.te`. Run the command above the code to check it. The empty `main` lets the compiler check a standalone file. Copy the imports and `example` into your project and call it with your own data. For native callbacks, the reference shows the argument order the host uses.
 - **From the SDK tests** shows an excerpt with a file name and line number. Some variables belong to the surrounding test. Run standalone `test` blocks from the guides with `teyra test file.te`.
 
 Type checking does not grant device access or install system libraries. The guides point out when you need a driver, service, model or hardware permission.

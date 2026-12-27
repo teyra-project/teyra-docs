@@ -1,4 +1,4 @@
-import { callForm, isFunction, typeIndex, paramPrefix } from './call-examples.mjs';
+import { callForm, isFunction, typeIndex, publicType, paramPrefix } from './call-examples.mjs';
 import { createHash } from 'node:crypto';
 
 const triples = [
@@ -123,7 +123,11 @@ export function probe(module, item, variant, typeOf) {
   const name = createHash('sha256').update(JSON.stringify([module.path, item.name, variant.signature, variant.mask, code])).digest('hex').slice(0, 20);
   const declaration = (plan.wait ? 'async ' : '') + 'fn check' + name + '(' + params.join(', ') + ')' + out;
   const body = '    ' + code.replaceAll('\n', '\n    ') + (plan.error ? '\n    return Ok(null);' : '');
-  return { name, module: module.path, symbol: item.name, target: selectTarget(variant.mask, module.path), imports: [...types],
+  // Keep the structural test of the defining module independent from the
+  // public imports verified by the reader compiler pass.
+  const imports = [...types];
+  const readerImports = imports.map(([key, pair]) => [key, publicType(module, variant, pair)]);
+  return { name, module: module.path, symbol: item.name, target: selectTarget(variant.mask, module.path), imports, readerImports,
     source: declaration + ' {\n' + body + '\n}', signature: variant.signature };
 }
 

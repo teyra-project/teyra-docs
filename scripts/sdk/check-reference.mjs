@@ -3,6 +3,7 @@ import { apiHref, readCatalog, variantId } from './site-api.mjs';
 import { coverage, readNotes } from './annotations.mjs';
 import { prepare, typedSample } from './render-calls.mjs';
 import { isFunction } from './call-examples.mjs';
+import { explainIssue } from './preview-issues.mjs';
 
 const catalog = await readCatalog();
 const rules = readNotes();
@@ -60,6 +61,16 @@ for (const m of catalog.modules) {
   }
 }
 assert.equal(counts.concrete + counts.hostCallbacks, counts.calls);
+if (context.readers) {
+  const { main, preview } = context.readers;
+  assert.equal(main.checked, counts.concrete);
+  for (const [key, where] of preview.errors) {
+    assert(where, 'Review Preview example or import ' + key);
+    assert(explainIssue(catalog.version, where), 'Missing Preview diagnosis at ' + where);
+  }
+  console.log('Independent examples accepted on main ' + main.checked + '/' + main.total +
+    ', Preview ' + preview.checked + '/' + preview.total + '. SDK errors in Preview ' + preview.errors.size + '.');
+}
 console.log('Verified SDK ' + catalog.revision.slice(0, 12) + ' against ' + catalog.version, counts);
 console.log('teyra check accepted ' + context.checks.checked + ' calls. Test snippets came from ' +
   context.programs.checked + ' successfully checked files.');

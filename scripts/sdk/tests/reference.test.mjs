@@ -294,3 +294,22 @@ test('typed examples define their record shapes and require real transport contr
   assert.throws(() => typedSample({ name: 'x', source: 'fn checkx(s: DemoFutureFixture) {}', imports: [] }),
     /No reader example/);
 });
+
+test('a public form example never asks the Preview reader to import an internal control', () => {
+  const { probe } = call('std/forms', 'step');
+  const code = typedSample(probe);
+  assert.match(code, /import \{ step, FormControl \} from "std\/forms";/);
+  assert.doesNotMatch(code, /\/internal\//);
+  assert.match(code, /form: dyn FormControl/);
+});
+
+test('the Preview warning follows the selected overload and disappears when filtering to main', () => {
+  const row = [['std/demo', [['draw', 'function', 'item-draw', [
+    [3, 1, 'short', 'view'], [3, 1, 'long', 'view,size', 1],
+  ]]]]];
+  const lookup = (query, version) => find(row, null, { query, version })[0];
+  assert.equal(lookup('std/demo#draw(view)', 1)[4], undefined);
+  assert.equal(lookup('std/demo#draw(view,size)', 1)[4], 'preview-error');
+  assert.equal(lookup('std/demo#draw(view,size)', 2)[4], undefined);
+  assert.equal(lookup('draw(view,size)')[4], 'preview-error');
+});

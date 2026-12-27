@@ -2,7 +2,8 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
 import { site } from '../landing/src/site.mjs';
 import { book, pageLink, sdk } from '../docs/.vitepress/sections.mjs';
-import { readCatalog, referenceRoutes, variantId, parameterNames } from './sdk/site-api.mjs';
+import { apiHref, readCatalog, referenceRoutes, variantId, parameterNames } from './sdk/site-api.mjs';
+import { prepare } from './sdk/render-calls.mjs';
 import { find } from './sdk/assets/search.mjs';
 import { isFunction } from './sdk/call-examples.mjs';
 
@@ -46,6 +47,8 @@ async function verifyLink(value, current) {
 }
 
 const catalog = await readCatalog();
+const checks = prepare(catalog, apiHref);
+const failedPreview = v => checks.data.get(v)?.readers?.preview?.passed === false;
 const apiPaths = referenceRoutes(catalog).map(route => route.url);
 const searchIndex = JSON.parse(await readFile(resolve(dist, 'assets/sdk-reference/search.json'), 'utf8'));
 const details = new Map(await Promise.all(['ru', 'en'].map(async locale => [
@@ -69,7 +72,8 @@ for (const [mi, module] of catalog.modules.entries()) {
     const indexed = entries.get(item.name);
     assert(search[ii][0] === item.name && search[ii][3].length === item.variants.length, 'Variant list missing in ' + module.path);
     for (const [vi, v] of item.variants.entries()) {
-      const [versions, mask, anchor, params] = search[ii][3][vi];
+      const [versions, mask, anchor, params, issue] = search[ii][3][vi];
+      assert(issue === (failedPreview(v) ? 1 : undefined), 'Wrong Preview status on ' + item.name);
       assert((params ?? null) === parameterNames(v), 'Stale argument list in search for ' + item.name);
       assert(versions === v.versions && mask === v.mask && (!anchor || anchor === variantId(module, item, v)), 'Stale variant ' + item.name);
       for (const [language, descriptions] of details) {
@@ -130,7 +134,12 @@ for (const canonical of expected) {
     const signatures = module.api.flatMap(it => it.variants.filter(isFunction));
     const calls = signatures.length;
     const typed = signatures.filter(v => !v.call.native).length;
+    const errors = signatures.filter(failedPreview).length;
+    const preview = signatures.filter(v => checks.data.get(v)?.readers?.preview?.passed === true).length;
+    assert(body.split('class="warning preview-error"').length - 1 === errors, 'Preview diagnostics missing in ' + canonical);
+    assert(body.split(' · main · Preview</span>').length - 1 === preview, 'Preview checks missing in ' + canonical);
     assert(body.split('class="typed"').length - 1 === typed, 'Incomplete typed examples in ' + canonical);
+    assert(body.split('teyra check example.te --target ').length - 1 === typed, 'Missing check command in ' + canonical);
     for (const item of module.api) for (const v of item.variants) {
       assert(anchors.has(variantId(module, item, v)), 'Missing overload in ' + canonical + '#' + item.name);
     }
@@ -144,6 +153,11 @@ for (const canonical of expected) {
   if (/^(?:en\/)?sdk\/api\/constants\/$/.test(path)) {
     const list = body.match(/<ul class="constant-list">([\s\S]*?)<\/ul>/)?.[1] ?? '';
     assert([...list.matchAll(/<li>/g)].length === constants, 'Missing exported constant in ' + canonical);
+  }
+  if (/^(?:en\/)?sdk\/api\/compatibility\/$/.test(path) && checks.readers) {
+    assert(body.includes(catalog.version) && body.includes(catalog.revision.slice(0, 8)), 'Old SDK editions at ' + canonical);
+    assert(body.split('<li data-preview-error>').length - 1 === checks.readers.preview.errors.size,
+      'Preview exception list is incomplete at ' + canonical);
   }
   const isLanding = path === '' || path === 'en/';
   if (!isLanding && !isApi(canonical)) {

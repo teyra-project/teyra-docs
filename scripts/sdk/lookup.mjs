@@ -3,7 +3,8 @@ import { pathToFileURL } from 'node:url';
 import { site } from '../../landing/src/site.mjs';
 import { find } from './assets/search.mjs';
 import { importFor } from './call-examples.mjs';
-import { id, prepare, sourceLocation, typedSample } from './render-calls.mjs';
+import { readerCommand, readerProgram } from './reader-report.mjs';
+import { id, prepare, previewWarning, sourceLocation, typedSample } from './render-calls.mjs';
 import { apiHref, parameterNames, readCatalog, variantId } from './site-api.mjs';
 
 const editions = { main: 2, preview: 1 };
@@ -74,14 +75,24 @@ function describe(catalog, { module, item, variant: v, data, anchor, description
     (v.kind === 'intrinsic' && !v.signature) ? null : importFor(module, item, v) || null;
   // Call traces always belong to the pinned main revision, even for a shared signature.
   const sample = sources.main && data?.sample;
+  const exampleChecks = {};
+  for (const key of Object.keys(sources)) {
+    if (data?.readers?.[key]) exampleChecks[key] = data.readers[key];
+  }
+  const failedPreview = exampleChecks.preview?.passed === false;
+  const omit = failedPreview && !sources.main;
+  const preferred = exampleChecks.main ?? exampleChecks.preview;
+  const example = data?.checked && !callback && !omit ? typedSample(data.probe) : null;
   return {
     module: module.path, name: item.name, kind: v.kind, signature: v.signature, description,
     versions: Object.keys(sources), sources, url: url.href,
     targets: catalog.targets.filter((_, index) => v.mask & (1 << index)).map(t => t[2]),
-    import: imported, call: data?.plan.code ?? null, nativeCallback: callback,
-    example: data?.checked && !callback ? typedSample(data.probe) ?? null : null,
-    checkedTarget: data?.checked ? data.probe.target : null,
-    checkedRef: data?.checked ? catalog.revision : null,
+    import: imported, call: omit ? null : data?.plan.code ?? null, nativeCallback: callback,
+    example: example ? readerProgram(example) : null,
+    checkCommand: example ? readerCommand(data.probe.target) : null,
+    exampleChecks, warning: failedPreview ? previewWarning(lang, exampleChecks.preview) : null,
+    checkedTarget: data?.checked && !omit ? preferred?.target ?? data.probe.target : null,
+    checkedRef: data?.checked && !omit ? preferred?.ref ?? catalog.revision : null,
     test: sample ? { ...sample, ...source(catalog.revision, sample.file, sample.line) } : null,
     replacement: v.replacement?.join('#') ?? null,
   };
@@ -152,11 +163,18 @@ function human({ results, total, lang }) {
     }
     if (row.replacement) lines.push(t.alternative + '  ' + row.replacement);
     if (row.nativeCallback) lines.push(t.callback);
-    if (row.checkedTarget) {
+    if (row.warning) lines.push(row.warning);
+    if (Object.keys(row.exampleChecks).length) {
+      for (const [edition, check] of Object.entries(row.exampleChecks)) {
+        if (!check.passed) continue;
+        const ref = edition === 'preview' ? check.ref : check.ref.slice(0, 12);
+        lines.push(t.example + '  ' + edition + ' ' + ref + '  ' + check.target);
+      }
+    } else if (row.checkedTarget) {
       const ref = row.checkedRef?.slice(0, 12) ?? t.local;
       lines.push(t.example + '  main ' + ref + '  ' + row.checkedTarget);
     }
-    if (row.example) lines.push(row.example);
+    if (row.example) lines.push(row.example, row.checkCommand);
     else lines.push(row.import, row.call);
     if (row.test) lines.push(t.test + '  main  ' + row.test.file + ':' + row.test.line, row.test.code);
     lines.push(row.url);

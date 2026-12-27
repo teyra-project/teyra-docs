@@ -146,6 +146,10 @@ p code, .api-doc code { color: var(--accent); background: var(--panel); padding:
 .origin-links a { color: inherit; }
 .api-origin a:hover { color: var(--accent); }
 .warning { color: var(--syntax-kw); }
+.preview-error { border-inline-start: 3px solid currentColor; padding-inline-start: .85rem; overflow-wrap: anywhere; }
+.checks-list { padding-inline-start: 1.25rem; overflow-wrap: anywhere; }
+.checks-list li { padding-block: .27rem; }
+.checks-list .muted { font-size: .84rem; }
 @media (max-width: 830px) {
   .module-layout { display: block; }
   .local-toc { position: static; border: 0; padding-right: 0; margin-bottom: 1.6rem; }

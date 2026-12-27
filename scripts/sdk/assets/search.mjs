@@ -113,7 +113,9 @@ export function find(modules, details, { query, kind, version, target }) {
         const fit = args ? callScore(args, v[3]) : 0;
         if (chosen && (chosen.score < score || (chosen.score === score && chosen.fit <= fit))) continue;
         const overload = version || target || !nameMatch || args;
-        chosen = { score, fit, result: [path, symbol, (overload && v[2]) || anchor, row?.[0] ?? ''] };
+        const result = [path, symbol, (overload && v[2]) || anchor, row?.[0] ?? ''];
+        if (version !== 2 && v[4] === 1) result.push('preview-error');
+        chosen = { score, fit, result };
         if (!fit && (nameMatch || score === 4)) break;
       }
       if (!chosen) continue;
@@ -154,7 +156,7 @@ export function setup(updateLanguage) {
   }
   function appendPage() {
     const batch = document.createDocumentFragment();
-    for (const [module, symbol, anchor, note] of results.slice(loaded, loaded + pageSize)) {
+    for (const [module, symbol, anchor, note, issue] of results.slice(loaded, loaded + pageSize)) {
       const row = document.createElement('li');
       const link = document.createElement('a');
       const code = document.createElement('code');
@@ -167,6 +169,12 @@ export function setup(updateLanguage) {
         hint.className = 'muted';
         hint.textContent = module;
         row.append(hint);
+      }
+      if (issue === 'preview-error') {
+        const warning = document.createElement('span');
+        warning.className = 'warning';
+        warning.textContent = form.dataset.issue;
+        row.append(warning);
       }
       if (note) {
         const description = document.createElement('span');

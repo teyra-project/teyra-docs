@@ -31,7 +31,8 @@ const text = {
     search: 'Поиск по имени, типу или назначению', placeholder: 'Например, графема, Field.bind() или std/net',
     version: 'Версия', allVersions: 'Все версии', allSystems: 'Все цели', overload: 'Вариант',
     onPage: 'В этом модуле', onPagePlaceholder: 'Имя, тип или назначение', toIndex: 'К началу модуля',
-    scope: 'Без пометки версии объявление доступно и в Preview, и в main. Метка main указывает на версию в разработке. Примеры вызовов проверены компилятором из этого снимка. Путь и номер строки относятся к указанной версии SDK.',
+    scope: 'Без пометки версии объявление есть и в Preview, и в main. Метка main указывает на версию в разработке. У каждого примера указано, какими компиляторами проверены его типы.',
+    compatibility: 'Совместимость с Preview', issue: 'Ошибка проверки в Preview',
     filtered: 'Найдено', empty: 'Совпадений нет', more: 'Показать ещё', loadFail: 'Индекс поиска недоступен. Откройте модуль из списка ниже.',
     import: 'Импорт', declarations: 'Объявления', section: 'Разделы', targets: 'Цели', source: 'Объявлено в', code: 'Исходник',
     targetNote: 'Цели показывают, где доступно объявление. Для запуска могут потребоваться системные библиотеки, разрешения или SDK.',
@@ -46,7 +47,8 @@ const text = {
     search: 'Search by name, type, or purpose', placeholder: 'Try grapheme, Field.bind() or std/net',
     version: 'Version', allVersions: 'All versions', allSystems: 'All targets', overload: 'Variant',
     onPage: 'In this module', onPagePlaceholder: 'Name, type or purpose', toIndex: 'Back to module',
-    scope: 'Unmarked declarations are available in both Preview and main. The main tag marks a development snapshot. Calls are type-checked with that snapshot’s compiler. File locations refer to the indicated version of the SDK.',
+    scope: 'Unmarked declarations exist in both Preview and main. The main tag marks a development snapshot. Each example lists the compilers that accepted it.',
+    compatibility: 'Preview compatibility', issue: 'Failed check in Preview',
     filtered: 'Found', empty: 'No matches', more: 'Show more', loadFail: 'The search index is unavailable. Open a module from the list below.',
     import: 'Import', declarations: 'Declarations', section: 'Sections', targets: 'Targets', source: 'Declared in', code: 'Source',
     targetNote: 'Targets describe where a declaration is available. Runtime use can require system libraries, permissions, or an SDK.',
@@ -58,8 +60,8 @@ const text = {
   },
 };
 
-export async function readCatalog() {
-  return JSON.parse(gunzipSync(await readFile(join(snapshot, 'sdk-api.json.gz'))));
+export async function readCatalog(directory = snapshot) {
+  return JSON.parse(gunzipSync(await readFile(join(directory, 'sdk-api.json.gz'))));
 }
 
 function versions(entry, locale, catalog) {
@@ -158,7 +160,7 @@ function createIndex(locale, catalog) {
 <h1>${copy.title}</h1>
 <p class="lead">${escape(status)} <span class="api-tag">${escape(catalog.version)}</span> <span class="api-tag">main ${escape(catalog.revision?.slice(0, 8) ?? 'local')}</span></p>
 <form class="api-search" role="search" data-sdk-search data-index="${base.pathname}${assetFolder}/search.json" data-details="${base.pathname}${assetFolder}/descriptions-${locale}.json"
- data-root="${apiHref(locale)}" data-found="${copy.filtered}" data-empty="${copy.empty}" data-failure="${escape(copy.loadFail)}">
+ data-root="${apiHref(locale)}" data-issue="${copy.issue}" data-found="${copy.filtered}" data-empty="${copy.empty}" data-failure="${escape(copy.loadFail)}">
 <label for="query">${copy.search}</label>
 <div class="search-tools">
 <input type="search" id="query" name="q" spellcheck="false" autocomplete="off" placeholder="${escape(copy.placeholder)}">
@@ -181,7 +183,7 @@ function createIndex(locale, catalog) {
 <ul class="api-results" data-results hidden></ul>
 <button class="api-button" type="button" data-more hidden>${copy.more}</button>
 </form>
-<p class="api-origin">${copy.scope}</p>
+<p class="api-origin">${copy.scope} <a href="${apiHref(locale, 'compatibility')}">${copy.compatibility}</a></p>
 <h2>${copy.capabilities}</h2>
 <p class="api-links"><a href="${apiHref(locale, 'constants')}">${copy.constants}</a><a href="${href(locale, 'sdk')}">${copy.guides}</a></p>
 <div class="families">${groupsHtml}</div>`;
@@ -295,7 +297,7 @@ ${kindGroups.get(kind).map(item => '<a data-jump href="#' + id(item.name) + '"><
 <a href="${apiHref(locale)}#group-${category[0]}">${escape(category[langIndex + 1])}</a></p>
 <h1><code>${escape(module.path)}</code></h1>
 <div class="api-links"><a href="${guide}">${copy.guide}</a>${toc}</div>
-<p class="api-origin">${copy.targetNote} ${copy.scope}</p>
+<p class="api-origin">${copy.targetNote} ${copy.scope} <a href="${apiHref(locale, 'compatibility')}">${copy.compatibility}</a></p>
 <div class="module-layout">${nav}<div class="api-entries">
 ${sample ? '<section class="import-block">' + codeBlock(sample, locale, copy.import) + '</section>' : ''}
 ${body || '<p>' + escape(copy.noMembers) + '</p>'}
@@ -319,9 +321,57 @@ function constantsPage(locale, catalog) {
   return shell(locale, ['constants'], copy.constants, content, copy.constantsText);
 }
 
+export function compatibilityPage(locale, catalog, context) {
+  const { readers } = context;
+  const copy = text[locale];
+  const ru = locale === 'ru';
+  const edition = escape(catalog.version);
+  const revision = escape(catalog.revision?.slice(0, 8) ?? 'local');
+  const number = value => value.toLocaleString(locale);
+  const details = ru
+    ? 'Установщик поставляет Preview. Сборка из исходников может показывать ту же версию в <code>teyra --version</code>. Проверьте нужный вызов командой над полным примером.'
+    : 'The installer provides Preview. A build from source may print the same <code>teyra --version</code> output. To check a call locally, use the command above the expanded example.';
+  const sections = ['<p class="breadcrumbs"><a href="' + apiHref(locale) + '">' + copy.title + '</a></p>',
+    '<h1>' + copy.compatibility + '</h1>', '<p class="lead">' + details + '</p>'];
+  if (!readers) {
+    sections.push('<p>' + (ru ? 'Для этой версии справочника есть только проверка вызовов на main.' :
+      'Only main call checks are available for this edition of the reference.') + '</p>');
+  } else {
+    const failures = readers.preview.errors.size;
+    const row = (name, report) => '<dt><code>' + name + '</code></dt><dd>' + number(report.checked) +
+      (ru ? ' из ' : ' of ') + number(report.total) + (ru ? ' примеров прошли проверку типов' : ' examples passed type checking') +
+      '</dd>';
+    sections.push('<dl class="api-types">' + row(edition, readers.preview) + row('main ' + revision, readers.main) + '</dl>');
+    sections.push('<p>' + (ru
+      ? 'У каждого примера свой файл с импортами. Компилятор проверяет его для цели, указанной в раскрытом примере. В подсчёт не входят точки входа нативного хоста. Для проверки драйверов, разрешений и работы с оборудованием запустите приложение на устройстве.'
+      : 'Each example has its own file and imports. The compiler checks the target shown in the expanded example. Native host callbacks are excluded. Test drivers, permissions and hardware access in a running application on the device.') + '</p>');
+    if (failures) {
+      sections.push('<h2>' + (ru ? 'Где Preview отклоняет пример' : 'Examples rejected by Preview') + ' · ' + number(failures) + '</h2>');
+      sections.push('<p>' + (ru
+        ? 'Эти объявления есть в Preview. На указанных целях проверка завершается ошибкой. Те же примеры проходят проверку типов в <code>main ' + revision + '</code>. Ссылка ведёт к конкретной сигнатуре.'
+        : 'Preview exports these declarations, but rejects the examples on the targets shown. The same examples pass type checking on <code>main ' + revision + '</code>. Each link opens the exact signature.') + '</p>');
+      for (const module of catalog.modules) {
+        const list = [];
+        for (const item of module.api) for (const v of item.variants) {
+          const issue = context.data.get(v)?.readers?.preview;
+          if (issue?.passed !== false) continue;
+          const key = item.variants.length > 1 ? variantId(module, item, v) : id(item.name);
+          const url = apiHref(locale, ...routeOf(module)) + '#' + key;
+          const symbol = item.name + '(' + (parameterNames(v) ?? '').replaceAll(',', ', ') + ')';
+          list.push('<li data-preview-error><a href="' + url + '"><code>' + escape(symbol) +
+            '</code></a> <span class="muted">' + escape(issue.target) + '</span></li>');
+        }
+        if (list.length) sections.push('<h3><code>' + escape(module.path) +
+          '</code></h3><ul class="checks-list">' + list.join('') + '</ul>');
+      }
+    }
+  }
+  return shell(locale, ['compatibility'], copy.compatibility, sections.join('\n'), copy.compatibility);
+}
+
 export function referenceRoutes(catalog) {
   return langs.flatMap(locale => {
-    const rows = [[], ['constants'], ...catalog.modules.map(routeOf)];
+    const rows = [[], ['constants'], ['compatibility'], ...catalog.modules.map(routeOf)];
     return rows.map(parts => ({
       url: new URL(apiHref(locale, ...parts), base).href,
       path: apiHref(locale, ...parts).slice(base.pathname.length),
@@ -344,7 +394,8 @@ export async function renderReference(dist) {
     module.path,
     module.api.map(item => [item.name, item.variants[0].kind, id(item.name),
       item.variants.map(v => [v.versions, v.mask, item.variants.length > 1 ? variantId(module, item, v) : '',
-        ...(v.call ? [parameterNames(v)] : [])])]),
+        ...(v.call ? [parameterNames(v)] : []),
+        ...(context.data.get(v)?.readers?.preview?.passed === false ? [1] : [])])]),
   ]);
   await writeFile(join(output, 'search.json'), JSON.stringify(search));
   await Promise.all(langs.map(async locale => {
@@ -356,6 +407,8 @@ export async function renderReference(dist) {
     ])));
     await writeFile(join(output, 'descriptions-' + locale + '.json'), JSON.stringify(descriptions));
     await mkdir(join(folder, 'constants'), { recursive: true });
+    await mkdir(join(folder, 'compatibility'), { recursive: true });
+    await writeFile(join(folder, 'compatibility/index.html'), compatibilityPage(locale, catalog, context));
     await writeFile(join(folder, 'index.html'), createIndex(locale, catalog));
     await writeFile(join(folder, 'constants/index.html'), constantsPage(locale, catalog));
     // Batch writes to stay within file descriptor limits on development machines.

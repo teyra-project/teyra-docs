@@ -125,6 +125,18 @@ export function importFor(module, item, variant) {
   return 'import { ' + owner + ' } from "' + module.path + '";';
 }
 
+// A parameter may come from another file inside the same public package.
+// Prefer a facade export only when the identity and target both match.
+export function publicType(m, v, pair) {
+  if (!pair || !pair[0].includes('/internal/') || m.path.includes('/internal/')) return pair;
+  const [origin, name] = pair;
+  const item = m.api?.find(entry => entry.variants.some(type =>
+    ['struct', 'type', 'enum', 'entity', 'interface'].includes(type.kind) &&
+    type.definingModule === origin && (type.importName ?? entry.name) === name &&
+    (type.mask & v.mask) === v.mask));
+  return item ? [m.path, item.name] : pair;
+}
+
 export function typeIndex(catalog) {
   const types = new Map();
   const sources = new Map();

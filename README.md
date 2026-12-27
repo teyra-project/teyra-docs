@@ -32,7 +32,7 @@ The defaults are both SDK versions, Russian and five results. Select a release w
 
 For scripts, use `node scripts/sdk/lookup.mjs … --json` or `pnpm --silent run lookup:api … --json`. The report includes the total match count before limiting and a `results` array. Each entry includes the declaration, localized description, documentation URL and a `sources` map keyed by edition. Use its `ref`, `file` and `line` in the matching SDK checkout. Compiler built-ins may have no source file.
 
-For callable exports, `import` and `call` show usage. The optional `example` comes from a compiler check. The `checkedRef` and `checkedTarget` fields identify the `main` revision and target used for that check, even for signatures shared with Preview. Native callbacks are marked with `nativeCallback`. The `test` field contains an excerpt from the pinned `main` revision when available. It is `null` for Preview-only queries. The command validates the same catalog, annotations and saved checks as the reference site.
+For callable exports, `import` and `call` show usage. Save `example` as `example.te` and run `checkCommand` to reproduce a type check. Both fields are optional. The empty `main` satisfies the standalone entry point requirement without invoking the example. Check `exampleChecks.main` and `exampleChecks.preview` for the per-edition result. Each available record has `ref`, `target`, `passed` and an optional SDK error `location`. The `checkedRef` and `checkedTarget` fields identify the example being shown. A Preview-only lookup that fails the release check keeps its signature and includes a localized `warning`. It returns `null` for `example`, `call` and the checked pair. Native callbacks are marked with `nativeCallback`. The `test` field contains an excerpt from the pinned `main` revision when available. It is `null` for Preview-only queries. The command validates the same catalog, annotations and saved checks as the reference site.
 
 Exit status 0 means a match or help, 1 means no match (`results: []` in JSON), and 2 means invalid arguments or inconsistent SDK data. Diagnostics go to standard error.
 
@@ -61,25 +61,29 @@ TEYRA="$PREVIEW" pnpm run check:examples --preview workshop-
 
 ## Refresh the SDK reference
 
-Only run this when updating the saved data. The compiler repository must contain the local `main` branch and the Preview tag. Verify the unpacked release first. Use a compiler built from the same `main` revision for all three steps.
+Only run this when updating the saved data. The compiler repository must contain the local `main` branch and the Preview tag. Verify the archive against the installer manifest before unpacking it. The development and release compilers can print the same `--version` string. Use a compiler built from the same `main` revision for the main checks. The Preview pass requires the executable from the unpacked release, including its matching standard library.
 
 ~~~sh
 TEYRA="$MAIN" pnpm run refresh:api ../teyra ../teyra-preview/bin v0.106.0-preview.6
 TEYRA="$MAIN" pnpm run check:calls --write
 TEYRA="$MAIN" pnpm run refresh:examples ../teyra
-TEYRA_DOC_DATA="$PWD/data/next" TEYRA="$MAIN" pnpm run check:typed
+TEYRA="$MAIN" pnpm run check:typed --all --write
+TEYRA="$PREVIEW" pnpm run check:typed --preview --all --write
+TEYRA_DOC_DATA="$PWD/data/next" pnpm run check:api
 pnpm run activate:api
 pnpm run build
 pnpm run check
 ~~~
 
-The first three commands write to `data/next/`. You can run the call checks and test tracing in parallel after the catalog finishes. Use a separate absolute `TEYRA_DOC_DATA` path per candidate to run two updates at once. Use the same path for all three commands and for `activate:api`. Leave that variable unset in a reader's shell.
+The first five commands write to `data/next/`. Once the catalog is ready, you can run the remaining checks in parallel. Use a separate absolute `TEYRA_DOC_DATA` path per candidate to run two updates at once. Use that same path for the checks and for `activate:api`. Leave it unset in a reader's shell.
 
-`check:calls` instantiates the public API using concrete types, including test implementations of transport interfaces. `check:typed` separately compiles the exact expanded snippets shown to readers, one file per example with an empty `main`. By default it covers the cases where the two sources differ because the page defines a record or takes a transport as a generic parameter. Append `std/forms std/mail` to select modules or `--all` to check every expanded snippet. Set `JOBS=4` to limit parallelism. Native callbacks require a host and only have an argument-order example.
+`check:calls` instantiates the public API using concrete types, including test implementations of transport interfaces. `check:typed` separately compiles the expanded snippets shown to readers. Each example has a separate file and imports. By default it covers record and transport examples. Append `std/forms std/mail` to select modules or `--all` for a full pass. Full checks import files in groups by module and target, then retry any failures individually. Set `JOBS=4` to bound parallelism. Native callbacks require a host and only have an argument-order example.
+
+A failed full check exits with code 1. Fix any main failures before activation. For Preview, `--write` keeps a complete report even when the released SDK rejects an example. Inspect each failure. Fix invalid examples and rerun both passes whenever the snippet or its target changes. A recorded Preview issue normally points to a location in the embedded SDK. Document each confirmed cause in `data/preview-issues.json` under the exact release. List the affected source locations as `module:line` relative to `std/`, or `native/platform/module:line` for a native SDK module. Review the source at that location before writing the Russian and English explanations. When a diagnostic has no position, verify the precise cause and use a named code with the exact probe ID and static compiler message. Never include paths or input data. To classify previously unresolved failures, rerun the Preview command with `--resolve` using the same verified binary. This checks the saved digest, replays the affected examples in isolation and requires the same set of failures. It cannot promote a failure to a pass. Both language editions list these issues on `sdk/api/compatibility/`. The reports include the catalog revision, release, target and a digest of the checked sources. They exclude raw diagnostics and local paths.
 
 Review the changed declarations and update the bilingual descriptions in `data/notes/`. To inspect one candidate before activation, run `TEYRA_DOC_DATA="$PWD/data/next" node scripts/sdk/check-reference.mjs`. The same override works for the offline lookup and site build. For an uncommitted comparison, `refresh:api` accepts `--working-tree`. Repeat the committed refresh before collecting test examples.
 
-`activate:api` validates a private copy of all three files, then switches the local reference in one step. If validation fails, the previous snapshot stays active. Readers already using it can finish. A checkout without a marker reads the original `data/sdk-*.json.gz` set. The command leaves prior verified data intact and does not deploy a site.
+`activate:api` validates a private copy of all five files, then switches the local reference in one step. If validation fails, the previous snapshot stays active. Readers already using it can finish. A checkout without a marker reads the original `data/sdk-*.json.gz` set. The command leaves prior verified data intact and does not deploy a site.
 
 ### Writing API notes
 

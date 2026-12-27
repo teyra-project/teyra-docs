@@ -1,0 +1,228 @@
+{
+  "v0.106.0-preview.6": [
+    [
+      "gpu:2103",
+      "Метод цепочки кадров вызывает `GpuSurface.resize` как статическую функцию. Этому методу нужен экземпляр поверхности.",
+      "The swapchain calls `GpuSurface.resize` as a static function. This method needs a surface instance."
+    ],
+    [
+      "ui/router:55",
+      "При подготовке ссылки SDK пытается забрать поле из провайдера навигации. Компилятор останавливает перемещение.",
+      "While preparing the link, the SDK attempts to move a field out of the navigation provider. The compiler rejects the move."
+    ],
+    [
+      "ui/router:187",
+      "Внутри `useLink` не найден помощник `_scope`. Изменение параметров маршрута эту ошибку не устранит.",
+      "The implementation of `useLink` cannot resolve `_scope`. Changing route parameters will not fix the missing function."
+    ],
+    [
+      "db/otel:572",
+      "При учёте команды Redis обёртка метрик пытается переместить заимствованное значение.",
+      "The metrics wrapper attempts to move a borrowed value while recording a Redis command."
+    ],
+    [
+      "media/lottie/player:53 system/background:174 testing/coverage:260 ml/train:82 graphql/federation:2759 ml/batch:203",
+      "При чтении JSON код сопоставляет `Result` сразу со значением `Json`. Сбой происходит до чтения ваших данных.",
+      "The JSON reader matches a `Result` directly against `Json`. The failure occurs before your data is read."
+    ],
+    [
+      "net/amqp:1929",
+      "Отправитель берёт ссылку на временный кадр `Heartbeat` без владельца.",
+      "The sender borrows a temporary `Heartbeat` frame that has no stored owner."
+    ],
+    [
+      "web/rate_limit:734",
+      "Фабрика передаёт ссылки на временные объекты счётчика и часов. Компилятор требует владельца этих значений.",
+      "The factory borrows temporary counter and clock values. The compiler requires storage for those values."
+    ],
+    [
+      "tcp_server.windows:442 tcp_server.windows:470",
+      "В цикле приёма соединений сервер пытается передать владение одним обработчиком несколько раз.",
+      "The connection loop attempts to transfer ownership of the same request handler more than once."
+    ],
+    [
+      "notifications/native/linux:359",
+      "При чтении очереди уведомлений адаптер повторно использует перемещённое соединение.",
+      "The notification adapter reuses a moved connection when reading the queue."
+    ],
+    [
+      "notifications/native/windows:272",
+      "При освобождении массива аргументов активации адаптер пытается переместить заимствованный параметр.",
+      "The adapter attempts to move a borrowed parameter when freeing the activation argument array."
+    ],
+    [
+      "system/nearby/macos:556 system/nearby/macos:592 system/nearby/macos:627",
+      "В коде очистки ресурсов USB отсутствует объявление `_release`.",
+      "The USB cleanup code cannot resolve `_release`."
+    ],
+    [
+      "system/nearby/apple:376 system/nearby/apple:547 system/nearby/apple:563 system/nearby/apple:631",
+      "Адаптер Bluetooth повторно использует значение после передачи владения.",
+      "The Bluetooth adapter reuses a value after transferring ownership."
+    ],
+    [
+      "system/nearby/ios:286",
+      "При чтении следующей записи адаптер обращается к уже перемещённому списку данных.",
+      "The adapter tries to read the next record from a payload list that has already moved."
+    ],
+    [
+      "system/nearby/android:85 system/nearby/android:166 system/nearby/android:176",
+      "Обёртка Android не может согласовать типы успешного ответа и ошибки в `Result`.",
+      "The Android wrapper cannot reconcile the success and error types of its `Result`."
+    ],
+    [
+      "system/nearby/android:116 system/nearby/android:137",
+      "При подготовке аргументов для Bluetooth нарушены правила владения обработчиком или буфером аргументов.",
+      "The Bluetooth adapter mishandles ownership of the callback or argument buffer."
+    ],
+    [
+      "system/nearby/android:244 system/nearby/android:245 system/nearby/android:302 system/nearby/android:306 system/nearby/android:311",
+      "Адаптер USB обращается к состоянию сессии через функцию, которую не импортировал.",
+      "The USB adapter accesses session state through a function missing from its imports."
+    ],
+    [
+      "system/nearby/linux:398 system/nearby/linux:437 system/nearby/linux:501",
+      "Адаптер обращается к ресурсу после передачи владения.",
+      "The adapter accesses a resource after transferring ownership."
+    ],
+    [
+      "system/nearby/windows:202",
+      "При запросе размера буфера адаптер передаёт `Pointer` в параметр `&mut u32`.",
+      "The adapter passes a `Pointer` to an `&mut u32` parameter when requesting the buffer size."
+    ],
+    [
+      "system/nearby/windows:284",
+      "Адаптер пытается закрыть дескриптор после передачи владения.",
+      "The adapter tries to close a handle after transferring ownership."
+    ],
+    [
+      "system/nearby/windows:485",
+      "При сопоставлении UUID службы GATT адаптер берёт ссылку на временную строку.",
+      "The adapter borrows a temporary string when comparing a GATT service UUID."
+    ],
+    [
+      "system/nearby/android:205 system/nearby/linux:176 system/contacts/linux:242 system/contacts/linux:281 system/contacts/linux:299",
+      "Внутри адаптера отсутствует требуемая граница `unsafe`. Добавлять `unsafe` вокруг вызова в приложении не нужно.",
+      "A native call inside the adapter lacks its required `unsafe` scope. Leave the application call outside `unsafe`."
+    ],
+    [
+      "system/contacts/linux:396",
+      "При сборке карточки контакта код пытается переместить поля сохранённой записи.",
+      "The contact adapter attempts to move fields out of a stored record while building the contact card."
+    ],
+    [
+      "system/contacts/macos:279",
+      "Общий код запроса доступа к контактам некорректно отбрасывает результат ожидания. Системный запрос ещё не запускался.",
+      "The shared contacts code discards an awaited result incorrectly. The system prompt has not run yet."
+    ],
+    [
+      "system/credentials/macos:619",
+      "Адаптер повторно использует перемещённый семафор при освобождении ресурсов.",
+      "The adapter reuses a moved semaphore during cleanup."
+    ],
+    [
+      "system/credentials/macos:628",
+      "Обработка ответа запрашивает отсутствующее поле `allowFallback`.",
+      "The response handler tries to read a missing `allowFallback` field."
+    ],
+    [
+      "system/credentials/windows:423",
+      "Копирование JSON в системный буфер получает числовой адрес вместо ожидаемого указателя.",
+      "The SDK passes a numeric address where the JSON buffer copy expects a pointer."
+    ],
+    [
+      "system/credentials/android:76",
+      "Обработка ответа на запрос аутентификации содержит недостижимую ветку `match`.",
+      "The authentication response handler contains an unreachable `match` arm."
+    ],
+    [
+      "system/share/platform/native.linux:240",
+      "При освобождении данных перетаскивания адаптер пытается переместить заимствованную строку URI.",
+      "The drag adapter tries to move a borrowed URI string during cleanup."
+    ],
+    [
+      "system/contacts/windows:261 system/contacts/windows:378",
+      "При открытии системного хранилища не удаётся разрешить функцию `winmdQueryInterface`.",
+      "The store adapter cannot resolve `winmdQueryInterface` when opening the system store."
+    ],
+    [
+      "native/ios/CoreMotion:95",
+      "При подготовке шагомера поиск класса `NSDate` может вернуть строку ошибки. Оператор `?` пытается передать её наружу, где ожидается `SensorError`.",
+      "When setting up the pedometer, the `NSDate` class lookup can return a string error. The `?` operator tries to propagate it where `SensorError` is required."
+    ],
+    [
+      "system/lifecycle/android:55",
+      "Обработчику Android передаётся ссылка на временное событие `SystemLifecycleEvent`. Сначала событие нужно сохранить в локальной переменной.",
+      "The Android callback borrows a temporary `SystemLifecycleEvent`. The SDK needs to bind the event to a local variable first."
+    ],
+    [
+      "system/contacts/android:451",
+      "При чтении календаря ветки `match` по результату вызова JNI возвращают несовместимые типы. Проверка останавливается до запроса событий.",
+      "When reading the calendar, the `match` arms for the JNI result have incompatible types. The check stops before any events are queried."
+    ],
+    [
+      "system/android/notifications:167 system/android/notifications:227 system/android/notifications:390",
+      "Внутри модуля уведомлений Android тип обработчика JNI не подходит для `withJNIHost`. Проверка останавливается до обращения к системной службе.",
+      "The Android notification module passes an incompatible callback to `withJNIHost`. The check stops before the system service is contacted."
+    ],
+    [
+      "media/lottie:157",
+      "При проверке списка ресурсов код разбирает результат `getOrNull` через `Ok` и `Err`. Здесь возможны только значение JSON или `null`.",
+      "The asset check uses `Ok` and `Err` to inspect `getOrNull`. The method returns a JSON value or `null`."
+    ],
+    [
+      "calls/android/telecom:88",
+      "При разборе события Telecom ветки `match` для разных имён события не сводятся к одному типу `TelecomEventKind`.",
+      "While decoding a Telecom event, the `match` arms for different event names fail to resolve to one `TelecomEventKind` type."
+    ],
+    [
+      "system/live_activity/ios:81",
+      "Вызов моста iOS забирает `id` по значению. SDK пытается повторно использовать его в `releaseString`.",
+      "The iOS bridge takes ownership of `id`. The SDK attempts to use it again in `releaseString`."
+    ],
+    [
+      "system/credentials/apple:658",
+      "В реализации для систем без Apple Passkeys пропущен импорт `nullPointer`. Ошибка возникает при проверке функции-заглушки.",
+      "The fallback for platforms without Apple Passkeys omits the `nullPointer` import. The compiler stops while checking the stub."
+    ],
+    [
+      "notifications/native/ios:31",
+      "Проверка адаптера уведомлений пытается переместить заимствованный `adapter` в локальную переменную.",
+      "The notification check attempts to move the borrowed `adapter` into a local variable."
+    ],
+    [
+      "tuples:5 tuples:7",
+      "При обращении к `Tuple` по числовому индексу компилятор Preview применяет правила для строковых ключей записи. Индекс в примере известен на этапе компиляции.",
+      "Preview applies record key rules to a numeric `Tuple` index. The example already supplies a compile-time index."
+    ],
+    [
+      "system/progress/windows:170",
+      "При создании объекта панели задач SDK передаёт ссылку на константу `_clsidTaskbar`. Для такого заимствования компилятор требует значение с собственным хранилищем.",
+      "When creating the taskbar object, the SDK borrows the `_clsidTaskbar` constant. The compiler requires stored data for this borrow."
+    ],
+    [
+      "system/lifecycle/linux:190",
+      "Обработчик udev передаёт `device` по значению, а затем снова использует его при освобождении устройства.",
+      "The udev handler transfers `device` by value and tries to use it again when releasing the device."
+    ],
+    [
+      "graphql/transport_ws:92",
+      "При разборе `operationName` ветка `Json.Null` заканчивается без значения, которое ожидает вложенный `match`.",
+      "While reading `operationName`, the `Json.Null` arm omits the value expected by the nested `match`."
+    ],
+    [
+      "graphql/transport_ws:149",
+      "Кодировщик `ConnectionAck` передаёт `Json | null` в функцию, которая принимает `Result<Json, JsonAccessError>`.",
+      "The `ConnectionAck` encoder passes `Json | null` to a function that takes `Result<Json, JsonAccessError>`."
+    ],
+    [
+      "!reference-capture",
+      "Возвращаемое замыкание `install` захватывает ссылку на `config` без гарантии срока жизни. В `main` адаптер сохраняет собственную копию настроек.",
+      "The returned `install` closure captures a reference to `config` without a lifetime guarantee. On `main` the adapter keeps its own copy of the settings.",
+      {
+        "probe": "9145231283940ebb3e53",
+        "message": "error: capturing a reference needs a verified closure lifetime contract"
+      }
+    ]
+  ]
+}
