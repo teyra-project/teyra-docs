@@ -1,0 +1,29 @@
+import { expect } from "std/testing";
+
+struct Revision {
+    title: string;
+    number: int;
+}
+
+struct Comparison {
+    borrows current: Revision;
+    changed: bool;
+}
+
+fn compare(current: &Revision, previous: &Revision): Comparison borrows current {
+    return new Comparison {
+        current: current,
+        changed: current.number != previous.number,
+    };
+}
+
+test "the comparison keeps only a reference to the current revision" {
+    let draft = new Revision { title: "Guide", number: 2 };
+    let saved = new Revision { title: "Old guide", number: 1 };
+    const result = compare(draft, saved);
+    saved.number = 2;
+    expect(result.changed).toBeTrue();
+    expect(result.current.title).toBe("Guide");
+    draft.title = "Published";
+    expect(draft.title).toBe("Published");
+}
