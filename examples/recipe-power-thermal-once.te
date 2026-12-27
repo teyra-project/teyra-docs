@@ -1,0 +1,21 @@
+import { print } from "std/io";
+import { powerSnapshot } from "std/system/power/events";
+import { ThermalState } from "std/system/power/macos";
+
+fn previewPolicy(): Result<string, string> {
+    const power = powerSnapshot()?;
+    if power.thermal == ThermalState.Critical || power.thermal == ThermalState.Serious {
+        return Ok("Pause background rendering");
+    }
+
+    return Ok(power.lowPowerMode ? "Use thumbnails" : "Use full previews");
+}
+
+fn main() {
+    const advice = match previewPolicy() {
+        Ok(value) => value,
+        Err(message) => message
+    };
+
+    print(advice);
+}

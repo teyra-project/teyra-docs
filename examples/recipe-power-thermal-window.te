@@ -1,0 +1,72 @@
+import { print } from "std/io";
+import { store } from "std/reactivity";
+import {
+    PowerEvent,
+    powerEventSupport,
+    powerSnapshot,
+    withPowerEvents
+} from "std/system/power/events";
+import { ThermalState } from "std/system/power/macos";
+import { Column, Node, Text } from "std/ui";
+import { UIApplication } from "std/ui/application";
+
+const status = store("Checking power");
+
+fn updateBudget() {
+    const next = match powerSnapshot() {
+        Ok(power) => {
+            const hot = power.thermal == ThermalState.Serious
+                || power.thermal == ThermalState.Critical;
+            hot || power.lowPowerMode ? "Pause export" : "Ready to export"
+        },
+        Err(message) => message
+    };
+
+    match status.set(next) {
+        Ok(_) => {},
+        Err(message) => {
+            print(message);
+        }
+    }
+}
+
+fn onChange(event: PowerEvent) {
+    if event == PowerEvent.ThermalChanged || event == PowerEvent.LowPowerChanged
+        || event == PowerEvent.DidWake {
+        updateBudget();
+    }
+}
+
+fn panel(): Node {
+    return (
+        <Column padding={24.0}>
+            <Text value={status.get()} />
+        </Column>
+    );
+}
+
+fn showWindow(): Result<int, string> {
+    updateBudget();
+    const app = new UIApplication {
+        title: "Export",
+        view: panel
+    };
+
+    return Ok(app.start());
+}
+
+fn main(): int {
+    const support = powerEventSupport();
+    if !support.available {
+        print(support.reason);
+        return 0;
+    }
+
+    return match withPowerEvents(onChange, showWindow) {
+        Ok(code) => code,
+        Err(message) => {
+            print(message);
+            return 1;
+        }
+    };
+}

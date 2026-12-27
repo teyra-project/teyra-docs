@@ -1,0 +1,30 @@
+import {
+    AppearanceTheme,
+    systemAppearanceWithSettings,
+    themeFromAppearanceName,
+    validateSystemAppearance
+} from "std/system/appearance";
+import { expect } from "std/testing";
+
+test "respect large text and reduced motion in a dark theme" {
+    const name = "NSAppearanceNameDarkAqua";
+    expect(themeFromAppearanceName(name) == AppearanceTheme.Dark).toBeTrue();
+    expect(themeFromAppearanceName("Custom") == AppearanceTheme.Unknown).toBeTrue();
+    let settings = systemAppearanceWithSettings(
+        name,
+        true,
+        true,
+        false,
+        true,
+        1.25,
+        "ru-RU",
+        "Europe/Moscow",
+        null
+    )?;
+    const textSize = 16.0 * settings.fontScale;
+    const durationMs = settings.reduceMotion ? 0 : 180;
+    expect(textSize).toBe(20.0);
+    expect(durationMs).toBe(0);
+    settings.fontScale = 5.0;
+    expect(validateSystemAppearance(&settings)).toBeErr();
+}

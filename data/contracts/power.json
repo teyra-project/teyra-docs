@@ -115,6 +115,76 @@
           "`true` when the charge level, charging state or low power flag changes. Levels are compared without rounding. Moving from `null` to `0.0` or from `null` to `false` counts as a change."
         ]
       }
+    },
+    "types": {
+      "BatteryState": {
+        "description": [
+          "Как источник описывает зарядку в момент чтения.",
+          "The charging state reported at the time of the read."
+        ],
+        "members": {
+          "Unknown": [
+            "Состояние зарядки не удалось определить. Уровень при этом может быть известен.",
+            "Charging state is unavailable. The charge level can still be known."
+          ],
+          "Unplugged": [
+            "Источник сообщает, что батарея не заряжается.",
+            "The source reports that the battery is not charging."
+          ],
+          "Charging": [
+            "Питание поступает на аккумулятор.",
+            "The battery is charging."
+          ],
+          "Full": [
+            "Система сообщает о завершённой зарядке. Для числового индикатора читайте `level`.",
+            "The system reports a full charge. Read `level` for a numeric indicator."
+          ]
+        }
+      },
+      "BatteryReading": {
+        "description": [
+          "Один снимок питания. Недоступность одного показателя сохраняет остальные значения.",
+          "One power reading. Other fields remain usable when a measurement is missing."
+        ],
+        "members": {
+          "level": [
+            "Доля от `0.0` до `1.0`. `null` означает отсутствие измерения. Для процентов умножьте на 100.",
+            "A fraction from `0.0` to `1.0`. `null` denotes no measurement. Multiply by 100 for percent."
+          ],
+          "state": [
+            "Состояние зарядки. Оно может измениться раньше уровня, например при отключении кабеля.",
+            "Charging state. It can change before the charge level, for example when the cable is removed."
+          ],
+          "lowPowerMode": [
+            "`true` при активной экономии энергии, `false` при выключенной и `null` при отсутствии данных. Этот флаг ОС не вычисляется из уровня заряда.",
+            "`true` when low power mode is on, `false` when off and `null` when unavailable. This OS setting is independent of the numeric charge level."
+          ]
+        }
+      },
+      "BatteryAdapter": {
+        "description": [
+          "Системный или пользовательский источник показаний для `scopedBattery()`.",
+          "A native or custom reading source for `scopedBattery()`."
+        ],
+        "members": {
+          "read": [
+            "Одно синхронное чтение батареи. Возвращайте `Err` при сбое источника, а для неизвестных полей используйте `null` или `Unknown`.",
+            "Performs one synchronous read. Return `Err` for a source failure and use `null` or `Unknown` for missing fields."
+          ]
+        }
+      },
+      "BatterySubscription": {
+        "description": [
+          "Управляет одним обработчиком `watch()`. Сохраните подписку рядом с экраном и отмените при его закрытии.",
+          "Controls one `watch()` handler. Store it with the screen and cancel it on close."
+        ]
+      },
+      "ScopedBattery": {
+        "description": [
+          "Хранит последний корректный снимок и список слушателей для одного источника. Частоту измерений определяет вызывающий код.",
+          "Keeps the last valid reading and listeners for a single source. The caller controls sampling frequency."
+        ]
+      }
     }
   },
   "std/system/network": {
@@ -243,6 +313,92 @@
           "Disables this callback. Returns `true` on the first call and `false` on subsequent calls."
         ]
       }
+    },
+    "types": {
+      "NetworkType": {
+        "description": [
+          "Как ОС или источник классифицирует сетевое подключение.",
+          "How the OS or source classifies a network connection."
+        ],
+        "members": {
+          "None": [
+            "Активного подключения нет.",
+            "No active link."
+          ],
+          "Wifi": [
+            "Беспроводная локальная сеть Wi-Fi.",
+            "A local Wi-Fi connection."
+          ],
+          "Cellular": [
+            "Мобильная передача данных. Для оценки стоимости проверьте `expensive`.",
+            "A cellular data connection. Check `expensive` separately for cost."
+          ],
+          "Ethernet": [
+            "Проводное сетевое подключение.",
+            "A wired Ethernet connection."
+          ],
+          "Bluetooth": [
+            "Подключение через Bluetooth.",
+            "A connection over Bluetooth."
+          ],
+          "Vpn": [
+            "Источник указал подключение через VPN.",
+            "The source identified a VPN connection."
+          ],
+          "Other": [
+            "Активное подключение не удалось классифицировать. Этот вариант также использует успешная TCP-проверка.",
+            "An active link with no more specific classification. A successful TCP probe also uses this value."
+          ]
+        }
+      },
+      "NetworkState": {
+        "description": [
+          "Снимок соединения. У источников ОС и TCP-проверки разная область наблюдения.",
+          "A connection snapshot. The OS source and a TCP probe observe different scopes."
+        ],
+        "members": {
+          "connected": [
+            "Для системного источника сообщает о подключении, для TCP-проверки об успешном соединении с одним портом.",
+            "Signals link availability for the OS source or a successful connection to one port for a TCP probe."
+          ],
+          "kind": [
+            "Тип подключения. При `connected = false` должен быть `NetworkType.None`.",
+            "Link type. It must be `NetworkType.None` when `connected = false`."
+          ],
+          "internetReachable": [
+            "`true` или `false` при известной оценке доступности, `null` при отсутствии оценки. У TCP-источника относится только к выбранному узлу.",
+            "`true` or `false` when reachability is known, `null` when unknown. For TCP sources it refers only to the selected endpoint."
+          ],
+          "expensive": [
+            "Флаг потенциально дорогого трафика. На платформах без оценки стоимости значение может оставаться `false`.",
+            "Marks potentially expensive traffic. It can remain `false` on platforms without a cost estimate."
+          ]
+        }
+      },
+      "NetworkAdapter": {
+        "description": [
+          "Источник состояния ОС, TCP-проверка или собственная реализация хоста.",
+          "An OS state source, TCP probe or custom host implementation."
+        ],
+        "members": {
+          "read": [
+            "Получает один снимок. TCP-проверка может ожидать соединения до заданного тайм-аута.",
+            "Gets one snapshot. A TCP probe can wait for a connection until the configured timeout."
+          ]
+        }
+      },
+      "NetworkSubscription": {
+        "description": [
+          "Управляет отдельным обработчиком изменений сети.",
+          "Controls an individual network change callback."
+        ]
+      },
+      "ScopedNetwork": {
+        "description": [
+          "Хранит кэш и подписки одного источника. Для отдельных сервисов можно создать разные наблюдатели.",
+          "Keeps a cache and listeners for one source. Use separate monitors for independent services."
+        ]
+      }
     }
   },
   "std/system/device": {
@@ -348,6 +504,524 @@
           "Отключает этот обработчик. При первом вызове возвращает `true`, при повторных вызовах `false`.",
           "Disables this callback. Returns `true` on the first call and `false` on subsequent calls."
         ]
+      }
+    },
+    "types": {
+      "DeviceSnapshot": {
+        "description": [
+          "Сведения о платформе, системе и оборудовании в момент чтения. Источник может вернуть лишь часть данных.",
+          "Platform, OS and hardware information at the time of the read. The source may provide only some details."
+        ],
+        "members": {
+          "platform": [
+            "Строка цели, например `macos`, `linux`, `windows`, `ios` или `android`.",
+            "Target label such as `macos`, `linux`, `windows`, `ios` or `android`."
+          ],
+          "architecture": [
+            "Архитектура, например `aarch64`.",
+            "The reported architecture, such as `aarch64`."
+          ],
+          "kind": [
+            "Категория устройства. Возможны `desktop`, `phone`, `tablet` и `unknown`.",
+            "Device category. Values include `desktop`, `phone`, `tablet` and `unknown`."
+          ],
+          "model": [
+            "Модель от поставщика данных или `null`. На некоторых компьютерах название отсутствует.",
+            "Model as reported by the provider, or `null`. Some desktops omit it."
+          ],
+          "manufacturer": [
+            "Производитель устройства, если он доступен.",
+            "Manufacturer, if reported."
+          ],
+          "osVersion": [
+            "Версия ОС в формате платформы. Может включать номер сборки и дополнительные слова.",
+            "OS version in the platform’s format. It can include a build number and surrounding text."
+          ],
+          "processors": [
+            "Число процессоров, о котором сообщает ОС, или `null`. Для выбора параллелизма предусмотрите запасной лимит.",
+            "Processor count reported by the OS, or `null`. Use a fallback limit when sizing a worker pool."
+          ],
+          "physicalMemory": [
+            "Объём физической памяти в байтах. Недоступное значение обозначается `null`.",
+            "Physical memory in bytes. Unavailable values are `null`."
+          ],
+          "isDevice": [
+            "Адаптер SDK выставляет этот флаг для мобильных целей iOS и Android, включая сборки под симулятор.",
+            "The SDK adapter sets this flag for iOS and Android targets, including simulator builds."
+          ]
+        }
+      },
+      "DeviceAdapter": {
+        "description": [
+          "Источник описания устройства, который можно заменить для теста.",
+          "A source of device details that you can substitute in tests."
+        ],
+        "members": {
+          "read": [
+            "Возвращает полный снимок с доступными полями или ошибку ОС.",
+            "Returns a snapshot with available fields or an OS error."
+          ]
+        }
+      },
+      "DeviceSubscription": {
+        "description": [
+          "Управляет одним обработчиком изменений в `ScopedDevice`.",
+          "Controls a single `ScopedDevice` change handler."
+        ]
+      },
+      "ScopedDevice": {
+        "description": [
+          "Наблюдатель для экрана или задачи. Сохраняет последнюю полученную конфигурацию устройства.",
+          "A screen or task monitor that caches the last reported device configuration."
+        ]
+      }
+    }
+  },
+  "std/system/power/events": {
+    "intro": [
+      "На macOS приложение может менять интенсивность работы при нагреве, включении экономии энергии и выходе из сна. Один вызов `powerSnapshot()` собирает текущее состояние. Событие сообщает, что показания пора обновить. Для переносимого индикатора заряда используйте `std/system/battery`.",
+      "On macOS, adapt work to thermal pressure, low power mode and wake events. Call `powerSnapshot()` for current values. An event tells you when to read them again. For a cross-platform charge indicator use `std/system/battery`."
+    ],
+    "calls": {
+      "powerSnapshot": {
+        "returns": [
+          "Снимок с полями `thermal`, `lowPowerMode` и `batteries`. Пустой список внутренних батарей допустим. Ёмкости измеряются в единицах источника, поэтому для доли заряда разделите текущую ёмкость на максимальную, если известны обе.",
+          "A snapshot containing `thermal`, `lowPowerMode` and `batteries`. An empty internal battery list is valid. Capacities use provider units. Divide the current value by the maximum for a fraction when both are known."
+        ],
+        "errors": [
+          "Возвращает первую ошибку чтения температуры, режима экономии или батарей. На других платформах возвращает `Err`.",
+          "Returns the first error while reading thermal state, low power mode or batteries. Other targets return `Err`."
+        ]
+      },
+      "powerEventSupport": {
+        "returns": [
+          "Сведения о встроенном источнике событий. На macOS поле `available` равно `true`. На остальных целях `target` равен `other`, а поле `reason` объясняет ограничение. Это проверка наличия реализации до подписки.",
+          "Describes the built-in event source. On macOS `available` is `true`. Elsewhere `target` is `other` and `reason` explains the limitation. This checks for an implementation before registration."
+        ]
+      },
+      "withPowerEvents": {
+        "params": {
+          "callback": [
+            "Получает `PowerEvent` в главной очереди macOS. При `ThermalChanged`, `LowPowerChanged` или `DidWake` перечитайте состояние. Для сна и активности сеанса доступны `WillSleep`, `SessionLocked` и `SessionUnlocked`.",
+            "Receives `PowerEvent` on the main macOS queue. Refresh on `ThermalChanged`, `LowPowerChanged` or `DidWake`. Sleep and session transitions also expose `WillSleep`, `SessionLocked` and `SessionUnlocked`."
+          ],
+          "body": [
+            "Работа, на время которой нужна подписка. Запускайте цикл приложения здесь, чтобы основной поток мог обрабатывать уведомления. После возврата наблюдение прекращается.",
+            "The work that owns the subscription. Run the application loop here so the main thread can process notifications. Observation ends when the body returns."
+          ]
+        },
+        "returns": [
+          "Результат `body` после отключения системных обработчиков. Чтобы сразу заполнить интерфейс, запросите первый снимок внутри `body`.",
+          "The result of `body` after the system observers are removed. Read a first snapshot inside `body` to populate the UI immediately."
+        ],
+        "errors": [
+          "Вызовите на главном потоке AppKit. Неподдерживаемая цель или ошибка регистрации возвращает `Err` до запуска `body`. Возможны также ошибки тела и закрытия подписки.",
+          "Call on the AppKit main thread. Unsupported targets or registration failures return `Err` before `body` runs. Body and cleanup errors can also propagate."
+        ]
+      }
+    },
+    "types": {
+      "PowerEvent": {
+        "description": [
+          "Уведомление главной очереди macOS. Если нужны конкретные значения, получите их через `powerSnapshot()`.",
+          "An event on the macOS main queue. Read `powerSnapshot()` for concrete values."
+        ],
+        "members": {
+          "LowPowerChanged": [
+            "Изменился режим экономии энергии.",
+            "Low power mode changed."
+          ],
+          "ThermalChanged": [
+            "Изменилось тепловое состояние. Пора пересмотреть нагрузку фоновых задач.",
+            "Thermal state changed. Reconsider the workload of background tasks."
+          ],
+          "WillSleep": [
+            "Компьютер готовится ко сну.",
+            "The computer is about to sleep."
+          ],
+          "DidWake": [
+            "Компьютер вышел из сна. Прежний снимок мог устареть.",
+            "The computer woke up. Previous measurements may be stale."
+          ],
+          "SessionLocked": [
+            "Пользовательский сеанс перестал быть активным.",
+            "The user session became inactive."
+          ],
+          "SessionUnlocked": [
+            "Пользовательский сеанс снова активен.",
+            "The user session became active again."
+          ]
+        }
+      },
+      "SystemPowerSnapshot": {
+        "description": [
+          "Тепловое состояние, энергосбережение и данные внутренних батарей macOS за один вызов.",
+          "Thermal state, low power preference and internal battery data from one macOS query."
+        ],
+        "members": {
+          "thermal": [
+            "Категория нагрузки по оценке ОС, от `Nominal` до `Critical`. Числовая температура здесь отсутствует.",
+            "OS thermal classification from `Nominal` to `Critical`. No temperature in degrees is exposed."
+          ],
+          "lowPowerMode": [
+            "Включена ли системная экономия энергии.",
+            "Whether the system has low power mode enabled."
+          ],
+          "batteries": [
+            "Данные внутренних аккумуляторов. На компьютере без батареи список может быть пустым.",
+            "Internal battery readings. A desktop without a battery can have an empty list."
+          ]
+        }
+      },
+      "PowerEventSupport": {
+        "description": [
+          "Поддержка системной подписки на текущей цели.",
+          "System subscription support on the current target."
+        ],
+        "members": {
+          "target": [
+            "`macos` для штатного адаптера и `other` для остальных целей.",
+            "`macos` for the built-in adapter and `other` for all other targets."
+          ],
+          "available": [
+            "Есть ли штатная реализация уведомлений.",
+            "Whether a built-in notification provider exists."
+          ],
+          "reason": [
+            "Описание источника либо причины отсутствия поддержки.",
+            "The provider description or the reason it is missing."
+          ]
+        }
+      }
+    }
+  },
+  "std/system/appearance": {
+    "intro": [
+      "Для настроек интерфейса сначала получите текущую тему и предпочтения доступности. Затем подпишитесь на изменения. У монитора с собственным источником можно обновлять данные явно или подключить системные уведомления через `AppearanceSubscriptionPort`.",
+      "Start with the current theme and accessibility preferences, then subscribe to changes. With a custom source you can refresh manually or connect system notifications through an `AppearanceSubscriptionPort`."
+    ],
+    "calls": {
+      "themeFromAppearanceName": {
+        "params": {
+          "name": [
+            "Имя темы, например `NSAppearanceNameDarkAqua`. Поиск подстрок не зависит от регистра латинских букв ASCII.",
+            "A name such as `NSAppearanceNameDarkAqua`. Matching ignores ASCII letter case."
+          ]
+        },
+        "returns": [
+          "`Dark` для имён с `dark`, затем `Light` для `aqua` или `light`. Совпадение с `dark` имеет приоритет. В остальных случаях результат равен `Unknown`.",
+          "Checks for `dark` first and returns `Dark` on a match. Then `aqua` or `light` select `Light`. All other names produce `Unknown`."
+        ]
+      },
+      "validateSystemAppearance": {
+        "params": {
+          "value": [
+            "Снимок, собранный вручную или полученный от хоста. Проверка не меняет его поля.",
+            "A hand-built or host-supplied snapshot. Validation leaves its fields intact."
+          ]
+        },
+        "returns": [
+          "`Ok(null)` для допустимых значений. Для локали и часового пояса проверяется текстовое представление без поиска по системному справочнику.",
+          "`Ok(null)` for valid values. Locale and time zone checks inspect the text without consulting a system database."
+        ],
+        "errors": [
+          "Отклоняет пустые или слишком длинные строки, управляющие символы ASCII, некорректный масштаб шрифта и тему `Unknown` при наличии `dark` в имени.",
+          "Rejects empty or oversized strings, ASCII control characters, an invalid font scale and an `Unknown` theme when the name contains `dark`."
+        ]
+      },
+      "systemAppearance": {
+        "params": {
+          "appearanceName": [
+            "Имя оформления от хоста, от 1 до 256 кодовых единиц UTF-16 без управляющих символов.",
+            "Host appearance name, 1–256 UTF-16 code units without control characters."
+          ],
+          "increaseContrast": [
+            "`true`, когда пользователь просит усилить контраст.",
+            "`true` when the user prefers higher contrast."
+          ],
+          "reduceMotion": [
+            "`true`, если стоит убрать перемещения и параллакс.",
+            "`true` when the UI should avoid movement and parallax."
+          ],
+          "reduceTransparency": [
+            "`true`, если прозрачным слоям нужен непрозрачный фон.",
+            "`true` when translucent layers should use an opaque background."
+          ],
+          "differentiateWithoutColor": [
+            "`true`, если цветовые различия нужно продублировать текстом, формой или значком.",
+            "`true` when color differences need a text, shape or icon cue."
+          ]
+        },
+        "returns": [
+          "Проверенный снимок с темой, определённой по имени. Устанавливает `fontScale = 1.0`, а для локали, часового пояса и экранного диктора сохраняет `null`.",
+          "A checked snapshot with a theme inferred from the name. Sets `fontScale = 1.0` and leaves locale, time zone and screen reader state at `null`."
+        ],
+        "errors": [
+          "Описывает, почему имя оформления не прошло `validateSystemAppearance()`.",
+          "Explains why the appearance name failed `validateSystemAppearance()`."
+        ]
+      },
+      "systemAppearanceWithSettings": {
+        "params": {
+          "appearanceName": [
+            "Имя оформления от хоста, от 1 до 256 кодовых единиц UTF-16 без управляющих символов.",
+            "Host appearance name, 1–256 UTF-16 code units without control characters."
+          ],
+          "increaseContrast": [
+            "`true`, когда пользователь просит усилить контраст.",
+            "`true` when the user prefers higher contrast."
+          ],
+          "reduceMotion": [
+            "`true`, если стоит убрать перемещения и параллакс.",
+            "`true` when the UI should avoid movement and parallax."
+          ],
+          "reduceTransparency": [
+            "`true`, если прозрачным слоям нужен непрозрачный фон.",
+            "`true` when translucent layers should use an opaque background."
+          ],
+          "differentiateWithoutColor": [
+            "`true`, если цветовые различия нужно продублировать текстом, формой или значком.",
+            "`true` when color differences need a text, shape or icon cue."
+          ],
+          "fontScale": [
+            "Конечный множитель размера шрифта от `0.5` до `4.0` включительно. При `1.0` размер остаётся исходным.",
+            "A finite text size multiplier from `0.5` to `4.0` inclusive. `1.0` preserves the base size."
+          ],
+          "localeIdentifier": [
+            "Идентификатор локали длиной от 1 до 64 единиц UTF-16, например `ru-RU`, или `null`.",
+            "Locale identifier of 1–64 UTF-16 units, such as `ru-RU`, or `null`."
+          ],
+          "timeZoneIdentifier": [
+            "Идентификатор часового пояса длиной от 1 до 128 единиц UTF-16, например `Europe/Moscow`, или `null`.",
+            "Time zone identifier of 1–128 UTF-16 units, such as `Europe/Moscow`, or `null`."
+          ],
+          "screenReaderActive": [
+            "`true`, если экранный диктор работает, `false`, если выключен, и `null`, если состояние неизвестно.",
+            "`true` for an active screen reader, `false` for inactive and `null` for unknown."
+          ]
+        },
+        "returns": [
+          "Проверенный снимок со всеми переданными предпочтениями. Указанный масштаб хранится как множитель, применять его к размеру текста нужно один раз.",
+          "A validated snapshot containing all supplied preferences. Text scale is stored as a multiplier. Apply it once to the base size."
+        ],
+        "errors": [
+          "Содержит причину отказа `validateSystemAppearance()`. В частности, `NaN`, бесконечность и масштаб за границами диапазона недопустимы.",
+          "Returns the reason from `validateSystemAppearance()`. In particular, `NaN`, infinity and out-of-range scales are invalid."
+        ]
+      },
+      "openAppearanceMonitor": {
+        "params": {
+          "backend": [
+            "Источник с `read()`. При открытии и последующих обновлениях должен выдавать полный снимок.",
+            "A source whose `read()` returns a complete snapshot at startup and on each update."
+          ],
+          "subscription": [
+            "Канал уведомлений о необходимости перечитать источник. Для ручного обновления передайте `null`.",
+            "A channel signalling when to reread the source. Pass `null` for manual refresh only."
+          ]
+        },
+        "returns": [
+          "Готовый монитор с уже проверенным первым снимком. При наличии реактивного владельца его завершение также закроет монитор. В остальных случаях явно вызовите `dispose()`.",
+          "A monitor initialized with a validated reading. When a reactive owner exists, its cleanup closes the monitor. Otherwise call `dispose()` explicitly."
+        ],
+        "errors": [
+          "Если владелец уже закрыт, первичное чтение не удалось, снимок недействителен или канал не открылся, монитор не выдаётся.",
+          "No monitor is returned if the owner has closed, the initial read fails, the snapshot is invalid or the notification channel cannot open."
+        ]
+      },
+      "AppearanceMonitor.current": {
+        "returns": [
+          "Последнее принятое оформление. Даже при временной недоступности источника можно продолжить отображать прежнюю тему.",
+          "The last accepted appearance. Keep displaying this theme while the source is temporarily unavailable."
+        ]
+      },
+      "AppearanceMonitor.subscribe": {
+        "params": {
+          "body": [
+            "Получает новый снимок и реактивную область `Scope`. Начальное значение прочитайте через `current()`. При повторах без изменения полей вызова нет.",
+            "Receives the new snapshot and its reactive `Scope`. Use `current()` for the initial value. Identical fields do not trigger another call."
+          ]
+        },
+        "returns": [
+          "Функция без аргументов, которая отключает этот обработчик. Сам монитор продолжает работать.",
+          "A zero-argument function that unsubscribes only this listener. The monitor keeps running."
+        ]
+      },
+      "AppearanceMonitor.refresh": {
+        "returns": [
+          "Обновлённый снимок даже при совпадении всех полей. Успех очищает `lastError()`. При изменении данных подписчики получают новый снимок.",
+          "The refreshed snapshot, including when every field matches. Success clears `lastError()`. Subscribers receive the snapshot if data changed."
+        ],
+        "errors": [
+          "После `dispose()` обновление невозможно. Ошибка явного вызова возвращается непосредственно через `Err`.",
+          "A disposed monitor cannot refresh. Explicit refresh errors are returned directly as `Err`."
+        ]
+      },
+      "AppearanceMonitor.lastError": {
+        "purpose": [
+          "Помогает выяснить, почему уведомление хоста не обновило оформление.",
+          "Explains why a host notification failed to update the appearance."
+        ],
+        "returns": [
+          "Текст последнего сбоя обновления через канал подписки или `null` до сбоя и после успешного обновления. Ошибку ручного `refresh()` проверяйте в его результате.",
+          "The latest subscription-driven refresh error, or `null` before a failure and after a successful update. Check the result of a manual `refresh()` directly."
+        ]
+      },
+      "AppearanceMonitor.dispose": {
+        "returns": [
+          "Закрывает канал и снимает регистрацию у владельца. При повторном вызове возвращает `Ok(null)` без повторного закрытия.",
+          "Closes the channel and unregisters owner cleanup. Repeating the call yields `Ok(null)` without closing twice."
+        ],
+        "errors": [
+          "Если закрытие канала не удалось, возвращает сообщение источника. Монитор при этом уже помечен как закрытый.",
+          "Forwards a channel close error. The monitor is still marked disposed."
+        ]
+      },
+      "appearancePlatformSupport": {
+        "returns": [
+          "Описание источника для текущей цели. Проверьте `changeSubscription`, `fontScaling` и другие возможности. Наличие реализации не гарантирует доступность конкретной службы или подключения хоста во время запуска.",
+          "Describes the provider for the current target. Check `changeSubscription`, `fontScaling` and other capabilities. An implementation can exist even when the runtime service or host connection is unavailable."
+        ]
+      }
+    },
+    "types": {
+      "AppearanceTheme": {
+        "description": [
+          "Тема, которую SDK определил по имени оформления.",
+          "The theme inferred from an appearance name."
+        ],
+        "members": {
+          "Light": [
+            "Светлое оформление.",
+            "Light appearance."
+          ],
+          "Dark": [
+            "Тёмное оформление.",
+            "Dark appearance."
+          ],
+          "Unknown": [
+            "Имя не распознано. Используйте запасную тему приложения.",
+            "The name was unrecognized. Fall back to the app theme."
+          ]
+        }
+      },
+      "SystemAppearance": {
+        "description": [
+          "Единый снимок настроек темы, доступности и региональных параметров.",
+          "A single snapshot of theme, accessibility and regional settings."
+        ],
+        "members": {
+          "appearanceName": [
+            "Имя оформления от хоста, от 1 до 256 кодовых единиц UTF-16 без управляющих символов.",
+            "Host appearance name, 1–256 UTF-16 code units without control characters."
+          ],
+          "theme": [
+            "Категория темы для выбора палитры.",
+            "Theme category for palette selection."
+          ],
+          "increaseContrast": [
+            "`true`, когда пользователь просит усилить контраст.",
+            "`true` when the user prefers higher contrast."
+          ],
+          "reduceMotion": [
+            "`true`, если стоит убрать перемещения и параллакс.",
+            "`true` when the UI should avoid movement and parallax."
+          ],
+          "reduceTransparency": [
+            "`true`, если прозрачным слоям нужен непрозрачный фон.",
+            "`true` when translucent layers should use an opaque background."
+          ],
+          "differentiateWithoutColor": [
+            "`true`, если цветовые различия нужно продублировать текстом, формой или значком.",
+            "`true` when color differences need a text, shape or icon cue."
+          ],
+          "fontScale": [
+            "Конечный множитель размера шрифта от `0.5` до `4.0` включительно. При `1.0` размер остаётся исходным.",
+            "A finite text size multiplier from `0.5` to `4.0` inclusive. `1.0` preserves the base size."
+          ],
+          "localeIdentifier": [
+            "Идентификатор локали длиной от 1 до 64 единиц UTF-16, например `ru-RU`, или `null`.",
+            "Locale identifier of 1–64 UTF-16 units, such as `ru-RU`, or `null`."
+          ],
+          "timeZoneIdentifier": [
+            "Идентификатор часового пояса длиной от 1 до 128 единиц UTF-16, например `Europe/Moscow`, или `null`.",
+            "Time zone identifier of 1–128 UTF-16 units, such as `Europe/Moscow`, or `null`."
+          ],
+          "screenReaderActive": [
+            "`true`, если экранный диктор работает, `false`, если выключен, и `null`, если состояние неизвестно.",
+            "`true` for an active screen reader, `false` for inactive and `null` for unknown."
+          ]
+        }
+      },
+      "AppearanceBackend": {
+        "description": [
+          "Источник полного снимка оформления для `openAppearanceMonitor()`.",
+          "The full appearance source for `openAppearanceMonitor()`."
+        ],
+        "members": {
+          "read": [
+            "При каждом вызове возвращает текущие настройки или сообщение об ошибке.",
+            "Returns current settings or an error message on each call."
+          ]
+        }
+      },
+      "AppearanceSubscriptionPort": {
+        "description": [
+          "Соединяет уведомления хоста с повторным чтением из `AppearanceBackend`.",
+          "Connects host notifications to fresh reads from `AppearanceBackend`."
+        ],
+        "members": {
+          "open": [
+            "Сохраните переданную функцию уведомления в источнике и верните идентификатор регистрации. При изменениях вызывайте функцию без аргументов.",
+            "Register the supplied notification function with the source and return its token. Call it with no arguments when a change occurs."
+          ],
+          "close": [
+            "По идентификатору, полученному из `open`, снимите обработчик и освободите связанные ресурсы.",
+            "Use the token from `open` to remove the callback and release its resources."
+          ]
+        }
+      },
+      "AppearanceMonitor": {
+        "description": [
+          "Хранит последнее корректное оформление, подписчиков и состояние подключения к хосту.",
+          "Maintains the last valid appearance, subscribers and host connection state."
+        ]
+      },
+      "AppearancePlatformSupport": {
+        "description": [
+          "Какие сведения может предоставить реализация для этой цели.",
+          "What information the target implementation can provide."
+        ],
+        "members": {
+          "target": [
+            "Имя целевой ОС.",
+            "Target OS name."
+          ],
+          "snapshot": [
+            "Доступно чтение настроек.",
+            "Settings can be read."
+          ],
+          "changeSubscription": [
+            "Предусмотрен канал изменений. Для его работы может понадобиться интеграция с хостом.",
+            "A change channel exists. It may require host integration."
+          ],
+          "fontScaling": [
+            "Реализация умеет передавать коэффициент масштабирования текста.",
+            "The provider can supply a text scale multiplier."
+          ],
+          "localeTimeZone": [
+            "Источник поддерживает локаль и часовой пояс.",
+            "The provider supports locale and time zone fields."
+          ],
+          "screenReader": [
+            "Источник может сообщать, включён ли экранный диктор.",
+            "The provider can report whether a screen reader is active."
+          ],
+          "reason": [
+            "Краткое описание механизма получения данных.",
+            "A short description of how the data is collected."
+          ]
+        }
       }
     }
   }

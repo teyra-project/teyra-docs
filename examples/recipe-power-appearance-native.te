@@ -1,0 +1,25 @@
+import { print } from "std/io";
+import { appearancePlatformSupport } from "std/system/appearance";
+import { openNativeAppearanceMonitor } from "std/system/appearance/macos";
+
+fn motionAdvice(): Result<string, string> {
+    const monitor = openNativeAppearanceMonitor()?;
+    const current = monitor.current();
+    monitor.dispose()?;
+    return Ok(current.reduceMotion ? "Skip the slide" : "Allow the slide");
+}
+
+fn main() {
+    const support = appearancePlatformSupport();
+    if support.target != "macos" {
+        print(support.reason);
+        return;
+    }
+
+    const advice = match motionAdvice() {
+        Ok(value) => value,
+        Err(message) => message
+    };
+
+    print(advice);
+}

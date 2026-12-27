@@ -17,7 +17,14 @@
       "Для уровня `0.75` метка покажет 75%, при неизвестном уровне появится `Charge unknown`. При сбое адаптера программа выведет сообщение ошибки.",
       "A level of `0.75` displays 75%. An unknown level prints `Charge unknown`. An adapter failure prints the error message."
     ],
-    "guide": "system/signals"
+    "guide": "system/signals",
+    "platforms": [
+      "macos",
+      "windows",
+      "linux",
+      "ios",
+      "android"
+    ]
   },
   {
     "module": "std/system/battery",
@@ -40,7 +47,14 @@
       "При 15% без зарядки появится `Defer background backup`. При зарядке и выключенной экономии появится `Ready for backup`. Пример только сообщает решение.",
       "At 15% while unplugged you see `Defer background backup`. While charging with low power mode off you see `Ready for backup`. The example only reports the decision."
     ],
-    "guide": "system/signals"
+    "guide": "system/signals",
+    "platforms": [
+      "macos",
+      "windows",
+      "linux",
+      "ios",
+      "android"
+    ]
   },
   {
     "module": "std/system/battery",
@@ -109,7 +123,14 @@
       "Программа печатает рекомендацию и не отправляет файлы. Например, для мобильной сети с `expensive = true` она выведет `cellular / sync text only`.",
       "The program prints a recommendation without sending files. A cellular link with `expensive = true` prints `cellular / sync text only`."
     ],
-    "guide": "system/signals"
+    "guide": "system/signals",
+    "platforms": [
+      "macos",
+      "windows",
+      "linux",
+      "ios",
+      "android"
+    ]
   },
   {
     "module": "std/system/network",
@@ -129,7 +150,12 @@
       "При открытом порте появится `Editor port open`. Если никто не слушает, появится `Editor port unreachable`. Это результат для одного адреса, по нему нельзя судить обо всей сети.",
       "An accepting socket produces `Editor port open`. Without a listener you see `Editor port unreachable`. The result applies only to that endpoint."
     ],
-    "guide": "system/signals"
+    "guide": "system/signals",
+    "platforms": [
+      "macos",
+      "windows",
+      "linux"
+    ]
   },
   {
     "module": "std/system/network",
@@ -176,7 +202,14 @@
       "Для восьми процессоров функция вернёт `4`, для трёх — `2`. Если число неизвестно или чтение завершилось ошибкой, сохранится один исполнитель.",
       "With eight processors the function returns `4`, with three it returns `2`. It falls back to one worker on a missing count or read failure."
     ],
-    "guide": "system/signals"
+    "guide": "system/signals",
+    "platforms": [
+      "macos",
+      "windows",
+      "linux",
+      "ios",
+      "android"
+    ]
   },
   {
     "module": "std/system/device",
@@ -199,7 +232,14 @@
       "На компьютере без доступного имени модели можно увидеть `macos desktop model=unknown` с версией ОС и отдельную строку `aarch64`. Данные зависят от хоста.",
       "A computer with no reported model might show `macos desktop model=unknown` followed by the OS version and a separate `aarch64` line. The values depend on the host."
     ],
-    "guide": "system/signals"
+    "guide": "system/signals",
+    "platforms": [
+      "macos",
+      "windows",
+      "linux",
+      "ios",
+      "android"
+    ]
   },
   {
     "module": "std/system/device",
@@ -224,6 +264,150 @@
     "expect": [
       "Изменение одного поля обнаруживается даже при прежней платформе. Сначала подпись равна `unknown`, затем `15`. Тест не требует телефона.",
       "The single-field change is detected even though the platform stays the same. The label goes from `unknown` to `15`. No phone is required."
+    ],
+    "guide": "system/signals"
+  },
+  {
+    "module": "std/system/power/events",
+    "symbols": [
+      "powerSnapshot"
+    ],
+    "question": [
+      "Как выбрать качество предпросмотра с учётом нагрева Mac?",
+      "How do I adjust preview quality when a Mac gets hot?"
+    ],
+    "answer": [
+      "Перед запуском фонового рендера запросите снимок. При `Serious` или `Critical` предложите паузу. Если перегрева нет, режим экономии определяет, загружать ли только миниатюры.",
+      "Read a snapshot before background rendering. At `Serious` or `Critical` suggest pausing. Otherwise use low power mode to decide whether to load thumbnails only."
+    ],
+    "file": "recipe-power-thermal-once.te",
+    "expect": [
+      "Устройство без термических ограничений и с выключенной экономией выдаст `Use full previews`. Если системный запрос недоступен, появится сообщение ошибки.",
+      "A device without thermal pressure or low power mode prints `Use full previews`. An unavailable system query prints the error message."
+    ],
+    "guide": "system/signals",
+    "platforms": [
+      "macos"
+    ]
+  },
+  {
+    "module": "std/system/power/events",
+    "symbols": [
+      "powerEventSupport",
+      "withPowerEvents",
+      "powerSnapshot"
+    ],
+    "question": [
+      "Как обновлять индикатор экспорта после сна и при изменении режима питания?",
+      "How do I refresh an export indicator after wake or a power mode change?"
+    ],
+    "answer": [
+      "На macOS оберните цикл `UIApplication` в `withPowerEvents`. Первое чтение заполнит окно. При смене теплового состояния, переключении экономии и пробуждении перечитайте данные и обновите `Store`.",
+      "On macOS, wrap the `UIApplication` loop in `withPowerEvents`. The first read populates the window. Read again and update the `Store` on a thermal change, a low power mode change or wake."
+    ],
+    "file": "recipe-power-thermal-window.te",
+    "expect": [
+      "Пока окно открыто, надпись меняется между `Ready to export` и `Pause export`. При выходе из приложения подписка закрывается. На других системах программа сообщает причину отсутствия наблюдения.",
+      "While the window is open, the label switches between `Ready to export` and `Pause export`. Exiting the app ends the subscription. On other systems the program reports why observation is unavailable."
+    ],
+    "guide": "system/signals",
+    "platforms": [
+      "macos"
+    ]
+  },
+  {
+    "module": "std/system/appearance",
+    "symbols": [
+      "appearancePlatformSupport",
+      "AppearanceMonitor.current",
+      "AppearanceMonitor.dispose"
+    ],
+    "question": [
+      "Как проверить, стоит ли отключить анимацию сдвига на Mac?",
+      "Should I turn off slide animations on a Mac?"
+    ],
+    "answer": [
+      "Уточните платформу и на Mac прочитайте `reduceMotion` через системный монитор. Закройте его после разового чтения. В приложении с постоянным наблюдением сохраните монитор до завершения работы экрана.",
+      "Check the target, then read `reduceMotion` from the native macOS monitor. Close it after the one-off read. For continuous observation, keep the monitor until the screen closes."
+    ],
+    "file": "recipe-power-appearance-native.te",
+    "expect": [
+      "При включённой настройке уменьшения движения появится `Skip the slide`. Для чтения нужен графический сеанс macOS. При ошибке провайдера выводится его сообщение.",
+      "Reduced motion prints `Skip the slide`. The native read requires a macOS graphical session. Provider failures print the original message."
+    ],
+    "guide": "system/signals",
+    "platforms": [
+      "macos"
+    ]
+  },
+  {
+    "module": "std/system/appearance",
+    "symbols": [
+      "themeFromAppearanceName",
+      "systemAppearanceWithSettings",
+      "validateSystemAppearance"
+    ],
+    "question": [
+      "Как адаптировать текст и переходы к настройкам доступности?",
+      "How do I adapt text and transitions to accessibility preferences?"
+    ],
+    "answer": [
+      "Передайте настройки хоста в `systemAppearanceWithSettings`. При расчёте размера текста используйте `fontScale`, а длительность перехода выбирайте по `reduceMotion` независимо от светлой или тёмной темы.",
+      "Pass host preferences to `systemAppearanceWithSettings`. Multiply the text size by `fontScale` and choose the transition duration using `reduceMotion` independently of the light or dark theme."
+    ],
+    "file": "recipe-power-appearance-text-test.te",
+    "expect": [
+      "При масштабе `1.25` базовый размер `16` становится `20`, а уменьшение движения даёт переход без задержки. Масштаб `5.0` отклоняется при проверке.",
+      "At scale `1.25` the base size of `16` becomes `20`. Reduced motion sets the duration to zero. Validation rejects a scale of `5.0`."
+    ],
+    "guide": "system/signals"
+  },
+  {
+    "module": "std/system/appearance",
+    "symbols": [
+      "systemAppearance",
+      "openAppearanceMonitor",
+      "AppearanceMonitor.current",
+      "AppearanceMonitor.refresh",
+      "AppearanceMonitor.dispose"
+    ],
+    "question": [
+      "Как сменить тему при ручном обновлении и сохранить настройку движения?",
+      "How do I switch themes manually without losing the motion preference?"
+    ],
+    "answer": [
+      "Откройте монитор с источником настроек и `null` вместо канала событий. Первый снимок доступен сразу. После изменения источника запросите `refresh()`, как при возврате на экран настроек.",
+      "Open a monitor with a preferences source and `null` for the event channel. The first reading is ready immediately. Once the source changes, call `refresh()` as you would when returning to a settings screen."
+    ],
+    "file": "appearance-preferences-test.te",
+    "expect": [
+      "Тема меняется с `Light` на `Dark`, а `reduceMotion` остаётся включённым. В конце тест закрывает монитор.",
+      "The theme changes from `Light` to `Dark` with `reduceMotion` still on. The test closes the monitor at the end."
+    ],
+    "guide": "system/signals"
+  },
+  {
+    "module": "std/system/appearance",
+    "symbols": [
+      "systemAppearance",
+      "openAppearanceMonitor",
+      "AppearanceMonitor.subscribe",
+      "AppearanceMonitor.current",
+      "AppearanceMonitor.lastError",
+      "AppearanceMonitor.dispose"
+    ],
+    "question": [
+      "Как сохранить последнюю тему, если системное обновление не удалось?",
+      "How do I keep the last theme when a system update fails?"
+    ],
+    "answer": [
+      "Подключите уведомления через `AppearanceSubscriptionPort`. Сигнал просит перечитать источник. В тесте первое уведомление совпадает со сбоем, второе приходит после восстановления. Проверяйте `lastError()` отдельно от текущей темы.",
+      "Connect an `AppearanceSubscriptionPort` so a signal requests a fresh read. The first signal arrives during a simulated failure and the second after recovery. Check `lastError()` separately from the current theme."
+    ],
+    "file": "recipe-power-appearance-recovery-test.te",
+    "expect": [
+      "При ошибке остаётся `Light`. Следующее успешное чтение меняет тему на `Dark` и очищает ошибку. Обработчик видит одно обновление, после чего тест снимает подписку и закрывает монитор.",
+      "The theme stays `Light` on failure. The next read switches it to `Dark` and clears the error. The handler sees one update, then the test unsubscribes and closes the monitor."
     ],
     "guide": "system/signals"
   }

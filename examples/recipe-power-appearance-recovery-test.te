@@ -1,0 +1,68 @@
+import {
+    clone,
+    read,
+    share,
+    write
+} from "std/memory";
+import {
+    AppearanceBackend,
+    AppearanceSubscriptionPort,
+    AppearanceTheme,
+    openAppearanceMonitor,
+    systemAppearance
+} from "std/system/appearance";
+import { expect } from "std/testing";
+
+test "retain the theme while its provider recovers" {
+    const name = share("Light");
+    const backend = new AppearanceBackend {
+        read: () => {
+            const theme = read(name, value => clone(value));
+            if theme == "" {
+                return Err("Settings unavailable");
+            }
+
+            return systemAppearance(theme, false, false, false, false);
+        }
+    };
+
+    const signal = share<fn(): void>(() => {});
+    const port = new AppearanceSubscriptionPort {
+        open: notify => {
+            write(signal, handler => {
+                handler = clone(notify);
+            });
+            return Ok(u64(1));
+        },
+        close: token => {
+            write(signal, handler => {
+                handler = () => {};
+            });
+            return Ok(null);
+        }
+    };
+
+    const monitor = openAppearanceMonitor(backend, port)?;
+    const changes = share(0);
+    const stop = monitor.subscribe((value, scope) => {
+        write(changes, count => {
+            count += 1;
+        });
+    });
+    const notify = read(signal, handler => clone(handler));
+    write(name, value => {
+        value = "";
+    });
+    notify();
+    expect(monitor.lastError() ?? "").toBe("Settings unavailable");
+    expect(monitor.current().theme == AppearanceTheme.Light).toBeTrue();
+    write(name, value => {
+        value = "Dark";
+    });
+    notify();
+    expect(monitor.lastError()).toBeNull();
+    expect(monitor.current().theme == AppearanceTheme.Dark).toBeTrue();
+    expect(read(changes, count => count)).toBe(1);
+    stop();
+    monitor.dispose()?;
+}
