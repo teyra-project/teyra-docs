@@ -1,0 +1,1591 @@
+{
+  "std/bytes": {
+    "intro": [
+      "Измеряйте размер сообщения в байтах перед отправкой. Можно читать короткий фрагмент прямо из строки, а для многократного доступа по индексу один раз создать `u8[]`.",
+      "Measure a message in bytes before sending. Inspect a short fragment directly from a string or create a `u8[]` once for repeated indexed access."
+    ],
+    "calls": {
+      "byteLength": {
+        "returns": [
+          "Длина массива или число байтов в UTF-8. Например, `é` занимает два байта.",
+          "Array length or encoded UTF-8 byte count. For example, `é` takes two bytes."
+        ],
+        "params": {
+          "data": [
+            "Текст в кодировке UTF-8 при чтении или готовый массив байтов.",
+            "Text read as UTF-8 or an existing byte array."
+          ]
+        }
+      },
+      "byteAt": {
+        "returns": [
+          "Байт в указанной позиции или `null` при отрицательном индексе и выходе за конец. Для строки поиск идёт от начала.",
+          "Byte at the requested position, or `null` for negative or out-of-range indices. String lookup walks from the start."
+        ],
+        "params": {
+          "data": [
+            "Текст в кодировке UTF-8 при чтении или готовый массив байтов.",
+            "Text read as UTF-8 or an existing byte array."
+          ],
+          "index": [
+            "Смещение в байтах от начала последовательности, начиная с `0`.",
+            "Byte offset from the start of the sequence, beginning at `0`."
+          ]
+        }
+      },
+      "toArray": {
+        "returns": [
+          "Независимая копия байтов. При преобразовании строки одиночная суррогатная единица заменяется на `U+FFFD`.",
+          "An owned byte copy. Unpaired UTF-16 surrogates in strings become `U+FFFD`."
+        ],
+        "params": {
+          "data": [
+            "Текст в кодировке UTF-8 при чтении или готовый массив байтов.",
+            "Text read as UTF-8 or an existing byte array."
+          ]
+        }
+      },
+      "sameBytes": {
+        "returns": [
+          "`true` при совпадении всех байтов. Строку можно сравнить с массивом без явного преобразования.",
+          "`true` when all bytes match. You can compare text with an array without an explicit conversion."
+        ],
+        "params": {
+          "left": [
+            "Первое сообщение в текстовом или бинарном виде.",
+            "First message as text or binary data."
+          ],
+          "right": [
+            "Второе сообщение. Его представление может отличаться от первого.",
+            "Second message. Its representation can differ from the first."
+          ]
+        }
+      },
+      "byteParts": {
+        "returns": [
+          "План блоков, включая последний неполный. Исходные данные при расчёте не нужны.",
+          "A layout including the final short block. Planning requires no input buffer."
+        ],
+        "params": {
+          "length": [
+            "Полная длина данных в байтах, больше нуля.",
+            "Positive total data length in bytes."
+          ],
+          "partBytes": [
+            "Максимальное число байтов в одном блоке, больше нуля.",
+            "Positive maximum byte count per part."
+          ]
+        },
+        "errors": [
+          "Нулевой размер блока и пустой ввод дают `Err`. Отрицательные значения также недопустимы.",
+          "Zero part size and empty input yield `Err`. Negative sizes are also invalid."
+        ]
+      },
+      "ByteParts.count": {
+        "returns": [
+          "Число блоков с округлением вверх. Например, для 5 байтов с шагом 3 это `2`.",
+          "Number of parts rounded up. For instance, 5 bytes in parts of 3 gives `2`."
+        ]
+      },
+      "ByteParts.at": {
+        "returns": [
+          "Смещение и фактическая длина блока. Для чтения файла используйте их как начало и число байтов.",
+          "Offset and actual part length. Use them as the starting position and byte count for a file read."
+        ],
+        "params": {
+          "index": [
+            "Порядковый номер блока с нуля, строго меньше `count()`.",
+            "Zero-based part number below `count()`."
+          ]
+        },
+        "errors": [
+          "Индекс за пределами плана даёт `Err`.",
+          "An index outside the layout returns `Err`."
+        ]
+      },
+      "ByteParts.copy": {
+        "returns": [
+          "Новый массив с байтами одного блока. У последнего блока длина может быть меньше заданного максимума.",
+          "An owned array for one part. The last part may be shorter than the configured maximum."
+        ],
+        "params": {
+          "bytes": [
+            "Вся исходная последовательность с длиной, указанной при создании плана.",
+            "The entire byte sequence with the length used to build the layout."
+          ],
+          "index": [
+            "Порядковый номер блока с нуля, строго меньше `count()`.",
+            "Zero-based part number below `count()`."
+          ]
+        },
+        "errors": [
+          "Неверный индекс или несовпадение исходной длины даёт `Err`.",
+          "Fails on an invalid index or mismatched source length."
+        ]
+      }
+    },
+    "types": {
+      "Bytes": {
+        "description": [
+          "Строка или массив байтов. Для строк все смещения и длины этого модуля измеряются после преобразования в UTF-8.",
+          "A string or byte array. String offsets and lengths in this module refer to the UTF-8 representation."
+        ]
+      },
+      "BytePartRange": {
+        "description": [
+          "Границы одного блока в исходной последовательности.",
+          "Location of one part in the original sequence."
+        ],
+        "members": {
+          "offset": [
+            "Начало блока в байтах от начала данных.",
+            "Byte offset from the start of the data."
+          ],
+          "length": [
+            "Фактическое число байтов в этом блоке.",
+            "Actual number of bytes in this part."
+          ]
+        }
+      },
+      "ByteParts": {
+        "description": [
+          "План разбиения определённой длины. Хранит размеры, сами байты передаются в `copy`.",
+          "A layout for one sequence length. It stores dimensions and takes the actual bytes in `copy`."
+        ]
+      }
+    }
+  },
+  "std/encoding": {
+    "intro": [
+      "Передавайте бинарные данные через текстовые поля в Base64, Base64URL или шестнадцатеричной форме. Выбирайте декодер по формату источника.",
+      "Carry binary data through text fields as Base64, Base64URL or hexadecimal. Match the decoder to the source format."
+    ],
+    "calls": {
+      "encodeBase64": {
+        "returns": [
+          "Стандартный Base64 с символами `+` и `/`. При необходимости выравнивает конец знаками `=` до длины, кратной четырём.",
+          "Standard Base64 using `+` and `/`. Adds trailing `=` as needed to reach a multiple of four characters."
+        ],
+        "params": {
+          "bytes": [
+            "Исходный массив байтов. Пустой массив даёт пустую строку.",
+            "Input byte array. Empty input produces an empty string."
+          ]
+        },
+        "errors": [
+          "При длине свыше 1 610 612 733 байтов вызывается `panic` из-за предельного размера строки.",
+          "More than 1,610,612,733 input bytes trigger a `panic` due to the output string limit."
+        ]
+      },
+      "encodeBase64Url": {
+        "returns": [
+          "Base64URL с символами `-` и `_` без завершающих знаков `=`.",
+          "Base64URL using `-` and `_` without trailing `=`."
+        ],
+        "params": {
+          "bytes": [
+            "Исходный массив байтов. Пустой массив даёт пустую строку.",
+            "Input byte array. Empty input produces an empty string."
+          ]
+        },
+        "errors": [
+          "При длине свыше 1 610 612 733 байтов вызывается `panic` из-за предельного размера строки.",
+          "More than 1,610,612,733 input bytes trigger a `panic` due to the output string limit."
+        ]
+      },
+      "decodeBase64": {
+        "returns": [
+          "Байты стандартной строки Base64. Пустая строка возвращает пустой массив.",
+          "Bytes decoded from standard Base64. Empty input yields an empty array."
+        ],
+        "params": {
+          "text": [
+            "Строка без пробелов и переносов, длина кратна четырём.",
+            "Text with no spaces or line breaks and a length divisible by four."
+          ]
+        },
+        "errors": [
+          "Ошибка для неверного алфавита, неправильного числа `=` и ненулевых битов дополнения.",
+          "Rejects invalid characters, malformed padding and nonzero trailing padding bits."
+        ]
+      },
+      "decodeBase64Url": {
+        "returns": [
+          "Байты из Base64URL. Допускается корректное дополнение `=` или его отсутствие.",
+          "Decoded Base64URL bytes. Properly padded and unpadded inputs are accepted."
+        ],
+        "params": {
+          "text": [
+            "Строка в алфавите Base64URL. Снимите процентное кодирование URL заранее.",
+            "Base64URL text. Remove any URL percent encoding first."
+          ]
+        },
+        "errors": [
+          "Отклоняет `+`, `/`, лишние знаки `=` и некорректное окончание.",
+          "Rejects `+`, `/`, excess `=` characters and malformed endings."
+        ]
+      },
+      "encodeHex": {
+        "returns": [
+          "Две строчные шестнадцатеричные цифры на каждый байт без разделителей и префикса.",
+          "Two lowercase hex digits per byte without separators or prefix."
+        ],
+        "params": {
+          "bytes": [
+            "Исходный массив байтов. Пустой массив даёт пустую строку.",
+            "Input byte array. Empty input produces an empty string."
+          ]
+        },
+        "errors": [
+          "Массив длиннее 1 073 741 823 байтов вызывает `panic` из-за ограничения длины строки.",
+          "An input longer than 1,073,741,823 bytes triggers a `panic` due to the output string limit."
+        ]
+      },
+      "decodeHex": {
+        "returns": [
+          "Один байт на каждую пару цифр. Буквы обоих регистров равнозначны.",
+          "One byte per pair of digits. Uppercase and lowercase letters are equivalent."
+        ],
+        "params": {
+          "text": [
+            "Чётное количество шестнадцатеричных цифр без пробелов и префикса `0x`.",
+            "An even number of hexadecimal digits without whitespace or an `0x` prefix."
+          ]
+        },
+        "errors": [
+          "Нечётная длина или символ вне шестнадцатеричного алфавита дают ошибку.",
+          "Odd length or a non-hexadecimal character fails."
+        ]
+      }
+    }
+  },
+  "std/options": {
+    "intro": [
+      "Обрабатывайте необязательное значение через `map` или `andThen`. Для дорогого значения по умолчанию используйте `unwrapOrElse`. Если отсутствие должно стать ошибкой, выберите `okOr`.",
+      "Transform optional values with `map` or `andThen`. Use `unwrapOrElse` for an expensive default and `okOr` when absence should count as an error."
+    ],
+    "calls": {
+      "map": {
+        "returns": [
+          "Результат преобразования присутствующего значения. При `null` обработчик пропускается и возвращается `null`.",
+          "The transformed value when present. A `null` input skips the callback and returns `null`."
+        ],
+        "params": {
+          "value": [
+            "Входное значение либо `null`. Ноль, `false` и пустая строка считаются присутствующими значениями.",
+            "Input value or `null`. Zero, `false` and an empty string are present values."
+          ],
+          "transform": [
+            "Принимает значение `T` и возвращает `U`.",
+            "Takes a present `T` and returns `U`."
+          ]
+        }
+      },
+      "andThen": {
+        "returns": [
+          "Итог последовательной проверки. Значение `null` на входе или в результате обработчика завершает цепочку.",
+          "The result of a chained check. A `null` input or a `null` returned by the callback ends the chain."
+        ],
+        "params": {
+          "value": [
+            "Входное значение либо `null`. Ноль, `false` и пустая строка считаются присутствующими значениями.",
+            "Input value or `null`. Zero, `false` and an empty string are present values."
+          ],
+          "transform": [
+            "Преобразование, которое также может вернуть `null`.",
+            "Transformation that may itself return `null`."
+          ]
+        }
+      },
+      "orElse": {
+        "returns": [
+          "Сохраняет присутствующее значение. Только при `null` вызывает запасной источник, который тоже может не дать результата.",
+          "Keeps any present value. Only on `null` does it call the fallback, which may itself yield nothing."
+        ],
+        "params": {
+          "value": [
+            "Входное значение либо `null`. Ноль, `false` и пустая строка считаются присутствующими значениями.",
+            "Input value or `null`. Zero, `false` and an empty string are present values."
+          ],
+          "fallback": [
+            "Функция без аргументов, возвращающая `T | null`.",
+            "No-argument fallback returning `T | null`."
+          ]
+        }
+      },
+      "okOr": {
+        "returns": [
+          "`Ok` с исходным значением либо `Err` с ошибкой, созданной при отсутствии данных.",
+          "`Ok` with the original value or `Err` with an error created when data is absent."
+        ],
+        "params": {
+          "value": [
+            "Входное значение либо `null`. Ноль, `false` и пустая строка считаются присутствующими значениями.",
+            "Input value or `null`. Zero, `false` and an empty string are present values."
+          ],
+          "error": [
+            "Фабрика ошибки. Вызывается только при `null`.",
+            "Error factory called only for `null`."
+          ]
+        }
+      },
+      "unwrapOr": {
+        "returns": [
+          "Исходное значение при наличии, иначе уже переданная замена.",
+          "The present value or the supplied replacement."
+        ],
+        "params": {
+          "value": [
+            "Входное значение либо `null`. Ноль, `false` и пустая строка считаются присутствующими значениями.",
+            "Input value or `null`. Zero, `false` and an empty string are present values."
+          ],
+          "fallback": [
+            "Готовое значение типа `T`. Выражение аргумента вычисляется до вызова.",
+            "An existing `T` value. The argument expression is evaluated before the call."
+          ]
+        }
+      },
+      "unwrapOrElse": {
+        "returns": [
+          "Значение типа `T` во всех случаях. Если вход присутствует, вычисление замены пропускается.",
+          "A `T` in all cases. Present input skips computing the replacement."
+        ],
+        "params": {
+          "value": [
+            "Входное значение либо `null`. Ноль, `false` и пустая строка считаются присутствующими значениями.",
+            "Input value or `null`. Zero, `false` and an empty string are present values."
+          ],
+          "fallback": [
+            "Вычисляет значение по умолчанию по запросу, например читает резервную настройку.",
+            "Computes a default on demand, such as reading a backup setting."
+          ]
+        }
+      },
+      "inspect": {
+        "returns": [
+          "Возвращает исходное значение после возможного вызова обработчика. Подходит для наблюдения в середине цепочки.",
+          "Returns the input after an optional callback. Useful for observing intermediate values in a chain."
+        ],
+        "params": {
+          "value": [
+            "Входное значение либо `null`. Ноль, `false` и пустая строка считаются присутствующими значениями.",
+            "Input value or `null`. Zero, `false` and an empty string are present values."
+          ],
+          "action": [
+            "Получает ссылку для чтения только при наличии значения.",
+            "Receives a read-only reference only when a value is present."
+          ]
+        }
+      },
+      "transpose": {
+        "returns": [
+          "Переносит отсутствие значения внутрь успешного результата. `null` становится `Ok(null)`, а `Err` сохраняет причину.",
+          "Moves absence inside the success branch. `null` becomes `Ok(null)` and `Err` keeps its error."
+        ],
+        "params": {
+          "value": [
+            "Результат необязательной операции либо `null`, если её пропустили.",
+            "Result of an optional operation or `null` if skipped."
+          ]
+        }
+      }
+    }
+  },
+  "std/results": {
+    "intro": [
+      "Объединяйте проверки, преобразуйте успешный ответ или ошибку и выбирайте место, где возвращать запасное значение. Для продолжения с ещё одной проверкой используйте `andThen`.",
+      "Compose checks, transform successful values or errors and choose where to supply a fallback. Continue with `andThen` when the next step can also fail."
+    ],
+    "calls": {
+      "map": {
+        "returns": [
+          "`Ok` с преобразованным значением. При `Err` исходная ошибка проходит дальше.",
+          "`Ok` with the transformed value. An `Err` passes through unchanged."
+        ],
+        "params": {
+          "value": [
+            "Исходный `Result`. Функция принимает его по значению.",
+            "The source `Result`, passed by value."
+          ],
+          "transform": [
+            "Функция для успешной ветки, возвращающая обычное значение.",
+            "Success callback returning a plain value."
+          ]
+        }
+      },
+      "mapErr": {
+        "returns": [
+          "Сохраняет успешное значение и меняет представление ошибки. Например, `error => error.rule` извлекает имя нарушенного правила.",
+          "Keeps the success value and transforms the error. For example, `error => error.rule` extracts a failed rule name."
+        ],
+        "params": {
+          "value": [
+            "Исходный `Result`. Функция принимает его по значению.",
+            "The source `Result`, passed by value."
+          ],
+          "transform": [
+            "Функция преобразования исходной ошибки `E` в ошибку `F`.",
+            "Callback converting the original error `E` to `F`."
+          ]
+        }
+      },
+      "andThen": {
+        "returns": [
+          "При успехе возвращает результат второго шага. Если первый шаг вернул ошибку, второй пропускается.",
+          "On success, returns the result of the second step. A first-step error skips the second step."
+        ],
+        "params": {
+          "value": [
+            "Исходный `Result`. Функция принимает его по значению.",
+            "The source `Result`, passed by value."
+          ],
+          "transform": [
+            "Проверка значения `T` с результатом `Result<U, E>`. Тип ошибки обоих шагов совпадает.",
+            "Check of `T` returning `Result<U, E>`. Both steps use the same error type."
+          ]
+        }
+      },
+      "orElse": {
+        "returns": [
+          "Сохраняет `Ok` или возвращает результат восстановления после `Err`.",
+          "Keeps `Ok` or returns the recovery result after `Err`."
+        ],
+        "params": {
+          "value": [
+            "Исходный `Result`. Функция принимает его по значению.",
+            "The source `Result`, passed by value."
+          ],
+          "fallback": [
+            "Принимает исходную ошибку. Может вернуть значение `T` или новую ошибку `F`.",
+            "Takes the original error and can return a `T` or a new error `F`."
+          ]
+        }
+      },
+      "unwrapOr": {
+        "returns": [
+          "Извлекает успешное значение. При сбое возвращает запасное значение, теряя детали ошибки.",
+          "Extracts the successful value. On failure returns the fallback and drops the error details."
+        ],
+        "params": {
+          "value": [
+            "Исходный `Result`. Функция принимает его по значению.",
+            "The source `Result`, passed by value."
+          ],
+          "fallback": [
+            "Готовая замена типа `T`, вычисляемая до вызова.",
+            "A replacement `T` evaluated before the call."
+          ]
+        }
+      },
+      "unwrapOrElse": {
+        "returns": [
+          "Извлекает результат или вычисляет замену по причине сбоя. При `Ok` обработчик не вызывается.",
+          "Extracts the value or derives a replacement from the error. An `Ok` skips the callback."
+        ],
+        "params": {
+          "value": [
+            "Исходный `Result`. Функция принимает его по значению.",
+            "The source `Result`, passed by value."
+          ],
+          "fallback": [
+            "Обработчик ошибки, возвращающий значение того же типа, что и успешный ответ.",
+            "Error callback returning the same type as the success branch."
+          ]
+        }
+      },
+      "inspect": {
+        "returns": [
+          "Исходный результат после наблюдения за успешной веткой.",
+          "The original result after inspecting the success branch."
+        ],
+        "params": {
+          "value": [
+            "Исходный `Result`. Функция принимает его по значению.",
+            "The source `Result`, passed by value."
+          ],
+          "action": [
+            "Получает ссылку на успешное значение. На ветке `Err` пропускается.",
+            "Receives a reference to the successful value. Skipped for `Err`."
+          ]
+        }
+      },
+      "inspectErr": {
+        "returns": [
+          "Сохраняет обе ветки результата. Можно записать ошибку в журнал перед дальнейшей обработкой.",
+          "Preserves both result branches. Use it to log an error before further processing."
+        ],
+        "params": {
+          "value": [
+            "Исходный `Result`. Функция принимает его по значению.",
+            "The source `Result`, passed by value."
+          ],
+          "action": [
+            "Обработчик ссылки на ошибку. На ветке `Ok` пропускается.",
+            "Callback borrowing the error. Skipped for `Ok`."
+          ]
+        }
+      },
+      "flatten": {
+        "returns": [
+          "Убирает один уровень вложенности. Внешняя ошибка возвращается сразу, внешний `Ok` раскрывает внутренний `Result`.",
+          "Removes one nesting level. An outer error returns directly and outer success unwraps the inner `Result`."
+        ],
+        "params": {
+          "value": [
+            "Вложенные результаты с общим типом ошибки `E`.",
+            "Nested results sharing one error type `E`."
+          ]
+        }
+      },
+      "transpose": {
+        "returns": [
+          "`Ok(null)` превращается в `null`. Присутствующий результат или ошибка остаются в `Result`.",
+          "`Ok(null)` becomes `null`. A present value or error stays inside `Result`."
+        ],
+        "params": {
+          "value": [
+            "Результат, в котором успешное значение может отсутствовать.",
+            "A result whose success value can be absent."
+          ]
+        }
+      },
+      "ok": {
+        "returns": [
+          "Возвращает полезное значение из `Ok` или `null`. При таком чтении причина сбоя теряется.",
+          "Extracts the payload from `Ok` or returns `null`, discarding the reason for failure."
+        ],
+        "params": {
+          "value": [
+            "Исходный `Result`. Функция принимает его по значению.",
+            "The source `Result`, passed by value."
+          ]
+        }
+      },
+      "err": {
+        "returns": [
+          "Возвращает причину из `Err` или `null`. Успешное значение отбрасывается.",
+          "Extracts the error from `Err` or returns `null`, discarding a successful value."
+        ],
+        "params": {
+          "value": [
+            "Исходный `Result`. Функция принимает его по значению.",
+            "The source `Result`, passed by value."
+          ]
+        }
+      }
+    }
+  },
+  "std/tuples": {
+    "intro": [
+      "Используйте позицию кортежа как параметр типа. В `get<auto, 1>` компилятор выводит типы кортежа и выбирает тип второго поля.",
+      "Use the tuple position as a compile-time argument. In `get<auto, 1>` the compiler infers the tuple types and selects the second element type."
+    ],
+    "calls": {
+      "get": {
+        "returns": [
+          "Элемент с типом `TypeAt<L, Index>`. Индекс `0` обозначает первый элемент.",
+          "Element of type `TypeAt<L, Index>`. Index `0` means the first element."
+        ],
+        "params": {
+          "value": [
+            "Кортеж для чтения. Для пары `(1200, \"EUR\")` индекс `1` даёт строку.",
+            "Tuple to read. Index `1` on `(1200, \"EUR\")` yields a string."
+          ]
+        },
+        "errors": [
+          "Индекс задаётся при компиляции. В Preview 6 специализация завершается ошибкой. В обычной функции для этой версии используйте распаковку `const [first, second] = pair`.",
+          "Set the index at compile time. Preview 6 fails specialization. In a regular function on that release, use `const [first, second] = pair` to destructure the tuple."
+        ]
+      },
+      "set": {
+        "returns": [
+          "Обновляет выбранное поле на месте. Остальные позиции сохраняют свои значения.",
+          "Updates one tuple element in place. All other positions retain their values."
+        ],
+        "params": {
+          "value": [
+            "Изменяемый кортеж, например локальная переменная `let price`.",
+            "Mutable tuple such as a local `let price` binding."
+          ],
+          "item": [
+            "Новое значение именно того типа, который соответствует выбранному индексу.",
+            "New value of the precise type at the selected position."
+          ]
+        },
+        "errors": [
+          "Индекс задаётся при компиляции. В Preview 6 специализация завершается ошибкой. В обычной функции для этой версии используйте распаковку `const [first, second] = pair`.",
+          "Set the index at compile time. Preview 6 fails specialization. In a regular function on that release, use `const [first, second] = pair` to destructure the tuple."
+        ]
+      }
+    }
+  },
+  "std/records": {
+    "intro": [
+      "Объявите поля с начальными значениями через `record!`. Макрос создаёт конструктор, проверку равенства и методы, которые возвращают копию с одним изменённым полем.",
+      "Declare fields and defaults with `record!`. The macro generates a constructor, equality checks and methods returning a copy with one changed field."
+    ],
+    "calls": {},
+    "types": {
+      "record": {
+        "description": [
+          "Макрос для записи из одного–четырёх полей. Запись `(width, withWidth): int = 1200` даёт поле `width` и метод `withWidth`. Сохраняемые поля должны поддерживать копирование через `clone`.",
+          "Macro for a record of one to four fields. The entry `(width, withWidth): int = 1200` creates the `width` field and `withWidth` method. Retained fields must support copying with `clone`."
+        ]
+      }
+    }
+  },
+  "std/math": {
+    "intro": [
+      "Выбирайте правила округления по задаче. Перед расчётом целых размеров можно проверить вход через `isFinite` и ограничить его через `clamp`. Для целочисленной арифметики учитывайте ошибки диапазона.",
+      "Choose a rounding rule for your task. Before computing integer dimensions, check the input with `isFinite` and bound it with `clamp`. Account for out-of-range results in integer arithmetic."
+    ],
+    "calls": {
+      "abs": {
+        "returns": [
+          "Модуль целого без изменения разрядности. Для `INT_MIN` и `I64_MIN` положительная величина не помещается в тип, поэтому результат равен `null`.",
+          "Absolute integer value at the original width. `INT_MIN` and `I64_MIN` have no positive counterpart in their own type, so the result is `null`."
+        ],
+        "params": {
+          "value": [
+            "Знаковое число типа `int` или `i64`.",
+            "Signed `int` or `i64` input."
+          ]
+        }
+      },
+      "absFloat": {
+        "returns": [
+          "Неотрицательная величина числа двойной точности. `NaN` остаётся `NaN`.",
+          "Magnitude of a double-precision value. `NaN` remains `NaN`."
+        ],
+        "params": {
+          "value": [
+            "Число типа `float`.",
+            "Input of type `float`."
+          ]
+        }
+      },
+      "absF32": {
+        "returns": [
+          "Модуль без расширения до двойной точности.",
+          "Absolute value without widening to double precision."
+        ],
+        "params": {
+          "value": [
+            "Число типа `f32`.",
+            "Input of type `f32`."
+          ]
+        }
+      },
+      "min": {
+        "returns": [
+          "Меньшее число. При наличии `NaN` возвращает `NaN`. Для двух знаковых нулей выбирает отрицательный.",
+          "The smaller number. A `NaN` input yields `NaN`. Between signed zeros it prefers the negative one."
+        ],
+        "params": {
+          "first": [
+            "Первое число для сравнения.",
+            "First number to compare."
+          ],
+          "second": [
+            "Второе число того же типа.",
+            "Second number of the same type."
+          ]
+        }
+      },
+      "max": {
+        "returns": [
+          "Большее число. При наличии `NaN` возвращает `NaN`. Для двух знаковых нулей выбирает положительный.",
+          "The larger number. A `NaN` input yields `NaN`. Between signed zeros it prefers the positive one."
+        ],
+        "params": {
+          "first": [
+            "Первое число для сравнения.",
+            "First number to compare."
+          ],
+          "second": [
+            "Второе число того же типа.",
+            "Second number of the same type."
+          ]
+        }
+      },
+      "clamp": {
+        "returns": [
+          "Ближайшая граница для числа вне диапазона, внутри диапазона исходное значение. `NaN` на входе остаётся `NaN`.",
+          "The nearest bound for out-of-range input, or the original value inside the interval. A `NaN` value remains `NaN`."
+        ],
+        "params": {
+          "value": [
+            "Ограничиваемая величина. Если нужны только конечные числа, сначала проверьте `isFinite`.",
+            "Quantity to constrain. Check `isFinite` first when finite input is required."
+          ],
+          "minimum": [
+            "Включённая нижняя граница.",
+            "Inclusive lower bound."
+          ],
+          "maximum": [
+            "Включённая верхняя граница того же типа.",
+            "Inclusive upper bound of the same type."
+          ]
+        },
+        "errors": [
+          "Ошибка, если нижняя граница больше верхней или одна из границ равна `NaN`.",
+          "Fails if the lower bound exceeds the upper bound or either bound is `NaN`."
+        ]
+      },
+      "sign": {
+        "returns": [
+          "`-1`, `0` или `1` в исходном типе. Для `NaN` результатом остаётся `NaN`.",
+          "`-1`, `0` or `1` in the original type. A `NaN` input remains `NaN`."
+        ],
+        "params": {
+          "value": [
+            "Число с сохранением исходного типа.",
+            "A number whose original type is preserved."
+          ]
+        }
+      },
+      "gcd": {
+        "returns": [
+          "Неотрицательный наибольший общий делитель. Для двух нулей возвращает `0`. Перед делением пропорции проверьте этот случай.",
+          "Nonnegative greatest common divisor. Two zeros yield `0`. Check this case before reducing a ratio."
+        ],
+        "params": {
+          "first": [
+            "Первое целое типа `int` или `i64`.",
+            "First integer as `int` or `i64`."
+          ],
+          "second": [
+            "Второе целое той же разрядности.",
+            "Second integer of the same width."
+          ]
+        },
+        "errors": [
+          "`Err`, если результат не помещается в исходный целочисленный тип.",
+          "`Err` if the result does not fit the input integer type."
+        ]
+      },
+      "lcm": {
+        "returns": [
+          "Неотрицательное наименьшее общее кратное. Если хотя бы один аргумент нулевой, результат равен нулю.",
+          "Nonnegative least common multiple. Either input being zero yields zero."
+        ],
+        "params": {
+          "first": [
+            "Первое целое типа `int` или `i64`.",
+            "First integer as `int` or `i64`."
+          ],
+          "second": [
+            "Второе целое той же разрядности.",
+            "Second integer of the same width."
+          ]
+        },
+        "errors": [
+          "`Err`, если результат не помещается в исходный целочисленный тип.",
+          "`Err` if the result does not fit the input integer type."
+        ]
+      },
+      "pow": {
+        "returns": [
+          "Целая степень в типе основания. Степень `0` даёт единицу.",
+          "Integer power in the base type. Exponent `0` yields one."
+        ],
+        "params": {
+          "base": [
+            "Целое основание типа `int` или `i64`.",
+            "An `int` or `i64` base."
+          ],
+          "exponent": [
+            "Неотрицательный целый показатель типа `int`.",
+            "Nonnegative exponent of type `int`."
+          ]
+        },
+        "errors": [
+          "Отрицательный показатель или переполнение дают `Err`.",
+          "A negative exponent or overflow yields `Err`."
+        ]
+      },
+      "isqrt": {
+        "returns": [
+          "Наибольшее целое, квадрат которого не превышает аргумент. Например, `isqrt(15)` даёт `Ok(3)`.",
+          "Largest integer whose square does not exceed the input. For instance, `isqrt(15)` yields `Ok(3)`."
+        ],
+        "params": {
+          "value": [
+            "Неотрицательное число типа `int` или `i64`.",
+            "Nonnegative `int` or `i64` input."
+          ]
+        },
+        "errors": [
+          "Отрицательное число даёт ошибку.",
+          "Negative input fails."
+        ]
+      },
+      "isFinite": {
+        "returns": [
+          "`true` для конечных чисел, включая оба нуля. Бесконечности и `NaN` дают `false`.",
+          "`true` for finite values including both zeros. Infinities and `NaN` yield `false`."
+        ],
+        "params": {
+          "value": [
+            "Число типа `float` или `f32`.",
+            "A `float` or `f32` value."
+          ]
+        }
+      },
+      "isNaN": {
+        "returns": [
+          "`true` только для `NaN`. Бесконечности дают `false`.",
+          "`true` only for `NaN`. Infinities yield `false`."
+        ],
+        "params": {
+          "value": [
+            "Число типа `float` или `f32`.",
+            "A `float` or `f32` value."
+          ]
+        }
+      },
+      "trunc": {
+        "returns": [
+          "Отбрасывает дробную часть в сторону нуля. Для `-1.8` возвращает `-1.0`.",
+          "Drops the fractional part toward zero. `-1.8` becomes `-1.0`."
+        ],
+        "params": {
+          "value": [
+            "Число с сохранением исходного типа.",
+            "A number whose original type is preserved."
+          ]
+        }
+      },
+      "floor": {
+        "returns": [
+          "Округление вниз до целого без смены типа. Для `-1.2` возвращает `-2.0`.",
+          "Rounds down to an integer without changing type. `-1.2` becomes `-2.0`."
+        ],
+        "params": {
+          "value": [
+            "Число с сохранением исходного типа.",
+            "A number whose original type is preserved."
+          ]
+        }
+      },
+      "ceil": {
+        "returns": [
+          "Округление вверх без смены типа. Например, для покрытия высоты `359.64` потребуется `360.0` пикселей.",
+          "Rounds up without changing type. For example, covering a height of `359.64` requires `360.0` pixels."
+        ],
+        "params": {
+          "value": [
+            "Число с сохранением исходного типа.",
+            "A number whose original type is preserved."
+          ]
+        }
+      },
+      "round": {
+        "returns": [
+          "Ближайшее целое с сохранением типа. На середине округляет от нуля, поэтому `-2.5` даёт `-3.0`.",
+          "Nearest integer with the type preserved. Ties round away from zero, so `-2.5` becomes `-3.0`."
+        ],
+        "params": {
+          "value": [
+            "Число с сохранением исходного типа.",
+            "A number whose original type is preserved."
+          ]
+        }
+      }
+    },
+    "types": {
+      "PI": {
+        "description": [
+          "Число π. Угол в 180 градусов равен `PI` радиан.",
+          "The constant π. An angle of 180 degrees is `PI` radians."
+        ]
+      },
+      "TAU": {
+        "description": [
+          "Полный оборот в радианах, `2 × PI`.",
+          "One full turn in radians, `2 × PI`."
+        ]
+      },
+      "E": {
+        "description": [
+          "Основание натурального логарифма в двойной точности.",
+          "Base of the natural logarithm in double precision."
+        ]
+      },
+      "INT_MIN": {
+        "description": [
+          "Минимальное значение `int`. Его положительный модуль не помещается в `int`.",
+          "Minimum `int` value. Its positive magnitude does not fit in `int`."
+        ]
+      },
+      "INT_MAX": {
+        "description": [
+          "Максимальное значение знакового 32-битного целого.",
+          "Largest signed 32-bit integer."
+        ]
+      },
+      "I64_MIN": {
+        "description": [
+          "Минимальное значение `i64`. Его положительный модуль не помещается в `i64`.",
+          "Minimum `i64` value. Its positive magnitude does not fit in `i64`."
+        ]
+      },
+      "I64_MAX": {
+        "description": [
+          "Максимальное значение знакового 64-битного целого.",
+          "Largest signed 64-bit integer."
+        ]
+      },
+      "FLOAT_MAX": {
+        "description": [
+          "Наибольшее конечное положительное число типа `float`.",
+          "Largest positive finite `float` value."
+        ]
+      },
+      "FLOAT32_MAX": {
+        "description": [
+          "Наибольшее конечное положительное число типа `f32`.",
+          "Largest positive finite `f32` value."
+        ]
+      }
+    }
+  },
+  "std/path": {
+    "intro": [
+      "Разбирайте имена файлов и каталогов как строки. Функции с суффиксом `For` позволяют выбрать стиль другой ОС. Нормализация работает лексически и не разрешает символические ссылки.",
+      "Parse file and directory names as strings. Functions ending in `For` let you choose another operating system’s rules. Normalization is lexical and does not resolve symbolic links."
+    ],
+    "calls": {
+      "nativeStyle": {
+        "returns": [
+          "`Windows` для целевой Windows и `Posix` для остальных целей.",
+          "`Windows` when targeting Windows, otherwise `Posix`."
+        ]
+      },
+      "normalize": {
+        "returns": [
+          "Путь с упрощёнными разделителями, `.` и `..`. Если относительный путь сократился целиком, результат равен `.`. Использует `nativeStyle()`.",
+          "Path with separators, `.` and `..` simplified. A relative path that collapses completely becomes `.`. Uses `nativeStyle()`."
+        ],
+        "params": {
+          "path": [
+            "Путь для разбора. Файл по этому имени может отсутствовать.",
+            "Path to parse. No file needs to exist at that location."
+          ]
+        },
+        "errors": [
+          "Отклоняет `NUL`. В стиле Windows также отклоняет неполные UNC-пути и пути устройств.",
+          "Rejects `NUL` and, under Windows rules, incomplete UNC paths and device paths."
+        ]
+      },
+      "normalizeFor": {
+        "returns": [
+          "Путь с упрощёнными разделителями, `.` и `..`. Если относительный путь сократился целиком, результат равен `.`.",
+          "Path with separators, `.` and `..` simplified. A relative path that collapses completely becomes `.`."
+        ],
+        "params": {
+          "path": [
+            "Путь для разбора. Файл по этому имени может отсутствовать.",
+            "Path to parse. No file needs to exist at that location."
+          ],
+          "style": [
+            "Правила разбора `PathStyle.Posix` или `PathStyle.Windows` независимо от текущей ОС.",
+            "Parse using `PathStyle.Posix` or `PathStyle.Windows` regardless of the host OS."
+          ]
+        },
+        "errors": [
+          "Отклоняет `NUL`. В стиле Windows также отклоняет неполные UNC-пути и пути устройств.",
+          "Rejects `NUL` and, under Windows rules, incomplete UNC paths and device paths."
+        ]
+      },
+      "join": {
+        "returns": [
+          "Соединённая строка. Для удаления `.` и `..` нормализуйте результат отдельным вызовом. Использует `nativeStyle()`.",
+          "Joined path text. Normalize the result separately to simplify `.` and `..`. Uses `nativeStyle()`."
+        ],
+        "params": {
+          "base": [
+            "Начальный каталог или путь к нему.",
+            "Starting directory path."
+          ],
+          "child": [
+            "Добавляемый фрагмент. Полный путь во втором аргументе заменяет основу.",
+            "Segment to append. A fully qualified child replaces the base."
+          ]
+        },
+        "errors": [
+          "Отклоняет `NUL`. В стиле Windows также отклоняет неполные UNC-пути и пути устройств.",
+          "Rejects `NUL` and, under Windows rules, incomplete UNC paths and device paths."
+        ]
+      },
+      "joinFor": {
+        "returns": [
+          "Соединённая строка. Для удаления `.` и `..` нормализуйте результат отдельным вызовом.",
+          "Joined path text. Normalize the result separately to simplify `.` and `..`."
+        ],
+        "params": {
+          "base": [
+            "Начальный каталог или путь к нему.",
+            "Starting directory path."
+          ],
+          "child": [
+            "Добавляемый фрагмент. Полный путь во втором аргументе заменяет основу.",
+            "Segment to append. A fully qualified child replaces the base."
+          ],
+          "style": [
+            "Правила разбора `PathStyle.Posix` или `PathStyle.Windows` независимо от текущей ОС.",
+            "Parse using `PathStyle.Posix` or `PathStyle.Windows` regardless of the host OS."
+          ]
+        },
+        "errors": [
+          "Отклоняет `NUL`. В стиле Windows также отклоняет неполные UNC-пути и пути устройств.",
+          "Rejects `NUL` and, under Windows rules, incomplete UNC paths and device paths."
+        ]
+      },
+      "parent": {
+        "returns": [
+          "Родительский каталог без последнего компонента пути. Для корня и одиночного относительного имени возвращает `Ok(null)`. Использует `nativeStyle()`.",
+          "Parent after removing the last path component. A root or bare relative name returns `Ok(null)`. Uses `nativeStyle()`."
+        ],
+        "params": {
+          "path": [
+            "Путь для разбора. Файл по этому имени может отсутствовать.",
+            "Path to parse. No file needs to exist at that location."
+          ]
+        },
+        "errors": [
+          "Отклоняет `NUL`. В стиле Windows также отклоняет неполные UNC-пути и пути устройств.",
+          "Rejects `NUL` and, under Windows rules, incomplete UNC paths and device paths."
+        ]
+      },
+      "parentFor": {
+        "returns": [
+          "Родительский каталог без последнего компонента пути. Для корня и одиночного относительного имени возвращает `Ok(null)`.",
+          "Parent after removing the last path component. A root or bare relative name returns `Ok(null)`."
+        ],
+        "params": {
+          "path": [
+            "Путь для разбора. Файл по этому имени может отсутствовать.",
+            "Path to parse. No file needs to exist at that location."
+          ],
+          "style": [
+            "Правила разбора `PathStyle.Posix` или `PathStyle.Windows` независимо от текущей ОС.",
+            "Parse using `PathStyle.Posix` or `PathStyle.Windows` regardless of the host OS."
+          ]
+        },
+        "errors": [
+          "Отклоняет `NUL`. В стиле Windows также отклоняет неполные UNC-пути и пути устройств.",
+          "Rejects `NUL` and, under Windows rules, incomplete UNC paths and device paths."
+        ]
+      },
+      "fileName": {
+        "returns": [
+          "Последний компонент без завершающих разделителей. Для корня результат равен `Ok(null)`. Использует `nativeStyle()`.",
+          "Last component, ignoring trailing separators. A root returns `Ok(null)`. Uses `nativeStyle()`."
+        ],
+        "params": {
+          "path": [
+            "Путь для разбора. Файл по этому имени может отсутствовать.",
+            "Path to parse. No file needs to exist at that location."
+          ]
+        },
+        "errors": [
+          "Отклоняет `NUL`. В стиле Windows также отклоняет неполные UNC-пути и пути устройств.",
+          "Rejects `NUL` and, under Windows rules, incomplete UNC paths and device paths."
+        ]
+      },
+      "fileNameFor": {
+        "returns": [
+          "Последний компонент без завершающих разделителей. Для корня результат равен `Ok(null)`.",
+          "Last component, ignoring trailing separators. A root returns `Ok(null)`."
+        ],
+        "params": {
+          "path": [
+            "Путь для разбора. Файл по этому имени может отсутствовать.",
+            "Path to parse. No file needs to exist at that location."
+          ],
+          "style": [
+            "Правила разбора `PathStyle.Posix` или `PathStyle.Windows` независимо от текущей ОС.",
+            "Parse using `PathStyle.Posix` or `PathStyle.Windows` regardless of the host OS."
+          ]
+        },
+        "errors": [
+          "Отклоняет `NUL`. В стиле Windows также отклоняет неполные UNC-пути и пути устройств.",
+          "Rejects `NUL` and, under Windows rules, incomplete UNC paths and device paths."
+        ]
+      },
+      "extension": {
+        "returns": [
+          "Последний суффикс с точкой. Для `archive.tar.gz` это `.gz`, для `.env` результат равен `null`. Использует `nativeStyle()`.",
+          "Final suffix including the dot. The result is `.gz` for `archive.tar.gz` and `null` for `.env`. Uses `nativeStyle()`."
+        ],
+        "params": {
+          "path": [
+            "Путь для разбора. Файл по этому имени может отсутствовать.",
+            "Path to parse. No file needs to exist at that location."
+          ]
+        },
+        "errors": [
+          "Отклоняет `NUL`. В стиле Windows также отклоняет неполные UNC-пути и пути устройств.",
+          "Rejects `NUL` and, under Windows rules, incomplete UNC paths and device paths."
+        ]
+      },
+      "extensionFor": {
+        "returns": [
+          "Последний суффикс с точкой. Для `archive.tar.gz` это `.gz`, для `.env` результат равен `null`.",
+          "Final suffix including the dot. The result is `.gz` for `archive.tar.gz` and `null` for `.env`."
+        ],
+        "params": {
+          "path": [
+            "Путь для разбора. Файл по этому имени может отсутствовать.",
+            "Path to parse. No file needs to exist at that location."
+          ],
+          "style": [
+            "Правила разбора `PathStyle.Posix` или `PathStyle.Windows` независимо от текущей ОС.",
+            "Parse using `PathStyle.Posix` or `PathStyle.Windows` regardless of the host OS."
+          ]
+        },
+        "errors": [
+          "Отклоняет `NUL`. В стиле Windows также отклоняет неполные UNC-пути и пути устройств.",
+          "Rejects `NUL` and, under Windows rules, incomplete UNC paths and device paths."
+        ]
+      },
+      "isFullyQualified": {
+        "returns": [
+          "Признак полного пути. В Windows `C:notes` зависит от текущей папки диска, а `C:/notes` задаёт полный путь. Использует `nativeStyle()`.",
+          "Whether the path is fully qualified. On Windows `C:notes` depends on the drive’s current directory while `C:/notes` is fully qualified. Uses `nativeStyle()`."
+        ],
+        "params": {
+          "path": [
+            "Путь для разбора. Файл по этому имени может отсутствовать.",
+            "Path to parse. No file needs to exist at that location."
+          ]
+        },
+        "errors": [
+          "Отклоняет `NUL`. В стиле Windows также отклоняет неполные UNC-пути и пути устройств.",
+          "Rejects `NUL` and, under Windows rules, incomplete UNC paths and device paths."
+        ]
+      },
+      "isFullyQualifiedFor": {
+        "returns": [
+          "Признак полного пути. В Windows `C:notes` зависит от текущей папки диска, а `C:/notes` задаёт полный путь.",
+          "Whether the path is fully qualified. On Windows `C:notes` depends on the drive’s current directory while `C:/notes` is fully qualified."
+        ],
+        "params": {
+          "path": [
+            "Путь для разбора. Файл по этому имени может отсутствовать.",
+            "Path to parse. No file needs to exist at that location."
+          ],
+          "style": [
+            "Правила разбора `PathStyle.Posix` или `PathStyle.Windows` независимо от текущей ОС.",
+            "Parse using `PathStyle.Posix` or `PathStyle.Windows` regardless of the host OS."
+          ]
+        },
+        "errors": [
+          "Отклоняет `NUL`. В стиле Windows также отклоняет неполные UNC-пути и пути устройств.",
+          "Rejects `NUL` and, under Windows rules, incomplete UNC paths and device paths."
+        ]
+      }
+    },
+    "types": {
+      "PathStyle": {
+        "description": [
+          "Правила разделителей и распознавания корня.",
+          "Separator and root recognition rules."
+        ],
+        "members": {
+          "Posix": [
+            "Разделитель `/`. Обратная косая черта считается частью имени.",
+            "The separator is `/`. A backslash belongs to the name."
+          ],
+          "Windows": [
+            "Допускает оба разделителя, букву диска и общие сетевые пути UNC.",
+            "Recognizes both slash styles, drive letters and UNC shares."
+          ]
+        }
+      }
+    }
+  },
+  "std/pathlib": {
+    "intro": [
+      "Соберите имя результата через `Path` и сохраните стиль пути на всех шагах. Преобразования имён можно выполнять без файла. Чтение, запись и поиск по шаблону обращаются к файловой системе текущего устройства.",
+      "Build a result name with `Path` and carry its style through each operation. Name transformations need no files. Reading, writing and globbing use the host file system."
+    ],
+    "calls": {
+      "Path.make": {
+        "returns": [
+          "Проверенный путь в стиле текущей платформы. Исходное написание сохраняется до вызова `normalize`.",
+          "Validated path in the host style. Original spelling is preserved until `normalize` is called."
+        ],
+        "params": {
+          "text": [
+            "Строка пути. Для операций на диске используйте стиль текущей системы.",
+            "Path string. Use the native style for operations on disk."
+          ]
+        },
+        "errors": [
+          "Пустая строка, `NUL`, неверный корень или длина свыше 1 048 576 единиц UTF-16 дают ошибку.",
+          "Empty text, `NUL`, invalid roots and lengths over 1,048,576 UTF-16 units fail."
+        ]
+      },
+      "Path.of": {
+        "returns": [
+          "Проверенный путь в стиле текущей платформы. Исходное написание сохраняется до вызова `normalize`.",
+          "Validated path in the host style. Original spelling is preserved until `normalize` is called."
+        ],
+        "params": {
+          "text": [
+            "Заимствованная строка. При создании пути её содержимое копируется.",
+            "Borrowed string. Path construction copies its contents."
+          ]
+        },
+        "errors": [
+          "Пустая строка, `NUL`, неверный корень или длина свыше 1 048 576 единиц UTF-16 дают ошибку.",
+          "Empty text, `NUL`, invalid roots and lengths over 1,048,576 UTF-16 units fail."
+        ]
+      },
+      "Path.makeFor": {
+        "returns": [
+          "Проверенный путь с указанными правилами разбора и исходным написанием.",
+          "Validated path retaining the supplied spelling and parsing rules."
+        ],
+        "params": {
+          "text": [
+            "Строка пути. Для операций на диске используйте стиль текущей системы.",
+            "Path string. Use the native style for operations on disk."
+          ],
+          "style": [
+            "Правила разбора `PathStyle.Posix` или `PathStyle.Windows` независимо от текущей ОС.",
+            "Parse using `PathStyle.Posix` or `PathStyle.Windows` regardless of the host OS."
+          ]
+        },
+        "errors": [
+          "Пустая строка, `NUL`, неверный корень или длина свыше 1 048 576 единиц UTF-16 дают ошибку.",
+          "Empty text, `NUL`, invalid roots and lengths over 1,048,576 UTF-16 units fail."
+        ]
+      },
+      "Path.text": {
+        "returns": [
+          "Строка текущего пути без дополнительной нормализации.",
+          "Current path spelling without extra normalization."
+        ]
+      },
+      "Path.asText": {
+        "returns": [
+          "То же строковое представление, что и у `text`.",
+          "The same string representation returned by `text`."
+        ]
+      },
+      "Path.style": {
+        "returns": [
+          "Правила разбора, выбранные при создании пути.",
+          "Parsing style selected when creating the path."
+        ]
+      },
+      "Path.isAbsolute": {
+        "returns": [
+          "Признак полного пути. В Windows `C:notes` зависит от текущей папки диска, а `C:/notes` задаёт полный путь.",
+          "Whether the path is fully qualified. On Windows `C:notes` depends on the drive’s current directory while `C:/notes` is fully qualified."
+        ],
+        "errors": [
+          "Отклоняет `NUL`. В стиле Windows также отклоняет неполные UNC-пути и пути устройств.",
+          "Rejects `NUL` and, under Windows rules, incomplete UNC paths and device paths."
+        ]
+      },
+      "Path.equals": {
+        "returns": [
+          "`true` при совпадении стиля и текста. Разные написания могут вести к одному файлу.",
+          "`true` for matching style and spelling. Different spellings can refer to the same file."
+        ],
+        "params": {
+          "other": [
+            "Второй путь с его собственным стилем.",
+            "Second path, including its style."
+          ]
+        }
+      },
+      "==": {
+        "returns": [
+          "`true` при совпадении стиля и текста. Разные написания могут вести к одному файлу.",
+          "`true` for matching style and spelling. Different spellings can refer to the same file."
+        ],
+        "params": {
+          "left": [
+            "Первый сравниваемый путь.",
+            "First path to compare."
+          ],
+          "right": [
+            "Второй путь с его собственным стилем.",
+            "Second path, including its style."
+          ]
+        }
+      },
+      "Path.join": {
+        "returns": [
+          "Новый путь исходного стиля. Пустая строка даёт копию основы без изменений.",
+          "A new path with the same style. An empty child returns a copy of the base."
+        ],
+        "params": {
+          "child": [
+            "Добавляемый фрагмент. Полный путь во втором аргументе заменяет основу.",
+            "Segment to append. A fully qualified child replaces the base."
+          ]
+        },
+        "errors": [
+          "Отклоняет `NUL`. В стиле Windows также отклоняет неполные UNC-пути и пути устройств.",
+          "Rejects `NUL` and, under Windows rules, incomplete UNC paths and device paths."
+        ]
+      },
+      "Path.joinPath": {
+        "returns": [
+          "Новый путь после соединения двух объектов с одинаковым стилем.",
+          "A new path combining two objects of the same style."
+        ],
+        "params": {
+          "child": [
+            "Добавляемый `Path`. Полный путь заменяет основу.",
+            "A `Path` to append. A fully qualified child replaces the base."
+          ]
+        },
+        "errors": [
+          "Смешивание стилей Windows и POSIX даёт ошибку.",
+          "Mixing Windows and POSIX styles fails."
+        ]
+      },
+      "/": {
+        "returns": [
+          "Результат `join` для строки или `joinPath` для второго пути. Используйте `?` для обработки ошибки.",
+          "Result of `join` for a string or `joinPath` for another path. Use `?` to propagate errors."
+        ],
+        "params": {
+          "left": [
+            "Начальный каталог или путь к нему.",
+            "Starting directory path."
+          ],
+          "right": [
+            "Добавляемый фрагмент. Полный путь во втором аргументе заменяет основу.",
+            "Segment to append. A fully qualified child replaces the base."
+          ]
+        },
+        "errors": [
+          "Несовместимые стили или неверный компонент дают ошибку.",
+          "Incompatible styles or an invalid component fail."
+        ]
+      },
+      "Path.normalize": {
+        "returns": [
+          "Путь с упрощёнными разделителями, `.` и `..`. Если относительный путь сократился целиком, результат равен `.`.",
+          "Path with separators, `.` and `..` simplified. A relative path that collapses completely becomes `.`."
+        ],
+        "errors": [
+          "Отклоняет `NUL`. В стиле Windows также отклоняет неполные UNC-пути и пути устройств.",
+          "Rejects `NUL` and, under Windows rules, incomplete UNC paths and device paths."
+        ]
+      },
+      "Path.parent": {
+        "returns": [
+          "Родительский каталог без последнего компонента пути. Для корня и одиночного относительного имени возвращает `Ok(null)`.",
+          "Parent after removing the last path component. A root or bare relative name returns `Ok(null)`."
+        ],
+        "errors": [
+          "Отклоняет `NUL`. В стиле Windows также отклоняет неполные UNC-пути и пути устройств.",
+          "Rejects `NUL` and, under Windows rules, incomplete UNC paths and device paths."
+        ]
+      },
+      "Path.fileName": {
+        "returns": [
+          "Последний компонент без завершающих разделителей. Для корня результат равен `Ok(null)`.",
+          "Last component, ignoring trailing separators. A root returns `Ok(null)`."
+        ],
+        "errors": [
+          "Отклоняет `NUL`. В стиле Windows также отклоняет неполные UNC-пути и пути устройств.",
+          "Rejects `NUL` and, under Windows rules, incomplete UNC paths and device paths."
+        ]
+      },
+      "Path.suffix": {
+        "returns": [
+          "Последний суффикс с точкой. Для `archive.tar.gz` это `.gz`, для `.env` результат равен `null`.",
+          "Final suffix including the dot. The result is `.gz` for `archive.tar.gz` and `null` for `.env`."
+        ],
+        "errors": [
+          "Отклоняет `NUL`. В стиле Windows также отклоняет неполные UNC-пути и пути устройств.",
+          "Rejects `NUL` and, under Windows rules, incomplete UNC paths and device paths."
+        ]
+      },
+      "Path.withName": {
+        "returns": [
+          "Новый путь в том же каталоге. На диске переименования не происходит.",
+          "A new path in the same directory. No on-disk rename occurs."
+        ],
+        "params": {
+          "name": [
+            "Одно имя файла без разделителей каталогов.",
+            "A single file name without directory separators."
+          ]
+        },
+        "errors": [
+          "Пустое имя, `.`, `..` и путь без заменяемого имени отклоняются.",
+          "Rejects empty names, `.`, `..` and paths without a replaceable name."
+        ]
+      },
+      "Path.withSuffix": {
+        "returns": [
+          "Новый путь с заменённым последним расширением. Например, `data.tar.gz` с `.zip` станет `data.tar.zip`.",
+          "A new path with the last suffix replaced. For example, replacing the suffix of `data.tar.gz` with `.zip` gives `data.tar.zip`."
+        ],
+        "params": {
+          "suffix": [
+            "Расширение с точкой. Пустая строка удаляет текущее расширение.",
+            "Suffix including its dot. An empty string removes the current suffix."
+          ]
+        },
+        "errors": [
+          "Ошибка для расширения без точки, разделителей или отсутствующего имени файла.",
+          "Missing leading dots, separators and missing file names cause errors."
+        ]
+      },
+      "Path.relativeTo": {
+        "returns": [
+          "Относительное имя внутри указанного каталога. Если пути совпадают, возвращает `.`. Сравнение не проверяет символические ссылки.",
+          "A relative name under the base directory. Equal paths yield `.`. This comparison does not resolve symlinks."
+        ],
+        "params": {
+          "base": [
+            "Базовый каталог того же стиля.",
+            "Base directory with the same path style."
+          ]
+        },
+        "errors": [
+          "Ошибка для несовместимых стилей, другого корня или пути за пределами базы.",
+          "Fails on incompatible styles, a different root or a target outside the base."
+        ]
+      },
+      "Path.readText": {
+        "returns": [
+          "Содержимое файла после декодирования UTF-8.",
+          "File contents decoded as UTF-8."
+        ],
+        "errors": [
+          "Ошибка чтения или недопустимая последовательность UTF-8.",
+          "A read error or malformed UTF-8 sequence."
+        ]
+      },
+      "Path.readBytes": {
+        "returns": [
+          "Полный файл в массиве байтов. Перед загрузкой больших файлов учитывайте доступную память.",
+          "The entire file as a byte array. Account for available memory before loading large files."
+        ],
+        "errors": [
+          "Ошибка доступа к пути передаётся из `std/fs`.",
+          "Path access errors propagate from `std/fs`."
+        ]
+      },
+      "Path.writeText": {
+        "returns": [
+          "Результат записи текста в UTF-8. Содержимое файла заменяется.",
+          "Result of writing UTF-8 text. Existing file contents are replaced."
+        ],
+        "params": {
+          "text": [
+            "Полный новый текст файла.",
+            "Complete new file text."
+          ]
+        },
+        "errors": [
+          "Ошибка кодирования или записи файла.",
+          "An encoding or file write error."
+        ]
+      },
+      "Path.writeBytes": {
+        "returns": [
+          "Результат записи массива целиком с заменой прежнего содержимого файла.",
+          "Result of writing the entire array, replacing the previous file contents."
+        ],
+        "params": {
+          "bytes": [
+            "Все байты нового содержимого.",
+            "All bytes of the new contents."
+          ]
+        },
+        "errors": [
+          "Ошибка доступа к пути передаётся из `std/fs`.",
+          "Path access errors propagate from `std/fs`."
+        ]
+      },
+      "Path.exists": {
+        "returns": [
+          "Признак существования записи файловой системы по указанному пути.",
+          "Whether a filesystem entry exists at this path."
+        ],
+        "errors": [
+          "Ошибка доступа к пути передаётся из `std/fs`.",
+          "Path access errors propagate from `std/fs`."
+        ]
+      },
+      "Path.isFile": {
+        "returns": [
+          "`true` для обычного файла.",
+          "`true` for a regular file."
+        ],
+        "errors": [
+          "Ошибка доступа к пути передаётся из `std/fs`.",
+          "Path access errors propagate from `std/fs`."
+        ]
+      },
+      "Path.isDir": {
+        "returns": [
+          "`true` для каталога.",
+          "`true` for a directory."
+        ],
+        "errors": [
+          "Ошибка доступа к пути передаётся из `std/fs`.",
+          "Path access errors propagate from `std/fs`."
+        ]
+      },
+      "Path.glob": {
+        "returns": [
+          "Отсортированный массив подходящих путей внутри каталога.",
+          "Sorted array of matching paths under this directory."
+        ],
+        "params": {
+          "pattern": [
+            "Относительный шаблон, например `**/*.te`. Сегменты `.` и `..` недопустимы.",
+            "Relative pattern such as `**/*.te`. Components `.` and `..` are invalid."
+          ]
+        },
+        "errors": [
+          "Отклоняет неверный шаблон, ошибки обхода и превышение лимитов в 64 уровня, 8192 записи или 4096 результатов.",
+          "Rejects invalid patterns, traversal errors and exceeding limits of 64 levels, 8,192 entries or 4,096 results."
+        ]
+      },
+      "glob": {
+        "returns": [
+          "Создаёт `Path` в стиле текущей системы и возвращает результат его `glob`.",
+          "Builds a `Path` in native style and returns the result of its `glob` call."
+        ],
+        "params": {
+          "base": [
+            "Начальный каталог или путь к нему.",
+            "Starting directory path."
+          ],
+          "pattern": [
+            "Относительный шаблон, например `**/*.te`. Сегменты `.` и `..` недопустимы.",
+            "Relative pattern such as `**/*.te`. Components `.` and `..` are invalid."
+          ]
+        },
+        "errors": [
+          "Отклоняет неверный шаблон, ошибки обхода и превышение лимитов в 64 уровня, 8192 записи или 4096 результатов.",
+          "Rejects invalid patterns, traversal errors and exceeding limits of 64 levels, 8,192 entries or 4,096 results."
+        ]
+      }
+    },
+    "types": {
+      "Path": {
+        "description": [
+          "Имя файла или каталога вместе с правилами его разбора. Операции с компонентами возвращают новые значения.",
+          "File or directory name together with its parsing style. Component operations return new values."
+        ]
+      }
+    }
+  }
+}
