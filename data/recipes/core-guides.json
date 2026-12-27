@@ -503,12 +503,12 @@
       "How do I pick one of four badge colors in a WASI program?"
     ],
     "answer": [
-      "Запросите один байт через `randomBytes(1)` и возьмите остаток от деления на четыре. Каждому цвету соответствует по 64 возможных значения. Проверьте ветку WASI командой `teyra check recipe-core-random.te --target wasm32-wasip1`.",
-      "Request one byte with `randomBytes(1)` and take its remainder modulo four. Each color has 64 possible input values. Check the WASI branch with `teyra check recipe-core-random.te --target wasm32-wasip1`."
+      "Запросите один байт через `randomBytes(1)` и возьмите остаток от деления на четыре. На каждый цвет приходится ровно 64 из 256 возможных значений. Ветка WASI выводит название через `writeStdout` и возвращает код ошибки, если запрос или запись не удались.",
+      "Request one byte with `randomBytes(1)` and take its remainder modulo four. Each color has exactly 64 of the 256 possible input values. The WASI branch writes the name with `writeStdout` and returns an error code if either operation fails."
     ],
     "expect": [
-      "Ветка WASI прошла проверку типов. Она передаёт название цвета в `writeStdout` и возвращает код при ошибке. В обычной сборке отдельно проверяется выбор цвета для `0` и `255`, без вызова WASI.",
-      "The WASI branch has been type-checked. It passes a color name to `writeStdout` and returns an error code on failure. A native run tests the mapping at `0` and `255` without invoking WASI."
+      "Проверка типов для WASI проходит. Сборка для WASI на описанных версиях `main` и Preview 6 останавливается на операции копирования `vobj_clone`. На компьютере `teyra run recipe-core-random.te` проверяет только крайние значения `0` и `255` и завершается с кодом `0`.",
+      "The WASI type check passes. The WASI build stops at the `vobj_clone` copy operation on the documented `main` and Preview 6 versions. On a desktop, `teyra run recipe-core-random.te` checks only the end values `0` and `255` and exits with code `0`."
     ],
     "file": "recipe-core-random.te",
     "platforms": [

@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { checkCommand, checkEntry, exampleTarget, exampleCommand } from '../example-commands.mjs';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -129,4 +130,16 @@ test('skip workflows that explicitly target another platform even with a shared 
   const scenes = read([{ ...recipe, platforms: ['windows'] }]);
   const linux = { path: 'std/ui/linux', api: [{ ...entry, variants: [{ ...entry.variants[0], mask: 1 }] }] };
   assert.equal(moduleCases(scenes, linux).primary.length, 0);
+});
+
+test('show the command that checks the intended branch and do not suggest launching a library', () => {
+  const program = checkEntry;
+  assert.equal(checkCommand('example.te', 'example.te'), 'teyra check example.te');
+  assert.equal(checkCommand('main/interop-winrt.te', 'interop-winrt.te'), 'teyra check interop-winrt.te --target x86_64-pc-windows10.0-msvc');
+  const name = 'recipe-core-random.te';
+  assert.equal(exampleTarget(name), 'wasm32-wasip1');
+  assert.equal(exampleCommand(name, program, name), 'teyra check recipe-core-random.te --target wasm32-wasip1');
+  assert.equal(exampleCommand('main/interop-winrt.te', 'export fn title() {}', 'winrt.te'), '');
+  assert.equal(exampleCommand('cli/app.te', 'async fn main() {}', 'app.te'), 'teyra run app.te');
+  assert.equal(exampleCommand('a/tests/model.te', 'test "run me" {}', 'tests/model.te'), 'teyra test tests/model.te');
 });

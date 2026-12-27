@@ -1,5 +1,6 @@
 import { existsSync, realpathSync, cpSync, copyFileSync, mkdirSync, mkdtempSync, readdirSync, appendFileSync, readFileSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { checkEntry, exampleTarget } from './sdk/example-commands.mjs';
 import { tmpdir } from 'node:os';
 import { basename, resolve, join } from 'node:path';
 
@@ -97,14 +98,13 @@ try {
     const code = readFileSync(source, 'utf8');
     const hasTests = /^\s*test\s+"/m.test(code);
     if (!hasTests && !/^(?:async )?fn main\(/m.test(code)) {
-      appendFileSync(source, '\nfn main(): int => 0;\n');
+      appendFileSync(source, '\n' + checkEntry + '\n');
     }
     total++;
     if (hasTests) tests++;
     const args = hasTests ? ['test', source, '--memory-check', '--jobs', '1'] : ['check', source];
-    // The host branch alone only exercises the color mapping with known inputs.
-    if (name === 'recipe-core-random.te') args.push('--target', 'wasm32-wasip1');
-    if (name === 'main/interop-winrt.te') args.push('--target', 'x86_64-pc-windows10.0-msvc');
+    const target = exampleTarget(name);
+    if (target) args.push('--target', target);
     if (name === 'main/providers/interop-apple.te' && process.platform !== 'darwin') {
       args.push('--target', 'aarch64-apple-macosx14.0');
     }

@@ -1,6 +1,7 @@
 import { basename, dirname, relative } from 'node:path';
 import { site } from '../../landing/src/site.mjs';
 import { language } from './recipes.mjs';
+import { checkCommand, checkEntry, exampleCommand } from './example-commands.mjs';
 import { escape, codeBlock, inline, id } from './render-calls.mjs';
 
 const platforms = {
@@ -31,12 +32,17 @@ export function scenario(locale, record, link, moduleUrl = '', original = '') {
   const { file, code, companions, symbols, platforms, main, id: anchor } = record;
   const tags = (main ? '<span class="api-tag">main</span>' : '') +
     (platforms?.length ? platformTags(locale, platforms.map(os => [os])) : '');
-  const command = file.endsWith('-test.te') || /^\s*test\s+"/m.test(code) ? 'test' :
-    /^(?:export )?(?:async )?fn main\(/m.test(code) ? 'run' : '';
   const root = file.split('/')[0];
   const nested = companions?.some(({name}) => relative(dirname(file), name).startsWith('..'));
   const filename = name => (nested && name.startsWith(root + '/')) ? name.slice(root.length + 1) : basename(name);
-  const usage = command && !record.noCommand ? '<code class="run-line">teyra ' + command + ' ' + escape(filename(file)) + '</code>' : '';
+  const command = exampleCommand(file, code, filename(file));
+  const usage = command ? '<code class="run-line">' + escape(command) + '</code>' :
+    '<small class="run-line">' + (ru ? 'Фрагмент для проекта' : 'Project snippet') + '</small>';
+  const verify = command ? '' : '<details class="standalone-check"><summary>' +
+    (ru ? 'Проверить отдельно' : 'Check this file separately') + '</summary><p>' +
+    (ru ? 'Для проверки типов добавьте в конец файла ' : 'To type-check this snippet, append ') +
+    '<code>' + escape(checkEntry) + '</code>' + (ru ? ' и выполните ' : ' to the file and run ') +
+    '<code>' + escape(checkCommand(file, filename(file))) + '</code>.</p></details>';
   const downloads = [...new Set([...code.matchAll(/["'](examples\/assets\/(?:one-second\.mp4|two-page-rgb\.pdf))["']/g)].map(m => m[1]))];
   const assets = downloads.map(asset => '<p class="asset-link">' + (ru ? 'Сохраните ' : 'Save ') +
     '<a href="' + escape(new URL(asset, site.url).pathname) + '" download>' + escape(basename(asset)) +
@@ -58,7 +64,7 @@ export function scenario(locale, record, link, moduleUrl = '', original = '') {
     ${extra}
     <div class="outcome"><span>${ru ? 'Что получится' : 'What to expect'}</span>${usage}</div>
     <p>${inline(language(record.expect, locale), link)}</p>
-    <div class="scenario-links">${related}</div>
+    ${verify}<div class="scenario-links">${related}</div>
   </section>`;
 }
 
