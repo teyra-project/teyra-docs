@@ -836,5 +836,885 @@
         ]
       }
     }
+  },
+  "std/system/background": {
+    "intro": [
+      "Храните очередь фоновых задач, выбирайте готовые по условиям устройства и записывайте исход каждой попытки. Для запуска при закрытом приложении нужен системный адаптер.",
+      "Keep a queue of background jobs, select work based on device conditions and record each attempt’s outcome. Running while the app is closed requires a platform adapter."
+    ],
+    "calls": {
+      "backgroundScheduler": {
+        "returns": [
+          "Планировщик с копией переданных записей. Для восстановления прерванных задач после запуска используйте `restore`.",
+          "A scheduler holding a copy of the supplied jobs. Use `restore` to recover interrupted work after a restart."
+        ],
+        "params": {
+          "initial": [
+            "До 256 проверяемых задач с разными идентификаторами. Передайте `[]` для пустой очереди.",
+            "Up to 256 jobs with distinct identifiers. Pass `[]` for an empty queue."
+          ],
+          "nowMillis": [
+            "Текущее время в миллисекундах в той же шкале, что `nextRunMillis` и `deadlineMillis`.",
+            "Current time in milliseconds on the same clock as `nextRunMillis` and `deadlineMillis`."
+          ]
+        },
+        "errors": [
+          "Ошибка для неверных задач, повторяющихся ключей или превышения лимита.",
+          "Fails on invalid jobs, duplicate keys or too many entries."
+        ]
+      },
+      "validateBackgroundJob": {
+        "returns": [
+          "`Ok(null)` для согласованного описания с допустимыми сроками и числом попыток.",
+          "`Ok(null)` for a well-formed descriptor with valid timing and attempt counts."
+        ],
+        "params": {
+          "value": [
+            "Описание задачи, включая ограничения, время следующего запуска и число уже использованных попыток.",
+            "Job descriptor with constraints, next run time and the number of attempts already used."
+          ],
+          "nowMillis": [
+            "Текущее время в миллисекундах в той же шкале, что `nextRunMillis` и `deadlineMillis`.",
+            "Current time in milliseconds on the same clock as `nextRunMillis` and `deadlineMillis`."
+          ]
+        },
+        "errors": [
+          "Проверьте интервал `0` или `60…2592000` секунд, лимит попыток `1…16` и размер `payload` до 65 536 единиц UTF-16.",
+          "Check for an interval of `0` or `60…2592000` seconds, `1…16` allowed attempts and at most 65,536 UTF-16 units in `payload`."
+        ]
+      },
+      "backgroundEligible": {
+        "returns": [
+          "`true` для ожидающей задачи, время запуска которой пришло, срок не истёк и все ограничения выполнены. Очередь остаётся прежней.",
+          "`true` for a pending job that is due, has not expired and meets every constraint. The queue stays unchanged."
+        ],
+        "params": {
+          "value": [
+            "Описание задачи, включая ограничения, время следующего запуска и число уже использованных попыток.",
+            "Job descriptor with constraints, next run time and the number of attempts already used."
+          ],
+          "conditions": [
+            "Снимок доступности сети, тарификации, зарядки, уровня батареи и простоя устройства.",
+            "Snapshot of network availability, metering, charging, battery and device idle status."
+          ],
+          "nowMillis": [
+            "Текущее время в миллисекундах в той же шкале, что `nextRunMillis` и `deadlineMillis`.",
+            "Current time in milliseconds on the same clock as `nextRunMillis` and `deadlineMillis`."
+          ]
+        }
+      },
+      "backgroundPlatformSupport": {
+        "returns": [
+          "Возможности хранения и ограничений по платформам. Поле `execution` выключено, системное пробуждение подключает приложение.",
+          "Platform persistence and constraint capabilities. The `execution` flag is off. The app supplies the OS wake-up adapter."
+        ],
+        "params": {
+          "platform": [
+            "Целевая ОС для выбора профиля.",
+            "Target OS to inspect."
+          ]
+        }
+      },
+      "backgroundJobJson": {
+        "returns": [
+          "JSON одной задачи вместе с попытками, ограничениями и последней ошибкой. Сохраните строку в выбранном хранилище.",
+          "A JSON record with attempts, constraints and the last error. Persist the string in your chosen storage."
+        ],
+        "params": {
+          "value": [
+            "Описание задачи, включая ограничения, время следующего запуска и число уже использованных попыток.",
+            "Job descriptor with constraints, next run time and the number of attempts already used."
+          ],
+          "nowMillis": [
+            "Текущее время в миллисекундах в той же шкале, что `nextRunMillis` и `deadlineMillis`.",
+            "Current time in milliseconds on the same clock as `nextRunMillis` and `deadlineMillis`."
+          ]
+        },
+        "errors": [
+          "Ошибка при неверной задаче или результате длиннее 131 072 единиц UTF-16.",
+          "Fails for an invalid job or output longer than 131,072 UTF-16 units."
+        ]
+      },
+      "parseBackgroundJob": {
+        "returns": [
+          "Описание из сохранённого JSON. В `main` активная задача с прошедшим сроком получает статус `Expired`.",
+          "A descriptor from persisted JSON. In `main`, an active job past its deadline becomes `Expired`."
+        ],
+        "params": {
+          "text": [
+            "Документ `backgroundJobJson` длиной до 131 072 единиц UTF-16.",
+            "A `backgroundJobJson` document of up to 131,072 UTF-16 units."
+          ],
+          "nowMillis": [
+            "Текущее время в миллисекундах в той же шкале, что `nextRunMillis` и `deadlineMillis`.",
+            "Current time in milliseconds on the same clock as `nextRunMillis` and `deadlineMillis`."
+          ]
+        },
+        "errors": [
+          "Неверные поля дают ошибку. В Preview поля времени при разборе должны помещаться в `int`, истёкшая активная задача отклоняется.",
+          "Invalid fields fail. In Preview, time values must fit `int` during parsing and expired active jobs are rejected."
+        ]
+      },
+      "BackgroundScheduler.jobs": {
+        "returns": [
+          "Снимок всей очереди, включая завершённые задачи и последнюю ошибку каждой записи.",
+          "A snapshot of the full queue, including terminal jobs and the last error of each entry."
+        ]
+      },
+      "BackgroundScheduler.validateSchedule": {
+        "returns": [
+          "`Ok(null)`, если задачу можно зарегистрировать сейчас. Проверка не резервирует место и не обращается к адаптеру.",
+          "`Ok(null)` when registration is currently possible. This check neither reserves a slot nor calls the adapter."
+        ],
+        "params": {
+          "value": [
+            "Задача в состоянии `Pending`. Интервал задайте в секундах, срок исполнения в миллисекундах.",
+            "A `Pending` job. Express the repeat interval in seconds and deadline in milliseconds."
+          ],
+          "nowMillis": [
+            "Текущее время в миллисекундах в той же шкале, что `nextRunMillis` и `deadlineMillis`.",
+            "Current time in milliseconds on the same clock as `nextRunMillis` and `deadlineMillis`."
+          ]
+        },
+        "errors": [
+          "Отклоняет неверное описание, замену выполняющейся задачи и добавление нового ключа в заполненную очередь.",
+          "Rejects malformed jobs, replacing a running job or adding a new key to a full queue."
+        ]
+      },
+      "BackgroundScheduler.add": {
+        "returns": [
+          "`Ok(true)` после добавления или замены по ключу. Для регистрации у ОС вызывайте `BackgroundService.schedule`.",
+          "`Ok(true)` after inserting or replacing a job by key. For OS registration use `BackgroundService.schedule`."
+        ],
+        "params": {
+          "value": [
+            "Описание задачи, включая ограничения, время следующего запуска и число уже использованных попыток.",
+            "Job descriptor with constraints, next run time and the number of attempts already used."
+          ],
+          "nowMillis": [
+            "Текущее время в миллисекундах в той же шкале, что `nextRunMillis` и `deadlineMillis`.",
+            "Current time in milliseconds on the same clock as `nextRunMillis` and `deadlineMillis`."
+          ]
+        },
+        "errors": [
+          "Отклоняет неверное описание, замену выполняющейся задачи и добавление нового ключа в заполненную очередь.",
+          "Rejects malformed jobs, replacing a running job or adding a new key to a full queue."
+        ]
+      },
+      "BackgroundScheduler.pendingCount": {
+        "returns": [
+          "Общее число ожидающих и уже выполняющихся задач. Для числа готовых к запуску учитывайте также `backgroundEligible`.",
+          "Total pending and running jobs. To count ready jobs, also check `backgroundEligible`."
+        ]
+      },
+      "BackgroundScheduler.dispatch": {
+        "returns": [
+          "Выбранные задачи переходят в `Running`. Счётчик `skipped` охватывает пропущенные ожидающие записи до заполнения партии. Для каждой выданной задачи вызовите `complete` или `failed`.",
+          "Selected jobs enter `Running`. The `skipped` count includes pending jobs passed over before the batch filled. Call `complete` or `failed` for every selected job."
+        ],
+        "params": {
+          "conditions": [
+            "Снимок доступности сети, тарификации, зарядки, уровня батареи и простоя устройства.",
+            "Snapshot of network availability, metering, charging, battery and device idle status."
+          ],
+          "nowMillis": [
+            "Текущее время в миллисекундах в той же шкале, что `nextRunMillis` и `deadlineMillis`.",
+            "Current time in milliseconds on the same clock as `nextRunMillis` and `deadlineMillis`."
+          ],
+          "maximum": [
+            "Размер партии от 1 до 16.",
+            "Batch limit from 1 to 16."
+          ]
+        },
+        "errors": [
+          "Недопустимый лимит даёт ошибку. При отсутствии готовых задач возвращается пустой список.",
+          "An invalid limit fails. No eligible work returns an empty list."
+        ]
+      },
+      "BackgroundScheduler.complete": {
+        "returns": [
+          "`true` после принятия результата. Однократная задача завершается, периодическая может вернуться в очередь с отсчётом от момента завершения. Для неизвестного ключа вернётся `false`.",
+          "`true` when the result is accepted. One-shot work completes and recurring work can be rescheduled from completion time. Unknown keys return `false`."
+        ],
+        "params": {
+          "identifier": [
+            "Стабильный ключ задачи длиной 1–128 знаков. Разрешены латинские буквы ASCII, цифры, `-`, `.`, `_` и `:`.",
+            "Stable job key of 1–128 characters. Use ASCII letters, digits, `-`, `.`, `_` or `:`."
+          ],
+          "nowMillis": [
+            "Текущее время в миллисекундах в той же шкале, что `nextRunMillis` и `deadlineMillis`.",
+            "Current time in milliseconds on the same clock as `nextRunMillis` and `deadlineMillis`."
+          ]
+        },
+        "errors": [
+          "Передайте ключ задачи в состоянии `Running`. Повторно завершить ту же попытку нельзя.",
+          "Supply a job in `Running` state. The same attempt cannot be completed twice."
+        ]
+      },
+      "BackgroundScheduler.failed": {
+        "returns": [
+          "При принятии ошибки счётчик попыток увеличивается. Первая повторная попытка откладывается на минуту, вторая на две. По исчерпании попыток задача получает статус `Failed`. Неизвестный ключ даёт `false`.",
+          "An accepted failure increments the attempt count. The first retry waits one minute and the second waits two. Exhausting the attempts marks the job `Failed`. An unknown key returns `false`."
+        ],
+        "params": {
+          "identifier": [
+            "Стабильный ключ задачи длиной 1–128 знаков. Разрешены латинские буквы ASCII, цифры, `-`, `.`, `_` и `:`.",
+            "Stable job key of 1–128 characters. Use ASCII letters, digits, `-`, `.`, `_` or `:`."
+          ],
+          "message": [
+            "Описание сбоя длиной 1–1024 единицы UTF-16 для `lastError`.",
+            "Failure detail of 1–1,024 UTF-16 units for `lastError`."
+          ],
+          "nowMillis": [
+            "Текущее время в миллисекундах в той же шкале, что `nextRunMillis` и `deadlineMillis`.",
+            "Current time in milliseconds on the same clock as `nextRunMillis` and `deadlineMillis`."
+          ]
+        },
+        "errors": [
+          "Ошибку можно записать только для выполняющейся задачи с допустимым ключом и сообщением.",
+          "Only a running job with a valid ID and message can accept a failure."
+        ]
+      },
+      "BackgroundScheduler.cancel": {
+        "returns": [
+          "`true` при переходе в `Cancelled`. Повтор или неизвестный ключ дают `false`. Остановку выполняющегося кода организует исполнитель.",
+          "`true` on a transition to `Cancelled`. Repeating the call or using an unknown key returns `false`. The worker is responsible for stopping actual execution."
+        ],
+        "params": {
+          "identifier": [
+            "Стабильный ключ задачи длиной 1–128 знаков. Разрешены латинские буквы ASCII, цифры, `-`, `.`, `_` и `:`.",
+            "Stable job key of 1–128 characters. Use ASCII letters, digits, `-`, `.`, `_` or `:`."
+          ]
+        },
+        "errors": [
+          "Неверный формат ключа даёт `Err`.",
+          "Malformed keys yield `Err`."
+        ]
+      },
+      "BackgroundScheduler.expire": {
+        "returns": [
+          "Число ожидающих и выполняющихся задач, переведённых в `Expired`. Срок считается истёкшим уже при равенстве времени и дедлайна.",
+          "Count of pending and running jobs moved to `Expired`. A job expires as soon as the clock reaches its deadline."
+        ],
+        "params": {
+          "nowMillis": [
+            "Текущее время в миллисекундах в той же шкале, что `nextRunMillis` и `deadlineMillis`.",
+            "Current time in milliseconds on the same clock as `nextRunMillis` and `deadlineMillis`."
+          ]
+        }
+      },
+      "BackgroundScheduler.restore": {
+        "returns": [
+          "Число восстановленных записей. Прерванные задачи возвращаются в `Pending` с ближайшим запуском не раньше текущего времени. В `main` истёкшие задачи получают `Expired`.",
+          "Number of restored records. Interrupted jobs return to `Pending` with their next run no earlier than now. In `main` expired jobs become `Expired`."
+        ],
+        "params": {
+          "persisted": [
+            "Сохранённые задачи с разными ключами, до 256 записей.",
+            "Persisted jobs with distinct IDs, up to 256 entries."
+          ],
+          "nowMillis": [
+            "Текущее время в миллисекундах в той же шкале, что `nextRunMillis` и `deadlineMillis`.",
+            "Current time in milliseconds on the same clock as `nextRunMillis` and `deadlineMillis`."
+          ]
+        },
+        "errors": [
+          "В `main` конфликт с выполняющейся задачей, дубли или переполнение отменяют восстановление всего набора.",
+          "In `main` a running job conflict, duplicate IDs or overflow abort the entire restore."
+        ]
+      },
+      "backgroundService": {
+        "returns": [
+          "Пара из локальной очереди и адаптера для регистрации и отмены системных пробуждений.",
+          "A local queue paired with an adapter for registering and cancelling OS wake-ups."
+        ],
+        "params": {
+          "scheduler": [
+            "Очередь приложения для учёта состояний задач.",
+            "Application queue tracking job states."
+          ],
+          "backend": [
+            "Адаптер ОС с обработчиками `schedule` и `cancel`.",
+            "OS adapter supplying `schedule` and `cancel`."
+          ]
+        }
+      },
+      "BackgroundService.schedule": {
+        "returns": [
+          "`Ok(null)` после регистрации у адаптера и обновления очереди. Фактический запуск подтверждает исполнитель.",
+          "`Ok(null)` after adapter registration and queue update. The worker confirms actual execution."
+        ],
+        "params": {
+          "job": [
+            "Задача в состоянии `Pending`. Интервал задайте в секундах, срок исполнения в миллисекундах.",
+            "A `Pending` job. Express the repeat interval in seconds and deadline in milliseconds."
+          ],
+          "nowMillis": [
+            "Текущее время в миллисекундах в той же шкале, что `nextRunMillis` и `deadlineMillis`.",
+            "Current time in milliseconds on the same clock as `nextRunMillis` and `deadlineMillis`."
+          ]
+        },
+        "errors": [
+          "Если после регистрации задача не помещается в очередь, сервис пытается отменить регистрацию и возвращает ошибку добавления.",
+          "If the job cannot be added after registration, the service attempts cancellation and returns the queue error."
+        ]
+      },
+      "BackgroundService.cancel": {
+        "returns": [
+          "Результат отмены у адаптера. Локальная запись обновляется только при подтверждении от адаптера.",
+          "The adapter’s cancellation result. The local record changes only after adapter confirmation."
+        ],
+        "params": {
+          "identifier": [
+            "Стабильный ключ задачи длиной 1–128 знаков. Разрешены латинские буквы ASCII, цифры, `-`, `.`, `_` и `:`.",
+            "Stable job key of 1–128 characters. Use ASCII letters, digits, `-`, `.`, `_` or `:`."
+          ]
+        },
+        "errors": [
+          "Возвращает ошибку адаптера или ошибку отмены в очереди.",
+          "Propagates adapter or queue cancellation errors."
+        ]
+      },
+      "BackgroundService.scheduler": {
+        "returns": [
+          "Дескриптор той же очереди для вызовов `jobs` и `dispatch`.",
+          "A handle to the same queue for `jobs` and `dispatch`."
+        ]
+      }
+    }
+  },
+  "std/notifications/schedule": {
+    "intro": [
+      "Запланируйте уведомление с постоянным идентификатором. При изменении времени сохраните новое поколение запроса, чтобы запоздалое подтверждение не удалило замену. Разрешения и показ обслуживает адаптер платформы.",
+      "Schedule a notification with a stable identifier. Keep the new generation after rescheduling so a late confirmation cannot remove its replacement. The platform adapter handles permissions and display."
+    ],
+    "calls": {
+      "notificationImmediateTrigger": {
+        "returns": [
+          "Условие немедленной доставки без повторов. Передайте его в `NotificationRequest`.",
+          "A non-repeating trigger for immediate delivery. Put it in a `NotificationRequest`."
+        ]
+      },
+      "notificationIntervalTrigger": {
+        "returns": [
+          "Условие с интервалом в секундах. Вариант `TimeInterval` задаёт однократную задержку, `Repeating` задаёт повтор.",
+          "A trigger with a delay in seconds. `TimeInterval` requests a single delay and `Repeating` requests recurrence."
+        ],
+        "params": {
+          "seconds": [
+            "От 1 до 31 536 000 секунд, включая обе границы.",
+            "From 1 through 31,536,000 seconds, inclusive."
+          ],
+          "repeats": [
+            "Повторять с тем же интервалом.",
+            "Repeat at the same interval."
+          ]
+        },
+        "errors": [
+          "Для нулевой задержки выберите `notificationImmediateTrigger`. Более 365 суток также дают ошибку.",
+          "Use `notificationImmediateTrigger` for zero delay. Delays over 365 days also fail."
+        ]
+      },
+      "notificationCalendarTrigger": {
+        "returns": [
+          "Календарное условие для указанной даты и времени. При годе `0` можно указать 29 февраля.",
+          "A calendar trigger for a date and time. Year `0` permits February 29."
+        ],
+        "params": {
+          "year": [
+            "Год от 1 до 9999 или `0` без привязки к году. Для повтора задайте `0`.",
+            "Year from 1 to 9,999 or `0` for no specific year. Use `0` when repeating."
+          ],
+          "month": [
+            "Месяц от 1 до 12.",
+            "Month from 1 to 12."
+          ],
+          "day": [
+            "Существующий день указанного месяца, начиная с 1.",
+            "Valid day of that month, starting at 1."
+          ],
+          "hour": [
+            "Час от 0 до 23.",
+            "Hour from 0 to 23."
+          ],
+          "minute": [
+            "Минута от 0 до 59.",
+            "Minute from 0 to 59."
+          ],
+          "second": [
+            "Секунда от 0 до 59.",
+            "Second from 0 to 59."
+          ],
+          "repeats": [
+            "Повторять по календарному правилу.",
+            "Repeat according to this calendar rule."
+          ]
+        },
+        "errors": [
+          "Отклоняет сочетание повтора с указанным годом и выход за границы компонентов. В `main` проверяет также существование даты.",
+          "Rejects a fixed year on a repeating rule and out-of-range components. In `main` it also validates the date itself."
+        ]
+      },
+      "validateNotificationIdentifier": {
+        "returns": [
+          "`Ok(null)` для ключа, пригодного для постановки, замены и подтверждения.",
+          "`Ok(null)` for a key suitable for scheduling, replacement and confirmation."
+        ],
+        "params": {
+          "identifier": [
+            "Постоянный ключ длиной 1–128 знаков из латинских букв ASCII, цифр и символов `-`, `.`, `_`, `:`.",
+            "Stable key of 1–128 ASCII letters, digits or the characters `-`, `.`, `_` and `:`."
+          ]
+        },
+        "errors": [
+          "Неверный формат идентификатора даёт `Err`.",
+          "Malformed identifiers yield `Err`."
+        ]
+      },
+      "validateNotificationChannel": {
+        "returns": [
+          "`Ok(null)` для корректного описания канала. Зарегистрируйте его через адаптер платформы.",
+          "`Ok(null)` for a valid channel descriptor. Register it through the platform adapter."
+        ],
+        "params": {
+          "value": [
+            "Канал с идентификатором, названием длиной 1–128 знаков и необязательным описанием до 512.",
+            "Channel with an ID, a name of 1–128 characters and an optional description of up to 512."
+          ]
+        },
+        "errors": [
+          "Неверный ключ, превышение лимита или управляющий символ в тексте дают ошибку.",
+          "Malformed keys, excessive lengths or control characters in text fail validation."
+        ]
+      },
+      "validateNotificationCategory": {
+        "returns": [
+          "`Ok(null)` для категории со списком действий, которые можно зарегистрировать вместе.",
+          "`Ok(null)` for a category and the set of actions that can be registered together."
+        ],
+        "params": {
+          "value": [
+            "Категория с максимум восемью действиями. Каждое ссылается на её идентификатор.",
+            "Category with up to eight actions. Each action must reference its category ID."
+          ]
+        },
+        "errors": [
+          "Проверяет принадлежность действий к категории, уникальность и формат идентификаторов.",
+          "Rejects actions in the wrong category, duplicate action IDs and invalid identifiers."
+        ]
+      },
+      "validateNotificationRequest": {
+        "returns": [
+          "`Ok(null)`, если запрос можно передать планировщику. Очередь остаётся без изменений.",
+          "`Ok(null)` if the request passes validation. The queue stays unchanged."
+        ],
+        "params": {
+          "value": [
+            "Уведомление с уникальным ключом. Используйте тот же ключ, чтобы заменить ожидающую запись.",
+            "Notification with a stable key. Reuse its key to replace a pending entry."
+          ],
+          "nowMillis": [
+            "Время приёма в миллисекундах по тем же часам, что `expiresAtMillis`.",
+            "Acceptance time in milliseconds, on the same clock as `expiresAtMillis`."
+          ]
+        },
+        "errors": [
+          "Проверьте заголовок длиной 1–256, текст до 4096, счётчик `0…99999` и до 8 разных действий. Срок действия должен быть позже `nowMillis`.",
+          "Check the 1–256 character title, body up to 4,096 characters, badge from 0 to 99,999 and up to 8 distinct actions. Expiry must be later than `nowMillis`."
+        ]
+      },
+      "notificationScheduler": {
+        "returns": [
+          "Пустая очередь в памяти. Нумерация поколений начинается с `1`.",
+          "An empty in-memory queue. Generation numbers start at `1`."
+        ]
+      },
+      "NotificationScheduler.schedule": {
+        "returns": [
+          "`Added` или `Updated`, новое поколение и размер очереди. Замена по ключу не увеличивает число записей.",
+          "`Added` or `Updated`, a fresh generation and the queue size. Replacing an existing key leaves the size unchanged."
+        ],
+        "params": {
+          "request": [
+            "Уведомление с уникальным ключом. Используйте тот же ключ, чтобы заменить ожидающую запись.",
+            "Notification with a stable key. Reuse its key to replace a pending entry."
+          ],
+          "nowMillis": [
+            "Время приёма в миллисекундах по тем же часам, что `expiresAtMillis`.",
+            "Acceptance time in milliseconds, on the same clock as `expiresAtMillis`."
+          ]
+        },
+        "errors": [
+          "Ошибка для неверного запроса или нового ключа при 1024 ожидающих уведомлениях.",
+          "Fails on an invalid request or a new key with 1,024 notifications pending."
+        ]
+      },
+      "NotificationScheduler.cancel": {
+        "returns": [
+          "`true` после удаления текущей записи по ключу. Если её уже нет, возвращает `false`. Для отмены показа в ОС обратитесь также к адаптеру.",
+          "`true` after removing the pending record by key, `false` if absent. Also contact the platform adapter to cancel OS delivery."
+        ],
+        "params": {
+          "identifier": [
+            "Постоянный ключ длиной 1–128 знаков из латинских букв ASCII, цифр и символов `-`, `.`, `_`, `:`.",
+            "Stable key of 1–128 ASCII letters, digits or the characters `-`, `.`, `_` and `:`."
+          ]
+        },
+        "errors": [
+          "Неверный формат идентификатора даёт `Err`.",
+          "Malformed identifiers yield `Err`."
+        ]
+      },
+      "NotificationScheduler.pendingCount": {
+        "returns": [
+          "Число занятых мест в очереди. Учитывается только последнее поколение каждого ключа.",
+          "Number of occupied queue slots. Only the latest generation of each key counts."
+        ]
+      },
+      "NotificationScheduler.pending": {
+        "returns": [
+          "Копия ожидающих запросов вместе со временем приёма и поколением.",
+          "A copy of pending requests with acceptance time and generation."
+        ]
+      },
+      "NotificationScheduler.acceptedGeneration": {
+        "returns": [
+          "Поколение текущего запроса или `null`, если ключа нет в очереди. Для подтверждения храните поколение, полученное при постановке.",
+          "The current generation or `null` if absent. For confirmation, keep the generation originally returned by scheduling."
+        ],
+        "params": {
+          "identifier": [
+            "Постоянный ключ длиной 1–128 знаков из латинских букв ASCII, цифр и символов `-`, `.`, `_`, `:`.",
+            "Stable key of 1–128 ASCII letters, digits or the characters `-`, `.`, `_` and `:`."
+          ]
+        }
+      },
+      "NotificationScheduler.complete": {
+        "returns": [
+          "`true`, если запись этого поколения удалена, `false` при отсутствии ключа.",
+          "`true` after removing precisely that generation, `false` when the key is absent."
+        ],
+        "params": {
+          "identifier": [
+            "Постоянный ключ длиной 1–128 знаков из латинских букв ASCII, цифр и символов `-`, `.`, `_`, `:`.",
+            "Stable key of 1–128 ASCII letters, digits or the characters `-`, `.`, `_` and `:`."
+          ],
+          "generation": [
+            "Поколение из результата `schedule`, переданное вместе с заданием адаптеру.",
+            "Generation from `schedule` sent to the adapter with the request."
+          ]
+        },
+        "errors": [
+          "Устаревшее поколение даёт `Err`. Более новая запись остаётся в очереди.",
+          "A stale generation yields `Err` and leaves the replacement pending."
+        ]
+      },
+      "NotificationScheduler.recordFailure": {
+        "returns": [
+          "Записывает отказ адаптера в отдельный журнал, оставляя очередь прежней. При заполнении удаляет самую старую ошибку.",
+          "Adds a rejection to a separate log while leaving the queue unchanged. A full log evicts its oldest failure."
+        ],
+        "params": {
+          "identifier": [
+            "Постоянный ключ длиной 1–128 знаков из латинских букв ASCII, цифр и символов `-`, `.`, `_`, `:`.",
+            "Stable key of 1–128 ASCII letters, digits or the characters `-`, `.`, `_` and `:`."
+          ],
+          "message": [
+            "Описание отказа длиной 1–1024 единицы UTF-16.",
+            "Rejection detail of 1–1,024 UTF-16 units."
+          ]
+        },
+        "errors": [
+          "Неверный ключ, пустое или слишком длинное сообщение возвращают `Err`.",
+          "A malformed key or an empty or oversized message yields `Err`."
+        ]
+      },
+      "NotificationScheduler.failures": {
+        "returns": [
+          "Копия последних 1024 отказов в порядке записи.",
+          "A copy of up to the last 1,024 rejections in insertion order."
+        ]
+      }
+    }
+  },
+  "std/system/nearby/platform": {
+    "intro": [
+      "Сначала проверьте возможности платформы и параметры устройства. Для обмена по Bluetooth откройте сеанс с адаптером и освободите его после работы. Проверка описания порта или NFC-записи возможна без устройства.",
+      "Check platform capabilities and device settings first. For Bluetooth communication, open a session with an adapter and close it after use. Port settings and NFC records can be checked without a device."
+    ],
+    "calls": {
+      "nearbyProviderSupport": {
+        "returns": [
+          "Семейство адаптера, флаги возможностей и объяснение. Поле `nativeExecution` описывает наличие кода адаптера. Доступ к устройству проверяйте отдельно.",
+          "Adapter family, capabilities and an explanation. The `nativeExecution` flag describes adapter availability. Check physical device access separately."
+        ],
+        "params": {
+          "target": [
+            "Целевая платформа, на которой будет открыт сеанс.",
+            "Target platform where the session will run."
+          ],
+          "protocol": [
+            "Протокол устройства, например `NearbyProtocol.Ble`.",
+            "Device protocol such as `NearbyProtocol.Ble`."
+          ]
+        }
+      },
+      "bleGattSessionPlan": {
+        "returns": [
+          "План подключения к сервису с запрошенным `MTU` 185. Фактическое соединение открывается в `nearbyIoSession`.",
+          "A service connection plan requesting an `MTU` of 185. Open the actual connection with `nearbyIoSession`."
+        ],
+        "params": {
+          "target": [
+            "Целевая платформа, на которой будет открыт сеанс.",
+            "Target platform where the session will run."
+          ],
+          "descriptor": [
+            "Описание периферийного устройства из результатов поиска.",
+            "Peripheral descriptor obtained from discovery."
+          ],
+          "serviceUuid": [
+            "UUID сервиса, например `180F` для сервиса батареи.",
+            "Service UUID, for example `180F` for the battery service."
+          ],
+          "characteristics": [
+            "От 1 до 32 уникальных характеристик с правами чтения, записи или уведомления.",
+            "From 1 to 32 distinct characteristics with read, write or notify capabilities."
+          ]
+        },
+        "errors": [
+          "Проверьте поддержку GATT и правильность UUID. В `main` отклоняются также повторные характеристики и записи без операций.",
+          "Check GATT support and UUID syntax. In `main` duplicates and characteristics without operations are also rejected."
+        ]
+      },
+      "bleAdvertisementPlan": {
+        "returns": [
+          "Проверенные поля объявления BLE для передачи платформенному адаптеру.",
+          "Validated BLE advertisement fields for the platform adapter."
+        ],
+        "params": {
+          "localName": [
+            "Видимое имя длиной 1–64 единицы UTF-16.",
+            "Visible name of 1–64 UTF-16 units."
+          ],
+          "serviceUuids": [
+            "До восьми UUID объявляемых сервисов.",
+            "Up to eight advertised service UUIDs."
+          ],
+          "manufacturerId": [
+            "Идентификатор производителя от 0 до 65535.",
+            "Manufacturer ID from 0 to 65,535."
+          ],
+          "manufacturerData": [
+            "До 27 байтов данных производителя.",
+            "Up to 27 bytes of manufacturer data."
+          ]
+        },
+        "errors": [
+          "Некорректное имя, UUID или выход за лимиты дают ошибку до запуска передачи.",
+          "Invalid names, UUIDs or out-of-range fields fail before transmission."
+        ]
+      },
+      "nearbyIoSession": {
+        "returns": [
+          "Открытый сеанс со счётчиком отправленных байтов `0`. Вызовите `close` по окончании обмена.",
+          "An open session starting at `0` bytes written. Call `close` after communication."
+        ],
+        "params": {
+          "plan": [
+            "План сервиса и характеристик из `bleGattSessionPlan`.",
+            "Service and characteristic plan from `bleGattSessionPlan`."
+          ],
+          "port": [
+            "Адаптер операций с устройством. Для теста можно передать собственные обработчики.",
+            "Device operation adapter. Tests can supply their own callbacks."
+          ]
+        },
+        "errors": [
+          "Ошибка для пустого набора характеристик, сбоя открытия или нулевого токена от адаптера.",
+          "Fails for empty characteristics, open failure or a zero token from the adapter."
+        ]
+      },
+      "NearbyIoSession.read": {
+        "returns": [
+          "Байты одной операции чтения. Полученный массив может быть короче запрошенного предела.",
+          "Bytes from a single read. The array can be shorter than the requested limit."
+        ],
+        "params": {
+          "characteristicUuid": [
+            "UUID характеристики, объявленной в плане. Для переносимости используйте ту же запись UUID.",
+            "Characteristic UUID declared in the plan. Reuse the same spelling for portability."
+          ],
+          "maximum": [
+            "Предел одной операции от 0 до 4096 байтов.",
+            "Per-read limit from 0 to 4,096 bytes."
+          ]
+        },
+        "errors": [
+          "Ошибка для неизвестного идентификатора, недоступной операции или потерянного соединения. Также возвращаются ошибки адаптера.",
+          "Fails for unknown IDs, unsupported operations or a lost connection. Adapter errors are propagated too."
+        ]
+      },
+      "NearbyIoSession.write": {
+        "returns": [
+          "Число байтов, принятых адаптером. Сравните с длиной данных, прежде чем считать запись полной.",
+          "Number of bytes accepted by the adapter. Compare it with the input length before assuming a complete write."
+        ],
+        "params": {
+          "characteristicUuid": [
+            "UUID характеристики, объявленной в плане. Для переносимости используйте ту же запись UUID.",
+            "Characteristic UUID declared in the plan. Reuse the same spelling for portability."
+          ],
+          "data": [
+            "Байты для записи. В `main` общий лимит сеанса составляет 8 МиБ.",
+            "Bytes to write. In `main` the session has an 8 MiB write budget."
+          ]
+        },
+        "errors": [
+          "Ошибка для неизвестного идентификатора, недоступной операции или потерянного соединения. Также возвращаются ошибки адаптера.",
+          "Fails for unknown IDs, unsupported operations or a lost connection. Adapter errors are propagated too."
+        ]
+      },
+      "NearbyIoSession.transferred": {
+        "returns": [
+          "Сумма подтверждённых байтов записи. Чтения в этот счётчик не входят.",
+          "Total confirmed bytes written. Reads do not contribute."
+        ]
+      },
+      "NearbyIoSession.subscribe": {
+        "returns": [
+          "`Ok(null)` после принятия запроса на уведомления. Значения поступают через адаптер.",
+          "`Ok(null)` after the notification request is accepted. Values arrive through the adapter."
+        ],
+        "params": {
+          "characteristicUuid": [
+            "UUID характеристики, объявленной в плане. Для переносимости используйте ту же запись UUID.",
+            "Characteristic UUID declared in the plan. Reuse the same spelling for portability."
+          ]
+        },
+        "errors": [
+          "В `main` необходима характеристика с `notifying` и активный сеанс. Ошибка адаптера возвращается вызывающему коду.",
+          "In `main` the characteristic must support `notifying` and the session must be active. Adapter errors propagate."
+        ]
+      },
+      "NearbyIoSession.lost": {
+        "returns": [
+          "Помечает соединение как потерянное. Дальнейшие чтения и записи отклоняются. В `main` вызовите также `close`, чтобы освободить токен.",
+          "Marks the connection as lost. Subsequent reads and writes fail. In `main` call `close` as well to release the token."
+        ]
+      },
+      "NearbyIoSession.close": {
+        "returns": [
+          "`true` после закрытия адаптера, `false` при повторном вызове. В Preview после `lost` метод возвращает `false`, поэтому освобождение ресурса при потере связи поручите адаптеру.",
+          "`true` after closing the adapter, `false` on a repeated call. In Preview, `close` returns `false` after `lost`, so let the adapter release resources on disconnect."
+        ],
+        "errors": [
+          "Возвращает ошибку закрытия адаптера. В `main` сначала дождитесь завершения текущей операции.",
+          "Propagates adapter close errors. In `main` wait for any in-flight operation first."
+        ]
+      },
+      "unsupportedNearbyIoPort": {
+        "returns": [
+          "Адаптер для недоступного оборудования. Все операции возвращают ошибку отсутствия хоста.",
+          "A stand-in for unavailable hardware. Every operation reports that the host is missing."
+        ]
+      },
+      "decodeNdefRecord": {
+        "returns": [
+          "Одна разобранная запись. Читайте `text` для текста, `uri` для ссылки, `mimeType` и `text` для MIME.",
+          "One decoded record. Read `text` for text, `uri` for a link, and `mimeType` and `text` for MIME."
+        ],
+        "params": {
+          "format": [
+            "Поле TNF. Передайте `1` для известных типов Text и URI, `2` для MIME.",
+            "TNF field. Use `1` for well-known Text and URI records, `2` for MIME."
+          ],
+          "recordType": [
+            "Байты типа `T`, `U` или имени MIME, например `text/plain`.",
+            "Type bytes for `T`, `U` or a MIME name such as `text/plain`."
+          ],
+          "data": [
+            "Полезная нагрузка до 4096 байтов без заголовка NDEF. Для Text сохраните байт статуса и код языка, для URI байт префикса.",
+            "Payload of up to 4,096 bytes without the NDEF header. Keep the status and language bytes for Text or the prefix byte for URI."
+          ]
+        },
+        "errors": [
+          "Ошибка для неизвестного типа, неверной кодировки, обрезанного текста или неподдерживаемого префикса URI. MIME-данные читаются как UTF-8.",
+          "Fails on unknown types, malformed encoding, truncated text or unsupported URI prefixes. MIME payloads are read as UTF-8."
+        ]
+      },
+      "ndefMessagePlan": {
+        "returns": [
+          "Проверенный список записей в исходном порядке для передачи адаптеру NFC.",
+          "Validated records in their original order for the NFC adapter."
+        ],
+        "params": {
+          "records": [
+            "От 1 до 8 записей. Обычный текст до 1024 единиц UTF-16, текст в MIME до 4096.",
+            "From 1 to 8 records. Plain text allows up to 1,024 UTF-16 units and MIME text up to 4,096."
+          ]
+        },
+        "errors": [
+          "Для URI разрешены `https://`, `http://`, `tel:` и `mailto:`. MIME-записи требуют явного типа.",
+          "Allowed URI schemes are `https://`, `http://`, `tel:` and `mailto:`. MIME records require an explicit type."
+        ]
+      },
+      "serialIoPlan": {
+        "returns": [
+          "Проверенные параметры последовательного порта с пределом чтения 4096 байтов. Порт пока закрыт.",
+          "Validated serial port settings with a 4,096-byte read limit. The port has not been opened."
+        ],
+        "params": {
+          "path": [
+            "Системное имя или путь порта длиной до 1024 единиц UTF-16.",
+            "OS port name or path up to 1,024 UTF-16 units."
+          ],
+          "baudRate": [
+            "Скорость от 300 до 4 000 000 бод.",
+            "Rate from 300 to 4,000,000 baud."
+          ],
+          "dataBits": [
+            "От 5 до 8 бит данных.",
+            "From 5 to 8 data bits."
+          ],
+          "stopBits": [
+            "Один или два стоповых бита.",
+            "One or two stop bits."
+          ],
+          "parity": [
+            "`none`, `even` или `odd`.",
+            "`none`, `even` or `odd`."
+          ]
+        },
+        "errors": [
+          "Неверное имя или параметры вне диапазона дают ошибку. Реально доступные скорости зависят от устройства.",
+          "Malformed names and out-of-range settings fail. Actual rates depend on the device."
+        ]
+      },
+      "hidReportPlan": {
+        "returns": [
+          "Копия выходного отчёта HID, готовая для передачи адаптеру.",
+          "An owned HID output report ready for the adapter."
+        ],
+        "params": {
+          "deviceId": [
+            "Идентификатор устройства длиной до 256 единиц UTF-16.",
+            "Device identifier of up to 256 UTF-16 units."
+          ],
+          "reportId": [
+            "Номер отчёта от 0 до 255.",
+            "Report ID from 0 to 255."
+          ],
+          "output": [
+            "От 1 до 4096 байтов в формате конкретного устройства.",
+            "From 1 to 4,096 bytes in the device-specific report format."
+          ]
+        },
+        "errors": [
+          "Пустой отчёт, неверное имя устройства или выход за границы возвращают ошибку.",
+          "Empty reports, malformed device IDs and out-of-range fields fail."
+        ]
+      }
+    }
   }
 }
