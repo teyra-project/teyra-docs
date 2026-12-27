@@ -1587,5 +1587,1981 @@
         ]
       }
     }
+  },
+  "std/semver": {
+    "intro": [
+      "Подберите совместимый выпуск из списка версий. Разберите диапазон один раз для серии проверок или передайте строки целиком в `maxSatisfyingText`.",
+      "Pick a compatible release from a version list. Parse a range once for repeated checks or pass the strings directly to `maxSatisfyingText`."
+    ],
+    "calls": {
+      "parseVersion": {
+        "returns": [
+          "Числовые компоненты версии и отдельные списки меток после `-` и `+`.",
+          "The numeric components and separate lists of identifiers following `-` and `+`."
+        ],
+        "params": {
+          "text": [
+            "Строка вида `1.2.3-rc.1+build.4` длиной до 256 кодовых единиц UTF-16.",
+            "A string such as `1.2.3-rc.1+build.4` up to 256 UTF-16 code units."
+          ]
+        },
+        "errors": [
+          "Префикс `v`, пропущенный номер, ведущий ноль в основном номере или числовом идентификаторе предварительной версии дают `Err`. Каждый основной номер содержит до 18 цифр.",
+          "A `v` prefix, a missing component or a leading zero in a core number or numeric prerelease identifier returns `Err`. Each core number allows up to 18 digits."
+        ]
+      },
+      "formatVersion": {
+        "returns": [
+          "Полная запись `major.minor.patch` с исходными метками предварительной версии и сборки.",
+          "A complete `major.minor.patch` string preserving prerelease and build identifiers."
+        ],
+        "params": {
+          "version": [
+            "Уже разобранная версия, включая метки предварительного выпуска, если они есть.",
+            "A parsed version, including any prerelease identifiers."
+          ]
+        }
+      },
+      "compareVersions": {
+        "returns": [
+          "`-1`, `0` или `1` по порядку версий. При равных номерах релиз выше предварительной версии. Суффикс `+build` не влияет на порядок.",
+          "`-1`, `0` or `1` in precedence order. A release ranks above a prerelease with the same core numbers. A `+build` suffix has no effect."
+        ],
+        "params": {
+          "left": [
+            "Первая версия для сравнения.",
+            "First version to compare."
+          ],
+          "right": [
+            "Вторая версия для сравнения.",
+            "Second version to compare."
+          ]
+        }
+      },
+      "samePrecedence": {
+        "returns": [
+          "`true`, если обе версии имеют одинаковый приоритет. Например, `1.0.0+a` и `1.0.0+b` равны при выборе выпуска.",
+          "`true` if both versions have the same precedence. For example, `1.0.0+a` and `1.0.0+b` tie when selecting a release."
+        ],
+        "params": {
+          "left": [
+            "Первая версия для сравнения.",
+            "First version to compare."
+          ],
+          "right": [
+            "Вторая версия для сравнения.",
+            "Second version to compare."
+          ]
+        }
+      },
+      "parseRange": {
+        "returns": [
+          "Группы сравнений для повторной проверки через `matchesRange`. Пробел и запятая объединяют требования, `||` разделяет альтернативы.",
+          "Comparator groups for repeated checks with `matchesRange`. A space or comma joins requirements, while `||` separates alternatives."
+        ],
+        "params": {
+          "text": [
+            "Условие выбора, например `^1.2.0` или `>=2.0.0 <3.0.0`. Пустая строка равнозначна `*`.",
+            "A requirement such as `^1.2.0` or `>=2.0.0 <3.0.0`. An empty string means `*`."
+          ]
+        },
+        "errors": [
+          "Синтаксическая ошибка или диапазон длиннее 512 кодовых единиц UTF-16 дают `Err`.",
+          "Invalid syntax or a range longer than 512 UTF-16 code units returns `Err`."
+        ]
+      },
+      "matchesRange": {
+        "returns": [
+          "`true`, когда все условия хотя бы одной группы выполнены. Для предварительной версии в этой же группе нужно явное сравнение с предварительной версией тех же `major.minor.patch`.",
+          "`true` if one group satisfies every condition. For prereleases that group must also name a prerelease with the same `major.minor.patch`."
+        ],
+        "params": {
+          "range": [
+            "Результат `parseRange`. Его можно использовать для каждого кандидата в цикле.",
+            "A `parseRange` result you can reuse for every candidate in a loop."
+          ],
+          "version": [
+            "Уже разобранная версия, включая метки предварительного выпуска, если они есть.",
+            "A parsed version, including any prerelease identifiers."
+          ]
+        }
+      },
+      "satisfies": {
+        "returns": [
+          "`Ok(true)` или `Ok(false)` для разовой проверки, включая правила допуска предварительных версий.",
+          "`Ok(true)` or `Ok(false)` for a one-off check, including prerelease eligibility."
+        ],
+        "params": {
+          "version": [
+            "Уже разобранная версия, включая метки предварительного выпуска, если они есть.",
+            "A parsed version, including any prerelease identifiers."
+          ],
+          "range": [
+            "Условие выбора, например `^1.2.0` или `>=2.0.0 <3.0.0`. Пустая строка равнозначна `*`.",
+            "A requirement such as `^1.2.0` or `>=2.0.0 <3.0.0`. An empty string means `*`."
+          ]
+        },
+        "errors": [
+          "Синтаксическая ошибка или диапазон длиннее 512 кодовых единиц UTF-16 дают `Err`.",
+          "Invalid syntax or a range longer than 512 UTF-16 code units returns `Err`."
+        ]
+      },
+      "maxSatisfying": {
+        "returns": [
+          "Старшая подходящая версия или `Ok(null)`. Из равных по приоритету версий остаётся первая, даже если метки сборки отличаются.",
+          "The highest matching version, or `Ok(null)`. The first entry wins a tie even when the build identifiers differ."
+        ],
+        "params": {
+          "versions": [
+            "До 1024 уже разобранных версий в порядке предпочтения при равном приоритете.",
+            "Up to 1,024 parsed versions in preferred tie-breaking order."
+          ],
+          "range": [
+            "Условие выбора, например `^1.2.0` или `>=2.0.0 <3.0.0`. Пустая строка равнозначна `*`.",
+            "A requirement such as `^1.2.0` or `>=2.0.0 <3.0.0`. An empty string means `*`."
+          ]
+        },
+        "errors": [
+          "`Err` при ошибочном диапазоне или превышении лимита версий.",
+          "An invalid range or too many candidates returns `Err`."
+        ]
+      },
+      "maxSatisfyingText": {
+        "returns": [
+          "Старшая подходящая версия или `Ok(null)`. Из равных по приоритету версий остаётся первая, даже если метки сборки отличаются.",
+          "The highest matching version, or `Ok(null)`. The first entry wins a tie even when the build identifiers differ."
+        ],
+        "params": {
+          "versions": [
+            "До 1024 строк полных версий, например `[\"1.0.0\", \"1.4.1\"]`.",
+            "Up to 1,024 full version strings, for example `[\"1.0.0\", \"1.4.1\"]`."
+          ],
+          "range": [
+            "Условие выбора, например `^1.2.0` или `>=2.0.0 <3.0.0`. Пустая строка равнозначна `*`.",
+            "A requirement such as `^1.2.0` or `>=2.0.0 <3.0.0`. An empty string means `*`."
+          ]
+        },
+        "errors": [
+          "Даже одна неверная версия прерывает поиск. Превышение лимита или ошибка диапазона также дают `Err`.",
+          "Even one malformed version aborts selection. An oversized list or invalid range also returns `Err`."
+        ]
+      }
+    },
+    "types": {
+      "Version": {
+        "description": [
+          "Версия со всеми идентификаторами для форматирования без потери данных.",
+          "A version retaining all identifiers for lossless formatting."
+        ],
+        "members": {
+          "major": [
+            "Первое число версии.",
+            "First version number."
+          ],
+          "minor": [
+            "Второе число версии.",
+            "Second version number."
+          ],
+          "patch": [
+            "Третье число версии.",
+            "Third version number."
+          ],
+          "prerelease": [
+            "Идентификаторы между `-` и `+` или концом строки. У стабильного выпуска список пуст.",
+            "Identifiers from `-` to `+` or the end. Empty for a stable release."
+          ],
+          "build": [
+            "Идентификаторы после `+`, которые можно показать рядом с номером сборки.",
+            "Identifiers after `+`, suitable for displaying build details."
+          ]
+        }
+      },
+      "SemVerError": {
+        "description": [
+          "Причина отказа при разборе или выборе версии.",
+          "Why parsing or selection failed."
+        ],
+        "members": {
+          "kind": [
+            "Категория ошибки.",
+            "Error category."
+          ],
+          "rule": [
+            "Конкретное нарушенное правило, например `semver.range.length`.",
+            "Specific failed rule, such as `semver.range.length`."
+          ],
+          "message": [
+            "Объяснение без исходного текста пользователя.",
+            "Explanation that omits the caller’s input."
+          ]
+        }
+      },
+      "VersionRange": {
+        "description": [
+          "Разобранное множество допустимых версий.",
+          "Parsed set of eligible versions."
+        ],
+        "members": {
+          "alternatives": [
+            "Достаточно выполнить одну из групп.",
+            "A version needs to satisfy one group."
+          ]
+        }
+      },
+      "RangeGroup": {
+        "description": [
+          "Условия одной ветки диапазона.",
+          "Conditions for one branch of a range."
+        ],
+        "members": {
+          "bounds": [
+            "Версия должна пройти каждое сравнение.",
+            "The version has to pass each comparison."
+          ]
+        }
+      },
+      "RangeBound": {
+        "description": [
+          "Сравнение с одной границей диапазона.",
+          "Comparison against one bound of a range."
+        ],
+        "members": {
+          "kind": [
+            "Оператор сравнения.",
+            "Comparison operator."
+          ],
+          "version": [
+            "Версия на границе.",
+            "Boundary version."
+          ]
+        }
+      }
+    }
+  },
+  "std/iterators": {
+    "intro": [
+      "Отберите, преобразуйте или сгруппируйте значения по мере чтения. Например, поставьте `take` после `filter`, чтобы прекратить чтение сразу после нужного числа совпадений.",
+      "Select, transform or group items on demand. For example, place `take` after `filter` to stop reading as soon as enough matches arrive."
+    ],
+    "calls": {
+      "map": {
+        "returns": [
+          "Ленивый итератор с одним результатом на каждый прочитанный элемент.",
+          "A lazy iterator yielding one result for each item read."
+        ],
+        "params": {
+          "transform": [
+            "Преобразует одно значение, при необходимости меняя его тип.",
+            "Converts one item, optionally changing its type."
+          ]
+        }
+      },
+      "filter": {
+        "returns": [
+          "Итератор подходящих элементов в исходном порядке. До первого чтения проверок нет.",
+          "An iterator over matching items in their original order. No tests run before the first read."
+        ],
+        "params": {
+          "predicate": [
+            "Проверка одного элемента. Вызывается по мере чтения.",
+            "Test for a single item, called as values are read."
+          ]
+        }
+      },
+      "filterMap": {
+        "returns": [
+          "Итератор результатов без `null`, например успешно разобранных значений.",
+          "An iterator over non-null results, such as values that parsed successfully."
+        ],
+        "params": {
+          "transform": [
+            "Возвращает новое значение или `null` для пропуска элемента.",
+            "Returns a new value or `null` to skip the item."
+          ]
+        }
+      },
+      "flatMap": {
+        "returns": [
+          "Единую последовательность значений из возвращённых массивов в порядке обхода.",
+          "A single sequence of items from the returned arrays in traversal order."
+        ],
+        "params": {
+          "transform": [
+            "Преобразует каждый элемент в массив из нуля или более элементов.",
+            "Turns each item into an array of zero or more items."
+          ]
+        }
+      },
+      "take": {
+        "returns": [
+          "Итератор первых элементов. Останавливается на лимите или в конце источника.",
+          "An iterator over the first items. Stops at the limit or at the end of the source."
+        ],
+        "params": {
+          "count": [
+            "Максимум элементов. При `count <= 0` результат сразу пуст.",
+            "Maximum number of items. A `count <= 0` yields no items."
+          ]
+        }
+      },
+      "drop": {
+        "returns": [
+          "Оставшиеся после пропуска элементы. Если источник короче, результат пуст.",
+          "Items left after skipping a prefix. A shorter source yields no items."
+        ],
+        "params": {
+          "count": [
+            "Сколько элементов пропустить. Отрицательное число равнозначно нулю.",
+            "Number of items to skip. Negative values act like zero."
+          ]
+        }
+      },
+      "enumerate": {
+        "returns": [
+          "Итератор пар `Entry` с индексами от нуля. После фильтрации номера идут без пропусков.",
+          "An iterator of `Entry` pairs with zero-based indices. Enumerating after filtering gives consecutive indices."
+        ]
+      },
+      "zip": {
+        "returns": [
+          "Пары по позиции до конца более короткого источника. Неравные длины допустимы.",
+          "Position-wise pairs up to the end of the shorter source. Unequal lengths are allowed."
+        ],
+        "params": {
+          "first": [
+            "Источник первых элементов каждой пары. Читается раньше второго.",
+            "Supplies the first element of each pair and advances first."
+          ],
+          "second": [
+            "Источник вторых элементов пары.",
+            "Supplies the second element of each pair."
+          ]
+        }
+      },
+      "chunks": {
+        "returns": [
+          "Последовательные непересекающиеся массивы. Последняя неполная группа сохраняется.",
+          "Consecutive non-overlapping arrays, keeping the last partial group."
+        ],
+        "params": {
+          "size": [
+            "Положительное число элементов в полной группе.",
+            "Positive item count per full group."
+          ]
+        },
+        "errors": [
+          "Значение `size <= 0` вызывает `panic` при создании итератора.",
+          "A `size <= 0` causes a `panic` when creating the iterator."
+        ]
+      },
+      "windows": {
+        "returns": [
+          "Полные перекрывающиеся окна с шагом в один элемент. Для короткого источника результат пуст.",
+          "Full overlapping windows that slide one item at a time. A shorter source yields no windows."
+        ],
+        "params": {
+          "size": [
+            "Положительное число элементов в каждом окне.",
+            "Positive number of items per window."
+          ]
+        },
+        "errors": [
+          "Значение `size <= 0` вызывает `panic` при создании итератора.",
+          "A `size <= 0` causes a `panic` when creating the iterator."
+        ]
+      },
+      "peekable": {
+        "returns": [
+          "Итератор с просмотром следующего элемента через `peek` без пропуска при `next`.",
+          "An iterator whose `peek` previews the item that `next` will yield."
+        ]
+      },
+      "collect": {
+        "returns": [
+          "Массив всех оставшихся элементов в исходном порядке. Сбор идёт до конца, поэтому заранее ограничьте бесконечный источник через `take`.",
+          "An array of all remaining items in order. It reads to the end, so bound infinite sources with `take` first."
+        ]
+      },
+      "fold": {
+        "returns": [
+          "Итог накопления слева направо. Промежуточный массив не создаётся.",
+          "The accumulated value from left to right, without an intermediate array."
+        ],
+        "params": {
+          "initial": [
+            "Начальное значение и результат для пустой последовательности.",
+            "Starting value, also the result for an empty sequence."
+          ],
+          "combine": [
+            "Вычисляет следующее накопленное значение по текущему и очередному элементу.",
+            "Computes the next accumulator from the current one and an item."
+          ]
+        }
+      },
+      "tryFold": {
+        "returns": [
+          "`Ok` с итогом или первое значение `Err`. После ошибки итератор больше не читается.",
+          "`Ok` with the result or the first `Err`. Reading stops on failure."
+        ],
+        "params": {
+          "initial": [
+            "Начальное значение и результат для пустой последовательности.",
+            "Starting value, also the result for an empty sequence."
+          ],
+          "combine": [
+            "Возвращает `Ok` с новым накопленным значением или `Err` для остановки.",
+            "Returns `Ok` with the updated accumulator or `Err` to stop."
+          ]
+        },
+        "errors": [
+          "Ошибка из `combine` передаётся вызывающему коду без преобразования.",
+          "The first `combine` error passes through unchanged."
+        ]
+      },
+      "find": {
+        "returns": [
+          "Первый подходящий элемент или `null`, если совпадений нет.",
+          "The first matching item, or `null` when none match."
+        ],
+        "params": {
+          "predicate": [
+            "Проверка одного элемента. Вызывается по мере чтения.",
+            "Test for a single item, called as values are read."
+          ]
+        }
+      },
+      "position": {
+        "returns": [
+          "Индекс первого совпадения от нуля или `-1`, если подходящего элемента нет.",
+          "Zero-based index of the first match, or `-1` when no item matches."
+        ],
+        "params": {
+          "predicate": [
+            "Проверка одного элемента. Вызывается по мере чтения.",
+            "Test for a single item, called as values are read."
+          ]
+        }
+      },
+      "any": {
+        "returns": [
+          "`true` на первом совпадении. Для пустого источника получается `false`.",
+          "`true` on the first match. An empty source returns `false`."
+        ],
+        "params": {
+          "predicate": [
+            "Проверка одного элемента. Вызывается по мере чтения.",
+            "Test for a single item, called as values are read."
+          ]
+        }
+      },
+      "all": {
+        "returns": [
+          "`false` на первом нарушении. Для пустого источника получается `true`.",
+          "`false` on the first failed check. An empty source returns `true`."
+        ],
+        "params": {
+          "predicate": [
+            "Проверка одного элемента. Вызывается по мере чтения.",
+            "Test for a single item, called as values are read."
+          ]
+        }
+      },
+      "count": {
+        "returns": [
+          "Число оставшихся элементов. Для подсчёта итератор читается до конца.",
+          "The number of remaining items. Counting reads the iterator to the end."
+        ]
+      },
+      "minByKey": {
+        "returns": [
+          "Первый элемент с минимальным ключом или `null` для пустого итератора.",
+          "The first item with the smallest key, or `null` for an empty iterator."
+        ],
+        "params": {
+          "key": [
+            "Функция вычисляет сравнимый ключ по ссылке на элемент.",
+            "Computes a comparable key from a reference to the item."
+          ]
+        }
+      },
+      "maxByKey": {
+        "returns": [
+          "Первый элемент с максимальным ключом или `null` для пустого итератора.",
+          "The first item with the largest key, or `null` for an empty iterator."
+        ],
+        "params": {
+          "key": [
+            "Функция вычисляет сравнимый ключ по ссылке на элемент.",
+            "Computes a comparable key from a reference to the item."
+          ]
+        }
+      },
+      "Iterator.next": {
+        "returns": [
+          "`Iteration.Item(value)` для очередного элемента или `Iteration.Done` по окончании.",
+          "`Iteration.Item(value)` for the next item or `Iteration.Done` at the end."
+        ]
+      },
+      "PeekableIterator.peek": {
+        "returns": [
+          "Копия следующего значения или `null` в конце. Повторный просмотр использует сохранённый результат.",
+          "A copy of the next value or `null` at the end. Repeated peeks reuse the cached result."
+        ]
+      },
+      "MapIterator.next": {
+        "returns": [
+          "Следующее значение после преобразования. В конце возвращается `Iteration.Done`.",
+          "The next transformed item. Returns `Iteration.Done` at the end."
+        ]
+      },
+      "FilterIterator.next": {
+        "returns": [
+          "Ближайший элемент, прошедший проверку. В конце возвращается `Iteration.Done`.",
+          "The next item that passes the predicate. Returns `Iteration.Done` at the end."
+        ]
+      },
+      "FilterMapIterator.next": {
+        "returns": [
+          "Ближайший результат преобразования, отличный от `null`. В конце возвращается `Iteration.Done`.",
+          "The next non-null result of the transformation. Returns `Iteration.Done` at the end."
+        ]
+      },
+      "FlatMapIterator.next": {
+        "returns": [
+          "Элемент текущего массива или следующего непустого массива. В конце возвращается `Iteration.Done`.",
+          "An item from the current array or the next nonempty array. Returns `Iteration.Done` at the end."
+        ]
+      },
+      "TakeIterator.next": {
+        "returns": [
+          "Следующий элемент в пределах лимита. При исчерпании лимита источник больше не читается. В конце возвращается `Iteration.Done`.",
+          "The next item within the limit. Once the limit is reached the source is left unread. Returns `Iteration.Done` at the end."
+        ]
+      },
+      "DropIterator.next": {
+        "returns": [
+          "При первом чтении пропускает префикс и выдаёт следующий элемент. Дальше читает по одному. В конце возвращается `Iteration.Done`.",
+          "The first read skips the prefix and yields the next item. Subsequent reads advance one item at a time. Returns `Iteration.Done` at the end."
+        ]
+      },
+      "EnumerateIterator.next": {
+        "returns": [
+          "Пара из порядкового номера и значения. Нумерация начинается с нуля. В конце возвращается `Iteration.Done`.",
+          "A zero-based position and its value. Returns `Iteration.Done` at the end."
+        ]
+      },
+      "ZipIterator.next": {
+        "returns": [
+          "Пара очередных значений. Левый источник читается первым. В конце возвращается `Iteration.Done`.",
+          "A pair of values. The left source is read first. Returns `Iteration.Done` at the end."
+        ]
+      },
+      "ChunkIterator.next": {
+        "returns": [
+          "Очередной массив. Последний массив может быть короче заданного размера. В конце возвращается `Iteration.Done`.",
+          "The next array. The last one may be shorter than the requested size. Returns `Iteration.Done` at the end."
+        ]
+      },
+      "WindowIterator.next": {
+        "returns": [
+          "Полное окно значений. Со второго вызова начало окна сдвигается на один элемент. В конце возвращается `Iteration.Done`.",
+          "A full window of values. Each read after the first slides the window by one item. Returns `Iteration.Done` at the end."
+        ]
+      },
+      "PeekableIterator.next": {
+        "returns": [
+          "Сохранённое при `peek` значение или следующий элемент источника. В конце возвращается `Iteration.Done`.",
+          "The item cached by `peek` or the next item from the source. Returns `Iteration.Done` at the end."
+        ]
+      }
+    },
+    "types": {
+      "Iterator": {
+        "description": [
+          "Источник значений, который меняет своё состояние при каждом вызове `next`.",
+          "A source of values that advances its state on each call to `next`."
+        ]
+      }
+    }
+  },
+  "std/mem/shared": {
+    "intro": [
+      "Разделите владение внутри одного потока. Сильные ссылки удерживают значение в памяти, слабые позволяют наблюдать за ним и разрывать циклы. Для передачи между потоками нужна отдельная модель синхронизации.",
+      "Share ownership within one thread. Strong handles keep a value alive, weak handles let you observe it and break cycles. Cross-thread sharing requires separate synchronization."
+    ],
+    "calls": {
+      "share": {
+        "returns": [
+          "Первый владелец нового общего значения. После освобождения последней сильной ссылки значение уничтожается.",
+          "First owner of a new shared value. The payload is destroyed when the last strong handle goes away."
+        ],
+        "params": {
+          "value": [
+            "Значение, которое передаётся в общее хранилище.",
+            "Value moved into shared storage."
+          ]
+        }
+      },
+      "clone": {
+        "returns": [
+          "Копия значения. Для `Shared<T>` копируется ссылка, поэтому оба владельца видят одни и те же данные.",
+          "A copy of the value. Copying a `Shared<T>` copies the handle, so both owners see the same data."
+        ],
+        "params": {
+          "value": [
+            "Заимствованное исходное значение.",
+            "Original value to copy by reference."
+          ]
+        }
+      },
+      "alias": {
+        "returns": [
+          "Ещё один сильный владелец того же объекта, без копирования его содержимого.",
+          "Another strong owner of the same object, without copying the payload."
+        ],
+        "params": {
+          "value": [
+            "Сильная ссылка на общее значение.",
+            "Strong handle to the shared value."
+          ]
+        }
+      },
+      "weakOf": {
+        "returns": [
+          "Наблюдатель `Weak<T>`. Подходит для обратной ссылки от дочернего объекта к родителю без цикла владельцев.",
+          "A `Weak<T>` observer. Useful for a child-to-parent link without an ownership cycle."
+        ],
+        "params": {
+          "value": [
+            "Сильная ссылка на общее значение.",
+            "Strong handle to the shared value."
+          ]
+        }
+      },
+      "downgrade": {
+        "returns": [
+          "Наблюдатель `Weak<T>`. Подходит для обратной ссылки от дочернего объекта к родителю без цикла владельцев.",
+          "A `Weak<T>` observer. Useful for a child-to-parent link without an ownership cycle."
+        ],
+        "params": {
+          "value": [
+            "Сильная ссылка на общее значение.",
+            "Strong handle to the shared value."
+          ]
+        }
+      },
+      "upgrade": {
+        "returns": [
+          "Новый сильный владелец, если объект ещё существует. После освобождения объекта возвращается `null`.",
+          "A new strong owner while the object is alive, otherwise `null`."
+        ],
+        "params": {
+          "value": [
+            "Слабая ссылка, которая не продлевает жизнь значения.",
+            "Weak handle that does not keep the value alive."
+          ]
+        }
+      },
+      "isAlive": {
+        "returns": [
+          "`true`, если владелец ещё существует в момент проверки. Для последующего чтения используйте `observe` или `upgrade`.",
+          "`true` if an owner exists at the time of the check. Use `observe` or `upgrade` to read the value."
+        ],
+        "params": {
+          "value": [
+            "Слабая ссылка, которая не продлевает жизнь значения.",
+            "Weak handle that does not keep the value alive."
+          ]
+        }
+      },
+      "observe": {
+        "returns": [
+          "Результат чтения или `null`, если объект уже освобождён. Если сам обработчик может вернуть `null`, оберните его результат в `Result`, чтобы различить эти случаи.",
+          "Read result, or `null` if the object is gone. If the callback can also return `null`, wrap its result in `Result` to distinguish the two cases."
+        ],
+        "params": {
+          "value": [
+            "Слабая ссылка, которая не продлевает жизнь значения.",
+            "Weak handle that does not keep the value alive."
+          ],
+          "body": [
+            "Принимает заимствованное значение на время чтения.",
+            "Receives a borrowed value for the duration of the read."
+          ]
+        }
+      },
+      "read": {
+        "returns": [
+          "Результат обработчика, пока доступ к данным открыт для чтения.",
+          "Callback result from a scoped read of the payload."
+        ],
+        "params": {
+          "value": [
+            "Сильная ссылка на общее значение.",
+            "Strong handle to the shared value."
+          ],
+          "body": [
+            "Принимает заимствованное значение на время чтения.",
+            "Receives a borrowed value for the duration of the read."
+          ]
+        }
+      },
+      "write": {
+        "returns": [
+          "Результат обработчика, который может изменить общие данные на месте.",
+          "Result of the callback, which may update the shared value in place."
+        ],
+        "params": {
+          "value": [
+            "Сильная ссылка на общее значение.",
+            "Strong handle to the shared value."
+          ],
+          "body": [
+            "Получает изменяемую ссылку на время вызова. Другие владельцы увидят записанное значение.",
+            "Receives a mutable reference for this call. Other owners will see the update."
+          ]
+        }
+      },
+      "replace": {
+        "returns": [
+          "Прежнее содержимое ячейки. Новое значение сразу становится доступным через ту же ячейку.",
+          "Previous contents of the slot. The new value immediately occupies the same slot."
+        ],
+        "params": {
+          "slot": [
+            "Изменяемая ссылка на заменяемое значение.",
+            "Mutable reference to the value to replace."
+          ],
+          "value": [
+            "Новое значение, которое перемещается в ячейку.",
+            "New value moved into the slot."
+          ]
+        }
+      },
+      "readWith": {
+        "returns": [
+          "Результат чтения общего значения с переданными данными.",
+          "Result of reading the shared value with the provided data."
+        ],
+        "params": {
+          "value": [
+            "Сильная ссылка на общее значение.",
+            "Strong handle to the shared value."
+          ],
+          "input": [
+            "Дополнительные данные, которые остаются у вызывающего кода.",
+            "Borrowed input retained by the caller."
+          ],
+          "body": [
+            "Получает ссылку для чтения и затем дополнительные аргументы по порядку.",
+            "Receives a read-only reference followed by the additional arguments in order."
+          ]
+        }
+      },
+      "readWith2": {
+        "returns": [
+          "Результат чтения общего значения с переданными данными.",
+          "Result of reading the shared value with the provided data."
+        ],
+        "params": {
+          "value": [
+            "Сильная ссылка на общее значение.",
+            "Strong handle to the shared value."
+          ],
+          "first": [
+            "Первый дополнительный аргумент по ссылке.",
+            "First additional argument, borrowed."
+          ],
+          "second": [
+            "Второй дополнительный аргумент по ссылке.",
+            "Second additional argument, borrowed."
+          ],
+          "body": [
+            "Получает ссылку для чтения и затем дополнительные аргументы по порядку.",
+            "Receives a read-only reference followed by the additional arguments in order."
+          ]
+        }
+      },
+      "readWithMove": {
+        "returns": [
+          "Результат чтения общего значения с переданными данными.",
+          "Result of reading the shared value with the provided data."
+        ],
+        "params": {
+          "value": [
+            "Сильная ссылка на общее значение.",
+            "Strong handle to the shared value."
+          ],
+          "input": [
+            "Значение переходит во владение обработчика.",
+            "Value moved into the callback."
+          ],
+          "body": [
+            "Получает ссылку для чтения и затем дополнительные аргументы по порядку.",
+            "Receives a read-only reference followed by the additional arguments in order."
+          ]
+        }
+      },
+      "writeWith": {
+        "returns": [
+          "Результат обработчика после изменения общего значения.",
+          "Callback result after updating the shared value."
+        ],
+        "params": {
+          "value": [
+            "Сильная ссылка на общее значение.",
+            "Strong handle to the shared value."
+          ],
+          "input": [
+            "Дополнительные данные, которые остаются у вызывающего кода.",
+            "Borrowed input retained by the caller."
+          ],
+          "body": [
+            "Получает изменяемую ссылку и затем дополнительные аргументы по порядку.",
+            "Receives a mutable reference followed by the additional arguments in order."
+          ]
+        }
+      },
+      "writeWith2": {
+        "returns": [
+          "Результат обработчика после изменения общего значения.",
+          "Callback result after updating the shared value."
+        ],
+        "params": {
+          "value": [
+            "Сильная ссылка на общее значение.",
+            "Strong handle to the shared value."
+          ],
+          "first": [
+            "Первый дополнительный аргумент по ссылке.",
+            "First additional argument, borrowed."
+          ],
+          "second": [
+            "Второй дополнительный аргумент по ссылке.",
+            "Second additional argument, borrowed."
+          ],
+          "body": [
+            "Получает изменяемую ссылку и затем дополнительные аргументы по порядку.",
+            "Receives a mutable reference followed by the additional arguments in order."
+          ]
+        }
+      },
+      "writeWithMove": {
+        "returns": [
+          "Результат обработчика после изменения общего значения.",
+          "Callback result after updating the shared value."
+        ],
+        "params": {
+          "value": [
+            "Сильная ссылка на общее значение.",
+            "Strong handle to the shared value."
+          ],
+          "input": [
+            "Значение переходит во владение обработчика.",
+            "Value moved into the callback."
+          ],
+          "body": [
+            "Получает изменяемую ссылку и затем дополнительные аргументы по порядку.",
+            "Receives a mutable reference followed by the additional arguments in order."
+          ]
+        }
+      },
+      "sameIdentity": {
+        "returns": [
+          "`true`, если оба владельца указывают на одно хранилище. Содержимое при этом не сравнивается.",
+          "`true` if both owners refer to the same storage. The payload is never compared."
+        ],
+        "params": {
+          "left": [
+            "Первый владелец.",
+            "First owner."
+          ],
+          "right": [
+            "Второй владелец.",
+            "Second owner."
+          ]
+        }
+      },
+      "sameWeakIdentity": {
+        "returns": [
+          "`true` для двух наблюдателей одного объекта, даже после исчезновения последнего владельца.",
+          "`true` for two observers of the same object, even after its last owner is gone."
+        ],
+        "params": {
+          "left": [
+            "Первый наблюдатель.",
+            "First observer."
+          ],
+          "right": [
+            "Второй наблюдатель.",
+            "Second observer."
+          ]
+        }
+      },
+      "same": {
+        "returns": [
+          "`true`, если оба владельца указывают на одно хранилище. Содержимое при этом не сравнивается.",
+          "`true` if both owners refer to the same storage. The payload is never compared."
+        ],
+        "params": {
+          "left": [
+            "Первый владелец.",
+            "First owner."
+          ],
+          "right": [
+            "Второй владелец.",
+            "Second owner."
+          ]
+        }
+      },
+      "sameWeak": {
+        "returns": [
+          "`true` для двух наблюдателей одного объекта, даже после исчезновения последнего владельца.",
+          "`true` for two observers of the same object, even after its last owner is gone."
+        ],
+        "params": {
+          "left": [
+            "Первый наблюдатель.",
+            "First observer."
+          ],
+          "right": [
+            "Второй наблюдатель.",
+            "Second observer."
+          ]
+        }
+      }
+    }
+  },
+  "std/mem/pin": {
+    "intro": [
+      "Храните значение в одном блоке `Shared<T>` и задайте, можно ли снять закрепление. Счётчик отслеживает явные вызовы `alias`. Обычная копия дескриптора в него не попадает.",
+      "Keep a value in one `Shared<T>` block and choose whether to allow unpinning. The counter tracks explicit `alias` calls. Plain handle copies are invisible to it."
+    ],
+    "calls": {
+      "Pin.make": {
+        "returns": [
+          "Закреплённое значение с одной учтённой ссылкой.",
+          "A pinned value starting with one tracked handle."
+        ],
+        "params": {
+          "value": [
+            "Значение для общего блока.",
+            "Payload to store in the shared block."
+          ],
+          "policy": [
+            "`AllowUnpin` разрешает снять закрепление при единственной учтённой ссылке. `ForbidUnpin` запрещает его снимать.",
+            "`AllowUnpin` permits unpinning with one tracked handle. `ForbidUnpin` prevents unpinning."
+          ]
+        }
+      },
+      "Pin.policy": {
+        "returns": [
+          "Политика, выбранная при создании и общая для всех ссылок.",
+          "Policy selected at construction and shared across all handles."
+        ]
+      },
+      "Pin.aliases": {
+        "returns": [
+          "Число учтённых ссылок с учётом исходной. Каждый `alias` увеличивает счётчик. Выход из области видимости его не уменьшает.",
+          "Tracked handle count including the original. Each `alias` increments it. Leaving a scope does not decrement it."
+        ]
+      },
+      "Pin.read": {
+        "returns": [
+          "Результат чтения без снятия закрепления.",
+          "Result of reading the value while keeping it pinned."
+        ],
+        "params": {
+          "body": [
+            "Принимает заимствованное значение на время чтения.",
+            "Receives a borrowed value for the duration of the read."
+          ]
+        }
+      },
+      "Pin.write": {
+        "returns": [
+          "Результат изменения значения на месте. Блок остаётся закреплённым.",
+          "Result of an in-place update. The block stays pinned."
+        ],
+        "params": {
+          "body": [
+            "Получает изменяемую ссылку на время вызова. Другие владельцы увидят записанное значение.",
+            "Receives a mutable reference for this call. Other owners will see the update."
+          ]
+        }
+      },
+      "Pin.alias": {
+        "returns": [
+          "Ещё один дескриптор того же блока с общим счётчиком. После его создания `unpin` вернёт `Aliased` при политике `AllowUnpin`.",
+          "Another handle to the same block and counter. With `AllowUnpin`, a subsequent `unpin` returns `Aliased`."
+        ]
+      },
+      "Pin.unpin": {
+        "returns": [
+          "Исходный `Shared<T>` при политике `AllowUnpin` и единственной учтённой ссылке. Вызов забирает дескриптор даже при ошибке.",
+          "The underlying `Shared<T>` with `AllowUnpin` and one tracked handle. This consumes the handle even on failure."
+        ],
+        "errors": [
+          "`UnpinForbidden` при запрете, `Aliased` при наличии дополнительных ссылок, `Missing` при пустом счётчике.",
+          "`UnpinForbidden` for a restrictive policy, `Aliased` for additional handles, `Missing` for an empty counter."
+        ]
+      },
+      "Pin.samePin": {
+        "returns": [
+          "`true`, если оба дескриптора указывают на тот же блок, независимо от значения внутри него.",
+          "`true` if both handles identify the same block, regardless of the value it contains."
+        ],
+        "params": {
+          "other": [
+            "Второй дескриптор для сравнения.",
+            "Second handle to compare."
+          ]
+        }
+      }
+    },
+    "types": {
+      "Pin": {
+        "description": [
+          "Дескриптор общего блока и его политики закрепления. Перемещение дескриптора сохраняет положение данных в блоке.",
+          "Handle to a shared block and its pinning policy. Moving the handle preserves the location of the data in the block."
+        ]
+      },
+      "PinPolicy": {
+        "description": [
+          "Условие, при котором можно снять закрепление блока.",
+          "Condition for unpinning the shared block."
+        ],
+        "members": {
+          "AllowUnpin": [
+            "Снять закрепление можно при одной учтённой ссылке.",
+            "Unpinning is allowed with one tracked handle."
+          ],
+          "ForbidUnpin": [
+            "Закрепление остаётся до освобождения общего блока.",
+            "The block stays pinned until it is released."
+          ]
+        }
+      },
+      "PinError": {
+        "description": [
+          "Объясняет, почему не удалось снять закрепление.",
+          "Explains why unpinning failed."
+        ],
+        "members": {
+          "kind": [
+            "Категория ошибки для разбора в §match§.",
+            "Error category for a §match§ expression."
+          ],
+          "rule": [
+            "Идентификатор нарушенного правила.",
+            "Identifier of the failed rule."
+          ],
+          "limit": [
+            "Ожидаемый предел или контрольное значение.",
+            "Expected limit or reference value."
+          ],
+          "requested": [
+            "Фактическое значение, связанное с отказом.",
+            "Actual value associated with the failure."
+          ]
+        }
+      }
+    }
+  },
+  "std/mem/alloc": {
+    "intro": [
+      "Ограничьте объём временной памяти и число активных блоков. `FixedAllocator` выдаёт диапазоны байтов последовательно. Освобождение возвращает место в таблице дескрипторов, а позиция следующего блока продолжает расти.",
+      "Bound temporary storage and the number of live blocks. `FixedAllocator` issues byte ranges sequentially. Releasing a block frees a handle slot while the allocation cursor continues moving forward."
+    ],
+    "calls": {
+      "DomainId.of": {
+        "returns": [
+          "Метка группы распределителей. Один и тот же номер даёт равные метки.",
+          "A label for a group of allocators. Equal numbers give equal labels."
+        ],
+        "params": {
+          "value": [
+            "Выбранный приложением номер домена.",
+            "Domain number assigned by your application."
+          ]
+        }
+      },
+      "DomainId.value": {
+        "returns": [
+          "Номер, переданный в `DomainId.of`.",
+          "The number supplied to `DomainId.of`."
+        ]
+      },
+      "DomainId.same": {
+        "returns": [
+          "`true` при одинаковых номерах доменов. Даже в одном домене блоки принадлежат создавшему их распределителю.",
+          "`true` for equal domain numbers. Even within a domain, blocks belong to their issuing allocator."
+        ],
+        "params": {
+          "other": [
+            "Метка второго домена.",
+            "Second domain label."
+          ]
+        }
+      },
+      "AllocatorCapability.issue": {
+        "returns": [
+          "Дескриптор для открытия распределителя в данном домене.",
+          "A handle for opening an allocator in the given domain."
+        ],
+        "params": {
+          "domain": [
+            "Домен будущего распределителя и его блоков.",
+            "Domain for the future allocator and its blocks."
+          ],
+          "token": [
+            "Числовая метка вызывающего кода. `authorizes` сравнивает только номера доменов.",
+            "Numeric label supplied by the caller. `authorizes` only compares domain numbers."
+          ]
+        }
+      },
+      "AllocatorCapability.domain": {
+        "returns": [
+          "Домен, указанный при выдаче разрешения.",
+          "Domain named when issuing this capability."
+        ]
+      },
+      "AllocatorCapability.authorizes": {
+        "returns": [
+          "`true`, если номер домена совпадает с записанным при выдаче разрешения.",
+          "`true` if the domain number matches the one recorded at issue time."
+        ],
+        "params": {
+          "domain": [
+            "Проверяемый домен.",
+            "Domain to check."
+          ]
+        }
+      },
+      "AllocatorLimits.make": {
+        "returns": [
+          "Проверенный набор ограничений для `FixedAllocator.open`.",
+          "Validated limits for `FixedAllocator.open`."
+        ],
+        "params": {
+          "capacity": [
+            "Общая ёмкость от 1 байта до 16 МиБ.",
+            "Total capacity from 1 byte to 16 MiB."
+          ],
+          "maxBlock": [
+            "Размер одного блока в байтах от 1 до `capacity`.",
+            "Single-block size limit in bytes from 1 through `capacity`."
+          ],
+          "maxAlign": [
+            "Максимальное выравнивание в байтах, степень двойки от 1 до 4096.",
+            "Maximum byte alignment, a power of two from 1 through 4,096."
+          ],
+          "maxBlocks": [
+            "Лимит одновременно активных блоков от 1 до меньшего из `capacity` и `65536`.",
+            "Live-block limit from 1 through the smaller of `capacity` and `65536`."
+          ]
+        },
+        "errors": [
+          "При первом неверном параметре возвращается `AllocError`. В `rule` указано нарушенное ограничение.",
+          "The first invalid parameter returns an `AllocError`. Its `rule` identifies the failed constraint."
+        ]
+      },
+      "Block.offset": {
+        "returns": [
+          "Смещение первого байта от начала области распределителя.",
+          "Offset of the first byte from the start of the allocator’s region."
+        ]
+      },
+      "Block.size": {
+        "returns": [
+          "Запрошенное количество байтов без отступа для выравнивания.",
+          "Requested byte count, excluding alignment padding."
+        ]
+      },
+      "Block.align": {
+        "returns": [
+          "Выравнивание в байтах, запрошенное при выделении.",
+          "Alignment in bytes requested at allocation time."
+        ]
+      },
+      "Block.domain": {
+        "returns": [
+          "Домен, к которому принадлежит создавший блок распределитель.",
+          "Domain of the allocator that issued this block."
+        ]
+      },
+      "Block.generation": {
+        "returns": [
+          "Номер выдачи. При повторном использовании того же места в таблице новый блок получает другой номер.",
+          "Issue number. Reusing a table slot gives the new block a different number."
+        ]
+      },
+      "Block.isAlignedTo": {
+        "returns": [
+          "`true`, если смещение делится на указанное положительное число без остатка.",
+          "`true` if the offset is a multiple of the given positive value."
+        ],
+        "params": {
+          "align": [
+            "Проверяемое выравнивание в байтах. Ноль и отрицательные значения дают `false`.",
+            "Byte alignment to test. Zero and negative values return `false`."
+          ]
+        }
+      },
+      "Block.sameAs": {
+        "returns": [
+          "`true` при совпадении распределителя, позиции в таблице и номера выдачи. Для проверки действительности вызовите `isLive`.",
+          "`true` for the same issuer, table slot and generation. Use `isLive` to test validity."
+        ],
+        "params": {
+          "other": [
+            "Второй блок для сравнения.",
+            "Second block to compare."
+          ]
+        }
+      },
+      "FixedAllocator.open": {
+        "returns": [
+          "Распределитель с заранее выделенным буфером и пустой таблицей активных блоков.",
+          "An allocator with a preallocated buffer and an empty table of live blocks."
+        ],
+        "params": {
+          "capability": [
+            "Разрешение на домен, которое передаётся во владение при открытии.",
+            "Domain capability consumed on open."
+          ],
+          "limits": [
+            "Ограничения, проверенные через `AllocatorLimits.make`.",
+            "Limits validated by `AllocatorLimits.make`."
+          ]
+        },
+        "errors": [
+          "Нулевая, отрицательная или превышающая 16 МиБ ёмкость даёт `Err`.",
+          "A non-positive capacity or one above 16 MiB returns `Err`."
+        ]
+      },
+      "FixedAllocator.allocate": {
+        "returns": [
+          "Дескриптор блока с размером, смещением и выравниванием. Для доступа к байтам сохраните сам распределитель.",
+          "A block handle with size, offset and alignment. Keep the allocator to access the bytes."
+        ],
+        "params": {
+          "size": [
+            "Размер блока в байтах, от 1 до `maxBlock` для `FixedAllocator`.",
+            "Block size in bytes, from 1 through `maxBlock` with `FixedAllocator`."
+          ],
+          "align": [
+            "Требуемое выравнивание в байтах. Для `FixedAllocator` это степень двойки в пределах `maxAlign`.",
+            "Required alignment in bytes. With `FixedAllocator` use a power of two up to `maxAlign`."
+          ]
+        },
+        "errors": [
+          "`Err` при неверном размере, выравнивании, исчерпании таблицы или нехватке места после выравнивания.",
+          "Invalid size, invalid alignment, a full table or insufficient room after alignment returns `Err`."
+        ]
+      },
+      "FixedAllocator.release": {
+        "returns": [
+          "`Ok(null)` освобождает место в таблице и уменьшает `used()`. Ранее выданный диапазон байтов не используется повторно.",
+          "`Ok(null)` frees a table slot and reduces `used()`. The byte range is never reused."
+        ],
+        "params": {
+          "block": [
+            "Дескриптор, выданный этим распределителем памяти.",
+            "Block handle issued by this allocator."
+          ]
+        },
+        "errors": [
+          "Чужой блок или повторное освобождение дают `Err` у `FixedAllocator`.",
+          "`FixedAllocator` returns `Err` for a foreign or already released block."
+        ]
+      },
+      "FixedAllocator.isLive": {
+        "returns": [
+          "`true` для блока, который выдан этим экземпляром и ещё не освобождён.",
+          "`true` for an unreleased block issued by this instance."
+        ],
+        "params": {
+          "block": [
+            "Дескриптор, выданный этим распределителем памяти.",
+            "Block handle issued by this allocator."
+          ]
+        }
+      },
+      "FixedAllocator.readByte": {
+        "returns": [
+          "Байт по индексу внутри активного блока.",
+          "Byte at the given index in a live block."
+        ],
+        "params": {
+          "block": [
+            "Дескриптор, выданный этим распределителем памяти.",
+            "Block handle issued by this allocator."
+          ],
+          "index": [
+            "Смещение в байтах от начала блока, от `0` до `size() - 1`.",
+            "Byte offset within the block, from `0` through `size() - 1`."
+          ]
+        },
+        "errors": [
+          "`Err` при выходе за границы блока, использовании чужого или уже освобождённого дескриптора.",
+          "An out-of-bounds index, a foreign block or a released handle returns `Err`."
+        ]
+      },
+      "FixedAllocator.writeByte": {
+        "returns": [
+          "`Ok(null)` после замены одного байта.",
+          "`Ok(null)` after replacing one byte."
+        ],
+        "params": {
+          "block": [
+            "Дескриптор, выданный этим распределителем памяти.",
+            "Block handle issued by this allocator."
+          ],
+          "index": [
+            "Смещение в байтах от начала блока, от `0` до `size() - 1`.",
+            "Byte offset within the block, from `0` through `size() - 1`."
+          ],
+          "value": [
+            "Новое значение байта от 0 до 255.",
+            "New byte value from 0 through 255."
+          ]
+        },
+        "errors": [
+          "`Err` при выходе за границы блока, использовании чужого или уже освобождённого дескриптора.",
+          "An out-of-bounds index, a foreign block or a released handle returns `Err`."
+        ]
+      },
+      "FixedAllocator.domain": {
+        "returns": [
+          "Домен, полученный из переданного разрешения.",
+          "Domain supplied by the opening capability."
+        ]
+      },
+      "FixedAllocator.capacity": {
+        "returns": [
+          "Общая ёмкость буфера в байтах, заданная при открытии.",
+          "Total buffer capacity in bytes set at creation."
+        ]
+      },
+      "FixedAllocator.used": {
+        "returns": [
+          "Сумма размеров активных блоков без отступов. Разность `capacity() - used()` может превышать доступный остаток.",
+          "Sum of live block sizes excluding padding. `capacity() - used()` can exceed remaining allocatable space."
+        ]
+      },
+      "FixedAllocator.liveBlocks": {
+        "returns": [
+          "Число блоков, которые ещё предстоит освободить.",
+          "Number of blocks still awaiting release."
+        ]
+      },
+      "FixedAllocator.blocksExhausted": {
+        "returns": [
+          "`true`, если все места в таблице заняты. Даже при `false` для запроса может не хватить байтов.",
+          "`true` if every table slot is occupied. Even with `false`, a request can run out of bytes."
+        ]
+      },
+      "FixedAllocator.isEmpty": {
+        "returns": [
+          "`true`, когда нет активных блоков, в том числе после их освобождения. Позиция выдачи при этом не сбрасывается.",
+          "`true` when no live blocks remain, including after release. The allocation cursor stays where it was."
+        ]
+      },
+      "allocate": {
+        "returns": [
+          "Дескриптор блока с размером, смещением и выравниванием. Для доступа к байтам сохраните сам распределитель.",
+          "A block handle with size, offset and alignment. Keep the allocator to access the bytes."
+        ],
+        "params": {
+          "allocator": [
+            "Экземпляр, который выдаёт блоки и проверяет их при освобождении.",
+            "Instance that issues blocks and checks them on release."
+          ],
+          "size": [
+            "Размер блока в байтах, от 1 до `maxBlock` для `FixedAllocator`.",
+            "Block size in bytes, from 1 through `maxBlock` with `FixedAllocator`."
+          ],
+          "align": [
+            "Требуемое выравнивание в байтах. Для `FixedAllocator` это степень двойки в пределах `maxAlign`.",
+            "Required alignment in bytes. With `FixedAllocator` use a power of two up to `maxAlign`."
+          ]
+        },
+        "errors": [
+          "Передаёт ошибку выделения от выбранной реализации.",
+          "Propagates the allocation error from the chosen implementation."
+        ]
+      },
+      "release": {
+        "returns": [
+          "`Ok(null)` после освобождения блока.",
+          "`Ok(null)` once the block has been released."
+        ],
+        "params": {
+          "allocator": [
+            "Экземпляр, который выдаёт блоки и проверяет их при освобождении.",
+            "Instance that issues blocks and checks them on release."
+          ],
+          "block": [
+            "Дескриптор, выданный этим распределителем памяти.",
+            "Block handle issued by this allocator."
+          ]
+        },
+        "errors": [
+          "Чужой блок или повторное освобождение дают `Err` у `FixedAllocator`.",
+          "`FixedAllocator` returns `Err` for a foreign or already released block."
+        ]
+      },
+      "Allocator.allocate": {
+        "returns": [
+          "Дескриптор блока с размером, смещением и выравниванием. Для доступа к байтам сохраните сам распределитель.",
+          "A block handle with size, offset and alignment. Keep the allocator to access the bytes."
+        ],
+        "params": {
+          "size": [
+            "Размер блока в байтах, от 1 до `maxBlock` для `FixedAllocator`.",
+            "Block size in bytes, from 1 through `maxBlock` with `FixedAllocator`."
+          ],
+          "align": [
+            "Требуемое выравнивание в байтах. Для `FixedAllocator` это степень двойки в пределах `maxAlign`.",
+            "Required alignment in bytes. With `FixedAllocator` use a power of two up to `maxAlign`."
+          ]
+        },
+        "errors": [
+          "Реализация сообщает причину отказа в `AllocError`.",
+          "The implementation reports allocation failures as `AllocError`."
+        ]
+      },
+      "Allocator.release": {
+        "returns": [
+          "`Ok(null)` после освобождения блока.",
+          "`Ok(null)` once the block has been released."
+        ],
+        "params": {
+          "block": [
+            "Дескриптор, выданный этим распределителем памяти.",
+            "Block handle issued by this allocator."
+          ]
+        },
+        "errors": [
+          "Чужой блок или повторное освобождение дают `Err` у `FixedAllocator`.",
+          "`FixedAllocator` returns `Err` for a foreign or already released block."
+        ]
+      }
+    },
+    "types": {
+      "AllocatorLimits": {
+        "description": [
+          "Размер буфера и ограничения отдельных запросов.",
+          "Buffer capacity and per-request bounds."
+        ],
+        "members": {
+          "capacity": [
+            "Общая ёмкость от 1 байта до 16 МиБ.",
+            "Total capacity from 1 byte to 16 MiB."
+          ],
+          "maxBlock": [
+            "Размер одного блока в байтах от 1 до `capacity`.",
+            "Single-block size limit in bytes from 1 through `capacity`."
+          ],
+          "maxAlign": [
+            "Максимальное выравнивание в байтах, степень двойки от 1 до 4096.",
+            "Maximum byte alignment, a power of two from 1 through 4,096."
+          ],
+          "maxBlocks": [
+            "Лимит одновременно активных блоков от 1 до меньшего из `capacity` и `65536`.",
+            "Live-block limit from 1 through the smaller of `capacity` and `65536`."
+          ]
+        }
+      },
+      "Block": {
+        "description": [
+          "Описание диапазона байтов в пределах одного распределителя. Для чтения и записи используйте методы распределителя.",
+          "Description of a byte range within one allocator. Use the allocator’s methods to access its contents."
+        ]
+      },
+      "AllocError": {
+        "description": [
+          "Причина отказа при выделении, доступе или освобождении блока.",
+          "Failure during block allocation, access or release."
+        ],
+        "members": {
+          "kind": [
+            "Категория ошибки для разбора в `match`.",
+            "Error category for a `match` expression."
+          ],
+          "rule": [
+            "Идентификатор нарушенного правила.",
+            "Identifier of the failed rule."
+          ],
+          "limit": [
+            "Ожидаемый предел или контрольное значение.",
+            "Expected limit or reference value."
+          ],
+          "requested": [
+            "Фактическое значение, связанное с отказом.",
+            "Actual value associated with the failure."
+          ]
+        }
+      },
+      "AllocatorCapability": {
+        "description": [
+          "Разрешение открыть распределитель в определённом домене. Передавайте в `open` как отдельное значение.",
+          "Capability to open an allocator within a domain. Pass it to `open` as a separate value."
+        ]
+      },
+      "DomainId": {
+        "description": [
+          "Метка группы распределителей, которую выбирает приложение.",
+          "Application-assigned label for a group of allocators."
+        ]
+      },
+      "FixedAllocator": {
+        "description": [
+          "Распределитель с фиксированным буфером, последовательной выдачей и отдельной таблицей активных блоков.",
+          "Allocator with a fixed buffer, a forward-only cursor and a separate table of live blocks."
+        ]
+      }
+    }
+  },
+  "std/mem/checked": {
+    "intro": [
+      "Ограничьте операции с байтами границами области или среза. Все представления видят изменения одних данных. `invalidate` отзывает прежние представления, сохраняя сами байты.",
+      "Confine byte operations to a region or slice. All views share the underlying data. `invalidate` revokes prior views while keeping the bytes."
+    ],
+    "calls": {
+      "Provenance.make": {
+        "returns": [
+          "Метка для создаваемой области. Области с равными метками сохраняют разные идентификаторы.",
+          "A label for a new region. Regions with equal labels still have distinct identities."
+        ],
+        "params": {
+          "value": [
+            "Число, выбранное для маркировки источника данных.",
+            "Number chosen to label the data source."
+          ]
+        }
+      },
+      "Provenance.value": {
+        "returns": [
+          "Исходный номер метки.",
+          "The label’s original number."
+        ]
+      },
+      "Provenance.same": {
+        "returns": [
+          "`true`, если числовые значения меток совпадают.",
+          "`true` if the numeric labels are equal."
+        ],
+        "params": {
+          "other": [
+            "Вторая метка источника.",
+            "Second source label."
+          ]
+        }
+      },
+      "CheckedRegion.make": {
+        "returns": [
+          "Новую нулевую область байтов с начальным поколением `1`.",
+          "A new zero-filled byte region at generation `1`."
+        ],
+        "params": {
+          "capacity": [
+            "Ёмкость от 1 байта до 16 МиБ.",
+            "Capacity from 1 byte to 16 MiB."
+          ],
+          "provenance": [
+            "Метка для всех представлений этой области.",
+            "Source label for every view of this region."
+          ]
+        },
+        "errors": [
+          "Значение за пределами диапазона даёт `InvalidCapacity`.",
+          "Out-of-range capacity returns `InvalidCapacity`."
+        ]
+      },
+      "CheckedRegion.pointer": {
+        "returns": [
+          "Дескриптор одного байта, который можно прочитать и изменить через `byte` и `store`.",
+          "A single-byte handle for reading and writing with `byte` and `store`."
+        ],
+        "params": {
+          "offset": [
+            "Смещение от начала области в байтах, кратное `align`.",
+            "Byte offset from the start of the region, a multiple of `align`."
+          ],
+          "align": [
+            "Выравнивание в байтах, степень двойки от 1 до 4096.",
+            "Alignment in bytes, a power of two from 1 through 4,096."
+          ]
+        },
+        "errors": [
+          "Недопустимые границы или выравнивание дают `Err`.",
+          "Invalid bounds or alignment return `Err`."
+        ]
+      },
+      "CheckedRegion.pointerOrNull": {
+        "returns": [
+          "Дескриптор байта или `null` при любой ошибке. Чтобы узнать причину, вызовите `pointer`.",
+          "A byte handle, or `null` on any failure. Use `pointer` when you need the reason."
+        ],
+        "params": {
+          "offset": [
+            "Смещение от начала области в байтах, кратное `align`.",
+            "Byte offset from the start of the region, a multiple of `align`."
+          ],
+          "align": [
+            "Выравнивание в байтах, степень двойки от 1 до 4096.",
+            "Alignment in bytes, a power of two from 1 through 4,096."
+          ]
+        }
+      },
+      "CheckedRegion.slice": {
+        "returns": [
+          "Представление диапазона без копирования. У пустого среза начало может совпадать с концом области.",
+          "A view of the range without copying. An empty slice may start at the end of the region."
+        ],
+        "params": {
+          "offset": [
+            "Смещение от начала области в байтах, кратное `align`.",
+            "Byte offset from the start of the region, a multiple of `align`."
+          ],
+          "length": [
+            "Длина в байтах от нуля до конца оставшегося диапазона.",
+            "Byte count from zero through the remaining extent."
+          ],
+          "align": [
+            "Выравнивание в байтах, степень двойки от 1 до 4096.",
+            "Alignment in bytes, a power of two from 1 through 4,096."
+          ]
+        },
+        "errors": [
+          "Недопустимые границы или выравнивание дают `Err`.",
+          "Invalid bounds or alignment return `Err`."
+        ]
+      },
+      "CheckedRegion.capacity": {
+        "returns": [
+          "Ёмкость области в байтах.",
+          "Capacity of this region in bytes."
+        ]
+      },
+      "CheckedRegion.generation": {
+        "returns": [
+          "Номер текущего поколения. Каждый вызов `invalidate` увеличивает его на единицу.",
+          "Current generation number. Each `invalidate` increases it by one."
+        ]
+      },
+      "CheckedRegion.provenance": {
+        "returns": [
+          "Метка, переданная при создании области.",
+          "Label supplied at region creation."
+        ]
+      },
+      "CheckedRegion.invalidate": {
+        "returns": [
+          "Увеличивает поколение области. Все ранее созданные указатели и срезы становятся недействительными. Содержимое области сохраняется.",
+          "Advances the region generation. All existing pointers and slices become stale while the data remains intact."
+        ]
+      },
+      "CheckedRegion.accepts": {
+        "returns": [
+          "`Ok(null)`, если дескриптор принадлежит текущему поколению и указывает внутрь области.",
+          "`Ok(null)` if the handle belongs to the current generation and points inside this region."
+        ],
+        "params": {
+          "pointer": [
+            "Проверяемый дескриптор байта.",
+            "Byte handle to validate."
+          ]
+        },
+        "errors": [
+          "Чужая область, несовпадающая метка, устаревшее поколение или выход за границы дают `Err`.",
+          "A foreign region, mismatched label, stale generation or out-of-bounds range returns `Err`."
+        ]
+      },
+      "CheckedRegion.acceptsSlice": {
+        "returns": [
+          "`Ok(null)`, если весь срез относится к текущему поколению этой области и помещается в ней.",
+          "`Ok(null)` if the entire slice belongs to this generation and fits in the region."
+        ],
+        "params": {
+          "value": [
+            "Срез для проверки.",
+            "Slice to check."
+          ]
+        },
+        "errors": [
+          "Чужая область, несовпадающая метка, устаревшее поколение или выход за границы дают `Err`.",
+          "A foreign region, mismatched label, stale generation or out-of-bounds range returns `Err`."
+        ]
+      },
+      "CheckedPtr.offset": {
+        "returns": [
+          "Смещение в байтах от начала области, без чтения содержимого.",
+          "Byte offset from the region start, without reading its contents."
+        ]
+      },
+      "CheckedPtr.align": {
+        "returns": [
+          "Гарантированное выравнивание представления в байтах.",
+          "Guaranteed byte alignment of this view."
+        ]
+      },
+      "CheckedPtr.provenance": {
+        "returns": [
+          "Метка исходной области, сохранённая при выдаче представления.",
+          "Original region label recorded when the view was issued."
+        ]
+      },
+      "CheckedPtr.isAlignedTo": {
+        "returns": [
+          "`true`, если смещение кратно заданному положительному числу. Это проверка смещения без проверки поколения.",
+          "`true` if the offset is a multiple of the given positive number. Only the offset is tested, independent of generation."
+        ],
+        "params": {
+          "align": [
+            "Число байтов. Ноль и отрицательные значения дают `false`.",
+            "Byte count. Zero and negative values produce `false`."
+          ]
+        }
+      },
+      "CheckedPtr.isNull": {
+        "returns": [
+          "Всегда `false` для созданного дескриптора. Отсутствие представления выражают внешним `null`, а актуальность проверяют у области.",
+          "Always `false` on a constructed handle. Use an outer `null` for absence and ask the region to validate a handle."
+        ]
+      },
+      "CheckedSlice.offset": {
+        "returns": [
+          "Смещение в байтах от начала области, без чтения содержимого.",
+          "Byte offset from the region start, without reading its contents."
+        ]
+      },
+      "CheckedSlice.align": {
+        "returns": [
+          "Гарантированное выравнивание представления в байтах.",
+          "Guaranteed byte alignment of this view."
+        ]
+      },
+      "CheckedSlice.provenance": {
+        "returns": [
+          "Метка исходной области, сохранённая при выдаче представления.",
+          "Original region label recorded when the view was issued."
+        ]
+      },
+      "CheckedSlice.isAlignedTo": {
+        "returns": [
+          "`true`, если смещение кратно заданному положительному числу. Это проверка смещения без проверки поколения.",
+          "`true` if the offset is a multiple of the given positive number. Only the offset is tested, independent of generation."
+        ],
+        "params": {
+          "align": [
+            "Число байтов. Ноль и отрицательные значения дают `false`.",
+            "Byte count. Zero and negative values produce `false`."
+          ]
+        }
+      },
+      "CheckedSlice.isNull": {
+        "returns": [
+          "Всегда `false` для созданного дескриптора. Отсутствие представления выражают внешним `null`, а актуальность проверяют у области.",
+          "Always `false` on a constructed handle. Use an outer `null` for absence and ask the region to validate a handle."
+        ]
+      },
+      "CheckedPtr.byte": {
+        "returns": [
+          "Текущее значение одного байта по смещению указателя.",
+          "Current byte at this pointer’s offset."
+        ],
+        "errors": [
+          "После `invalidate` старое представление даёт `StaleRegion`. Запросите новое у исходной области.",
+          "After `invalidate` an old view returns `StaleRegion`. Request a fresh view from the original region."
+        ]
+      },
+      "CheckedPtr.store": {
+        "returns": [
+          "`Ok(null)` после замены байта. Изменение видно всем представлениям этого участка.",
+          "`Ok(null)` after replacing the byte. All views of this position see the update."
+        ],
+        "params": {
+          "value": [
+            "Байт от 0 до 255.",
+            "Byte value from 0 through 255."
+          ]
+        },
+        "errors": [
+          "После `invalidate` старое представление даёт `StaleRegion`. Запросите новое у исходной области.",
+          "After `invalidate` an old view returns `StaleRegion`. Request a fresh view from the original region."
+        ]
+      },
+      "CheckedPtr.slice": {
+        "returns": [
+          "Срез от текущего байта с тем же выравниванием.",
+          "Slice starting at the current byte with the same alignment."
+        ],
+        "params": {
+          "length": [
+            "Длина в байтах от нуля до конца оставшегося диапазона.",
+            "Byte count from zero through the remaining extent."
+          ]
+        },
+        "errors": [
+          "`Err` при неверной длине или устаревшем указателе.",
+          "Invalid length or a stale pointer returns `Err`."
+        ]
+      },
+      "CheckedPtr.same": {
+        "returns": [
+          "`true` при совпадении области, смещения и поколения. Два устаревших указателя тоже могут совпадать.",
+          "`true` for equal region, offset and generation. Two stale pointers can also compare equal."
+        ],
+        "params": {
+          "other": [
+            "Второй указатель для сравнения.",
+            "Second pointer to compare."
+          ]
+        }
+      },
+      "CheckedSlice.length": {
+        "returns": [
+          "Размер среза в байтах, в том числе ноль для пустого диапазона.",
+          "Slice length in bytes, including zero for an empty range."
+        ]
+      },
+      "CheckedSlice.at": {
+        "returns": [
+          "Байт по индексу относительно начала среза.",
+          "Byte at the given position relative to the slice start."
+        ],
+        "params": {
+          "index": [
+            "Индекс внутри среза от `0` до `length() - 1`.",
+            "Index within the slice, from `0` through `length() - 1`."
+          ]
+        },
+        "errors": [
+          "`Err`, если индекс вне среза или представление устарело. Наличие байтов за пределами среза не расширяет его.",
+          "An index outside the slice or a stale view returns `Err`. Additional bytes in the region do not extend the slice."
+        ]
+      },
+      "CheckedSlice.store": {
+        "returns": [
+          "`Ok(null)`, когда один байт в пределах среза заменён.",
+          "`Ok(null)` after replacing one byte within the slice."
+        ],
+        "params": {
+          "index": [
+            "Индекс внутри среза от `0` до `length() - 1`.",
+            "Index within the slice, from `0` through `length() - 1`."
+          ],
+          "value": [
+            "Байт от 0 до 255.",
+            "Byte value from 0 through 255."
+          ]
+        },
+        "errors": [
+          "`Err`, если индекс вне среза или представление устарело. Наличие байтов за пределами среза не расширяет его.",
+          "An index outside the slice or a stale view returns `Err`. Additional bytes in the region do not extend the slice."
+        ]
+      },
+      "CheckedSlice.subslice": {
+        "returns": [
+          "Вложенный срез без копирования байтов. При сдвиге выравнивание может уменьшиться.",
+          "A nested slice without copying. Moving the start can reduce its alignment."
+        ],
+        "params": {
+          "start": [
+            "Смещение в байтах от начала родительского среза.",
+            "Byte offset from the start of the parent slice."
+          ],
+          "count": [
+            "Длина в байтах от нуля до конца оставшегося диапазона.",
+            "Byte count from zero through the remaining extent."
+          ]
+        },
+        "errors": [
+          "Выход за пределы родительского среза или устаревшее поколение дают `Err`.",
+          "An out-of-bounds subrange or stale generation returns `Err`."
+        ]
+      },
+      "CheckedSlice.fill": {
+        "returns": [
+          "`Ok(null)` после заполнения всех байтов среза одним значением.",
+          "`Ok(null)` after filling every byte in the slice with the same value."
+        ],
+        "params": {
+          "value": [
+            "Байт от 0 до 255.",
+            "Byte value from 0 through 255."
+          ]
+        },
+        "errors": [
+          "После `invalidate` старое представление даёт `StaleRegion`. Запросите новое у исходной области.",
+          "After `invalidate` an old view returns `StaleRegion`. Request a fresh view from the original region."
+        ]
+      },
+      "CheckedSlice.same": {
+        "returns": [
+          "`true` при совпадении области, поколения, смещения и длины. Содержимое не сравнивается.",
+          "`true` for equal region, generation, offset and length. Contents are never compared."
+        ],
+        "params": {
+          "other": [
+            "Срез, чьи границы нужно сравнить.",
+            "Slice to compare by extent."
+          ]
+        }
+      }
+    },
+    "types": {
+      "CheckError": {
+        "description": [
+          "Причина отказа при создании представления или обращении к байтам.",
+          "Failure while acquiring a view or accessing bytes."
+        ],
+        "members": {
+          "kind": [
+            "Категория ошибки для разбора в `match`.",
+            "Error category for a `match` expression."
+          ],
+          "rule": [
+            "Идентификатор нарушенного правила.",
+            "Identifier of the failed rule."
+          ],
+          "limit": [
+            "Ожидаемый предел или контрольное значение.",
+            "Expected limit or reference value."
+          ],
+          "requested": [
+            "Фактическое значение, связанное с отказом.",
+            "Actual value associated with the failure."
+          ]
+        }
+      },
+      "CheckedRegion": {
+        "description": [
+          "Буфер с общей идентичностью и поколением для отзыва представлений.",
+          "Buffer with an identity and a generation used to revoke views."
+        ]
+      },
+      "CheckedPtr": {
+        "description": [
+          "Проверяемое представление позиции в области байтов. Доступ идёт через методы соответствующего дескриптора.",
+          "Checked position in a byte region. Its methods mediate access to the underlying byte."
+        ]
+      },
+      "CheckedSlice": {
+        "description": [
+          "Ограниченный диапазон байтов с индексами относительно его начала.",
+          "Bounded byte range indexed relative to its own start."
+        ]
+      },
+      "Provenance": {
+        "description": [
+          "Метка происхождения данных. Регион проверяет её вместе с идентификатором области и номером поколения.",
+          "Label for the origin of data. The region checks it along with its identity and generation."
+        ]
+      }
+    }
   }
 }
