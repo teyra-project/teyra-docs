@@ -117,15 +117,15 @@ getegid | Получает эффективный идентификатор г�
 clock_gettime | Читает секунды и наносекунды выбранных системных часов с проверкой результата. | Read seconds and nanoseconds from the selected system clock with error checking.
 [native/linux/DBus]
 available | Проверяет, удаётся ли загрузить библиотеку `libdbus-1.so.3`. | Check whether the `libdbus-1.so.3` library can be loaded.
-openSession | Открывает отдельное соединение с шиной D-Bus пользовательского сеанса. | Open a private connection to the user’s D-Bus session bus.
-DBusConnection.closed | Проверяет, есть ли у соединения действующий нативный дескриптор. | Check whether the connection still holds a native handle.
+openSession | Открывает личное соединение с шиной сеанса. В `main` освободите его через `close()` при выходе из области видимости. | Opens a private session bus connection. On `main`, call `close()` when leaving the scope.
+DBusConnection.closed | Возвращает `true` после явного закрытия. Для обнаружения обрыва соединения обрабатывайте ошибки чтения. | Returns `true` after explicit closure. Handle read errors to detect a dropped connection.
 DBusConnection.requestName | Запрашивает владение именем службы на шине сеанса. | Request ownership of a service name on the session bus.
-DBusConnection.releaseName | Освобождает имя службы на шине для других процессов. | Release a bus name so another process can claim it.
+DBusConnection.releaseName | Освобождает имя службы. В `main` возвращает ошибку, если соединение не владеет этим именем. | Releases a service name. On `main`, returns an error if the connection does not own the name.
 DBusConnection.poll | Вычитывает и удаляет до 16 сообщений без обработки содержимого. Для разбора используйте `takeMessage`. | Drain and discard up to 16 messages. Use `takeMessage` to inspect their contents.
 DBusConnection.takeMessage | Забирает одно сообщение без ожидания. Завершив обработку, вызовите `unref`. | Take one message without blocking. Call `unref` after processing it.
-DBusConnection.send | Отправляет подготовленное сообщение и возвращает его серийный номер на шине. | Send a prepared message and return its bus serial number.
-DBusMessage.closed | Проверяет наличие нативного дескриптора сообщения. | Check for a native message handle.
-DBusMessage.unref | Освобождает ссылку на сообщение libdbus. Вызовите один раз после завершения работы с итераторами. | Release the libdbus message reference once all its iterators are finished.
+DBusConnection.send | Отправляет сообщение и возвращает серийный номер. После отправки создайте новое сообщение для следующего вызова. | Sends a message and returns its serial number. Build a fresh message for the next send.
+DBusMessage.closed | В `main` показывает, освободила ли какая-либо копия нативное сообщение. | On `main`, reports whether any alias has released the native message.
+DBusMessage.unref | Освобождает сообщение после завершения работы с итераторами. В `main` повторный вызов через любую копию возвращает `false`. | Releases a message once its iterators are no longer in use. On `main` a second call through any alias returns `false`.
 DBusMessage.kind | Возвращает код типа сообщения D-Bus, например вызова, ответа или сигнала. | Read the D-Bus message type code, such as method call, reply or signal.
 DBusMessage.isMethodCall | Проверяет, адресован ли вызов указанным интерфейсу и методу. | Check whether a call targets the supplied interface and method.
 DBusMessage.interface | Получает имя интерфейса из заголовка сообщения. | Read the interface name from a message header.
@@ -150,6 +150,7 @@ openArray | Начинает массив с заданной сигнатуро
 openDictEntry | Открывает пару ключа и значения внутри массива словаря. | Open a key-value entry inside a dictionary array.
 openVariant | Открывает вариант для записи одного значения указанной сигнатуры. | Begin a variant containing one value of the supplied signature.
 closeContainer | Завершает вложенный контейнер и возвращает запись родительскому итератору. | Finish a nested container and return control to the parent iterator.
+DBusConnection.close | Закрывает соединение и освобождает его имена на шине. Первый вызов возвращает `true`. Все копии соединения видят закрытие. | Closes the connection and releases its bus names. The first call returns `true` and all aliases observe the closure.
 
 [native/windows/Capture]
 graphicsCaptureSupported | Проверяет поддержку Windows Graphics Capture перед созданием сеанса. | Probe Windows Graphics Capture support before starting a session.

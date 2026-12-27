@@ -978,13 +978,14 @@ iosMediaNativeSupport | Перечисляет возможности адапт
 iosMediaRouteObserver | На главном потоке создаёт наблюдатель смены аудиомаршрута через AVAudioSession. | Creates an AVAudioSession route change observer on the main thread.
 iosMediaInterruptionObserver | Готовит наблюдение за прерываниями AVAudioSession на главном потоке, в том числе при звонках. | Prepares main-thread observation of AVAudioSession interruptions such as phone calls.
 [std/system/media_session/linux]
-linuxMediaRemoteBackend | Создаёт адаптер команд MPRIS для передачи в `mediaRemoteSurface`. | Creates a MPRIS command adapter for `mediaRemoteSurface`.
+linuxMediaRemoteBackend | Создаёт адаптер команд для `mediaRemoteSurface`. Передайте то же имя экземпляра, что и в `linuxMediaPublisher`, без префикса `org.mpris.MediaPlayer2.`. Одновременная регистрация другого имени вернёт ошибку. | Build a command backend for `mediaRemoteSurface`. Pass the same instance name as `linuxMediaPublisher` without the `org.mpris.MediaPlayer2.` prefix. Registering a different name concurrently returns an error.
 linuxMediaRemoteLastError | Читает последнюю ошибку системного обработчика MPRIS, если она есть. | Retrieves the latest MPRIS command handler error, if any.
-linuxMediaPublisher | Готовит публикацию метаданных и состояния плеера через MPRIS. Передайте результат в `mediaSessionController`. | Prepares MPRIS track and playback updates. Pass the result to `mediaSessionController`.
-linuxMediaNativeSupport | Перечисляет возможности адаптера MPRIS, включая доступность наблюдения за устройствами и прерываниями. | Reports MPRIS adapter capabilities, including route and interruption observation.
-linuxMediaPump | Обрабатывает ожидающие события MPRIS и возвращает их число. Вызывайте из цикла обработки событий. | Processes pending MPRIS events and returns a count. Call from the event loop.
+linuxMediaPublisher | Регистрирует имя MPRIS на сеансовой шине и возвращает адаптер для `mediaSessionController`. Сам трек и состояние отправляет `publish`. В `main` освободите имя через `linuxMediaClose()` при выходе. | Register an MPRIS name on the session bus and return a backend for `mediaSessionController`. Call `publish` to send the track and player state. On `main`, release the name with `linuxMediaClose()` on exit.
+linuxMediaNativeSupport | Показывает возможности MPRIS. В `main` поле `nativeExecution` указывает, что адаптер зарегистрировал имя на шине сеанса. | Reports MPRIS capabilities. On `main`, `nativeExecution` indicates that the adapter has registered a session bus name.
+linuxMediaPump | Извлекает до 16 сообщений сеансовой шины. В `main` возвращает их число, включая служебные сообщения, или `Ok(0)` без соединения. Сбой отдельного обработчика проверяйте через `linuxMediaRemoteLastError()`. | Drain up to 16 session bus messages. On `main` the result counts all messages, including administrative ones, or returns `Ok(0)` without a connection. Check `linuxMediaRemoteLastError()` for a failed handler.
 linuxMediaRouteObserver | Возвращает ошибку отсутствия наблюдателя маршрутов в адаптере MPRIS. Изменения устройств отслеживайте отдельно. | Reports that the MPRIS adapter has no route observer. Track audio device changes separately.
 linuxMediaInterruptionObserver | Возвращает ошибку отсутствия источника системных прерываний в адаптере MPRIS. | Reports that a system interruption source is unavailable through the MPRIS adapter.
+linuxMediaClose | Закрывает общий сеанс MPRIS и освобождает имя на шине. После закрытия создайте новые объекты для публикации и команд. | Closes the shared MPRIS endpoint and releases the bus name. Create fresh publisher and command adapters when reopening.
 
 [std/system/media_session/android]
 androidMediaRemoteBackend | Создаёт адаптер команд Android MediaSession для передачи в `mediaRemoteSurface`. | Creates a Android MediaSession command adapter for `mediaRemoteSurface`.
@@ -1399,8 +1400,8 @@ winmdActivateFactory | Открывает фабрику класса WinRT с �
 winmdActivateInstance | Создаёт экземпляр активируемого класса WinRT по его полному имени. | Activates a WinRT class instance by its fully qualified class name.
 winmdQueryInterface | Получает отдельную ссылку COM на интерфейс объекта по IID. Успешный запрос требует своего освобождения. | Obtains a separate COM reference for an IID on an object. Each successful query requires a release.
 winmdReadHString | Копирует текст из переданного HSTRING и удаляет дескриптор. Нулевой дескриптор даёт пустую строку. | Copies text from the supplied HSTRING and deletes the handle. A null handle yields an empty string.
-winmdVectorSize | Читает число элементов у вектора WinRT перед обходом по индексам. | Reads a WinRT vector’s element count before iteration by index.
-winmdVectorAt | Забирает ссылку на объект из вектора WinRT по индексу, начиная с нуля. | Retrieves an object reference from a WinRT vector by zero-based index.
+winmdVectorSize | В `main` читает `IVectorView.Size` до обхода элементов. Возвращает ошибку, если счётчик не помещается в `int`. В Preview 6 перепутаны методы размера и чтения элемента. Используйте исправленный SDK. | On `main`, read `IVectorView.Size` before iterating. A count outside `int` returns an error. Preview 6 has the size and element slots reversed. Use the corrected SDK.
+winmdVectorAt | В `main` получает объект с индексом от 0 до 65 535 из вектора объектов WinRT. Вызывающий освобождает ссылку через `release()`. Пустой результат и отказ `GetAt` дают ошибку. В Preview 6 не используйте этот метод из-за неверного номера слота. | On `main`, fetch an object at a zero-based index up to 65,535 from a WinRT object vector. Release the returned reference with `release()`. A null result or failed `GetAt` returns an error. Avoid this method on Preview 6 because it uses the wrong slot.
 winmdGuidText | Читает GUID по адресу 16 доступных байт и преобразует его в текст. Нулевой указатель даёт пустую строку. | Reads a GUID from 16 accessible bytes and formats it as text. A null pointer yields an empty string.
 
 [std/system/share]
@@ -1554,10 +1555,10 @@ contactsPickerPlan | Выбирает способ системного выбо
 
 [std/system/contacts/android]
 androidContactsProviderAvailability | Показывает, какие поставщики персональных данных доступны Android-хосту. | Reports which personal data providers are available to the Android host.
-androidContactsBackend | Подключает чтение и редактирование адресной книги Android через ContactsContract. | Connects Android address book queries and edits through ContactsContract.
-androidCalendarBackend | Подключает операции с событиями Android через CalendarContract. | Connects Android event operations through CalendarContract.
+androidContactsBackend | Подключает адресную книгу Android. В `main` версия 0 создаёт контакт, а ненулевая версия позволяет обновить прочитанную запись с проверкой конфликта. | Connects to the Android address book. On `main` revision 0 creates a contact. Keep a nonzero revision to update a record with conflict detection.
+androidCalendarBackend | Читает и сохраняет события Android. В `main` при чтении учитывает смещение зоны в начале встречи. Для создания укажите версию 0. | Reads and writes Android events. On `main`, reads the zone offset at the event start. Use revision 0 to insert.
 androidReminderBackend | Возвращает адаптер с ошибкой для операций напоминаний. Этот адаптер CalendarContract их не предоставляет. | Returns an error backend for reminder operations, which this CalendarContract adapter does not expose.
-androidContactsPermission | Считывает разрешение Android на работу с контактами для создания сеанса. | Reads the Android contacts permission for creating a session.
+androidContactsPermission | Проверяет разрешение `READ_CONTACTS` в текущем Android-контексте. Для записи отдельно проверьте `WRITE_CONTACTS`. | Checks `READ_CONTACTS` in the current Android context. Check `WRITE_CONTACTS` separately before editing.
 
 [std/system/contacts/macos]
 appleCalendarBackend | Подключает встречи из EventKit к `CalendarSession`. | Connects EventKit events to `CalendarSession`.
