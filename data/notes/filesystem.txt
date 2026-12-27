@@ -28,7 +28,8 @@ replaceTextAtomicPreservingMode | Обновляет текст UTF-8 с сох�
 copyFileAtomic | Копирует стабильный источник порциями, проверяет ожидаемое число байтов и публикует результат в `path`. | Copies a stable source in chunks, checks the expected byte count and publishes the result at `path`.
 [std/fs/find_up]
 defaultOptions | Создаёт исходные ограничения поиска по предкам. Задайте `stopAt` для границы проекта. | Creates the initial ancestor search limits. Set `stopAt` to bound the search to a project.
-findUp | Ищет маркер проекта от начального каталога вверх. В ближайшем подходящем каталоге побеждает первое имя из списка. | Searches upward for a project marker. The first listed name in the nearest matching directory wins.
+findUp(start,names,options) | Ищет вверх до `stopAt` включительно. Эта граница должна совпадать со `start` или быть его предком. `maxDepth` задаёт 1–256 проверяемых каталогов. Достигнутая граница без совпадения даёт `Ok(null)`, исчерпанный раньше лимит — `Err`. | Searches up to and including `stopAt`, which must be `start` or an ancestor. Set `maxDepth` to 1–256 directories. Reaching the boundary without a match returns `Ok(null)`. Exhausting the limit first returns `Err`.
+findUp(start,names) | Проверяет начальный каталог и его предков до корня. По умолчанию лимит в 64 каталога включает начальный. В ближайшем подходящем каталоге выбирает первое имя из `names`. Передайте от 1 до 64 имён без разделителей пути. | Checks the starting directory and its ancestors up to the root, with a 64-directory limit. The first name in `names` present in the nearest matching directory wins. Supply 1 to 64 single-component names.
 [std/fs/mmap]
 open | Отображает обычный файл в память с настройками по умолчанию. После работы вызовите `close`. | Maps a regular file with default options. Call `close` when finished.
 openWith | Выбирает диапазон файла и режим доступа. Длина `-1` охватывает остаток после смещения. | Selects the mapped file range and access mode. Length `-1` covers the rest of the file after the offset.
@@ -97,7 +98,8 @@ Path.isAbsolute | Проверяет абсолютность пути по со
 Path.equals == | Сравнивает стиль и точное написание двух путей. Ссылки и эквивалентные написания отдельно не разрешаются. | Compares both style and exact spelling. No link resolution or normalization takes place.
 Path.join | Присоединяет строку к пути по его правилам разделителей и возвращает новый путь. | Joins a string to the path using its separator rules and returns a new path.
 Path.joinPath | Объединяет два пути одного стиля. Смесь Windows и POSIX приводит к ошибке. | Joins paths of the same style, reporting an error for a mix of Windows and POSIX.
- / | Сокращает вызов `join` или `joinPath` и сохраняет проверяемый результат `Result`. | Provides shorthand for `join` or `joinPath` and preserves their checked `Result`.
+/(left,right)@right=string | Присоединяет строку к `Path` по правилам левого пути через `join`. Пустая строка даёт копию исходного пути. Ошибку соединения можно обработать через `Result`. | Joins a string to a `Path` using the left path’s rules through `join`. An empty string returns a copy of the original path. Handle join failures through `Result`.
+/(left,right)@right=Path | Соединяет два объекта `Path` через `joinPath`. Если один использует правила POSIX, а другой — Windows, возвращает `Err` до соединения. | Joins two `Path` values through `joinPath`. A POSIX path paired with a Windows path returns `Err` before joining.
 Path.normalize | Упрощает путь лексически, без проверки наличия файла или раскрытия ссылок. | Simplifies the path lexically without checking existence or resolving links.
 Path.parent | Возвращает путь родителя либо `null`, если подняться выше нельзя. | Returns the parent path or `null` where there is no parent.
 Path.fileName | Извлекает последний компонент при его наличии, сохраняя расширение. | Extracts the final component when present, including its extension.
