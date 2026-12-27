@@ -1,0 +1,6 @@
+import { print } from "std/io";
+import { greeting } from "./message";
+
+fn main() {
+    print(greeting("Teyra"));
+}

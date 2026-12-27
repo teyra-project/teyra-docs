@@ -1,0 +1,19 @@
+import { Button, Column, Font, Node, Text, Theme, ThemeProvider, ThemeShape, ThemeSpacing, ThemeTypography } from "std/ui";
+
+export fn view(): Node {
+    const theme = new Theme {
+        accent: 0xff9469bc,
+        spacing: new ThemeSpacing { gap: 10.0, padding: 16.0 },
+        typography: new ThemeTypography { body: 18.0, font: Font.Sans },
+        shape: new ThemeShape { radius: 10.0 },
+    };
+
+    return (
+        <ThemeProvider theme={theme}>
+            <Column>
+                <Text value="Preferences" />
+                <Button key={1} value="Done" />
+            </Column>
+        </ThemeProvider>
+    );
+}

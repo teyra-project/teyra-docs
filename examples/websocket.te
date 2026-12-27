@@ -1,0 +1,15 @@
+import { print } from "std/io";
+import { WebSocketLimits, connectWebSocketAsync } from "std/net/websocket";
+
+export async fn listen(url: string): Result<null, string> {
+    const protocols: string[] = [];
+    const limits = new WebSocketLimits {};
+    const socket = (await connectWebSocketAsync(&url, &protocols, &limits))?;
+    const remove = socket.received.subscribe((_message, _scope) => {
+        print("Received a message");
+    });
+
+    defer { remove(); socket.abort(); }
+    (await socket.startReceiving())?;
+    return Ok(null);
+}

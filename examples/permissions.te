@@ -1,0 +1,5 @@
+import { LocationProviderSupport, locationProviderSupport } from "std/system/location/platform";
+
+export fn locationSupport(platform: &string): Result<LocationProviderSupport, string> {
+    return locationProviderSupport(platform);
+}

@@ -1,0 +1,12 @@
+import { readText, writeText } from "std/fs";
+import { join } from "std/path";
+
+export fn saveDraft(folder: &string, body: &string): Result<bool, string> {
+    const path = join(folder, "draft.txt")?;
+    return writeText(&path, body);
+}
+
+export fn readDraft(folder: &string): Result<string, string> {
+    const path = join(folder, "draft.txt")?;
+    return readText(&path);
+}

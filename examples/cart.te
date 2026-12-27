@@ -1,0 +1,25 @@
+import { print } from "std/io";
+import { store, computed } from "std/reactivity";
+
+struct Item {
+    price: int;
+    quantity: int;
+}
+
+fn main() {
+    const cart = store([
+        new Item { price: 4500, quantity: 1 },
+        new Item { price: 200, quantity: 2 },
+    ]);
+    const subtotal = computed(() => cart.get().reduce(
+        (sum, item) => sum + item.price * item.quantity, 0
+    ));
+    const delivery = computed(() => subtotal.get() >= 5000 ? 0 : 350);
+    const total = computed(() => subtotal.get() + delivery.get());
+
+    print(total.get());
+    match cart.update(items => { items[0].quantity += 1; }) {
+        Ok(_) => print(total.get()),
+        Err(error) => print(error),
+    }
+}

@@ -1,0 +1,11 @@
+import { App, Response } from "std/app";
+import { print } from "std/io";
+
+fn main(): int {
+    const app = App.make("example")
+        .get("/health", _ctx => Response.text("ok"));
+    return match app.listen("127.0.0.1:46827") {
+        Ok(_) => 0,
+        Err(error) => { print(error.message()); return 1; },
+    };
+}

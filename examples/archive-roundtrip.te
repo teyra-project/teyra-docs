@@ -1,0 +1,15 @@
+import { print } from "std/io";
+import { TarEntry, TarError, decode, encode } from "std/archive/tar";
+
+fn roundtrip(): Result<TarEntry[], TarError> {
+    const records = [new TarEntry { path: "readme.txt", data: [u8(84)] }];
+    const packed = encode(&records)?;
+    return decode(&packed);
+}
+
+fn main() {
+    match roundtrip() {
+        Ok(records) => print(records[0].path),
+        Err(error) => print(error.message),
+    }
+}

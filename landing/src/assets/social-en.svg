@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<defs><radialGradient id="halo"><stop stop-color="#614083" stop-opacity=".4"/><stop offset="1" stop-color="#08080D" stop-opacity="0"/></radialGradient></defs>
+<rect width="1200" height="630" fill="#08080D"/>
+<ellipse cx="960" cy="285" rx="430" ry="420" fill="url(#halo)"/>
+<circle cx="75" cy="199" r="1.2" fill="#D5C5EB" opacity="0.32"/><circle cx="28" cy="212" r="1.4" fill="#D5C5EB" opacity="0.46"/><circle cx="592" cy="263" r="1.0" fill="#D5C5EB" opacity="0.34"/><circle cx="760" cy="596" r="0.8" fill="#D5C5EB" opacity="0.28"/><circle cx="766" cy="92" r="1.5" fill="#D5C5EB" opacity="0.24"/><circle cx="967" cy="279" r="1.0" fill="#D5C5EB" opacity="0.21"/><circle cx="29" cy="340" r="0.9" fill="#D5C5EB" opacity="0.34"/><circle cx="925" cy="479" r="1.0" fill="#D5C5EB" opacity="0.39"/><circle cx="904" cy="519" r="1.1" fill="#D5C5EB" opacity="0.37"/><circle cx="908" cy="433" r="0.9" fill="#D5C5EB" opacity="0.15"/><circle cx="456" cy="228" r="1.2" fill="#D5C5EB" opacity="0.22"/><circle cx="321" cy="418" r="0.8" fill="#D5C5EB" opacity="0.15"/><circle cx="815" cy="143" r="1.0" fill="#D5C5EB" opacity="0.26"/><circle cx="141" cy="216" r="0.9" fill="#D5C5EB" opacity="0.21"/><circle cx="799" cy="64" r="1.2" fill="#D5C5EB" opacity="0.45"/><circle cx="693" cy="21" r="1.0" fill="#D5C5EB" opacity="0.38"/><circle cx="427" cy="242" r="0.8" fill="#D5C5EB" opacity="0.36"/><circle cx="176" cy="287" r="1.1" fill="#D5C5EB" opacity="0.25"/><circle cx="903" cy="258" r="0.9" fill="#D5C5EB" opacity="0.46"/><circle cx="18" cy="315" r="1.4" fill="#D5C5EB" opacity="0.41"/><circle cx="272" cy="197" r="0.8" fill="#D5C5EB" opacity="0.20"/><circle cx="199" cy="101" r="1.4" fill="#D5C5EB" opacity="0.20"/><circle cx="927" cy="599" r="1.7" fill="#D5C5EB" opacity="0.40"/><circle cx="186" cy="447" r="1.5" fill="#D5C5EB" opacity="0.22"/><circle cx="705" cy="179" r="1.1" fill="#D5C5EB" opacity="0.26"/><circle cx="945" cy="229" r="0.8" fill="#D5C5EB" opacity="0.15"/><circle cx="1094" cy="34" r="0.7" fill="#D5C5EB" opacity="0.19"/><circle cx="449" cy="426" r="1.4" fill="#D5C5EB" opacity="0.32"/><circle cx="493" cy="582" r="0.9" fill="#D5C5EB" opacity="0.40"/><circle cx="323" cy="425" r="1.6" fill="#D5C5EB" opacity="0.46"/><circle cx="20" cy="125" r="1.4" fill="#D5C5EB" opacity="0.41"/><circle cx="507" cy="494" r="1.1" fill="#D5C5EB" opacity="0.16"/><circle cx="673" cy="49" r="1.3" fill="#D5C5EB" opacity="0.38"/><circle cx="408" cy="24" r="1.1" fill="#D5C5EB" opacity="0.44"/><circle cx="197" cy="343" r="0.8" fill="#D5C5EB" opacity="0.38"/><circle cx="472" cy="313" r="1.5" fill="#D5C5EB" opacity="0.36"/><circle cx="1130" cy="313" r="1.6" fill="#D5C5EB" opacity="0.31"/><circle cx="683" cy="482" r="0.9" fill="#D5C5EB" opacity="0.26"/><circle cx="904" cy="253" r="1.7" fill="#D5C5EB" opacity="0.16"/><circle cx="1050" cy="214" r="1.1" fill="#D5C5EB" opacity="0.31"/><circle cx="517" cy="160" r="1.3" fill="#D5C5EB" opacity="0.42"/><circle cx="18" cy="293" r="0.8" fill="#D5C5EB" opacity="0.20"/><circle cx="1142" cy="495" r="1.2" fill="#D5C5EB" opacity="0.24"/><circle cx="982" cy="63" r="1.4" fill="#D5C5EB" opacity="0.20"/><circle cx="1003" cy="76" r="1.1" fill="#D5C5EB" opacity="0.30"/><circle cx="364" cy="481" r="0.8" fill="#D5C5EB" opacity="0.43"/><circle cx="17" cy="55" r="1.6" fill="#D5C5EB" opacity="0.34"/><circle cx="816" cy="406" r="0.9" fill="#D5C5EB" opacity="0.39"/><circle cx="128" cy="259" r="0.7" fill="#D5C5EB" opacity="0.31"/><circle cx="698" cy="286" r="1.2" fill="#D5C5EB" opacity="0.21"/><circle cx="870" cy="206" r="0.9" fill="#D5C5EB" opacity="0.33"/><circle cx="93" cy="118" r="0.9" fill="#D5C5EB" opacity="0.29"/><circle cx="730" cy="404" r="1.3" fill="#D5C5EB" opacity="0.20"/><circle cx="871" cy="166" r="1.2" fill="#D5C5EB" opacity="0.22"/><circle cx="440" cy="303" r="0.7" fill="#D5C5EB" opacity="0.32"/><circle cx="1072" cy="159" r="0.7" fill="#D5C5EB" opacity="0.44"/><circle cx="135" cy="286" r="1.2" fill="#D5C5EB" opacity="0.28"/><circle cx="382" cy="95" r="1.0" fill="#D5C5EB" opacity="0.40"/><circle cx="871" cy="24" r="1.0" fill="#D5C5EB" opacity="0.17"/><circle cx="212" cy="328" r="1.1" fill="#D5C5EB" opacity="0.22"/><circle cx="1164" cy="168" r="1.1" fill="#D5C5EB" opacity="0.24"/><circle cx="71" cy="601" r="1.2" fill="#D5C5EB" opacity="0.16"/><circle cx="787" cy="329" r="1.4" fill="#D5C5EB" opacity="0.22"/><circle cx="1165" cy="480" r="0.9" fill="#D5C5EB" opacity="0.41"/><circle cx="432" cy="439" r="0.7" fill="#D5C5EB" opacity="0.34"/>
+<g transform="translate(70 62) scale(.39)">
+  
+  <defs>
+    <linearGradient id="teyra-violet" x1="25" y1="32" x2="114" y2="110" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6940C9" />
+      <stop offset=".5" stop-color="#A67DEF" />
+      <stop offset="1" stop-color="#DED0FC" />
+    </linearGradient>
+    <linearGradient id="teyra-gold" x1="136" y1="128" x2="47" y2="63" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E99A76" />
+      <stop offset=".6" stop-color="#F7C69D" />
+      <stop offset="1" stop-color="#FFE8C7" />
+    </linearGradient>
+    <linearGradient id="teyra-light" x1="65" y1="62" x2="95" y2="108" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FAF2FF" />
+      <stop offset=".48" stop-color="#E7D0FF" />
+      <stop offset="1" stop-color="#FFE8C8" />
+    </linearGradient>
+  </defs>
+  <path fill="url(#teyra-violet)" d="M22 123C15 98 27 74 52 53C79 30 113 31 142 18C130 45 113 58 87 64C58 70 37 90 22 123Z" />
+  <path fill="url(#teyra-gold)" d="M139 45C145 69 134 92 109 114C82 136 52 135 23 148C34 121 54 109 78 103C109 95 126 78 139 45Z" />
+  <path fill="url(#teyra-light)" d="M80 60C83 74 88 79 103 83C88 87 83 92 80 106C77 92 72 87 57 83C72 79 77 74 80 60Z" />
+</g>
+<text x="151" y="112" fill="#F0E8F8" font-family="Inter,Helvetica,Arial,sans-serif" font-size="52" font-weight="600" letter-spacing="-1.8">Teyra</text>
+<text x="74" y="267" fill="#F0E8F8" font-family="Inter,Helvetica,Arial,sans-serif" font-size="61" letter-spacing="-1.8">Write freely</text>
+<text x="74" y="345" fill="#C6A3ED" font-family="Inter,Helvetica,Arial,sans-serif" font-size="61" letter-spacing="-1.8">Build natively</text>
+<g transform="translate(776 153) scale(2.25)">
+  
+  <defs>
+    <linearGradient id="teyra-large-violet" x1="25" y1="32" x2="114" y2="110" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6940C9" />
+      <stop offset=".5" stop-color="#A67DEF" />
+      <stop offset="1" stop-color="#DED0FC" />
+    </linearGradient>
+    <linearGradient id="teyra-large-gold" x1="136" y1="128" x2="47" y2="63" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E99A76" />
+      <stop offset=".6" stop-color="#F7C69D" />
+      <stop offset="1" stop-color="#FFE8C7" />
+    </linearGradient>
+    <linearGradient id="teyra-large-light" x1="65" y1="62" x2="95" y2="108" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FAF2FF" />
+      <stop offset=".48" stop-color="#E7D0FF" />
+      <stop offset="1" stop-color="#FFE8C8" />
+    </linearGradient>
+  </defs>
+  <path fill="url(#teyra-large-violet)" d="M22 123C15 98 27 74 52 53C79 30 113 31 142 18C130 45 113 58 87 64C58 70 37 90 22 123Z" />
+  <path fill="url(#teyra-large-gold)" d="M139 45C145 69 134 92 109 114C82 136 52 135 23 148C34 121 54 109 78 103C109 95 126 78 139 45Z" />
+  <path fill="url(#teyra-large-light)" d="M80 60C83 74 88 79 103 83C88 87 83 92 80 106C77 92 72 87 57 83C72 79 77 74 80 60Z" />
+</g>
+<rect x="74" y="433" width="372" height="53" rx="7" fill="#1A1223" stroke="#533D66"/>
+<circle cx="98" cy="460" r="3" fill="#D9BEF1"/>
+<text x="116" y="467" fill="#D5C0E5" font-family="Menlo,Consolas,monospace" font-size="19" letter-spacing=".7">RELEASE PREVIEW</text>
+<path d="M74 551H1126" stroke="#33243F"/>
+<text x="74" y="591" fill="#9D87AE" font-family="Menlo,Consolas,monospace" font-size="16">movpushmov.dev/teyra-language</text>
+</svg>

@@ -1,0 +1,18 @@
+import { print } from "std/io";
+
+fn main() {
+    const label = "completed";
+    defer { print(label); }
+
+    {
+        defer { print("close second"); }
+        defer { print("close first"); }
+        print("work");
+    }
+
+    let count = 2;
+    const snapshot = () => count;
+    count = 3;
+    print(snapshot());
+    print(count);
+}

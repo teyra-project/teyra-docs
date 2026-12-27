@@ -1,0 +1,6 @@
+import { ImageView } from "std/ui/image";
+
+export fn solidPixel(): Result<ImageView, string> {
+    const pixels: u8[] = [u8(125), u8(95), u8(175), u8(255)];
+    return ImageView.fromRgba(1, 1, pixels);
+}

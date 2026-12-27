@@ -1,0 +1,16 @@
+import { print } from "std/io";
+
+macro items define(Name: ident, Payload: type, initial: expr) {
+    export struct $Name {
+        value: Payload = initial;
+    }
+
+    export fn $Name.read(self: &Self): Payload => self.value;
+}
+
+define!(ident(Counter), type(int), 42);
+
+fn main() {
+    const counter = new Counter {};
+    print(counter.read());
+}

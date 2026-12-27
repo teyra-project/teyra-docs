@@ -1,0 +1,10 @@
+import { print } from "std/io";
+import { event } from "std/reactivity";
+
+fn main() {
+    const selected = event<int>();
+    const unsubscribe = selected.subscribe((id, _scope) => { print(id); });
+
+    selected.emit(42);
+    unsubscribe();
+}

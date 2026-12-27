@@ -1,0 +1,11 @@
+import { print } from "std/io";
+import { graphemeCount } from "std/text";
+
+fn main() {
+    const cat = "😺";
+    const count = graphemeCount(&cat);
+    const label = `Visible characters: ${count}`;
+
+    print(label);
+    print(cat.length);
+}

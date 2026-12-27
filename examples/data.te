@@ -1,0 +1,22 @@
+import { print } from "std/io";
+
+struct Box<T> {
+    value: T;
+}
+
+enum Delivery {
+    Pending,
+    Shipped(string)
+}
+
+fn describe(delivery: &Delivery): string {
+    return match &delivery {
+        Delivery.Pending => "Preparing order",
+        Delivery.Shipped(tracking) => "Tracking: " + tracking,
+    };
+}
+
+fn main() {
+    const shipment = new Box<Delivery> { value: Delivery.Shipped("AB123") };
+    print(describe(&shipment.value));
+}

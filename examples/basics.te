@@ -1,0 +1,12 @@
+import { print } from "std/io";
+
+fn discounted(price: int, discount: int = 0): int => price - discount;
+
+fn main() {
+    const label = "Notebook";
+    let price = 1200;
+    price = discounted(price, 200);
+
+    print(label);
+    print(price);
+}

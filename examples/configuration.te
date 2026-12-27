@@ -1,0 +1,15 @@
+import { print } from "std/io";
+import { ConfigError, ConfigFormat, defaultLoadOptions, loadText } from "std/config";
+
+fn port(text: &string): Result<i64, ConfigError> {
+    const options = defaultLoadOptions();
+    const config = loadText(text, ConfigFormat.Toml, "service", &options)?;
+    return config.getInteger("port");
+}
+
+fn main() {
+    match port("port = 8080") {
+        Ok(value) => print(value),
+        Err(error) => print(error.message),
+    }
+}

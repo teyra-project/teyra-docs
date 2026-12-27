@@ -1,0 +1,10 @@
+import { print } from "std/io";
+
+fn Greeting(props: &{ name: string }): string {
+    return "Hello, " + props.name + "!";
+}
+
+fn main() {
+    const greeting = <Greeting name="Teyra" />;
+    print(greeting);
+}

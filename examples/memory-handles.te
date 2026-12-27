@@ -1,0 +1,26 @@
+import { print } from "std/io";
+import { clone, downgrade, into, owned, read, replace, share, upgrade, write } from "std/memory";
+
+struct Note {
+    title: string;
+}
+
+fn main() {
+    let box = owned(new Note { title: "Draft" });
+    box.title = "Ready";
+
+    const previous = replace(box, owned(new Note { title: "Published" }));
+    const note = into(previous);
+    print(note.title);
+
+    const shared = share(int(2));
+    const weak = downgrade(shared);
+    const other = clone(shared);
+    write(shared, value => { value += 1; });
+    print(read(other, value => value));
+
+    match upgrade(weak) {
+        view: Shared<int> => print(read(view, value => value)),
+        null => print("The owner was released"),
+    }
+}

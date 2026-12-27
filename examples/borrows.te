@@ -1,0 +1,22 @@
+import { print } from "std/io";
+
+struct Document {
+    title: string;
+}
+
+struct Preview {
+    borrows document: Document;
+}
+
+fn preview(document: &Document): Preview borrows document {
+    return new Preview { document: document };
+}
+
+fn main() {
+    let draft = new Document { title: "Release notes" };
+    const view = preview(&draft);
+    print(view.document.title);
+
+    draft.title = "Published";
+    print(draft.title);
+}

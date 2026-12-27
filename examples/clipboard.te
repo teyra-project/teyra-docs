@@ -1,0 +1,6 @@
+import { nativeClipboard } from "std/system/share/platform";
+
+export fn copyInvite(link: &string): Result<null, string> {
+    const clipboard = nativeClipboard();
+    return clipboard.writeText(link);
+}

@@ -1,0 +1,5 @@
+/dist/
+/landing/dist/
+/node_modules/
+/docs/.vitepress/cache/
+.DS_Store

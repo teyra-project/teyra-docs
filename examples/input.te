@@ -1,0 +1,15 @@
+import { Column, Node, Text, TextInput } from "std/ui";
+import { TextEditor } from "std/ui/input";
+import { clone } from "std/memory";
+import { store } from "std/reactivity";
+
+const name = store(TextEditor.make(""));
+
+export fn view(): Node {
+    return (
+        <Column gap={8.0}>
+            <TextInput key={1} label="Your name" model={clone(name)} />
+            <Text value={"Preview: " + name.get().text()} />
+        </Column>
+    );
+}

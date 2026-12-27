@@ -1,0 +1,1 @@
+export fn greeting(name: &string): string => "Hello, " + name + "!";

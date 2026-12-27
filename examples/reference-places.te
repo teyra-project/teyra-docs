@@ -1,0 +1,25 @@
+import { print } from "std/io";
+
+struct Pair {
+    first: int;
+    second: int;
+}
+
+fn add(left: &mut int, right: &int) {
+    left += right;
+}
+
+fn main() {
+    let pair = new Pair { first: 10, second: 5 };
+    add(pair.first, pair.second);
+
+    const loan: &mut int = pair.first;
+    loan += 2;
+    print(loan);
+
+    pair.first = 20;
+    let values = [1, 2, 3];
+    values.push(values.length);
+    print(pair.first);
+    print(values.length);
+}

@@ -1,0 +1,9 @@
+import { print } from "std/io";
+import { Atomic, AtomicLoadOrder, AtomicRmwOrder } from "std/mem/atomic";
+
+fn main() {
+    const total = Atomic<int>.make(4);
+    const previous = total.fetchAdd(3, AtomicRmwOrder.Relaxed);
+    print(previous);
+    print(total.load(AtomicLoadOrder.Relaxed));
+}

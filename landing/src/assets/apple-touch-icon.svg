@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180"><rect width="180" height="180" rx="30" fill="#08080D"/><g transform="translate(10 10)">
+  
+  <defs>
+    <linearGradient id="teyra-violet" x1="25" y1="32" x2="114" y2="110" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6940C9" />
+      <stop offset=".5" stop-color="#A67DEF" />
+      <stop offset="1" stop-color="#DED0FC" />
+    </linearGradient>
+    <linearGradient id="teyra-gold" x1="136" y1="128" x2="47" y2="63" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E99A76" />
+      <stop offset=".6" stop-color="#F7C69D" />
+      <stop offset="1" stop-color="#FFE8C7" />
+    </linearGradient>
+    <linearGradient id="teyra-light" x1="65" y1="62" x2="95" y2="108" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FAF2FF" />
+      <stop offset=".48" stop-color="#E7D0FF" />
+      <stop offset="1" stop-color="#FFE8C8" />
+    </linearGradient>
+  </defs>
+  <path fill="url(#teyra-violet)" d="M22 123C15 98 27 74 52 53C79 30 113 31 142 18C130 45 113 58 87 64C58 70 37 90 22 123Z" />
+  <path fill="url(#teyra-gold)" d="M139 45C145 69 134 92 109 114C82 136 52 135 23 148C34 121 54 109 78 103C109 95 126 78 139 45Z" />
+  <path fill="url(#teyra-light)" d="M80 60C83 74 88 79 103 83C88 87 83 92 80 106C77 92 72 87 57 83C72 79 77 74 80 60Z" />
+</g></svg>

@@ -1,0 +1,19 @@
+import { print } from "std/io";
+import { currentTaskGroup, TaskGroup, withTasks } from "std/tasks";
+import { sleep } from "std/time";
+
+async fn child() {
+    await sleep(0);
+    print("child finished");
+}
+
+async fn work(group: TaskGroup): int {
+    print(currentTaskGroup() != null);
+    const pending = child();
+    return 42;
+}
+
+async fn main() {
+    print(await withTasks(work));
+    print(currentTaskGroup() == null);
+}

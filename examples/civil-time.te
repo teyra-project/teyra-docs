@@ -1,0 +1,15 @@
+import { print } from "std/io";
+import { PlainDate } from "std/time";
+
+fn nextDay(input: &string): Result<string, string> {
+    const date = PlainDate.fromISO(input)?;
+    const tomorrow = date.addDays(i64(1))?;
+    return Ok(tomorrow.toISO());
+}
+
+fn main() {
+    match nextDay("2024-02-29") {
+        Ok(date) => print(date),
+        Err(error) => print(error),
+    }
+}

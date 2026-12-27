@@ -1,0 +1,6 @@
+packages:
+  - '.'
+
+# VitePress uses the platform binary pinned in pnpm-lock.yaml.
+allowBuilds:
+  esbuild: false

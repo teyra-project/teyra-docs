@@ -1,0 +1,16 @@
+import { print } from "std/io";
+import { schemaOf } from "std/schema";
+
+@derive(Schema)
+struct Profile {
+    @rename("display_name") name: string;
+    visits: int;
+}
+
+fn main() {
+    const schema = schemaOf<Profile>();
+    match schema.parse("{\"display_name\":\"Ada\",\"visits\":2}") {
+        Ok(profile) => print(profile.name),
+        Err(error) => print(error.message),
+    }
+}

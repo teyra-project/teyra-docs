@@ -1,0 +1,24 @@
+import { print } from "std/io";
+
+struct Progress {
+    percent: int;
+}
+
+enum Job {
+    Waiting,
+    Running(Progress)
+}
+
+fn main() {
+    let job = Job.Running(new Progress { percent: 40 });
+
+    match &mut job {
+        Job.Waiting => {},
+        Job.Running(progress) => { progress.percent += 2; },
+    }
+
+    match &job {
+        Job.Waiting => print("waiting"),
+        Job.Running(progress) => print(progress.percent),
+    }
+}

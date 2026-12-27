@@ -1,0 +1,15 @@
+import { print } from "std/io";
+import { TypeAt, TypeList, TypeEquals, TypePush } from "std/types";
+
+type Choice<const Flag: bool, Left, Right> = Flag ? Left : Right;
+type Payloads = TypePush<TypeList<int>, string>;
+
+fn flag<const Value: bool>(): bool => Value;
+
+fn main() {
+    const code: Choice<true, int, string> = 42;
+    const name: TypeAt<Payloads, 1> = "Ada";
+    print(code);
+    print(name);
+    print(flag<TypeEquals<Choice<false, int, string>, string>>());
+}

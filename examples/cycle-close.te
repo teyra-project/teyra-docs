@@ -1,0 +1,16 @@
+import { print } from "std/io";
+
+@cycle(close = closeSession)
+struct Session {
+    id: int;
+}
+
+fn closeSession(session: &move Session) {
+    print(session.id);
+}
+
+fn main() {
+    let session = new Session { id: 7 };
+    defer closeSession(session);
+    print("work");
+}

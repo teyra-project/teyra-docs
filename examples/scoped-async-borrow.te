@@ -1,0 +1,15 @@
+import { print } from "std/io";
+import { sleep } from "std/tasks";
+
+async fn main() {
+    let count = 10;
+    const view: &mut int = count;
+    const updated = await (async (): int => {
+        await sleep(0);
+        view += 1;
+        return view;
+    })();
+
+    print(updated);
+    print(count);
+}

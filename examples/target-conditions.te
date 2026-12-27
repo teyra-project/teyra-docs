@@ -1,0 +1,11 @@
+import { print } from "std/io";
+
+@cfg(os == "macos") {
+    fn platform(): string => "macOS";
+} else {
+    fn platform(): string => "Other target";
+}
+
+fn main() {
+    print(platform());
+}

@@ -1,0 +1,14 @@
+import { print } from "std/io";
+
+interface Sized {
+    readonly length: int;
+}
+
+fn size(value: &dyn Sized): int => value.length;
+
+fn main() {
+    const text: dyn Sized = "hello";
+    const values: dyn Sized = [1, 2, 3];
+    print(size(text));
+    print(size(values));
+}

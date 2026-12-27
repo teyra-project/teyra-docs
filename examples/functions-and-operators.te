@@ -1,0 +1,22 @@
+import { print } from "std/io";
+
+struct Distance {
+    metres: int;
+}
+
+fn Distance.withBonus(self: &Self, amount: int): int => self.metres + amount;
+
+operator +(left: &Distance, right: &Distance): Distance {
+    return new Distance { metres: left.metres + right.metres };
+}
+
+fn caption(name: string, suffix: string = "!"): string => name + suffix;
+fn label(value: int): string => "number";
+fn label(value: string): string => value;
+
+fn main() {
+    const route = new Distance { metres: 20 } + new Distance { metres: 18 };
+    print(route.withBonus(4));
+    print(caption(name: label(1)));
+    print(label("ready"));
+}

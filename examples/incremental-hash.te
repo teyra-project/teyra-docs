@@ -1,0 +1,20 @@
+import { print } from "std/io";
+import { Sha256, hex } from "std/crypto/sha256_stream";
+import { utf8 } from "std/text";
+
+fn digest(): Result<string, string> {
+    let hasher = Sha256.make();
+    const first = utf8("hello ")?;
+    const second = utf8("world")?;
+    hasher.update(&first)?;
+    hasher.update(&second)?;
+    const bytes = hasher.finish()?;
+    return Ok(hex(&bytes));
+}
+
+fn main() {
+    match digest() {
+        Ok(value) => print(value),
+        Err(error) => print(error),
+    }
+}

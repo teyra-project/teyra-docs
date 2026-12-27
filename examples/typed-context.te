@@ -1,0 +1,10 @@
+import { print } from "std/io";
+import { Context } from "std/context";
+
+fn main() {
+    const label = Context<string>.make();
+    print(label.has());
+    const result = label.with("request", () => label.require());
+    print(result);
+    print(label.has());
+}

@@ -1,0 +1,24 @@
+import { Column, Node, Row, Text, currentUiViewport } from "std/ui";
+
+export fn mailView(): Node {
+    const viewport = currentUiViewport();
+    if viewport != null && viewport.width >= 720.0 {
+        return (
+            <Row gap={16.0} padding={16.0}>
+                <Column width={200.0}>
+                    <Text value="Folders" />
+                </Column>
+                <Column flex={1.0}>
+                    <Text value="Inbox" />
+                </Column>
+            </Row>
+        );
+    }
+
+    return (
+        <Column gap={12.0} padding={16.0}>
+            <Text value="Inbox" />
+            <Text value="Folders" />
+        </Column>
+    );
+}

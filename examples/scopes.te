@@ -1,0 +1,20 @@
+import { createScope, scoped, store } from "std/reactivity";
+import { expect } from "std/testing";
+
+const count = store(0);
+
+test "model scopes have independent values" {
+    const first = createScope();
+    const second = createScope();
+
+    scoped(&first, () => {
+        expect(count.set(4)).toBeOk();
+        expect(count.get()).toBe(4);
+    });
+    scoped(&second, () => {
+        expect(count.get()).toBe(0);
+    });
+
+    expect(first.dispose()).toBeOk();
+    expect(second.dispose()).toBeOk();
+}

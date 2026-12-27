@@ -1,0 +1,11 @@
+import { print } from "std/io";
+
+fn length<T, const N: usize>(values: &T[N]): usize => N;
+fn first<T, const N: usize>(values: &T[N]): T => values[0];
+
+fn main() {
+    const channels: int[3] = [1, 2, 3];
+    print(length(channels));
+    print(first([4, 5]));
+    print(first<int, 2>([6, 7]));
+}

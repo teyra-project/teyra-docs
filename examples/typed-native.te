@@ -1,0 +1,8 @@
+import { print } from "std/io";
+
+import native fn magnitude(value: int): int from "c" as "abs";
+
+fn main() {
+    const result = unsafe magnitude(-42);
+    print(result);
+}

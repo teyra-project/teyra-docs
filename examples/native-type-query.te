@@ -1,0 +1,18 @@
+import { print } from "std/io";
+import { isType, tryView } from "std/types";
+
+interface Message {}
+
+struct Notice {
+    text: string;
+}
+
+fn main() {
+    const message: dyn Message = new Notice { text: "Ready" };
+    print(isType<Notice>(message));
+
+    match tryView<Notice>(message) {
+        Ok(view) => print(view.text),
+        Err(error) => print(error),
+    }
+}

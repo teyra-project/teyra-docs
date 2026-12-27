@@ -1,0 +1,17 @@
+import { print } from "std/io";
+
+struct Profile {
+    display: string | null;
+}
+
+fn title(profile: &Profile | null): string {
+    return profile?.display ?? "Guest";
+}
+
+fn main() {
+    let name: string | null = null;
+    name ??= "Ada";
+    const profile = new Profile { display: name };
+    print(title(&profile));
+    print(title(null));
+}

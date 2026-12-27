@@ -1,0 +1,7 @@
+import { expect } from "std/testing";
+
+fn discounted(price: int, discount: int): int => price - discount;
+
+test "discount reduces the total" {
+    expect(discounted(1200, 200)).toBe(1000);
+}

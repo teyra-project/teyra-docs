@@ -1,0 +1,14 @@
+import { print } from "std/io";
+import { Button, Column, Node } from "std/ui";
+
+fn openMenu() {
+    print("Open options");
+}
+
+export fn item(): Node {
+    return (
+        <Column longPressKey={2} onLongPress={openMenu}>
+            <Button key={3} onClick={openMenu} value="Options" />
+        </Column>
+    );
+}

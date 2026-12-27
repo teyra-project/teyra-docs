@@ -1,0 +1,25 @@
+import { print } from "std/io";
+
+struct Account {
+    name: string;
+    active: bool;
+}
+
+fn destructure() {
+    const account = new Account { name: "Ada", active: true };
+    let { name: label, active } = account;
+    print(label);
+    print(active);
+
+}
+
+fn next(option: int | null) {
+    if option is int {
+        print(option + 1);
+    }
+}
+
+fn main() {
+    destructure();
+    next(42);
+}

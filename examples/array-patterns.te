@@ -1,0 +1,22 @@
+import { print } from "std/io";
+import { BoundsError } from "std/collections";
+
+fn show(slot: Result<int, BoundsError>) {
+    match slot {
+        Ok(value) => print(value),
+        Err(error) => print(error.index),
+    }
+}
+
+fn main() {
+    const data = [10, 20];
+    const [first, second, missing]? = data;
+    show(first);
+    show(second);
+    show(missing);
+
+    const tuple: [int, string, bool] = (42, "unused", true);
+    const [number, , ready] = tuple;
+    print(number);
+    print(ready);
+}

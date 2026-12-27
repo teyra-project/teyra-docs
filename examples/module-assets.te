@@ -1,0 +1,6 @@
+import { print } from "std/io";
+import message from "./assets/notice.txt" with { type: "text" };
+
+fn main() {
+    print(message);
+}

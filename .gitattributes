@@ -1,0 +1,5 @@
+# Keep PDF byte offsets and compressed SDK hashes intact on every platform.
+*.pdf binary
+*.mp4 binary
+*.gz binary
+*.png binary

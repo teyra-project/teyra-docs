@@ -1,0 +1,22 @@
+import { print } from "std/io";
+
+struct Profile {
+    name: string;
+}
+
+fn title(first: &Profile, second: &Profile, useFirst: bool): &string {
+    if useFirst {
+        return &first.name;
+    }
+
+    return &second.name;
+}
+
+fn main() {
+    let anna = new Profile { name: "Anna" };
+    const sam = new Profile { name: "Sam" };
+    const name = title(&anna, &sam, true);
+    print(name);
+    anna.name = "Ann";
+    print(anna.name);
+}

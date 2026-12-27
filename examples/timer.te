@@ -1,0 +1,12 @@
+import { print } from "std/io";
+import { sleep } from "std/time";
+
+async fn report() {
+    await sleep(25);
+    print("Ready");
+}
+
+async fn main(): int {
+    await report();
+    return 0;
+}

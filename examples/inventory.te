@@ -1,0 +1,37 @@
+import { print } from "std/io";
+import { toString } from "std/text";
+
+struct Stock {
+    name: string;
+    available: int;
+}
+
+fn reserve(stock: &mut Stock, quantity: int): Result<int, string> {
+    if quantity <= 0 {
+        return Err("Quantity must be positive");
+    }
+
+    if quantity > stock.available {
+        return Err("Not enough stock");
+    }
+
+    stock.available -= quantity;
+    return Ok(quantity);
+}
+
+fn remaining(stock: &Stock): string {
+    return stock.name + ": " + toString(stock.available) + " left";
+}
+
+fn finish(stock: &move Stock): string => stock.name;
+
+fn main() {
+    let keyboard = new Stock { name: "Keyboard", available: 12 };
+
+    match reserve(keyboard, 3) {
+        Ok(quantity) => print("Reserved: " + toString(quantity)),
+        Err(error) => print(error),
+    }
+    print(remaining(keyboard));
+    print(finish(keyboard));
+}

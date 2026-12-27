@@ -1,0 +1,26 @@
+import { print } from "std/io";
+
+struct Task {
+    name: string;
+    priority: int;
+    done: bool;
+}
+
+fn nextTasks(tasks: &Task[]): string {
+    return tasks
+        .filter(task => !task.done)
+        .toSorted((a, b) => b.priority - a.priority)
+        .map(task => task.name)
+        .join(" → ");
+}
+
+fn main() {
+    const tasks = [
+        new Task { name: "Parser", priority: 2, done: false },
+        new Task { name: "Docs", priority: 1, done: true },
+        new Task { name: "Runtime", priority: 3, done: false },
+    ];
+
+    print(nextTasks(tasks));
+    print(tasks.length);
+}
