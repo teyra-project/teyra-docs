@@ -9618,5 +9618,945 @@
         }
       }
     }
+  },
+  "std/ui/animation/gesture": {
+    "intro": [
+      "Выберите политику перехода, например возврат по стеку или закрытие модального окна. Хост измеряет смещение и скорость. Распознаватель выдаёт прогресс для отрисовки, а решение о завершении навигации принимает вызывающий код.",
+      "Choose a policy such as stack back or modal dismissal. The host measures displacement and velocity. The recognizer supplies progress for rendering and the caller decides whether to complete navigation."
+    ],
+    "types": {
+      "TransitionGesturePhase": {
+        "description": [
+          "Стадия нормализованного жеста для анимации.",
+          "Phase of a normalized gesture for animation."
+        ],
+        "members": {
+          "Begin": [
+            "Начало отслеживания жеста.",
+            "Start tracking the gesture."
+          ],
+          "Update": [
+            "Следующая позиция в текущем жесте.",
+            "Next position in the active gesture."
+          ],
+          "End": [
+            "Палец отпущен. Решите, завершить ли переход.",
+            "The finger lifted. Decide whether to commit."
+          ],
+          "Cancel": [
+            "Прерывание. Вернитесь из последнего показанного положения.",
+            "Interruption. Settle back from the last displayed position."
+          ]
+        }
+      },
+      "TransitionPanPhase": {
+        "description": [
+          "Стадия жеста от платформенного распознавателя.",
+          "Pan phase reported by the platform recognizer."
+        ],
+        "members": {
+          "Possible": [
+            "Ожидание распознавания. В активной сессии считается отменой.",
+            "Awaiting recognition. Cancels an active session."
+          ],
+          "Begin": [
+            "Начало отслеживания жеста.",
+            "Start tracking the gesture."
+          ],
+          "Update": [
+            "Следующая позиция в текущем жесте.",
+            "Next position in the active gesture."
+          ],
+          "End": [
+            "Палец отпущен. Решите, завершить ли переход.",
+            "The finger lifted. Decide whether to commit."
+          ],
+          "Cancel": [
+            "Прерывание. Вернитесь из последнего показанного положения.",
+            "Interruption. Settle back from the last displayed position."
+          ],
+          "Failed": [
+            "Распознавание не удалось. Активный жест отменяется.",
+            "Recognition failed. An active gesture is cancelled."
+          ]
+        }
+      },
+      "TransitionGestureEvent": {
+        "description": [
+          "Измерение, готовое к передаче драйверу перехода.",
+          "Normalized sample ready for a transition driver."
+        ],
+        "members": {
+          "session": [
+            "Ненулевой номер жеста. При каждом новом жесте увеличивается.",
+            "Nonzero gesture number. Increases with every new gesture."
+          ],
+          "phase": [
+            "Начало, обновление, отпускание или отмена.",
+            "Begin, update, release or cancellation."
+          ],
+          "progress": [
+            "Доля завершения от `0` до `1`.",
+            "Completion fraction from `0` to `1`."
+          ],
+          "velocity": [
+            "Скорость в долях перехода за секунду с учётом направления. По модулю до `1000000`.",
+            "Velocity in fractions per second, adjusted for direction. Magnitude at most `1000000`."
+          ],
+          "seconds": [
+            "Время в секундах от `0` до `10^12`. Внутри жеста не должно уменьшаться.",
+            "Time in seconds from `0` to `10^12`. Must be nondecreasing within a gesture."
+          ]
+        }
+      },
+      "TransitionGestureState": {
+        "description": [
+          "Проверяет порядок событий, отбрасывает запоздалые сессии и повторное отпускание.",
+          "Checks event ordering and filters stale sessions and duplicate releases."
+        ]
+      },
+      "TransitionPanSample": {
+        "description": [
+          "Координаты и скорость перетаскивания для общего распознавателя.",
+          "Pan coordinates and velocity for the generic recognizer."
+        ],
+        "members": {
+          "phase": [
+            "Стадия, полученная от распознавателя платформы.",
+            "Phase received from the platform recognizer."
+          ],
+          "translation": [
+            "Накопленное смещение с начала жеста в тех же единицах, что `extent`. По модулю до `10^9`.",
+            "Cumulative displacement since gesture start, in the same units as `extent`. Magnitude at most `10^9`."
+          ],
+          "velocity": [
+            "Скорость вдоль оси в единицах `extent` за секунду. По модулю до `10^9`.",
+            "Axis velocity in `extent` units per second. Magnitude at most `10^9`."
+          ],
+          "extent": [
+            "Ширина или высота перехода, от `0.001` до `1000000`.",
+            "Transition width or height from `0.001` through `1000000`."
+          ],
+          "seconds": [
+            "Время в секундах от `0` до `10^12`. Внутри жеста не должно уменьшаться.",
+            "Time in seconds from `0` to `10^12`. Must be nondecreasing within a gesture."
+          ],
+          "coordinateSpace": [
+            "Смените ID при повороте или изменении системы координат, чтобы сохранить показанный прогресс.",
+            "Change the ID on rotation or another coordinate change to preserve displayed progress."
+          ],
+          "direction": [
+            "`1` для прямого направления и `-1` для обратного.",
+            "`1` for forward travel and `-1` for reverse travel."
+          ],
+          "initialProgress": [
+            "Доля перехода к моменту начала, от `0` до `1`.",
+            "Progress at the start, from `0` to `1`."
+          ]
+        }
+      },
+      "TransitionPanState": {
+        "description": [
+          "Сохраняет номер жеста и положение при смене размеров, направления и координат.",
+          "Tracks gesture numbers and preserves the position across size, direction and coordinate changes."
+        ]
+      },
+      "MobileTransitionKind": {
+        "description": [
+          "Предустановленные направления и доли пути для завершения жеста на малой скорости.",
+          "Preset directions and progress thresholds for committing slow gestures."
+        ],
+        "members": {
+          "StackBack": [
+            "Возврат от начального края. Порог `0.35`.",
+            "Back from the leading edge. Threshold `0.35`."
+          ],
+          "ModalDismiss": [
+            "Закрытие по вертикали из любой точки. Порог `0.3`.",
+            "Vertical dismissal from anywhere. Threshold `0.3`."
+          ],
+          "TabNext": [
+            "Следующая вкладка в прямом направлении. Порог `0.4`.",
+            "Next tab in the forward direction. Threshold `0.4`."
+          ],
+          "TabPrevious": [
+            "Предыдущая вкладка в обратном направлении. Порог `0.4`.",
+            "Previous tab in the reverse direction. Threshold `0.4`."
+          ],
+          "DrawerOpen": [
+            "Открытие боковой панели от начального края. Порог `0.45`.",
+            "Open the drawer from the leading edge. Threshold `0.45`."
+          ],
+          "DrawerClose": [
+            "Закрытие панели от конечного края. Порог `0.45`.",
+            "Close the drawer from the trailing edge. Threshold `0.45`."
+          ]
+        }
+      },
+      "MobileTransitionAxis": {
+        "description": [
+          "Ось, по которой измеряют положение и скорость.",
+          "Axis used to measure position and velocity."
+        ],
+        "members": {
+          "Horizontal": [
+            "Используйте X и ширину.",
+            "Use X and width."
+          ],
+          "Vertical": [
+            "Используйте Y и высоту.",
+            "Use Y and height."
+          ]
+        }
+      },
+      "MobileTransitionEdge": {
+        "description": [
+          "Допустимая область начала жеста.",
+          "Allowed start region for the gesture."
+        ],
+        "members": {
+          "Leading": [
+            "От нуля до `safeLeading + edgeWidth` включительно.",
+            "From zero through `safeLeading + edgeWidth` inclusive."
+          ],
+          "Trailing": [
+            "От `extent - safeTrailing - edgeWidth` до конца оси.",
+            "From `extent - safeTrailing - edgeWidth` through the far end."
+          ],
+          "Anywhere": [
+            "Любая точка в пределах оси.",
+            "Any point along the axis."
+          ]
+        }
+      },
+      "MobileTransitionPolicy": {
+        "description": [
+          "Границы начала и пороги отпускания для одного вида перехода.",
+          "Start region and release thresholds for a transition kind."
+        ],
+        "members": {
+          "kind": [
+            "Навигационное действие, которому соответствует жест.",
+            "Navigation action associated with this gesture."
+          ],
+          "axis": [
+            "Ось измерений для хоста.",
+            "Measurement axis for the host."
+          ],
+          "edge": [
+            "Край, с которого разрешено начинать жест.",
+            "Edge from which the gesture may start."
+          ],
+          "direction": [
+            "`1` для прямого направления и `-1` для обратного.",
+            "`1` for forward travel and `-1` for reverse travel."
+          ],
+          "edgeWidth": [
+            "Ширина зоны у края в единицах окна. Больше `0`, до `4096`, по умолчанию `24`.",
+            "Edge band width in viewport units. Above `0`, at most `4096`, default `24`."
+          ],
+          "commitThreshold": [
+            "Доля пути для медленного жеста, строго между `0` и `1`.",
+            "Fraction required for a slow gesture, strictly between `0` and `1`."
+          ],
+          "velocityThreshold": [
+            "Порог быстрой смены в долях перехода за секунду от `0` до `1000000`, обычно `0.75`.",
+            "Fast swipe threshold in fractions per second from `0` through `1000000`, normally `0.75`."
+          ]
+        }
+      },
+      "MobileTransitionSample": {
+        "description": [
+          "Одно измерение вдоль оси, выбранной политикой перехода.",
+          "One sample along the axis chosen by the transition policy."
+        ],
+        "members": {
+          "phase": [
+            "Стадия, полученная от распознавателя платформы.",
+            "Phase received from the platform recognizer."
+          ],
+          "translation": [
+            "Накопленное смещение с начала жеста в тех же единицах, что `extent`. По модулю до `10^9`.",
+            "Cumulative displacement since gesture start, in the same units as `extent`. Magnitude at most `10^9`."
+          ],
+          "velocity": [
+            "Скорость вдоль оси в единицах `extent` за секунду. По модулю до `10^9`.",
+            "Axis velocity in `extent` units per second. Magnitude at most `10^9`."
+          ],
+          "extent": [
+            "Ширина или высота перехода, от `0.001` до `1000000`.",
+            "Transition width or height from `0.001` through `1000000`."
+          ],
+          "seconds": [
+            "Время в секундах от `0` до `10^12`. Внутри жеста не должно уменьшаться.",
+            "Time in seconds from `0` to `10^12`. Must be nondecreasing within a gesture."
+          ],
+          "coordinateSpace": [
+            "Смените ID при повороте или изменении системы координат, чтобы сохранить показанный прогресс.",
+            "Change the ID on rotation or another coordinate change to preserve displayed progress."
+          ],
+          "origin": [
+            "Координата первого касания от `0` до `extent`.",
+            "First touch coordinate from `0` through `extent`."
+          ],
+          "safeLeading": [
+            "Неотрицательный отступ от начала оси в единицах окна.",
+            "Nonnegative leading inset in viewport units."
+          ],
+          "safeTrailing": [
+            "Неотрицательный отступ от конца оси в единицах окна.",
+            "Nonnegative trailing inset in viewport units."
+          ]
+        }
+      },
+      "MobileTransitionGesture": {
+        "description": [
+          "Сохраняет прогресс между событиями и при прерывании. Создайте один экземпляр на отслеживаемый переход.",
+          "Keeps progress between samples and across interruptions. Create one recognizer per tracked transition."
+        ]
+      }
+    },
+    "calls": {
+      "TransitionGestureState.accept": {
+        "returns": [
+          "`Ok(true)` при принятии. Старый номер, повтор начала и события без активной сессии дают `Ok(false)`.",
+          "`Ok(true)` when accepted. Old sessions, repeated begins and updates without a live session yield `Ok(false)`."
+        ],
+        "errors": [
+          "Нулевой номер, выход за пределы диапазонов или уменьшение времени в сессии дают `Err`.",
+          "Zero session, invalid sample values or decreasing time in a session return `Err`."
+        ],
+        "params": {
+          "event": [
+            "Измерение с порядковым номером сессии и монотонным временем.",
+            "Sample with a session counter and monotonic timestamp."
+          ]
+        }
+      },
+      "TransitionPanState.sample": {
+        "returns": [
+          "Событие с нормализованными прогрессом и скоростью. Повтор начала в активной сессии и завершение вне сессии дают `Ok(null)`. При отмене сохраняется последнее положение, скорость обнуляется.",
+          "Event with normalized progress and velocity. Duplicate begin in an active session and end outside a session yield `Ok(null)`. Cancellation preserves the last position and clears velocity."
+        ],
+        "errors": [
+          "Неверные диапазоны, уменьшение времени, нормализованная скорость по модулю свыше `1000000` или исчерпание номеров сессий дают `Err`.",
+          "Invalid ranges, decreasing time, normalized speed above `1000000` in magnitude or exhausted session numbers return `Err`."
+        ],
+        "params": {
+          "input": [
+            "Очередное измерение. Передавайте полное смещение от начала жеста.",
+            "Next sample. Supply the full displacement since gesture start."
+          ]
+        }
+      },
+      "mobileTransitionPolicy": {
+        "returns": [
+          "Готовые ось, край, направление и пороги для указанного действия.",
+          "Preset axis, edge, direction and thresholds for the requested action."
+        ],
+        "params": {
+          "kind": [
+            "Навигационное действие, которому соответствует жест.",
+            "Navigation action associated with this gesture."
+          ]
+        }
+      },
+      "mobileTransitionStartAllowed": {
+        "returns": [
+          "`true`, если точка входит в зону начала. У краёв зона включает безопасный отступ. Если система резервирует часть края, исключите её на стороне хоста.",
+          "`true` if the point falls in the start region. Edge bands include the safe inset. Exclude any system-reserved strip in the host."
+        ],
+        "errors": [
+          "Неверный размер, точка за пределами окна, отступы в сумме не меньше размера или неверная политика дают `Err`.",
+          "Invalid extent, out-of-bounds point, combined insets covering the extent or invalid policy yield `Err`."
+        ],
+        "params": {
+          "policy": [
+            "Политика для выбранного вида перехода.",
+            "Policy for the chosen transition kind."
+          ],
+          "origin": [
+            "Координата первого касания от `0` до `extent`.",
+            "First touch coordinate from `0` through `extent`."
+          ],
+          "extent": [
+            "Ширина или высота перехода, от `0.001` до `1000000`.",
+            "Transition width or height from `0.001` through `1000000`."
+          ],
+          "safeLeading": [
+            "Неотрицательный отступ от начала оси в единицах окна.",
+            "Nonnegative leading inset in viewport units."
+          ],
+          "safeTrailing": [
+            "Неотрицательный отступ от конца оси в единицах окна.",
+            "Nonnegative trailing inset in viewport units."
+          ]
+        }
+      },
+      "mobileTransitionCommit": {
+        "returns": [
+          "При `0` отменяет, при `1` подтверждает. Между ними быстрый жест решает по направлению, медленный по достижению `commitThreshold`. На самой границе скорости используется расстояние.",
+          "At `0` cancels and at `1` commits. In between, fast swipes decide by direction and slow ones by `commitThreshold`. At the exact speed threshold, distance decides."
+        ],
+        "errors": [
+          "Выход прогресса за `0..1` или скорости за `-1000000..1000000` даёт `Err`.",
+          "Progress outside `0..1` or velocity outside `-1000000..1000000` yields `Err`."
+        ],
+        "params": {
+          "policy": [
+            "Политика для выбранного вида перехода.",
+            "Policy for the chosen transition kind."
+          ],
+          "progress": [
+            "Доля завершения от `0` до `1`.",
+            "Completion fraction from `0` to `1`."
+          ],
+          "velocity": [
+            "Скорость вдоль исходной оси, делённая на `extent`. Функция сама применяет `policy.direction`. Для уже направленной скорости из события используйте `event.velocity * policy.direction`.",
+            "Raw axis velocity divided by `extent`. The function applies `policy.direction` internally. For an already oriented event velocity use `event.velocity * policy.direction`."
+          ]
+        }
+      },
+      "mobileTransitionGesture": {
+        "returns": [
+          "Готовый распознаватель с нулевым прогрессом. Храните его между измерениями.",
+          "Ready recognizer with zero progress. Retain it across samples."
+        ],
+        "errors": [
+          "Возвращает ошибку проверки встроенной политики, если её параметры недопустимы.",
+          "Propagates a validation error if preset policy parameters are invalid."
+        ],
+        "params": {
+          "kind": [
+            "Навигационное действие, которому соответствует жест.",
+            "Navigation action associated with this gesture."
+          ]
+        }
+      },
+      "MobileTransitionGesture.policy": {
+        "returns": [
+          "Копия политики этого распознавателя.",
+          "Copy of this recognizer’s policy."
+        ]
+      },
+      "MobileTransitionGesture.progress": {
+        "returns": [
+          "Последняя переданная доля перехода от `0` до `1`.",
+          "Latest delivered fraction from `0` to `1`."
+        ]
+      },
+      "MobileTransitionGesture.pendingProgress": {
+        "returns": [
+          "То же последнее положение, что и `progress()`. Сохраняется до следующего измерения или `reset()`.",
+          "Same latest position as `progress()`, retained until the next sample or `reset()`."
+        ]
+      },
+      "MobileTransitionGesture.session": {
+        "returns": [
+          "Номер последней начатой сессии. До первого принятого `Begin` равен `0`.",
+          "Last session number. Zero until the first accepted `Begin`."
+        ]
+      },
+      "MobileTransitionGesture.active": {
+        "returns": [
+          "`true` между принятым началом и завершением, отменой или сбросом.",
+          "`true` between an accepted begin and end, cancellation or reset."
+        ]
+      },
+      "MobileTransitionGesture.interruptions": {
+        "returns": [
+          "Сколько новых `Begin` заменили ещё активный жест.",
+          "Count of new `Begin` samples replacing a still-active gesture."
+        ]
+      },
+      "MobileTransitionGesture.terminals": {
+        "returns": [
+          "Суммарное число отправленных событий завершения и отмены.",
+          "Total count of emitted end and cancel events."
+        ]
+      },
+      "MobileTransitionGesture.sample": {
+        "returns": [
+          "Событие перехода или `Ok(null)` для старта вне разрешённой зоны и обновления без активного жеста. Повторный допустимый `Begin` открывает новую сессию от текущего прогресса.",
+          "Transition event or `Ok(null)` for a start outside the allowed zone or an update without a live gesture. Another accepted `Begin` starts a new session from the current progress."
+        ],
+        "errors": [
+          "Неверные диапазоны, уменьшение времени, нормализованная скорость по модулю свыше `1000000` или исчерпание номеров сессий дают `Err`.",
+          "Invalid ranges, decreasing time, normalized speed above `1000000` in magnitude or exhausted session numbers return `Err`."
+        ],
+        "params": {
+          "input": [
+            "Накопленное смещение, скорость и геометрия одного измерения.",
+            "Cumulative displacement, velocity and geometry for one sample."
+          ]
+        }
+      },
+      "MobileTransitionGesture.reset": {
+        "returns": [
+          "Останавливает отслеживание и обнуляет прогресс. Номер сессии и счётчики сохраняются. Вызывайте после завершения или отката перехода.",
+          "Stops tracking and clears progress. Session and counters are retained. Call after completing or reverting a transition."
+        ]
+      }
+    }
+  },
+  "std/ui/animation/composition": {
+    "intro": [
+      "Для повторяющейся анимации с заданными целями используйте `motionSequence`. Для перехода от движения по инерции к пружине выберите `motionProgram`. Оба варианта вычисляют значение по общему времени от старта, поэтому пропущенный кадр не сдвигает график.",
+      "Use `motionSequence` to repeat timed targets or `motionProgram` to combine momentum and spring motion. Both sample total elapsed time from the start, so missing a frame does not shift the timeline."
+    ],
+    "types": {
+      "MotionStep": {
+        "description": [
+          "Один участок движения от предыдущего значения к новой цели.",
+          "One timed step from the previous value to a new target."
+        ],
+        "members": {
+          "target": [
+            "Числовое значение, к которому движется параметр.",
+            "Numeric value to approach."
+          ],
+          "durationMillis": [
+            "Положительная целая длительность этого шага в миллисекундах.",
+            "Positive integer duration of this step in milliseconds."
+          ],
+          "easing": [
+            "Кривая времени `Linear`, `QuadIn`, `QuadOut` или `QuadInOut`.",
+            "Time curve `Linear`, `QuadIn`, `QuadOut` or `QuadInOut`."
+          ]
+        }
+      },
+      "MotionSample": {
+        "description": [
+          "Положение на временной шкале повторяемой последовательности.",
+          "Sample on a repeating sequence timeline."
+        ],
+        "members": {
+          "value": [
+            "Число для отображения сейчас.",
+            "Value to present now."
+          ],
+          "iteration": [
+            "Номер прохода с нуля, включая обратные проходы.",
+            "Zero-based pass number, including reverse passes."
+          ],
+          "settled": [
+            "`true` при достижении конца последнего прохода.",
+            "`true` at or beyond the last pass."
+          ]
+        }
+      },
+      "MotionSequence": {
+        "description": [
+          "Проверенный набор шагов с числом проходов и правилом обратного воспроизведения.",
+          "Validated steps with a pass count and playback direction rule."
+        ]
+      },
+      "MotionProgramSegmentKind": {
+        "description": [
+          "Как вычислять движение на этом участке программы.",
+          "Sampling model for a program segment."
+        ],
+        "members": {
+          "Timing": [
+            "Переход к цели по кривой времени.",
+            "Timed interpolation to a target."
+          ],
+          "Spring": [
+            "Критически затухающая пружина.",
+            "Critically damped spring."
+          ],
+          "Decay": [
+            "Инерционное движение с экспоненциальным замедлением.",
+            "Momentum with exponential deceleration."
+          ]
+        }
+      },
+      "MotionProgramSegment": {
+        "description": [
+          "Один участок движения. Фабрика выбирает нужные параметры, а `motionProgram` проверяет их при сборке.",
+          "One part of a motion. The factory chooses relevant parameters and `motionProgram` validates them during assembly."
+        ],
+        "members": {
+          "kind": [
+            "Модель движения на этом участке.",
+            "Motion model for this segment."
+          ],
+          "target": [
+            "Числовое значение, к которому движется параметр.",
+            "Numeric value to approach."
+          ],
+          "durationMillis": [
+            "Положительная целая длительность этого шага в миллисекундах.",
+            "Positive integer duration of this step in milliseconds."
+          ],
+          "easing": [
+            "Кривая времени `Linear`, `QuadIn`, `QuadOut` или `QuadInOut`.",
+            "Time curve `Linear`, `QuadIn`, `QuadOut` or `QuadInOut`."
+          ],
+          "initialVelocity": [
+            "Скорость со знаком в единицах значения за секунду.",
+            "Signed velocity in value units per second."
+          ],
+          "angularFrequency": [
+            "Положительная угловая частота пружины в радианах в секунду.",
+            "Positive spring angular frequency in radians per second."
+          ],
+          "positionTolerance": [
+            "Неотрицательный допуск отклонения от цели в тех же единицах, что значение.",
+            "Nonnegative allowed distance to the target in value units."
+          ],
+          "velocityTolerance": [
+            "Неотрицательный допуск скорости в единицах значения за секунду.",
+            "Nonnegative velocity tolerance in value units per second."
+          ],
+          "dragRate": [
+            "Положительный коэффициент затухания в обратных секундах. Чем выше, тем быстрее спад скорости.",
+            "Positive decay rate in inverse seconds. Higher values slow the motion sooner."
+          ],
+          "minimumSpeed": [
+            "Положительный порог скорости для оценки затухания. Длительность шага задаётся отдельно.",
+            "Positive speed threshold used to assess settling. Segment duration is set separately."
+          ],
+          "clampMinimum": [
+            "Нижняя граница положения. Для свободного движения обе границы передайте как `null`.",
+            "Lower position limit. Pass both bounds as `null` for unbounded motion."
+          ],
+          "clampMaximum": [
+            "Верхняя граница не ниже `clampMinimum`, либо `null` вместе с нижней.",
+            "Upper limit at least `clampMinimum`, or `null` together with the lower limit."
+          ]
+        }
+      },
+      "MotionProgramSample": {
+        "description": [
+          "Положение и скорость на заданной отметке программы.",
+          "Position and velocity at a given program time."
+        ],
+        "members": {
+          "value": [
+            "Текущее вычисленное положение.",
+            "Current sampled position."
+          ],
+          "velocity": [
+            "Скорость в единицах значения за секунду. Для `Timing` возвращается `0`.",
+            "Velocity in value units per second. `Timing` returns `0`."
+          ],
+          "segmentIndex": [
+            "Индекс текущего участка с нуля.",
+            "Zero-based active segment index."
+          ],
+          "settled": [
+            "Достигнута полная длительность программы. К этому моменту скорость может ещё быть ненулевой.",
+            "Full program duration has elapsed. Velocity may still be nonzero."
+          ]
+        }
+      },
+      "MotionProgram": {
+        "description": [
+          "Проверенная последовательность участков с разными моделями движения и фиксированной суммарной длительностью.",
+          "Validated segments with different motion models and a fixed total duration."
+        ]
+      }
+    },
+    "calls": {
+      "motionSequence": {
+        "returns": [
+          "Сохраняет копию шагов. При `repeatCount` равном `2` и `reverse` равном `true` после прямого прохода следует обратный, с возвратом к `from`.",
+          "Stores a copy of the steps. A `repeatCount` of `2` with `reverse` set to `true` plays forward and then back to `from`."
+        ],
+        "errors": [
+          "Неконечное значение, неверное число шагов или проходов, неподдерживаемая кривая или некорректная длительность дают `Err`.",
+          "Nonfinite value, invalid step or pass count, unsupported curve or invalid duration yields `Err`."
+        ],
+        "params": {
+          "from": [
+            "Конечное число, с которого начинается движение.",
+            "Finite number at the start of motion."
+          ],
+          "steps": [
+            "От `1` до `256` шагов. Один проход в сумме до `2147483647` мс.",
+            "From `1` to `256` steps, at most `2147483647` ms per pass."
+          ],
+          "repeatCount": [
+            "Общее число проходов от `1`, включая первый. `-1` означает бесконечный повтор.",
+            "Total passes starting at `1`, including the first. Use `-1` for endless playback."
+          ],
+          "reverse": [
+            "При `true` каждый второй проход идёт в обратном порядке с обращённой кривой времени.",
+            "`true` reverses step order and the time curve on alternate passes."
+          ]
+        }
+      },
+      "sampleSequence": {
+        "returns": [
+          "Значение, номер прохода и признак завершения. На внутренней границе сразу начинается следующий проход. После завершения сохраняется конечное значение.",
+          "Value, pass index and completion flag. Intermediate boundaries start the next pass immediately. A completed sequence holds its endpoint."
+        ],
+        "errors": [
+          "Отрицательное время или неконечный результат дают `Err`.",
+          "Negative time or a nonfinite result yields `Err`."
+        ],
+        "params": {
+          "sequence": [
+            "Последовательность из `motionSequence`.",
+            "Sequence from `motionSequence`."
+          ],
+          "elapsedMillis": [
+            "Миллисекунды от старта всей анимации, начиная с `0`.",
+            "Milliseconds since the entire animation began, starting at `0`."
+          ]
+        }
+      },
+      "MotionSequence.initialValue": {
+        "returns": [
+          "Исходное значение `from` до первого шага.",
+          "Original `from` before the first step."
+        ]
+      },
+      "MotionSequence.isInfinite": {
+        "returns": [
+          "`true`, если при создании указано `repeatCount` равное `-1`.",
+          "`true` when `repeatCount` was set to `-1`."
+        ]
+      },
+      "MotionSequence.isWithinRange": {
+        "returns": [
+          "Проверяет исходное значение и каждую цель, включая границы. Для неверных границ даёт `false`. Удобно перед применением к прозрачности.",
+          "Checks the initial value and each target against inclusive bounds. Invalid bounds yield `false`. Useful before applying a sequence to opacity."
+        ],
+        "params": {
+          "minimum": [
+            "Нижняя граница, например `0` для прозрачности.",
+            "Lower bound such as `0` for opacity."
+          ],
+          "maximum": [
+            "Верхняя граница, например `1` для прозрачности.",
+            "Upper bound such as `1` for opacity."
+          ]
+        }
+      },
+      "MotionSequence.finalValue": {
+        "returns": [
+          "Последняя цель. Если обратное воспроизведение включено и число проходов чётное, возвращает `from`.",
+          "Final target. With reverse playback enabled and an even pass count, returns `from`."
+        ],
+        "errors": [
+          "У бесконечной анимации нет конечного значения, возвращается `Err`.",
+          "Infinite playback has no endpoint and returns `Err`."
+        ]
+      },
+      "MotionSequence.totalDurationMillis": {
+        "returns": [
+          "Суммарная длительность всех проходов в миллисекундах.",
+          "Combined duration of all passes in milliseconds."
+        ],
+        "errors": [
+          "Бесконечный повтор и длительность свыше `2147483647` мс дают `Err`.",
+          "Infinite playback and total durations above `2147483647` ms yield `Err`."
+        ]
+      },
+      "motionTimingSegment": {
+        "returns": [
+          "Участок с заданной кривой и целью. Передаёт следующему участку нулевую скорость.",
+          "Timed target segment. Passes zero velocity to the next segment."
+        ],
+        "params": {
+          "target": [
+            "Числовое значение, к которому движется параметр.",
+            "Numeric value to approach."
+          ],
+          "durationMillis": [
+            "Положительная целая длительность этого шага в миллисекундах.",
+            "Positive integer duration of this step in milliseconds."
+          ],
+          "easing": [
+            "Кривая времени `Linear`, `QuadIn`, `QuadOut` или `QuadInOut`.",
+            "Time curve `Linear`, `QuadIn`, `QuadOut` or `QuadInOut`."
+          ]
+        }
+      },
+      "motionSpringSegment": {
+        "returns": [
+          "Участок с пружиной и заданной начальной скоростью. Переход к следующему участку происходит по длительности.",
+          "Spring segment with an explicit initial velocity. The next segment starts on the duration boundary."
+        ],
+        "params": {
+          "target": [
+            "Числовое значение, к которому движется параметр.",
+            "Numeric value to approach."
+          ],
+          "durationMillis": [
+            "Положительная целая длительность этого шага в миллисекундах.",
+            "Positive integer duration of this step in milliseconds."
+          ],
+          "initialVelocity": [
+            "Скорость со знаком в единицах значения за секунду.",
+            "Signed velocity in value units per second."
+          ],
+          "angularFrequency": [
+            "Положительная угловая частота пружины в радианах в секунду.",
+            "Positive spring angular frequency in radians per second."
+          ],
+          "positionTolerance": [
+            "Неотрицательный допуск отклонения от цели в тех же единицах, что значение.",
+            "Nonnegative allowed distance to the target in value units."
+          ],
+          "velocityTolerance": [
+            "Неотрицательный допуск скорости в единицах значения за секунду.",
+            "Nonnegative velocity tolerance in value units per second."
+          ]
+        }
+      },
+      "motionDecaySegment": {
+        "returns": [
+          "Инерционное движение от заданной скорости с необязательным ограничением положения.",
+          "Momentum from an explicit initial velocity with optional position bounds."
+        ],
+        "params": {
+          "durationMillis": [
+            "Положительная целая длительность этого шага в миллисекундах.",
+            "Positive integer duration of this step in milliseconds."
+          ],
+          "initialVelocity": [
+            "Скорость со знаком в единицах значения за секунду.",
+            "Signed velocity in value units per second."
+          ],
+          "dragRate": [
+            "Положительный коэффициент затухания в обратных секундах. Чем выше, тем быстрее спад скорости.",
+            "Positive decay rate in inverse seconds. Higher values slow the motion sooner."
+          ],
+          "minimumSpeed": [
+            "Положительный порог скорости для оценки затухания. Длительность шага задаётся отдельно.",
+            "Positive speed threshold used to assess settling. Segment duration is set separately."
+          ],
+          "clampMinimum": [
+            "Нижняя граница положения. Для свободного движения обе границы передайте как `null`.",
+            "Lower position limit. Pass both bounds as `null` for unbounded motion."
+          ],
+          "clampMaximum": [
+            "Верхняя граница не ниже `clampMinimum`, либо `null` вместе с нижней.",
+            "Upper limit at least `clampMinimum`, or `null` together with the lower limit."
+          ]
+        }
+      },
+      "motionSpringFollowing": {
+        "returns": [
+          "Пружина, стартующая со скоростью конца предыдущего участка. В начале программы использует ноль.",
+          "Spring starting at the previous segment’s end velocity. Uses zero at the start of a program."
+        ],
+        "params": {
+          "target": [
+            "Числовое значение, к которому движется параметр.",
+            "Numeric value to approach."
+          ],
+          "durationMillis": [
+            "Положительная целая длительность этого шага в миллисекундах.",
+            "Positive integer duration of this step in milliseconds."
+          ],
+          "angularFrequency": [
+            "Положительная угловая частота пружины в радианах в секунду.",
+            "Positive spring angular frequency in radians per second."
+          ],
+          "positionTolerance": [
+            "Неотрицательный допуск отклонения от цели в тех же единицах, что значение.",
+            "Nonnegative allowed distance to the target in value units."
+          ],
+          "velocityTolerance": [
+            "Неотрицательный допуск скорости в единицах значения за секунду.",
+            "Nonnegative velocity tolerance in value units per second."
+          ]
+        }
+      },
+      "motionDecayFollowing": {
+        "returns": [
+          "Инерционное продолжение предыдущего движения. После `Timing` и в начале программы начальная скорость равна нулю.",
+          "Momentum carried from the preceding motion. Initial velocity is zero after `Timing` and at the start of the program."
+        ],
+        "params": {
+          "durationMillis": [
+            "Положительная целая длительность этого шага в миллисекундах.",
+            "Positive integer duration of this step in milliseconds."
+          ],
+          "dragRate": [
+            "Положительный коэффициент затухания в обратных секундах. Чем выше, тем быстрее спад скорости.",
+            "Positive decay rate in inverse seconds. Higher values slow the motion sooner."
+          ],
+          "minimumSpeed": [
+            "Положительный порог скорости для оценки затухания. Длительность шага задаётся отдельно.",
+            "Positive speed threshold used to assess settling. Segment duration is set separately."
+          ],
+          "clampMinimum": [
+            "Нижняя граница положения. Для свободного движения обе границы передайте как `null`.",
+            "Lower position limit. Pass both bounds as `null` for unbounded motion."
+          ],
+          "clampMaximum": [
+            "Верхняя граница не ниже `clampMinimum`, либо `null` вместе с нижней.",
+            "Upper limit at least `clampMinimum`, or `null` together with the lower limit."
+          ]
+        }
+      },
+      "motionProgram": {
+        "returns": [
+          "Проверенная копия программы. Конечное положение каждого участка становится начальным для следующего. Для переноса скорости выбирайте варианты `Following`.",
+          "Validated copy of the program. Each segment’s end position starts the next one. Use `Following` variants to carry velocity."
+        ],
+        "errors": [
+          "Возвращает `Err` при неверном числе участков, длительности или параметрах движения. Для инерции нужны обе границы либо ни одной.",
+          "Returns `Err` for invalid segment count, duration or motion parameters. Decay requires both bounds or neither."
+        ],
+        "params": {
+          "from": [
+            "Конечное число, с которого начинается движение.",
+            "Finite number at the start of motion."
+          ],
+          "segments": [
+            "От `1` до `256` участков с общей длительностью до `2147483647` мс.",
+            "From `1` to `256` segments totalling at most `2147483647` ms."
+          ]
+        }
+      },
+      "sampleMotionProgram": {
+        "returns": [
+          "Текущее положение, скорость и индекс участка. На границе берёт начало следующего участка. После конца удерживает последнее измерение.",
+          "Current position, velocity and segment index. At a boundary returns the start of the next segment. Holds the final sample after completion."
+        ],
+        "errors": [
+          "Отрицательное время или выход вычислений за числовой диапазон дают `Err`.",
+          "Negative time or a numeric overflow yields `Err`."
+        ],
+        "params": {
+          "program": [
+            "Проверенная программа из `motionProgram`.",
+            "Validated program from `motionProgram`."
+          ],
+          "elapsedMillis": [
+            "Миллисекунды от старта всей анимации, начиная с `0`.",
+            "Milliseconds since the entire animation began, starting at `0`."
+          ]
+        }
+      },
+      "MotionProgram.initialValue": {
+        "returns": [
+          "Значение `from`, с которого начинается первый участок.",
+          "Value of `from` at the start of the first segment."
+        ]
+      },
+      "MotionProgram.totalDurationMillis": {
+        "returns": [
+          "Сумма длительностей участков в миллисекундах. Пороги покоя её не сокращают.",
+          "Sum of segment durations in milliseconds. Settling thresholds do not shorten it."
+        ]
+      },
+      "MotionProgram.finalValue": {
+        "returns": [
+          "Положение на отметке `totalDurationMillis()`. У короткой пружины оно может отличаться от цели.",
+          "Position at `totalDurationMillis()`. A short spring may end away from its target."
+        ],
+        "errors": [
+          "Возвращает ошибку вычисления конечного положения, если результат выходит за числовой диапазон.",
+          "Propagates numeric range errors from the final sample."
+        ]
+      }
+    }
   }
 }
