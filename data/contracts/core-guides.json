@@ -5927,5 +5927,2725 @@
         }
       }
     }
+  },
+  "std/mem/arena": {
+    "intro": [
+      "Выделяйте временные буферы последовательно, сохраняя позицию перед каждой группой операций. `reset` возвращает позицию и отзывает все старые дескрипторы, даже выданные до контрольной точки.",
+      "Allocate temporary buffers sequentially and save the cursor before a group of operations. A `reset` rewinds the cursor and invalidates every old handle, even those issued before the checkpoint."
+    ],
+    "calls": {
+      "ArenaBlock.offset": {
+        "returns": [
+          "Номер первого байта блока от начала арены с учётом выравнивания.",
+          "Offset of the first byte from the arena start, accounting for alignment."
+        ]
+      },
+      "ArenaBlock.size": {
+        "returns": [
+          "Размер запрошенного диапазона в байтах без отступа для выравнивания.",
+          "Size of the requested range in bytes excluding alignment padding."
+        ]
+      },
+      "ArenaBlock.align": {
+        "returns": [
+          "Выравнивание в байтах, заданное при выделении блока.",
+          "Alignment in bytes requested when allocating the block."
+        ]
+      },
+      "ArenaBlock.isAlignedTo": {
+        "returns": [
+          "`true`, если начальное смещение делится на переданное положительное число.",
+          "`true` if the start offset is divisible by the supplied positive value."
+        ],
+        "params": {
+          "align": [
+            "Выравнивание в байтах. Неположительные значения дают `false`.",
+            "Alignment in bytes. Nonpositive values yield `false`."
+          ]
+        }
+      },
+      "ArenaBlock.sameAs": {
+        "returns": [
+          "`true`, если арена, смещение и поколение совпадают. После `reset` новый блок по прежнему смещению уже отличается.",
+          "`true` for equal arena, offset and generation. After `reset` a new block at the same offset compares differently."
+        ],
+        "params": {
+          "other": [
+            "Блок для сравнения.",
+            "Block to compare."
+          ]
+        }
+      },
+      "Arena.open": {
+        "returns": [
+          "Новую арену с буфером заданной ёмкости. Позиция первого выделения равна нулю.",
+          "A new arena with the requested buffer capacity and an initial cursor of zero."
+        ],
+        "params": {
+          "capacity": [
+            "Размер буфера от 1 байта до 16 МиБ.",
+            "Buffer size from 1 byte through 16 MiB."
+          ]
+        },
+        "errors": [
+          "За пределами диапазона возвращается `InvalidCapacity`.",
+          "An out-of-range capacity returns `InvalidCapacity`."
+        ]
+      },
+      "Arena.allocate": {
+        "returns": [
+          "Дескриптор выровненного блока. Позиция выдачи сдвигается за последний байт этого блока.",
+          "A handle to an aligned block. The cursor moves past its final byte."
+        ],
+        "params": {
+          "size": [
+            "Положительная длина в байтах.",
+            "Positive byte count."
+          ],
+          "align": [
+            "Выравнивание в байтах, степень двойки от 1 до 4096.",
+            "Byte alignment, a power of two from 1 through 4,096."
+          ]
+        },
+        "errors": [
+          "`Err` при ошибке размера или выравнивания, нехватке места после выравнивания или закрытии арены.",
+          "Invalid size or alignment, insufficient aligned space or a closed arena returns `Err`."
+        ]
+      },
+      "Arena.readByte": {
+        "returns": [
+          "Текущее значение байта по указанному индексу внутри блока.",
+          "Current byte value at the given index in the block."
+        ],
+        "params": {
+          "block": [
+            "Блок текущего поколения, полученный от этой арены.",
+            "Block from the current generation issued by this arena."
+          ],
+          "index": [
+            "Индекс байта внутри блока от `0` до `size() - 1`.",
+            "Byte index within the block, from `0` through `size() - 1`."
+          ]
+        },
+        "errors": [
+          "`Err` при выходе за границы, закрытой арене или обращении через чужой либо устаревший блок.",
+          "An out-of-bounds access, a closed arena or a foreign or stale block returns `Err`."
+        ]
+      },
+      "Arena.writeByte": {
+        "returns": [
+          "`Ok(null)` после записи одного байта.",
+          "`Ok(null)` after writing one byte."
+        ],
+        "params": {
+          "block": [
+            "Блок текущего поколения, полученный от этой арены.",
+            "Block from the current generation issued by this arena."
+          ],
+          "index": [
+            "Индекс байта внутри блока от `0` до `size() - 1`.",
+            "Byte index within the block, from `0` through `size() - 1`."
+          ],
+          "value": [
+            "Новое значение байта от 0 до 255.",
+            "New byte from 0 through 255."
+          ]
+        },
+        "errors": [
+          "`Err` при выходе за границы, закрытой арене или обращении через чужой либо устаревший блок.",
+          "An out-of-bounds access, a closed arena or a foreign or stale block returns `Err`."
+        ]
+      },
+      "Arena.checkpoint": {
+        "returns": [
+          "Сохранённую позицию для `reset`. Само содержимое буфера не копируется.",
+          "Saved position for `reset`. The buffer contents are not copied."
+        ],
+        "errors": [
+          "После закрытия арены возвращается `Closed`.",
+          "Returns `Closed` when the arena has been closed."
+        ]
+      },
+      "Arena.reset": {
+        "returns": [
+          "`Ok(null)` после возврата к сохранённой позиции. Начинается новое поколение. Все прежние блоки теперь недействительны.",
+          "`Ok(null)` after rewinding to the saved cursor. A new generation starts and all earlier blocks become stale."
+        ],
+        "params": {
+          "checkpoint": [
+            "Контрольная точка той же арены с позицией не дальше текущей.",
+            "Checkpoint from the same arena at or before the current cursor."
+          ]
+        },
+        "errors": [
+          "Чужая или опережающая текущую позицию точка, а также закрытая арена дают `Err`.",
+          "A foreign checkpoint, one ahead of the cursor or a closed arena returns `Err`."
+        ]
+      },
+      "Arena.scope": {
+        "returns": [
+          "Область с сохранённой позицией. Закройте её явно через `ArenaScope.close` и обработайте результат.",
+          "Scope with a saved cursor. Close it explicitly with `ArenaScope.close` and check its result."
+        ],
+        "errors": [
+          "После закрытия арены возвращается `Closed`.",
+          "Returns `Closed` when the arena has been closed."
+        ]
+      },
+      "ArenaScope.close": {
+        "returns": [
+          "Забирает дескриптор и вызывает `reset`. При успехе старые блоки теряют силу. Вложенные области закрывайте изнутри наружу.",
+          "Consumes the scope and calls `reset`. On success, earlier blocks become stale. Close nested scopes from the inside out."
+        ],
+        "errors": [
+          "Повторная попытка даёт `ScopeClosed`. Ошибка `reset` также передаётся вызывающему коду, а область уже считается закрытой.",
+          "A second attempt returns `ScopeClosed`. A `reset` error propagates and the scope is already considered closed."
+        ]
+      },
+      "ArenaScope.isClosed": {
+        "returns": [
+          "`true` после первой попытки закрытия этой области, в том числе через другую копию дескриптора.",
+          "`true` after the first close attempt on this scope, including through another handle copy."
+        ]
+      },
+      "Arena.cursor": {
+        "returns": [
+          "Текущее смещение в байтах с учётом отступов для выравнивания. После `reset` возвращается к сохранённой позиции.",
+          "Current byte cursor including alignment padding. It rewinds to the saved position after `reset`."
+        ]
+      },
+      "Arena.capacity": {
+        "returns": [
+          "Ёмкость исходного буфера в байтах.",
+          "Original buffer capacity in bytes."
+        ]
+      },
+      "Arena.epoch": {
+        "returns": [
+          "Поколение текущих блоков. Каждый успешный `reset` увеличивает его.",
+          "Generation of current blocks. Each successful `reset` advances it."
+        ]
+      },
+      "Arena.allocations": {
+        "returns": [
+          "Суммарное число успешных выделений за время работы арены.",
+          "Cumulative successful allocations over the arena’s lifetime."
+        ]
+      },
+      "Arena.resets": {
+        "returns": [
+          "Число успешных возвратов к контрольной точке, включая закрытие областей.",
+          "Number of successful rewinds, including those caused by closing scopes."
+        ]
+      },
+      "Arena.openScopes": {
+        "returns": [
+          "Число созданных областей, для которых закрытие ещё не выполнялось.",
+          "Number of scopes created without a subsequent close attempt."
+        ]
+      },
+      "Arena.isClosed": {
+        "returns": [
+          "`true` после закрытия общего состояния арены любым владельцем.",
+          "`true` once any owner has closed the shared arena state."
+        ]
+      },
+      "Arena.close": {
+        "returns": [
+          "Забирает дескриптор и помечает арену закрытой для всех владельцев. Дальнейшие операции с блоками завершаются ошибкой.",
+          "Consumes the handle and closes the arena for every owner. Further block operations fail."
+        ]
+      }
+    },
+    "types": {
+      "Arena": {
+        "description": [
+          "Ограниченный буфер с последовательным выделением и возвратом к контрольной точке.",
+          "Bounded buffer with sequential allocation and checkpoint-based rewinds."
+        ]
+      },
+      "ArenaBlock": {
+        "description": [
+          "Диапазон байтов, действительный до сброса или закрытия выдавшей его арены.",
+          "Byte range valid until the issuing arena resets or closes."
+        ]
+      },
+      "ArenaError": {
+        "description": [
+          "Причина отказа при работе с ареной, её блоками или областями.",
+          "Failure working with an arena, its blocks or its scopes."
+        ],
+        "members": {
+          "kind": [
+            "Категория ошибки для разбора в `match`.",
+            "Error category for a `match` expression."
+          ],
+          "rule": [
+            "Идентификатор нарушенного правила.",
+            "Identifier of the failed rule."
+          ],
+          "limit": [
+            "Ожидаемый предел или контрольное значение.",
+            "Expected limit or reference value."
+          ],
+          "requested": [
+            "Фактическое значение, связанное с отказом.",
+            "Actual value associated with the failure."
+          ]
+        }
+      },
+      "ArenaCheckpoint": {
+        "description": [
+          "Позиция арены для последующего сброса.",
+          "Position saved for rewinding an arena."
+        ]
+      },
+      "ArenaScope": {
+        "description": [
+          "Область временных выделений, требующая явного закрытия.",
+          "Scope for temporary allocations that requires explicit closure."
+        ]
+      }
+    }
+  },
+  "std/mem/pool": {
+    "intro": [
+      "Храните ограниченное число однотипных объектов в одном потоке. После `release` ячейка снова доступна, но старый дескриптор больше не откроет объект, занявший её место.",
+      "Keep a bounded set of objects of one type on a single thread. After `release` the slot can be reused while an old handle cannot access its replacement."
+    ],
+    "calls": {
+      "Handle.slot": {
+        "returns": [
+          "Индекс ячейки от нуля. При повторном использовании индекс может совпасть, поэтому сохраняйте весь дескриптор.",
+          "Zero-based slot index. Indices can be reused, so keep the whole handle."
+        ]
+      },
+      "Handle.generation": {
+        "returns": [
+          "Поколение, записанное в дескриптор при выдаче. После освобождения ячейка меняет поколение.",
+          "Generation stored when the handle was issued. The slot changes generation when released."
+        ]
+      },
+      "Handle.sameAs": {
+        "returns": [
+          "`true` при совпадении пула, номера ячейки и поколения. Проверка не обращается к содержимому ячейки.",
+          "`true` for the same pool, slot and generation. No slot contents are read."
+        ],
+        "params": {
+          "other": [
+            "Второй дескриптор для сравнения.",
+            "Second handle to compare."
+          ]
+        }
+      },
+      "Pool.make": {
+        "returns": [
+          "Пустой пул с заранее выделенными ячейками. Ёмкость остаётся фиксированной.",
+          "Empty pool with preallocated slots and fixed capacity."
+        ],
+        "params": {
+          "capacity": [
+            "Число ячеек от 1 до 65 536.",
+            "Slot count from 1 through 65,536."
+          ]
+        },
+        "errors": [
+          "Недопустимая ёмкость даёт `InvalidCapacity`.",
+          "An out-of-range capacity returns `InvalidCapacity`."
+        ]
+      },
+      "Pool.acquire": {
+        "returns": [
+          "Дескриптор занятой ячейки. Храните его до вызова `release`.",
+          "Handle to the occupied slot. Keep it until `release`."
+        ],
+        "params": {
+          "value": [
+            "Объект, который будет храниться в свободной ячейке.",
+            "Object to store in a vacant slot."
+          ]
+        },
+        "errors": [
+          "При отсутствии свободных ячеек возвращается `Full`. Пул автоматически не растёт.",
+          "No vacant slots returns `Full`. The pool never grows automatically."
+        ]
+      },
+      "Pool.get": {
+        "returns": [
+          "Копия хранящегося значения. Для чтения без полного копирования используйте `with`.",
+          "Copy of the stored value. Use `with` to inspect it without a full copy."
+        ],
+        "params": {
+          "handle": [
+            "Действующий дескриптор этой ячейки, полученный от того же пула.",
+            "Live slot handle from this pool."
+          ]
+        },
+        "errors": [
+          "Чужой дескриптор даёт `InvalidHandle`, а уже освобождённый или устаревший — `StaleHandle`.",
+          "A foreign handle returns `InvalidHandle`. A released or superseded handle returns `StaleHandle`."
+        ]
+      },
+      "Pool.with": {
+        "returns": [
+          "Результат чтения без извлечения объекта из ячейки.",
+          "Result of reading the object while it remains in its slot."
+        ],
+        "params": {
+          "handle": [
+            "Действующий дескриптор этой ячейки, полученный от того же пула.",
+            "Live slot handle from this pool."
+          ],
+          "body": [
+            "Обработчик получает значение по ссылке на время чтения.",
+            "Callback borrowing the stored value for the duration of the read."
+          ]
+        },
+        "errors": [
+          "Чужой дескриптор даёт `InvalidHandle`, а уже освобождённый или устаревший — `StaleHandle`.",
+          "A foreign handle returns `InvalidHandle`. A released or superseded handle returns `StaleHandle`."
+        ]
+      },
+      "Pool.withMut": {
+        "returns": [
+          "Результат обработчика после изменения хранимого объекта на месте.",
+          "Result of the callback after an in-place update."
+        ],
+        "params": {
+          "handle": [
+            "Действующий дескриптор этой ячейки, полученный от того же пула.",
+            "Live slot handle from this pool."
+          ],
+          "body": [
+            "Обработчик получает изменяемую ссылку на объект в ячейке.",
+            "Callback borrowing a mutable reference to the object in the slot."
+          ]
+        },
+        "errors": [
+          "Чужой дескриптор даёт `InvalidHandle`, а уже освобождённый или устаревший — `StaleHandle`.",
+          "A foreign handle returns `InvalidHandle`. A released or superseded handle returns `StaleHandle`."
+        ]
+      },
+      "Pool.replace": {
+        "returns": [
+          "Прежнее значение после замены. Тот же дескриптор теперь открывает новый объект.",
+          "Previous value after replacement. The same handle now accesses the new object."
+        ],
+        "params": {
+          "handle": [
+            "Действующий дескриптор этой ячейки, полученный от того же пула.",
+            "Live slot handle from this pool."
+          ],
+          "value": [
+            "Новый объект для занятой ячейки.",
+            "New object for the occupied slot."
+          ]
+        },
+        "errors": [
+          "Чужой дескриптор даёт `InvalidHandle`, а уже освобождённый или устаревший — `StaleHandle`.",
+          "A foreign handle returns `InvalidHandle`. A released or superseded handle returns `StaleHandle`."
+        ]
+      },
+      "Pool.release": {
+        "returns": [
+          "Копия хранимого значения. Пул освобождает ячейку, а этот дескриптор и все его копии устаревают.",
+          "Copy of the stored value. The pool frees the slot and invalidates this handle and all its copies."
+        ],
+        "params": {
+          "handle": [
+            "Действующий дескриптор этой ячейки, полученный от того же пула.",
+            "Live slot handle from this pool."
+          ]
+        },
+        "errors": [
+          "Чужой дескриптор даёт `InvalidHandle`, а уже освобождённый или устаревший — `StaleHandle`.",
+          "A foreign handle returns `InvalidHandle`. A released or superseded handle returns `StaleHandle`."
+        ]
+      },
+      "Pool.capacity": {
+        "returns": [
+          "Число ячеек, заданное при создании пула.",
+          "Number of slots chosen at pool creation."
+        ]
+      },
+      "Pool.live": {
+        "returns": [
+          "Текущее число занятых ячеек.",
+          "Number of occupied slots."
+        ]
+      },
+      "Pool.available": {
+        "returns": [
+          "Число ячеек для следующих вызовов `acquire` без предварительного освобождения.",
+          "Slots available to `acquire` without first releasing an object."
+        ]
+      },
+      "Pool.isFull": {
+        "returns": [
+          "`true`, когда свободных ячеек не осталось.",
+          "`true` when no free slots remain."
+        ]
+      },
+      "Pool.acquisitions": {
+        "returns": [
+          "Число всех успешных вызовов `acquire` с момента создания, включая повторное использование ячеек.",
+          "Successful `acquire` count since creation, including reused slots."
+        ]
+      },
+      "Pool.releases": {
+        "returns": [
+          "Число всех успешных вызовов `release` с момента создания.",
+          "Successful `release` count since creation."
+        ]
+      }
+    },
+    "types": {
+      "Handle": {
+        "description": [
+          "Идентификатор пула, ячейки и поколения объекта. Один номер ячейки не гарантирует актуальность.",
+          "Identifies a pool, slot and generation. A slot index alone cannot establish validity."
+        ]
+      },
+      "Pool": {
+        "description": [
+          "Таблица фиксированного размера со списком свободных ячеек.",
+          "Fixed-size table with a list of available slots."
+        ]
+      },
+      "PoolError": {
+        "description": [
+          "Причина отказа при выделении, чтении или освобождении ячейки.",
+          "Failure acquiring, inspecting or releasing a slot."
+        ],
+        "members": {
+          "kind": [
+            "Категория ошибки для разбора в `match`.",
+            "Error category for a `match` expression."
+          ],
+          "rule": [
+            "Идентификатор нарушенного правила.",
+            "Identifier of the failed rule."
+          ],
+          "limit": [
+            "Ожидаемый предел или контрольное значение.",
+            "Expected limit or reference value."
+          ],
+          "requested": [
+            "Фактическое значение, связанное с отказом.",
+            "Actual value associated with the failure."
+          ]
+        }
+      }
+    }
+  },
+  "std/mem/atomic": {
+    "intro": [
+      "Обновляйте отдельный счётчик или флаг атомарно. Копирование `Atomic<T>` создаёт отдельную ячейку. Если несколько участков кода должны видеть одни изменения, передавайте ссылку на исходную ячейку.",
+      "Update a counter or flag atomically. Copying `Atomic<T>` creates an independent cell. To observe the same updates across code paths, use references to the original cell."
+    ],
+    "calls": {
+      "atomicLoadOrderFromCode": {
+        "returns": [
+          "Порядок атомарного чтения.",
+          "Ordering for an atomic load."
+        ],
+        "params": {
+          "code": [
+            "`0` → `Relaxed`, `1` → `Acquire`, `2` → `SeqCst`.",
+            "`0` → `Relaxed`, `1` → `Acquire`, `2` → `SeqCst`."
+          ]
+        },
+        "errors": [
+          "Все остальные коды дают `InvalidOrder`.",
+          "All other codes return `InvalidOrder`."
+        ]
+      },
+      "atomicStoreOrderFromCode": {
+        "returns": [
+          "Порядок атомарной записи.",
+          "Ordering for an atomic store."
+        ],
+        "params": {
+          "code": [
+            "`0` → `Relaxed`, `1` → `Release`, `2` → `SeqCst`.",
+            "`0` → `Relaxed`, `1` → `Release`, `2` → `SeqCst`."
+          ]
+        },
+        "errors": [
+          "Все остальные коды дают `InvalidOrder`.",
+          "All other codes return `InvalidOrder`."
+        ]
+      },
+      "atomicRmwOrderFromCode": {
+        "returns": [
+          "Порядок чтения с изменением.",
+          "Ordering for a read-modify-write operation."
+        ],
+        "params": {
+          "code": [
+            "`0` → `Relaxed`, `1` → `Acquire`, `2` → `SeqCst`, `3` → `Release`, `4` → `AcqRel`.",
+            "`0` → `Relaxed`, `1` → `Acquire`, `2` → `SeqCst`, `3` → `Release`, `4` → `AcqRel`."
+          ]
+        },
+        "errors": [
+          "Все остальные коды дают `InvalidOrder`.",
+          "All other codes return `InvalidOrder`."
+        ]
+      },
+      "atomicFenceOrderFromCode": {
+        "returns": [
+          "Порядок барьера памяти.",
+          "Ordering for a memory fence."
+        ],
+        "params": {
+          "code": [
+            "`0` → `Acquire`, `1` → `Release`, `2` → `AcqRel`, `3` → `SeqCst`.",
+            "`0` → `Acquire`, `1` → `Release`, `2` → `AcqRel`, `3` → `SeqCst`."
+          ]
+        },
+        "errors": [
+          "Все остальные коды дают `InvalidOrder`.",
+          "All other codes return `InvalidOrder`."
+        ]
+      },
+      "atomicCompareExchangeOrdersValid": {
+        "returns": [
+          "`true` для допустимой пары. При `Acquire` или `AcqRel` на успехе допустимы `Relaxed` и `Acquire` на отказе. При `SeqCst` допустим любой порядок чтения. В остальных случаях на отказе доступен только `Relaxed`.",
+          "`true` for a valid pair. `Acquire` or `AcqRel` success allows `Relaxed` or `Acquire` failure. `SeqCst` success accepts any load order. All other success orders allow only `Relaxed` failure."
+        ],
+        "params": {
+          "success": [
+            "Порядок чтения с заменой, если текущее значение совпало с ожидаемым.",
+            "Read-modify-write ordering when the current value matches the expected one."
+          ],
+          "failure": [
+            "Порядок чтения при несовпадении. `Relaxed` допустим с любым порядком успеха.",
+            "Load ordering for a mismatch. `Relaxed` is valid with every success order."
+          ]
+        }
+      },
+      "atomicScalarKind": {
+        "returns": [
+          "Категория типа `T` для атомарной ячейки — `Integer`, `Boolean` или `Unsupported`. Допустимую ширину проверяет `tryMake`.",
+          "The atomic category of `T`, one of `Integer`, `Boolean` or `Unsupported`. `tryMake` also checks the width."
+        ]
+      },
+      "atomicScalarWidth": {
+        "returns": [
+          "Размер скалярного значения типа `T` в байтах для атомарных операций.",
+          "Scalar width in bytes used by atomic operations on `T`."
+        ]
+      },
+      "Atomic.tryMake": {
+        "returns": [
+          "Ячейка с переданным значением, если тип и ширина поддерживаются.",
+          "A cell containing the supplied value when the type and width are supported."
+        ],
+        "params": {
+          "value": [
+            "Начальное значение типа `bool` или целое шириной 1, 2, 4 или 8 байтов.",
+            "Initial `bool` or an integer 1, 2, 4 or 8 bytes wide."
+          ]
+        },
+        "errors": [
+          "`UnsupportedType` для неподходящего типа или `InvalidWidth` для недопустимой ширины.",
+          "`UnsupportedType` for an inadmissible type or `InvalidWidth` for an unsupported width."
+        ]
+      },
+      "Atomic.make": {
+        "returns": [
+          "Новая ячейка для заведомо поддерживаемого типа.",
+          "A new cell for a known supported type."
+        ],
+        "params": {
+          "value": [
+            "Начальное значение типа `bool` или целое шириной 1, 2, 4 или 8 байтов.",
+            "Initial `bool` or an integer 1, 2, 4 or 8 bytes wide."
+          ]
+        },
+        "errors": [
+          "Сбой создания вызывает `panic`. Для обработки отказа вызовите `tryMake`.",
+          "Construction failure triggers a `panic`. Use `tryMake` to handle failures."
+        ]
+      },
+      "Atomic.kind": {
+        "returns": [
+          "Вид значения в созданной ячейке, целое число или логический признак.",
+          "The stored scalar category, integer or boolean."
+        ]
+      },
+      "Atomic.width": {
+        "returns": [
+          "Ширина значения в байтах, используемая при чтении и записи.",
+          "Value width in bytes used for loads and stores."
+        ]
+      },
+      "Atomic.supportsArithmetic": {
+        "returns": [
+          "`true` для целых чисел, допускающих `fetchAdd` и `fetchSub`. Для `bool` значение равно `false`.",
+          "`true` for integers supporting `fetchAdd` and `fetchSub`. Returns `false` for `bool`."
+        ]
+      },
+      "Atomic.load": {
+        "returns": [
+          "Текущее значение после одного атомарного чтения.",
+          "Current value from one atomic load."
+        ],
+        "params": {
+          "order": [
+            "Порядок чтения `Relaxed`, `Acquire` или `SeqCst`.",
+            "Load ordering of `Relaxed`, `Acquire` or `SeqCst`."
+          ]
+        }
+      },
+      "Atomic.store": {
+        "returns": [
+          "Записывает новое значение атомарно. Чтобы получить предыдущее за ту же операцию, используйте `swap`.",
+          "Stores the new value atomically. Use `swap` to obtain the previous value in the same operation."
+        ],
+        "params": {
+          "value": [
+            "Новое значение того же типа.",
+            "New value of the same type."
+          ],
+          "order": [
+            "Порядок записи `Relaxed`, `Release` или `SeqCst`.",
+            "Store ordering of `Relaxed`, `Release` or `SeqCst`."
+          ]
+        }
+      },
+      "Atomic.swap": {
+        "returns": [
+          "Прежнее значение после атомарной замены.",
+          "The old value after an atomic exchange."
+        ],
+        "params": {
+          "value": [
+            "Новое значение того же типа.",
+            "New value of the same type."
+          ],
+          "order": [
+            "Порядок чтения с изменением из `AtomicRmwOrder`.",
+            "Read-modify-write ordering from `AtomicRmwOrder`."
+          ]
+        }
+      },
+      "Atomic.fetchAdd": {
+        "returns": [
+          "Старое значение счётчика до сложения. Например, при `10` и прибавлении `3` возвращается `10`, а внутри хранится `13`.",
+          "Previous counter value before addition. Adding `3` to `10` returns `10` and stores `13`."
+        ],
+        "params": {
+          "value": [
+            "На сколько увеличить целое значение.",
+            "Integer amount to add."
+          ],
+          "order": [
+            "Порядок чтения с изменением из `AtomicRmwOrder`.",
+            "Read-modify-write ordering from `AtomicRmwOrder`."
+          ]
+        },
+        "errors": [
+          "Арифметика над `bool` вызывает `panic`.",
+          "Arithmetic on `bool` triggers a `panic`."
+        ]
+      },
+      "Atomic.fetchSub": {
+        "returns": [
+          "Старое значение счётчика до вычитания.",
+          "Previous counter value before subtraction."
+        ],
+        "params": {
+          "value": [
+            "На сколько уменьшить целое значение.",
+            "Integer amount to subtract."
+          ],
+          "order": [
+            "Порядок чтения с изменением из `AtomicRmwOrder`.",
+            "Read-modify-write ordering from `AtomicRmwOrder`."
+          ]
+        },
+        "errors": [
+          "Арифметика над `bool` вызывает `panic`.",
+          "Arithmetic on `bool` triggers a `panic`."
+        ]
+      },
+      "Atomic.compareExchange": {
+        "returns": [
+          "`Ok(old)`, если ожидаемое значение совпало и заменено. Иначе `Err(actual)` с фактически прочитанным значением, ячейка не изменяется.",
+          "`Ok(old)` if the expected value matched and was replaced. Otherwise `Err(actual)` contains the observed value and leaves the cell unchanged."
+        ],
+        "params": {
+          "expected": [
+            "Значение, при котором разрешена замена.",
+            "Value required for the replacement to take place."
+          ],
+          "value": [
+            "Новое значение того же типа.",
+            "New value of the same type."
+          ],
+          "success": [
+            "Порядок чтения с заменой, если текущее значение совпало с ожидаемым.",
+            "Read-modify-write ordering when the current value matches the expected one."
+          ],
+          "failure": [
+            "Порядок чтения при несовпадении. `Relaxed` допустим с любым порядком успеха.",
+            "Load ordering for a mismatch. `Relaxed` is valid with every success order."
+          ]
+        },
+        "errors": [
+          "Недопустимая пара порядков вызывает `panic`. Для проверки вызовите `atomicCompareExchangeOrdersValid`.",
+          "An invalid order pair triggers a `panic`. Use `atomicCompareExchangeOrdersValid` to check it."
+        ]
+      },
+      "Atomic.update": {
+        "returns": [
+          "Значение перед успешным обновлением. При изменении ячейки другим исполнителем вычисление повторяется.",
+          "Value before the successful update. A competing change causes the calculation to retry."
+        ],
+        "params": {
+          "body": [
+            "Вычисляет следующее значение из текущего. Избегайте побочных эффектов, поскольку вызов может повториться.",
+            "Computes the next value from the current one. Keep it free of side effects because it can run more than once."
+          ],
+          "order": [
+            "Порядок чтения с изменением из `AtomicRmwOrder`.",
+            "Read-modify-write ordering from `AtomicRmwOrder`."
+          ]
+        }
+      },
+      "fence": {
+        "returns": [
+          "Устанавливает барьер с переданным порядком памяти. Значение ячейки при этом не меняется.",
+          "Issues a fence with the given ordering. It does not change the value of a cell."
+        ],
+        "params": {
+          "order": [
+            "Порядок барьера `Acquire`, `Release`, `AcqRel` или `SeqCst`.",
+            "Fence ordering of `Acquire`, `Release`, `AcqRel` or `SeqCst`."
+          ]
+        }
+      }
+    },
+    "types": {
+      "Atomic": {
+        "description": [
+          "Самостоятельная ячейка с атомарными операциями над одним скалярным значением.",
+          "Self-contained cell with atomic operations on one scalar value."
+        ]
+      },
+      "AtomicLoadOrder": {
+        "description": [
+          "Допустимые порядки чтения и неудачной попытки сравнения с заменой.",
+          "Orders accepted by loads and the failure path of a compare-and-exchange."
+        ]
+      },
+      "AtomicStoreOrder": {
+        "description": [
+          "Допустимые порядки записи без чтения старого значения.",
+          "Orderings for stores that do not return the old value."
+        ]
+      },
+      "AtomicRmwOrder": {
+        "description": [
+          "Порядок одной операции, которая читает и изменяет значение.",
+          "Ordering for a single operation reading and updating a value."
+        ]
+      },
+      "AtomicFenceOrder": {
+        "description": [
+          "Допустимые порядки барьера памяти.",
+          "Supported memory fence orderings."
+        ]
+      },
+      "AtomicError": {
+        "description": [
+          "Причина отказа при проверке типа, размера или числового кода порядка.",
+          "Failure when checking type, width or numeric ordering code."
+        ],
+        "members": {
+          "kind": [
+            "Категория ошибки для разбора в `match`.",
+            "Error category for a `match` expression."
+          ],
+          "rule": [
+            "Идентификатор нарушенного правила.",
+            "Identifier of the failed rule."
+          ],
+          "limit": [
+            "Ожидаемый предел или контрольное значение.",
+            "Expected limit or reference value."
+          ],
+          "requested": [
+            "Фактическое значение, связанное с отказом.",
+            "Actual value associated with the failure."
+          ]
+        }
+      }
+    }
+  },
+  "std/maps": {
+    "intro": [
+      "Храните значения по ключу в `Map` и уникальные элементы в `Set`. Обход сохраняет порядок добавления. Замена значения оставляет запись на месте, а повторная вставка после удаления помещает её в конец.",
+      "Use `Map` for keyed values and `Set` for unique items. Iteration follows insertion order. Updating an existing value keeps its position, while deleting and reinserting moves it to the end."
+    ],
+    "calls": {
+      "Map.make": {
+        "returns": [
+          "Пустая таблица со стандартным сравнением ключей. Место под записи выделяется по мере добавления.",
+          "Empty map with default key comparison. Entry storage grows as you add keys."
+        ]
+      },
+      "Map.makeSeeded": {
+        "returns": [
+          "Пустая таблица с явно заданным начальным состоянием поиска.",
+          "Empty map with an explicit initial state for key lookup."
+        ],
+        "params": {
+          "key": [
+            "Начальное состояние из `std/hash` для данной коллекции.",
+            "Initial state from `std/hash` for this collection."
+          ]
+        }
+      },
+      "Map.makeBy": {
+        "returns": [
+          "Пустая таблица, в которой поиск и равенство ключей определены вашими функциями.",
+          "Empty map using your lookup and equality functions for keys."
+        ],
+        "params": {
+          "hasher": [
+            "Вычисляет число для поиска. Элементы, равные по `equal`, должны давать одно число.",
+            "Computes the lookup hash. Items considered equal by `equal` must produce the same number."
+          ],
+          "equal": [
+            "Сравнение двух элементов по ссылке. Используйте те же признаки, что учитывает `hasher`.",
+            "Compares two borrowed items by the same properties used in `hasher`."
+          ]
+        }
+      },
+      "Map.size": {
+        "returns": [
+          "Число различных ключей в таблице. Обновление существующего значения его не увеличивает.",
+          "Number of distinct keys. Updating an existing value leaves it unchanged."
+        ]
+      },
+      "Map.capacity": {
+        "returns": [
+          "Число ячеек таблицы поиска. Рост может начаться до заполнения всех ячеек.",
+          "Number of lookup buckets. Growth may happen before all buckets are occupied."
+        ]
+      },
+      "Map.reserve": {
+        "returns": [
+          "Подготавливает место под ожидаемое число записей. Размер и порядок существующих записей сохраняются.",
+          "Prepares storage for the expected entry count. Size and insertion order stay unchanged."
+        ],
+        "params": {
+          "desired": [
+            "Ожидаемое общее количество элементов после добавления.",
+            "Expected total item count after insertion."
+          ]
+        },
+        "errors": [
+          "Отрицательное или слишком большое значение вызывает `panic`.",
+          "A negative or excessively large request causes a `panic`."
+        ]
+      },
+      "Map.has": {
+        "returns": [
+          "`true` для существующего ключа, даже если соответствующее значение равно `null`.",
+          "`true` when the key exists, even if the stored value is `null`."
+        ],
+        "params": {
+          "key": [
+            "Искомый ключ того же типа, что и при добавлении.",
+            "Lookup key of the same type used at insertion."
+          ]
+        }
+      },
+      "Map.get": {
+        "returns": [
+          "Копия значения или `null` при отсутствии ключа. Если сами значения могут быть `null`, дополнительно проверьте `has`.",
+          "Copy of the stored value, or `null` if the key is absent. When stored values can also be `null`, use `has` to distinguish the cases."
+        ],
+        "params": {
+          "key": [
+            "Искомый ключ того же типа, что и при добавлении.",
+            "Lookup key of the same type used at insertion."
+          ]
+        }
+      },
+      "Map.set": {
+        "returns": [
+          "Добавляет новую пару или заменяет значение по ключу. Для изменения содержимого на месте используйте `update`.",
+          "Adds a pair or replaces the value for an existing key. Use `update` to edit a value in place."
+        ],
+        "params": {
+          "key": [
+            "Ключ новой или обновляемой записи.",
+            "Key of the new or updated entry."
+          ],
+          "value": [
+            "Значение для этого ключа.",
+            "Value to store under the key."
+          ]
+        }
+      },
+      "Map.setMove": {
+        "returns": [
+          "Забирает оба аргумента, добавляя запись или заменяя её значение. Подходит, когда исходные переменные больше не нужны.",
+          "Consumes both arguments to add an entry or replace its value. Useful when the original variables are no longer needed."
+        ],
+        "params": {
+          "key": [
+            "Ключ, передаваемый во владение таблице.",
+            "Key moved into the operation."
+          ],
+          "value": [
+            "Новое значение, перемещаемое в запись.",
+            "New value moved into the entry."
+          ]
+        }
+      },
+      "Map.insert": {
+        "returns": [
+          "`true` для нового ключа. При совпадении заменяет значение и возвращает `false`.",
+          "`true` for a new key. Replacing the value of an existing key returns `false`."
+        ],
+        "params": {
+          "key": [
+            "Ключ новой или обновляемой записи.",
+            "Key of the new or updated entry."
+          ],
+          "value": [
+            "Значение для этого ключа.",
+            "Value to store under the key."
+          ]
+        }
+      },
+      "Map.clear": {
+        "returns": [
+          "Удаляет все записи. После очистки `size()` равен нулю.",
+          "Clears all entries. Afterwards `size()` is zero."
+        ]
+      },
+      "Map.compact": {
+        "returns": [
+          "Переупаковывает оставшиеся записи после серии удалений, сохраняя их порядок. Для пустой таблицы убирает все ячейки поиска.",
+          "Repacks remaining entries after deletions while preserving order. An empty map drops all lookup buckets."
+        ]
+      },
+      "Map.remove": {
+        "returns": [
+          "Удалённое значение или `null` при отсутствии ключа. Если нужен только признак удаления, используйте `delete`.",
+          "Removed value, or `null` when the key is absent. Use `delete` when you only need a success flag."
+        ],
+        "params": {
+          "key": [
+            "Искомый ключ того же типа, что и при добавлении.",
+            "Lookup key of the same type used at insertion."
+          ]
+        }
+      },
+      "Map.delete": {
+        "returns": [
+          "`true`, если ключ был найден и удалён. Повторное удаление того же ключа даёт `false`.",
+          "`true` when the key was present and removed. Repeating the deletion yields `false`."
+        ],
+        "params": {
+          "key": [
+            "Искомый ключ того же типа, что и при добавлении.",
+            "Lookup key of the same type used at insertion."
+          ]
+        }
+      },
+      "Map.keys": {
+        "returns": [
+          "Массив ключей в порядке добавления, без удалённых записей.",
+          "Array of keys in insertion order, skipping deleted entries."
+        ]
+      },
+      "Map.values": {
+        "returns": [
+          "Массив значений в том же порядке, что и у `keys`. Повторяющиеся значения сохраняются.",
+          "Array of values in the same order as `keys`. Duplicate values are retained."
+        ]
+      },
+      "Map.entries": {
+        "returns": [
+          "Массив пар `MapEntry` в порядке добавления. Изменения таблицы после вызова не перестраивают массив.",
+          "Array of `MapEntry` pairs in insertion order. Later changes to the map do not rebuild this array."
+        ]
+      },
+      "Map.forEach": {
+        "returns": [
+          "Обходит записи в порядке добавления, передавая каждый раз сначала значение, затем ключ.",
+          "Visits entries in insertion order, passing the value first and the key second."
+        ],
+        "params": {
+          "body": [
+            "Обработчик с двумя параметрами для чтения `(&V, &K)`.",
+            "Callback borrowing both values as `(&V, &K)`."
+          ]
+        }
+      },
+      "Map.update": {
+        "returns": [
+          "`true` после вызова обработчика для найденного значения. Если ключ отсутствует, возвращает `false` без вставки.",
+          "`true` after the callback runs on an existing value. A missing key returns `false` without inserting."
+        ],
+        "params": {
+          "key": [
+            "Искомый ключ того же типа, что и при добавлении.",
+            "Lookup key of the same type used at insertion."
+          ],
+          "body": [
+            "Обработчик получает изменяемую ссылку на хранящееся значение.",
+            "Callback receiving a mutable reference to the stored value."
+          ]
+        }
+      },
+      "Map.iterator": {
+        "returns": [
+          "Итератор снимка `entries()`. Первый элемент соответствует самой ранней оставшейся записи.",
+          "Iterator over an `entries()` snapshot. The first item is the earliest remaining entry."
+        ]
+      },
+      "Set.make": {
+        "returns": [
+          "Пустое множество со стандартным равенством элементов.",
+          "Empty set with the default element equality."
+        ]
+      },
+      "Set.makeSeeded": {
+        "returns": [
+          "Пустое множество с заданным начальным состоянием для поиска.",
+          "Empty set with a supplied initial lookup state."
+        ],
+        "params": {
+          "key": [
+            "Начальное состояние из `std/hash` для данной коллекции.",
+            "Initial state from `std/hash` for this collection."
+          ]
+        }
+      },
+      "Set.makeBy": {
+        "returns": [
+          "Множество с заданными правилами поиска и проверки уникальности.",
+          "Set using custom lookup and uniqueness rules."
+        ],
+        "params": {
+          "hasher": [
+            "Вычисляет число для поиска. Элементы, равные по `equal`, должны давать одно число.",
+            "Computes the lookup hash. Items considered equal by `equal` must produce the same number."
+          ],
+          "equal": [
+            "Сравнение двух элементов по ссылке. Используйте те же признаки, что учитывает `hasher`.",
+            "Compares two borrowed items by the same properties used in `hasher`."
+          ]
+        }
+      },
+      "Set.size": {
+        "returns": [
+          "Число уникальных элементов в множестве.",
+          "Number of distinct elements in the set."
+        ]
+      },
+      "Set.has": {
+        "returns": [
+          "`true`, если такое значение уже входит в множество.",
+          "`true` if the value is already a member."
+        ],
+        "params": {
+          "value": [
+            "Проверяемый элемент.",
+            "Element to test."
+          ]
+        }
+      },
+      "Set.add": {
+        "returns": [
+          "`true` для нового элемента и `false` для повтора. Повтор не меняет порядок.",
+          "`true` for a new item and `false` for a duplicate. Duplicates preserve the existing order."
+        ],
+        "params": {
+          "value": [
+            "Элемент для добавления.",
+            "Item to add."
+          ]
+        }
+      },
+      "Set.addMove": {
+        "returns": [
+          "Забирает аргумент и возвращает `true` для нового элемента либо `false` для повтора.",
+          "Consumes the argument and returns `true` when newly inserted or `false` for a duplicate."
+        ],
+        "params": {
+          "value": [
+            "Значение, которое больше не понадобится вызывающему коду.",
+            "Value the caller no longer needs."
+          ]
+        }
+      },
+      "Set.delete": {
+        "returns": [
+          "`true`, если элемент присутствовал и был удалён. При отсутствии элемента возвращается `false`.",
+          "`true` if a member was removed and `false` if it was absent."
+        ],
+        "params": {
+          "value": [
+            "Значение для удаления.",
+            "Value to remove."
+          ]
+        }
+      },
+      "Set.clear": {
+        "returns": [
+          "Удаляет все элементы из текущего множества.",
+          "Removes all elements from this set."
+        ]
+      },
+      "Set.reserve": {
+        "returns": [
+          "Готовит место к серии добавлений, сохраняя прежний состав множества.",
+          "Prepares storage for a batch of insertions while keeping current membership."
+        ],
+        "params": {
+          "capacity": [
+            "Ожидаемое общее количество элементов после добавления.",
+            "Expected total item count after insertion."
+          ]
+        },
+        "errors": [
+          "Отрицательное или слишком большое значение вызывает `panic`.",
+          "A negative or excessively large request causes a `panic`."
+        ]
+      },
+      "Set.compact": {
+        "returns": [
+          "Уплотняет таблицу после удаления элементов. Порядок оставшихся элементов сохраняется.",
+          "Repacks storage after removals while preserving the order of remaining items."
+        ]
+      },
+      "Set.values": {
+        "returns": [
+          "Массив уникальных элементов в порядке первого добавления среди текущих записей.",
+          "Array of distinct items in the insertion order of current entries."
+        ]
+      },
+      "Set.union": {
+        "returns": [
+          "Новое множество со всеми элементами первого и отсутствующими в нём элементами второго по порядку.",
+          "New set containing the first set followed by previously unseen items from the second in order."
+        ],
+        "params": {
+          "other": [
+            "Второе множество с согласованными правилами равенства.",
+            "Second set using compatible equality rules."
+          ]
+        }
+      },
+      "Set.intersection": {
+        "returns": [
+          "Новое множество общих элементов в порядке первого множества.",
+          "New set containing common items in the first set’s order."
+        ],
+        "params": {
+          "other": [
+            "Второе множество с согласованными правилами равенства.",
+            "Second set using compatible equality rules."
+          ]
+        }
+      },
+      "Set.difference": {
+        "returns": [
+          "Новое множество из элементов первого множества, которые отсутствуют во втором.",
+          "New set of items present in the first set and absent from the second."
+        ],
+        "params": {
+          "other": [
+            "Второе множество с согласованными правилами равенства.",
+            "Second set using compatible equality rules."
+          ]
+        }
+      },
+      "Set.symmetricDifference": {
+        "returns": [
+          "Новое множество элементов, встречающихся ровно в одном из двух множеств. Сначала идут элементы первого.",
+          "New set of items belonging to exactly one input. Items unique to the first input appear first."
+        ],
+        "params": {
+          "other": [
+            "Второе множество с согласованными правилами равенства.",
+            "Second set using compatible equality rules."
+          ]
+        }
+      },
+      "Set.isSubsetOf": {
+        "returns": [
+          "`true`, если все элементы текущего множества есть во втором. Пустое множество входит в любое.",
+          "`true` if every current item is in the other set. An empty set is a subset of any set."
+        ],
+        "params": {
+          "other": [
+            "Второе множество с согласованными правилами равенства.",
+            "Second set using compatible equality rules."
+          ]
+        }
+      },
+      "Set.isSupersetOf": {
+        "returns": [
+          "`true`, если текущее множество содержит каждый элемент второго.",
+          "`true` if the current set contains every member of the other set."
+        ],
+        "params": {
+          "other": [
+            "Второе множество с согласованными правилами равенства.",
+            "Second set using compatible equality rules."
+          ]
+        }
+      },
+      "Set.isDisjointFrom": {
+        "returns": [
+          "`true`, если у множеств нет ни одного общего элемента.",
+          "`true` if the sets have no items in common."
+        ],
+        "params": {
+          "other": [
+            "Второе множество с согласованными правилами равенства.",
+            "Second set using compatible equality rules."
+          ]
+        }
+      },
+      "Set.iterator": {
+        "returns": [
+          "Итератор по снимку `values()`. Последующие изменения множества не меняют список обхода.",
+          "Iterator over a `values()` snapshot. Subsequent membership changes leave the iteration list unchanged."
+        ]
+      }
+    },
+    "types": {
+      "Map": {
+        "description": [
+          "Упорядоченная таблица с одним значением на ключ.",
+          "Ordered table with one value per key."
+        ]
+      },
+      "Set": {
+        "description": [
+          "Упорядоченное множество с проверкой уникальности при добавлении.",
+          "Ordered set enforcing uniqueness on insertion."
+        ]
+      },
+      "MapEntry": {
+        "description": [
+          "Пара, полученная при обходе таблицы.",
+          "Pair returned while enumerating a map."
+        ],
+        "members": {
+          "key": [
+            "Ключ записи.",
+            "Entry key."
+          ],
+          "value": [
+            "Значение, связанное с ключом.",
+            "Value associated with the key."
+          ]
+        }
+      }
+    }
+  },
+  "std/regex": {
+    "intro": [
+      "Соберите выражение один раз и применяйте его к нескольким строкам. `replace` вставляет текст буквально, `replaceTemplate` раскрывает группы. Когда нужно ограничить время и объём поиска, задайте `RegexLimits` для `compileBounded`.",
+      "Compile a pattern once and reuse it across strings. `replace` inserts literal text, while `replaceTemplate` expands captures. To bound time and work, pass `RegexLimits` to `compileBounded`."
+    ],
+    "calls": {
+      "compile": {
+        "returns": [
+          "Готовое выражение без флагов. Для выбора режима используйте `compileWithFlags`.",
+          "Compiled expression without flags. Use `compileWithFlags` to select modes."
+        ],
+        "params": {
+          "pattern": [
+            "Текст регулярного выражения длиной до 8192 кодовых единиц UTF-16.",
+            "Regular expression source up to 8,192 UTF-16 code units."
+          ]
+        },
+        "errors": [
+          "Некорректное, слишком длинное или слишком сложное выражение даёт `Err` с пояснением.",
+          "Invalid, oversized or excessively complex expressions return `Err` with an explanation."
+        ]
+      },
+      "compileWithFlags": {
+        "returns": [
+          "Переиспользуемое выражение с заданными режимами. Для поиска всех совпадений вызовите `findAll`.",
+          "Reusable expression with the requested modes. Call `findAll` to get every match."
+        ],
+        "params": {
+          "pattern": [
+            "Текст регулярного выражения длиной до 8192 кодовых единиц UTF-16.",
+            "Regular expression source up to 8,192 UTF-16 code units."
+          ],
+          "flags": [
+            "Строка без повторов. `i` отключает учёт регистра, `m` включает многострочные границы, `s` разрешает точке совпадать с переводом строки, `u` включает режим Unicode.",
+            "A string without duplicates. `i` ignores case, `m` enables multiline anchors, `s` lets a dot match line breaks and `u` enables Unicode mode."
+          ]
+        },
+        "errors": [
+          "Ошибки синтаксиса и повторяющиеся или неизвестные флаги дают `Err`. Флаг `g` не поддерживается.",
+          "Syntax errors and duplicate or unknown flags return `Err`. The `g` flag is unsupported."
+        ]
+      },
+      "Regex.find": {
+        "returns": [
+          "Первое совпадение или `null`, если подходящего фрагмента нет.",
+          "First match, or `null` when none is found."
+        ],
+        "params": {
+          "text": [
+            "Строка для поиска. Позиции считаются в кодовых единицах UTF-16.",
+            "Input string. Positions count UTF-16 code units."
+          ]
+        }
+      },
+      "Regex.findFrom": {
+        "returns": [
+          "Первое совпадение начиная с указанной позиции либо `Ok(null)`. Смещения считаются от начала исходной строки.",
+          "First match starting at or after the offset, or `Ok(null)`. Positions remain relative to the original input."
+        ],
+        "params": {
+          "text": [
+            "Строка для поиска. Позиции считаются в кодовых единицах UTF-16.",
+            "Input string. Positions count UTF-16 code units."
+          ],
+          "offset": [
+            "Начало поиска от `0` до `text.length` включительно. В режиме `u` нельзя начинать между частями суррогатной пары.",
+            "Starting point from `0` through `text.length`. In `u` mode it cannot split a surrogate pair."
+          ]
+        },
+        "errors": [
+          "Смещение вне границ или посередине пары в режиме `u` даёт `Err`.",
+          "An out-of-range offset or a split pair in `u` mode returns `Err`."
+        ]
+      },
+      "Regex.test": {
+        "returns": [
+          "`true`, если совпадение есть где-либо в строке. Для проверки целой строки укажите границы `^` и `$`.",
+          "`true` if any part of the input matches. Use `^` and `$` anchors to test the entire string."
+        ],
+        "params": {
+          "text": [
+            "Строка для поиска. Позиции считаются в кодовых единицах UTF-16.",
+            "Input string. Positions count UTF-16 code units."
+          ]
+        }
+      },
+      "Regex.findAll": {
+        "returns": [
+          "Непересекающиеся совпадения по порядку. После совпадения нулевой длины поиск сдвигается на одну единицу или кодовую точку в режиме `u`.",
+          "Non-overlapping matches in order. A zero-length match advances by one code unit or, in `u` mode, one code point."
+        ],
+        "params": {
+          "text": [
+            "Строка для поиска. Позиции считаются в кодовых единицах UTF-16.",
+            "Input string. Positions count UTF-16 code units."
+          ]
+        }
+      },
+      "Match.text": {
+        "returns": [
+          "Полная совпавшая подстрока, включая все захваченные внутри группы.",
+          "Entire matched substring, including any nested captures."
+        ],
+        "params": {
+          "text": [
+            "Та же исходная строка, в которой выполнялся поиск.",
+            "The original string in which the match was found."
+          ]
+        }
+      },
+      "Match.groupCount": {
+        "returns": [
+          "Число захватывающих групп, включая необязательные. Полное совпадение с номером `0` в это число не входит.",
+          "Number of capturing groups including optional ones. The full match at index `0` is excluded."
+        ]
+      },
+      "Match.group": {
+        "returns": [
+          "Диапазон выбранной группы. Неизвестная или не сработавшая необязательная группа даёт `null`.",
+          "Range of a capture. An unknown group or an optional group that did not participate yields `null`."
+        ],
+        "params": {
+          "index": [
+            "`0` для всего совпадения. Группы нумеруются с единицы.",
+            "Use `0` for the whole match. Capturing groups start at one."
+          ],
+          "name": [
+            "Имя группы без скобок, например `year`.",
+            "Group name without delimiters, such as `year`."
+          ]
+        }
+      },
+      "Capture.text": {
+        "returns": [
+          "Текст только выбранной группы. Пустая группа даёт пустую строку.",
+          "Text of just the selected capture. An empty capture produces an empty string."
+        ],
+        "params": {
+          "text": [
+            "Та же исходная строка, в которой выполнялся поиск.",
+            "The original string in which the match was found."
+          ]
+        }
+      },
+      "Regex.replace": {
+        "returns": [
+          "Строка с первой буквальной заменой. Если совпадений нет, исходный текст сохраняется.",
+          "String with the first match replaced literally, or the original text when nothing matches."
+        ],
+        "params": {
+          "text": [
+            "Строка для поиска. Позиции считаются в кодовых единицах UTF-16.",
+            "Input string. Positions count UTF-16 code units."
+          ],
+          "replacement": [
+            "Строка для буквальной вставки. Даже `$1` вставляется без преобразования.",
+            "Literal insertion text. Even `$1` is inserted unchanged."
+          ]
+        }
+      },
+      "Regex.replaceAll": {
+        "returns": [
+          "Текст с буквальной заменой каждого непересекающегося совпадения.",
+          "Text with literal replacements for all non-overlapping matches."
+        ],
+        "params": {
+          "text": [
+            "Строка для поиска. Позиции считаются в кодовых единицах UTF-16.",
+            "Input string. Positions count UTF-16 code units."
+          ],
+          "replacement": [
+            "Строка для буквальной вставки. Даже `$1` вставляется без преобразования.",
+            "Literal insertion text. Even `$1` is inserted unchanged."
+          ]
+        }
+      },
+      "Regex.replaceTemplate": {
+        "returns": [
+          "Первая подходящая подстрока заменена по шаблону. Например, `$2-$1` меняет порядок двух групп.",
+          "Text with the first match replaced using the template. For example, `$2-$1` swaps the order of two groups."
+        ],
+        "params": {
+          "text": [
+            "Строка для поиска. Позиции считаются в кодовых единицах UTF-16.",
+            "Input string. Positions count UTF-16 code units."
+          ],
+          "template": [
+            "Шаблон с подстановками. `$&` даёт всё совпадение, `$1` даёт первую группу, `$<name>` обращается к именованной группе, `$$` вставляет знак доллара.",
+            "Replacement pattern. `$&` inserts the whole match, `$1` the first group, `$<name>` a named group and `$$` a literal dollar sign."
+          ]
+        }
+      },
+      "Regex.replaceAllTemplate": {
+        "returns": [
+          "Текст с подстановкой групп отдельно для каждого непересекающегося совпадения.",
+          "Text with captures expanded separately for each non-overlapping match."
+        ],
+        "params": {
+          "text": [
+            "Строка для поиска. Позиции считаются в кодовых единицах UTF-16.",
+            "Input string. Positions count UTF-16 code units."
+          ],
+          "template": [
+            "Шаблон с подстановками. `$&` даёт всё совпадение, `$1` даёт первую группу, `$<name>` обращается к именованной группе, `$$` вставляет знак доллара.",
+            "Replacement pattern. `$&` inserts the whole match, `$1` the first group, `$<name>` a named group and `$$` a literal dollar sign."
+          ]
+        }
+      },
+      "Regex.replaceWith": {
+        "returns": [
+          "Подставляет результат обработчика для первого совпадения. Без совпадений обработчик не вызывается.",
+          "Replaces the first match with the callback result. No match means no callback."
+        ],
+        "params": {
+          "text": [
+            "Строка для поиска. Позиции считаются в кодовых единицах UTF-16.",
+            "Input string. Positions count UTF-16 code units."
+          ],
+          "callback": [
+            "Получает ссылки на `Match` и всю исходную строку. Возвращает текст для вставки.",
+            "Receives a `Match` and the full original string by reference. Returns replacement text."
+          ]
+        }
+      },
+      "Regex.replaceAllWith": {
+        "returns": [
+          "Строка с отдельно вычисленной заменой для каждого совпадения в порядке поиска.",
+          "String with a separately computed replacement for each match in search order."
+        ],
+        "params": {
+          "text": [
+            "Строка для поиска. Позиции считаются в кодовых единицах UTF-16.",
+            "Input string. Positions count UTF-16 code units."
+          ],
+          "callback": [
+            "Получает ссылки на `Match` и всю исходную строку. Возвращает текст для вставки.",
+            "Receives a `Match` and the full original string by reference. Returns replacement text."
+          ]
+        }
+      },
+      "Regex.tryReplaceWith": {
+        "returns": [
+          "`Ok` с результатом первой замены или с исходной строкой при отсутствии совпадения.",
+          "`Ok` with the first replacement applied, or with the original input if there is no match."
+        ],
+        "params": {
+          "text": [
+            "Строка для поиска. Позиции считаются в кодовых единицах UTF-16.",
+            "Input string. Positions count UTF-16 code units."
+          ],
+          "callback": [
+            "Получает совпадение и полную исходную строку по ссылке. Возвращает `Ok` с заменой либо `Err`.",
+            "Borrows the match and full original string. Returns `Ok` with a replacement or `Err`."
+          ]
+        },
+        "errors": [
+          "Возвращает ошибку обработчика без преобразования.",
+          "Propagates the callback error unchanged."
+        ]
+      },
+      "Regex.tryReplaceAllWith": {
+        "returns": [
+          "`Ok` с полным результатом всех успешных подстановок.",
+          "`Ok` with the complete result of all successful substitutions."
+        ],
+        "params": {
+          "text": [
+            "Строка для поиска. Позиции считаются в кодовых единицах UTF-16.",
+            "Input string. Positions count UTF-16 code units."
+          ],
+          "callback": [
+            "Получает совпадение и полную исходную строку по ссылке. Возвращает `Ok` с заменой либо `Err`.",
+            "Borrows the match and full original string. Returns `Ok` with a replacement or `Err`."
+          ]
+        },
+        "errors": [
+          "Первый `Err` останавливает обход без выдачи частичного текста.",
+          "The first `Err` stops traversal without returning partial text."
+        ]
+      },
+      "defaultRegexLimits": {
+        "returns": [
+          "100 000 шагов, 1024 кадра, 50 мс, 32 768 кодовых единиц UTF-16 и до 1024 совпадений на поиск.",
+          "100,000 steps, 1,024 frames, 50 ms, 32,768 UTF-16 code units and up to 1,024 matches per search."
+        ]
+      },
+      "compileBounded": {
+        "returns": [
+          "Выражение с собственными пределами поиска. При каждом вызове поиска отсчёт начинается заново.",
+          "Compiled expression with explicit search bounds. Each search starts with fresh limits."
+        ],
+        "params": {
+          "pattern": [
+            "Текст регулярного выражения длиной до 8192 кодовых единиц UTF-16.",
+            "Regular expression source up to 8,192 UTF-16 code units."
+          ],
+          "flags": [
+            "Строка без повторов. `i` отключает учёт регистра, `m` включает многострочные границы, `s` разрешает точке совпадать с переводом строки, `u` включает режим Unicode.",
+            "A string without duplicates. `i` ignores case, `m` enables multiline anchors, `s` lets a dot match line breaks and `u` enables Unicode mode."
+          ],
+          "limits": [
+            "Лимиты поиска. Для начала передайте `defaultRegexLimits()`.",
+            "Search bounds. Start with `defaultRegexLimits()`."
+          ]
+        },
+        "errors": [
+          "Некорректные ограничения, синтаксис или флаги дают `Err` до начала поиска.",
+          "Invalid limits, syntax or flags return `Err` before a search starts."
+        ]
+      },
+      "BoundedRegex.find": {
+        "returns": [
+          "`Ok` с первым совпадением или `Ok(null)` после успешного поиска без совпадений.",
+          "`Ok` with the first match, or `Ok(null)` on a completed search with no match."
+        ],
+        "params": {
+          "text": [
+            "Строка для поиска. Позиции считаются в кодовых единицах UTF-16.",
+            "Input string. Positions count UTF-16 code units."
+          ]
+        },
+        "errors": [
+          "Исчерпание времени, шагов, допустимой глубины или длины входа даёт `Err(RegexLimit)`. Отсутствие совпадений считается успешным поиском.",
+          "Exceeding the time, step, frame or input budget returns `Err(RegexLimit)`. A completed search without matches is successful."
+        ]
+      },
+      "BoundedRegex.findFrom": {
+        "returns": [
+          "Первое совпадение на указанной позиции или позже либо `Ok(null)`. Лимит входа учитывает всю строку.",
+          "First match at or beyond the offset, or `Ok(null)`. The input limit applies to the entire string."
+        ],
+        "params": {
+          "text": [
+            "Строка для поиска. Позиции считаются в кодовых единицах UTF-16.",
+            "Input string. Positions count UTF-16 code units."
+          ],
+          "offset": [
+            "Начало поиска от `0` до `text.length` включительно. В режиме `u` нельзя начинать между частями суррогатной пары.",
+            "Starting point from `0` through `text.length`. In `u` mode it cannot split a surrogate pair."
+          ]
+        },
+        "errors": [
+          "`InvalidOffset` при недопустимом смещении. Остальные причины отказа совпадают с `BoundedRegex.find`.",
+          "Invalid offsets yield `InvalidOffset`. Other failures follow `BoundedRegex.find`."
+        ]
+      },
+      "BoundedRegex.test": {
+        "returns": [
+          "`Ok(true)` при первом совпадении или `Ok(false)`, если проверка завершена без совпадения.",
+          "`Ok(true)` for the first match or `Ok(false)` for a completed check without a match."
+        ],
+        "params": {
+          "text": [
+            "Строка для поиска. Позиции считаются в кодовых единицах UTF-16.",
+            "Input string. Positions count UTF-16 code units."
+          ]
+        },
+        "errors": [
+          "Исчерпание времени, шагов, допустимой глубины или длины входа даёт `Err(RegexLimit)`. Отсутствие совпадений считается успешным поиском.",
+          "Exceeding the time, step, frame or input budget returns `Err(RegexLimit)`. A completed search without matches is successful."
+        ]
+      },
+      "BoundedRegex.findAll": {
+        "returns": [
+          "Все непересекающиеся совпадения, включая пустой массив при отсутствии результатов. Лимиты общие на весь вызов.",
+          "All non-overlapping matches, or an empty array when none match. Limits apply to the whole call."
+        ],
+        "params": {
+          "text": [
+            "Строка для поиска. Позиции считаются в кодовых единицах UTF-16.",
+            "Input string. Positions count UTF-16 code units."
+          ]
+        },
+        "errors": [
+          "При превышении `maxMatches` возвращается `MatchLimit` без усечения списка. Остальные ограничения поиска тоже действуют.",
+          "Exceeding `maxMatches` returns `MatchLimit` without a truncated list. Other search bounds also apply."
+        ]
+      }
+    },
+    "types": {
+      "Regex": {
+        "description": [
+          "Разобранное регулярное выражение для повторного поиска и замены.",
+          "Compiled regular expression for repeated searches and replacements."
+        ]
+      },
+      "Match": {
+        "description": [
+          "Диапазон совпадения и захваченные группы. Используйте со строкой, в которой шёл поиск.",
+          "Match span and captured groups. Use with the original input."
+        ],
+        "members": {
+          "start": [
+            "Смещение первого символа в кодовых единицах UTF-16.",
+            "Start offset in UTF-16 code units."
+          ],
+          "end": [
+            "Конец диапазона без включения этой позиции.",
+            "Exclusive end offset."
+          ]
+        }
+      },
+      "Capture": {
+        "description": [
+          "Позиции одной захваченной группы в исходном тексте.",
+          "Offsets of a single captured group in the original text."
+        ],
+        "members": {
+          "start": [
+            "Смещение первого символа в кодовых единицах UTF-16.",
+            "Start offset in UTF-16 code units."
+          ],
+          "end": [
+            "Конец диапазона без включения этой позиции.",
+            "Exclusive end offset."
+          ]
+        }
+      },
+      "BoundedRegex": {
+        "description": [
+          "Выражение, которое может остановить поиск при превышении заданных пределов.",
+          "Expression that can stop a search when a limit is exceeded."
+        ]
+      },
+      "RegexLimits": {
+        "description": [
+          "Границы одного поиска.",
+          "Resource bounds for a single search."
+        ],
+        "members": {
+          "steps": [
+            "От 1 до 10 000 000 шагов.",
+            "1 through 10,000,000 steps."
+          ],
+          "maxFrames": [
+            "От 2 до 4096 кадров.",
+            "2 through 4,096 frames."
+          ],
+          "timeoutMillis": [
+            "Срок от 1 до 10 000 миллисекунд.",
+            "Deadline from 1 through 10,000 milliseconds."
+          ],
+          "maxInputUnits": [
+            "От 1 до 1 048 576 кодовых единиц UTF-16.",
+            "1 through 1,048,576 UTF-16 code units."
+          ],
+          "maxMatches": [
+            "От 1 до 65 536 совпадений при `findAll`.",
+            "1 through 65,536 matches for `findAll`."
+          ]
+        }
+      },
+      "RegexLimit": {
+        "description": [
+          "Завершение поиска из-за ограничения или недопустимой начальной позиции.",
+          "Search stopped due to a limit or invalid starting position."
+        ]
+      }
+    }
+  },
+  "std/collections": {
+    "intro": [
+      "Выберите операцию над массивом по ожидаемому результату. `filter` отбирает элементы, `map` преобразует их, `groupBy` сохраняет все повторы ключа, а `keyBy` оставляет последний элемент. Для изменения порядка есть варианты на месте и с отдельным результатом.",
+      "Choose array operations by the result you need. `filter` selects items, `map` transforms them, `groupBy` keeps all items per key and `keyBy` keeps the last. Reordering can be done in place or on a separate result."
+    ],
+    "calls": {
+      "len": {
+        "returns": [
+          "Длина значения. Для массива это число элементов, для строки — число кодовых единиц UTF-16.",
+          "Length of the value. Arrays count items and strings count UTF-16 code units."
+        ],
+        "params": {
+          "value": [
+            "Значение с поддержкой длины, например массив.",
+            "Value supporting a length operation, such as an array."
+          ]
+        }
+      },
+      "push": {
+        "returns": [
+          "Добавляет элемент в конец массива и увеличивает длину на один.",
+          "Appends one element and increases the array length by one."
+        ],
+        "params": {
+          "value": [
+            "Добавляемый элемент.",
+            "Item to add."
+          ]
+        }
+      },
+      "pushMove": {
+        "returns": [
+          "Перемещает элемент в конец массива. Используйте, когда исходное значение больше не нужно.",
+          "Moves an item to the end of the array. Use when the original value is no longer needed."
+        ],
+        "params": {
+          "value": [
+            "Перемещаемый элемент.",
+            "Element to move."
+          ]
+        }
+      },
+      "pushAll": {
+        "returns": [
+          "Добавляет копии всех элементов в конец, сохраняя порядок. Исходный массив доступен после вызова.",
+          "Appends copies of every item in order. The supplied array remains available."
+        ],
+        "params": {
+          "values": [
+            "Массив добавляемых элементов по ссылке.",
+            "Borrowed array of items to append."
+          ]
+        }
+      },
+      "pushAllMove": {
+        "returns": [
+          "Переносит в конец все элементы переданного массива, сохраняя их порядок.",
+          "Moves all items from the supplied array to the end in order."
+        ],
+        "params": {
+          "values": [
+            "Массив, который передаётся во владение операции.",
+            "Array consumed by this operation."
+          ]
+        }
+      },
+      "pop": {
+        "returns": [
+          "Удаляет и возвращает последний элемент. Пустой массив даёт `null`, как и удаление последнего значения `null`.",
+          "Removes and returns the last item. An empty array yields `null`, as does removing a trailing `null`."
+        ]
+      },
+      "shift": {
+        "returns": [
+          "Удаляет первый элемент и сдвигает остальные к началу. Для пустого массива возвращается `null`.",
+          "Removes and returns the first item, shifting the rest left. An empty array yields `null`."
+        ]
+      },
+      "at": {
+        "returns": [
+          "Копия элемента по индексу. Если компилятор доказал корректность индекса, тип выражения — `T`. Для непроверенного индекса обработайте `Result<T, BoundsError>`.",
+          "A copy of the indexed value. The expression has type `T` when the compiler proves the index is in bounds. Otherwise handle `Result<T, BoundsError>`."
+        ],
+        "params": {
+          "index": [
+            "Позиция от нуля. Отрицательное значение отсчитывается от конца, `-1` означает последний элемент.",
+            "Zero-based position. Negative values count from the end, with `-1` naming the last item."
+          ]
+        },
+        "errors": [
+          "Ошибка содержит исходный индекс и длину. `NegativeIndex` означает выход за начало после пересчёта, `PastEnd` — выход за конец.",
+          "The error includes the original index and length. `NegativeIndex` falls before the start after normalization, while `PastEnd` goes beyond the last item."
+        ]
+      },
+      "reserve": {
+        "returns": [
+          "Подготавливает ёмкость для будущих добавлений без изменения длины и содержимого.",
+          "Prepares space for future appends without changing length or contents."
+        ],
+        "params": {
+          "capacity": [
+            "Желаемая общая ёмкость в элементах.",
+            "Desired total item count, measured in elements."
+          ]
+        }
+      },
+      "capacity": {
+        "returns": [
+          "Текущая ёмкость хранения в элементах. Число уже добавленных элементов смотрите в `length`.",
+          "Current storage capacity in elements. See `length` for the count already present."
+        ]
+      },
+      "clear": {
+        "returns": [
+          "Удаляет все элементы, после чего длина равна нулю.",
+          "Removes every item and sets the length to zero."
+        ]
+      },
+      "swap": {
+        "returns": [
+          "Меняет местами два элемента без сдвига соседних.",
+          "Exchanges two items without shifting their neighbors."
+        ],
+        "params": {
+          "first": [
+            "Индекс первого элемента от нуля.",
+            "Zero-based index of the first item."
+          ],
+          "second": [
+            "Индекс второго элемента от нуля.",
+            "Zero-based index of the second item."
+          ]
+        },
+        "errors": [
+          "Выход за допустимые индексы вызывает `panic`. Если индекс получен извне, проверьте границы до изменения.",
+          "Out-of-range indices cause a `panic`. Check externally supplied indices before mutating the array."
+        ]
+      },
+      "move": {
+        "returns": [
+          "Перемещает элемент на другую позицию, сдвигая промежуточные элементы и сохраняя их относительный порядок.",
+          "Moves one item to a new position, shifting intervening items while preserving their relative order."
+        ],
+        "params": {
+          "from": [
+            "Исходный индекс от нуля.",
+            "Original zero-based index."
+          ],
+          "to": [
+            "Конечный индекс в пределах текущего массива.",
+            "Final index within the current array."
+          ]
+        },
+        "errors": [
+          "Выход за допустимые индексы вызывает `panic`. Если индекс получен извне, проверьте границы до изменения.",
+          "Out-of-range indices cause a `panic`. Check externally supplied indices before mutating the array."
+        ]
+      },
+      "reverse": {
+        "returns": [
+          "Разворачивает текущий массив на месте. Для получения отдельного результата используйте `toReversed`.",
+          "Reverses the current array in place. Use `toReversed` for a separate result."
+        ]
+      },
+      "slice": {
+        "returns": [
+          "Копия указанной части массива. Границы ограничиваются длиной, а пустой диапазон даёт `[]`. Без аргументов копируется весь массив.",
+          "Copy of the selected range. Bounds are clamped to the length and an empty range yields `[]`. With no arguments, copies the entire array."
+        ],
+        "params": {
+          "start": [
+            "Начальная позиция включительно. Отрицательное значение отсчитывается от конца.",
+            "Inclusive start. Negative positions count from the end."
+          ],
+          "end": [
+            "Конечная позиция без включения. По умолчанию соответствует длине массива.",
+            "Exclusive end. Defaults to the array length."
+          ]
+        }
+      },
+      "concat": {
+        "returns": [
+          "Новый массив из всех элементов первого массива, за которыми следуют элементы второго.",
+          "New array containing all items of the first array followed by those of the second."
+        ],
+        "params": {
+          "other": [
+            "Массив элементов того же типа для добавления справа.",
+            "Array of the same item type to append on the right."
+          ]
+        }
+      },
+      "fill": {
+        "returns": [
+          "Заполняет диапазон копиями значения, сохраняя длину массива. Без границ заменяет все элементы.",
+          "Fills a range with copies of a value without changing length. Omitting the bounds replaces every item."
+        ],
+        "params": {
+          "value": [
+            "Значение для каждой ячейки.",
+            "Value for each selected position."
+          ],
+          "start": [
+            "Начальная позиция включительно. Отрицательное значение отсчитывается от конца.",
+            "Inclusive start. Negative positions count from the end."
+          ],
+          "end": [
+            "Конечная позиция без включения. По умолчанию соответствует длине массива.",
+            "Exclusive end. Defaults to the array length."
+          ]
+        }
+      },
+      "copyWithin": {
+        "returns": [
+          "Копирует диапазон внутри массива с учётом перекрытия. Копирование заканчивается на границе массива, длина сохраняется.",
+          "Copies a range within the same array, accounting for overlaps. Copying stops at the end and preserves length."
+        ],
+        "params": {
+          "target": [
+            "Куда поместить первый скопированный элемент. Отрицательные значения отсчитываются от конца.",
+            "Destination for the first copied item. Negative positions count from the end."
+          ],
+          "start": [
+            "Начальная позиция включительно. Отрицательное значение отсчитывается от конца.",
+            "Inclusive start. Negative positions count from the end."
+          ],
+          "end": [
+            "Конечная позиция без включения. По умолчанию соответствует длине массива.",
+            "Exclusive end. Defaults to the array length."
+          ]
+        }
+      },
+      "splice": {
+        "returns": [
+          "Удалённые элементы в исходном порядке. Сам массив меняется, при наличии `values` на место удаления вставляются новые элементы.",
+          "Removed items in their original order. Mutates the array and inserts any supplied `values` at the edit position."
+        ],
+        "params": {
+          "start": [
+            "Позиция первой правки в массиве.",
+            "Position of the first edit in the array."
+          ],
+          "count": [
+            "Сколько элементов удалить. Для одной вставки передайте `0`.",
+            "Number of items to remove. Use `0` for insertion only."
+          ],
+          "values": [
+            "Новые элементы на месте удалённых, в заданном порядке.",
+            "New items to insert in place of the removed range, in the supplied order."
+          ]
+        }
+      },
+      "replaceRange": {
+        "returns": [
+          "Возвращает удалённый диапазон и вставляет заданные элементы на его место. Число новых элементов может отличаться от числа удалённых.",
+          "Returns the removed range and inserts the supplied items in its place. The inserted and removed counts may differ."
+        ],
+        "params": {
+          "start": [
+            "Позиция первой правки в массиве.",
+            "Position of the first edit in the array."
+          ],
+          "count": [
+            "Сколько элементов удалить. Для одной вставки передайте `0`.",
+            "Number of items to remove. Use `0` for insertion only."
+          ],
+          "values": [
+            "Новые элементы на месте удалённых, в заданном порядке.",
+            "New items to insert in place of the removed range, in the supplied order."
+          ]
+        }
+      },
+      "insert": {
+        "returns": [
+          "Вставляет один элемент перед заданной позицией и сдвигает хвост вправо.",
+          "Inserts one element before the chosen position and shifts subsequent elements right."
+        ],
+        "params": {
+          "index": [
+            "Позиция вставки. Индекс `0` помещает значение в начало.",
+            "Insertion position. Index `0` prepends the item."
+          ],
+          "value": [
+            "Добавляемый элемент.",
+            "Item to add."
+          ]
+        }
+      },
+      "unshift": {
+        "returns": [
+          "Вставляет элемент в начало массива. Прежний первый элемент, если он был, получает индекс `1`.",
+          "Prepends an item. The former first item, if any, moves to index `1`."
+        ],
+        "params": {
+          "value": [
+            "Добавляемый элемент.",
+            "Item to add."
+          ]
+        }
+      },
+      "includes": {
+        "returns": [
+          "`true` при наличии значения в выбранной части массива. Поиск `NaN` находит `NaN`.",
+          "`true` when the selected portion contains the value. Searching for `NaN` matches `NaN`."
+        ],
+        "params": {
+          "value": [
+            "Значение для поиска. Сравнение идёт от указанной позиции.",
+            "Value to locate from the specified position."
+          ],
+          "start": [
+            "Начальная позиция включительно. Отрицательное значение отсчитывается от конца.",
+            "Inclusive start. Negative positions count from the end."
+          ]
+        }
+      },
+      "indexOf": {
+        "returns": [
+          "Индекс первого совпадения при поиске вперёд через `==`. Если совпадений нет, возвращается `-1`.",
+          "First index found by scanning forward with `==`, or `-1` if absent."
+        ],
+        "params": {
+          "value": [
+            "Значение для поиска. Сравнение идёт от указанной позиции.",
+            "Value to locate from the specified position."
+          ],
+          "start": [
+            "Начальная позиция включительно. Отрицательное значение отсчитывается от конца.",
+            "Inclusive start. Negative positions count from the end."
+          ]
+        }
+      },
+      "lastIndexOf": {
+        "returns": [
+          "Индекс первого совпадения при поиске назад или `-1` при отсутствии значения.",
+          "First match found scanning backward, or `-1` when absent."
+        ],
+        "params": {
+          "value": [
+            "Значение для поиска. Сравнение идёт от указанной позиции.",
+            "Value to locate from the specified position."
+          ],
+          "start": [
+            "Начальная позиция обратного поиска. По умолчанию последний элемент. Отрицательные значения отсчитываются от конца.",
+            "Starting position for the backward search. Defaults to the last item. Negative values count from the end."
+          ]
+        }
+      },
+      "toReversed": {
+        "returns": [
+          "Массив в обратном порядке с сохранением исходного массива.",
+          "Reversed array with the original order left intact in the source."
+        ]
+      },
+      "toSpliced": {
+        "returns": [
+          "Новый массив после правки с оставшимися и вставленными элементами. Исходный массив сохраняется.",
+          "A new edited array containing retained and inserted items. The source remains unchanged."
+        ],
+        "params": {
+          "start": [
+            "Позиция первой правки в массиве.",
+            "Position of the first edit in the array."
+          ],
+          "count": [
+            "Сколько элементов удалить. Для одной вставки передайте `0`.",
+            "Number of items to remove. Use `0` for insertion only."
+          ],
+          "values": [
+            "Новые элементы на месте удалённых, в заданном порядке.",
+            "New items to insert in place of the removed range, in the supplied order."
+          ]
+        }
+      },
+      "with": {
+        "returns": [
+          "Новый массив с одной заменой по существующему индексу. Длина сохраняется.",
+          "New array with one existing item replaced. The length stays the same."
+        ],
+        "params": {
+          "index": [
+            "Позиция от нуля. Отрицательное значение отсчитывается от конца, `-1` означает последний элемент.",
+            "Zero-based position. Negative values count from the end, with `-1` naming the last item."
+          ],
+          "value": [
+            "Значение для указанной позиции.",
+            "Replacement at the chosen position."
+          ]
+        },
+        "errors": [
+          "Выход за допустимые индексы вызывает `panic`. Если индекс получен извне, проверьте границы до изменения.",
+          "Out-of-range indices cause a `panic`. Check externally supplied indices before mutating the array."
+        ]
+      },
+      "sort": {
+        "returns": [
+          "Устойчиво сортирует текущий массив на месте. Без функции сравнения значения идут по возрастанию, `NaN` помещаются в конец.",
+          "Stably sorts the array in place. Without a comparator, items are ascending with `NaN` values last."
+        ],
+        "params": {
+          "compare": [
+            "Сравнение двух элементов по ссылке. Верните отрицательное число, если первый идёт раньше, ноль при равенстве и положительное число, если позже.",
+            "Compare two borrowed items. Return a negative number to put the first earlier, zero for a tie and a positive number to put it later."
+          ]
+        }
+      },
+      "sortBy": {
+        "returns": [
+          "Сортирует массив на месте по функции сравнения или выделенному ключу. Равные элементы сохраняют исходный порядок.",
+          "Sorts the array in place by comparator or extracted key. Ties preserve original order."
+        ],
+        "params": {
+          "compare": [
+            "Сравнение двух элементов по ссылке. Верните отрицательное число, если первый идёт раньше, ноль при равенстве и положительное число, если позже.",
+            "Compare two borrowed items. Return a negative number to put the first earlier, zero for a tie and a positive number to put it later."
+          ],
+          "selector": [
+            "Извлекает сравнимый ключ по ссылке на элемент. Ключи вычисляются перед перестановкой.",
+            "Extracts a comparable key from a borrowed item. Keys are computed before rearrangement."
+          ]
+        }
+      },
+      "toSorted": {
+        "returns": [
+          "Новый устойчиво отсортированный массив. Без аргументов сортирует по возрастанию. Исходные данные сохраняют порядок.",
+          "A stably sorted array, preserving the order in the original. Ascending order is used by default."
+        ],
+        "params": {
+          "compare": [
+            "Сравнение двух элементов по ссылке. Верните отрицательное число, если первый идёт раньше, ноль при равенстве и положительное число, если позже.",
+            "Compare two borrowed items. Return a negative number to put the first earlier, zero for a tie and a positive number to put it later."
+          ]
+        }
+      },
+      "toSortedBy": {
+        "returns": [
+          "Отдельный массив, устойчиво отсортированный по вашей функции сравнения.",
+          "New array stably sorted by your comparator."
+        ],
+        "params": {
+          "compare": [
+            "Сравнение двух элементов по ссылке. Верните отрицательное число, если первый идёт раньше, ноль при равенстве и положительное число, если позже.",
+            "Compare two borrowed items. Return a negative number to put the first earlier, zero for a tie and a positive number to put it later."
+          ]
+        }
+      },
+      "trySort": {
+        "returns": [
+          "`Ok(null)` после устойчивой сортировки на месте. Перестановка выполняется только после успешного сравнения всех нужных пар.",
+          "`Ok(null)` after a stable in-place sort. Reordering starts only after all required comparisons succeed."
+        ],
+        "params": {
+          "compare": [
+            "Верните `Ok` со знаком сравнения двух элементов либо `Err` для остановки.",
+            "Return `Ok` with the signed comparison result or `Err` to stop."
+          ]
+        },
+        "errors": [
+          "При первом `Err` сравнения прекращаются, входной массив остаётся в прежнем порядке.",
+          "The first `Err` stops comparisons and leaves the input order unchanged."
+        ]
+      },
+      "tryToSorted": {
+        "returns": [
+          "`Ok` с новым отсортированным массивом. Исходный массив остаётся доступен в прежнем порядке.",
+          "`Ok` with a newly sorted array. The source remains available in its original order."
+        ],
+        "params": {
+          "compare": [
+            "Верните `Ok` со знаком сравнения двух элементов либо `Err` для остановки.",
+            "Return `Ok` with the signed comparison result or `Err` to stop."
+          ]
+        },
+        "errors": [
+          "При первом `Err` сравнения прекращаются, входной массив остаётся в прежнем порядке.",
+          "The first `Err` stops comparisons and leaves the input order unchanged."
+        ]
+      },
+      "join": {
+        "returns": [
+          "Строка из всех элементов. Пустой массив даёт пустую строку. Разделитель ставится только между элементами.",
+          "Text combining every item. An empty array gives an empty string. The separator appears only between elements."
+        ],
+        "params": {
+          "separator": [
+            "Текст между элементами, по умолчанию запятая без пробела. Для склейки передайте `\"\"`.",
+            "Text between items, defaulting to a comma without spaces. Pass `\"\"` for direct concatenation."
+          ]
+        }
+      },
+      "map": {
+        "returns": [
+          "Массив той же длины с результатом преобразования каждого элемента в исходном порядке.",
+          "Array of the same length with a transformed result for each item in original order."
+        ],
+        "params": {
+          "callback": [
+            "Преобразует элемент в новое значение. При необходимости принимает индекс и исходный массив по ссылке.",
+            "Converts an item to a new value. It can also take the item index and a reference to the original array."
+          ]
+        }
+      },
+      "filter": {
+        "returns": [
+          "Новый массив подходящих элементов в прежнем порядке. При уточняющем условии тип результата сужается до `U[]`.",
+          "New array of matching items in order. A narrowing predicate produces `U[]`."
+        ],
+        "params": {
+          "callback": [
+            "Проверка с возможным уточнением типа через `value is U`. Перегрузки также принимают индекс и ссылку на массив.",
+            "Predicate that may narrow the type with `value is U`. Overloads also take the index and an array reference."
+          ]
+        }
+      },
+      "reduce": {
+        "returns": [
+          "Накопленное значение после обхода от первого элемента к последнему.",
+          "Accumulated value after visiting items from first to last."
+        ],
+        "params": {
+          "callback": [
+            "Получает накопленное значение и очередной элемент, при необходимости индекс и исходный массив. Возвращает следующее накопленное значение.",
+            "Takes the accumulator and an item, optionally its index and the source array. Returns the next accumulator."
+          ],
+          "initial": [
+            "Начальное значение и результат для пустого массива.",
+            "Starting value and the result for an empty array."
+          ]
+        }
+      },
+      "reduceRight": {
+        "returns": [
+          "Накопленное значение после обхода с конца массива. Индексы в обработчике относятся к исходному массиву.",
+          "Accumulated value after visiting items from right to left. Callback indices refer to the original array."
+        ],
+        "params": {
+          "callback": [
+            "Получает накопленное значение и очередной элемент, при необходимости индекс и исходный массив. Возвращает следующее накопленное значение.",
+            "Takes the accumulator and an item, optionally its index and the source array. Returns the next accumulator."
+          ],
+          "initial": [
+            "Начальное значение и результат для пустого массива.",
+            "Starting value and the result for an empty array."
+          ]
+        }
+      },
+      "forEach": {
+        "returns": [
+          "Вызывает обработчик в исходном порядке. Для сбора возвращаемых значений используйте `map`.",
+          "Invokes the callback in input order. Use `map` to collect return values."
+        ],
+        "params": {
+          "callback": [
+            "Действие для каждого элемента. Может принимать его индекс и ссылку на массив.",
+            "Action to run for each item, optionally with the index and a reference to the array."
+          ]
+        }
+      },
+      "some": {
+        "returns": [
+          "`true` на первом совпадении, `false` для пустого массива.",
+          "`true` on the first match, or `false` for an empty array."
+        ],
+        "params": {
+          "callback": [
+            "Проверка элемента. В перегрузках доступны также его индекс от нуля и ссылка на исходный массив.",
+            "Predicate for each item. Overloads also receive its zero-based index and the original array by reference."
+          ]
+        }
+      },
+      "every": {
+        "returns": [
+          "`false` на первом нарушении условия, `true` для пустого массива.",
+          "`false` on the first failed test, or `true` for an empty array."
+        ],
+        "params": {
+          "callback": [
+            "Проверка элемента. В перегрузках доступны также его индекс от нуля и ссылка на исходный массив.",
+            "Predicate for each item. Overloads also receive its zero-based index and the original array by reference."
+          ]
+        }
+      },
+      "find": {
+        "returns": [
+          "Первый подходящий элемент или `null`. Обход останавливается после первого совпадения.",
+          "First matching item or `null`. Stops scanning on the first match."
+        ],
+        "params": {
+          "callback": [
+            "Проверка с возможным уточнением типа через `value is U`. Перегрузки также принимают индекс и ссылку на массив.",
+            "Predicate that may narrow the type with `value is U`. Overloads also take the index and an array reference."
+          ]
+        }
+      },
+      "findIndex": {
+        "returns": [
+          "Индекс первого подходящего элемента от нуля или `-1`, если таких элементов нет.",
+          "Zero-based index of the first matching item, or `-1` when no item matches."
+        ],
+        "params": {
+          "callback": [
+            "Проверка элемента. В перегрузках доступны также его индекс от нуля и ссылка на исходный массив.",
+            "Predicate for each item. Overloads also receive its zero-based index and the original array by reference."
+          ]
+        }
+      },
+      "findLast": {
+        "returns": [
+          "Последний подходящий элемент или `null`. Проверка начинается с конца массива.",
+          "Last matching item or `null`. Checks begin at the end of the array."
+        ],
+        "params": {
+          "callback": [
+            "Проверка с возможным уточнением типа через `value is U`. Перегрузки также принимают индекс и ссылку на массив.",
+            "Predicate that may narrow the type with `value is U`. Overloads also take the index and an array reference."
+          ]
+        }
+      },
+      "findLastIndex": {
+        "returns": [
+          "Индекс последнего совпадения в исходном массиве или `-1` при отсутствии совпадений.",
+          "Original index of the last matching item, or `-1` when none match."
+        ],
+        "params": {
+          "callback": [
+            "Проверка элемента. В перегрузках доступны также его индекс от нуля и ссылка на исходный массив.",
+            "Predicate for each item. Overloads also receive its zero-based index and the original array by reference."
+          ]
+        }
+      },
+      "flat": {
+        "returns": [
+          "Объединяет один уровень вложенных массивов по порядку. Пустые вложенные массивы не добавляют элементов.",
+          "Flattens one array level in order. Empty nested arrays contribute no items."
+        ]
+      },
+      "flatMap": {
+        "returns": [
+          "Один массив из результатов обработчика, соединённых в порядке обхода.",
+          "One array joining the callback results in traversal order."
+        ],
+        "params": {
+          "callback": [
+            "Возвращает массив из нуля или более значений. Доступны перегрузки с индексом и исходным массивом.",
+            "Returns an array of zero or more values. Overloads can also receive the index and source array."
+          ]
+        }
+      },
+      "filterMap": {
+        "returns": [
+          "Преобразованные элементы без результатов `null`. Подходит для чтения лишь тех строк, которые удалось разобрать.",
+          "Transformed items excluding `null` results. Useful for keeping only rows that parse successfully."
+        ],
+        "params": {
+          "callback": [
+            "Возвращает преобразованное значение или `null`, чтобы пропустить элемент.",
+            "Returns the transformed value or `null` to skip the item."
+          ]
+        }
+      },
+      "partition": {
+        "returns": [
+          "Две группы в одном проходе. `matching` содержит прошедшие проверку элементы, `rest` содержит остальные. Порядок внутри групп сохраняется.",
+          "Two groups in one pass. `matching` contains items that passed and `rest` contains the others. Both preserve input order."
+        ],
+        "params": {
+          "callback": [
+            "Для каждого элемента верните `true`, чтобы поместить его в `matching`.",
+            "Return `true` for an item to place it in `matching`."
+          ]
+        }
+      },
+      "uniqueBy": {
+        "returns": [
+          "Первый элемент каждого уникального ключа в порядке встречи. Позднейшие повторы пропускаются.",
+          "First item for each distinct key in encounter order. Later duplicates are skipped."
+        ],
+        "params": {
+          "key": [
+            "Функция, которая определяет уникальность элемента по его ключу.",
+            "Function extracting the key that determines item uniqueness."
+          ]
+        }
+      },
+      "associateBy": {
+        "returns": [
+          "Таблица с одним элементом на ключ. Последний элемент с повторяющимся ключом обновляет значение, сохраняя позицию ключа.",
+          "Map with one item per key. The last item for a repeated key updates the value without changing the key’s position."
+        ],
+        "params": {
+          "selector": [
+            "Извлекает из элемента ключ, например строковый идентификатор.",
+            "Extracts a key from an item, such as a string ID."
+          ]
+        }
+      },
+      "mergeBy": {
+        "returns": [
+          "Две страницы в одном массиве без повторов внутри страниц и между ними. Для каждого ключа остаётся первое значение.",
+          "One array combining two pages and removing duplicates within and across them. The first item for each key wins."
+        ],
+        "params": {
+          "other": [
+            "Вторая страница, обработанная после первой.",
+            "Second page, processed after the first."
+          ],
+          "key": [
+            "Функция, которая определяет уникальность элемента по его ключу.",
+            "Function extracting the key that determines item uniqueness."
+          ]
+        }
+      },
+      "groupBy": {
+        "returns": [
+          "Таблица массивов по ключам. Все элементы с одинаковым ключом остаются в своей группе по порядку.",
+          "Map from keys to arrays. All items with a matching key stay in encounter order within that group."
+        ],
+        "params": {
+          "selector": [
+            "Извлекает из элемента ключ, например строковый идентификатор.",
+            "Extracts a key from an item, such as a string ID."
+          ]
+        }
+      },
+      "keyBy": {
+        "returns": [
+          "Таблица по ключу каждого элемента. Поздняя запись заменяет значение при совпадении ключей. Для сохранения всех совпадений используйте `groupBy`.",
+          "Map indexed by each item’s key. A later duplicate replaces the value. Use `groupBy` to keep every match."
+        ],
+        "params": {
+          "selector": [
+            "Извлекает из элемента ключ, например строковый идентификатор.",
+            "Extracts a key from an item, such as a string ID."
+          ]
+        }
+      },
+      "indexBy": {
+        "returns": [
+          "Индекс `Map<K, T>` для поиска по вычисляемому ключу. При повторе используется последнее значение, как у `keyBy`.",
+          "A `Map<K, T>` index for lookup by computed key. Repeated keys retain the last value as in `keyBy`."
+        ],
+        "params": {
+          "selector": [
+            "Извлекает из элемента ключ, например строковый идентификатор.",
+            "Extracts a key from an item, such as a string ID."
+          ]
+        }
+      },
+      "minBy": {
+        "returns": [
+          "Первый элемент с наименьшим ключом или `null` для пустого массива.",
+          "First item with the smallest key, or `null` for an empty array."
+        ],
+        "params": {
+          "selector": [
+            "Извлекает сравнимый ключ для выбора элемента.",
+            "Extracts a comparable key for choosing an item."
+          ]
+        }
+      },
+      "maxBy": {
+        "returns": [
+          "Первый элемент с наибольшим ключом или `null` для пустого массива.",
+          "First item with the largest key, or `null` for an empty array."
+        ],
+        "params": {
+          "selector": [
+            "Извлекает сравнимый ключ для выбора элемента.",
+            "Extracts a comparable key for choosing an item."
+          ]
+        }
+      },
+      "keys": {
+        "returns": [
+          "Итератор индексов от нуля до сохранённой длины без включения. Последующие добавления не расширяют диапазон.",
+          "Iterator over indices from zero up to the captured length, exclusive. Later appends do not extend the range."
+        ]
+      },
+      "values": {
+        "returns": [
+          "Итератор копии массива. Последующие изменения оригинала не меняют порядок обхода.",
+          "Iterator over an array snapshot. Later source changes leave the iteration order intact."
+        ]
+      },
+      "entries": {
+        "returns": [
+          "Итератор пар `Entry` из копии массива. У каждой пары есть исходный индекс и значение.",
+          "Iterator of `Entry` pairs from an array snapshot. Each pair carries the original index and value."
+        ]
+      },
+      "ArrayIterator.next": {
+        "returns": [
+          "`Iteration.Item` с копией очередного значения либо `Iteration.Done`. Элемент `null` остаётся отдельным результатом `Item(null)`.",
+          "`Iteration.Item` containing a copy of the next value or `Iteration.Done`. A `null` element is a separate `Item(null)` result."
+        ]
+      },
+      "ArrayIterator.collect": {
+        "returns": [
+          "Все ещё не прочитанные значения в виде массива. Вызов забирает итератор.",
+          "All unread values in an array. Consumes the iterator."
+        ]
+      },
+      "EntryIterator.next": {
+        "returns": [
+          "Следующая пара индекса и значения внутри `Iteration.Item` или `Iteration.Done` в конце.",
+          "Next index and value pair in `Iteration.Item`, or `Iteration.Done` at the end."
+        ]
+      },
+      "EntryIterator.collect": {
+        "returns": [
+          "Оставшиеся пары в исходном порядке. Их индексы сохраняются даже после нескольких вызовов `next`.",
+          "Remaining pairs in original order. Indices stay unchanged even after previous `next` calls."
+        ]
+      },
+      "IndexIterator.next": {
+        "returns": [
+          "Следующий индекс от нуля в `Iteration.Item` или `Iteration.Done` при достижении сохранённой длины.",
+          "Next zero-based index in `Iteration.Item`, or `Iteration.Done` after reaching the saved length."
+        ]
+      },
+      "IndexIterator.collect": {
+        "returns": [
+          "Все оставшиеся индексы в одном массиве, без ранее прочитанных позиций.",
+          "All remaining indices in one array, excluding positions already read."
+        ]
+      }
+    },
+    "types": {
+      "BoundsError": {
+        "description": [
+          "Границы массива и исходный индекс при неудачном чтении через `at`.",
+          "Array bounds and requested index when `at` fails."
+        ],
+        "members": {
+          "index": [
+            "Индекс до пересчёта отрицательных позиций.",
+            "Requested index before normalizing negative positions."
+          ],
+          "length": [
+            "Число элементов во время проверки.",
+            "Item count when the bounds were checked."
+          ],
+          "kind": [
+            "Какую границу пересёк индекс после пересчёта.",
+            "Which bound the normalized index crossed."
+          ]
+        }
+      },
+      "BoundsErrorKind": {
+        "description": [
+          "Направление выхода за границы.",
+          "Which way an index was out of bounds."
+        ],
+        "members": {
+          "NegativeIndex": [
+            "После пересчёта индекс меньше нуля.",
+            "The normalized index is below zero."
+          ],
+          "PastEnd": [
+            "Индекс равен длине или превышает её.",
+            "The index is equal to or greater than the length."
+          ]
+        }
+      },
+      "Entry": {
+        "description": [
+          "Позиция и значение одного элемента при обходе.",
+          "Position and value of one item during iteration."
+        ],
+        "members": {
+          "index": [
+            "Исходный индекс от нуля.",
+            "Original zero-based index."
+          ],
+          "value": [
+            "Копия элемента по этому индексу.",
+            "Copy of the item at that index."
+          ]
+        }
+      },
+      "Iteration": {
+        "description": [
+          "Результат одного шага обхода.",
+          "Outcome of one iteration step."
+        ],
+        "members": {
+          "Item": [
+            "Очередной элемент, в том числе если его значение равно `null`.",
+            "Next item, including when its value is `null`."
+          ],
+          "Done": [
+            "Больше элементов нет.",
+            "No items remain."
+          ]
+        }
+      },
+      "Partition": {
+        "description": [
+          "Две упорядоченные группы из `partition`.",
+          "Two ordered groups from `partition`."
+        ],
+        "members": {
+          "matching": [
+            "Элементы, для которых условие истинно.",
+            "Items satisfying the predicate."
+          ],
+          "rest": [
+            "Элементы, для которых условие ложно.",
+            "Items failing the predicate."
+          ]
+        }
+      },
+      "ArrayIterator": {
+        "description": [
+          "Последовательное чтение значений из копии массива.",
+          "Sequential reading of values from an array snapshot."
+        ]
+      },
+      "EntryIterator": {
+        "description": [
+          "Последовательное чтение индексов и значений из копии массива.",
+          "Sequential reading of indices and values from an array snapshot."
+        ]
+      },
+      "IndexIterator": {
+        "description": [
+          "Перебор индексов до сохранённой длины массива.",
+          "Traverses indices up to the captured array length."
+        ]
+      }
+    }
   }
 }
