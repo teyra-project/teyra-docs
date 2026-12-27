@@ -1,0 +1,21 @@
+import { print } from "std/io";
+import { DeviceSnapshot, nativeScopedDevice } from "std/system/device";
+
+fn main() {
+    const device = nativeScopedDevice();
+    match device.refresh() {
+        Err(error) => {
+            print(error.message);
+            return;
+        },
+        Ok(_) => {}
+    }
+
+    print(device.summary());
+    match device.state() {
+        info: DeviceSnapshot => {
+            print(info.architecture);
+        },
+        null => {}
+    }
+}

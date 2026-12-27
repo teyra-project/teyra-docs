@@ -89,5 +89,142 @@
       "`null` and `0.0` are both valid and distinct. A reading of `75.0` fails with `InvalidOptions` and the last valid zero stays in the cache."
     ],
     "guide": "system/signals"
+  },
+  {
+    "module": "std/system/network",
+    "symbols": [
+      "nativeNetworkAdapter",
+      "networkTypeName"
+    ],
+    "question": [
+      "Как выбрать режим синхронизации до отправки файлов?",
+      "How do I pick a sync mode before sending files?"
+    ],
+    "answer": [
+      "Прочитайте состояние сети у ОС. Без подключения оставьте задачу в очереди. Если система пометила сеть как дорогую, передавайте только текст. При неизвестной доступности интернета разумно начать с небольшого запроса.",
+      "Read the OS network state. Queue work while disconnected. If the OS flags an expensive connection, send only text. Start with a small request when internet reachability is unknown."
+    ],
+    "file": "main/recipe-power-network-sync.te",
+    "expect": [
+      "Программа печатает рекомендацию и не отправляет файлы. Например, для мобильной сети с `expensive = true` она выведет `cellular / sync text only`.",
+      "The program prints a recommendation without sending files. A cellular link with `expensive = true` prints `cellular / sync text only`."
+    ],
+    "guide": "system/signals"
+  },
+  {
+    "module": "std/system/network",
+    "symbols": [
+      "tcpReachabilityAdapter"
+    ],
+    "question": [
+      "Как узнать, слушает ли локальный редактор свой TCP-порт?",
+      "Is the local editor listening on its TCP port?"
+    ],
+    "answer": [
+      "На компьютере проверьте `127.0.0.1` и порт `8080` с пределом ожидания 350 мс. Используйте порт своего сервиса. Проверка синхронная, поэтому в интерфейсе выполняйте её вне отрисовки.",
+      "On desktop, probe `127.0.0.1` on port `8080` with a 350 ms timeout. Substitute your service’s port. The call is synchronous, so keep it outside UI rendering."
+    ],
+    "file": "main/recipe-power-network-local.te",
+    "expect": [
+      "При открытом порте появится `Editor port open`. Если никто не слушает, появится `Editor port unreachable`. Это результат для одного адреса, по нему нельзя судить обо всей сети.",
+      "An accepting socket produces `Editor port open`. Without a listener you see `Editor port unreachable`. The result applies only to that endpoint."
+    ],
+    "guide": "system/signals"
+  },
+  {
+    "module": "std/system/network",
+    "symbols": [
+      "scopedNetwork",
+      "validateNetworkState",
+      "ScopedNetwork.state",
+      "ScopedNetwork.summary",
+      "ScopedNetwork.watch",
+      "ScopedNetwork.refresh",
+      "NetworkSubscription.active",
+      "NetworkSubscription.cancel"
+    ],
+    "question": [
+      "Как возобновить загрузку, когда у Wi-Fi появился интернет?",
+      "How can I resume uploads once Wi-Fi has internet access?"
+    ],
+    "answer": [
+      "В тесте Wi-Fi остаётся подключённым. Меняется только `internetReachable`. Сначала значение неизвестно, а затем подтверждено. Обработчик считает запуски загрузки, чтобы проверить поведение без сетевых запросов.",
+      "Keep Wi-Fi connected in the test and change only `internetReachable` from unknown to confirmed. The handler counts upload starts so the test needs no network requests."
+    ],
+    "file": "main/recipe-power-network-watch-test.te",
+    "expect": [
+      "Сводка меняется с `wifi unknown` на `wifi reachable`. Повторный снимок не добавляет вторую загрузку. При завершении работы подписка снимается.",
+      "The summary changes from `wifi unknown` to `wifi reachable`. Repeating the snapshot does not start a second upload. The listener is cancelled at the end."
+    ],
+    "guide": "system/signals"
+  },
+  {
+    "module": "std/system/device",
+    "symbols": [
+      "nativeDeviceAdapter"
+    ],
+    "question": [
+      "Сколько фоновых задач запустить на этом устройстве?",
+      "How many background workers should I start on this device?"
+    ],
+    "answer": [
+      "Прочитайте число процессоров один раз при настройке очереди. В примере оставляем один процессор для других задач, если их несколько, и ограничиваем число исполнителей четырьмя. Это правило приложения, его можно заменить после замеров.",
+      "Read the processor count once when configuring a queue. This policy leaves one processor for other work when possible and caps workers at four. Tune the policy after measuring your workload."
+    ],
+    "file": "main/recipe-power-device-workers.te",
+    "expect": [
+      "Для восьми процессоров функция вернёт `4`, для трёх — `2`. Если число неизвестно или чтение завершилось ошибкой, сохранится один исполнитель.",
+      "With eight processors the function returns `4`, with three it returns `2`. It falls back to one worker on a missing count or read failure."
+    ],
+    "guide": "system/signals"
+  },
+  {
+    "module": "std/system/device",
+    "symbols": [
+      "nativeScopedDevice",
+      "ScopedDevice.refresh",
+      "ScopedDevice.summary",
+      "ScopedDevice.state"
+    ],
+    "question": [
+      "Как показать платформу, версию ОС и архитектуру на экране поддержки?",
+      "How do I display the platform, OS version and architecture on a support screen?"
+    ],
+    "answer": [
+      "Выполните одно системное чтение. Получите строку диагностики из `summary()`, а для архитектуры используйте типизированный снимок из того же кэша. При сбое покажите сообщение ОС.",
+      "Refresh once. Use `summary()` for the diagnostics line and the typed snapshot from the same cache for the architecture. Surface the OS error if the read fails."
+    ],
+    "file": "main/recipe-power-device-support.te",
+    "expect": [
+      "На компьютере без доступного имени модели можно увидеть `macos desktop model=unknown` с версией ОС и отдельную строку `aarch64`. Данные зависят от хоста.",
+      "A computer with no reported model might show `macos desktop model=unknown` followed by the OS version and a separate `aarch64` line. The values depend on the host."
+    ],
+    "guide": "system/signals"
+  },
+  {
+    "module": "std/system/device",
+    "symbols": [
+      "deviceInfo",
+      "deviceChanged",
+      "scopedDevice",
+      "ScopedDevice.watch",
+      "ScopedDevice.refresh",
+      "DeviceSubscription.active",
+      "DeviceSubscription.cancel"
+    ],
+    "question": [
+      "Как обновить подпись версии ОС, если хост сообщил её позже?",
+      "How can I fill in the OS version when the host supplies it later?"
+    ],
+    "answer": [
+      "Соберите два описания одного телефона и преобразуйте их в снимки. В тесте источник сначала не знает версию ОС. При втором обновлении он сообщает версию, и слушатель меняет только подпись.",
+      "Build two descriptions of the same phone and convert them to snapshots. The test source starts without an OS version. A second refresh supplies the version and the listener updates the label."
+    ],
+    "file": "main/recipe-power-device-watch-test.te",
+    "expect": [
+      "Изменение одного поля обнаруживается даже при прежней платформе. Сначала подпись равна `unknown`, затем `15`. Тест не требует телефона.",
+      "The single-field change is detected even though the platform stays the same. The label goes from `unknown` to `15`. No phone is required."
+    ],
+    "guide": "system/signals"
   }
 ]

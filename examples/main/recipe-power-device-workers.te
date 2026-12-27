@@ -1,0 +1,17 @@
+import { print } from "std/io";
+import { nativeDeviceAdapter } from "std/system/device";
+
+fn workerCount(): u64 {
+    const adapter = nativeDeviceAdapter();
+    const device = adapter.read() else return u64(1);
+    const count = device.processors ?? u64(1);
+    if count < u64(2) {
+        return u64(1);
+    }
+
+    return count > u64(4) ? u64(4) : count - u64(1);
+}
+
+fn main() {
+    print(workerCount());
+}

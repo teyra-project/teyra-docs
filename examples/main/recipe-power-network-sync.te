@@ -1,0 +1,30 @@
+import { print } from "std/io";
+import { nativeNetworkAdapter, networkTypeName } from "std/system/network";
+import { SdkError } from "std/ui/resources";
+
+fn syncPolicy(): Result<string, SdkError> {
+    const adapter = nativeNetworkAdapter()?;
+    const link = adapter.read()?;
+    if !link.connected {
+        return Ok("Queue until connected");
+    }
+
+    const name = networkTypeName(link.kind);
+    if link.expensive {
+        return Ok(name + " / sync text only");
+    }
+
+    return match link.internetReachable {
+        reachable: bool => Ok(reachable ? "Try full sync" : "Retry later"),
+        null => Ok("Try one small request")
+    };
+}
+
+fn main() {
+    const advice = match syncPolicy() {
+        Ok(value) => value,
+        Err(error) => error.message
+    };
+
+    print(advice);
+}

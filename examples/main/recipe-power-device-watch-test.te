@@ -1,0 +1,55 @@
+import { read, share, write } from "std/memory";
+import { Platform } from "std/platform";
+import {
+    DeviceAdapter,
+    deviceChanged,
+    deviceInfo,
+    scopedDevice
+} from "std/system/device";
+import { expect } from "std/testing";
+import { DeviceInfo, DeviceType } from "std/ui/device";
+
+fn phone(version: string | null): DeviceInfo => new DeviceInfo {
+    platform: Platform.Android,
+    architecture: "aarch64",
+    deviceType: DeviceType.Phone,
+    model: null,
+    manufacturer: null,
+    osVersion: version,
+    processors: null,
+    physicalMemory: null
+};
+
+test "show the OS version once the host supplies it" {
+    const pending = phone(null);
+    const complete = phone("15");
+    const before = deviceInfo(&pending);
+    const after = deviceInfo(&complete);
+    expect(deviceChanged(&before, &after)).toBeTrue();
+    const ready = share(false);
+    const device = scopedDevice(
+        new DeviceAdapter {
+            read: () => {
+                const info = phone(read(ready, available => available ? "15" : null));
+                return Ok(deviceInfo(&info));
+            }
+        }
+    );
+    const label = share("pending");
+    const listener = device.watch(
+        snapshot => {
+            write(label, value => {
+                value = snapshot.osVersion ?? "unknown";
+            });
+        }
+    );
+    expect(listener.active()).toBeTrue();
+    device.refresh() else return Err("first read failed");
+    expect(read(label, value => value)).toBe("unknown");
+    write(ready, available => {
+        available = true;
+    });
+    device.refresh() else return Err("second read failed");
+    expect(read(label, value => value)).toBe("15");
+    expect(listener.cancel()).toBeTrue();
+}

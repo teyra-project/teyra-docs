@@ -1,0 +1,18 @@
+import { print } from "std/io";
+import { tcpReachabilityAdapter } from "std/system/network";
+import { SdkError } from "std/ui/resources";
+
+fn canReachEditor(): Result<bool, SdkError> {
+    const probe = tcpReachabilityAdapter("127.0.0.1", 8080, 350)?;
+    const result = probe.read()?;
+    return Ok(result.connected);
+}
+
+fn main() {
+    const status = match canReachEditor() {
+        Ok(connected) => connected ? "Editor port open" : "Editor port unreachable",
+        Err(error) => error.message
+    };
+
+    print(status);
+}

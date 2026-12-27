@@ -1,0 +1,49 @@
+import { read, share, write } from "std/memory";
+import {
+    NetworkAdapter,
+    NetworkState,
+    NetworkType,
+    scopedNetwork,
+    validateNetworkState
+} from "std/system/network";
+import { expect } from "std/testing";
+
+fn wifi(reachable: bool | null): NetworkState => new NetworkState {
+    connected: true,
+    kind: NetworkType.Wifi,
+    internetReachable: reachable,
+    expensive: false
+};
+
+test "resume uploads after Wi-Fi gains internet access" {
+    const initial = wifi(null);
+    validateNetworkState(&initial) else return Err("invalid Wi-Fi reading");
+    const online = share(false);
+    const network = scopedNetwork(
+        new NetworkAdapter {
+            read: () => Ok(wifi(read(online, ready => ready ? true : null)))
+        }
+    );
+    const uploads = share(0);
+    const listener = network.watch(
+        link => {
+            if link.internetReachable ?? false {
+                write(uploads, count => {
+                    count += 1;
+                });
+            }
+        }
+    );
+    expect(listener.active()).toBeTrue();
+    network.refresh() else return Err("initial read failed");
+    expect(network.summary()).toBe("wifi unknown");
+    expect(network.state().connected).toBeTrue();
+    write(online, ready => {
+        ready = true;
+    });
+    network.refresh() else return Err("update failed");
+    network.refresh() else return Err("repeat failed");
+    expect(network.summary()).toBe("wifi reachable");
+    expect(read(uploads, count => count)).toBe(1);
+    expect(listener.cancel()).toBeTrue();
+}

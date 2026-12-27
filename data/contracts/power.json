@@ -116,5 +116,239 @@
         ]
       }
     }
+  },
+  "std/system/network": {
+    "intro": [
+      "Планируйте синхронизацию по данным ОС. Для конкретного сервиса можно отдельно проверить TCP-порт. Успешное подключение к порту не гарантирует успешного HTTP-запроса, поэтому обрабатывайте ошибки самого запроса.",
+      "Use the OS network state to schedule synchronization. To check one service, probe its TCP port separately. An open port cannot guarantee a successful HTTP response, so handle errors on the actual request."
+    ],
+    "calls": {
+      "networkTypeName": {
+        "params": {
+          "value": [
+            "Тип подключения из поля `kind`.",
+            "The connection type from the `kind` field."
+          ]
+        },
+        "returns": [
+          "Короткое имя для журнала. Возможные значения — `none`, `wifi`, `cellular`, `ethernet`, `bluetooth`, `vpn` и `other`.",
+          "A short log label chosen from `none`, `wifi`, `cellular`, `ethernet`, `bluetooth`, `vpn` and `other`."
+        ]
+      },
+      "nativeNetworkAdapter": {
+        "returns": [
+          "Адаптер состояния ОС на macOS, iOS, Android, Linux и Windows. Вызов `read()` возвращает тип сети и оценку доступности интернета. `expensive` зависит от возможностей платформы. Значение `false` само по себе не гарантирует бесплатный трафик.",
+          "An OS network adapter for macOS, iOS, Android, Linux and Windows. Its `read()` returns the link type and estimated internet reachability. The `expensive` flag depends on platform support. A value of `false` alone does not guarantee unmetered traffic."
+        ],
+        "errors": [
+          "Если источник ОС недоступен, создание или последующее чтение может вернуть `Unavailable`. Например, на Linux нужен доступ к NetworkManager, на Android нужен JNI хоста.",
+          "Creation or a later read may return `Unavailable` if the OS source cannot be accessed. Linux needs NetworkManager access, for example, and Android needs the host JNI environment."
+        ]
+      },
+      "tcpReachabilityAdapter": {
+        "params": {
+          "host": [
+            "Числовой IPv4-адрес из четырёх октетов, например `127.0.0.1`. Конструктор проверяет только длину от 1 до 255. Разрешения DNS-имён при чтении нет.",
+            "A dotted numeric IPv4 address such as `127.0.0.1`. Construction checks only the length of 1–255. Reads do not resolve DNS names."
+          ],
+          "port": [
+            "Порт TCP от `1` до `65535` включительно.",
+            "TCP port from `1` through `65535` inclusive."
+          ],
+          "timeoutMillis": [
+            "Предел ожидания одного подключения в миллисекундах от `50` до `30000` включительно.",
+            "Timeout for a single connection attempt in milliseconds, from `50` through `30000` inclusive."
+          ]
+        },
+        "returns": [
+          "На macOS, Windows и Linux создаёт источник для одного адреса. Каждый `read()` пробует установить TCP-соединение и сразу закрывает его. При успехе тип равен `Other`, оба флага доступности равны `true`.",
+          "Creates a single-endpoint probe on macOS, Windows and Linux. Each `read()` attempts a TCP connection and immediately closes it. On success the type is `Other` and both connectivity flags are `true`."
+        ],
+        "errors": [
+          "При создании неверные границы дают `InvalidOptions`, неподдерживаемая цель даёт `Unavailable`. Ошибку подключения, тайм-аут или неверный формат IPv4 чтение передаёт как успешный снимок с `connected = false`.",
+          "Construction returns `InvalidOptions` for out-of-bounds arguments and `Unavailable` on unsupported targets. A connection failure, timeout or malformed IPv4 address becomes a successful reading with `connected = false`."
+        ]
+      },
+      "validateNetworkState": {
+        "params": {
+          "value": [
+            "Состояние источника. При `connected = false` укажите `NetworkType.None`, а при `true` конкретный тип или `Other`.",
+            "Source state. Set `kind` to `NetworkType.None` when `connected = false` and to a link type or `Other` when connected."
+          ]
+        },
+        "returns": [
+          "`Ok(null)`, если `connected` и `kind` согласованы. Доступность интернета и стоимость трафика не проверяются.",
+          "`Ok(null)` if `connected` and `kind` agree. Internet reachability and cost are left unchecked."
+        ],
+        "errors": [
+          "`ErrorCode.InvalidOptions` при несовместимых значениях этих двух полей.",
+          "`ErrorCode.InvalidOptions` if the two fields contradict each other."
+        ]
+      },
+      "scopedNetwork": {
+        "params": {
+          "adapter": [
+            "Источник снимков `NetworkState`. Для теста подставьте функцию `read` с управляемыми ответами.",
+            "A source of `NetworkState` readings. Supply a controllable `read` function for tests."
+          ]
+        },
+        "returns": [
+          "Наблюдатель со своим кэшем и подписками. Пока `refresh()` не завершился успешно, исходное значение `connected = false` ничего не говорит о состоянии сети.",
+          "A monitor with its own cache and listeners. Until a successful `refresh()` the initial `connected = false` says nothing about the actual connection."
+        ]
+      },
+      "ScopedNetwork.state": {
+        "returns": [
+          "Копия кэша без нового запроса. Поле `internetReachable` принимает `true`, `false` или `null`, если оценки ещё нет.",
+          "A copy of the cache without a new query. The `internetReachable` field can be `true`, `false` or `null` when no estimate is available."
+        ]
+      },
+      "ScopedNetwork.watch": {
+        "params": {
+          "body": [
+            "Синхронно получает заимствованный снимок при изменении любого поля, в том числе только `expensive` или `internetReachable`.",
+            "Receives a borrowed reading synchronously when any field changes, even if only `expensive` or `internetReachable` changes."
+          ]
+        },
+        "returns": [
+          "Подписка без автоматического опроса и начального вызова. При возврате в приложение вызовите `refresh()`.",
+          "A subscription with no automatic polling or initial callback. Call `refresh()` when the app resumes."
+        ]
+      },
+      "ScopedNetwork.refresh": {
+        "returns": [
+          "Проверяет и сохраняет показания. `Ok(true)` означает, что они изменились и подписчики вызваны. Повтор тех же данных даёт `Ok(false)`.",
+          "Validates and caches a reading. `Ok(true)` means the snapshot changed and subscribers ran. Repeated data yields `Ok(false)`."
+        ],
+        "errors": [
+          "Ошибка чтения или `validateNetworkState()` оставляет прежний кэш и не вызывает подписчиков.",
+          "A failed read or `validateNetworkState()` leaves the cache intact and skips callbacks."
+        ]
+      },
+      "ScopedNetwork.summary": {
+        "returns": [
+          "Для отключённой сети возвращает `offline`. Для активной соединяет имя типа с `reachable`, `unreachable` или `unknown`, например `wifi unknown`. Строка строится из кэша.",
+          "Returns `offline` for a disconnected link. For a connected link it combines the type with `reachable`, `unreachable` or `unknown`, such as `wifi unknown`. It reads only the cache."
+        ]
+      },
+      "NetworkSubscription.active": {
+        "returns": [
+          "`true`, пока подписку не отменили. Состояние соединения проверяйте через `state()`.",
+          "`true` until the subscription is cancelled. Use `state()` to inspect connectivity."
+        ]
+      },
+      "NetworkSubscription.cancel": {
+        "returns": [
+          "Отключает этот обработчик. При первом вызове возвращает `true`, при повторных вызовах `false`.",
+          "Disables this callback. Returns `true` on the first call and `false` on subsequent calls."
+        ]
+      }
+    }
+  },
+  "std/system/device": {
+    "intro": [
+      "Для разового решения, например ограничения параллелизма, достаточно `nativeDeviceAdapter()`. На экране диагностики удобно хранить один `ScopedDevice` и обновлять его после возврата в приложение. Модель, версия ОС, число процессоров и объём памяти могут быть неизвестны.",
+      "Use `nativeDeviceAdapter()` for a one-time decision such as limiting concurrency. For a diagnostics screen, keep a `ScopedDevice` and refresh it when the app resumes. The model, OS version, processor count and memory size can all be unknown."
+    ],
+    "calls": {
+      "deviceInfo": {
+        "params": {
+          "info": [
+            "Описание из `std/ui/device`. Передавайте объём физической памяти в байтах. Незаполненные поля оставляйте равными `null`.",
+            "A `std/ui/device` description. Supply physical memory in bytes and leave unavailable fields as `null`."
+          ]
+        },
+        "returns": [
+          "Копирует данные в `DeviceSnapshot` и преобразует платформу и тип устройства в строки. `isDevice` равен `true` для целей iOS и Android, поэтому по нему нельзя отличить симулятор от телефона.",
+          "Copies the data into a `DeviceSnapshot` and converts the platform and kind to strings. `isDevice` is `true` for iOS and Android targets and cannot distinguish a simulator from a phone."
+        ]
+      },
+      "nativeDeviceAdapter": {
+        "returns": [
+          "Источник с функцией `read()`. Она запрашивает `std/ui/device.snapshot()` и преобразует результат через `deviceInfo()`. Ошибки ОС получает вызывающий `read()` код.",
+          "A source whose `read()` calls `snapshot()` from `std/ui/device` and converts it through `deviceInfo()`. OS errors reach the caller of `read()`."
+        ]
+      },
+      "deviceChanged": {
+        "params": {
+          "previous": [
+            "Ранее принятый снимок.",
+            "The previously accepted snapshot."
+          ],
+          "next": [
+            "Позднее полученные данные того же устройства.",
+            "A later snapshot for the same device."
+          ]
+        },
+        "returns": [
+          "`true`, когда отличается хотя бы одно поле, включая появление значения вместо `null`. Сравнивает также архитектуру, производителя, число процессоров и физическую память.",
+          "`true` if any field differs, including a value becoming available after `null`. Architecture, manufacturer, processor count and physical memory all participate."
+        ]
+      },
+      "scopedDevice": {
+        "params": {
+          "adapter": [
+            "Источник устройства с `read()`, например тестовый адаптер с известной моделью телефона.",
+            "A source with a `read()` method, for example a test adapter with a known phone model."
+          ]
+        },
+        "returns": [
+          "Отдельный кэш и список слушателей. Адаптер копируется, первое чтение выполняет `refresh()`.",
+          "An isolated cache and subscriber list. Construction copies the adapter. The first `refresh()` performs the read."
+        ]
+      },
+      "nativeScopedDevice": {
+        "returns": [
+          "Наблюдатель с `nativeDeviceAdapter()`. Создавайте его один раз на время жизни экрана и вызывайте `refresh()` для обновления.",
+          "A monitor using `nativeDeviceAdapter()`. Create it once for the lifetime of a screen and call `refresh()` for updates."
+        ]
+      },
+      "ScopedDevice.state": {
+        "returns": [
+          "До первого успешного чтения возвращает `null`, затем копию сохранённого снимка. Поле `physicalMemory` содержит объём физической памяти в байтах, если он известен. Это не объём свободной памяти.",
+          "Returns `null` until the first successful read, then a copy of the stored snapshot. When known, `physicalMemory` contains installed physical memory in bytes. It does not indicate the amount currently free."
+        ]
+      },
+      "ScopedDevice.watch": {
+        "params": {
+          "body": [
+            "Получает заимствованный снимок синхронно при первом успешном чтении и каждом последующем изменении. Регистрация не повторяет уже сохранённый снимок.",
+            "Receives a borrowed snapshot synchronously on the first successful read and on subsequent changes. Registration does not replay a cached value."
+          ]
+        },
+        "returns": [
+          "Подписка на обновления через `refresh()`. Сохраните её для отмены при закрытии экрана.",
+          "A subscription driven by `refresh()`. Keep the handle to cancel it when the screen closes."
+        ]
+      },
+      "ScopedDevice.refresh": {
+        "returns": [
+          "При первом успешном чтении и изменении любого поля сохраняет данные, вызывает слушателей и возвращает `Ok(true)`. Если ничего не изменилось, возвращает `Ok(false)`.",
+          "On the first successful read or any field change, stores the data, notifies listeners and returns `Ok(true)`. An identical snapshot yields `Ok(false)`."
+        ],
+        "errors": [
+          "Ошибка `read()` передаётся вызывающему коду. Предыдущий снимок сохраняется, слушатели не вызываются.",
+          "Propagates `read()` errors. The previous snapshot stays in the cache and listeners are skipped."
+        ]
+      },
+      "ScopedDevice.summary": {
+        "returns": [
+          "Строка для диагностики с платформой, типом, моделью и версией ОС. Для неизвестной модели или версии подставляет `unknown`. До чтения возвращает `device state has not been read`.",
+          "A diagnostics string with platform, kind, model and OS version. Unknown model or version fields use `unknown`. Before a reading, it returns `device state has not been read`."
+        ]
+      },
+      "DeviceSubscription.active": {
+        "returns": [
+          "`true`, пока подписку не отменили. Флаг не зависит от наличия снимка.",
+          "`true` until the subscription is cancelled. It is independent of whether a snapshot exists."
+        ]
+      },
+      "DeviceSubscription.cancel": {
+        "returns": [
+          "Отключает этот обработчик. При первом вызове возвращает `true`, при повторных вызовах `false`.",
+          "Disables this callback. Returns `true` on the first call and `false` on subsequent calls."
+        ]
+      }
+    }
   }
 }
