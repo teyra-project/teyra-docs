@@ -1,0 +1,866 @@
+[
+  {
+    "module": "std/auth/password",
+    "symbols": [
+      "defaultPolicy",
+      "hashPassword",
+      "PasswordHash.encode",
+      "verifyPassword",
+      "needsRehash"
+    ],
+    "question": [
+      "Как сохранить результат регистрации и проверить пароль при следующем входе?",
+      "How do I store a signup record and verify a later sign-in?"
+    ],
+    "answer": [
+      "Тесту нужен OpenSSL с поддержкой `scrypt`. Выберите политику, вызовите `hashPassword` и сохраните результат `encode()`. Передайте сохранённую строку в `verifyPassword` и проверьте её актуальность через `needsRehash`.",
+      "The test requires OpenSSL with `scrypt` support. Choose a policy, call `hashPassword` and retain the `encode()` result. Pass that record to `verifyPassword` and check it against the current policy with `needsRehash`."
+    ],
+    "file": "providers/password-record-test.te",
+    "expect": [
+      "Другой пароль даёт `false`, исходный даёт `true`. Для неизменённой политики `needsRehash` возвращает `false`.",
+      "A different password yields `false` and the original yields `true`. With the same policy, `needsRehash` returns `false`."
+    ],
+    "guide": "network/authentication"
+  },
+  {
+    "module": "std/auth/oauth2",
+    "symbols": [
+      "createPkce",
+      "stateFromBytes",
+      "validateRedirectUri",
+      "authorizationUrl",
+      "parseAuthorizationRedirect",
+      "validateAuthorizationResponse"
+    ],
+    "question": [
+      "Как сопоставить ответ OAuth с начатым входом?",
+      "How can I match an OAuth callback to the sign-in that started it?"
+    ],
+    "answer": [
+      "Создайте `state` и пару PKCE для одного входа. Соберите URL и разберите имитацию обратного перехода. Сопоставьте ответ с исходным `state` и ожидаемым издателем. Внешний провайдер в тесте не нужен.",
+      "Create a `state` value and PKCE pair for one sign-in. Build the URL and parse a simulated redirect. Validate the reply against the original `state` and expected issuer. No external provider is required."
+    ],
+    "file": "oauth-callback-test.te",
+    "expect": [
+      "В URL есть `code_challenge_method=S256`, а `code_verifier` остаётся у клиента. Ожидаемый переход даёт код `demo`. Чужое состояние даёт `StateMismatch`.",
+      "The URL contains `code_challenge_method=S256`. The verifier stays with the client. The expected redirect yields `demo`, while a different state yields `StateMismatch`."
+    ],
+    "guide": "network/authentication"
+  },
+  {
+    "module": "std/auth/jwt",
+    "symbols": [
+      "JwtKey.hmac",
+      "JwtVerifier.make",
+      "encode",
+      "JwtVerifier.verify",
+      "JwtVerifier.decode",
+      "JwtClaims.hasAudience"
+    ],
+    "question": [
+      "Почему подписанный токен всё ещё читается после истечения срока?",
+      "Why can a signed token still be decoded after it expires?"
+    ],
+    "answer": [
+      "Создайте тестовый JWT с `exp = 120` и один проверяющий объект. Вызовите `verify` в моменты `119` и `120`, задав ожидаемые `issuer` и `audience`. Затем сравните результат с `decode`, который проверяет подпись отдельно от срока действия.",
+      "Create a test JWT with `exp = 120` and a single verifier. Call `verify` at `119` and `120` with the expected `issuer` and `audience`. Compare this with `decode`, which checks the signature independently of expiration."
+    ],
+    "file": "jwt-expiry-test.te",
+    "expect": [
+      "В момент `119` токен подходит для `reader`. Уже в момент `120` вызов `verify` возвращает `Expired`, хотя `decode` по-прежнему читает подписанные поля.",
+      "At `119` the token is valid for `reader`. At `120` `verify` returns `Expired`, even though `decode` can still read the signed claims."
+    ],
+    "guide": "network/authentication"
+  },
+  {
+    "module": "std/security/otp",
+    "symbols": [
+      "defaultOtpConfig",
+      "otpReplayCache",
+      "totpWithClock",
+      "verifyTotpWithClockAndReplay"
+    ],
+    "question": [
+      "Как обнаружить повторное предъявление одного TOTP-кода?",
+      "How can I detect a second use of the same TOTP code?"
+    ],
+    "answer": [
+      "Зафиксируйте время на `90000` мс, создайте код и проверьте его дважды через один `OtpReplayCache`. Тест не зависит от текущих часов системы.",
+      "Fix the clock at `90000` ms, generate a code and verify it twice using the same `OtpReplayCache`. The test does not depend on the system clock."
+    ],
+    "file": "totp-window-test.te",
+    "expect": [
+      "Первая проверка успешна для счётчика `3`. Вторая возвращает `valid = false` и `replayed = true`.",
+      "The first check succeeds for counter `3`. The second yields `valid = false` and `replayed = true`."
+    ],
+    "guide": "network/authentication"
+  },
+  {
+    "module": "std/auth/session",
+    "symbols": [
+      "SessionStore.make",
+      "SessionStore.create",
+      "SessionStore.touch",
+      "SessionStore.rotate",
+      "SessionStore.get",
+      "SessionStore.revokeSubject",
+      "SessionStore.count"
+    ],
+    "question": [
+      "Как обновить идентификатор сессии и сохранить исходный срок окончания?",
+      "How do I rotate a session identifier without extending its absolute lifetime?"
+    ],
+    "answer": [
+      "Создайте сессию, отметьте активность через `touch`, затем вызовите `rotate` и проверьте старый идентификатор. В тесте используются сокращённые интервалы в наносекундах. Для выхода со всех устройств вызовите `revokeSubject`.",
+      "Create a session, mark activity with `touch`, call `rotate` and check the old ID. The test uses short nanosecond intervals. Use `revokeSubject` to sign out all sessions for the subject."
+    ],
+    "file": "session-rotation-test.te",
+    "expect": [
+      "Срок простоя смещается до `19`, абсолютный срок остаётся `30`. Старый идентификатор даёт `NotFound`. После отзыва у `reader` не остаётся активных записей.",
+      "The idle deadline moves to `19` and the absolute deadline remains `30`. The old ID yields `NotFound`. Revocation leaves `reader` with no active sessions."
+    ],
+    "guide": "network/authentication"
+  },
+  {
+    "module": "std/net/mqtt",
+    "symbols": [
+      "encodeMqttPacket",
+      "decodeMqttPacket",
+      "defaultMqttLimits"
+    ],
+    "question": [
+      "Как выделить целые сообщения MQTT и AMQP из порций байтов?",
+      "How do I split incoming bytes into complete MQTT and AMQP messages?"
+    ],
+    "answer": [
+      "Соберите тестовые `PINGREQ` и heartbeat в памяти. Из результата `Complete` возьмите число прочитанных байтов `consumed`. При `NeedMore` сохраните остаток до следующего чтения. Брокер для теста не нужен.",
+      "Create a `PINGREQ` and a heartbeat in memory. Read `consumed` from a `Complete` result. On `NeedMore`, retain the remaining bytes until the next read. No broker is required."
+    ],
+    "file": "broker-packets-test.te",
+    "expect": [
+      "Первый пакет MQTT занимает `2` байта. Следующему нужны дополнительные данные. Проверка AMQP отдельно распознаёт heartbeat из `8` байтов.",
+      "The first MQTT packet consumes `2` bytes and the next needs more data. The AMQP check recognizes a separate `8`-byte heartbeat."
+    ],
+    "guide": "network/brokers"
+  },
+  {
+    "module": "std/db/duckdb",
+    "symbols": [
+      "openDuckDb",
+      "connect",
+      "prepare",
+      "execute",
+      "finalize",
+      "disconnect",
+      "closeDuckDb",
+      "DuckDbResult.intAt",
+      "DuckDbResult.isNull"
+    ],
+    "question": [
+      "Как отличить нулевое измерение от отсутствующего в DuckDB?",
+      "How can I distinguish a zero reading from a missing one in DuckDB?"
+    ],
+    "answer": [
+      "Для запуска установите `libduckdb`. Получите две колонки одним запросом, освободите выражение и соединение и закройте базу. В сохранённом результате вызовите `isNull` перед преобразованием необязательного значения.",
+      "The example requires `libduckdb`. Select two columns, finalize the statement, disconnect and close the database. Call `isNull` on the retained result before converting an optional reading."
+    ],
+    "file": "providers/duckdb-result-test.te",
+    "expect": [
+      "Первая ячейка читается как `0`. Для следующей `isNull` даёт `true`, а `intAt` возвращает ошибку. Результат доступен после закрытия базы.",
+      "The first cell reads as `0`. For the second, `isNull` yields `true` and `intAt` returns an error. The result remains accessible after closing the database."
+    ],
+    "guide": "network/database"
+  },
+  {
+    "module": "std/web/negotiation",
+    "symbols": [
+      "parseQValue",
+      "selectMedia",
+      "selectLanguage"
+    ],
+    "question": [
+      "Как выбрать язык и формат ответа с учётом запретов клиента?",
+      "How do I select a response language and format while respecting client exclusions?"
+    ],
+    "answer": [
+      "Передайте предложения сервера и предпочтения клиента в `selectMedia` и `selectLanguage`. Включите в тест шаблон `*` и явный запрет через `q=0`. Отдельно проверьте преобразование дробного веса.",
+      "Pass the server’s available options and client preferences to `selectMedia` and `selectLanguage`. Include a wildcard and an explicit `q=0` exclusion. Test the numeric conversion of a preference separately."
+    ],
+    "file": "http-preferences-test.te",
+    "expect": [
+      "Значение `0.85` преобразуется в `850`. Для приведённых заголовков выбирается `application/json` с весом `800` и язык `ru`.",
+      "A value of `0.85` becomes `850`. The sample headers select `application/json` with a weight of `800` and language `ru`."
+    ],
+    "guide": "network/http"
+  },
+  {
+    "module": "std/web/rate_limit",
+    "symbols": [
+      "MemoryRateLimitStore.make",
+      "MemoryRateLimitStore.counter",
+      "rateLimitCheck"
+    ],
+    "question": [
+      "Когда можно снова пропустить запрос после исчерпания лимита?",
+      "When can a request pass again after a rate limit is reached?"
+    ],
+    "answer": [
+      "Настройте скользящее окно на две операции за секунду. Передавайте искусственное время в миллисекундах в `rateLimitCheck`, чтобы проверить граничные значения без реального ожидания.",
+      "Set a sliding window allowing two operations per second. Pass simulated milliseconds to `rateLimitCheck` to test the boundary without any real delay."
+    ],
+    "file": "http-window-test.te",
+    "expect": [
+      "Запрос в `999` мс получает отказ и `retryAfterSeconds = 1`. В `1000` мс освобождается одно место. Следующая граница приходится на `1500` мс.",
+      "At `999` ms the request is rejected with `retryAfterSeconds = 1`. One slot opens at `1000` ms. The next boundary is `1500` ms."
+    ],
+    "guide": "network/http"
+  },
+  {
+    "module": "std/web/multipart",
+    "symbols": [
+      "sourceFromBytes",
+      "parseStream",
+      "MultipartForm.field",
+      "MultipartForm.fileCount",
+      "MultipartFile.read",
+      "MultipartForm.cleanup"
+    ],
+    "question": [
+      "Как принять multipart-файл, если разделитель попал между двумя чтениями?",
+      "How do I handle a multipart upload when a boundary spans two reads?"
+    ],
+    "answer": [
+      "Создайте тестовый источник порциями по семь байтов и передайте его в `parseStream`. Прочитайте обычное поле через `field` и сохранённый файл через `read` с лимитом. Вызовите `cleanup` после обработки. Для теста нужна доступная временная папка.",
+      "Feed a test source in seven-byte chunks to `parseStream`. Read the text field with `field` and the temporary file with a bounded `read`. Call `cleanup` after processing. The test needs a writable temporary directory."
+    ],
+    "file": "multipart-upload-test.te",
+    "expect": [
+      "Поле `label` равно `note`. Получен один файл с байтами `abc`. Очистка удаляет один файл, после чего путь больше не существует.",
+      "`label` is `note`. One uploaded file contains the bytes `abc`. Cleanup removes one file and its path no longer exists."
+    ],
+    "guide": "network/http"
+  },
+  {
+    "module": "std/web/session",
+    "symbols": [
+      "issue",
+      "verify",
+      "defaultVerifyOptions"
+    ],
+    "question": [
+      "Включает ли подписанная сессия последнюю секунду срока действия?",
+      "Is the expiration second included in a signed session’s lifetime?"
+    ],
+    "answer": [
+      "Выпустите сессию при времени Unix `100` на `60` секунд. Передайте одно и то же значение токена в `verify` за секунду до границы и ровно на границе. В примере используется только тестовый ключ.",
+      "Issue a session at Unix time `100` for `60` seconds. Pass the same token to `verify` one second before expiry and exactly at expiry. The example uses a test-only key."
+    ],
+    "file": "session-expiry-test.te",
+    "expect": [
+      "В секунду `159` доступна сессия `draft-42`. В секунду `160` возвращается `Expired`.",
+      "At second `159` the `draft-42` session is available. At second `160` the result is `Expired`."
+    ],
+    "guide": "network/http"
+  },
+  {
+    "module": "std/web/webhooks",
+    "symbols": [
+      "webhookSign",
+      "WebhookVerifier.make",
+      "WebhookVerifier.verify",
+      "WebhookVerifier.tracked"
+    ],
+    "question": [
+      "Как заметить повторную доставку одного webhook?",
+      "How do I detect duplicate webhook delivery?"
+    ],
+    "answer": [
+      "Передайте исходные байты сообщения, время и идентификатор в проверку. Сохраните один `WebhookVerifier` для двух вызовов. Для воспроизводимости в тесте используются фиксированные часы и тестовый ключ.",
+      "Pass the original message bytes, timestamp and ID into verification. Reuse one `WebhookVerifier` for both deliveries. The example uses a fixed clock and test-only key for reproducibility."
+    ],
+    "file": "webhook-replay-test.te",
+    "expect": [
+      "Первое сообщение `evt_42` принимается. Повтор даёт `Replay`. В списке отслеживаемых идентификаторов остаётся одна запись.",
+      "The first `evt_42` is accepted. A duplicate returns `Replay`. Only one ID remains tracked."
+    ],
+    "guide": "network/http"
+  },
+  {
+    "module": "std/app",
+    "symbols": [
+      "App.make",
+      "App.get",
+      "Response.text",
+      "App.listen",
+      "AppError.message"
+    ],
+    "question": [
+      "Как запустить локальный сервер с проверкой работоспособности?",
+      "How do I start a local server with a health endpoint?"
+    ],
+    "answer": [
+      "Зарегистрируйте `GET /health` и вызовите `listen` на свободном порту `46827`. Оставьте процесс работать и откройте `http://127.0.0.1:46827/health` с того же компьютера.",
+      "Register `GET /health` and call `listen` on a free port `46827`. Leave the process running and open `http://127.0.0.1:46827/health` on the same machine."
+    ],
+    "file": "http.te",
+    "expect": [
+      "Успешный запрос возвращает `200` и текст `ok`. Если сервер не смог занять порт, программа печатает ошибку и возвращает `1`.",
+      "A successful request returns `200` and `ok`. If the server cannot bind the port, the program prints an error and exits with `1`."
+    ],
+    "guide": "network/server"
+  },
+  {
+    "module": "std/net/websocket",
+    "symbols": [
+      "connectWebSocketAsync",
+      "AsyncWebSocketClient.startReceiving",
+      "AsyncWebSocketClient.abort"
+    ],
+    "question": [
+      "Как вывести уведомление о каждом сообщении, если формат данных пока не важен?",
+      "How do I log each incoming message without decoding its payload?"
+    ],
+    "answer": [
+      "Добавьте функцию `listen` в приложение и вызовите `await listen(url)` с адресом своего WebSocket-сервера. Подпишитесь на `received`, сохраните функцию отписки и запустите `startReceiving`.",
+      "Add `listen` to your app and call `await listen(url)` with your own WebSocket endpoint. Subscribe to `received`, keep the unsubscribe function and start `startReceiving`."
+    ],
+    "file": "websocket.te",
+    "expect": [
+      "Каждое целое сообщение печатает `Received a message`. Подписка освобождается при выходе из функции после закрытия соединения или ошибки.",
+      "Each complete message prints `Received a message`. The subscription is removed on function exit after closure or failure."
+    ],
+    "guide": "network/websocket"
+  },
+  {
+    "module": "std/mail/message",
+    "symbols": [
+      "parseMailbox",
+      "parseMailAddressList",
+      "newMailDocument",
+      "serializeMailDocument",
+      "parseMailDocument"
+    ],
+    "question": [
+      "Как проверить тему и текст письма до отправки?",
+      "How can I check a message’s subject and body before sending it?"
+    ],
+    "answer": [
+      "Разберите адрес отправителя и список получателей, создайте `MailDocument` и сериализуйте его. Для проверки прочитайте получившийся текст обратно через `parseMailDocument`. SMTP-сервер не требуется.",
+      "Parse the sender address and recipients, create a `MailDocument` and serialize it. Parse the serialized message with `parseMailDocument` to check the result. No SMTP server is required."
+    ],
+    "file": "mail-compose-test.te",
+    "expect": [
+      "В восстановленном письме тема равна `Index`. Тело содержит `3 files` с завершающим переводом строки `CRLF`.",
+      "The parsed message has the subject `Index`. Its body contains `3 files` with a trailing `CRLF`."
+    ],
+    "guide": "network/mail"
+  },
+  {
+    "module": "std/mail/smtp",
+    "symbols": [
+      "makeSmtpEnvelope",
+      "smtpSend"
+    ],
+    "question": [
+      "Как проверить отказ SMTP после передачи письма без реальной отправки?",
+      "How do I test a post-DATA SMTP rejection without delivering real mail?"
+    ],
+    "answer": [
+      "Передайте `smtpSink()` вместо сетевого транспорта. Настройте `failNextData`, отправьте письмо, сбросьте тестовый сеанс и повторите попытку. Включите строку, начинающуюся с точки, для проверки экранирования.",
+      "Use `smtpSink()` as the transport. Arrange `failNextData`, send the message, reset the test session and try again. Include a line beginning with a dot to check escaping."
+    ],
+    "file": "mail-sink-test.te",
+    "expect": [
+      "Первая попытка даёт ошибку и оставляет ящик пустым. После второй попытки одно письмо принято для одного адресата. Строка `.hidden` сохранена.",
+      "The first attempt fails with an empty inbox. The second delivers one message to one recipient, preserving the `.hidden` line."
+    ],
+    "guide": "network/mail"
+  },
+  {
+    "module": "std/mail/imap",
+    "symbols": [
+      "imapExamineCommand",
+      "serializeImapCommand"
+    ],
+    "question": [
+      "Как открыть почтовую папку только для чтения и запросить устойчивый ID письма?",
+      "How can I open a mailbox read-only and request a persistent message ID?"
+    ],
+    "answer": [
+      "Соберите команду IMAP `EXAMINE` для папки с пробелом в имени. Отдельно создайте команду POP3 `UIDL` для третьего письма. Тест проверяет обе строки команд локально, учётная запись не нужна.",
+      "Build an IMAP `EXAMINE` command for a mailbox with a space in its name. Separately build POP3 `UIDL` for the third message. The test checks both command strings locally without a mail account."
+    ],
+    "file": "mail-retrieval-test.te",
+    "expect": [
+      "Строка IMAP начинается с `A0001 EXAMINE \"Saved Items\"`, строка POP3 содержит `UIDL 3`. Обе оканчиваются `CRLF`.",
+      "The IMAP line starts with `A0001 EXAMINE \"Saved Items\"`. The POP3 line contains `UIDL 3`. Both end in `CRLF`."
+    ],
+    "guide": "network/mail"
+  },
+  {
+    "module": "std/mail/policy",
+    "symbols": [
+      "parseAuthenticationResults",
+      "evaluatePolicy"
+    ],
+    "question": [
+      "Когда почтовая политика откладывает доставку даже при успешном SPF?",
+      "When can mail policy defer delivery even if SPF passes?"
+    ],
+    "answer": [
+      "Разберите результаты аутентификации, подготовленные доверенным принимающим узлом, и вызовите `evaluatePolicy`. В тесте совмещены успешный SPF и временный сбой DMARC.",
+      "Parse the authentication results produced by the trusted receiving host and call `evaluatePolicy`. The test combines a passing SPF result with a temporary DMARC failure."
+    ],
+    "file": "mail-policy-test.te",
+    "expect": [
+      "Для этого набора результатов `deferred()` возвращает `true`, а `accepted()` возвращает `false`.",
+      "With this combination `deferred()` returns `true` and `accepted()` returns `false`."
+    ],
+    "guide": "network/mail"
+  },
+  {
+    "module": "std/messaging/queue",
+    "symbols": [
+      "openQueue",
+      "MessageQueue.publish",
+      "MessageQueue.claim",
+      "MessageQueue.ack",
+      "MessageQueue.stats"
+    ],
+    "question": [
+      "Как передать работу другому обработчику, если первый не подтвердил доставку?",
+      "How do I hand a job to another worker when the first one fails to acknowledge it?"
+    ],
+    "answer": [
+      "Выдайте сообщение с короткой арендой и запросите его снова на границе срока. Сохраните обе аренды, чтобы проверить запоздавший `ack`. В тесте время передаётся явно в наносекундах.",
+      "Claim a message with a short lease and claim it again at expiry. Keep both leases to test a late `ack`. The test supplies nanosecond timestamps explicitly."
+    ],
+    "file": "queue-retry-test.te",
+    "expect": [
+      "У второй попытки номер `2` и новый токен. Старый `ack` возвращает `queue.lease.mismatch`. После подтверждения текущей попытки очередь пуста.",
+      "The second delivery has attempt number `2` and a new token. The old `ack` yields `queue.lease.mismatch`. Acknowledging the current lease empties the queue."
+    ],
+    "guide": "network/messages"
+  },
+  {
+    "module": "std/chat/hub",
+    "symbols": [
+      "ChatHub.make",
+      "ChatHub.join",
+      "ChatHub.publish",
+      "ChatSession.poll",
+      "ChatSession.close",
+      "ChatHub.close"
+    ],
+    "question": [
+      "Как восстановить пропущенные сообщения чата после отключения?",
+      "How do I replay missed chat messages after disconnecting?"
+    ],
+    "answer": [
+      "Сохраните номер последнего обработанного сообщения, закройте подписку и вызовите `join` с этим номером после возвращения. Используйте `InProcessBus`, чтобы проверить и успешное восстановление, и выход за границу доступной истории.",
+      "Keep the last processed sequence number, close the subscription and pass that number to `join` on return. Use `InProcessBus` to test both a successful replay and a cursor outside the history window."
+    ],
+    "file": "chat-resume-test.te",
+    "expect": [
+      "Прочитавший `one` получает `two` и `three`. Для клиента с курсором `0` два сохранённых сообщения уже не покрывают весь пропуск, поэтому возникает `ReplayGap`.",
+      "A reader that saw `one` receives `two` and `three`. A cursor of `0` predates the two retained messages and produces `ReplayGap`."
+    ],
+    "guide": "network/messages"
+  },
+  {
+    "module": "std/chat/sqlite_log",
+    "symbols": [
+      "openSqliteChatLog",
+      "SqliteChatLog.append",
+      "SqliteChatLog.receive",
+      "SqliteChatLog.ack",
+      "SqliteChatLog.pendingCount",
+      "SqliteChatLog.close"
+    ],
+    "question": [
+      "Как подтвердить уже полученные сообщения после перезапуска чата?",
+      "How can I acknowledge already delivered messages after restarting the chat?"
+    ],
+    "answer": [
+      "Задайте журналу SQLite постоянные имена канала и потребителя. Прочитайте два сообщения и откройте журнал повторно, на этот раз запросив только одно. Для теста нужна временная папка с правом записи.",
+      "Give the SQLite log stable channel and consumer names. Receive two messages, reopen the log and request a page of one. The test requires a writable temporary directory."
+    ],
+    "file": "main/chat-backfill-test.te",
+    "expect": [
+      "Меньшая страница начинается с той же записи. Оба сообщения остаются неподтверждёнными до `ack` по второму номеру. После этого `pendingCount()` равен `0`.",
+      "The smaller page starts with the same record. Both messages stay pending until the second sequence number is acknowledged. Then `pendingCount()` returns `0`."
+    ],
+    "guide": "network/messages"
+  },
+  {
+    "module": "std/storage/object",
+    "symbols": [
+      "retryObject"
+    ],
+    "question": [
+      "Как ограничить общее время повторов при временной ошибке хранилища?",
+      "How can I cap total retry time for a temporary storage failure?"
+    ],
+    "answer": [
+      "Передайте `retryObject` искусственные часы и воспроизводимую ошибку. Задайте начальную задержку `10` нс и общий бюджет `25` нс. Тест не ждёт реальное время и не обращается к облачному сервису.",
+      "Give `retryObject` a simulated clock and a repeatable failure. Set an initial delay of `10` ns and an overall budget of `25` ns. The test uses neither real sleeps nor a cloud connection."
+    ],
+    "file": "object-retry-test.te",
+    "expect": [
+      "В бюджет помещаются две попытки и одна задержка. Следующее ожидание вышло бы за предел, поэтому возвращается `RetryExhausted` с правилом `object.retry.elapsed`.",
+      "Two attempts and one wait fit the budget. The next wait would exceed it, so the result is `RetryExhausted` with rule `object.retry.elapsed`."
+    ],
+    "guide": "network/objects"
+  },
+  {
+    "module": "std/notifications/push/core",
+    "symbols": [
+      "onPushNotificationOpen",
+      "publishPushNotificationOpen"
+    ],
+    "question": [
+      "Как открыть нужный экран один раз, если push пришёл до запуска интерфейса?",
+      "How do I open the right screen once when a push arrives before the UI starts?"
+    ],
+    "answer": [
+      "Опубликуйте тестовое открытие до установки обработчика. Подключите `onPushNotificationOpen`, проверьте имя экрана и повторите доставку с тем же ID. В конце удалите обработчик. Реальное устройство не требуется.",
+      "Publish an opening event before registering a handler. Attach `onPushNotificationOpen`, check the target screen and deliver the same ID again. Remove the handler at the end. No physical device is needed."
+    ],
+    "file": "push-open-test.te",
+    "expect": [
+      "После регистрации обработчика выбран экран `inbox`. Повторное открытие `letter-1` возвращает `false`.",
+      "Registering the handler selects `inbox`. Publishing `letter-1` again returns `false`."
+    ],
+    "guide": "network/push"
+  },
+  {
+    "module": "std/notifications/push/backend/tokens",
+    "symbols": [
+      "pushTokenStore",
+      "PushTokenStore.register",
+      "PushTokenStore.invalidate",
+      "PushTokenStore.current"
+    ],
+    "question": [
+      "Как не отключить новый push-токен при запоздавшем отказе старого?",
+      "How do I keep a new push token active after a delayed rejection of its predecessor?"
+    ],
+    "answer": [
+      "Зарегистрируйте новую ревизию на той же установке и сохраните данные старой отправки. При отказе передайте в `invalidate` именно токен из старой попытки. Тест использует хранилище в памяти.",
+      "Register a new revision for the same installation and retain the previous delivery record. Pass that attempt’s token to `invalidate` when its rejection arrives. The test uses an in-memory store."
+    ],
+    "file": "push-tokens-test.te",
+    "expect": [
+      "После отклонения ревизии `1` для установки `phone` остаётся доступна ревизия `2`.",
+      "After revision `1` is rejected, revision `2` remains active for installation `phone`."
+    ],
+    "guide": "network/push"
+  },
+  {
+    "module": "std/notifications/push/core",
+    "symbols": [
+      "pushQueue",
+      "pushRetryPolicy",
+      "PushQueue.enqueue",
+      "PushQueue.failed",
+      "PushQueue.due",
+      "PushQueue.delivered",
+      "PushQueue.pendingCount"
+    ],
+    "question": [
+      "Как повторить push для одной установки и отсеять дубликат?",
+      "How do I retry a push for one installation and suppress a duplicate?"
+    ],
+    "answer": [
+      "Поставьте уведомление в очередь дважды с теми же `messageId` и установкой. Передайте временный отказ через `failed`, затем проверьте `due` до срока и в момент повторной попытки. После доставки вызовите `delivered`.",
+      "Queue the same message ID and installation twice. Report a temporary failure through `failed`, then check `due` before and at the retry deadline. Call `delivered` after success."
+    ],
+    "file": "push-queue-test.te",
+    "expect": [
+      "Повторная постановка даёт `Duplicate`. Задержка равна `200` мс. В `1299` мс очередь ещё не готова, в `1300` мс выдаёт одну запись. Подтверждение очищает её.",
+      "The second enqueue yields `Duplicate`. The delay is `200` ms. At `1299` ms no record is due, at `1300` ms one is due. Confirmation clears it."
+    ],
+    "guide": "network/push"
+  },
+  {
+    "module": "std/notifications/push/backend/sqlite",
+    "symbols": [
+      "openSqlitePushStore",
+      "SqlitePushStore.outbox",
+      "SqlitePushOutbox.enqueue",
+      "SqlitePushOutbox.delivered",
+      "SqlitePushStore.pendingCount"
+    ],
+    "question": [
+      "Как поставить push в очередь и отметить доставку из другого обработчика?",
+      "How do I enqueue a push and mark it delivered from another handler?"
+    ],
+    "answer": [
+      "Получите два доступа к очереди через `outbox()` одного `SqlitePushStore`. Поставьте сообщение через первый и подтвердите его через второй. Для примера достаточно `:memory:`. Для сохранения при перезапуске задайте путь к файлу.",
+      "Get two outbox handles from one `SqlitePushStore`. Enqueue with one and confirm delivery with the other. The example uses `:memory:`. Supply a file path for persistence across restarts."
+    ],
+    "file": "push-sqlite-test.te",
+    "expect": [
+      "Сразу после постановки `pendingCount()` показывает `1`. Подтверждение `comment-3` для установки `phone` уменьшает число до нуля и в исходной очереди.",
+      "`pendingCount()` is `1` immediately after enqueue. Confirming `comment-3` for installation `phone` brings the original queue’s count to zero too."
+    ],
+    "guide": "network/push"
+  },
+  {
+    "module": "std/notifications/push/provider",
+    "symbols": [
+      "PushTransportResponse.classify",
+      "PushTransportResponse.tokenUnregistered",
+      "PushTransportResponse.retryDelayMillis"
+    ],
+    "question": [
+      "Какие ответы FCM требуют исправить сообщение, заменить токен или подождать?",
+      "Which FCM responses mean fix the message, replace the token or wait?"
+    ],
+    "answer": [
+      "Подставьте в `PushTransportResponse` три сохранённых ответа и передайте вид провайдера в `classify`. Проверяйте отзыв токена через `tokenUnregistered`. Для перегрузки сервиса прочитайте задержку из `retryDelayMillis`.",
+      "Create three `PushTransportResponse` values from sample responses and pass the provider to `classify`. Check token retirement with `tokenUnregistered`. For a busy service, read the retry delay from `retryDelayMillis`."
+    ],
+    "file": "main/push-response-test.te",
+    "expect": [
+      "`INVALID_ARGUMENT` даёт `Permanent` и не помечает токен отозванным. `UNREGISTERED` даёт `TokenInvalid`. При `429` и `Retry-After` в 12 секунд задержка равна `12000` мс.",
+      "`INVALID_ARGUMENT` yields `Permanent` without marking the token unregistered. `UNREGISTERED` yields `TokenInvalid`. A `429` with a 12-second `Retry-After` yields `12000` ms."
+    ],
+    "guide": "network/push"
+  },
+  {
+    "module": "std/rpc/jsonrpc",
+    "symbols": [
+      "JsonRpcDispatcher.default",
+      "JsonRpcDispatcher.register",
+      "JsonRpcDispatcher.dispatchText",
+      "parseJsonRpcResponse"
+    ],
+    "question": [
+      "Почему у второго вызова JSON-RPC нет ответа?",
+      "Why does the second JSON-RPC invocation have no response?"
+    ],
+    "answer": [
+      "Зарегистрируйте `ping` один раз. Передайте диспетчеру запрос с `id`, затем вызовите тот же метод без идентификатора. Обработчик работает внутри процесса.",
+      "Register `ping` once. Dispatch a request with an `id`, then invoke the same method without an ID. The handler runs in process."
+    ],
+    "file": "rpc-requests-test.te",
+    "expect": [
+      "Запрос с `id = 7` получает строку `pong` в результате. Вызов без `id` считается уведомлением, поэтому `dispatchText` возвращает пустую строку.",
+      "The request with `id = 7` receives `pong` in its result. A call without an `id` is a notification, so `dispatchText` returns an empty string."
+    ],
+    "guide": "network/rpc"
+  },
+  {
+    "module": "std/graphql/limits",
+    "symbols": [
+      "prepareGraphqlDocument",
+      "executeBoundedGraphql"
+    ],
+    "question": [
+      "Как ограничить число псевдонимов в GraphQL до вычисления полей?",
+      "How can I limit GraphQL aliases before resolving fields?"
+    ],
+    "answer": [
+      "Задайте `maxAliases = 1` и проверьте запрос с двумя именами для одного `title` через `prepareGraphqlDocument`. Для обычного запроса вызовите `executeBoundedGraphql` с теми же ограничениями.",
+      "Set `maxAliases = 1` and pass a request with two aliases for `title` to `prepareGraphqlDocument`. Execute a normal query through `executeBoundedGraphql` with the same limits."
+    ],
+    "file": "graphql-budget-test.te",
+    "expect": [
+      "Слишком сложный запрос возвращает `GRAPHQL_ALIAS_LIMIT`. Запрос `{ title }` выполняется без ошибок и возвращает `Atlas`.",
+      "The oversized request yields `GRAPHQL_ALIAS_LIMIT`. The query `{ title }` completes without errors and returns `Atlas`."
+    ],
+    "guide": "network/rpc"
+  },
+  {
+    "module": "std/grpc/message_stream",
+    "symbols": [
+      "makeGrpcMessageDecoder",
+      "GrpcMessageDecoder.feed",
+      "GrpcMessageDecoder.feedSome",
+      "GrpcMessageDecoder.feedSomeAt",
+      "GrpcMessageDecoder.next",
+      "GrpcMessageDecoder.finish"
+    ],
+    "question": [
+      "Как прочитать два сообщения gRPC, если в очереди место только для одного?",
+      "How do I read two gRPC messages through a queue with one slot?"
+    ],
+    "answer": [
+      "Попробуйте передать весь буфер через `feed`, затем примите часть через `feedSome` и сохраните смещение. После `next` продолжите чтение с того же места через `feedSomeAt`.",
+      "Try `feed` on the entire buffer, then accept a prefix with `feedSome` and save its length. After `next`, continue from that offset with `feedSomeAt`."
+    ],
+    "file": "grpc-stream-test.te",
+    "expect": [
+      "Первый вызов возвращает `false` без расхода байтов. Частичное чтение выдаёт `[42]`, затем `[7, 9]`. После `finish` и чтения обоих сообщений буфер пуст.",
+      "The first call returns `false` without consuming any bytes. Incremental reads yield `[42]`, then `[7, 9]`. After `finish` and draining both messages, the buffer is empty."
+    ],
+    "guide": "network/rpc"
+  },
+  {
+    "module": "std/service",
+    "symbols": [
+      "ChildSpec.make",
+      "Supervisor.make",
+      "Supervisor.add",
+      "Supervisor.start",
+      "Supervisor.reportFailure",
+      "Supervisor.tick",
+      "Supervisor.lookup"
+    ],
+    "question": [
+      "Как перезапустить фоновый обработчик с задержкой и не запустить его дважды?",
+      "How do I restart a failed worker after a delay without starting it twice?"
+    ],
+    "answer": [
+      "Опишите запуск и остановку через `ChildSpec`. Передайте сбой в `reportFailure` и получите время следующей попытки. В тесте вызов `tick` вручную продвигает время и управляет числовым дескриптором вместо процесса.",
+      "Supply start and stop functions through `ChildSpec`. Report a failure and read the next restart deadline. The test advances time with `tick` and uses a numeric handle in place of a real process."
+    ],
+    "file": "service-restart-test.te",
+    "expect": [
+      "Сбой в `50` мс скрывает обработчик из `lookup`. В `59` мс запуска ещё нет, в `60` мс он происходит ровно один раз. После этого доступен дескриптор `42`.",
+      "A failure at `50` ms removes the worker from `lookup`. Nothing starts at `59` ms. At `60` ms exactly one restart occurs and handle `42` becomes available."
+    ],
+    "guide": "network/services"
+  },
+  {
+    "module": "std/service/discovery/health",
+    "symbols": [
+      "healthMonitor",
+      "healthKey",
+      "HealthMonitor.track",
+      "HealthMonitor.begin",
+      "HealthMonitor.complete",
+      "HealthMonitor.available",
+      "HealthMonitor.nextDeadline"
+    ],
+    "question": [
+      "Что делать с успешной проверкой сервиса, если его регистрация уже истекла?",
+      "What if a service passes a health check after its registration expires?"
+    ],
+    "answer": [
+      "Начните проверку в `45` мс с тайм-аутом `10` мс. У регистрации срок до `50` мс. Прочитайте фактический срок проверки и передайте успешный результат ровно на границе.",
+      "Start a check at `45` ms with a `10` ms timeout. The registration expires at `50` ms. Inspect the actual deadline and submit a successful result exactly at that boundary."
+    ],
+    "file": "main/service-health-test.te",
+    "expect": [
+      "Монитор ограничивает срок значением `50`, возвращает `Expired` и не предлагает экземпляр для вызовов. Следующая проверка не запланирована.",
+      "The monitor caps the deadline at `50`, returns `Expired` and marks the instance unavailable. No further check is scheduled."
+    ],
+    "guide": "network/services"
+  },
+  {
+    "module": "std/service/durable",
+    "symbols": [
+      "openDurableJournal",
+      "DurableJournal.submitInbox",
+      "DurableJournal.finishRequest",
+      "DurableJournal.record",
+      "DurableJournal.depth",
+      "DurableJournal.close"
+    ],
+    "question": [
+      "Как вернуть ответ на повторную команду без повторного списания остатка?",
+      "How can I replay a command’s reply without updating stock twice?"
+    ],
+    "answer": [
+      "Сохраните команду с постоянным `DurableId` и завершите её через `finishRequest` вместе с изменением остатка и ответом. Откройте временный журнал SQLite заново и повторите `submitInbox` с теми же данными. Нужна временная папка с правом записи.",
+      "Persist a command with a stable `DurableId`. Use `finishRequest` for the stock update and reply together. Reopen the temporary SQLite journal and repeat `submitInbox` with the same command. A writable temporary directory is required."
+    ],
+    "file": "service-inbox-test.te",
+    "expect": [
+      "Повтор возвращает `Succeeded` и сохранённый ответ `[7]`. Ревизия `stock` остаётся `1`, входящая очередь пуста.",
+      "The retry returns `Succeeded` with the stored reply `[7]`. The `stock` revision stays at `1` and the inbox is empty."
+    ],
+    "guide": "network/services"
+  },
+  {
+    "module": "std/sip/transport",
+    "symbols": [
+      "SipStreamFramer.make",
+      "SipStreamFramer.push",
+      "SipStreamFramer.pending"
+    ],
+    "question": [
+      "Как прочитать SIP-сообщение, если последний символ UTF-8 разделён между пакетами?",
+      "How do I read a SIP message whose final UTF-8 character spans two packets?"
+    ],
+    "answer": [
+      "Храните один `SipStreamFramer` на соединение. Превратите сообщение с текстом `Ча` в байты и передайте все, кроме последнего. Подайте оставшийся байт следующим вызовом `push`.",
+      "Keep a single `SipStreamFramer` for each connection. Encode a message containing `Ча` and send all but its last byte to the framer. Supply the remaining byte on the next `push`."
+    ],
+    "file": "main/sip-stream-test.te",
+    "expect": [
+      "Первая порция не возвращает сообщений, а `pending()` показывает длину сохранённого фрагмента. Последний байт завершает одно сообщение и очищает буфер.",
+      "The first chunk yields no messages. `pending()` reports the retained byte count. The last byte completes one message and clears the buffer."
+    ],
+    "guide": "network/sip"
+  },
+  {
+    "module": "std/sip/transaction",
+    "symbols": [
+      "SipClientTransaction.make",
+      "SipClientTransaction.tick",
+      "SipClientTransaction.onResponse",
+      "SipClientTransaction.acknowledge"
+    ],
+    "question": [
+      "Когда нужно повторить запрос SIP и когда подтвердить ответ?",
+      "When should I resend a SIP request and acknowledge the reply?"
+    ],
+    "answer": [
+      "Передавайте в `tick` значения одних монотонных часов в миллисекундах. Метод выбирает действие, а отправка остаётся у приложения. После ответов `180` и `200` отметьте уже отправленный ACK через `acknowledge`.",
+      "Pass millisecond readings from one monotonic clock to `tick`. It chooses an action and leaves transmission to the app. After responses `180` and `200`, record the sent ACK with `acknowledge`."
+    ],
+    "file": "sip-timer-test.te",
+    "expect": [
+      "В `499` мс действие равно `Wait`, в `500` мс требуется повтор, следующая граница равна `1500` мс. Ответы и ACK переводят транзакцию через `Proceeding` и `Completed` в `Confirmed`.",
+      "At `499` ms the action is `Wait`. A resend is due at `500` ms, with the next deadline at `1500` ms. Responses and ACK move the transaction through `Proceeding` and `Completed` to `Confirmed`."
+    ],
+    "guide": "network/sip"
+  },
+  {
+    "module": "std/sip/transport",
+    "symbols": [
+      "SipRegistrar.make",
+      "SipRegistrar.handleResponse",
+      "SipRegistrar.retry"
+    ],
+    "question": [
+      "Какой заголовок получит повторный SIP REGISTER после ответа прокси 407?",
+      "Which header goes on a repeated SIP REGISTER after a 407 proxy challenge?"
+    ],
+    "answer": [
+      "Передайте заранее подготовленный ответ в `handleResponse` с совпадающими `Call-ID`, `CSeq` и ветвью `Via`. Из полученного действия соберите `retry` с новым порядковым номером и ветвью. Реальный SIP-сервер не используется.",
+      "Pass a prepared response to `handleResponse` with the matching `Call-ID`, `CSeq` and `Via` branch. Use the resulting action to build a retry with a new sequence and branch. No SIP server is involved."
+    ],
+    "file": "main/sip-register-test.te",
+    "expect": [
+      "Получено действие `RetryWithAuthorization`. Повторный запрос содержит `Proxy-Authorization`. Обычный `Authorization` отсутствует.",
+      "The action is `RetryWithAuthorization`. The new request carries `Proxy-Authorization` and omits `Authorization`."
+    ],
+    "guide": "network/sip"
+  },
+  {
+    "module": "std/net/http3/types",
+    "symbols": [
+      "planH3Redirect",
+      "h3ErrorText"
+    ],
+    "question": [
+      "Что происходит с ответом после FIN и с телом POST при перенаправлении HTTP/3?",
+      "What happens to a reply after FIN and to a POST body on an HTTP/3 redirect?"
+    ],
+    "answer": [
+      "Закройте только запись двунаправленного потока QUIC и проверьте доступность чтения. Отдельно передайте один POST в `planH3Redirect` со статусами `303` и `307`. Оба теста проверяют правила без открытия сети.",
+      "Finish only the write side of a bidirectional QUIC stream and check readability. Separately pass the same POST to `planH3Redirect` for `303` and `307`. Both tests run without network connections."
+    ],
+    "file": "transport-rules-test.te",
+    "expect": [
+      "После FIN ответ всё ещё можно прочитать. Перенаправление `303` даёт `GET` без тела, а `307` сохраняет `POST` и исходные байты.",
+      "The reply remains readable after FIN. A `303` produces a bodyless `GET`, while `307` preserves the `POST` method and original bytes."
+    ],
+    "guide": "network/transport"
+  }
+]
