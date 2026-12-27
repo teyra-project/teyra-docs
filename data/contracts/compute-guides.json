@@ -804,5 +804,1469 @@
       "Выберите устройство по возможностям, создайте ресурсы и запишите команды. Перед чтением на CPU дождитесь завершения работы GPU через `GpuFence`.",
       "Choose a device by capability, create resources and record commands. Wait for GPU completion through `GpuFence` before reading on the CPU."
     ]
+  },
+  "std/ml/cuda/order": {
+    "calls": {
+      "cudaOrdering": {
+        "returns": [
+          "Создаёт пустую модель порядка команд. Для её проверки достаточно CPU.",
+          "Creates an empty model of command ordering. The model can be tested on the CPU alone."
+        ]
+      },
+      "CudaOrdering.createStream": {
+        "returns": [
+          "Добавляет независимый поток и возвращает его индекс, начиная с `0`.",
+          "Adds an independent stream and returns its zero-based index."
+        ],
+        "errors": [
+          "Одна модель поддерживает до `64` потоков.",
+          "A model supports up to `64` streams."
+        ]
+      },
+      "CudaOrdering.canUse": {
+        "returns": [
+          "Проверяет зависимости, не добавляя событие. Успех означает, что поток может использовать весь список буферов.",
+          "Checks dependencies without recording a new event. Success means the stream may use the entire buffer list."
+        ],
+        "params": {
+          "stream": [
+            "Идентификатор потока, полученный из `createStream` этой модели.",
+            "Stream ID returned by this model’s `createStream`."
+          ],
+          "buffers": [
+            "От `1` до `32` различных идентификаторов буферов в диапазоне `0…1023`.",
+            "From `1` to `32` distinct buffer IDs in the range `0…1023`."
+          ]
+        },
+        "errors": [
+          "Если другой поток ещё использует тот же буфер, дождитесь его события или передайте зависимость через `handoff`.",
+          "If another stream still uses a buffer, wait for its event or transfer the dependency with `handoff`."
+        ]
+      },
+      "CudaOrdering.record": {
+        "returns": [
+          "Проверяет доступ, сохраняет зависимости операции и возвращает новый номер события.",
+          "Checks access, records the operation’s dependencies and returns a new event ID."
+        ],
+        "params": {
+          "stream": [
+            "Идентификатор потока, полученный из `createStream` этой модели.",
+            "Stream ID returned by this model’s `createStream`."
+          ],
+          "buffers": [
+            "От `1` до `32` различных идентификаторов буферов в диапазоне `0…1023`.",
+            "From `1` to `32` distinct buffer IDs in the range `0…1023`."
+          ]
+        },
+        "errors": [
+          "Конфликт доступа, повтор идентификатора или исчерпание лимита `65536` событий дают `Err`.",
+          "Access conflicts, repeated buffer IDs or the `65536` event limit yield `Err`."
+        ]
+      },
+      "CudaOrdering.handoff": {
+        "returns": [
+          "Добавляет в поток зависимость от события и его предшественников. Само событие может ещё выполняться.",
+          "Makes the stream depend on an event and its predecessors. The event may still be running."
+        ],
+        "params": {
+          "stream": [
+            "Поток, который будет ждать результат.",
+            "The stream that will wait for the result."
+          ],
+          "event": [
+            "Идентификатор события, полученный из `record`.",
+            "Event ID returned by `record`."
+          ]
+        },
+        "errors": [
+          "Неизвестный поток или событие дают `Err`. На устройстве сначала подтвердите успешный вызов `cuStreamWaitEvent`.",
+          "An unknown stream or event yields `Err`. On a device, confirm that `cuStreamWaitEvent` succeeded first."
+        ]
+      },
+      "CudaOrdering.complete": {
+        "returns": [
+          "Отмечает завершёнными событие и его предшественников. Возвращает только новые завершённые номера. При повторе список пуст.",
+          "Marks an event and its predecessors complete. Returns only newly completed IDs. Repeating the call yields an empty list."
+        ],
+        "params": {
+          "event": [
+            "Идентификатор события, полученный из `record`.",
+            "Event ID returned by `record`."
+          ]
+        },
+        "errors": [
+          "Идентификатор должен принадлежать существующему событию этой модели.",
+          "The ID must refer to an existing event in this model."
+        ]
+      },
+      "CudaOrdering.isComplete": {
+        "returns": [
+          "Показывает, было ли завершение отмечено напрямую или через более позднее зависимое событие.",
+          "Reports whether completion was recorded directly or through a later dependent event."
+        ],
+        "params": {
+          "event": [
+            "Идентификатор события, полученный из `record`.",
+            "Event ID returned by `record`."
+          ]
+        },
+        "errors": [
+          "Идентификатор должен принадлежать существующему событию этой модели.",
+          "The ID must refer to an existing event in this model."
+        ]
+      }
+    },
+    "intro": [
+      "Отслеживайте зависимости между потоками CUDA на CPU. Для настоящих устройств фиксируйте передачу и завершение только после подтверждения нативной операции.",
+      "Track CUDA stream dependencies on the CPU. For real devices, record handoffs and completions only after the native operation has been confirmed."
+    ]
+  },
+  "std/ml/distributed": {
+    "calls": {
+      "agreeDistributedCheckpoint": {
+        "returns": [
+          "Собирает единую контрольную точку при совпадении размера группы, эпохи, номера шага и отпечатка.",
+          "Builds a single checkpoint when group size, epoch, step and digest agree."
+        ],
+        "params": {
+          "acknowledgements": [
+            "По одному подтверждению на участника, всего от `1` до `4096`. Номера идут от `0` до `world - 1`. Отпечаток содержит `64` строчных шестнадцатеричных символа.",
+            "One acknowledgement per worker, from `1` to `4096` total. Rank IDs run from `0` to `world - 1`. Use `64` lowercase hexadecimal characters for each digest."
+          ]
+        },
+        "errors": [
+          "Отсутствующий или повторный участник и несовпадающие данные дают `Err`.",
+          "Missing or repeated ranks and conflicting checkpoint data yield `Err`."
+        ]
+      },
+      "nextDistributedEpoch": {
+        "returns": [
+          "Проверяет размер новой группы и возвращает `checkpoint.epoch + 1`.",
+          "Validates the new group size and returns `checkpoint.epoch + 1`."
+        ],
+        "params": {
+          "checkpoint": [
+            "Согласованная контрольная точка исходной группы.",
+            "The original group’s agreed checkpoint."
+          ],
+          "newWorld": [
+            "Новое число участников от `1` до `4096`.",
+            "New group size from `1` through `4096`."
+          ]
+        },
+        "errors": [
+          "Неверная контрольная точка, недопустимый размер группы или переполнение эпохи дают `Err`.",
+          "An invalid checkpoint, unsupported group size or epoch overflow yields `Err`."
+        ]
+      }
+    },
+    "intro": [
+      "Перед продолжением распределённого обучения проверьте, что каждый участник подтвердил одну и ту же контрольную точку.",
+      "Before resuming distributed training, check that all workers acknowledged the same checkpoint."
+    ]
+  },
+  "std/ml/safetensors": {
+    "calls": {
+      "encodeSafetensors": {
+        "returns": [
+          "Собирает файл в памяти из заголовка с описаниями и области данных тензоров.",
+          "Builds an in-memory file containing a descriptor header and tensor data."
+        ],
+        "params": {
+          "tensors": [
+            "Тензоры с уникальными именами. Длина данных должна соответствовать типу и форме.",
+            "Tensors with unique names. Each payload length must match its data type and shape."
+          ],
+          "metadata": [
+            "Строковые метаданные файла. При отсутствии передайте `[]`.",
+            "String metadata for the file. Pass `[]` when there is none."
+          ]
+        },
+        "errors": [
+          "Повторяющиеся имена, несовместимые размеры или превышение лимитов формата дают `SafetensorsError`.",
+          "Repeated names, inconsistent sizes or format limits yield `SafetensorsError`."
+        ]
+      },
+      "parseSafetensors": {
+        "returns": [
+          "Возвращает проверенный файл для поиска дескрипторов и копирования данных по имени.",
+          "Returns a validated file for descriptor lookup and named tensor access."
+        ],
+        "params": {
+          "bytes": [
+            "Полное содержимое файла с восьмибайтовым префиксом длины заголовка.",
+            "Complete file, including the eight-byte prefix holding the header length."
+          ]
+        },
+        "errors": [
+          "Некорректный заголовок или выход области данных за размер файла дают `Err`.",
+          "A malformed header or a data range extending past the file yields `Err`."
+        ]
+      },
+      "SafetensorsFile.tensor": {
+        "returns": [
+          "Описание типа, формы и диапазона данных. Для неизвестного имени возвращает `null`.",
+          "Descriptor with type, shape and byte range. Returns `null` for an unknown name."
+        ],
+        "params": {
+          "name": [
+            "Точное имя тензора в заголовке, например `mask`.",
+            "Exact tensor name from the header, such as `mask`."
+          ]
+        }
+      },
+      "SafetensorsFile.headerBytes": {
+        "returns": [
+          "Размер заголовка в байтах без начальных восьми байтов его длины.",
+          "Header size in bytes, excluding the initial eight-byte length prefix."
+        ]
+      },
+      "SafetensorsFile.dataStart": {
+        "returns": [
+          "Смещение начала данных от начала файла, равное `8 + headerBytes()`.",
+          "Offset of the data section from the file start, equal to `8 + headerBytes()`."
+        ]
+      },
+      "SafetensorsFile.copyTensorBytes": {
+        "returns": [
+          "Копирует только данные указанного тензора в отдельный массив байтов.",
+          "Copies only the selected tensor’s payload into a separate byte array."
+        ],
+        "params": {
+          "tensor": [
+            "Дескриптор, полученный из того же файла через `tensor()` или `tensorAt()`.",
+            "Descriptor obtained from the same file through `tensor()` or `tensorAt()`."
+          ],
+          "maxBytes": [
+            "Предел размера одной копии в байтах. Учитывайте ширину элемента.",
+            "Byte budget for one copy. Account for the element width."
+          ]
+        },
+        "errors": [
+          "Если копия не помещается, `rule` равен `safetensors.view.copy-limit`. Неверный диапазон дескриптора тоже даёт `Err`.",
+          "An oversized copy fails with rule `safetensors.view.copy-limit`. An invalid descriptor range also yields `Err`."
+        ]
+      },
+      "SafetensorsTensorInfo.elementCount": {
+        "returns": [
+          "Произведение размеров осей в элементах. Для маски `[2, 2]` результат равен `4` независимо от ширины типа.",
+          "Product of the axis lengths in elements. A `[2, 2]` mask contains `4` elements regardless of data type width."
+        ],
+        "errors": [
+          "Превышение допустимого размера формы возвращает `Err`.",
+          "Exceeding supported shape limits yields `Err`."
+        ]
+      }
+    },
+    "intro": [
+      "Проверьте описание тензора до выделения отдельного массива под его данные. Имена доступны сразу после разбора заголовка.",
+      "Inspect a tensor descriptor before allocating a separate array for its data. Names are available once the header is parsed."
+    ]
+  },
+  "std/ml/tokenizers": {
+    "calls": {
+      "parseTokenizerJson": {
+        "returns": [
+          "Строит токенизатор, который можно повторно использовать для нескольких входных строк.",
+          "Builds a tokenizer that can be reused across input strings."
+        ],
+        "params": {
+          "text": [
+            "Описание `vocab`, правил `merges` и служебных маркеров `special` в JSON.",
+            "JSON description of `vocab`, `merges` rules and `special` markers."
+          ]
+        },
+        "errors": [
+          "Неверная структура или ссылки на отсутствующие токены дают `TokenizerError`.",
+          "An invalid structure or references to missing tokens yield `TokenizerError`."
+        ]
+      },
+      "Tokenizer.encodeWithOptions": {
+        "returns": [
+          "Возвращает последовательность идентификаторов после слияния, добавления маркеров и заполнения до заданной длины.",
+          "Returns token IDs after merging, adding markers and padding to the requested length."
+        ],
+        "params": {
+          "text": [
+            "Входная строка для одного примера.",
+            "Input text for one sample."
+          ],
+          "options": [
+            "`addBos` и `addEos` добавляют маркеры. Положительное `padTo` задаёт полную длину с маркерами.",
+            "`addBos` and `addEos` add markers. A positive `padTo` sets the total length including markers."
+          ]
+        },
+        "errors": [
+          "Если `padTo` меньше готовой последовательности, возвращает ошибку. Для заполнения нужен токен `pad`.",
+          "A `padTo` shorter than the resulting sequence yields an error. Padding requires a `pad` token."
+        ]
+      },
+      "Tokenizer.decode": {
+        "returns": [
+          "Собирает текст, пропуская служебные токены. Для сохранения маркеров используйте `decodeWithOptions`.",
+          "Rebuilds text while skipping special tokens. Use `decodeWithOptions` to retain markers."
+        ],
+        "params": {
+          "ids": [
+            "Идентификаторы из словаря этого токенизатора в порядке чтения.",
+            "IDs from this tokenizer’s vocabulary in sequence order."
+          ]
+        },
+        "errors": [
+          "Неизвестный идентификатор или превышение лимита декодирования дают `Err`.",
+          "An unknown ID or decoding limit violation yields `Err`."
+        ]
+      }
+    },
+    "intro": [
+      "Разберите словарь и правила объединения токенов. Задайте служебные маркеры при кодировании и проверьте восстановленный текст.",
+      "Load vocabulary and merge rules. Choose special markers during encoding and check the decoded text."
+    ]
+  },
+  "std/ml/llama": {
+    "calls": {
+      "validateGenerateOptions": {
+        "returns": [
+          "Возвращает `Ok(true)`, если настройки допустимы. Вызов не загружает веса и не создаёт контекст.",
+          "Returns `Ok(true)` for valid settings. It does not load weights or create a context."
+        ],
+        "params": {
+          "options": [
+            "Лимит `maxTokens` от `1` до `65536`, лимит `maxOutputBytes` от `1` до `4194304` и условия досрочной остановки.",
+            "A `maxTokens` budget from `1` through `65536`, a `maxOutputBytes` budget from `1` through `4194304` and early stop conditions."
+          ]
+        },
+        "errors": [
+          "При выходе за пределы возвращает `Err`. Допускается до `64` стоп-токенов и до `16` стоп-строк.",
+          "Returns `Err` for out-of-range values. Up to `64` stop tokens and `16` stop strings are supported."
+        ]
+      },
+      "LlamaModel.load": {
+        "returns": [
+          "Загружает веса и словарь в модель. Одну открытую модель можно использовать для нескольких контекстов.",
+          "Loads weights and vocabulary into a model. One open model can serve multiple contexts."
+        ],
+        "params": {
+          "path": [
+            "Локальный путь к совместимому файлу модели. Для генерации выберите модель с декодировщиком.",
+            "Local path to a compatible model file. Choose a decoder model for generation."
+          ]
+        },
+        "errors": [
+          "Ошибки загрузки нативной библиотеки или файла возвращаются через `LlamaError`. Проверьте `kind` и `rule`.",
+          "Native library and model file failures return a `LlamaError`. Check `kind` and `rule`."
+        ]
+      },
+      "LlamaModel.close": {
+        "returns": [
+          "Освобождает модель и словарь. Возвращает `Ok(true)` при успешном закрытии.",
+          "Releases the model and vocabulary. Returns `Ok(true)` on success."
+        ],
+        "errors": [
+          "Активные контексты блокируют закрытие. Сначала закройте их. Повторное закрытие модели даёт `Err`.",
+          "Active contexts block closure. Close them first. Repeated model closure yields `Err`."
+        ]
+      },
+      "LlamaModel.tokenize": {
+        "returns": [
+          "Преобразует текст в идентификаторы из словаря этой модели для `beginGeneration`.",
+          "Converts text to token IDs in the model vocabulary for `beginGeneration`."
+        ],
+        "params": {
+          "text": [
+            "Подсказка, уже оформленная в нужном для модели формате.",
+            "Prompt already formatted for the chosen model."
+          ],
+          "options": [
+            "Правила работы со служебными токенами и предел длины. Начните с `defaultTokenizeOptions()`.",
+            "Special token handling and length limit. Start with `defaultTokenizeOptions()`."
+          ]
+        },
+        "errors": [
+          "Закрытая модель или превышение бюджета токенов дают `Err`.",
+          "A closed model or exceeded token limit yields `Err`."
+        ]
+      },
+      "LlamaModel.createContext": {
+        "returns": [
+          "Выделяет состояние вычислений для загруженной модели. Закройте контекст до закрытия модели.",
+          "Allocates computation state for the loaded model. Close the context before closing the model."
+        ],
+        "params": {
+          "options": [
+            "Размер контекста, размер пакета и число потоков. Для начала подойдёт `defaultContextOptions()`.",
+            "Context capacity, batch size and thread count. Start with `defaultContextOptions()`."
+          ]
+        },
+        "errors": [
+          "Неверные параметры или отказ нативного провайдера создать контекст дают `LlamaError`.",
+          "Invalid options or failure to allocate the context in the native backend yield `LlamaError`."
+        ]
+      },
+      "LlamaContext.close": {
+        "returns": [
+          "Освобождает память контекста и снимает его с учёта в модели.",
+          "Releases context memory and removes its reservation on the model."
+        ],
+        "errors": [
+          "Закройте все активные генерации перед контекстом. Повторное закрытие контекста даёт `Err`.",
+          "Close active generations before closing their context. Closing the context twice yields `Err`."
+        ]
+      },
+      "LlamaContext.beginGeneration": {
+        "returns": [
+          "Проверяет входные токены и резервирует контекст для генерации. Для пошагового чтения используйте `nextToken`, для всего ответа — `generate`.",
+          "Validates input IDs and reserves the context for generation. Use `nextToken` for individual steps or `generate` for the whole reply."
+        ],
+        "params": {
+          "promptTokens": [
+            "От `1` до `131072` токенов из словаря этой модели.",
+            "From `1` to `131072` token IDs from this model’s vocabulary."
+          ],
+          "options": [
+            "Лимит `maxTokens` от `1` до `65536`, лимит `maxOutputBytes` от `1` до `4194304` и условия досрочной остановки.",
+            "A `maxTokens` budget from `1` through `65536`, a `maxOutputBytes` budget from `1` through `4194304` and early stop conditions."
+          ]
+        },
+        "errors": [
+          "Сумма длины подсказки и `maxTokens` должна помещаться в контекст. Занятый контекст, неизвестные токены или неподдерживаемая модель дают `Err`.",
+          "Prompt length plus `maxTokens` must fit the context. A busy context, unknown tokens or an unsupported model yields `Err`."
+        ]
+      },
+      "LlamaGeneration.generate": {
+        "returns": [
+          "Получает результат с текстом, идентификаторами токенов и причиной остановки. При отмене проверьте `reason` на `Cancelled`.",
+          "Returns text, token IDs and a stop reason. On cancellation, check `reason` for `Cancelled`."
+        ],
+        "params": {
+          "cancellation": [
+            "Маркер запроса, доступный коду, который может остановить вычисление.",
+            "Request handle shared with the code that can stop generation."
+          ]
+        },
+        "errors": [
+          "Закрытая генерация или ошибка вычисления возвращают `LlamaError`.",
+          "A closed generation or inference failure yields `LlamaError`."
+        ]
+      },
+      "LlamaGeneration.close": {
+        "returns": [
+          "Завершает генерацию и освобождает её состояние. Прочитайте результат до закрытия.",
+          "Ends generation and frees its state. Read the result before closing."
+        ],
+        "errors": [
+          "Повторное закрытие возвращает ошибку. Регистрируйте один вызов `close()` через `defer` при создании ресурса.",
+          "Repeated close returns an error. Register `close()` once with `defer` when acquiring the resource."
+        ]
+      },
+      "llamaCancellation": {
+        "returns": [
+          "Создаёт независимый маркер запроса с начальным значением `false`. Копии маркера разделяют состояние.",
+          "Creates an independent request handle initially set to `false`. Copies share its state."
+        ]
+      },
+      "LlamaCancellation.cancel": {
+        "returns": [
+          "Помечает запрос для отмены на очередной проверке. Для следующего запроса создайте новый маркер.",
+          "Requests cancellation at the next check. Create a fresh handle for the next request."
+        ]
+      },
+      "LlamaCancellation.cancelled": {
+        "returns": [
+          "Показывает, запрошена ли отмена. Состояние остаётся доступным и после проверки.",
+          "Indicates whether cancellation was requested. Reading the flag leaves it set."
+        ]
+      }
+    },
+    "intro": [
+      "Проверяйте настройки генерации до загрузки весов. Для выполнения нужен совместимый нативный провайдер. Освобождайте ресурсы в порядке генерация, контекст, модель.",
+      "Validate generation options before loading weights. Running inference requires a compatible native backend. Close the generation, context and model in that order."
+    ]
+  },
+  "std/ml/onnx": {
+    "calls": {
+      "openOnnxCpuSession": {
+        "returns": [
+          "Загружает граф из памяти и открывает сеанс CPU. Выбранный провайдер доступен через `providerSelection()`.",
+          "Loads an in-memory graph into a CPU session. Inspect the chosen provider through `providerSelection()`."
+        ],
+        "params": {
+          "model": [
+            "Байты модели ONNX, от одного байта до `64` МиБ.",
+            "ONNX model bytes, from one byte through `64` MiB."
+          ],
+          "policy": [
+            "Для обязательного выполнения на CPU укажите `CpuOnly`.",
+            "Use `CpuOnly` to require CPU execution."
+          ]
+        },
+        "errors": [
+          "Режим `RequireCuda` для этого сеанса недоступен. Пустая или несовместимая модель и ошибки библиотеки дают `Err`.",
+          "`RequireCuda` is unavailable for this session. Empty or incompatible models and library errors yield `Err`."
+        ]
+      },
+      "OnnxCpuSession.runF32": {
+        "returns": [
+          "Выполняет граф с одним входом и возвращает `shape`, `values` и `provider` для выбранного выхода.",
+          "Executes a graph with one input and returns `shape`, `values` and `provider` for the chosen output."
+        ],
+        "params": {
+          "inputName": [
+            "Имя узла входа из графа с учётом регистра.",
+            "Case-sensitive input name from the graph."
+          ],
+          "shape": [
+            "Размеры входного тензора, до `64` осей. Для одной строки из двух признаков укажите `[1, 2]`.",
+            "Input tensor dimensions, up to `64` axes. Use `[1, 2]` for one row with two features."
+          ],
+          "values": [
+            "До `1048576` значений `f32`. Число значений должно совпадать с произведением размеров.",
+            "Up to `1048576` values of type `f32`. The count must equal the product of the dimensions."
+          ],
+          "outputName": [
+            "Имя нужного выхода модели.",
+            "Name of the requested model output."
+          ]
+        },
+        "errors": [
+          "Несовпадение имён, формы или типа с графом и обращение к закрытому сеансу дают `Err`.",
+          "Names, shape or type incompatible with the graph and calls on a closed session yield `Err`."
+        ]
+      },
+      "OnnxCpuSession.close": {
+        "returns": [
+          "Освобождает ресурсы сеанса. Зарегистрируйте `defer session.close()` сразу после открытия.",
+          "Releases session resources. Register `defer session.close()` immediately after opening."
+        ]
+      }
+    },
+    "intro": [
+      "Для вычислений на CPU в macOS ARM64 нужны совместимые ONNX Runtime и библиотека доступа к таблице C API. Загружайте модель один раз и переиспользуйте сеанс.",
+      "CPU inference on macOS ARM64 requires compatible ONNX Runtime and C API table libraries. Load the model once and reuse its session."
+    ]
+  },
+  "std/ml/libtorch": {
+    "calls": {
+      "tensorFromF32": {
+        "returns": [
+          "Создаёт одномерный тензор CPU с собственной копией значений `f32`.",
+          "Creates a one-dimensional CPU tensor with its own copy of `f32` values."
+        ],
+        "params": {
+          "values": [
+            "От `1` до `1048576` элементов. Один вес для проверки градиента задайте как `[weight]`.",
+            "From `1` through `1048576` elements. Use `[weight]` to test one learnable parameter."
+          ]
+        },
+        "errors": [
+          "Пустой массив, превышение лимита или ошибка нативного выделения памяти дают `TensorError`.",
+          "An empty array, exceeded limit or native allocation failure yields `TensorError`."
+        ]
+      },
+      "Tensor.close": {
+        "returns": [
+          "Освобождает нативный тензор. Повторное закрытие возвращает `Ok(null)`.",
+          "Releases the native tensor. Repeated close returns `Ok(null)`."
+        ],
+        "errors": [
+          "Ошибка освобождения в адаптере возвращает `TensorError`.",
+          "A native release failure yields `TensorError`."
+        ]
+      },
+      "Tensor.copyF32Values": {
+        "returns": [
+          "Копирует числа тензора в массив, доступный после закрытия исходного объекта.",
+          "Copies tensor values into an array that outlives the source tensor."
+        ],
+        "errors": [
+          "После закрытия операция возвращает `TensorError`. При ошибке нативного адаптера проверьте поле `status`.",
+          "After closure, the operation yields `TensorError`. Inspect `status` for native adapter failures."
+        ]
+      },
+      "Tensor.requiresGradient": {
+        "returns": [
+          "Включает или выключает отслеживание производных. Для обучения задайте режим до вычисления функции потерь.",
+          "Enables or disables gradient tracking. For training, set it before computing the loss."
+        ],
+        "params": {
+          "enabled": [
+            "Передайте `true` для веса, градиент которого потребуется на следующем шаге.",
+            "Pass `true` for a weight whose gradient is needed at the next step."
+          ]
+        },
+        "errors": [
+          "После закрытия операция возвращает `TensorError`. При ошибке нативного адаптера проверьте поле `status`.",
+          "After closure, the operation yields `TensorError`. Inspect `status` for native adapter failures."
+        ]
+      },
+      "Tensor.backward": {
+        "returns": [
+          "Выполняет обратный проход от скалярного результата и записывает градиенты обучаемых параметров.",
+          "Runs backpropagation from a scalar result and records gradients on learnable parameters."
+        ],
+        "errors": [
+          "Для неявного начального градиента нужен тензор из одного элемента с графом производных.",
+          "An implicit initial gradient requires a one-element tensor with a gradient graph."
+        ]
+      },
+      "Tensor.square": {
+        "returns": [
+          "Создаёт новый тензор с покомпонентными квадратами. Для одного веса получается функция потерь `w²`.",
+          "Creates a tensor of elementwise squares. With a single weight this gives the loss `w²`."
+        ],
+        "errors": [
+          "После закрытия операция возвращает `TensorError`. При ошибке нативного адаптера проверьте поле `status`.",
+          "After closure, the operation yields `TensorError`. Inspect `status` for native adapter failures."
+        ]
+      },
+      "Tensor.sgdStep": {
+        "returns": [
+          "Возвращает новый тензор весов после вычитания градиента, умноженного на скорость обучения. В новом тензоре отслеживаются производные.",
+          "Returns new weights after subtracting the gradient times the learning rate. Gradient tracking is enabled on the result."
+        ],
+        "params": {
+          "rate": [
+            "Положительная конечная скорость обучения, например `0.25`.",
+            "A positive finite learning rate, for example `0.25`."
+          ]
+        },
+        "errors": [
+          "До шага нужен вычисленный градиент. Недопустимая скорость или отсутствие градиента дают `Err`.",
+          "A computed gradient is required. An invalid rate or missing gradient yields `Err`."
+        ]
+      }
+    },
+    "intro": [
+      "Выполняйте операции с тензорами CPU и автоматическим дифференцированием через нативный адаптер LibTorch. Отдельно закройте каждый созданный тензор.",
+      "Run CPU tensor operations and automatic differentiation through the LibTorch adapter. Close every tensor you create."
+    ]
+  },
+  "std/ml/tensor": {
+    "calls": {
+      "cpuTensorFromF32": {
+        "returns": [
+          "Создаёт тензор CPU из копии `f32`, уложенной по строкам.",
+          "Creates a CPU tensor from a row-major copy of `f32` values."
+        ],
+        "params": {
+          "shape": [
+            "Длина каждой оси в элементах. Для матрицы укажите `[строки, столбцы]`.",
+            "Axis lengths in elements. For a matrix use `[rows, columns]`."
+          ],
+          "values": [
+            "Плоский массив значений. Последняя ось меняется быстрее остальных.",
+            "Flat array of values, with the last axis varying fastest."
+          ]
+        },
+        "errors": [
+          "Если произведение размеров отличается от числа значений, возвращает `Err`.",
+          "A shape product different from the number of values yields `Err`."
+        ]
+      },
+      "CpuF32Tensor.at": {
+        "returns": [
+          "Читает значение по логическим координатам с учётом начала представления и шагов по осям.",
+          "Reads a value at logical coordinates using the view offset and axis strides."
+        ],
+        "params": {
+          "indices": [
+            "По одному индексу от нуля для каждой оси текущей формы.",
+            "One zero-based index per axis of the current shape."
+          ]
+        },
+        "errors": [
+          "Неверное число индексов или выход за границы дают `Err`.",
+          "An incorrect number of indices or an out-of-bounds index yields `Err`."
+        ]
+      },
+      "CpuF32Tensor.transpose": {
+        "returns": [
+          "Меняет местами размеры и шаги двух осей. Полученное представление использует те же данные.",
+          "Swaps dimensions and strides for two axes. The new view shares the original data."
+        ],
+        "params": {
+          "first": [
+            "Индекс первой оси от нуля.",
+            "Zero-based index of the first axis."
+          ],
+          "second": [
+            "Индекс оси для обмена с первой.",
+            "Index of the axis to exchange with the first."
+          ]
+        },
+        "errors": [
+          "Каждый индекс должен быть от `0` до `rank - 1`.",
+          "Both indices must be in the range `0` through `rank - 1`."
+        ]
+      },
+      "CpuF32Tensor.sharesStorage": {
+        "returns": [
+          "Возвращает `true`, если оба представления используют одно хранилище. Их формы и смещения могут различаться.",
+          "Returns `true` when two views use the same storage. Shapes and offsets may differ."
+        ],
+        "params": {
+          "other": [
+            "Второй тензор для проверки общего хранилища.",
+            "The other tensor to check for shared storage."
+          ]
+        }
+      },
+      "CpuF32Tensor.reshape": {
+        "returns": [
+          "Возвращает представление с новой формой и тем же числом элементов без перемещения данных.",
+          "Returns a view with a new shape and the same element count, without moving data."
+        ],
+        "params": {
+          "shape": [
+            "Длина каждой оси в элементах. Для матрицы укажите `[строки, столбцы]`.",
+            "Axis lengths in elements. For a matrix use `[rows, columns]`."
+          ]
+        },
+        "errors": [
+          "Непрерывность обязательна. Для неплотного представления сначала вызовите `contiguous()`.",
+          "Requires contiguous storage. Call `contiguous()` first on a strided, noncontiguous view."
+        ]
+      },
+      "CpuF32Tensor.copyF32Values": {
+        "returns": [
+          "Отдельный плоский массив в логическом порядке текущего представления.",
+          "A separate flat array in the current view’s logical order."
+        ],
+        "params": {
+          "maxElements": [
+            "Максимальное количество копируемых элементов `f32`.",
+            "Maximum number of `f32` elements to copy."
+          ]
+        },
+        "errors": [
+          "Если элементов больше лимита, функция возвращает ошибку без частичного результата.",
+          "If the count exceeds the limit, the operation fails without a partial result."
+        ]
+      },
+      "CpuF32Tensor.contiguous": {
+        "returns": [
+          "Создаёт независимую плотную копию в порядке строк. Новое хранилище выделяется даже для плотного источника.",
+          "Creates an independent dense row-major copy. A new backing store is allocated even for dense input."
+        ],
+        "errors": [
+          "Размер копируемого массива должен помещаться в `int`.",
+          "The copied array length must fit an `int`."
+        ]
+      }
+    },
+    "intro": [
+      "Меняйте форму и порядок осей без копирования хранилища. Создавайте плотную копию, когда следующей операции нужен непрерывный массив.",
+      "Change shape and axis order without copying the storage. Create a dense copy when the next operation requires contiguous data."
+    ]
+  },
+  "std/ml/sequential": {
+    "calls": {
+      "sequential": {
+        "returns": [
+          "Проверяет слои и создаёт сеть, которую можно вызывать повторно с разными пакетами.",
+          "Validates layers and builds a network reusable across batches."
+        ],
+        "params": {
+          "spec": [
+            "Строка описания из объявления `model`, например `classifier.spec`.",
+            "Description string from a `model` declaration, such as `classifier.spec`."
+          ],
+          "weights": [
+            "По одной записи на `Linear` в порядке слоёв. Имена должны совпадать, форма матрицы `[выходы, входы]`.",
+            "One entry per `Linear` layer in order. Match names exactly and use weight shape `[outputs, inputs]`."
+          ]
+        },
+        "errors": [
+          "Пустая сеть, несовпадение имён, несовместимые формы весов или смещений дают `Err`.",
+          "An empty network, mismatched names or incompatible weight or bias shapes yield `Err`."
+        ]
+      },
+      "Sequential.forward": {
+        "returns": [
+          "Последовательно применяет слои к пакету. При последнем слое `Softmax` с `axis = -1` каждая строка содержит распределение вероятностей.",
+          "Applies layers to the batch in sequence. With a final `Softmax` layer on `axis = -1`, each row holds a probability distribution."
+        ],
+        "params": {
+          "input": [
+            "Непустой тензор `[число объектов, число признаков]` с конечными значениями.",
+            "Nonempty `[batch, features]` tensor with finite values."
+          ]
+        },
+        "errors": [
+          "Массив иной размерности, неверное число признаков или неконечные значения дают `Err`.",
+          "Incorrect rank, a feature count mismatch or nonfinite values yield `Err`."
+        ]
+      }
+    },
+    "intro": [
+      "Соедините описание последовательной сети с параметрами слоёв и выполните проход для целого пакета на CPU.",
+      "Bind a sequential network description to layer parameters and run an entire batch on the CPU."
+    ]
+  },
+  "std/ml/workflow": {
+    "calls": {
+      "scaledSgdStep": {
+        "returns": [
+          "Делит градиент на масштаб и обновляет веса. Если градиент не конечен, сохраняет веса и состояние, снижает масштаб вплоть до `1` и возвращает `applied = false`.",
+          "Divides the gradient by the scale and updates weights. A nonfinite gradient leaves weights and state unchanged, reduces the scale down to a minimum of `1` and returns `applied = false`."
+        ],
+        "params": {
+          "weights": [
+            "Текущие конечные значения весов модели.",
+            "Current finite model weights."
+          ],
+          "config": [
+            "Настройки SGD, в том числе скорость обучения и момент.",
+            "SGD options including learning rate and momentum."
+          ],
+          "state": [
+            "Число выполненных шагов и накопленная скорость для параметров.",
+            "Number of completed steps and accumulated velocity for the parameters."
+          ],
+          "lossScale": [
+            "Масштаб от `1` до `16777216`, число успешных шагов и период роста масштаба.",
+            "Scale from `1` to `16777216`, number of successful steps and scale growth interval."
+          ],
+          "scaledGradient": [
+            "Масштабированный градиент для каждого веса в том же порядке.",
+            "Scaled gradient for each weight, in matching order."
+          ]
+        },
+        "errors": [
+          "Несовпадение длин, неконечные веса или неверное состояние оптимизатора и масштаба дают `Err`.",
+          "Mismatched lengths, nonfinite weights or invalid optimizer or scale state yield `Err`."
+        ]
+      },
+      "encodeTrainingCheckpoint": {
+        "returns": [
+          "Сериализует контрольную точку `teyra.ml.training` версии `1` в строку JSON. Сохраните эту строку после обработки пакета.",
+          "Serializes a `teyra.ml.training` version `1` checkpoint as JSON text. Save the string after processing a batch."
+        ],
+        "params": {
+          "weights": [
+            "Текущие конечные значения весов модели.",
+            "Current finite model weights."
+          ],
+          "config": [
+            "Настройки SGD, в том числе скорость обучения и момент.",
+            "SGD options including learning rate and momentum."
+          ],
+          "state": [
+            "Число выполненных шагов и накопленная скорость для параметров.",
+            "Number of completed steps and accumulated velocity for the parameters."
+          ],
+          "lossScale": [
+            "Масштаб от `1` до `16777216`, число успешных шагов и период роста масштаба.",
+            "Scale from `1` to `16777216`, number of successful steps and scale growth interval."
+          ],
+          "cursor": [
+            "Курсор после чтения последнего обработанного пакета.",
+            "Cursor after reading the most recently processed batch."
+          ]
+        },
+        "errors": [
+          "Неверный масштаб, ошибка сохранения состояния SGD или курсора дают `Err`.",
+          "Invalid scale or failure to save SGD state or cursor yields `Err`."
+        ]
+      },
+      "decodeTrainingCheckpoint": {
+        "returns": [
+          "Возвращает восстановленные `optimizer`, `cursor` и `lossScale`. Вызовите `cursor.next()` для чтения следующего пакета.",
+          "Returns restored `optimizer`, `cursor` and `lossScale`. Call `cursor.next()` to read the next batch."
+        ],
+        "params": {
+          "text": [
+            "JSON, созданный `encodeTrainingCheckpoint`. Предел длины `83886080` кодовых единиц UTF-16.",
+            "JSON produced by `encodeTrainingCheckpoint`. Maximum length is `83886080` UTF-16 code units."
+          ],
+          "batchConfig": [
+            "Конфигурация пакетов, использованная при сохранении курсора.",
+            "The batch configuration used when saving the cursor."
+          ]
+        },
+        "errors": [
+          "Неизвестная версия, отсутствие обязательных полей или несовместимая конфигурация курсора дают `Err`.",
+          "An unknown version, missing required fields or an incompatible cursor configuration yields `Err`."
+        ]
+      }
+    },
+    "intro": [
+      "Сохраняйте веса вместе с состоянием SGD, масштабом градиента и позицией в наборе данных. Так после восстановления следующий шаг продолжит вычисления с нужного пакета.",
+      "Save weights together with SGD state, gradient scale and dataset position so that the next step resumes at the correct batch."
+    ]
+  },
+  "std/data/csv": {
+    "calls": {
+      "reader": {
+        "returns": [
+          "Создаёт курсор CSV. При `hasHeader = true` первая запись доступна как заголовок, а `next()` начнёт с данных.",
+          "Creates a CSV cursor. With `hasHeader = true`, the first record supplies the header and `next()` begins with data."
+        ],
+        "params": {
+          "text": [
+            "Исходный текст CSV целиком, включая кавычки и окончания строк.",
+            "Complete CSV text, including quotes and line endings."
+          ],
+          "options": [
+            "Разделитель и лимиты документа. Для чтения имён из первой записи включите `hasHeader`.",
+            "Delimiter and document limits. Enable `hasHeader` to read names from the first record."
+          ]
+        },
+        "errors": [
+          "Неверные настройки или ошибка чтения заголовка дают `CsvError`. Ошибки последующих записей проверяйте в `next()`.",
+          "Invalid settings or a malformed header yield `CsvError`. Check `next()` for errors in later records."
+        ]
+      },
+      "CsvReader.next": {
+        "returns": [
+          "Читает одну запись и сдвигает курсор. `Ok(null)` означает конец данных.",
+          "Reads one record and advances the cursor. `Ok(null)` indicates end of input."
+        ],
+        "errors": [
+          "Незакрытые кавычки или превышение лимитов чтения дают `Err`.",
+          "Unclosed quotes or exceeded read limits yield `Err`."
+        ]
+      },
+      "CsvReader.headerIndex": {
+        "returns": [
+          "Индекс первого столбца с таким именем от нуля. Возвращает `-1`, если заголовок отключён или имя отсутствует.",
+          "Zero-based index of the first matching column. Returns `-1` when headers are disabled or the name is absent."
+        ],
+        "params": {
+          "name": [
+            "Имя из заголовка с учётом регистра.",
+            "Case-sensitive name from the header."
+          ]
+        }
+      },
+      "CsvReader.rowsRead": {
+        "returns": [
+          "Число прочитанных записей с учётом заголовка. Перенос внутри поля не увеличивает счётчик.",
+          "Number of records read, including the header. A line break inside a field does not increase the count."
+        ]
+      },
+      "CsvRow.at": {
+        "returns": [
+          "Возвращает строку поля или `null` для индекса за пределами записи. Пустое поле сохраняется как `\"\"`.",
+          "Returns field text or `null` for an out-of-range index. An empty field remains `\"\"`."
+        ],
+        "params": {
+          "index": [
+            "Номер столбца от нуля, например результат `headerIndex()`.",
+            "Zero-based column number such as the result of `headerIndex()`."
+          ]
+        }
+      },
+      "writeRows": {
+        "returns": [
+          "Записывает таблицу в CSV, при необходимости заключает поля в кавычки и экранирует кавычки внутри значений.",
+          "Writes rows as CSV, quoting fields as needed and escaping quotes inside values."
+        ],
+        "params": {
+          "rows": [
+            "Массив записей со строковыми полями. Добавьте заголовок первой записью, если он нужен.",
+            "Array of records with string fields. Add a header as the first record when needed."
+          ],
+          "options": [
+            "Разделитель, окончание строк и лимиты. По умолчанию используются запятая и `CrLf`.",
+            "Delimiter, line ending and limits. Defaults to comma and `CrLf`."
+          ]
+        },
+        "errors": [
+          "Неподдерживаемый разделитель или превышение лимитов возвращают `CsvError`.",
+          "An unsupported delimiter or exceeded limits yield `CsvError`."
+        ]
+      }
+    },
+    "intro": [
+      "Чтение идёт по записям CSV. Внутри поля в кавычках могут встречаться разделители и переводы строк.",
+      "Read logical CSV records. Quoted fields can contain delimiters and line breaks."
+    ]
+  },
+  "std/data/dataframe": {
+    "calls": {
+      "intColumn": {
+        "returns": [
+          "Столбец целых чисел для фильтрации и численных агрегатов.",
+          "Integer column for filtering and numeric aggregation."
+        ],
+        "params": {
+          "name": [
+            "Непустое уникальное имя столбца без нулевого символа.",
+            "Unique nonempty column name without a null character."
+          ],
+          "values": [
+            "Значения `i64` в порядке следования строк.",
+            "`i64` values in row order."
+          ]
+        },
+        "errors": [
+          "Недопустимое имя или превышение лимита столбца дают `DataFrameError`.",
+          "An invalid name or column limit violation yields `DataFrameError`."
+        ]
+      },
+      "stringColumn": {
+        "returns": [
+          "Строковый столбец, подходящий для имён и ключей группировки.",
+          "String column suitable for names and grouping keys."
+        ],
+        "params": {
+          "name": [
+            "Непустое уникальное имя столбца без нулевого символа.",
+            "Unique nonempty column name without a null character."
+          ],
+          "values": [
+            "По одной строке текста на запись.",
+            "One text value per row."
+          ]
+        },
+        "errors": [
+          "Недопустимое имя или превышение лимита столбца дают `DataFrameError`.",
+          "An invalid name or column limit violation yields `DataFrameError`."
+        ]
+      },
+      "fromColumns": {
+        "returns": [
+          "Создаёт таблицу, сопоставляя элементы разных столбцов по индексу строки.",
+          "Builds a table by matching positions across columns."
+        ],
+        "params": {
+          "columns": [
+            "Столбцы одинаковой длины с различными именами.",
+            "Equal-length columns with distinct names."
+          ]
+        },
+        "errors": [
+          "Несовпадение числа строк, повторяющиеся имена и выход за лимиты дают `Err`.",
+          "Inconsistent row counts, duplicate names and exceeded limits yield `Err`."
+        ]
+      },
+      "DataFrame.rowCount": {
+        "returns": [
+          "Число строк текущей таблицы. После `groupBy` это число полученных групп.",
+          "Row count of this table. After `groupBy` this is the resulting group count."
+        ]
+      },
+      "DataFrame.stringAt": {
+        "returns": [
+          "Читает текстовое поле выбранной строки по имени столбца.",
+          "Reads a string from the specified row by column name."
+        ],
+        "params": {
+          "row": [
+            "Индекс строки от нуля в текущей таблице.",
+            "Zero-based row index in the current table."
+          ],
+          "name": [
+            "Имя строкового столбца.",
+            "Name of a string column."
+          ]
+        },
+        "errors": [
+          "Проверьте границы строки, наличие столбца и совпадение его типа.",
+          "Check the row bounds, column presence and column type."
+        ]
+      },
+      "DataFrame.intAt": {
+        "returns": [
+          "Читает целое значение `i64` выбранной строки по имени столбца.",
+          "Reads an `i64` value from the specified row by column name."
+        ],
+        "params": {
+          "row": [
+            "Индекс строки от нуля в текущей таблице.",
+            "Zero-based row index in the current table."
+          ],
+          "name": [
+            "Имя целочисленного столбца.",
+            "Name of an integer column."
+          ]
+        },
+        "errors": [
+          "Проверьте границы строки, наличие столбца и совпадение его типа.",
+          "Check the row bounds, column presence and column type."
+        ]
+      },
+      "DataFrame.filterInt": {
+        "returns": [
+          "Оставляет строки, для которых целочисленное поле проходит проверку.",
+          "Keeps rows whose integer field passes the comparison."
+        ],
+        "params": {
+          "name": [
+            "Имя целочисленного столбца для проверки.",
+            "Name of the integer column to test."
+          ],
+          "op": [
+            "Операция сравнения, например `CompareOp.Greater`.",
+            "Comparison operator, for example `CompareOp.Greater`."
+          ],
+          "value": [
+            "Правая часть сравнения. Для положительных значений используйте `Greater` и `0`.",
+            "Right side of the comparison. Use `Greater` and `0` to select positive values."
+          ]
+        },
+        "errors": [
+          "Отсутствующий столбец или несовместимый тип дают `Err`.",
+          "A missing or incompatible column yields `Err`."
+        ]
+      },
+      "DataFrame.sortBy": {
+        "returns": [
+          "Возвращает новую таблицу, упорядоченную по одному полю. Остальные значения каждой строки следуют за ключом.",
+          "Returns a new table ordered by one field. All other values in each row follow the sort key."
+        ],
+        "params": {
+          "name": [
+            "Имя столбца для сортировки.",
+            "Sort column name."
+          ],
+          "ascending": [
+            "`true` для возрастания, `false` для убывания.",
+            "`true` for ascending order, `false` for descending order."
+          ]
+        },
+        "errors": [
+          "Неизвестный столбец даёт ошибку поиска по имени.",
+          "An unknown column causes a name lookup error."
+        ]
+      },
+      "aggregation": {
+        "returns": [
+          "Описывает один расчёт для `groupBy`. Сам расчёт выполняется при группировке.",
+          "Describes a single operation for `groupBy`. The calculation runs during grouping."
+        ],
+        "params": {
+          "op": [
+            "Вид расчёта, например `Sum` для суммы или `Count` для количества строк.",
+            "Calculation such as `Sum` for a total or `Count` for a row count."
+          ],
+          "column": [
+            "Входной столбец. Для подсчёта всех строк с `Count` передайте `\"\"`.",
+            "Input column. For `Count` over all rows pass `\"\"`."
+          ],
+          "output": [
+            "Имя результата в сгруппированной таблице.",
+            "Name of the result in the grouped table."
+          ]
+        }
+      },
+      "DataFrame.groupBy": {
+        "returns": [
+          "Собирает одну строку на каждую комбинацию ключей и вычисляет выбранные агрегаты.",
+          "Produces one row per key combination and evaluates the requested aggregates."
+        ],
+        "params": {
+          "keys": [
+            "Имена столбцов для группировки. Для общего итога передайте пустой массив и хотя бы один агрегат.",
+            "Grouping column names. For a grand total, pass an empty array with at least one aggregation."
+          ],
+          "aggregations": [
+            "Описания операций из `aggregation` с разными именами результатов.",
+            "Specifications from `aggregation` with distinct output names."
+          ]
+        },
+        "errors": [
+          "Повторные ключи, конфликты имён и отсутствие одновременно ключей и агрегатов дают `Err`.",
+          "Repeated keys, output name conflicts or omitting both keys and aggregates yield `Err`."
+        ]
+      }
+    },
+    "intro": [
+      "Составьте таблицу из именованных столбцов. Фильтрация, группировка и сортировка возвращают новые таблицы, сохраняя исходные строки.",
+      "Build a table from named columns. Filtering, grouping and sorting return new tables while preserving the original rows."
+    ]
+  },
+  "std/data/arrow": {
+    "calls": {
+      "ArrowSchema.sameAs": {
+        "returns": [
+          "Сравнивает поля по порядку и проверяет метаданные схемы. Перестановка полей меняет результат.",
+          "Compares fields in order and checks schema metadata. Reordering fields affects equality."
+        ],
+        "params": {
+          "other": [
+            "Вторая схема, например прочитанная из метаданных пакета.",
+            "Another schema, such as one read from batch metadata."
+          ]
+        }
+      },
+      "recordBatch": {
+        "returns": [
+          "Создаёт пакет с общей схемой и числом строк для всех столбцов.",
+          "Creates a batch with a shared schema and row count across columns."
+        ],
+        "params": {
+          "schema": [
+            "Поля в том же порядке, что и массивы данных.",
+            "Fields in the same order as the data arrays."
+          ],
+          "columns": [
+            "По одному массиву на поле схемы, все одинаковой длины.",
+            "One equal-length array per schema field."
+          ]
+        },
+        "errors": [
+          "Несовпадение числа столбцов, длин или типов даёт `ArrowError`.",
+          "A mismatch in column count, lengths or types yields `ArrowError`."
+        ]
+      },
+      "ArrowArrayBuilder.make": {
+        "returns": [
+          "Создаёт пустой накопитель значений и признаков пропуска для плоского столбца.",
+          "Creates an empty builder for a flat column’s values and null markers."
+        ],
+        "params": {
+          "dataType": [
+            "Тип значений, например `ArrowType.Int16` для небольших целых со знаком.",
+            "Element type, for example `ArrowType.Int16` for small signed integers."
+          ]
+        },
+        "errors": [
+          "Для списков и структур возвращает ошибку `arrow.builder.nested`.",
+          "Lists and structs yield the `arrow.builder.nested` error."
+        ]
+      },
+      "ArrowArrayBuilder.appendNull": {
+        "returns": [
+          "Добавляет одну позицию без значения. Для её проверки после `build()` используйте `isNull`.",
+          "Adds one missing value. After `build()`, use `isNull` to check it."
+        ],
+        "errors": [
+          "При превышении ограничений массива возвращает `ArrowError`.",
+          "Exceeding array limits yields `ArrowError`."
+        ]
+      },
+      "ArrowArrayBuilder.appendInt": {
+        "returns": [
+          "Добавляет значение в столбец целых чисел со знаком.",
+          "Appends a value to a signed integer column."
+        ],
+        "params": {
+          "value": [
+            "Число в диапазоне выбранного типа. Для `Int16` границы от `-32768` до `32767`.",
+            "A number representable in the chosen type. For `Int16`, the range is `-32768` through `32767`."
+          ]
+        },
+        "errors": [
+          "Неподходящий тип столбца или число за пределами диапазона дают `Err`.",
+          "An incompatible column type or out-of-range value yields `Err`."
+        ]
+      },
+      "ArrowArrayBuilder.build": {
+        "returns": [
+          "Собирает массив из текущих данных с длиной, числом пропусков и картой заполненности.",
+          "Builds an array from the current values with its length, null count and validity bitmap."
+        ]
+      },
+      "sliceArray": {
+        "returns": [
+          "Возвращает диапазон с собственными длиной, смещением и числом пропусков. Индексы результата начинаются с нуля.",
+          "Returns a range with its own length, offset and null count. Result indices start at zero."
+        ],
+        "params": {
+          "array": [
+            "Исходный массив или уже существующий срез.",
+            "Source array or existing slice."
+          ],
+          "start": [
+            "Позиция первого элемента относительно начала входного массива.",
+            "First position relative to the start of the input array."
+          ],
+          "length": [
+            "Число элементов с учётом пропусков.",
+            "Number of elements including nulls."
+          ]
+        },
+        "errors": [
+          "Отрицательные параметры или выход за границы массива дают `Err`.",
+          "Negative arguments or a range extending past the array yield `Err`."
+        ]
+      },
+      "ArrowArray.isNull": {
+        "returns": [
+          "Проверяет признак пропуска, не извлекая само значение. Для числа `0` без пропуска результат равен `false`.",
+          "Checks the null marker without reading the value. A present numeric `0` returns `false`."
+        ],
+        "params": {
+          "index": [
+            "Логический индекс от нуля в текущем массиве или срезе.",
+            "Zero-based logical index in the current array or slice."
+          ]
+        },
+        "errors": [
+          "Индекс вне границ даёт `Err`.",
+          "An out-of-bounds index yields `Err`."
+        ]
+      },
+      "ArrowArray.intAt": {
+        "returns": [
+          "Читает целое со знаком с учётом ширины типа и смещения среза.",
+          "Reads a signed integer using the element width and slice offset."
+        ],
+        "params": {
+          "index": [
+            "Логический индекс от нуля в текущем массиве или срезе.",
+            "Zero-based logical index in the current array or slice."
+          ]
+        },
+        "errors": [
+          "Пропущенное значение, другой тип или неверный индекс дают `Err`. Сначала проверьте `isNull`.",
+          "Null values, incompatible types or invalid indices yield `Err`. Check `isNull` first."
+        ]
+      },
+      "batchToJson": {
+        "returns": [
+          "Сохраняет в JSON описание схемы, количества строк и расположения столбцов. Значения массива в этот документ не входят.",
+          "Writes the schema, row count and column layout to JSON. Array values are excluded from this document."
+        ],
+        "params": {
+          "batch": [
+            "Проверяемый пакет данных, созданный через `recordBatch`.",
+            "A batch constructed with `recordBatch`."
+          ]
+        },
+        "errors": [
+          "Неверные метаданные или превышение лимита документа дают `Err`.",
+          "Invalid metadata or exceeding document limits yields `Err`."
+        ]
+      },
+      "batchFromJson": {
+        "returns": [
+          "Восстанавливает `ArrowBatchMetadata` для сравнения схем, счётчиков строк и пропусков.",
+          "Restores `ArrowBatchMetadata` for comparing schemas, row counts and null counts."
+        ],
+        "params": {
+          "text": [
+            "JSON с метаданными из `batchToJson`.",
+            "Metadata JSON from `batchToJson`."
+          ]
+        },
+        "errors": [
+          "Повреждённый JSON или несогласованные метаданные дают `ArrowError`.",
+          "Malformed JSON or inconsistent metadata yields `ArrowError`."
+        ]
+      }
+    },
+    "intro": [
+      "Храните пропуски отдельно от значений. При работе со срезом используйте логические индексы. JSON-представление пакета содержит метаданные, а сами столбцы передавайте отдельно.",
+      "Keep nulls separate from values. Use logical indices for slices. Batch JSON contains metadata, so transmit the actual columns separately."
+    ]
+  },
+  "std/data/parquet": {
+    "calls": {
+      "providerAvailable": {
+        "returns": [
+          "Проверяет, может ли процесс загрузить провайдер. При `false` проверьте доступность динамической библиотеки для целевой архитектуры.",
+          "Checks whether the process can load the provider. If `false`, check shared library availability for the target architecture."
+        ]
+      },
+      "ParquetReader.open": {
+        "returns": [
+          "Открывает набор данных с настройками по умолчанию. Читайте его частями через `readBatch`.",
+          "Opens a dataset with the default limits. Read it in portions using `readBatch`."
+        ],
+        "params": {
+          "path": [
+            "Путь к завершённому файлу Parquet.",
+            "Path to a completed Parquet file."
+          ]
+        },
+        "errors": [
+          "Отсутствие провайдера, ошибка чтения, неподдерживаемая схема или превышение лимитов дают `ParquetError`.",
+          "Missing provider, read failure, unsupported schema or exceeded limits yield `ParquetError`."
+        ]
+      },
+      "ParquetReader.remaining": {
+        "returns": [
+          "Число строк после текущей позиции. Возвращает `0` в конце данных и после закрытия.",
+          "Number of rows left after the current position. Returns `0` at the end of input and after closure."
+        ]
+      },
+      "ParquetReader.readBatch": {
+        "returns": [
+          "Возвращает до указанного числа строк и продвигает курсор. Пакет с `rowCount = 0` обозначает конец данных.",
+          "Reads at most the requested row count and advances the cursor. A batch with `rowCount = 0` marks end of input."
+        ],
+        "params": {
+          "maximumRows": [
+            "От `1` до `maxBatchRows`. Последний пакет может быть короче.",
+            "From `1` to `maxBatchRows`. The last batch can be smaller."
+          ]
+        },
+        "errors": [
+          "Закрытое чтение, недопустимый размер пакета или превышение байтового лимита дают `Err`.",
+          "A closed reader, invalid batch size or byte limit violation yields `Err`."
+        ]
+      },
+      "ParquetReader.close": {
+        "returns": [
+          "Освобождает загруженные столбцы и сбрасывает позицию. Последующие вызовы `readBatch` дают ошибку.",
+          "Releases loaded columns and resets the position. Subsequent `readBatch` calls fail."
+        ]
+      },
+      "ParquetWriter.create": {
+        "returns": [
+          "Готовит запись файла по заданной схеме. Для изменения политики перезаписи используйте `createWithOptions`.",
+          "Prepares to write a file using the given schema. Use `createWithOptions` to change the overwrite policy."
+        ],
+        "params": {
+          "path": [
+            "Путь для нового файла в доступной для записи папке.",
+            "New file path in a writable directory."
+          ],
+          "schema": [
+            "Поля, их типы, порядок и допустимость пропусков для всех будущих пакетов.",
+            "Fields, types, order and nullability for all batches to be written."
+          ]
+        },
+        "errors": [
+          "Существующий файл по умолчанию вызывает `AlreadyExists`. Неподдерживаемая схема или отсутствие провайдера тоже дают `Err`.",
+          "An existing file yields `AlreadyExists` by default. An unsupported schema or missing provider also yields `Err`."
+        ]
+      },
+      "ParquetWriter.writeBatch": {
+        "returns": [
+          "Добавляет строки пакета к текущей записи. После последней успешной порции вызовите `finish()`.",
+          "Appends batch rows to the current writer. Call `finish()` after the last successful batch."
+        ],
+        "params": {
+          "batch": [
+            "Число строк и столбцы в порядке схемы. В каждом столбце должно быть `rowCount` значений.",
+            "Row count and columns in schema order. Each column must hold `rowCount` values."
+          ]
+        },
+        "errors": [
+          "Неверная длина, количество или тип столбцов и запись после завершения дают `Err`.",
+          "Invalid column lengths, count or type and writes after completion yield `Err`."
+        ]
+      },
+      "ParquetWriter.finish": {
+        "returns": [
+          "Завершает формирование файла, проверяет его размер и закрывает сеанс записи. После успеха `isFinished()` равен `true`.",
+          "Finalizes the file, checks its size and closes the writing session. On success `isFinished()` is `true`."
+        ],
+        "errors": [
+          "Повторный вызов даёт ошибку. При превышении `maxFileBytes` провайдер пытается удалить созданный файл и возвращает `Err`.",
+          "A repeated call fails. When `maxFileBytes` is exceeded, the provider attempts to remove the resulting file and returns `Err`."
+        ]
+      },
+      "ParquetWriter.isFinished": {
+        "returns": [
+          "Показывает, завершился ли `finish()` успешно. После обычного `close()` без завершения остаётся `false`.",
+          "Indicates whether `finish()` succeeded. A plain `close()` without finalization leaves this `false`."
+        ]
+      },
+      "ParquetWriter.close": {
+        "returns": [
+          "Освобождает оставшиеся ресурсы записи, в том числе после ошибки. Для готового файла нужен успешный `finish()`.",
+          "Releases remaining writer resources, including after a failure. A completed file requires a successful `finish()`."
+        ]
+      }
+    },
+    "intro": [
+      "Для чтения и записи Parquet нужна совместимая динамическая библиотека DuckDB. Явно завершайте запись через `finish()` перед чтением результата.",
+      "Parquet I/O requires a compatible DuckDB shared library. Explicitly finish writing with `finish()` before reading the output."
+    ]
   }
 }
