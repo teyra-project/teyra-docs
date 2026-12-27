@@ -1,0 +1,167 @@
+// Run the book's CLI examples outside the checkout. Add --suite-coverage for
+// compilers that can merge coverage from separately compiled test files.
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { basename, join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const args = process.argv.slice(2);
+assert(args.every(arg => arg === '--suite-coverage'), 'Usage: node scripts/check-book-tools.mjs [--suite-coverage]');
+const input = process.env.TEYRA || 'teyra';
+const compiler = /[\\/]/.test(input) ? resolve(input) : input;
+const examples = resolve(import.meta.dirname, '../examples');
+const work = mkdtempSync(join(tmpdir(), 'teyra-book-tools-'));
+const file = name => join(work, name);
+const text = name => readFileSync(file(name), 'utf8');
+const json = name => JSON.parse(text(name));
+const entry = 'src/main.te';
+const price = 'tests/prices-test.te';
+const calendar = 'tests/calendar-property-test.te';
+let commands = 0;
+
+function run(argv, { status = 0, input, optionalLsp = false } = {}) {
+  const result = spawnSync(compiler, argv, {
+    cwd: work, input, encoding: 'utf8', timeout: 180000, maxBuffer: 8 * 1024 * 1024,
+    env: { ...process.env, TEYRA_BUILD_WORKER: 'off', TMPDIR: work, TEMP: work, TMP: work, NO_COLOR: '1' },
+  });
+  if (result.error) throw result.error;
+  const output = result.stdout + result.stderr;
+  if (optionalLsp && result.status === 1 && output.includes('native language server is missing beside the compiler')) {
+    console.log('Skipped LSP handshake (no teyra-lsp beside this compiler).');
+    return null;
+  }
+  assert.equal(result.status, status, 'teyra ' + argv.join(' ') + '\n' + output);
+  commands++;
+  return optionalLsp ? result.stdout : output;
+}
+
+function checkSource() {
+  assert.match(run(['check', entry]), /checked .*main\.te/);
+  run(['check', entry, '--target', 'x86_64-unknown-linux-gnu']);
+  assert.match(run(['run', entry, '--memory-check']), /^Inbox\r?\nReady\r?$/m);
+  const original = text(entry);
+  assert.match(run(['fmt', entry, '--check'], { status: 1 }), /would reformat/);
+  assert.equal(text(entry), original);
+  run(['fmt', entry]);
+  run(['fmt', entry, '--check']);
+  run(['lint', entry, '--max-line-length', '100']);
+  assert.match(run(['lint', entry, '--max-line-length', '30'], { status: 1 }),
+    /main\.te:1:31: \[max-line-length\] line has 31 columns \(maximum 30\)/);
+  console.log('Checked types, formatting and the line-length diagnostic.');
+}
+
+function checkTests() {
+  run(['test', 'tests', '--memory-check', '--jobs', '1', '--report-json', 'tests.json']);
+  const suite = json('tests.json');
+  assert.equal(suite.summary.file_count, 2);
+  assert.equal(suite.summary.passed_test_count, 2);
+  assert.equal(suite.summary.failed_test_count, 0);
+  const titles = suite.files.flatMap(f => f.tests.map(t => t.title)).sort();
+  assert.deepEqual(titles, ['discount reduces the total', 'epoch days survive a calendar round trip']);
+
+  run(['test', 'tests', '-t', 'discount', '--report-json', 'discount.json']);
+  const selected = json('discount.json');
+  assert.equal(selected.summary.passed_test_count, 1);
+  assert.equal(selected.summary.filtered_test_count, 1);
+  assert.equal(selected.summary.no_tests_selected_file_count, 1);
+  assert.deepEqual(selected.files.flatMap(f => f.tests.map(t => t.title)), ['discount reduces the total']);
+
+  // Exercise the deliberate failure from the chapter only on the temporary copy.
+  const source = text(calendar);
+  const wrong = source.replace('== i64(days)', '== i64(days) + i64(1)');
+  assert.notEqual(wrong, source);
+  writeFileSync(file(calendar), wrong);
+  const failure = run(['test', calendar], { status: 1 });
+  assert.match(failure, /property failed: seed=47 iteration=0 shrink_steps=1 shrink_candidates=1 counterexample=0\b/);
+  writeFileSync(file(calendar), source);
+  console.log('Checked two tests, one filtered result and the reduced counterexample.');
+}
+
+function checkCoverage() {
+  run(['test', price, '--coverage']);
+  const report = json('.teyra/coverage/report.json');
+  assert.equal(report.tool, 'teyra-coverage');
+  const checkFile = (data, path, name) => {
+    const source = data.files.find(f => basename(f.path) === basename(path));
+    assert(source?.lines.some(line => line.function === name && line.hits > 0), 'Missing coverage for ' + name);
+    assert(source.branch_hits > 0 && source.branch_hits <= source.branch_total);
+    return source;
+  };
+  const item = checkFile(report, price, 'discounted');
+  assert.deepEqual([item.line_hits, item.line_total, item.branch_hits, item.branch_total], [7, 8, 14, 30]);
+  if (args.includes('--suite-coverage')) {
+    run(['test', 'tests', '--coverage', '--jobs', '1', '--coverage-report', 'suite-coverage.json']);
+    const merged = json('suite-coverage.json');
+    checkFile(merged, price, 'discounted');
+    checkFile(merged, calendar, 'roundTrip');
+    console.log('Checked single-file and merged coverage.');
+  } else console.log('Checked single-file coverage.');
+}
+
+function checkArtifacts() {
+  run(['graph', entry, '--format', 'mermaid', '-o', 'ownership.mmd']);
+  const diagram = text('ownership.mmd');
+  const duplicate = run(['graph', entry, '--format', 'mermaid', '-o', 'ownership.mmd'], { status: 1 });
+  assert.match(duplicate, /cannot create new generated output/);
+  assert.equal(text('ownership.mmd'), diagram);
+  assert.match(diagram, /n0 -\.->\|borrow label\| n2/);
+  assert.match(diagram, /n0 ==>\|owns~ note\| n1/);
+  run(['graph', entry, '--format', 'json', '-o', 'ownership.json']);
+  const graph = json('ownership.json');
+  assert.deepEqual(graph.roots, ['main::Entry']);
+  assert.deepEqual(graph.cycles, []);
+  assert.deepEqual(graph.edges.map(e => [e.from, e.field, e.kind, e.to, e.indirect]), [
+    ['main::Entry', 'label', 'borrow', 'opaque:string', false],
+    ['main::Entry', 'note', 'owns', 'main::Note', true],
+  ]);
+
+  run(['index', entry, '--all-targets', '-o', 'symbols.json']);
+  const index = json('symbols.json');
+  assert.deepEqual(index.profiles.map(p => p.os).sort(), ['android', 'ios', 'linux', 'macos', 'windows']);
+  for (const profile of index.profiles) {
+    const source = profile.modules.find(m => m.file === index.entry);
+    assert.deepEqual(source.declarations.map(d => d.name), ['Note', 'Entry', 'main']);
+    const imports = profile.imports.filter(i => i.from === index.entry).map(i => i.specifier);
+    assert.deepEqual(imports, ['std/io', 'std/memory']);
+  }
+  run(['emit-ir', entry, '-o', 'program.ll']);
+  assert.match(text('program.ll'), /^define i32 @main\(/m);
+  console.log('Checked ownership edges in Mermaid and JSON, five index profiles and LLVM IR.');
+}
+
+function checkLanguageServer() {
+  const messages = [
+    { id: 1, method: 'initialize', params: { processId: null, rootUri: pathToFileURL(work).href, capabilities: {} } },
+    { method: 'initialized', params: {} },
+    { id: 2, method: 'shutdown', params: null },
+    { method: 'exit', params: null },
+  ];
+  const input = messages.map(message => {
+    const body = JSON.stringify({ jsonrpc: '2.0', ...message });
+    return 'Content-Length: ' + Buffer.byteLength(body) + '\r\n\r\n' + body;
+  }).join('');
+  const output = run(['lsp', '--stdio'], { input, optionalLsp: true });
+  if (output === null) return;
+  const replies = output.split(/Content-Length: \d+\r?\n\r?\n/i).slice(1).map(frame => JSON.parse(frame));
+  const capabilities = replies.find(reply => reply.id === 1)?.result?.capabilities;
+  assert(capabilities?.hoverProvider && capabilities?.definitionProvider && capabilities?.completionProvider);
+  assert.equal(replies.find(reply => reply.id === 2)?.result, null);
+  console.log('Checked LSP initialization, capabilities and shutdown.');
+}
+
+try {
+  mkdirSync(file('src'));
+  mkdirSync(file('tests'));
+  copyFileSync(join(examples, 'owned-fields.te'), file(entry));
+  for (const path of [price, calendar]) copyFileSync(join(examples, basename(path)), file(path));
+  checkSource();
+  checkTests();
+  checkCoverage();
+  checkArtifacts();
+  checkLanguageServer();
+  console.log('Verified ' + commands + ' CLI invocations, including expected diagnostics.');
+} finally {
+  rmSync(work, { recursive: true, force: true });
+}
