@@ -1,0 +1,19 @@
+import { expect } from "std/testing";
+import { UiMotionPose } from "std/ui";
+import { sampleEffect, tween } from "std/ui/animation/effects";
+import { motion } from "std/ui/motion";
+
+motion panel {
+    open: Slide {
+        x: -24.0;
+        duration: 180.0;
+    }
+}
+
+test "the panel travels half the distance at half time" {
+    const start = new UiMotionPose { x: panel.open.x };
+    const end = new UiMotionPose {};
+    const effect = tween(start, end, int(panel.open.duration));
+    expect(sampleEffect(effect, 0.5).x).toBe(-12.0);
+    expect(sampleEffect(effect, 1.0).x).toBe(0.0);
+}

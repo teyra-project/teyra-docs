@@ -1,0 +1,28 @@
+import { App, Response } from "std/app";
+import { HttpRequest } from "std/http1_request";
+import { server } from "std/net/server";
+import { expect } from "std/testing";
+import { toString } from "std/text";
+
+server api {
+    host: "127.0.0.1";
+    port: 8080;
+    prefix: "/v1";
+}
+
+test "check the deployment address and route without opening a socket" {
+    const address = api.host + ":" + toString(api.port);
+    const app = App.make("status")
+        .get(api.prefix + "/health", _ctx => Response.text("ready"));
+    const request = new HttpRequest {
+        method: "GET",
+        target: "/v1/health",
+        version: "HTTP/1.1",
+        headers: [],
+        body: [],
+        keepAlive: false,
+    };
+
+    expect(address).toBe("127.0.0.1:8080");
+    expect(app.dispatch(request).status).toBe(200);
+}

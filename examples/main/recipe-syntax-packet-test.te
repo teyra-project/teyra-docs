@@ -1,0 +1,34 @@
+import { packetLayout } from "std/net/packet";
+import { packet } from "std/net/packets";
+import { definitions } from "std/syntax/descriptor";
+import { expect } from "std/testing";
+
+packet frame(spec) {
+    version: Bits {
+        width: 2;
+    }
+
+    channel: Bits {
+        width: 6;
+    }
+
+    length: U16 {
+        bigEndian: true;
+    }
+}
+
+test "two bit fields and one big-endian length fit in three bytes" {
+    const fields = definitions(frame.spec)?;
+    expect(fields[0].name).toBe("version");
+    const layout = packetLayout(frame.spec)?;
+    expect(layout.byteLength()).toBe(3);
+    let data = layout.allocate();
+    layout.write(data, "version", 1)?;
+    layout.write(data, "channel", 3)?;
+    layout.write(data, "length", 258)?;
+
+    expect(data).toBe([u8(67), u8(1), u8(2)]);
+    expect(layout.read(data, "channel")?).toBe(u64(3));
+    expect(layout.write(data, "channel", 64)).toBeErr();
+    expect(layout.read([0], "length")).toBeErr();
+}

@@ -1,0 +1,62 @@
+[
+  {
+    "module": "std/console/command",
+    "file": "main/recipe-syntax-command-test.te",
+    "guide": "runtime/terminal",
+    "symbols": ["commandFrom", "Command.parse"],
+    "question": ["Как принять каталог и порт в одной команде?", "How do I parse a directory and a port in one command?"],
+    "answer": [
+      "Опишите параметры с помощью `command` из `std/console/commands`. Передайте `serve.spec` в `commandFrom` и вызовите `parse` со списком аргументов без имени программы. `Port` проверяет диапазон, а `required` делает каталог обязательным.",
+      "Describe the options with `command` from `std/console/commands`. Pass `serve.spec` to `commandFrom` and call `parse` with the arguments after the program name. `Port` checks the range and `required` makes the directory mandatory."
+    ],
+    "expect": [
+      "Для `-p 3000 public` получатся порт 3000 и каталог `public`. Без флага порт равен 8080. Значение 90000 или пропущенный каталог дают `Err`. Тест не запускает сервер.",
+      "The input `-p 3000 public` yields port 3000 and directory `public`. Omitting the flag selects port 8080. Port 90000 or a missing directory produces `Err`. This test starts no server."
+    ]
+  },
+  {
+    "module": "std/net/packet",
+    "file": "main/recipe-syntax-packet-test.te",
+    "guide": "network/transport",
+    "symbols": ["packetLayout", "PacketLayout.allocate", "PacketLayout.byteLength", "PacketLayout.write", "PacketLayout.read"],
+    "question": ["Как уложить версию, канал и длину сообщения в три байта?", "How do I pack a version, a channel and a length into three bytes?"],
+    "answer": [
+      "Объявите соседние поля `Bits` в `packet` из `std/net/packets`. Версия занимает два старших бита, канал использует оставшиеся шесть. `definitions` показывает порядок полей, а `packetLayout` вычисляет смещения. Для двухбайтового поля длины задайте `bigEndian: true`.",
+      "Declare adjacent `Bits` fields with `packet` from `std/net/packets`. The version occupies the top two bits and the channel takes the remaining six. `definitions` exposes the field order and `packetLayout` computes offsets. Choose `bigEndian: true` for the two-byte length."
+    ],
+    "expect": [
+      "Версия 1, канал 3 и длина 258 дают байты `0x43 0x01 0x02`. Канал 64 не помещается в шесть бит. Попытка прочитать длину из одного байта тоже вернёт ошибку.",
+      "Version 1, channel 3 and length 258 give `0x43 0x01 0x02`. Channel 64 overflows six bits. Reading the length from a single byte also fails."
+    ]
+  },
+  {
+    "module": "std/ui/animation/effects",
+    "file": "main/recipe-syntax-motion-test.te",
+    "guide": "ui/animation",
+    "symbols": ["tween", "sampleEffect"],
+    "question": ["Как проверить положение выезжающей панели в середине перехода?", "How do I test a sliding panel halfway through its transition?"],
+    "answer": [
+      "В `motion` из `std/ui/motion` задайте начальное смещение и длительность. Передайте их в `tween`, затем вычислите положение через `sampleEffect`. Второй аргумент этой функции — доля пройденного пути по времени, от 0 до 1.",
+      "Declare a starting offset and duration using `motion` from `std/ui/motion`. Supply them to `tween`, then get the position with `sampleEffect`. Its second argument is normalized time from 0 to 1."
+    ],
+    "expect": [
+      "При линейном движении от −24 до 0 в середине перехода координата равна −12. В конце она равна 0. Расчёт выполняется без окна и ожидания таймера.",
+      "Linear motion from −24 to 0 reaches −12 halfway and 0 at the end. The test needs no window or timer."
+    ]
+  },
+  {
+    "module": "std/app",
+    "file": "main/recipe-syntax-server-test.te",
+    "guide": "network/server",
+    "symbols": ["App.make", "App.get", "App.dispatch"],
+    "question": ["Как задать адрес и префикс сервиса до открытия порта?", "How do I configure the service address and prefix before listening?"],
+    "answer": [
+      "Опишите `host`, `port` и `prefix` в `server` из `std/net/server`. Явно используйте префикс в маршруте. Проверьте обработчик через `dispatch`. В рабочей программе передайте собранный адрес в `App.listen` отдельно.",
+      "Put `host`, `port` and `prefix` in a `server` declaration from `std/net/server`. Use the prefix explicitly in the route and test it through `dispatch`. In the running service, pass the resulting address to `App.listen` separately."
+    ],
+    "expect": [
+      "Адрес равен `127.0.0.1:8080`. Обработчик `GET /v1/health` возвращает статус 200. Само объявление `server` только задаёт данные.",
+      "The address is `127.0.0.1:8080`. The `GET /v1/health` handler returns status 200. The `server` declaration itself only supplies data."
+    ]
+  }
+]

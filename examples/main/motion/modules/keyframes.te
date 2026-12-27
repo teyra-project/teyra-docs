@@ -1,4 +1,4 @@
-import { animation } from "std/ui/styles";
+import { animation } from "std/ui/styles/animation";
 
 export animation pulse {
     duration: 200ms;
