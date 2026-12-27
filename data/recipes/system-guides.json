@@ -1,0 +1,1723 @@
+[
+  {
+    "module": "std/archive/tar",
+    "symbols": [
+      "encode",
+      "decode"
+    ],
+    "question": [
+      "Как собрать TAR в памяти и проверить его содержимое?",
+      "How can I create and inspect a TAR archive in memory?"
+    ],
+    "answer": [
+      "Передайте массив `TarEntry` в `encode` и декодируйте полученные байты без записи на диск.",
+      "Pass an array of `TarEntry` values to `encode` and decode the bytes without writing a file."
+    ],
+    "expect": [
+      "Программа печатает имя `readme.txt`. При ошибке упаковки или чтения выводится сообщение `TarError`.",
+      "The program prints `readme.txt`. An encode or decode failure prints the `TarError` message."
+    ],
+    "file": "archive-roundtrip.te",
+    "guide": "system/archives"
+  },
+  {
+    "module": "std/archive/zip",
+    "symbols": [
+      "ZipWriter.make",
+      "ZipWriter.add",
+      "ZipWriter.build",
+      "ZipArchive.parse",
+      "ZipArchive.entryCount",
+      "ZipArchive.entryByName",
+      "ZipArchive.readEntry"
+    ],
+    "question": [
+      "Как достать из ZIP только один файл по имени?",
+      "How do I extract just one ZIP member by name?"
+    ],
+    "answer": [
+      "Создайте архив с записью `Stored`. После разбора найдите её по полному пути и прочитайте только её содержимое.",
+      "Build an archive with a `Stored` entry. After parsing, look up its full path and read just that entry."
+    ],
+    "expect": [
+      "Повторное добавление `images/logo.bin` отклоняется. Единственная запись возвращает байты `1` и `2`.",
+      "Adding `images/logo.bin` twice fails. The single entry yields bytes `1` and `2`."
+    ],
+    "file": "zip-entry-test.te",
+    "guide": "system/archives"
+  },
+  {
+    "module": "std/system/background",
+    "symbols": [
+      "backgroundScheduler",
+      "BackgroundScheduler.dispatch",
+      "BackgroundScheduler.failed",
+      "BackgroundScheduler.complete",
+      "BackgroundScheduler.pendingCount"
+    ],
+    "question": [
+      "Как отложить обновление каталога до подключения к нетарифицируемой сети?",
+      "How do I wait for an unmetered connection before refreshing a catalogue?"
+    ],
+    "answer": [
+      "Задайте `Unmetered` и передавайте планировщику состояние сети и время в миллисекундах. При неудаче вызовите `failed` с текущей отметкой времени.",
+      "Request `Unmetered` and pass network conditions and millisecond timestamps to the scheduler. On failure call `failed` with the current timestamp."
+    ],
+    "expect": [
+      "После сбоя на отметке `150` повтор ещё недоступен в `60149` и выдаётся в `60150`. После подтверждения очередь пуста.",
+      "A failure at `150` is still blocked at `60149` and runs again at `60150`. Completion empties the queue."
+    ],
+    "file": "background-retry-test.te",
+    "guide": "system/background"
+  },
+  {
+    "module": "std/system/background",
+    "symbols": [
+      "BackgroundScheduler.validateSchedule",
+      "BackgroundScheduler.add",
+      "backgroundJobJson",
+      "parseBackgroundJob",
+      "BackgroundScheduler.restore",
+      "BackgroundScheduler.dispatch"
+    ],
+    "question": [
+      "Как восстановить прерванное фоновое задание после перезапуска?",
+      "How can I recover an interrupted background job after restart?"
+    ],
+    "answer": [
+      "Сохраните JSON выданного задания вместе с временем. При старте разберите его и передайте в `restore` новой очереди. Обработчик должен допускать повторное выполнение.",
+      "Save the dispatched job as JSON with its timestamp. Parse it at restart and call `restore` on a fresh queue. Make the job safe to repeat."
+    ],
+    "expect": [
+      "Незавершённое задание с действующим сроком снова доступно для выполнения. В очередь возвращается одна запись.",
+      "The unfinished job is still within its deadline and becomes runnable again. One entry returns to the queue."
+    ],
+    "file": "main/background-restart-test.te",
+    "guide": "system/background"
+  },
+  {
+    "module": "std/system/location/platform",
+    "symbols": [
+      "locationProviderSupport"
+    ],
+    "question": [
+      "Как заранее узнать возможности геолокации на выбранной платформе?",
+      "How can I check location capabilities for a target before running the app?"
+    ],
+    "answer": [
+      "Передайте имя платформы, например `ios`, в `locationSupport`. По результату выберите подходящий адаптер.",
+      "Pass a target name such as `ios` to `locationSupport` and use the result to choose an adapter."
+    ],
+    "expect": [
+      "При успехе получаете `LocationProviderSupport`. Функция не считывает координаты и не открывает системный запрос разрешения.",
+      "Success yields `LocationProviderSupport`. No coordinates are read and no permission dialog opens."
+    ],
+    "file": "permissions.te",
+    "guide": "system/capabilities"
+  },
+  {
+    "module": "std/system/internal/core",
+    "symbols": [
+      "assessCapability"
+    ],
+    "question": [
+      "Достаточно ли доступа только к выбранным фотографиям?",
+      "Is access to selected photos sufficient?"
+    ],
+    "answer": [
+      "Укажите фактический статус API, оборудования и разрешения. Для `Limited` отдельно определите, входят ли нужные фотографии в доступный набор.",
+      "Supply the API, hardware and permission status. For `Limited`, tell the assessment whether the selected items cover this operation."
+    ],
+    "expect": [
+      "Для всей галереи результат равен `PermissionRequired`, для доступной выборки — `Ready`. После отзыва доступа он меняется на `PermissionRevoked`.",
+      "The whole library yields `PermissionRequired` and the available selection yields `Ready`. Revoking access produces `PermissionRevoked`."
+    ],
+    "file": "capability-level-test.te",
+    "guide": "system/capabilities"
+  },
+  {
+    "module": "std/system/permissions",
+    "symbols": [
+      "scopedPermissions",
+      "ScopedPermissions.feature",
+      "ScopedPermissions.set",
+      "permissionSignal"
+    ],
+    "question": [
+      "Как обновлять доступность камеры после возврата из настроек?",
+      "How do I refresh camera controls after returning from Settings?"
+    ],
+    "answer": [
+      "Создайте сигнал разрешения камеры в области экрана. Записывайте в реестр ответы хоста, а при закрытии освободите область.",
+      "Create a camera permission signal in the screen scope. Record host responses in the registry and dispose the scope on exit."
+    ],
+    "expect": [
+      "Сигнал проходит через `NotRequested`, `Granted` и `Revoked`. Повторная запись `Granted` возвращает `false`.",
+      "The signal moves through `NotRequested`, `Granted` and `Revoked`. Writing `Granted` twice returns `false` on the repeat."
+    ],
+    "file": "main/permission-state-test.te",
+    "guide": "system/capabilities"
+  },
+  {
+    "module": "std/system/permissions",
+    "symbols": [
+      "requestPermissionWith",
+      "cancelPermission"
+    ],
+    "question": [
+      "Как игнорировать ответ на запрос доступа, если экран уже закрыт?",
+      "How do I ignore a permission reply after leaving the screen?"
+    ],
+    "answer": [
+      "Сохраните токен `requestPermissionWith` и отмените его при закрытии экрана. Тестовый хост доставляет ответ уже после отмены.",
+      "Keep the `requestPermissionWith` token and cancel it on exit. The test host delivers its reply after cancellation."
+    ],
+    "expect": [
+      "Даже ответ `Granted` не вызывает обработчик закрытого экрана. Системный диалог при этом может остаться видимым.",
+      "Even a `Granted` reply skips the closed screen’s callback. The OS dialog may still be visible."
+    ],
+    "file": "main/permission-prompt-test.te",
+    "guide": "system/capabilities"
+  },
+  {
+    "module": "std/system/gallery/conformance",
+    "symbols": [
+      "galleryConformanceRun",
+      "GalleryConformanceRun.record",
+      "GalleryConformanceRun.report",
+      "GalleryConformanceRun.close"
+    ],
+    "question": [
+      "Как отличить пропущенную проверку камеры от успешной?",
+      "How do I distinguish a skipped camera check from a pass?"
+    ],
+    "answer": [
+      "Запишите результаты отдельных проверок хоста, затем прочитайте сводку до закрытия прогона.",
+      "Record the outcomes of individual host checks and read their report before closing the run."
+    ],
+    "expect": [
+      "В отчёте одна проверка прошла, одна пропущена, ошибок нет. `deviceEvidenceOutstanding` остаётся истинным.",
+      "One check passes, one is skipped and none fail. `deviceEvidenceOutstanding` remains true."
+    ],
+    "file": "host-checks-test.te",
+    "guide": "system/capabilities"
+  },
+  {
+    "module": "std/system/share/platform",
+    "symbols": [
+      "nativeClipboard"
+    ],
+    "question": [
+      "Как скопировать ссылку-приглашение в системный буфер?",
+      "How can I copy an invitation link to the system clipboard?"
+    ],
+    "answer": [
+      "Получите адаптер и передайте ссылку в его `writeText`. Показывайте подтверждение пользователю после успешной записи.",
+      "Get the adapter and call its `writeText` with the link. Show confirmation once the write succeeds."
+    ],
+    "expect": [
+      "`copyInvite` возвращает результат записи. При `Err` оставьте ссылку доступной для ручного выделения.",
+      "`copyInvite` returns the write result. On `Err` keep the link selectable for manual copying."
+    ],
+    "file": "clipboard.te",
+    "guide": "system/clipboard",
+    "platforms": [
+      "macos",
+      "windows",
+      "linux",
+      "ios",
+      "android"
+    ]
+  },
+  {
+    "module": "std/system/share",
+    "symbols": [
+      "shareText",
+      "shareFiles",
+      "validateSharePayload"
+    ],
+    "question": [
+      "Как проверить, что приложение передаёт текст или файлы?",
+      "How do I validate a share payload before handing it off?"
+    ],
+    "answer": [
+      "Используйте отдельные конструкторы для текста и файлов. Прежде чем открывать системное меню, проверьте сформированные данные.",
+      "Use separate constructors for text and files. Validate the payload before opening the system share sheet."
+    ],
+    "expect": [
+      "Оба заполненных варианта проходят проверку, пустой отклоняется. Наличие файлов на диске проверяйте отдельно.",
+      "Both populated payloads pass and an empty one fails. Check file existence separately."
+    ],
+    "file": "share-payload-test.te",
+    "guide": "system/clipboard"
+  },
+  {
+    "module": "std/system/share/platform",
+    "symbols": [
+      "shareHandoff",
+      "ShareHandoff.present",
+      "ShareHandoff.cancel",
+      "ShareHandoff.complete",
+      "ShareHandoff.close"
+    ],
+    "question": [
+      "Что делать, если систему уже нельзя попросить отменить отправку?",
+      "What happens if the host declines to cancel a share?"
+    ],
+    "answer": [
+      "После `present` попробуйте отменить передачу. Если `cancel()` вернул `false`, дождитесь решения получателя и передайте его в `complete`.",
+      "Attempt cancellation after `present`. When `cancel()` returns `false`, wait for the recipient’s result and pass it to `complete`."
+    ],
+    "expect": [
+      "Отказ отмены сохраняет активную передачу. Получатель может завершить её со статусом `Completed`, и при закрытии незавершённых операций не останется.",
+      "A declined cancellation leaves the handoff active. It can still reach `Completed` with no operations pending at close."
+    ],
+    "file": "main/share-handoff-test.te",
+    "guide": "system/clipboard"
+  },
+  {
+    "module": "std/system/share",
+    "symbols": [
+      "dragSession",
+      "DragSession.begin",
+      "DragSession.enter",
+      "DragSession.drop"
+    ],
+    "question": [
+      "Как перенести выделенный текст в область заметок?",
+      "How do I drop selected text into the notes area?"
+    ],
+    "answer": [
+      "Начните сеанс перетаскивания, сообщите о входе в целевую область и завершите перенос через `drop`.",
+      "Start a drag session, report entry into the target and finish using `drop`."
+    ],
+    "expect": [
+      "Состояние становится `Completed`, а поле `target` содержит ID `notes`.",
+      "The state becomes `Completed` and `target` contains the ID `notes`."
+    ],
+    "file": "drag-and-drop-test.te",
+    "guide": "system/clipboard"
+  },
+  {
+    "module": "std/config",
+    "symbols": [
+      "defaultLoadOptions",
+      "loadText",
+      "ConfigDocument.getInteger"
+    ],
+    "question": [
+      "Как прочитать порт сервера из TOML?",
+      "How do I read a server port from TOML?"
+    ],
+    "answer": [
+      "Передайте `ConfigFormat.Toml` и имя источника в `loadText`. Получите порт через типизированное чтение `getInteger`.",
+      "Pass `ConfigFormat.Toml` and a source label to `loadText`. Read the port with `getInteger`."
+    ],
+    "expect": [
+      "Для `port = 8080` программа печатает `8080`. При ошибке разбора или чтения поля выводится сообщение конфигурации.",
+      "For `port = 8080` the program prints `8080`. Parse and lookup failures print a configuration error."
+    ],
+    "file": "configuration.te",
+    "guide": "system/configuration"
+  },
+  {
+    "module": "std/config",
+    "symbols": [
+      "loadText",
+      "ConfigDocument.getInteger",
+      "ConfigDocument.getPath",
+      "ConfigValue.asInteger",
+      "overlayEnvironment",
+      "redacted",
+      "ConfigDocument.getString"
+    ],
+    "question": [
+      "Как переопределить порт через окружение и скрыть токен в журнале?",
+      "How can I override the port from the environment and hide a token in logs?"
+    ],
+    "answer": [
+      "Свяжите `APP_PORT` с вложенным целочисленным полем и создайте отдельное представление для вывода. Ключ с буквальной точкой передайте в `getPath` одним сегментом.",
+      "Bind `APP_PORT` to a nested integer and create a separate display copy. For a literal dotted key, pass a single segment to `getPath`."
+    ],
+    "expect": [
+      "Вложенный порт меняется с `80` на `8080`. Ключ с точкой возвращает `7`. Отображаемый токен скрыт, исходный остаётся доступен приложению.",
+      "The nested port goes from `80` to `8080`. The dotted key returns `7`. The display copy masks the token and the app retains the original."
+    ],
+    "file": "config-layers-test.te",
+    "guide": "system/configuration"
+  },
+  {
+    "module": "std/system/contacts",
+    "symbols": [
+      "dataReadAllowed",
+      "dataWriteAllowed",
+      "contactsSession",
+      "ContactsSession.list",
+      "ContactsSession.remove",
+      "ContactsSession.close"
+    ],
+    "question": [
+      "Как показать доступные контакты без права удаления?",
+      "How do I show contacts when deletion is unavailable?"
+    ],
+    "answer": [
+      "Проверьте чтение и запись отдельно для каждой области данных. Запросите страницу из 20 записей и закройте сеанс после работы.",
+      "Check read and write access separately for each data domain. Request a page of 20 records and close the session afterwards."
+    ],
+    "expect": [
+      "Тест находит контакт `Mira`. Запрос 101 записи и удаление при ограниченном доступе завершаются ошибкой.",
+      "The test finds `Mira`. A page of 101 records and a deletion under limited access both fail."
+    ],
+    "file": "contacts-limits-test.te",
+    "guide": "system/contacts"
+  },
+  {
+    "module": "std/system/contacts",
+    "symbols": [
+      "calendarSession",
+      "CalendarSession.save"
+    ],
+    "question": [
+      "Как добавить встречу в календарь пользователя?",
+      "How do I add a meeting to a user’s calendar?"
+    ],
+    "answer": [
+      "Передайте адаптер календаря и текущее разрешение. Задайте начало и конец в миллисекундах, смещение от UTC в минутах и уникальный ID события.",
+      "Pass the calendar adapter and current grant. Set the start and end in milliseconds, the UTC offset in minutes and a unique event ID."
+    ],
+    "expect": [
+      "При успехе вернётся сохранённая встреча `Design review`. Окончание должно быть позже начала.",
+      "Success returns the saved `Design review` event. Its end must be later than its start."
+    ],
+    "file": "main/calendar-event.te",
+    "guide": "system/contacts"
+  },
+  {
+    "module": "std/system/contacts/platform",
+    "symbols": [
+      "dataChangeObserver",
+      "DataChangeObserver.subscribe",
+      "DataChangeObserver.deliver",
+      "DataChangeObserver.drain",
+      "DataChangeObserver.close"
+    ],
+    "question": [
+      "Как избежать двойного обновления контакта при повторе уведомления?",
+      "How do I avoid applying a duplicate contact notification?"
+    ],
+    "answer": [
+      "Подпишитесь на область контактов и передавайте события хоста в `deliver`. Забирайте только принятые изменения через `drain`.",
+      "Subscribe to the contacts domain and pass host events to `deliver`. Use `drain` to retrieve the accepted changes."
+    ],
+    "expect": [
+      "Второе одинаковое событие даёт `false`. В очереди остаётся одно изменение `c1`. Повторное закрытие возвращает `false`.",
+      "The duplicate returns `false`. Only one change for `c1` is queued and a second close returns `false`."
+    ],
+    "file": "main/contact-observer-test.te",
+    "guide": "system/contacts"
+  },
+  {
+    "module": "std/system/contacts",
+    "symbols": [
+      "contactsSession",
+      "ContactsSession.list",
+      "ContactsSession.save",
+      "ContactsSession.close"
+    ],
+    "question": [
+      "Как не затереть параллельную правку контакта?",
+      "How can I avoid overwriting a concurrent contact edit?"
+    ],
+    "answer": [
+      "Создайте черновик из копии записи. Адаптер в тесте сравнивает ревизию черновика с текущей ревизией перед сохранением.",
+      "Edit a copy of the record. The test adapter compares its revision with the current revision before saving."
+    ],
+    "expect": [
+      "Первая правка даёт имя `Mira` и ревизию `8`, сохраняя телефон. Следующая попытка со старой ревизией отклоняется.",
+      "The first edit saves `Mira` at revision `8` and preserves the phone. A second edit using the old revision fails."
+    ],
+    "file": "main/contact-edit-test.te",
+    "guide": "system/contacts"
+  },
+  {
+    "module": "std/system/credentials",
+    "symbols": [
+      "requestSystemAuthWith",
+      "requestSystemAuthWithFallback"
+    ],
+    "question": [
+      "Как отличить отмену подтверждения от выбора другого способа входа?",
+      "How do I distinguish cancellation from a request for another sign-in method?"
+    ],
+    "answer": [
+      "Сравните результат обычного запроса с запросом, где разрешён запасной способ. Разберите `SystemAuthOutcome` внутри `Ok`.",
+      "Compare a regular request with one that allows fallback. Inspect the `SystemAuthOutcome` inside `Ok`."
+    ],
+    "expect": [
+      "Один и тот же ответ тестового адаптера даёт `Cancelled` или `Fallback`. Только `Success` подтверждает вход.",
+      "The same simulated response gives `Cancelled` or `Fallback`. Only `Success` confirms authentication."
+    ],
+    "file": "auth-outcome-test.te",
+    "guide": "system/credentials"
+  },
+  {
+    "module": "std/system/credentials",
+    "symbols": [
+      "passkeySession",
+      "PasskeySession.begin",
+      "PasskeySession.expiresAt",
+      "PasskeySession.complete",
+      "PasskeySession.state",
+      "PasskeySession.credentialId"
+    ],
+    "question": [
+      "Что произойдёт, если в запросе passkey выбран другой аккаунт?",
+      "What happens when a passkey response belongs to a different account?"
+    ],
+    "answer": [
+      "Ограничьте список допустимых идентификаторов и запустите локальный сеанс с фиксированным временем. Передайте в `complete` другой идентификатор.",
+      "Restrict the allowed credential IDs and start a local session at a fixed time. Pass a different ID to `complete`."
+    ],
+    "expect": [
+      "Сеанс со сроком до `6000` мс отклоняет несовпадающий ответ, переходит в `Failed` и не хранит ID. Проверка сервера остаётся отдельным шагом.",
+      "The session expiring at `6000` ms rejects the mismatch, enters `Failed` and stores no ID. Server verification remains a separate step."
+    ],
+    "file": "main/passkey-lifecycle-test.te",
+    "guide": "system/credentials"
+  },
+  {
+    "module": "std/system/links",
+    "symbols": [
+      "openLinkRouter",
+      "LinkRouter.register",
+      "LinkRouter.receive",
+      "LinkRouter.takeColdStart",
+      "LinkRouter.verifyAssociation",
+      "LinkRouter.drainWarm",
+      "LinkRouter.pendingWarm",
+      "LinkRouter.close"
+    ],
+    "question": [
+      "Как открыть заметку по ссылке до готовности окна и после запуска?",
+      "How do I handle note links before and after the window is ready?"
+    ],
+    "answer": [
+      "Зарегистрируйте маршруты до первого события. Стартовую ссылку заберите один раз после подготовки окна. Для последующих универсальных ссылок подтвердите связь с доменом и прочитайте очередь.",
+      "Register routes before the first event. Take the launch link once the window is ready. Verify the domain association and drain the queue for later universal links."
+    ],
+    "expect": [
+      "Повторный старт отклоняется. Ссылка неподтверждённого домена не попадает в очередь. После проверки извлекается одна ссылка.",
+      "A duplicate start is rejected and an unverified domain never reaches the queue. After verification one link is delivered."
+    ],
+    "file": "desktop-lesson-links-test.te",
+    "guide": "system/desktop"
+  },
+  {
+    "module": "std/system/open_url",
+    "symbols": [
+      "openURLWithBackend"
+    ],
+    "question": [
+      "Как отличить отказ системы открыть ссылку от ошибки адреса?",
+      "How do I distinguish host rejection from an invalid URL?"
+    ],
+    "answer": [
+      "Передайте адаптер с подсчётом обращений. Проверьте поддерживаемую веб-ссылку, почтовый адрес и неподдерживаемую схему.",
+      "Count calls to an injected adapter. Try a supported web link, a mail address and an unsupported scheme."
+    ],
+    "expect": [
+      "Успешный запрос даёт `Requested`, отказ адаптера даёт `Rejected`. Недопустимая схема возвращает `Err` до обращения к адаптеру.",
+      "An accepted request yields `Requested` and host refusal yields `Rejected`. An invalid scheme returns `Err` before invoking the adapter."
+    ],
+    "file": "desktop-lesson-outbound-test.te",
+    "guide": "system/desktop"
+  },
+  {
+    "module": "std/system/install/platform",
+    "symbols": [
+      "loginItemPlan",
+      "loginItemPlanEnabled"
+    ],
+    "question": [
+      "Как проверить автозапуск на трёх ОС без изменения настроек?",
+      "How do I preview launch at login on three operating systems?"
+    ],
+    "answer": [
+      "Постройте планы для macOS, Windows и Linux. Для предварительного просмотра отключения измените копию плана. На Mac отдельно проверьте, требуется ли согласие пользователя.",
+      "Build plans for macOS, Windows and Linux. Disable a copy to preview removal. On Mac also check whether user approval is required."
+    ],
+    "expect": [
+      "Планы используют `SMAppService`, `RunKey` и `Autostart`. Изменение копии оставляет исходный план включённым.",
+      "The plans use `SMAppService`, `RunKey` and `Autostart`. Editing the copy leaves the original enabled."
+    ],
+    "file": "desktop-lesson-startup-test.te",
+    "guide": "system/desktop"
+  },
+  {
+    "module": "std/system/tray/platform",
+    "symbols": [
+      "trayWindowCoordinator",
+      "TrayWindowCoordinator.closeRequested",
+      "TrayWindowCoordinator.restore",
+      "TrayWindowCoordinator.trayAvailability",
+      "TrayWindowCoordinator.hidden",
+      "trayMenuTracker",
+      "TrayMenuTracker.move",
+      "TrayMenuTracker.activate"
+    ],
+    "question": [
+      "Как вернуть окно, если значок в области уведомлений исчез?",
+      "How can I restore a window after its tray icon disappears?"
+    ],
+    "answer": [
+      "Сообщите координатору об исчезновении значка и явно восстановите скрытое окно. Обрабатывайте выбор меню по стабильному ID.",
+      "Tell the coordinator the tray icon has gone and explicitly restore the hidden window. Handle menu selections by stable ID."
+    ],
+    "expect": [
+      "Следующая попытка закрытия даёт `Quit`. В меню отключённый пункт пропускается и выбирается команда `show`.",
+      "The next close request returns `Quit`. Menu navigation skips the disabled item and selects `show`."
+    ],
+    "file": "desktop-lesson-tray-test.te",
+    "guide": "system/desktop"
+  },
+  {
+    "module": "native/linux/DBus",
+    "symbols": [
+      "openSession",
+      "DBusConnection.takeMessage",
+      "DBusMessage.member",
+      "DBusMessage.unref",
+      "DBusConnection.close"
+    ],
+    "question": [
+      "Как прочитать одно ожидающее сообщение D-Bus в Linux?",
+      "How do I inspect one pending D-Bus message on Linux?"
+    ],
+    "answer": [
+      "В активном сеансе передайте программе `--read-one`. После чтения заголовка освободите сообщение и закройте подключение.",
+      "Use `--read-one` in an active session. Release the message and close the connection after reading its header."
+    ],
+    "expect": [
+      "Если очередь пуста, программа выводит `No message waiting`. Без аргумента она выводит подсказку и не открывает шину.",
+      "An empty queue prints `No message waiting`. Without the flag the program prints usage and leaves the bus unopened."
+    ],
+    "file": "main/desktop-lesson-dbus.te",
+    "guide": "system/desktop",
+    "platforms": [
+      "linux"
+    ]
+  },
+  {
+    "module": "std/system/documents",
+    "symbols": [
+      "documentService",
+      "DocumentService.pick",
+      "DocumentService.active",
+      "DocumentService.close"
+    ],
+    "question": [
+      "Что делать при отмене выбора файла?",
+      "What should I do when the file picker is cancelled?"
+    ],
+    "answer": [
+      "Обработайте отмену отдельно от ошибки хоста. Проверьте список активных документов до завершения работы сервиса.",
+      "Handle cancellation separately from a host failure. Check active documents before closing the service."
+    ],
+    "expect": [
+      "При отмене документов нет и освобождать нечего. Попытка повторить выбор после закрытия сервиса возвращает ошибку.",
+      "Cancellation leaves no active documents to release. Picking again after closing the service fails."
+    ],
+    "file": "picker-cancel-test.te",
+    "guide": "system/documents"
+  },
+  {
+    "module": "std/system/documents/dialogs",
+    "symbols": [
+      "documentDialogsWithProvider",
+      "DocumentDialogs.withOpenFile",
+      "stageDocumentFile"
+    ],
+    "question": [
+      "Как сохранить доступ к выбранному файлу после закрытия диалога?",
+      "How do I keep a selected file after the picker closes?"
+    ],
+    "answer": [
+      "Скопируйте файл в каталог приложения внутри `withOpenFile`, пока действует доступ. Задайте собственное имя и предел размера.",
+      "Stage an app-owned copy inside `withOpenFile` while access is valid. Supply a destination name and a size limit."
+    ],
+    "expect": [
+      "После выхода из обработчика из копии читается `hello`. Существующий файл назначения не перезаписывается.",
+      "The copy still reads `hello` after the callback ends. An existing destination is left untouched."
+    ],
+    "file": "main/document-import-test.te",
+    "guide": "system/documents"
+  },
+  {
+    "module": "std/system/documents",
+    "symbols": [
+      "mediaFileRequest"
+    ],
+    "question": [
+      "Как разрешить одну обложку или до четырёх фото и видео?",
+      "How can I accept a single cover or up to four photos and videos?"
+    ],
+    "answer": [
+      "Укажите лимит и допустимые типы в `mediaFileRequest`. Сравните планы системного выбора для одиночного изображения и смешанной группы.",
+      "Set the limit and allowed types with `mediaFileRequest`. Compare the picker plans for one image and a mixed batch."
+    ],
+    "expect": [
+      "Для обложки доступен только `image/*`. Групповой выбор включает `video/*` и ограничен четырьмя файлами. Запрос 33 файлов отклоняется.",
+      "The cover accepts `image/*` only. The batch also allows `video/*` and is capped at four files. A request for 33 files is rejected."
+    ],
+    "file": "main/picker-limit-test.te",
+    "guide": "system/documents"
+  },
+  {
+    "module": "std/system/documents",
+    "symbols": [
+      "documentBookmarkJson",
+      "parseDocumentBookmark",
+      "restoreDocumentAccess"
+    ],
+    "question": [
+      "Как понять, что пользователь отозвал доступ к сохранённому документу?",
+      "How can I detect revoked access to a bookmarked document?"
+    ],
+    "answer": [
+      "После чтения JSON проверьте закладку через `restoreDocumentAccess`. Сопоставьте приложение и путь перед открытием документа.",
+      "After decoding the JSON, check the bookmark with `restoreDocumentAccess`. Match the app and path before opening the document."
+    ],
+    "expect": [
+      "Время создания сохраняется при сериализации. Даже свежая закладка может дать `Revoked`. В этом случае предложите новый выбор.",
+      "The creation timestamp survives the round trip. Even a recent bookmark can yield `Revoked`. Offer to pick the file again."
+    ],
+    "file": "main/bookmark-test.te",
+    "guide": "system/documents"
+  },
+  {
+    "module": "std/fs",
+    "symbols": [
+      "writeText",
+      "readText"
+    ],
+    "question": [
+      "Как сохранить черновик в каталог приложения и прочитать его позже?",
+      "How do I save a draft in an app directory and read it later?"
+    ],
+    "answer": [
+      "Передайте уже созданную папку в обе функции. Соберите путь до `draft.txt` через `join`, чтобы использовать разделитель текущей платформы.",
+      "Pass an existing directory to both functions. Build the path to `draft.txt` with `join` using the platform separator."
+    ],
+    "expect": [
+      "После успешной записи `readDraft` возвращает текст. Если файл недоступен, ошибка доходит до вызывающего кода.",
+      "After a successful save, `readDraft` returns the text. An unavailable file propagates an error."
+    ],
+    "file": "files.te",
+    "guide": "system/files"
+  },
+  {
+    "module": "std/fs/atomic",
+    "symbols": [
+      "writeTextAtomic"
+    ],
+    "question": [
+      "Как заменить текстовый файл целиком и проверить лимит UTF-8?",
+      "How do I atomically replace a file and verify its UTF-8 size?"
+    ],
+    "answer": [
+      "При первом сохранении используйте `CreateNew`, затем замените содержимое. Проверяйте ограничение по байтам, особенно для букв за пределами ASCII.",
+      "Use `CreateNew` for the first save, then replace the contents. Check the limit in bytes, especially for non-ASCII text."
+    ],
+    "expect": [
+      "Повторное создание сохраняет прежнее `old`. Строка `café` занимает пять байтов. Лимит четыре отклоняется, а последние два байта представляют `é`.",
+      "Duplicate creation preserves `old`. The string `café` takes five bytes. A four-byte limit fails and the final two bytes encode `é`."
+    ],
+    "file": "atomic-file-test.te",
+    "guide": "system/files"
+  },
+  {
+    "module": "std/io/buffer",
+    "symbols": [
+      "ByteWriter.make",
+      "ByteWriter.writeU16BE",
+      "ByteWriter.writeLengthPrefixedString",
+      "ByteWriter.finish",
+      "ByteCursor.make",
+      "ByteCursor.readU16BE",
+      "ByteCursor.readVarU32",
+      "ByteCursor.readBytes",
+      "ByteCursor.position",
+      "ByteCursor.isAtEnd"
+    ],
+    "question": [
+      "Как прочитать короткий двоичный пакет без потери позиции при ошибке?",
+      "How do I read a short binary packet without losing the cursor on failure?"
+    ],
+    "answer": [
+      "Запишите заголовок в порядке big-endian и текст с префиксом длины. После чтения префикса запросите больше байтов, чем осталось, затем повторите с верной длиной.",
+      "Write a big-endian header and length-prefixed text. After the prefix, request too many bytes and then retry with the correct length."
+    ],
+    "expect": [
+      "После ошибки позиция остаётся `3`. Повторное чтение двух байтов даёт `195` и `169`, после чего курсор достигает конца.",
+      "The error leaves the cursor at `3`. Reading two bytes yields `195` and `169` and reaches the end."
+    ],
+    "file": "packet-test.te",
+    "guide": "system/files"
+  },
+  {
+    "module": "std/protobuf/message",
+    "symbols": [
+      "scanWireFields",
+      "encodeWireFields"
+    ],
+    "question": [
+      "Как сохранить неизвестное поле Protobuf при обработке сообщения?",
+      "How do I preserve an unknown Protobuf field during a round trip?"
+    ],
+    "answer": [
+      "Разберите известный `sint32` и сохраните исходные поля через `scanWireFields`. Для обратной записи используйте весь список.",
+      "Decode the known `sint32` and keep the raw fields from `scanWireFields`. Re-encode the entire list."
+    ],
+    "expect": [
+      "Первое поле даёт `-2`, а собранный пакет побайтно совпадает с исходным. Лимит в одно поле вызывает ошибку.",
+      "The first field decodes to `-2` and the rebuilt message matches every original byte. A one-field limit fails."
+    ],
+    "file": "protobuf-wire-test.te",
+    "guide": "system/files"
+  },
+  {
+    "module": "std/crypto/sha256_stream",
+    "symbols": [
+      "Sha256.make",
+      "Sha256.update",
+      "Sha256.finish",
+      "hex"
+    ],
+    "question": [
+      "Как получить SHA-256, когда текст поступает частями?",
+      "How can I calculate SHA-256 as text arrives in chunks?"
+    ],
+    "answer": [
+      "Преобразуйте каждый фрагмент в UTF-8 и по порядку передайте байты одному объекту `Sha256`. Вызовите `finish` после последнего фрагмента.",
+      "Convert each chunk to UTF-8 and feed the bytes to the same `Sha256` in order. Call `finish` after the last chunk."
+    ],
+    "expect": [
+      "Фрагменты с пробелом после `hello` дают один шестнадцатеричный отпечаток строки `hello world`. Для нового сообщения создайте новый объект.",
+      "With the space after `hello` the two chunks produce one hexadecimal digest for `hello world`. Start a fresh object for another message."
+    ],
+    "file": "incremental-hash.te",
+    "guide": "system/hashing"
+  },
+  {
+    "module": "std/crypto/sha256_stream",
+    "symbols": [
+      "Sha256.make",
+      "Sha256.update",
+      "Sha256.finish",
+      "sha256",
+      "hex"
+    ],
+    "question": [
+      "Как проверить, что границы блоков не меняют результат SHA-256?",
+      "How can I verify that chunk boundaries do not change a SHA-256 digest?"
+    ],
+    "answer": [
+      "Обработайте `ab` и `c` последовательно и сравните результат с однократным вызовом для `abc`. Проверьте оба результата на известном примере.",
+      "Stream `ab` and `c`, then compare with a single call for `abc`. Check the result against a known test value."
+    ],
+    "expect": [
+      "Оба способа дают 32 байта. После `hex` все 64 символа совпадают с ожидаемым значением.",
+      "Both approaches give 32 bytes. After `hex` all 64 characters match the expected value."
+    ],
+    "file": "file-chunks-test.te",
+    "guide": "system/hashing"
+  },
+  {
+    "module": "std/system/host",
+    "symbols": [
+      "hostScopeRegistry",
+      "HostScopeRegistry.open",
+      "HostScope.activate",
+      "withHostScope",
+      "HostScopeRegistry.activeCount",
+      "HostScope.status",
+      "HostScopeRegistry.closeAll"
+    ],
+    "question": [
+      "Как изолировать ошибку виджета от основного приложения?",
+      "How can I keep a failed widget from stopping the main app?"
+    ],
+    "answer": [
+      "Оставьте приложение в отдельной активной области. Для отрисовки расширения используйте `withHostScope` и смоделируйте отсутствие снимка.",
+      "Keep the app in a separate active scope. Render the extension in `withHostScope` and simulate a missing snapshot."
+    ],
+    "expect": [
+      "После ошибки активна только область приложения. Область виджета можно снова открыть с тем же именем.",
+      "Only the app scope stays active after failure. The widget can reopen under the same name."
+    ],
+    "file": "host-scope-test.te",
+    "guide": "system/host"
+  },
+  {
+    "module": "std/system/host/mobile",
+    "symbols": [
+      "sdkHost",
+      "SdkHost.promptPermission",
+      "SdkHost.snapshot",
+      "SdkHost.dispatch"
+    ],
+    "question": [
+      "Как завершить приложение с незакрытым запросом камеры?",
+      "How do I terminate an app with a camera request pending?"
+    ],
+    "answer": [
+      "Зарегистрируйте запрос у мобильного хоста, затем передайте `HostEvent.Terminate`. Тестовый обработчик сохраняет ID отменённой операции.",
+      "Register the prompt with the mobile host and dispatch `HostEvent.Terminate`. A test callback records the cancelled operation ID."
+    ],
+    "expect": [
+      "Хост отменяет запрос `17`. Счётчик `pendingPermissions` меняется с единицы на ноль.",
+      "The host cancels request `17`. The `pendingPermissions` count goes from one to zero."
+    ],
+    "file": "main/host-termination-test.te",
+    "guide": "system/host"
+  },
+  {
+    "module": "std/system/host/runtime",
+    "symbols": [
+      "hostReceiverDispatcher",
+      "HostReceiverDispatcher.enqueue",
+      "HostReceiverDispatcher.dispatch",
+      "HostReceiverDispatcher.pending",
+      "HostReceiverDispatcher.close"
+    ],
+    "question": [
+      "Как повторить доставку события хосту без дублей в очереди?",
+      "How do I retry a host event without duplicating queued work?"
+    ],
+    "answer": [
+      "Добавляйте задание с постоянным ID и разрешите один повтор. После первой ошибки прочитайте следующее время запуска из очереди.",
+      "Give work a stable ID and allow one retry. Read the next attempt time from the pending queue after the first failure."
+    ],
+    "expect": [
+      "Повторная постановка `job1` возвращает `false`. На отметке `6000` мс повтор проходит и очередь пустеет.",
+      "A duplicate `job1` enqueue returns `false`. The retry succeeds at `6000` ms and empties the queue."
+    ],
+    "file": "host-receiver-test.te",
+    "guide": "system/host"
+  },
+  {
+    "module": "std/json",
+    "symbols": [
+      "parse",
+      "Json.get",
+      "Json.asInt"
+    ],
+    "question": [
+      "Как подставить порт по умолчанию только при отсутствии поля?",
+      "How do I use a default port only when the field is missing?"
+    ],
+    "answer": [
+      "Обработайте `MissingKey` отдельно. Для переданного значения потребуйте целое число от 1 до 65535.",
+      "Handle `MissingKey` separately. Require an explicit value to be an integer between 1 and 65535."
+    ],
+    "expect": [
+      "Пустой объект даёт порт `8080`. С портом `9000` программа печатает `127.0.0.1:9000`. Некорректное значение даёт ошибку.",
+      "An empty object selects port `8080`. With port `9000` the program prints `127.0.0.1:9000`. Invalid input produces an error."
+    ],
+    "file": "config.te",
+    "guide": "system/json"
+  },
+  {
+    "module": "std/json",
+    "symbols": [
+      "parse",
+      "Json.get",
+      "Json.intOr",
+      "Json.asInt"
+    ],
+    "question": [
+      "Как отличить отсутствующее поле JSON от `null` и нуля?",
+      "How do I tell a missing JSON field from `null` and zero?"
+    ],
+    "answer": [
+      "Проверьте `get`, когда важна причина отсутствия значения. Используйте `intOr`, если подходит общее запасное значение.",
+      "Inspect `get` when the reason matters. Use `intOr` when a common fallback is appropriate."
+    ],
+    "expect": [
+      "Ключ `city` отсутствует, `name` содержит `Json.Null`, а число попыток остаётся равным `0`. Запись числа `1.0` не проходит `asInt`.",
+      "The `city` key is missing, `name` contains `Json.Null` and the attempts count stays `0`. The numeric spelling `1.0` fails `asInt`."
+    ],
+    "file": "json-lookup-test.te",
+    "guide": "system/json"
+  },
+  {
+    "module": "std/json",
+    "symbols": [
+      "parse",
+      "Json.asI64",
+      "Json.asInt"
+    ],
+    "question": [
+      "Как прочитать идентификатор больше 2⁵³ без округления?",
+      "How do I read a JSON identifier above 2⁵³ without rounding?"
+    ],
+    "answer": [
+      "Используйте `asI64` для исходного целого числа. Если отправитель сам округляет большие числа, договоритесь о передаче ID строкой.",
+      "Use `asI64` on the original integer token. If the sender rounds large numbers, arrange to send IDs as strings."
+    ],
+    "expect": [
+      "Значение `9007199254740993` читается точно. Узкое преобразование и выход за границы `i64` дают ошибки.",
+      "The value `9007199254740993` survives exactly. Both a narrower conversion and an out-of-range `i64` fail."
+    ],
+    "file": "main/json-integer-test.te",
+    "guide": "system/json"
+  },
+  {
+    "module": "std/schema",
+    "symbols": [
+      "schemaOf",
+      "Schema.parse"
+    ],
+    "question": [
+      "Как прочитать поле `display_name` в свойство `name`?",
+      "How can I map `display_name` to a `name` field?"
+    ],
+    "answer": [
+      "Получите схему структуры через `@derive(Schema)` и задайте внешнее имя поля аннотацией `@rename`. Разберите JSON через `schemaOf<Profile>()`.",
+      "Derive the struct schema with `@derive(Schema)` and set the external field name using `@rename`. Parse the JSON with `schemaOf<Profile>()`."
+    ],
+    "expect": [
+      "Пример печатает `Ada` через `profile.name`. При несовпадении типов выводится сообщение схемы.",
+      "The program prints `Ada` via `profile.name`. A type mismatch prints the schema error."
+    ],
+    "file": "schema-codecs.te",
+    "guide": "system/json"
+  },
+  {
+    "module": "std/schema",
+    "symbols": [
+      "schemaOf",
+      "Schema.partial",
+      "PartialSchema.validate"
+    ],
+    "question": [
+      "Как валидировать частичную правку с вложенным адресом?",
+      "How can I validate a partial update containing a nested address?"
+    ],
+    "answer": [
+      "Сделайте поля верхнего уровня необязательными через `partial()`. Отдельно проверьте, что явно присланное значение может быть `null` только по правилам поля.",
+      "Make top-level fields optional with `partial()`. Check separately whether the field permits an explicit `null`."
+    ],
+    "expect": [
+      "Адрес без обязательной улицы отклоняется. Для заметки тест различает отсутствие поля, `null` и строку `gift`.",
+      "An address without its required street is rejected. The note test distinguishes omission, `null` and `gift`."
+    ],
+    "file": "schema-patch-test.te",
+    "guide": "system/json"
+  },
+  {
+    "module": "std/intl",
+    "symbols": [
+      "Intl.DateTimeFormat",
+      "DateTimeFormat.tryFormat",
+      "DateTimeFormat.relativeDay",
+      "Intl.RelativeTimeFormat",
+      "RelativeTimeFormat.tryFormat",
+      "RelativeTimeFormat.format"
+    ],
+    "question": [
+      "Как подписать сегодняшнюю дату и относительное время на разных языках?",
+      "How do I label today and relative time in different locales?"
+    ],
+    "answer": [
+      "Создайте форматтеры для даты и интервала. Если единица измерения приходит извне, используйте `tryFormat` для проверки.",
+      "Create separate date and relative-time formatters. For units supplied at runtime use `tryFormat` to validate the input."
+    ],
+    "expect": [
+      "Форматтеры дают `3 мая`, `сегодня` и `1 day ago`. Для неизвестной единицы `tryFormat` возвращает ошибку, а `format` пустую строку.",
+      "The labels are `3 мая`, `сегодня` and `1 day ago`. An unknown unit returns an error from `tryFormat` and an empty string from `format`."
+    ],
+    "file": "main/locale-test.te",
+    "guide": "system/localization"
+  },
+  {
+    "module": "std/i18n/reactive",
+    "symbols": [
+      "i18n",
+      "I18n.plural"
+    ],
+    "question": [
+      "Как обновить форму слова при смене языка или количества?",
+      "How can I update a plural label when language or quantity changes?"
+    ],
+    "answer": [
+      "Зарегистрируйте формы множественного числа для двух языков. Свяжите переводчик с реактивными значениями языка и количества.",
+      "Register plural forms in two languages. Bind the translator to reactive locale and count values."
+    ],
+    "expect": [
+      "Метка меняется с `1 page` на `3 pages`, затем на `3 страницы` при переходе на русский язык.",
+      "The label changes from `1 page` to `3 pages` and then to `3 страницы` after switching to Russian."
+    ],
+    "file": "main/messages-test.te",
+    "guide": "system/localization"
+  },
+  {
+    "module": "std/system/location",
+    "symbols": [
+      "currentLocation"
+    ],
+    "question": [
+      "Как один раз определить местоположение для карты?",
+      "How do I get a single position for a map?"
+    ],
+    "answer": [
+      "После предоставления доступа дождитесь `currentLocation()` в асинхронной функции. Передайте вызывающему коду снимок или сообщение об ошибке.",
+      "After obtaining permission, await `currentLocation()` in an asynchronous function. Return the fix or an error message to the caller."
+    ],
+    "expect": [
+      "При успехе `LocationFix` содержит координаты в градусах. Отмена задачи снимает ещё не завершившийся запрос.",
+      "A successful `LocationFix` provides coordinates in degrees. Cancelling the task removes a pending request."
+    ],
+    "file": "main/location-fix.te",
+    "guide": "system/location"
+  },
+  {
+    "module": "std/system/location/platform",
+    "symbols": [
+      "locationProvider",
+      "LocationProvider.requestPermission",
+      "LocationProvider.start",
+      "LocationProvider.pause",
+      "LocationProvider.resume",
+      "LocationProvider.stop",
+      "LocationProvider.close"
+    ],
+    "question": [
+      "Как приостановить отслеживание карты и корректно его завершить?",
+      "How do I pause map tracking and stop it cleanly?"
+    ],
+    "answer": [
+      "Подставьте тестовый адаптер, запросите доступ на время работы приложения и запустите наблюдение с порогом 25 метров. Затем проверьте паузу, возобновление и остановку.",
+      "Inject a test adapter, request foreground permission and start monitoring with a 25-metre threshold. Then exercise pause, resume and stop."
+    ],
+    "expect": [
+      "Адаптер выдаёт токен `27`. Первая остановка возвращает `true`, повторная `false`. Закрытие не находит активных наблюдений.",
+      "The adapter returns token `27`. The first stop yields `true` and a second yields `false`. No active watches remain to close."
+    ],
+    "file": "main/monitor-location-test.te",
+    "guide": "system/location"
+  },
+  {
+    "module": "std/system/location",
+    "symbols": [
+      "geofenceManager",
+      "GeofenceManager.add",
+      "GeofenceManager.cross",
+      "GeofenceManager.restart",
+      "GeofenceManager.generation"
+    ],
+    "question": [
+      "Как не повторять напоминание при дублирующемся входе в геозону?",
+      "How do I avoid repeating a reminder on a duplicate geofence entry?"
+    ],
+    "answer": [
+      "Зарегистрируйте зону станции с уведомлением о входе. Передайте один и тот же сигнал дважды в рамках текущего сеанса наблюдения.",
+      "Register a station zone with entry notifications. Deliver the same signal twice in the current monitoring session."
+    ],
+    "expect": [
+      "Повторный вход отклоняется. `restart()` возвращает одну сохранённую зону и увеличивает поколение до `1`.",
+      "The duplicate entry fails. `restart()` returns one saved zone and advances the generation to `1`."
+    ],
+    "file": "geofence-test.te",
+    "guide": "system/location"
+  },
+  {
+    "module": "std/system/nearby",
+    "symbols": [
+      "discoverySession",
+      "DiscoverySession.start",
+      "DiscoverySession.observe",
+      "DiscoverySession.results",
+      "DiscoverySession.stop",
+      "DiscoverySession.close"
+    ],
+    "question": [
+      "Как обновлять уровень сигнала без повторов устройств в списке?",
+      "How do I refresh signal strength without duplicating devices?"
+    ],
+    "answer": [
+      "Передайте в сеанс два объявления с одним ID и разным уровнем сигнала. Для этого теста не нужен включённый Bluetooth.",
+      "Feed two advertisements with the same ID and different signal levels into the discovery session. Bluetooth can stay off for this test."
+    ],
+    "expect": [
+      "В списке остаётся одно устройство с последним значением `rssi = -62`.",
+      "The list contains one device with the latest reading of `rssi = -62`."
+    ],
+    "file": "nearby-devices-test.te",
+    "guide": "system/nearby"
+  },
+  {
+    "module": "std/system/nearby/platform",
+    "symbols": [
+      "bleGattSessionPlan",
+      "nearbyIoSession",
+      "NearbyIoSession.read",
+      "NearbyIoSession.subscribe",
+      "NearbyIoSession.write",
+      "NearbyIoSession.lost",
+      "NearbyIoSession.close"
+    ],
+    "question": [
+      "Как прочитать заряд внешнего BLE-устройства?",
+      "How do I read the charge of an external BLE device?"
+    ],
+    "answer": [
+      "Опишите характеристику батареи `2a19` в плане GATT. Прочитайте байт, подпишитесь на изменения и смоделируйте потерю соединения.",
+      "Include the `2a19` battery characteristic in the GATT plan. Read a byte, subscribe for changes and simulate a lost link."
+    ],
+    "expect": [
+      "Тестовый порт сообщает 82%. Попытка записи отклоняется. Первое закрытие освобождает сеанс, повторное возвращает `false`.",
+      "The test port reports 82%. A write attempt fails. The first close releases the session and a second returns `false`."
+    ],
+    "file": "main/gatt-battery-test.te",
+    "guide": "system/nearby"
+  },
+  {
+    "module": "std/system/nearby/platform",
+    "symbols": [
+      "decodeNdefRecord"
+    ],
+    "question": [
+      "Как прочитать текстовую запись NFC и обнаружить обрыв данных?",
+      "How can I decode NFC text and detect a truncated record?"
+    ],
+    "answer": [
+      "Передайте декодеру тип записи и полезную нагрузку NDEF. Первый байт задаёт длину языкового кода перед текстом UTF-8.",
+      "Pass the record type and NDEF payload to the decoder. The first byte specifies the language code length before the UTF-8 text."
+    ],
+    "expect": [
+      "Полная запись содержит `Cat`. Если заявлена длина языка 2, но передан лишь один байт кода, декодирование завершается ошибкой.",
+      "The complete record contains `Cat`. A two-byte language code with only one supplied byte fails to decode."
+    ],
+    "file": "main/nfc-text-test.te",
+    "guide": "system/nearby"
+  },
+  {
+    "module": "std/system/nearby/platform",
+    "symbols": [
+      "serialIoPlan",
+      "hidReportPlan"
+    ],
+    "question": [
+      "Как проверить параметры последовательного порта и HID до открытия устройства?",
+      "How do I validate serial and HID settings before opening a device?"
+    ],
+    "answer": [
+      "Составьте план последовательной консоли и отчёта индикатора. Для проверки достаточно условных имён устройств.",
+      "Build a serial console plan and a status LED report. Placeholder device names are sufficient for validation."
+    ],
+    "expect": [
+      "Предел чтения консоли равен 4096 байтам. Три стоп-бита и ID отчёта `256` отклоняются без обращения к оборудованию.",
+      "The serial read limit is 4,096 bytes. Three stop bits and report ID `256` are rejected without device access."
+    ],
+    "file": "device-plans-test.te",
+    "guide": "system/nearby"
+  },
+  {
+    "module": "std/system/nearby/windows",
+    "symbols": [
+      "windowsBleManufacturerStart",
+      "windowsBleAdvertisementPublisherStart"
+    ],
+    "question": [
+      "Какие параметры BLE-маяка Windows отклонит до включения радио?",
+      "Which BLE beacon settings are rejected before Windows starts advertising?"
+    ],
+    "answer": [
+      "Проверьте границы 16-битного идентификатора производителя и отдельно попытку публикации имени. В тесте передаются только заведомо недопустимые варианты.",
+      "Check the 16-bit manufacturer ID boundary and try a name-only announcement separately. The test deliberately supplies only invalid cases."
+    ],
+    "expect": [
+      "Значения `-1` и `65536` отклоняются. Публикация только имени `Demo` также возвращает ошибку. Радио не включается.",
+      "IDs `-1` and `65536` are rejected. A name-only `Demo` advertisement also fails. The radio stays off."
+    ],
+    "file": "main/windows-ble-test.te",
+    "guide": "system/nearby",
+    "platforms": [
+      "windows"
+    ]
+  },
+  {
+    "module": "std/notifications/schedule",
+    "symbols": [
+      "notificationIntervalTrigger",
+      "notificationScheduler",
+      "NotificationScheduler.schedule",
+      "NotificationScheduler.complete",
+      "NotificationScheduler.pendingCount"
+    ],
+    "question": [
+      "Как не потерять новое напоминание из-за позднего ответа на старое?",
+      "How do I keep a late completion from removing an updated reminder?"
+    ],
+    "answer": [
+      "Запланируйте напоминание повторно под прежним ID. При подтверждении передайте поколение именно того запроса, который завершился.",
+      "Reschedule under the same ID. Complete each request with the generation that was originally returned for it."
+    ],
+    "expect": [
+      "Подтверждение старого поколения отклоняется. Новая запись сохраняется до своего подтверждения. Повторное завершение возвращает `false`.",
+      "The old generation is rejected. The new record stays pending until its own completion. A repeated completion returns `false`."
+    ],
+    "file": "notifications-test.te",
+    "guide": "system/notifications"
+  },
+  {
+    "module": "std/notifications/actions",
+    "symbols": [
+      "notificationTransportPlan"
+    ],
+    "question": [
+      "Как перевести интервал напоминания в абсолютное время Android?",
+      "How do I convert a reminder interval to an Android trigger time?"
+    ],
+    "answer": [
+      "Передайте планировщику транспорта текущее время Unix в миллисекундах и интервал в секундах. Проверьте поддержку такой доставки для каждой цели.",
+      "Pass Unix time in milliseconds and the interval in seconds to the transport planner. Check support separately for each target."
+    ],
+    "expect": [
+      "Отметка `1700000000123` и интервал 120 секунд дают `1700000120123`. Тот же запрос для Linux отклоняется.",
+      "Starting at `1700000000123` with 120 seconds yields `1700000120123`. Linux rejects the same request."
+    ],
+    "file": "main/notifications-plan-test.te",
+    "guide": "system/notifications"
+  },
+  {
+    "module": "std/notifications/native",
+    "symbols": [
+      "installNativeNotificationHost"
+    ],
+    "question": [
+      "Как подключить напоминания к системным уведомлениям?",
+      "How do I connect reminders to the system notification host?"
+    ],
+    "answer": [
+      "Создайте хост для целевой ОС, передайте его транспорт в `notificationBridge` и сохраните оба объекта на время работы приложения. Разрешение на показ проверяйте отдельно.",
+      "Install the target host, pass its transport to `notificationBridge` and retain both objects while the app runs. Check presentation permission separately."
+    ],
+    "expect": [
+      "`openReminders` возвращает готовую пару. При закрытии сначала снимаются уведомления моста, затем освобождается хост.",
+      "`openReminders` returns the connected pair. Cleanup withdraws bridge notifications before releasing the host."
+    ],
+    "file": "notifications-host.te",
+    "guide": "system/notifications"
+  },
+  {
+    "module": "std/system/install",
+    "symbols": [
+      "StagedUpdate.make",
+      "StagedUpdate.requiresRollbackSlot",
+      "StagedUpdate.verify",
+      "StagedUpdate.activate",
+      "StagedUpdate.rollback",
+      "StagedUpdate.state"
+    ],
+    "question": [
+      "Как проверить переходы обновления от загрузки до отката?",
+      "How can I test an update from staging through rollback?"
+    ],
+    "answer": [
+      "Смоделируйте ответы хоста о проверке пакета и доступности предыдущей версии. Сравните отказ проверки с успешной активацией и последующим откатом.",
+      "Simulate host results for package validation and previous-version availability. Compare a failed check with a successful activation and rollback."
+    ],
+    "expect": [
+      "После неудачной проверки пакет остаётся в `Staged`. Успешно проверенное и активированное обновление можно перевести в `RolledBack`.",
+      "Failed verification leaves the package `Staged`. A verified and activated update can transition to `RolledBack`."
+    ],
+    "file": "main/package-rollback-test.te",
+    "guide": "system/packages"
+  },
+  {
+    "module": "std/system/install/native",
+    "symbols": [
+      "nativeUpdateDownloadPort",
+      "fileUpdateArtifactSink",
+      "nativeUpdateSignatureVerifier",
+      "nativeStagedUpdateInstaller"
+    ],
+    "question": [
+      "Как подготовить системный установщик для подписанного пакета?",
+      "How can I prepare a system installer for a signed package?"
+    ],
+    "answer": [
+      "Передайте манифест, сведения о приложении и параметры доверия. Выберите отдельный файл для загрузки и освободите приёмник при ошибке подготовки.",
+      "Supply the manifest, app identity and trust settings. Reserve a dedicated download file and discard the sink if setup fails."
+    ],
+    "expect": [
+      "`prepareUpdate` возвращает подготовленный `SystemUpdatePipeline`. Сам вызов ещё не означает успешной установки версии.",
+      "`prepareUpdate` returns a configured `SystemUpdatePipeline`. The installed version has not yet changed."
+    ],
+    "file": "main/install-package.te",
+    "guide": "system/packages"
+  },
+  {
+    "module": "std/security/secrets",
+    "symbols": [
+      "secretString",
+      "SecretString.toString",
+      "SecretString.length",
+      "SecretString.zeroize"
+    ],
+    "question": [
+      "Как скрыть токен при выводе и затем очистить обёртку?",
+      "How do I hide a token in text output and clear its wrapper afterwards?"
+    ],
+    "answer": [
+      "Храните значение в `SecretString`. Для отображения используйте маскирующее представление и вызовите `zeroize`, когда значение больше не нужно.",
+      "Keep the value in a `SecretString`. Use its redacted representation for display and call `zeroize` when finished."
+    ],
+    "expect": [
+      "`toString()` возвращает `SECRET_REDACTED`. Длина обёртки уменьшается с 12 до 0. Отдельные копии строки этим вызовом не очищаются.",
+      "`toString()` yields `SECRET_REDACTED`. The wrapper length falls from 12 to zero. Other string copies are unaffected."
+    ],
+    "file": "masked-value-test.te",
+    "guide": "system/secrets"
+  },
+  {
+    "module": "std/security/policy",
+    "symbols": [
+      "policy",
+      "Policy.addAllow",
+      "Policy.addDeny",
+      "Policy.evaluate",
+      "Policy.evaluateDenyOverride"
+    ],
+    "question": [
+      "Как выбрать приоритет конфликтующих правил доступа?",
+      "How do I choose precedence when two access rules match?"
+    ],
+    "answer": [
+      "Добавьте разрешение для редактора и общий запрет на чтение черновика. Сравните первое совпадение с обработкой, в которой запрет имеет приоритет.",
+      "Add an editor allow rule and a general deny rule for draft reads. Compare first-match evaluation with deny precedence."
+    ],
+    "expect": [
+      "`evaluate` выбирает разрешение с индексом 0. `evaluateDenyOverride` выбирает запрет с индексом 1. Запись без подходящего правила отклоняется.",
+      "`evaluate` selects allow rule 0. `evaluateDenyOverride` selects deny rule 1. An unmatched write is denied."
+    ],
+    "file": "deny-policy-test.te",
+    "guide": "system/secrets"
+  },
+  {
+    "module": "std/ui/accelerometer",
+    "symbols": [
+      "accelerometer",
+      "ResourceStream.start",
+      "ResourceStream.stop"
+    ],
+    "question": [
+      "Как читать ускорение по оси Y только пока открыт экран?",
+      "How do I read Y-axis acceleration only while a screen is open?"
+    ],
+    "answer": [
+      "Подпишитесь на образцы до старта источника с интервалом 20 мс. Сохраните возвращённую функцию очистки и вызовите её в той же области при закрытии.",
+      "Subscribe before starting the source with a 20 ms interval. Keep the returned cleanup function and call it in the same scope on exit."
+    ],
+    "expect": [
+      "На устройстве `show` получает `sample.y` в единицах `g`. Если запуск не удался, подписка сразу снимается.",
+      "On a device, `show` receives `sample.y` in `g`. Startup failure immediately detaches the listener."
+    ],
+    "file": "watch-motion.te",
+    "guide": "system/sensors"
+  },
+  {
+    "module": "std/ui/resources",
+    "symbols": [
+      "createStream",
+      "ResourceStream.start",
+      "ResourceStream.setInterval",
+      "ResourceStream.stop"
+    ],
+    "question": [
+      "Как проверить, что поток датчика не открывается дважды?",
+      "How do I check that a sensor feed does not open twice?"
+    ],
+    "answer": [
+      "Создайте источник со счётчиками открытия и закрытия. Попробуйте повторный запуск, смену интервала и завершение области владельца.",
+      "Build a source with open and close counters. Exercise a second start, an interval change and disposal of the owning scope."
+    ],
+    "expect": [
+      "Повторный запуск возвращает `false`. Недопустимый интервал в 1 мс оставляет действующий источник нетронутым. Освобождение области закрывает его один раз.",
+      "A repeated start returns `false`. An invalid 1 ms interval preserves the active feed. Scope cleanup closes it once."
+    ],
+    "file": "stream-lifecycle-test.te",
+    "guide": "system/sensors"
+  },
+  {
+    "module": "std/ui/sensor_policy",
+    "symbols": [
+      "normalizeRate",
+      "sensorSession",
+      "SensorSessionState.start",
+      "SensorSessionState.deliver",
+      "SensorSessionState.pause",
+      "SensorSessionState.resume",
+      "SensorSessionState.stop"
+    ],
+    "question": [
+      "Что делать, если после паузы часы датчика начали отсчёт заново?",
+      "How do I handle sensor timestamps restarting after a pause?"
+    ],
+    "answer": [
+      "Передавайте измерения через `deliver`. При остановке источника вызовите `pause`, а перед новой серией `resume`, чтобы сбросить границу времени.",
+      "Feed samples through `deliver`. Call `pause` when the source stops and `resume` before the next series to reset the timestamp boundary."
+    ],
+    "expect": [
+      "В первой серии время `9` после `11` отклоняется. После возобновления значение `1` принимается как начало новой серии.",
+      "In the first series timestamp `9` after `11` is rejected. After resume, `1` is accepted as a new start."
+    ],
+    "file": "sensor-rate-test.te",
+    "guide": "system/sensors"
+  },
+  {
+    "module": "std/system/screen_orientation",
+    "symbols": [
+      "scopedOrientation",
+      "ScopedOrientation.updateFromGravity",
+      "ScopedOrientation.isLandscape",
+      "ScopedOrientation.setLock",
+      "ScopedOrientation.reading",
+      "ScopedOrientation.rotation",
+      "ScopedOrientation.orientation"
+    ],
+    "question": [
+      "Как временно развернуть предпросмотр горизонтально?",
+      "How can I temporarily force a landscape preview?"
+    ],
+    "answer": [
+      "Передайте измерение гравитации и установите локальную фиксацию ориентации. Сравните рассчитанное направление с действующим, затем снимите ограничение.",
+      "Supply a gravity reading and apply a local orientation lock. Compare the derived orientation with the effective one and then unlock."
+    ],
+    "expect": [
+      "Поворот предпросмотра равен 90°. После снятия ограничения снова используется последний замер, без ожидания нового события.",
+      "The preview rotates by 90°. Unlocking immediately restores the last reading without waiting for another event."
+    ],
+    "file": "main/system-orientation-test.te",
+    "guide": "system/signals"
+  },
+  {
+    "module": "std/system/battery",
+    "symbols": [
+      "scopedBattery",
+      "ScopedBattery.watch",
+      "ScopedBattery.refresh",
+      "BatterySubscription.cancel"
+    ],
+    "question": [
+      "Как при первом чтении заметить низкий заряд и не повторять предупреждение?",
+      "How can I catch an initially low battery without repeating the alert?"
+    ],
+    "answer": [
+      "Подпишитесь перед первым `refresh()`. Проверяйте порог 20% только при `Unplugged` и предусмотрите неизвестный уровень. Повторите чтение без изменения данных.",
+      "Subscribe before the first `refresh()`. Apply the 20% threshold only when `Unplugged` and handle unknown charge. Read the same data again."
+    ],
+    "expect": [
+      "Источник дважды возвращает 18%. Приходит одно предупреждение, а повторный `refresh()` даёт `false`.",
+      "The source reports 18% twice. Only one alert fires and the second `refresh()` returns `false`."
+    ],
+    "file": "main/system-battery-test.te",
+    "guide": "system/signals"
+  },
+  {
+    "module": "std/time",
+    "symbols": [
+      "PlainDate.fromISO",
+      "PlainDate.addDays",
+      "PlainDate.toISO"
+    ],
+    "question": [
+      "Как определить следующий день после 29 февраля?",
+      "What is the calendar day after 29 February?"
+    ],
+    "answer": [
+      "Разберите календарную дату через `PlainDate.fromISO`, добавьте один день и получите строку ISO. Часовой пояс не требуется.",
+      "Parse the calendar date using `PlainDate.fromISO`, add one day and return an ISO string. No time zone is needed."
+    ],
+    "expect": [
+      "Для `2024-02-29` программа печатает `2024-03-01`.",
+      "For `2024-02-29` the program prints `2024-03-01`."
+    ],
+    "file": "civil-time.te",
+    "guide": "system/time"
+  },
+  {
+    "module": "std/time",
+    "symbols": [
+      "Duration.fromMilliseconds",
+      "Duration.totalNanoseconds",
+      "PlainDate.addMonths",
+      "PlainDate.addYears",
+      "PlainDate.until",
+      "Instant.parse",
+      "Instant.equals",
+      "Instant.until"
+    ],
+    "question": [
+      "Как проверить конец месяца, отрицательный интервал и разные смещения UTC?",
+      "How do I test month ends, negative durations and UTC offsets?"
+    ],
+    "answer": [
+      "Используйте `PlainDate` для календарной арифметики, `Duration` для знакового интервала и `Instant` для сравнения моментов времени.",
+      "Use `PlainDate` for calendar arithmetic, `Duration` for a signed interval and `Instant` for comparing points in time."
+    ],
+    "expect": [
+      "После 31 января получается 29 февраля 2024 года. Через год это 28 февраля. Два представления одного момента дают нулевую разницу.",
+      "31 January advances to 29 February 2024. One year later it becomes 28 February. Two representations of the same instant differ by zero."
+    ],
+    "file": "time-boundaries-test.te",
+    "guide": "system/time"
+  },
+  {
+    "module": "std/system/transfers",
+    "symbols": [
+      "transferRetryPolicy",
+      "transferRetryDelay"
+    ],
+    "question": [
+      "Как ограничить паузу между повторными попытками передачи?",
+      "How can I cap the delay between transfer retries?"
+    ],
+    "answer": [
+      "Создайте политику задержек с начальным интервалом 500 мс и пределом две секунды. Рассчитайте интервалы для последовательных попыток с нуля.",
+      "Use an initial retry interval of 500 ms with a two-second cap. Calculate delays for successive attempts starting at zero."
+    ],
+    "expect": [
+      "Паузы составляют `500`, `1000`, `2000` и `2000` мс. После достижения максимума они больше не растут.",
+      "Delays are `500`, `1000`, `2000` and `2000` ms. They stop growing once the cap is reached."
+    ],
+    "file": "transfer-backoff-test.te",
+    "guide": "system/transfers"
+  },
+  {
+    "module": "std/system/transfers/posix",
+    "symbols": [
+      "withTransferSpool",
+      "TransferSpool.append",
+      "TransferSpool.identity",
+      "TransferSpool.writeCheckpoint",
+      "TransferSpool.readCheckpoint",
+      "TransferSpool.read",
+      "TransferSpool.publish",
+      "TransferSpool.readDestination"
+    ],
+    "question": [
+      "Как продолжить запись файла после прерывания передачи?",
+      "How can I resume a file transfer after an interruption?"
+    ],
+    "answer": [
+      "Сохраните уже записанные данные и контрольную точку во временном хранилище. При новом открытии проверьте старый префикс и дозапишите недостающую часть.",
+      "Persist the written bytes and checkpoint in a spool. Reopen it, verify the saved prefix and append the missing portion."
+    ],
+    "expect": [
+      "Первый проход сохраняет пять байтов `hello`. Второй добавляет один блок и публикует `hello world`.",
+      "The first pass retains five bytes of `hello`. The second adds one chunk and publishes `hello world`."
+    ],
+    "file": "main/transfer-resume-test.te",
+    "guide": "system/transfers",
+    "platforms": [
+      "macos",
+      "linux"
+    ]
+  },
+  {
+    "module": "std/ui/app_update",
+    "symbols": [
+      "mobileAppNode"
+    ],
+    "question": [
+      "Как понять, к какой версии экрана относится нажатие?",
+      "How can I tell which screen revision produced a tap?"
+    ],
+    "answer": [
+      "Постройте дерево из `MobileAppView`. Сохраняйте в обработчике пару из номера ревизии и ID действия, чтобы хост мог сопоставить её с текущим экраном.",
+      "Build a tree from `MobileAppView`. Preserve the revision and action ID together so the host can compare them with the current screen."
+    ],
+    "expect": [
+      "До нажатия действие равно `0`. Кнопка `Refresh` в тестовом дереве передаёт ревизию `8` и ID `4` без запуска устройства.",
+      "Before the tap the action is `0`. In the test tree `Refresh` reports revision `8` and action ID `4` without a device."
+    ],
+    "file": "main/mobile-update-test.te",
+    "guide": "system/updates"
+  },
+  {
+    "module": "std/update/internal/state",
+    "symbols": [
+      "initial",
+      "stage",
+      "begin",
+      "confirm"
+    ],
+    "question": [
+      "Как проверить восстановление после прерванного пробного обновления?",
+      "How can I test recovery from an interrupted trial update?"
+    ],
+    "answer": [
+      "В тесте внутреннего журнала подтвердите стабильную версию, начните пробный запуск следующей и смоделируйте перезапуск до подтверждения.",
+      "In this internal journal test, confirm a stable version, start the next version on trial and simulate a restart before confirmation."
+    ],
+    "expect": [
+      "Снова выбирается первая версия. Вторая попадает в список отклонённых, а максимальный использованный номер остаётся равным `2`.",
+      "The first version is selected again. Version two is recorded as rejected and the highest used number stays at `2`."
+    ],
+    "file": "main/mobile-recovery-test.te",
+    "guide": "system/updates"
+  },
+  {
+    "module": "std/system/extensions",
+    "symbols": [
+      "widgetBudget",
+      "widgetTimelineJson",
+      "extensionProcess",
+      "ExtensionProcess.launch",
+      "ExtensionProcess.state",
+      "ExtensionProcess.update",
+      "ExtensionProcess.close"
+    ],
+    "question": [
+      "Как повторно запустить виджет после превышения лимита данных?",
+      "How do I retry a widget after its payload exceeds the budget?"
+    ],
+    "answer": [
+      "Измерьте размер данных в UTF-8, проверьте состояние после отказа и повторите запуск с меньшим содержимым. Обновляйте временную шкалу новой ревизией.",
+      "Measure UTF-8 size, check the state after failure and retry with a smaller payload. Supply a fresh revision when updating the timeline."
+    ],
+    "expect": [
+      "Слишком большой запуск оставляет `Unloaded`. После повтора часы принимают ревизию с `09:30` один раз и отклоняют дубликат.",
+      "An oversized launch leaves the process `Unloaded`. After retry the clock accepts the `09:30` revision once and rejects its duplicate."
+    ],
+    "file": "main/widget-retry-test.te",
+    "guide": "system/widgets"
+  },
+  {
+    "module": "std/system/extensions/host",
+    "symbols": [
+      "intentHost",
+      "IntentHost.accept",
+      "IntentHost.delivered",
+      "IntentHost.consume",
+      "IntentHost.close"
+    ],
+    "question": [
+      "Как отклонить нажатие из устаревшего виджета?",
+      "How do I reject an action from an outdated widget?"
+    ],
+    "answer": [
+      "Передайте действие хосту и проверьте `outcome` внутри результата. Для `ColdStart` дождитесь готовности приложения, затем заберите маршрут.",
+      "Pass the action to the host and inspect the returned `outcome`. For `ColdStart` wait for the app to be ready, then consume the route."
+    ],
+    "expect": [
+      "Старое поколение получает `Rejected` и не попадает в очередь. Действие текущего поколения с токеном `11` даёт один маршрут.",
+      "The old generation yields `Rejected` and never enters the queue. The current action with token `11` produces one route."
+    ],
+    "file": "widget-intent-test.te",
+    "guide": "system/widgets"
+  }
+]
