@@ -1,0 +1,93 @@
+[
+  {
+    "module": "std/system/battery",
+    "symbols": [
+      "nativeBatteryAdapter"
+    ],
+    "question": [
+      "Как показать процент заряда, если у компьютера может не быть батареи?",
+      "How do I show the charge percentage on a computer that might have no battery?"
+    ],
+    "answer": [
+      "Запросите снимок у ОС и умножьте известный уровень на 100. Отдельная ветка `null` сохраняет различие между пустым аккумулятором и отсутствующим датчиком.",
+      "Read the OS once and multiply a known level by 100. A separate `null` branch distinguishes an empty battery from a missing measurement."
+    ],
+    "file": "main/recipe-power-battery-percent.te",
+    "expect": [
+      "Для уровня `0.75` метка покажет 75%, при неизвестном уровне появится `Charge unknown`. При сбое адаптера программа выведет сообщение ошибки.",
+      "A level of `0.75` displays 75%. An unknown level prints `Charge unknown`. An adapter failure prints the error message."
+    ],
+    "guide": "system/signals"
+  },
+  {
+    "module": "std/system/battery",
+    "symbols": [
+      "nativeScopedBattery",
+      "ScopedBattery.refresh",
+      "ScopedBattery.state",
+      "ScopedBattery.summary"
+    ],
+    "question": [
+      "Как решить, стоит ли отложить фоновую резервную копию?",
+      "Should a background backup wait until the device has more power?"
+    ],
+    "answer": [
+      "Снимите показания один раз перед задачей. Используйте тот же кэш для журнала и решения. Здесь копия откладывается при активной экономии энергии или при работе от батареи с зарядом ниже 20%. Отсутствие показаний само по себе не блокирует задачу.",
+      "Refresh once before the job and use the same cached reading for logging and scheduling. This policy defers a backup in low power mode or while unplugged below 20%. Missing measurements alone do not block the job."
+    ],
+    "file": "main/recipe-power-battery-backup.te",
+    "expect": [
+      "При 15% без зарядки появится `Defer background backup`. При зарядке и выключенной экономии появится `Ready for backup`. Пример только сообщает решение.",
+      "At 15% while unplugged you see `Defer background backup`. While charging with low power mode off you see `Ready for backup`. The example only reports the decision."
+    ],
+    "guide": "system/signals"
+  },
+  {
+    "module": "std/system/battery",
+    "symbols": [
+      "scopedBattery",
+      "ScopedBattery.watch",
+      "ScopedBattery.refresh",
+      "BatterySubscription.active",
+      "BatterySubscription.cancel"
+    ],
+    "question": [
+      "Как проверить предупреждение при отключении зарядки без физического устройства?",
+      "How can I test an unplug alert without a physical device?"
+    ],
+    "answer": [
+      "Подмените источник, подпишитесь до первого чтения и переключите состояние питания при неизменных 15%. Каждое событие требует явного `refresh()`. В приложении отменяйте подписку при закрытии экрана.",
+      "Inject a source, subscribe before the first read and unplug it while keeping the level at 15%. Each measurement requires an explicit `refresh()`. In an app, cancel the subscription when the screen closes."
+    ],
+    "file": "main/recipe-power-battery-watch-test.te",
+    "expect": [
+      "Переход на питание от батареи даёт одно предупреждение. Повторный снимок не вызывает обработчик. После `cancel()` подписка неактивна, повторная отмена возвращает `false`.",
+      "Unplugging produces one alert. The identical follow-up reading skips the handler. The subscription becomes inactive after `cancel()` and a second cancellation returns `false`."
+    ],
+    "guide": "system/signals"
+  },
+  {
+    "module": "std/system/battery",
+    "symbols": [
+      "validateBattery",
+      "batteryChanged",
+      "scopedBattery",
+      "ScopedBattery.refresh",
+      "ScopedBattery.state"
+    ],
+    "question": [
+      "Что останется в индикаторе, если источник передал 75 вместо 0.75?",
+      "What stays on screen if a source reports 75 instead of 0.75?"
+    ],
+    "answer": [
+      "Проверьте контракт своего адаптера на трёх значениях. Сначала различите неизвестный и нулевой уровень. Затем передайте целый процент через тот же адаптер, чтобы проверить обработку ошибки обновления.",
+      "Test a custom adapter with three inputs. First distinguish an unknown level from a genuine zero. Then feed a whole percentage through the same monitor to exercise the failed update."
+    ],
+    "file": "main/recipe-power-battery-invalid-test.te",
+    "expect": [
+      "`null` и `0.0` допустимы и различаются. Чтение `75.0` отклоняется с `InvalidOptions`, в кэше остаётся последний корректный нулевой уровень.",
+      "`null` and `0.0` are both valid and distinct. A reading of `75.0` fails with `InvalidOptions` and the last valid zero stays in the cache."
+    ],
+    "guide": "system/signals"
+  }
+]

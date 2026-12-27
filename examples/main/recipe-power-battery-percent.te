@@ -1,0 +1,23 @@
+import { print } from "std/io";
+import { nativeBatteryAdapter } from "std/system/battery";
+import { SdkError } from "std/ui/resources";
+
+fn chargeLabel(): Result<string, SdkError> {
+    const adapter = nativeBatteryAdapter()?;
+    const reading = adapter.read()?;
+    return match reading.level {
+        level: float => Ok((level * 100.0).toString() + "%"),
+        null => Ok("Charge unknown")
+    };
+}
+
+fn main() {
+    match chargeLabel() {
+        Ok(label) => {
+            print(label);
+        },
+        Err(error) => {
+            print(error.message);
+        }
+    }
+}

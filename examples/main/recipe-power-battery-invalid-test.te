@@ -1,0 +1,45 @@
+import { read, share, write } from "std/memory";
+import {
+    BatteryAdapter,
+    BatteryReading,
+    BatteryState,
+    batteryChanged,
+    scopedBattery,
+    validateBattery
+} from "std/system/battery";
+import { expect } from "std/testing";
+import { ErrorCode } from "std/ui/resources";
+
+fn sample(level: float | null): BatteryReading => new BatteryReading {
+    level: level,
+    state: BatteryState.Unknown,
+    lowPowerMode: null
+};
+
+test "a bad percentage cannot overwrite a zero reading" {
+    const unknown = sample(null);
+    const empty = sample(0.0);
+    validateBattery(&unknown) else return Err("missing level is valid");
+    expect(batteryChanged(&unknown, &empty)).toBeTrue();
+    const level = share(0.0);
+    const battery = scopedBattery(
+        new BatteryAdapter {
+            read: () => Ok(sample(read(level, value => value)))
+        }
+    );
+    battery.refresh() else return Err("zero is valid");
+    write(level, value => {
+        value = 75.0;
+    });
+    match battery.refresh() {
+        Ok(_) => {
+            return Err("expected a fraction");
+        },
+        Err(error) => {
+            expect(error.code == ErrorCode.InvalidOptions).toBeTrue();
+        }
+    }
+
+    const last = battery.state();
+    expect(batteryChanged(&empty, &last)).toBeFalse();
+}

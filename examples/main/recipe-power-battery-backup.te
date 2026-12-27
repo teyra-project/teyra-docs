@@ -1,0 +1,27 @@
+import { print } from "std/io";
+import { BatteryState, nativeScopedBattery } from "std/system/battery";
+import { SdkError } from "std/ui/resources";
+
+fn checkBackup(): Result<null, SdkError> {
+    const battery = nativeScopedBattery()?;
+    battery.refresh()?;
+    print(battery.summary());
+    const current = battery.state();
+    const low = current.state == BatteryState.Unplugged && (current.level ?? 1.0) < 0.2;
+    if low || (current.lowPowerMode ?? false) {
+        print("Defer background backup");
+    } else {
+        print("Ready for backup");
+    }
+
+    return Ok(null);
+}
+
+fn main() {
+    match checkBackup() {
+        Ok(_) => {},
+        Err(error) => {
+            print(error.message);
+        }
+    }
+}

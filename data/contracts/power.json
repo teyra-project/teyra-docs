@@ -1,0 +1,120 @@
+{
+  "std/system/battery": {
+    "intro": [
+      "Для одного измерения вызовите `read()` у системного адаптера. Для экрана с индикатором создайте `ScopedBattery` и обновляйте его при открытии и возврате в приложение. Уровень заряда, состояние зарядки и режим экономии энергии могут быть известны независимо друг от друга.",
+      "For a single measurement, call `read()` on the native adapter. For a battery indicator, keep a `ScopedBattery` and refresh it when the screen opens or the app resumes. Charge level, charging state and low power mode can each be available independently."
+    ],
+    "calls": {
+      "nativeBatteryAdapter": {
+        "returns": [
+          "Системный источник для macOS, iOS, Android, Linux и Windows. Вызов `read()` опрашивает ОС и возвращает `Result<BatteryReading, SdkError>`. На Linux источник ищет `BAT0` или `BAT1`. На Android ему нужен JNI хоста приложения.",
+          "A system source for macOS, iOS, Android, Linux and Windows. Call `read()` to query the OS for a `Result<BatteryReading, SdkError>`. Linux checks `BAT0` or `BAT1`. Android requires the app host’s JNI environment."
+        ],
+        "errors": [
+          "На неподдерживаемой цели возвращается `ErrorCode.Unavailable`. Само чтение тоже может завершиться ошибкой. Если ОС не сообщает уровень заряда, успешный результат может содержать `level = null`.",
+          "An unsupported target returns `ErrorCode.Unavailable`. The read can also fail separately. A successful read can carry `level = null` if the OS has no charge measurement."
+        ]
+      },
+      "nativeScopedBattery": {
+        "returns": [
+          "Новый наблюдатель с системным источником и пустым кэшем. Для первого измерения вызовите `refresh()`.",
+          "A fresh monitor backed by the OS with no measurement yet. Call `refresh()` to take the first reading."
+        ],
+        "errors": [
+          "Передаёт ошибку создания `nativeBatteryAdapter()`. Ошибки получения показаний приходят из `refresh()`.",
+          "Propagates a failure to create `nativeBatteryAdapter()`. Measurement errors surface in `refresh()`."
+        ]
+      },
+      "scopedBattery": {
+        "params": {
+          "adapter": [
+            "Источник с функцией `read()`. Она возвращает снимок или `SdkError` при каждом обновлении. Подставьте собственную реализацию для воспроизводимых тестов.",
+            "A source whose `read()` returns a reading or an `SdkError` on each refresh. Supply your own implementation for deterministic tests."
+          ]
+        },
+        "returns": [
+          "Отдельный кэш и список подписчиков. Конструктор сохраняет копию адаптера и не вызывает `read()`.",
+          "An isolated cache and subscriber list. Construction stores a copy of the adapter without calling `read()`."
+        ]
+      },
+      "ScopedBattery.state": {
+        "returns": [
+          "Копия последнего принятого снимка без опроса ОС. До первого успешного обновления `level` и `lowPowerMode` равны `null`, а `state` равен `BatteryState.Unknown`. Нулевой заряд представлен числом `0.0`.",
+          "A copy of the last accepted reading without an OS query. Before the first successful refresh, `level` and `lowPowerMode` are `null` and `state` is `BatteryState.Unknown`. An empty battery has a numeric level of `0.0`."
+        ]
+      },
+      "ScopedBattery.watch": {
+        "params": {
+          "body": [
+            "Получает заимствованный снимок синхронно после записи изменившихся данных в кэш. Для начального отображения прочитайте `state()` после `refresh()`.",
+            "Receives a borrowed reading synchronously after a changed value enters the cache. For the initial display, read `state()` after `refresh()`."
+          ]
+        },
+        "returns": [
+          "Подписка без начального вызова и таймера. Вызывайте `refresh()` сами и сохраните подписку для последующей отмены.",
+          "A subscription with no initial callback or timer. Trigger `refresh()` yourself and keep the handle to unsubscribe."
+        ]
+      },
+      "ScopedBattery.refresh": {
+        "returns": [
+          "`Ok(true)` после изменения хотя бы одного поля и вызова подписчиков. `Ok(false)` означает, что данные совпали с кэшем, в том числе при первом полностью неизвестном снимке.",
+          "`Ok(true)` once any field changes and subscribers run. `Ok(false)` means the reading matched the cache, including an initial reading with all fields unknown."
+        ],
+        "errors": [
+          "Если `read()` или `validateBattery()` вернули ошибку, прежние показания сохраняются и обработчики не вызываются.",
+          "If `read()` or `validateBattery()` fails, the previous reading stays in the cache and callbacks do not run."
+        ]
+      },
+      "ScopedBattery.summary": {
+        "returns": [
+          "Английская строка для журнала. Включает состояние зарядки, уровень в процентах и суффикс `low-power` при включённой экономии. До обновления возвращает `unknown unknown%`. Для локализации используйте поля `state()`.",
+          "An English log line with the charging state, percentage and a `low-power` suffix when enabled. Before refresh it reads `unknown unknown%`. Use the fields from `state()` for localized UI."
+        ]
+      },
+      "BatterySubscription.active": {
+        "returns": [
+          "`true` до первой отмены этой подписки. Флаг не сообщает, доступен ли аккумулятор и проводятся ли измерения.",
+          "`true` until this subscription is first cancelled. The flag does not indicate whether a battery exists or is being sampled."
+        ]
+      },
+      "BatterySubscription.cancel": {
+        "returns": [
+          "`true` при первом отключении обработчика и `false` при повторном. Другие подписчики продолжат получать изменения.",
+          "`true` the first time this handler is disabled and `false` on subsequent calls. Other subscribers still receive changes."
+        ]
+      },
+      "validateBattery": {
+        "params": {
+          "reading": [
+            "Показания источника. Уровень задаётся долей от `0.0` до `1.0` включительно или `null`, если измерение недоступно. Для 75% передайте `0.75`.",
+            "The source reading. Use a fraction from `0.0` through `1.0` inclusive, or `null` if unavailable. Supply `0.75` for 75%."
+          ]
+        },
+        "returns": [
+          "`Ok(null)` при допустимом уровне. Неизвестное состояние зарядки допустимо даже при известном уровне.",
+          "`Ok(null)` for a valid level. An unknown charging state is allowed even if the level is known."
+        ],
+        "errors": [
+          "`ErrorCode.InvalidOptions` при выходе за границы, `NaN` или бесконечности. Значение не округляется и не ограничивается автоматически.",
+          "An out-of-range level, `NaN` or infinity yields `ErrorCode.InvalidOptions`. The value is never rounded or clamped."
+        ]
+      },
+      "batteryChanged": {
+        "params": {
+          "previous": [
+            "Предыдущий снимок, например принятый интерфейсом.",
+            "The earlier reading, such as the one currently on screen."
+          ],
+          "next": [
+            "Новые показания для сравнения в тех же единицах.",
+            "The new reading in the same units."
+          ]
+        },
+        "returns": [
+          "`true`, если изменились уровень, состояние зарядки или режим экономии. Уровни сравниваются без округления. Переход от `null` к `0.0` или от `null` к `false` считается изменением.",
+          "`true` when the charge level, charging state or low power flag changes. Levels are compared without rounding. Moving from `null` to `0.0` or from `null` to `false` counts as a change."
+        ]
+      }
+    }
+  }
+}
