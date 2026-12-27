@@ -1572,5 +1572,841 @@
         }
       }
     }
+  },
+  "std/mobile_android_permissions": {
+    "intro": [
+      "Для хоста Android. Выберите разрешение по имени возможности и уровню API, свяжите ответ Activity с ожидающим запросом. Для автономного теста передайте свои `check` и `request`. Реальный диалог требует Android и активной Activity.",
+      "For Android hosts. Choose permissions by capability and API level, then match the activity result to a pending request. Pass custom `check` and `request` functions for offline tests. A real prompt requires Android and an active activity."
+    ],
+    "types": {
+      "AndroidPermissionFeature": {
+        "description": [
+          "Возможности, имена которых распознаёт Android-адаптер. У одной возможности может быть несколько разрешений в манифесте.",
+          "Capabilities recognized by the Android adapter. One capability may require several manifest permissions."
+        ],
+        "members": {
+          "Camera": [
+            "`camera` для доступа к камере через `CAMERA`.",
+            "`camera` for camera access via `CAMERA`."
+          ],
+          "Microphone": [
+            "`microphone` для записи через `RECORD_AUDIO`.",
+            "`microphone` for recording via `RECORD_AUDIO`."
+          ],
+          "Photos": [
+            "`photos` выбирает `READ_MEDIA_IMAGES` с API `33`, до него `READ_EXTERNAL_STORAGE`.",
+            "`photos` selects `READ_MEDIA_IMAGES` from API `33` and `READ_EXTERNAL_STORAGE` on earlier levels."
+          ],
+          "Notifications": [
+            "`notifications` использует `POST_NOTIFICATIONS` с API `33`.",
+            "`notifications` uses `POST_NOTIFICATIONS` from API `33`."
+          ],
+          "Motion": [
+            "`motion` использует `ACTIVITY_RECOGNITION` с API `29`.",
+            "`motion` uses `ACTIVITY_RECOGNITION` from API `29`."
+          ],
+          "Location": [
+            "`location` требует `ACCESS_FINE_LOCATION` и `ACCESS_COARSE_LOCATION`.",
+            "`location` lists `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION`."
+          ],
+          "Bluetooth": [
+            "`bluetooth` выбирает `BLUETOOTH_SCAN` и `BLUETOOTH_CONNECT` с API `31`, ранее `BLUETOOTH`.",
+            "`bluetooth` selects `BLUETOOTH_SCAN` and `BLUETOOTH_CONNECT` from API `31`, earlier `BLUETOOTH`."
+          ],
+          "Contacts": [
+            "`contacts` для чтения адресной книги через `READ_CONTACTS`.",
+            "`contacts` for reading the address book through `READ_CONTACTS`."
+          ],
+          "Calendar": [
+            "`calendar` включает `READ_CALENDAR` и `WRITE_CALENDAR`.",
+            "`calendar` includes `READ_CALENDAR` and `WRITE_CALENDAR`."
+          ]
+        }
+      },
+      "AndroidPermissionPlatform": {
+        "description": [
+          "Две операции Activity, которые можно заменить тестовыми функциями.",
+          "Two activity operations that can be replaced with test functions."
+        ],
+        "members": {
+          "check": [
+            "Проверить текущее разрешение по полному имени без открытия диалога.",
+            "Check a fully qualified permission name without prompting."
+          ],
+          "request": [
+            "Начать запрос по имени и коду. `Ok(true)` означает немедленное разрешение, `Ok(false)` оставляет запрос в ожидании.",
+            "Start a request by name and code. `Ok(true)` grants immediately and `Ok(false)` leaves the request pending."
+          ]
+        }
+      },
+      "AndroidPermissionBroker": {
+        "description": [
+          "Хранит ожидающие ответы по коду запроса. Передавайте результаты тому же экземпляру, который начал запрос.",
+          "Tracks pending callbacks by request code. Deliver results to the instance that started the request."
+        ]
+      }
+    },
+    "calls": {
+      "manifestPermissions": {
+        "returns": [
+          "Список полных имён для манифеста. Пустой список означает отсутствие отдельного запроса для этого уровня API. Брокер проверяет только первый элемент списка.",
+          "Fully qualified manifest names. An empty list means there is no separate runtime request at this API level. The broker checks only the first entry."
+        ],
+        "params": {
+          "feature": [
+            "Возможность, выбранная через `AndroidPermissionFeature`.",
+            "Capability selected through `AndroidPermissionFeature`."
+          ],
+          "apiLevel": [
+            "Уровень Android API устройства, например `33`.",
+            "Device Android API level, for example `33`."
+          ]
+        }
+      },
+      "parseFeature": {
+        "returns": [
+          "Вариант `AndroidPermissionFeature` или `null` для неизвестной строки.",
+          "Matching `AndroidPermissionFeature` or `null` for an unknown string."
+        ],
+        "params": {
+          "feature": [
+            "Точное имя в нижнем регистре, например `notifications` или `photos`.",
+            "Exact lowercase name such as `notifications` or `photos`."
+          ]
+        }
+      },
+      "featureName": {
+        "returns": [
+          "Строковый ключ для `request` и `androidPermissionState`.",
+          "String key for `request` and `androidPermissionState`."
+        ],
+        "params": {
+          "feature": [
+            "Возможность, выбранная через `AndroidPermissionFeature`.",
+            "Capability selected through `AndroidPermissionFeature`."
+          ]
+        }
+      },
+      "promptSupported": {
+        "returns": [
+          "`true`, если для этой пары есть хотя бы одно разрешение в `manifestPermissions`. Наличие Activity и текущие права проверяются отдельно.",
+          "`true` if `manifestPermissions` lists an entry for this combination. Activity availability and current grants are separate checks."
+        ],
+        "params": {
+          "feature": [
+            "Возможность, выбранная через `AndroidPermissionFeature`.",
+            "Capability selected through `AndroidPermissionFeature`."
+          ],
+          "apiLevel": [
+            "Уровень Android API устройства, например `33`.",
+            "Device Android API level, for example `33`."
+          ]
+        }
+      },
+      "permissionState": {
+        "returns": [
+          "`Granted` при `true` и `Denied` при `false`. Для ожидания ответа храните запрос в брокере.",
+          "`Granted` for `true` and `Denied` for `false`. Keep the request in the broker while awaiting a result."
+        ],
+        "params": {
+          "granted": [
+            "Результат завершённой проверки Android.",
+            "Completed Android permission check."
+          ]
+        }
+      },
+      "androidPermissionBroker": {
+        "returns": [
+          "Новый независимый брокер с пустым списком ожидающих запросов.",
+          "Fresh independent broker with no pending requests."
+        ]
+      },
+      "AndroidPermissionBroker.request": {
+        "returns": [
+          "`Ok(true)` означает, что `resolve` уже получил `Granted`. `Ok(false)` означает ожидание системного ответа. После ответа вызовите `broker.resolve` с исходным кодом.",
+          "`Ok(true)` means `resolve` already received `Granted`. `Ok(false)` means the system reply is pending. When it arrives, call `broker.resolve` with the original code."
+        ],
+        "errors": [
+          "`InvalidOptions` при неверном коде, имени, уровне API или повторной постановке кода. `Unavailable` при отсутствии разрешения для версии или ошибке платформы. При ошибке запуска запись удаляется.",
+          "`InvalidOptions` for a bad code, name, API level or duplicate queued code. `Unavailable` for an absent runtime permission or a platform error. Prompt failure removes the pending record."
+        ],
+        "params": {
+          "feature": [
+            "Точное имя в нижнем регистре, например `notifications` или `photos`.",
+            "Exact lowercase name such as `notifications` or `photos`."
+          ],
+          "requestCode": [
+            "Код `0..65535`, уникальный для ожидающего запроса. Не используйте его повторно, пока возможен запоздалый ответ.",
+            "Code in `0..65535`, unique among pending requests. Avoid reusing it while a late reply could still arrive."
+          ],
+          "apiLevel": [
+            "Уровень API в допустимом для брокера диапазоне `21..1000`.",
+            "API level in the broker’s accepted range `21..1000`."
+          ],
+          "resolve": [
+            "Обработчик итогового статуса. Может сработать до возврата из `request`.",
+            "Final status callback. May run before `request` returns."
+          ],
+          "platform": [
+            "Функции проверки текущего доступа и запуска запроса.",
+            "Functions for checking access and starting a prompt."
+          ]
+        }
+      },
+      "AndroidPermissionBroker.resolve": {
+        "returns": [
+          "Удаляет запись до вызова обработчика и возвращает `true`. Для неизвестного кода или повторного результата без ожидающей записи даёт `false`.",
+          "Removes the record before invoking the callback and returns `true`. Unknown codes and duplicate replies without a pending record return `false`."
+        ],
+        "params": {
+          "requestCode": [
+            "Исходный код запроса из ответа Activity.",
+            "Original request code from the activity result."
+          ],
+          "state": [
+            "Фактический результат для передачи обработчику.",
+            "Actual outcome to pass to the callback."
+          ]
+        }
+      },
+      "AndroidPermissionBroker.refresh": {
+        "returns": [
+          "Число завершённых запросов. При возврате из фона повторяет проверку и сообщает `Granted` или `Denied`. При ошибке проверки запись остаётся в ожидании.",
+          "Number of completed requests. Rechecks after resume and reports `Granted` or `Denied`. A failed check leaves its request pending."
+        ],
+        "params": {
+          "platform": [
+            "Адаптер для повторной проверки через `check` без диалога.",
+            "Adapter for rechecking through `check` without a prompt."
+          ]
+        }
+      },
+      "AndroidPermissionBroker.cancel": {
+        "returns": [
+          "Снимает ожидание и сообщает обработчику `Revoked`. `false` означает, что код уже отсутствовал. Системным диалогом управляет Android.",
+          "Removes the pending request and reports `Revoked`. `false` means the code was absent. Android controls the system dialog."
+        ],
+        "params": {
+          "requestCode": [
+            "Код ожидающего запроса, который больше не нужен.",
+            "Pending request code that is no longer needed."
+          ]
+        }
+      },
+      "AndroidPermissionBroker.pending": {
+        "returns": [
+          "Сколько ответов ожидает этот экземпляр брокера.",
+          "Number of outstanding replies on this broker."
+        ]
+      },
+      "androidPermissionBackend": {
+        "returns": [
+          "Адаптер общего мобильного хоста с операциями запроса и отмены. На Android использует общий брокер и получает уровень API через Activity.",
+          "Mobile host adapter for requesting and cancelling access. On Android it uses the shared broker and reads the API level through the activity."
+        ],
+        "errors": [
+          "Ошибка возникает при вызове `request`, включая ID выше `65535`, недоступность Activity и запуск вне Android.",
+          "Errors surface when calling `request`, including IDs above `65535`, unavailable activity and non-Android targets."
+        ]
+      },
+      "androidPermissionRefresh": {
+        "returns": [
+          "Число ответов, доставленных общим брокером при проверке после возврата на экран. Вне Android возвращается `0`.",
+          "Responses delivered by the shared broker on a foreground recheck. Returns `0` outside Android."
+        ]
+      },
+      "installAndroidPermissionActivity": {
+        "returns": [
+          "`Ok(null)` после установки способа синхронно получить Activity для проверок и запросов разрешений.",
+          "`Ok(null)` after installing synchronous activity access for permission checks and requests."
+        ],
+        "errors": [
+          "`Err` при сбое установки контекста или на другой платформе.",
+          "`Err` if context installation fails or the target is not Android."
+        ],
+        "params": {
+          "enter": [
+            "Функция хоста, выполняющая переданную операцию внутри действующей области Activity до возврата управления.",
+            "Host function that invokes the supplied operation within a valid activity scope before returning."
+          ]
+        }
+      },
+      "withAndroidPermissionActivity": {
+        "returns": [
+          "Результат операции в текущей Activity или в области, предоставленной `installAndroidPermissionActivity`.",
+          "Operation result inside the current activity or the scope provided by `installAndroidPermissionActivity`."
+        ],
+        "errors": [
+          "`Err`, если Activity недоступна или операция вернула ошибку.",
+          "`Err` when the activity is unavailable or the operation fails."
+        ],
+        "params": {
+          "body": [
+            "Синхронная операция. Не сохраняйте JNI-ссылки после её завершения.",
+            "Synchronous operation. Keep JNI references within this call."
+          ]
+        }
+      },
+      "androidPermissionState": {
+        "returns": [
+          "`Granted` или `Denied` для первого разрешения возможности без показа диалога.",
+          "`Granted` or `Denied` for the capability’s first permission without prompting."
+        ],
+        "errors": [
+          "`Unavailable`, если имя неизвестно, в этой версии нет запроса, недоступна Activity или платформа не поддерживается.",
+          "`Unavailable` for unknown names, no applicable runtime permission, missing activity or an unsupported platform."
+        ],
+        "params": {
+          "feature": [
+            "Точное имя в нижнем регистре, например `notifications` или `photos`.",
+            "Exact lowercase name such as `notifications` or `photos`."
+          ]
+        }
+      }
+    }
+  },
+  "std/mobile_ios_permissions": {
+    "intro": [
+      "Для iOS-хоста. Имена и коды статусов можно проверить без устройства. Чтение текущих прав, запросы и регистрация уведомлений требуют iOS. Обрабатывайте `Limited` и `Unknown` отдельно от полного доступа.",
+      "For iOS hosts. Test feature names and status codes without a device. Reading live permissions, prompting and registering for notifications require iOS. Handle `Limited` and `Unknown` separately from a full grant."
+    ],
+    "types": {
+      "IOSPermissionFeature": {
+        "description": [
+          "Возможность, для которой хост выбирает системный запрос.",
+          "Capability used by the host to select a native prompt."
+        ],
+        "members": {
+          "Camera": [
+            "`camera` для захвата изображения.",
+            "`camera` for image capture."
+          ],
+          "Microphone": [
+            "`microphone` для записи звука.",
+            "`microphone` for audio recording."
+          ],
+          "Photos": [
+            "`photos` для доступа к медиатеке, включая ограниченный выбор.",
+            "`photos` for photo library access, including limited selection."
+          ],
+          "Notifications": [
+            "`notifications` для разрешения показа уведомлений. Регистрация устройства выполняется отдельно.",
+            "`notifications` for notification authorization. Device registration is separate."
+          ],
+          "Motion": [
+            "`motion` для сведений о движении.",
+            "`motion` for activity data."
+          ],
+          "Location": [
+            "`location` для запроса местоположения во время использования приложения.",
+            "`location` for a location request while the app is in use."
+          ],
+          "Contacts": [
+            "`contacts` для доступа к адресной книге.",
+            "`contacts` for access to the address book."
+          ]
+        }
+      }
+    },
+    "calls": {
+      "parseFeature": {
+        "returns": [
+          "Вариант `IOSPermissionFeature` или `null` для неизвестного имени.",
+          "Matching `IOSPermissionFeature` or `null` for an unknown name."
+        ],
+        "params": {
+          "feature": [
+            "Имя для запроса, например `photos`. Регистр имеет значение.",
+            "Request name such as `photos`. Matching is case sensitive."
+          ]
+        }
+      },
+      "featureName": {
+        "returns": [
+          "Имя в нижнем регистре для обращения к адаптеру хоста.",
+          "Lowercase key accepted by the host adapter."
+        ],
+        "params": {
+          "feature": [
+            "Возможность из `IOSPermissionFeature`.",
+            "Capability from `IOSPermissionFeature`."
+          ]
+        }
+      },
+      "promptSupported": {
+        "returns": [
+          "`true` для всех семи вариантов. Проверяет наличие пути запроса в адаптере, текущее разрешение запрашивайте через `iosPermissionState`.",
+          "`true` for all seven cases. This checks for an adapter prompt path. Query current permission with `iosPermissionState`."
+        ],
+        "params": {
+          "feature": [
+            "Возможность из `IOSPermissionFeature`.",
+            "Capability from `IOSPermissionFeature`."
+          ]
+        }
+      },
+      "permissionState": {
+        "returns": [
+          "Код `0` даёт `NotRequested`, `1` даёт `Restricted`, `2` даёт `Denied`, `4` даёт `Limited`. Коды `3`, `5` и `6` дают `Granted`, прочие дают `Unknown`.",
+          "Code `0` yields `NotRequested`, `1` yields `Restricted`, `2` yields `Denied` and `4` yields `Limited`. Codes `3`, `5` and `6` yield `Granted`, others yield `Unknown`."
+        ],
+        "params": {
+          "code": [
+            "Код из адаптера `IOSPermissionStatus`. Сначала приведите ответ конкретного API к статусу адаптера.",
+            "Code from the `IOSPermissionStatus` adapter. Normalize the framework’s response to the adapter status first."
+          ]
+        }
+      },
+      "iosPermissionState": {
+        "returns": [
+          "Состояние права без запроса доступа. Адаптер может вернуть `Ok(Unknown)`, в частности для проверки уведомлений. Сохраните результат самого запроса, если он нужен сразу.",
+          "Current permission without prompting. The adapter may return `Ok(Unknown)`, notably when checking notifications. Retain the prompt result if needed immediately."
+        ],
+        "errors": [
+          "Ошибка нативной проверки или запуск вне iOS дают `Unavailable`.",
+          "A native query failure or non-iOS target yields `Unavailable`."
+        ],
+        "params": {
+          "feature": [
+            "Возможность из `IOSPermissionFeature`.",
+            "Capability from `IOSPermissionFeature`."
+          ]
+        }
+      },
+      "iosPermissionBackend": {
+        "returns": [
+          "Обработчики `request` и `cancel` для общего хоста. Укажите уникальный ненулевой ID. Результат доставляется обработчику `resolve`.",
+          "`request` and `cancel` handlers for the shared host. Use a unique nonzero ID. The `resolve` callback receives the final status."
+        ],
+        "errors": [
+          "`request` возвращает ошибку при неизвестном имени, сбое нативного запроса или запуске вне iOS.",
+          "`request` fails for unknown names, native prompt errors or non-iOS targets."
+        ]
+      },
+      "registerIosRemoteNotifications": {
+        "returns": [
+          "`Ok(null)` после отправки запроса регистрации в `UIApplication`. Токен устройства приходит отдельно. Для показа уведомлений запросите разрешение `notifications`.",
+          "`Ok(null)` after submitting the registration request to `UIApplication`. The device token arrives separately. Request `notifications` authorization to display notifications."
+        ],
+        "errors": [
+          "`Err` вне главного потока iOS, без доступного приложения или на другой платформе.",
+          "`Err` off the iOS main thread, without an available application or on other targets."
+        ]
+      }
+    }
+  },
+  "std/mobile_ios_accessibility": {
+    "intro": [
+      "Подготовьте данные для экранного диктора. Адаптер проверяет подписи и рамки, вычисляет порядок обхода и хранит объявления. Хост передаёт описания в iOS и сам отправляет сообщения диктору.",
+      "Prepare screen reader data. The adapter checks labels and frames, computes traversal order and queues announcements. The host passes descriptors to iOS and delivers messages to the screen reader."
+    ],
+    "types": {
+      "traitNone": {
+        "description": [
+          "Пустая маска признаков. Возвращается для скрытого элемента.",
+          "Empty trait mask, returned for a hidden element."
+        ]
+      },
+      "traitButton": {
+        "description": [
+          "Бит кнопки. Проверьте его через `traits & traitButton`.",
+          "Button bit. Test it with `traits & traitButton`."
+        ]
+      },
+      "traitLink": {
+        "description": [
+          "Признак ссылки в маске дескриптора.",
+          "Link flag in a descriptor’s mask."
+        ]
+      },
+      "traitHeader": {
+        "description": [
+          "Признак заголовка для явно выбранной роли `Header`.",
+          "Heading bit for an explicitly assigned `Header` role."
+        ]
+      },
+      "traitSelected": {
+        "description": [
+          "Дополнительный признак выбранного элемента.",
+          "Additional bit for a selected element."
+        ]
+      },
+      "traitAdjustable": {
+        "description": [
+          "Признак элемента со значением, которое можно регулировать.",
+          "Flag for an adjustable value."
+        ]
+      },
+      "traitStaticText": {
+        "description": [
+          "Признак обычного текста и роли по умолчанию.",
+          "Plain text bit, also used for the default role."
+        ]
+      },
+      "traitNotEnabled": {
+        "description": [
+          "Дополнительный признак недоступного действия с `enabled` равным `false`.",
+          "Additional flag for an unavailable action when `enabled` is `false`."
+        ]
+      },
+      "traitUpdatesFrequently": {
+        "description": [
+          "Признак частого обновления для хоста. `descriptor` автоматически его не устанавливает.",
+          "Frequent update flag for the host. `descriptor` leaves this bit unset."
+        ]
+      },
+      "IOSAccessibilityRole": {
+        "description": [
+          "Основная роль элемента в описании для iOS.",
+          "Primary role of an element in the iOS descriptor."
+        ],
+        "members": {
+          "StaticText": [
+            "Обычный текст, например строка статуса.",
+            "Plain text such as a status line."
+          ],
+          "Button": [
+            "Кнопка или другой активируемый элемент.",
+            "Button or another activatable element."
+          ],
+          "Link": [
+            "Ссылка для перехода.",
+            "Navigable link."
+          ],
+          "Header": [
+            "Заголовок раздела.",
+            "Section heading."
+          ],
+          "Adjustable": [
+            "Элемент с регулируемым значением.",
+            "Element with an adjustable value."
+          ]
+        }
+      },
+      "IOSAccessibilityFrame": {
+        "description": [
+          "Рамка в координатах окна. Используйте те же точки, что и для ввода.",
+          "Frame in window coordinates. Use the same points as for input."
+        ],
+        "members": {
+          "x": [
+            "Левая граница от `-1000000` до `1000000` точек.",
+            "Left edge between `-1000000` and `1000000` points."
+          ],
+          "y": [
+            "Верхняя граница от `-1000000` до `1000000` точек.",
+            "Top edge between `-1000000` and `1000000` points."
+          ],
+          "width": [
+            "Положительная ширина до `1000000` точек.",
+            "Positive width up to `1000000` points."
+          ],
+          "height": [
+            "Положительная высота до `1000000` точек.",
+            "Positive height up to `1000000` points."
+          ]
+        }
+      },
+      "IOSAccessibilityElement": {
+        "description": [
+          "Данные одного элемента семантического дерева перед преобразованием.",
+          "Input from one semantic tree element before conversion."
+        ],
+        "members": {
+          "key": [
+            "Стабильный ключ UI от `1` до `2^63 - 1`.",
+            "Stable UI key from `1` through `2^63 - 1`."
+          ],
+          "role": [
+            "Роль, определяющая основной признак в `traits`.",
+            "Role determining the primary bit in `traits`."
+          ],
+          "label": [
+            "Озвучиваемое имя длиной до `512` единиц UTF-16. Для видимого элемента обязательно.",
+            "Spoken name of up to `512` UTF-16 units. Required for visible elements."
+          ],
+          "hint": [
+            "Короткое пояснение действия до `512` единиц UTF-16.",
+            "Short explanation of the action, up to `512` UTF-16 units."
+          ],
+          "value": [
+            "Текущее значение до `4096` единиц UTF-16 или `null`.",
+            "Current value up to `4096` UTF-16 units, or `null`."
+          ],
+          "frame": [
+            "Границы на экране для фокуса и упорядочивания.",
+            "On-screen bounds used for focus and ordering."
+          ],
+          "modal": [
+            "Признак модальной области, передаваемый хосту.",
+            "Modal region flag forwarded to the host."
+          ],
+          "hidden": [
+            "Скрытый элемент не участвует в порядке обхода.",
+            "Hidden elements are excluded from traversal."
+          ],
+          "enabled": [
+            "При `false` добавляется `traitNotEnabled`.",
+            "`false` adds `traitNotEnabled`."
+          ],
+          "selected": [
+            "При `true` добавляется `traitSelected`.",
+            "`true` adds `traitSelected`."
+          ]
+        }
+      },
+      "IOSAccessibilityDescriptor": {
+        "description": [
+          "Информация для нативного объекта доступности одного элемента.",
+          "Information for one native accessibility object."
+        ],
+        "members": {
+          "isElement": [
+            "`false` для скрытого элемента. Пропустите его при создании объектов чтения.",
+            "`false` for hidden elements. Skip these when creating screen reader objects."
+          ],
+          "traits": [
+            "Маска роли и состояний. Проверяйте биты по отдельности.",
+            "Mask of role and state flags. Test each bit individually."
+          ],
+          "label": [
+            "Озвучиваемое имя длиной до `512` единиц UTF-16. Для видимого элемента обязательно.",
+            "Spoken name of up to `512` UTF-16 units. Required for visible elements."
+          ],
+          "hint": [
+            "Короткое пояснение действия до `512` единиц UTF-16.",
+            "Short explanation of the action, up to `512` UTF-16 units."
+          ],
+          "value": [
+            "Текущее значение до `4096` единиц UTF-16 или `null`.",
+            "Current value up to `4096` UTF-16 units, or `null`."
+          ],
+          "frame": [
+            "Границы на экране для фокуса и упорядочивания.",
+            "On-screen bounds used for focus and ordering."
+          ],
+          "modal": [
+            "Признак модальной области, передаваемый хосту.",
+            "Modal region flag forwarded to the host."
+          ]
+        }
+      },
+      "IOSAnnouncementPriority": {
+        "description": [
+          "Подсказка для хоста. Очередь сохраняет порядок поступления независимо от приоритета.",
+          "Hint for the host. The queue preserves arrival order regardless of priority."
+        ],
+        "members": {
+          "Low": [
+            "Фоновое сообщение.",
+            "Background message."
+          ],
+          "Default": [
+            "Обычная обратная связь, например подтверждение сохранения.",
+            "Routine feedback such as a save confirmation."
+          ],
+          "High": [
+            "Важное сообщение для пользователя.",
+            "Important user-facing message."
+          ]
+        }
+      },
+      "IOSAccessibilityAnnouncement": {
+        "description": [
+          "Одна реплика для озвучивания хостом.",
+          "Single message for the host to announce."
+        ],
+        "members": {
+          "text": [
+            "Текст для чтения длиной `1..1024` единиц UTF-16.",
+            "Message of `1..1024` UTF-16 units to read aloud."
+          ],
+          "priority": [
+            "Приоритет сообщения для хоста. Учитывается при поиске повтора.",
+            "Message priority for the host. Included in duplicate detection."
+          ]
+        }
+      },
+      "IOSAnnouncementQueue": {
+        "description": [
+          "Очередь до восьми реплик с выдачей в порядке добавления. Сохраните её в `let` для изменения.",
+          "Queue for up to eight messages in arrival order. Bind it with `let` to mutate it."
+        ]
+      }
+    },
+    "calls": {
+      "validateElement": {
+        "returns": [
+          "`Ok(null)`, если элемент пригоден для описания. Скрытым элементам разрешены пустое имя и отсутствие полезной геометрии.",
+          "`Ok(null)` if the element is usable. Hidden elements can have an empty label and no usable geometry."
+        ],
+        "errors": [
+          "Ошибка при неверном ключе, слишком длинном тексте или недопустимом управляющем символе. Видимому элементу нужны непустое имя и корректная рамка.",
+          "Invalid key, excessive text or forbidden control characters cause an error. Visible elements require a nonempty label and valid frame."
+        ],
+        "params": {
+          "element": [
+            "Элемент с ключом, текстом и границами из текущего кадра.",
+            "Element with key, text and bounds from the current frame."
+          ]
+        }
+      },
+      "descriptor": {
+        "returns": [
+          "Копия подписи, значения, рамки и маски признаков. Для скрытого элемента сохраняется рамка, а текст очищается и `isElement` равен `false`.",
+          "A copy of label, value, bounds and traits. A hidden element keeps its frame with cleared text and `isElement` set to `false`."
+        ],
+        "errors": [
+          "Ошибка при неверном ключе, слишком длинном тексте или недопустимом управляющем символе. Видимому элементу нужны непустое имя и корректная рамка.",
+          "Invalid key, excessive text or forbidden control characters cause an error. Visible elements require a nonempty label and valid frame."
+        ],
+        "params": {
+          "element": [
+            "Элемент с ключом, текстом и границами из текущего кадра.",
+            "Element with key, text and bounds from the current frame."
+          ]
+        }
+      },
+      "roleFor": {
+        "returns": [
+          "Кнопки, переключатели, вкладки и варианты выбора получают `Button`. Для ссылок возвращает `Link`, для индикатора прогресса `Adjustable`, для прочих ролей без соответствия `StaticText`.",
+          "Buttons, switches, tabs and options map to `Button`. Links map to `Link`, progress indicators to `Adjustable` and unmapped roles to `StaticText`."
+        ],
+        "params": {
+          "role": [
+            "Общая роль `std/ui/semantics`.",
+            "Shared `std/ui/semantics` role."
+          ],
+          "state": [
+            "Текущее состояние элемента. Сейчас выбор роли зависит только от `role`.",
+            "Current element state. The mapping currently depends only on `role`."
+          ]
+        }
+      },
+      "elementFor": {
+        "returns": [
+          "Проверенный элемент со значением и выделением из `state`. Флаг `enabled` равен `!state.disabled`.",
+          "Validated element carrying the value and selection from `state`. The `enabled` flag equals `!state.disabled`."
+        ],
+        "errors": [
+          "Ошибка при неверном ключе, слишком длинном тексте или недопустимом управляющем символе. Видимому элементу нужны непустое имя и корректная рамка.",
+          "Invalid key, excessive text or forbidden control characters cause an error. Visible elements require a nonempty label and valid frame."
+        ],
+        "params": {
+          "key": [
+            "Стабильный ключ UI от `1` до `2^63 - 1`.",
+            "Stable UI key from `1` through `2^63 - 1`."
+          ],
+          "role": [
+            "Общая роль `std/ui/semantics`.",
+            "Shared `std/ui/semantics` role."
+          ],
+          "state": [
+            "Состояние со значением, выбранностью и блокировкой действия.",
+            "State containing value, selection and disabled status."
+          ],
+          "label": [
+            "Озвучиваемое имя длиной до `512` единиц UTF-16. Для видимого элемента обязательно.",
+            "Spoken name of up to `512` UTF-16 units. Required for visible elements."
+          ],
+          "hint": [
+            "Короткое пояснение действия до `512` единиц UTF-16.",
+            "Short explanation of the action, up to `512` UTF-16 units."
+          ],
+          "frame": [
+            "Границы на экране для фокуса и упорядочивания.",
+            "On-screen bounds used for focus and ordering."
+          ],
+          "hidden": [
+            "Скрытый элемент не участвует в порядке обхода.",
+            "Hidden elements are excluded from traversal."
+          ]
+        }
+      },
+      "screenReaderKey": {
+        "returns": [
+          "`true` для положительного ключа без старшего бита. Проверка диапазона не обнаруживает повторяющиеся ID.",
+          "`true` for a positive key with its top bit clear. Range validation does not detect duplicate IDs."
+        ],
+        "params": {
+          "key": [
+            "Стабильный ключ UI от `1` до `2^63 - 1`.",
+            "Stable UI key from `1` through `2^63 - 1`."
+          ]
+        }
+      },
+      "focusOrder": {
+        "returns": [
+          "Ключи видимых элементов сверху вниз по `y`, затем слева направо по `x`. При совпадении обеих координат сохраняется исходный порядок.",
+          "Visible keys ordered top to bottom by `y`, then left to right by `x`. Identical coordinates preserve input order."
+        ],
+        "errors": [
+          "`Err` при превышении лимита или ошибке `validateElement` у любого элемента.",
+          "`Err` when the limit is exceeded or any element fails `validateElement`."
+        ],
+        "params": {
+          "elements": [
+            "До `4096` элементов одного кадра, включая скрытые. Передайте уникальные ключи.",
+            "Up to `4096` elements from one frame, including hidden ones. Supply unique keys."
+          ]
+        }
+      },
+      "announcementQueue": {
+        "returns": [
+          "Новая открытая пустая очередь, готовая к `enqueue`.",
+          "New open, empty queue ready for `enqueue`."
+        ]
+      },
+      "IOSAnnouncementQueue.enqueue": {
+        "returns": [
+          "`Ok(true)` после добавления или `Ok(false)`, если последняя ожидающая реплика совпадает по тексту и приоритету.",
+          "`Ok(true)` after appending or `Ok(false)` when the last pending message has the same text and priority."
+        ],
+        "errors": [
+          "Закрытая очередь, неверная длина или восемь ожидающих реплик дают `Err`. Вместимость проверяется до совпадения.",
+          "Closed queue, invalid length or eight pending messages yield `Err`. Capacity is checked before duplicates."
+        ],
+        "params": {
+          "text": [
+            "Текст для чтения длиной `1..1024` единиц UTF-16.",
+            "Message of `1..1024` UTF-16 units to read aloud."
+          ],
+          "priority": [
+            "Приоритет сообщения для хоста. Учитывается при поиске повтора.",
+            "Message priority for the host. Included in duplicate detection."
+          ]
+        }
+      },
+      "IOSAnnouncementQueue.next": {
+        "returns": [
+          "Снимает первую реплику. При пустой очереди возвращает `null`. Хост передаёт текст диктору.",
+          "Removes the first message or returns `null` if empty. The host delivers its text to the screen reader."
+        ]
+      },
+      "IOSAnnouncementQueue.clear": {
+        "returns": [
+          "Удаляет все ожидающие сообщения, сохраняя признак закрытия.",
+          "Discards all pending messages and preserves the closed flag."
+        ]
+      },
+      "IOSAnnouncementQueue.close": {
+        "returns": [
+          "Удаляет ожидающие реплики и закрывает очередь для новых сообщений.",
+          "Discards pending messages and closes the queue to new messages."
+        ]
+      },
+      "IOSAnnouncementQueue.closed": {
+        "returns": [
+          "`true`, если очередь уже закрыта.",
+          "`true` if the queue is closed."
+        ]
+      },
+      "IOSAnnouncementQueue.pending": {
+        "returns": [
+          "Число оставшихся реплик от `0` до `8` без извлечения.",
+          "Count of remaining messages from `0` to `8` without dequeuing."
+        ]
+      }
+    }
   }
 }
