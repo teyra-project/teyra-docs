@@ -89,34 +89,34 @@ CurlMock.replay | Сравнивает метод, URL и байты тела с
 CurlMock.handler | Возвращает функцию транспорта, которая читает ответы из этой записи. Её можно передать тестируемому клиенту. | Returns a transport function backed by this transcript for injection into a client under test.
 
 [std/testing/property]
-validatePropertyConfig | Проверяет лимиты генерации и упрощения контрпримеров перед запуском прогона. | Checks generation and shrinking limits before running a property.
-deriveSeed | Получает воспроизводимое начальное состояние для конкретного номера испытания. | Derives a repeatable seed for a particular trial index.
-Rng.seeded | Инициализирует поток псевдослучайных данных для повторяемого теста. | Starts a pseudorandom stream for a reproducible test.
+validatePropertyConfig | Проверяет число испытаний (1–100 000), предел шагов упрощения (0–4096) и число проверяемых кандидатов (0–65 536). Нулевой предел шагов оставляет первый контрпример без изменений. | Checks the trial count (1–100,000), shrink step limit (0–4,096) and candidate limit (0–65,536). A zero step limit keeps the first counterexample unchanged.
+deriveSeed | Получает начальное значение генератора для испытания с номером `index`, начиная с нуля. Чтобы повторить один сбой, передайте `seed` и `iteration` из отчёта, затем создайте `Rng` через `seeded`. | Derives the seed for zero-based trial `index`. To replay a failing trial, pass the report’s `seed` and `iteration`, then use the result with `Rng.seeded`.
+Rng.seeded | Создаёт воспроизводимый поток псевдослучайных чисел для тестов. Копии `Rng` продвигают общий поток. Для независимого повтора снова вызовите `seeded` с тем же начальным значением. | Creates a reproducible pseudorandom stream for tests. Copies of `Rng` advance the same stream. Call `seeded` again with the same seed for an independent replay.
 Rng.nextU64 | Продвигает генератор и возвращает очередное 64-битное слово. | Advances the generator and returns the next 64-bit word.
 Rng.nextBool | Использует один бит очередного значения для выбора между `true` и `false`. | Uses a bit of the next draw to choose between `true` and `false`.
-Rng.nextInt | Выбирает целое с обеими границами включительно. При `max <= min` возвращает `min`. | Draws an integer including both endpoints. Returns `min` if `max <= min`.
-Rng.nextFloat | Генерирует дробь от нуля включительно до единицы исключительно. | Draws a fraction from zero inclusive to one exclusive.
+Rng.nextInt | Выбирает целое из замкнутого диапазона `[min, max]`. При `max <= min` возвращает `min`, сохраняя состояние генератора. | Draws an integer from the closed range `[min, max]`. If `max <= min`, returns `min` without advancing the generator.
+Rng.nextFloat | Строит дробное число в диапазоне `[0, 1)` из старших 53 бит очередного значения `nextU64`. | Uses the top 53 bits returned by `nextU64` to produce a fraction in `[0, 1)`.
 Rng.nextFloatIn | Масштабирует очередную дробь к указанному диапазону. При `max <= min` возвращает `min`. | Scales the next fraction to the requested range. Returns `min` when `max <= min`.
-Rng.chance | Генерирует логический исход с заданной в процентах вероятностью `true`. | Draws a Boolean with a specified percentage chance of `true`.
+Rng.chance | Возвращает `true` с вероятностью, заданной в процентах. При `percent <= 0` всегда возвращает `false`, при `percent >= 100` — `true`. На этих границах состояние генератора сохраняется. | Returns `true` with the requested percentage chance. Values at or below 0 always give `false` and values at or above 100 always give `true`. These cases leave the stream unchanged.
 generator | Объединяет создание входных значений и поиск более простых контрпримеров для собственного типа. | Pairs sample generation with shrinking to test a custom type.
 Gen.generate | Создаёт очередной образец из переданного потока случайных чисел. | Draws a sample using the supplied random stream.
 Gen.shrink | Предлагает более простые варианты входа для локализации причины сбоя. | Proposes simpler inputs to help isolate a failure.
-intGen | Создаёт генератор целых с проверкой границ и упрощением неудачных примеров. | Creates a shrinkable integer generator with validated bounds.
-floatGen | Строит генератор дробных значений в допустимом диапазоне для проверки численных свойств. | Creates a bounded floating-point generator for numeric properties.
+intGen | Создаёт генератор целых в диапазоне `[min, max]` с упрощением контрпримеров. Совпадающие границы дают постоянное значение. При `min > max` возвращает ошибку. | Creates a shrinkable integer generator for `[min, max]`. Equal bounds produce a constant. Reversed bounds return an error.
+floatGen | Создаёт генератор для проверки свойств чисел с плавающей точкой. Отклоняет NaN, обратный порядок границ и границы с модулем больше `1e308`. | Creates a generator for floating-point properties. Rejects NaN, reversed bounds and endpoints with an absolute value above `1e308`.
 boolGen | Генерирует логические значения и предлагает `false` при упрощении `true`. | Generates Boolean inputs and offers `false` when shrinking `true`.
-stringGenWithAlphabet | Строит генератор строк из заданных символов с ограничением длины. | Constructs a length-bounded string generator from a supplied alphabet.
+stringGenWithAlphabet | Генерирует строки длиной от нуля до `maxLength` единиц UTF-16. Допустимый `maxLength` — 0–256. Алфавит должен содержать 1–256 единиц без суррогатов, поэтому эмодзи из суррогатной пары вызовет ошибку. | Generates strings of zero to `maxLength` UTF-16 code units. `maxLength` must be in 0–256. The alphabet must contain 1–256 units with no surrogates, so an emoji encoded as a surrogate pair is rejected.
 defaultStringAlphabet | Возвращает набор латинских букв, цифр, пробела, подчёркивания и дефиса для `stringGen`. | Returns the letters, digits, space, underscore and hyphen used by `stringGen`.
-stringGen | Создаёт генератор строк переменной длины со стандартным алфавитом. | Generates variable-length strings using the default alphabet.
-bytesGen | Создаёт генератор байтовых массивов с заданным максимумом длины. | Produces byte arrays up to the specified length.
-arrayGen | Генерирует массивы из генератора элементов и ограничивает их длину. | Builds length-limited arrays with a supplied element generator.
-optionalGen | Добавляет к генератору вероятность появления `null`, заданную в процентах. | Adds a specified percentage chance of `null` to a generator.
+stringGen | Генерирует строки длиной от нуля до `maxLength` из латинских букв, цифр, пробела, `_` и `-`. Максимальная длина — 256 единиц UTF-16. | Generates strings of length zero to `maxLength` from ASCII letters, digits, space, `_` and `-`. The maximum length is 256 UTF-16 code units.
+bytesGen | Создаёт генератор байтовых массивов длиной от нуля до `maxLength`. Лимит от 0 до 256 включает обе границы. При нулевом лимите каждый массив пуст. | Creates a generator of byte arrays with lengths from zero through `maxLength`. The limit must be in 0–256. A limit of zero always produces an empty array.
+arrayGen | Создаёт массивы из значений генератора `element`. Длина выбирается от нуля до `maxLength`. Значение `maxLength` вне диапазона 0–256 даёт ошибку. При упрощении пробует укоротить массив и упростить отдельные элементы. | Builds arrays from the `element` generator with lengths from zero through `maxLength`. Limits outside 0–256 return an error. Shrinking tries shorter arrays and simpler individual elements.
+optionalGen | Создаёт генератор, в котором `nonePercent` задаёт вероятность `null` в процентах. Значение вне диапазона 0–100 даёт ошибку. При упрощении непустого значения первым кандидатом будет `null`. | Creates a generator that uses `nonePercent` as the percentage chance of returning `null`. Values outside 0–100 return an error. The first shrink candidate for a present value is `null`.
 record2 | Собирает записи из двух генераторов и извлекает оба поля для упрощения контрпримера. | Builds records from two generators and extracts the fields for shrinking.
 record3 | Собирает записи из трёх генераторов и извлекает три поля для упрощения контрпримера. | Builds records from three generators and extracts the fields for shrinking.
 property | Описывает инвариант и способ показать нарушившее его значение в отчёте. | Pairs an invariant with a renderer for failing inputs.
 Property.holds | Проверяет инвариант на одном переданном значении. | Tests the invariant on one supplied sample.
 Property.show | Представляет образец в текстовой форме, выбранной автором свойства. | Renders a sample with the property’s custom formatter.
-PropertyFailure.report | Описывает найденный контрпример и данные для повторения сбоя. | Describes the counterexample and the details needed to reproduce it.
-checkProperty | Выполняет серию испытаний и возвращает исход, включая ошибку настроек или упрощённый контрпример. | Runs trials and returns an outcome including invalid configuration or a reduced counterexample.
+PropertyFailure.report | Формирует отчёт с начальным значением генератора, номером испытания, числом шагов и кандидатов при упрощении. Для вывода контрпримера использует `Property.show`. | Reports the seed, trial index, shrink steps and candidate count. Formats the counterexample with `Property.show`.
+checkProperty | Проверяет свойство на серии воспроизводимых примеров. Останавливается на первом нарушении и упрощает его в пределах настроенных лимитов. Некорректные настройки дают `InvalidConfig` до первого испытания. | Checks a property on reproducible samples. Stops at the first failure and shrinks it within the configured limits. Invalid settings yield `InvalidConfig` before any trials run.
 expectProperty | Выполняет проверку свойства как утверждение теста и завершает тест при неудаче. | Runs a property as an assertion and fails the enclosing test on an unsuccessful outcome.
 
 [std/testing/snapshot]
