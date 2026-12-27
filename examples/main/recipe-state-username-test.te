@@ -1,0 +1,35 @@
+import { fieldType } from "std/forms";
+import { EffectContext } from "std/reactivity";
+import { expect } from "std/testing";
+import { trim } from "std/text";
+
+async fn available(name: string, context: EffectContext): Result<string[], string> {
+    if name == "admin" {
+        return Ok(["Name taken"]);
+    }
+
+    return Ok([]);
+}
+
+test "validate an editor and handle server errors separately" {
+    const required = fieldType<string>()
+        .normalize(value => trim(value))
+        .validate(value => value.length == 0 ? ["Required"] : []);
+    const username = required.validateAsync(available).create("");
+
+    username.focus()?;
+    const editor = username.bind();
+    editor.onChange(" admin ");
+    username.blur()?;
+    expect(username.isTouched.value).toBeTrue();
+    expect(await username.validate()).toBeOk();
+    expect(username.innerErrors.value[0]).toBe("Name taken");
+
+    username.value = "ada";
+    expect(await username.validate()).toBeOk();
+    expect(username.valid()).toBeTrue();
+    username.setErrors("Reserved by another account");
+    expect(username.outerErrors.value.length).toBe(1);
+    username.clearOuterErrors()?;
+    expect(username.valid()).toBeTrue();
+}

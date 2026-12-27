@@ -1,0 +1,29 @@
+import { createWizard, fieldType, form, step } from "std/forms";
+import { clone } from "std/memory";
+import { expect } from "std/testing";
+
+test "require an address before opening delivery options" {
+    const required = fieldType<string>().validate(s => s == "" ? ["Required"] : []);
+    const address = form({ city: required.create("") });
+    const delivery = form({ express: false });
+    const checkout = createWizard([
+        step("address", clone(address)),
+        step("delivery", clone(delivery))
+    ]);
+
+    checkout.start()?;
+    expect((await checkout.next())?).toBeFalse();
+    expect(checkout.currentId.value ?? "").toBe("address");
+
+    address.values.city = "Lisbon";
+    expect((await checkout.next())?).toBeTrue();
+    delivery.values.express = true;
+    expect((await checkout.back())?).toBeTrue();
+    expect((await checkout.goTo("delivery"))?).toBeTrue();
+    expect((await checkout.complete())?).toBeTrue();
+    expect(checkout.completedIds.value.length).toBe(2);
+
+    checkout.reset()?;
+    expect(delivery.values.express).toBeFalse();
+    expect(checkout.visitedIds.value.length).toBe(0);
+}

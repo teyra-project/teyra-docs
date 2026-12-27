@@ -1,0 +1,32 @@
+import { form, RecordFormOptions } from "std/forms";
+import { expect } from "std/testing";
+
+struct Contact {
+    email: string = "";
+    confirm: string = "";
+    alerts: bool = true;
+}
+
+test "compare fields before submit and remember the saved version" {
+    const signup = form(new Contact {}, new RecordFormOptions<Contact> {
+        validate: data => data.email == data.confirm ? [] : ["Emails differ"]
+    });
+
+    signup.setValues({ email: "a@example.org", alerts: false });
+    expect(await signup.submit()).toBeErr();
+    expect(signup.firstError ?? "").toBe("Emails differ");
+
+    signup.values.confirm = signup.values.email;
+    expect(await signup.submit()).toBeOk();
+    signup.forceUpdateSnapshot()?;
+    expect(signup.changed()).toBeFalse();
+
+    signup.values.alerts = true;
+    signup.tryReset(["alerts"])?;
+    expect(signup.values.alerts).toBeFalse();
+
+    signup.values = { alerts: true };
+    expect(signup.values.email).toBe("");
+    signup.reset();
+    expect(signup.values.email).toBe("a@example.org");
+}

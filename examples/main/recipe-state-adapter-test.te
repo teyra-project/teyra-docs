@@ -1,0 +1,36 @@
+import { control, createField, createForm, FormOptions } from "std/forms";
+import { clone } from "std/memory";
+import { expect } from "std/testing";
+
+struct Preferences {
+    alerts: bool;
+    hour: int;
+}
+
+test "adapt two existing controls to a typed form" {
+    const alerts = createField(true);
+    const hour = createField(9);
+    const settings = createForm(new FormOptions<Preferences> {
+        fields: [control(clone(alerts)), control(clone(hour))],
+        values: () => new Preferences { alerts: alerts.value, hour: hour.value },
+        fill: data => {
+            alerts.fill(data.alerts)?;
+            if data.hour < 0 || data.hour > 23 {
+                return Err("Hour out of range");
+            }
+
+            return hour.fill(data.hour);
+        }
+    });
+
+    expect(settings.trySetValues({ alerts: false, hour: 24 })).toBeErr();
+    expect(alerts.value).toBeTrue();
+    settings.setValues({ hour: 10 });
+    expect(hour.value).toBe(10);
+
+    settings.setErrors({ hour: "Unavailable" });
+    expect(settings.errors.get("hour")[0]).toBe("Unavailable");
+    expect(await settings.submit()).toBeErr();
+    settings.clearErrors();
+    expect(await settings.submit()).toBeOk();
+}

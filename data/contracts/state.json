@@ -284,5 +284,2159 @@
         ]
       }
     }
+  },
+  "std/forms": {
+    "intro": [
+      "Начните с `form({ name: \"\", active: true })`. Читайте данные через `values`, управляйте отдельными полями через `fields`. Соберите повторяющиеся правила в `fieldType`, связанные поля в `group`. Проверкой и отправкой всей записи управляет форма.",
+      "Start with `form({ name: \"\", active: true })`. Read data through `values` and access individual controls through `fields`. Put reusable rules in `fieldType` and related fields in `group`. The form owns validation and submission of the whole record."
+    ],
+    "calls": {
+      "field": {
+        "params": {
+          "initial": [
+            "Начальное значение. Нормализация применяется и к нему, и к исходному снимку для сброса.",
+            "Starting value. Normalization applies to both the value and its initial reset snapshot."
+          ],
+          "options": [
+            "Нормализация, сравнение и правила проверки. По умолчанию поле проверяется при потере фокуса. Проверка при фокусе и каждом изменении включается отдельно.",
+            "Normalization, equality and validation rules. Validation runs on blur by default. Focus and change validation are opt-in."
+          ]
+        },
+        "returns": [
+          "Поле со своим значением, снимком, ошибками и состоянием взаимодействия. `field` — короткая запись `createField`. Изменение значения само по себе не означает, что оно прошло проверку.",
+          "A field with its own value, snapshot, errors and interaction state. `field` is shorthand for `createField`. Editing a value does not imply it has been validated."
+        ]
+      },
+      "createField": {
+        "params": {
+          "initial": [
+            "Начальное значение. Нормализация применяется и к нему, и к исходному снимку для сброса.",
+            "Starting value. Normalization applies to both the value and its initial reset snapshot."
+          ],
+          "options": [
+            "Нормализация, сравнение и правила проверки. По умолчанию поле проверяется при потере фокуса. Проверка при фокусе и каждом изменении включается отдельно.",
+            "Normalization, equality and validation rules. Validation runs on blur by default. Focus and change validation are opt-in."
+          ]
+        },
+        "returns": [
+          "Поле со своим значением, снимком, ошибками и состоянием взаимодействия. `field` — короткая запись `createField`. Изменение значения само по себе не означает, что оно прошло проверку.",
+          "A field with its own value, snapshot, errors and interaction state. `field` is shorthand for `createField`. Editing a value does not imply it has been validated."
+        ]
+      },
+      "fieldType": {
+        "params": {
+          "options": [
+            "Нормализация, сравнение и правила проверки. По умолчанию поле проверяется при потере фокуса. Проверка при фокусе и каждом изменении включается отдельно.",
+            "Normalization, equality and validation rules. Validation runs on blur by default. Focus and change validation are opt-in."
+          ]
+        },
+        "returns": [
+          "Неизменяемое описание поля. Каждый вызов `create` даёт отдельное состояние. Дополнительные правила оставляют базовое описание прежним.",
+          "An immutable field definition. Each `create` gets independent state. Adding rules leaves the original definition intact."
+        ]
+      },
+      "FieldType.create": {
+        "params": {
+          "initial": [
+            "Начальное значение. Нормализация применяется и к нему, и к исходному снимку для сброса.",
+            "Starting value. Normalization applies to both the value and its initial reset snapshot."
+          ]
+        },
+        "returns": [
+          "Независимое поле с правилами этой фабрики. Например, имя и фамилия могут использовать один набор правил.",
+          "An independent field with this factory’s rules. First and last names can share one definition."
+        ]
+      },
+      "FieldType.extend": {
+        "params": {
+          "configure": [
+            "Измените нужные свойства `FieldOptions`, например `validateOnChange`. Замена правила напрямую заменит прежнюю функцию.",
+            "Edit selected `FieldOptions`, such as `validateOnChange`. Assigning a rule directly replaces the old function."
+          ]
+        },
+        "returns": [
+          "Новое описание, основанное на копии текущих настроек.",
+          "A new definition based on a copy of the current options."
+        ]
+      },
+      "FieldType.normalize": {
+        "params": {
+          "convert": [
+            "Преобразование из `T` в `T`, например удаление пробелов по краям строки.",
+            "A transformation from `T` to `T`, such as trimming whitespace."
+          ]
+        },
+        "returns": [
+          "Добавляет преобразование после предыдущих нормализаторов. Поле хранит уже преобразованное значение.",
+          "Adds a transformation after previous normalizers. The field stores the transformed value."
+        ]
+      },
+      "FieldType.validate": {
+        "params": {
+          "rule": [
+            "Получает нормализованное значение по ссылке. Верните `[]` при успехе либо сообщения для пользователя.",
+            "Receives the normalized value by reference. Return `[]` for success or messages for the user."
+          ]
+        },
+        "returns": [
+          "Фабрика с ещё одним синхронным правилом. Цепочка останавливается на первом непустом списке ошибок.",
+          "A definition with one more synchronous rule. The chain stops at the first nonempty list of messages."
+        ]
+      },
+      "FieldType.validateAsync": {
+        "params": {
+          "rule": [
+            "Получает значение и `EffectContext`. Верните `Ok([])` при успехе, `Ok(messages)` при отказе. Для длительной операции учитывайте `context.signal`.",
+            "Receives the value and `EffectContext`. Return `Ok([])` on success or `Ok(messages)` for invalid input. Respect `context.signal` during long work."
+          ]
+        },
+        "returns": [
+          "Асинхронное правило запускается после успешных синхронных проверок и предыдущих асинхронных правил. Новая правка отменяет старую проверку.",
+          "An async rule that runs after synchronous checks and preceding async rules pass. A new edit cancels the previous check."
+        ],
+        "errors": [
+          "`Err(message)` из правила также попадает во внутренние ошибки поля.",
+          "A rule returning `Err(message)` also adds that message to the field’s internal errors."
+        ]
+      },
+      "form": {
+        "params": {
+          "schema": [
+            "Запись с исходными значениями, готовыми полями, группами или коллекциями. Имена свойств задают ключи формы, а обычные значения автоматически становятся полями.",
+            "A record of initial values, existing fields, groups or collections. Property names define the form keys. Plain values become fields automatically."
+          ],
+          "options": [
+            "В `RecordFormOptions` задайте общее правило `validate`, сравнение `equal` и асинхронную отправку `submit`. Для повторного пароля можно проверять совпадение и исключить повтор из сравнения изменений.",
+            "Use `RecordFormOptions` to configure cross-field `validate`, equality via `equal` and async `submit`. A password confirmation can participate in validation while being ignored in change detection."
+          ]
+        },
+        "returns": [
+          "Форма с типизированными `values`, `fields` и `errors`. `setValues` меняет перечисленные поля, а присваивание `values` заменяет всю запись. Без обработчика отправка только проверяет и возвращает данные.",
+          "A form with typed `values`, `fields` and `errors`. `setValues` changes the named fields. Assigning `values` replaces the whole record. Without a submit handler, submission validates and returns the data."
+        ]
+      },
+      "group": {
+        "params": {
+          "schema": [
+            "Запись с исходными значениями, готовыми полями, группами или коллекциями. Имена свойств задают ключи формы, а обычные значения автоматически становятся полями.",
+            "A record of initial values, existing fields, groups or collections. Property names define the form keys. Plain values become fields automatically."
+          ]
+        },
+        "returns": [
+          "Группа без собственной отправки. Дочерние поля участвуют в проверке, сбросе и снимке родительской формы. У группы текущее значение доступно через `value`.",
+          "A group with no separate submit step. Its fields participate in the parent’s validation, reset and snapshot. Read the group’s current record through `value`."
+        ]
+      },
+      "defineField": {
+        "params": {
+          "fields": [
+            "Именованные дочерние поля. Их ошибки и состояние входят в состояние группы.",
+            "Named child fields. Their errors and state contribute to the group."
+          ],
+          "adapter": [
+            "Объект с функциями `read` для сборки значения и `write` для его распределения по полям.",
+            "An object with `read` to assemble the value and `write` to distribute it among fields."
+          ],
+          "project": [
+            "Прочитайте дочерние поля и верните значение внешнего типа `V`.",
+            "Read the child fields and return the external value of type `V`."
+          ],
+          "assign": [
+            "Разложите новое значение по полям. Верните `Err` при недопустимом вводе, чтобы откатить изменения.",
+            "Split the new value among fields. Return `Err` on invalid input to roll back changes."
+          ]
+        },
+        "returns": [
+          "Составное поле с единым внешним значением. Например, часы и минуты можно хранить как общее число минут.",
+          "A composite field exposing one value. Hours and minutes can appear as a single duration in minutes."
+        ],
+        "errors": [
+          "Для такого поля в составе формы передавайте внешнее значение целиком. Частичная запись внешнего значения отклоняется.",
+          "When updating this field through its parent, supply the entire external value. A partial external record is rejected."
+        ]
+      },
+      "Field.focus": {
+        "returns": [
+          "Помечает поле в фокусе. Повторный вызов в фокусе ничего не делает. При `validateOnFocus` запускает проверку.",
+          "Marks the field focused. Calling again while focused does nothing. Starts validation when `validateOnFocus` is enabled."
+        ]
+      },
+      "Field.blur": {
+        "returns": [
+          "Снимает фокус и вызывает `touch()`. По умолчанию это запускает проверку. Чтобы дождаться результата явной проверки, используйте `await field.validate()`.",
+          "Clears focus and calls `touch()`. By default this starts validation. Use `await field.validate()` when you need the result of an explicit check."
+        ]
+      },
+      "Field.touch": {
+        "returns": [
+          "Помечает поле как посещённое и запускает проверку при `validateOnBlur`. Подходит для собственного компонента ввода.",
+          "Marks the field touched and starts validation when `validateOnBlur` is enabled. Useful for custom inputs."
+        ]
+      },
+      "Field.onReset": {
+        "params": {
+          "body": [
+            "Обработчик получает область, где произошёл сброс, и сообщает об ошибке через `Result`.",
+            "The callback receives the scope that reset the field and reports failures via `Result`."
+          ]
+        },
+        "returns": [
+          "При успехе возвращает функцию отписки. Событие приходит даже при сбросе к тому же значению, чтобы редактор мог сбросить курсор.",
+          "On success, returns an unsubscribe function. Reset is delivered even when the value is unchanged, allowing an editor to reset its cursor."
+        ]
+      },
+      "Field.local": {
+        "params": {
+          "create": [
+            "Фабрика ресурса, получающая область при первом обращении.",
+            "Resource factory receiving the scope on first access."
+          ]
+        },
+        "returns": [
+          "Ресурс, связанный с полем и текущей областью, например модель текстового редактора. Повторный вызов переиспользует ресурс.",
+          "A resource attached to this field in the current scope, such as a text editor model. Repeated calls reuse it."
+        ]
+      },
+      "Field.weak": {
+        "returns": [
+          "Функция, возвращающая поле, пока оно существует, или `null` после освобождения. Полезна в долгоживущих обработчиках удаляемых строк.",
+          "A function returning the field while it exists, then `null` after release. Useful in long-lived callbacks for removable rows."
+        ]
+      },
+      "Field.get_value": {
+        "params": {
+          "path": [
+            "Служебный путь из обращения к свойству. В прикладном коде используйте обычную точку, путь подставит компилятор.",
+            "Internal path derived from property access. Use dot syntax in application code. The compiler supplies this argument."
+          ]
+        },
+        "returns": [
+          "Текущее значение через `field.value`. Для проверки исходного значения читайте `field.snapshot.value`.",
+          "Current value read as `field.value`. For the saved baseline, read `field.snapshot.value`."
+        ]
+      },
+      "Field.set_value": {
+        "params": {
+          "next": [
+            "Новое значение до нормализации.",
+            "New value before normalization."
+          ],
+          "path": [
+            "Служебный путь из обращения к свойству. В прикладном коде используйте обычную точку, путь подставит компилятор.",
+            "Internal path derived from property access. Use dot syntax in application code. The compiler supplies this argument."
+          ],
+          "first": [
+            "Начало серии соседних присваиваний. Устанавливает компилятор.",
+            "Marks the first of adjacent assignments. Supplied by the compiler."
+          ],
+          "last": [
+            "Конец серии. Изменения публикуются вместе по завершении записи.",
+            "Marks the last write. Observers receive the changes together when writing finishes."
+          ]
+        },
+        "returns": [
+          "Присваивание `field.value = next` нормализует ввод и сбрасывает ошибки локальной проверки. Для обработки отказа используйте `fill`.",
+          "Writing `field.value = next` normalizes the input and clears local validation messages. Use `fill` to handle write errors."
+        ]
+      },
+      "Field.get_snapshot": {
+        "returns": [
+          "Сигнал со значением для следующего `reset()`. Обновите его после сохранения через `forceUpdateSnapshot()`.",
+          "Signal holding the value restored by `reset()`. Update it after saving with `forceUpdateSnapshot()`."
+        ]
+      },
+      "Field.get_innerErrors": {
+        "returns": [
+          "Сигнал локальных сообщений. При редактировании они очищаются до новой проверки.",
+          "Signal of local messages. Editing clears them before a new validation run."
+        ]
+      },
+      "Field.get_outerErrors": {
+        "returns": [
+          "Сигнал внешних сообщений, например отказ сервера. Обычная правка поля их не стирает.",
+          "Signal of external messages such as server rejections. An edit alone keeps them."
+        ]
+      },
+      "Field.get_errors": {
+        "returns": [
+          "Сигнал всех сообщений. Сначала идут результаты правил, затем внешние ошибки.",
+          "Signal of all messages. Local validation comes first, followed by external errors."
+        ]
+      },
+      "Field.get_isValid": {
+        "returns": [
+          "Сигнал отсутствия ошибок. Если правила ещё не запускались, для проверки перед действием вызовите `validate()`.",
+          "Signal indicating no errors are recorded. If rules may not have run, call `validate()` before proceeding."
+        ]
+      },
+      "ShapeField.get_isValid": {
+        "returns": [
+          "Сигнал отсутствия ошибок. Если правила ещё не запускались, для проверки перед действием вызовите `validate()`.",
+          "Signal indicating no errors are recorded. If rules may not have run, call `validate()` before proceeding."
+        ]
+      },
+      "Field.get_isChanged": {
+        "returns": [
+          "Сигнал отличия от сохранённого снимка с учётом `equal`. Возврат к прежнему значению снимает признак изменения.",
+          "Signal comparing the edit with its snapshot using `equal`. Restoring the saved value removes the changed flag."
+        ]
+      },
+      "Field.get_isTouched": {
+        "returns": [
+          "Сигнал становится истинным после `touch()` или `blur()` и сбрасывается при `reset()`. Подходит для отложенного показа ошибок.",
+          "Signal set by `touch()` or `blur()` and cleared on `reset()`. Useful for delaying error messages until interaction."
+        ]
+      },
+      "Field.get_isFocused": {
+        "returns": [
+          "Сигнал фокуса, которым управляют `focus()` и `blur()`. Самостоятельно фокус окна он не меняет.",
+          "Focus signal maintained by `focus()` and `blur()`. It does not move window focus."
+        ]
+      },
+      "Field.get_isValidationPending": {
+        "returns": [
+          "Сигнал незавершённой проверки. Используйте его для индикатора, а для решения об отправке дождитесь результата.",
+          "Signal for a validation in progress. Use it for an indicator and await the result before submitting."
+        ]
+      },
+      "ShapeField.get_isValidationPending": {
+        "returns": [
+          "Сигнал незавершённой проверки. Используйте его для индикатора, а для решения об отправке дождитесь результата.",
+          "Signal for a validation in progress. Use it for an indicator and await the result before submitting."
+        ]
+      },
+      "Field.fill": {
+        "params": {
+          "value": [
+            "Новое значение поля до преобразования.",
+            "New field input before normalization."
+          ]
+        },
+        "returns": [
+          "Записывает нормализованное значение, отменяет незавершённую проверку и очищает внутренние ошибки. Внешние сообщения сохраняются. `Ok` подтверждает запись, проверка `validateOnChange` может ещё идти.",
+          "Writes a normalized value, cancels unfinished validation and clears internal errors. External messages stay. `Ok` confirms the write even if `validateOnChange` is still running."
+        ]
+      },
+      "Field.applyValue": {
+        "params": {
+          "value": [
+            "Значение из составной записи.",
+            "Value taken from a composite record."
+          ],
+          "path": [
+            "Служебный путь из обращения к свойству. В прикладном коде используйте обычную точку, путь подставит компилятор.",
+            "Internal path derived from property access. Use dot syntax in application code. The compiler supplies this argument."
+          ]
+        },
+        "returns": [
+          "Пропускает запись, если `equal` считает значения одинаковыми. При изменении выполняет `fill`.",
+          "Skips the write if `equal` considers the values equivalent. Runs `fill` for a change."
+        ]
+      },
+      "Field.setErrors": {
+        "params": {
+          "messages": [
+            "Одно сообщение или массив. Пустые строки отбрасываются. Передайте пустой массив для очистки.",
+            "One message or an array. Empty strings are dropped. Pass an empty array to clear."
+          ]
+        },
+        "returns": [
+          "Заменяет внешние ошибки поля, сохраняя локальные. Для явной обработки `Result` вызовите `applyErrors`.",
+          "Replaces external field errors and keeps local ones. Call `applyErrors` to handle the `Result`."
+        ]
+      },
+      "Field.applyErrors": {
+        "params": {
+          "value": [
+            "Одно сообщение или массив. Пустые строки отбрасываются. Передайте пустой массив для очистки.",
+            "One message or an array. Empty strings are dropped. Pass an empty array to clear."
+          ]
+        },
+        "returns": [
+          "Записывает внешние сообщения для самого элемента или коллекции и возвращает результат записи. Вложенные правила не запускаются.",
+          "Writes external messages for the field or collection itself and returns the write result. Nested rules do not run."
+        ]
+      },
+      "FieldList.applyErrors": {
+        "params": {
+          "value": [
+            "Одно сообщение или массив. Пустые строки отбрасываются. Передайте пустой массив для очистки.",
+            "One message or an array. Empty strings are dropped. Pass an empty array to clear."
+          ]
+        },
+        "returns": [
+          "Записывает внешние сообщения для самого элемента или коллекции и возвращает результат записи. Вложенные правила не запускаются.",
+          "Writes external messages for the field or collection itself and returns the write result. Nested rules do not run."
+        ]
+      },
+      "ShapeField.applyErrors": {
+        "params": {
+          "value": [
+            "Одно сообщение или массив. Пустые строки отбрасываются. Передайте пустой массив для очистки.",
+            "One message or an array. Empty strings are dropped. Pass an empty array to clear."
+          ]
+        },
+        "returns": [
+          "Записывает внешние сообщения для самого элемента или коллекции и возвращает результат записи. Вложенные правила не запускаются.",
+          "Writes external messages for the field or collection itself and returns the write result. Nested rules do not run."
+        ]
+      },
+      "Field.setInnerErrors": {
+        "params": {
+          "errors": [
+            "Список результатов собственной проверки. `[]` очищает список.",
+            "Messages from a custom check. `[]` clears the list."
+          ]
+        },
+        "returns": [
+          "Заменяет локальные сообщения без запуска проверки. Изменение значения или очередная проверка заменит этот список.",
+          "Replaces local messages without running validation. The next edit or validation replaces the list."
+        ]
+      },
+      "Field.setOuterErrors": {
+        "params": {
+          "errors": [
+            "Готовый список ошибок сервера. Для фильтрации пустых строк используйте `setErrors`.",
+            "Server messages as supplied. Use `setErrors` to filter out empty strings."
+          ]
+        },
+        "returns": [
+          "Заменяет сообщения извне, сохраняя результаты внутренних правил. Эти ошибки блокируют успешную проверку до очистки.",
+          "Replaces external messages while keeping local results. These errors block successful validation until cleared."
+        ]
+      },
+      "Field.validate": {
+        "returns": [
+          "Начинает проверку текущей версии значения, отменяя предыдущую. `Ok(true)` означает успех. `Ok(false)` сигнализирует о сообщениях, внешней ошибке или устаревшей версии.",
+          "Starts validating the current revision, cancelling the previous check. `Ok(true)` signals success. `Ok(false)` indicates validation messages, external errors or an outdated revision."
+        ],
+        "errors": [
+          "Отмена может завершить задачу с `Err`. Ошибку самого асинхронного правила ищите в `innerErrors`.",
+          "Cancellation can complete the task with `Err`. An async rule’s own error appears in `innerErrors`."
+        ]
+      },
+      "Field.reset": {
+        "returns": [
+          "Восстанавливает снимок, снимает фокус и отметку посещения, очищает оба вида ошибок, отменяет проверку и уведомляет `onReset`. Обе записи возвращают `Result`.",
+          "Restores the snapshot, clears focus, touched state and both kinds of errors, cancels validation and notifies `onReset`. Both spellings return `Result`."
+        ]
+      },
+      "Field.tryReset": {
+        "returns": [
+          "Восстанавливает снимок, снимает фокус и отметку посещения, очищает оба вида ошибок, отменяет проверку и уведомляет `onReset`. Обе записи возвращают `Result`.",
+          "Restores the snapshot, clears focus, touched state and both kinds of errors, cancels validation and notifies `onReset`. Both spellings return `Result`."
+        ]
+      },
+      "FieldGroup.get_fields": {
+        "returns": [
+          "Именованные поля, которые можно проверять, привязывать к редактору и сбрасывать по отдельности. Через `fields` доступны сами объекты со своим состоянием.",
+          "Named controls for individual validation, editor bindings and resets. `fields` gives access to the controls and their state."
+        ]
+      },
+      "RecordForm.get_fields": {
+        "returns": [
+          "Именованные поля, которые можно проверять, привязывать к редактору и сбрасывать по отдельности. Через `fields` доступны сами объекты со своим состоянием.",
+          "Named controls for individual validation, editor bindings and resets. `fields` gives access to the controls and their state."
+        ]
+      },
+      "FieldGroup.get_errors": {
+        "returns": [
+          "Сообщения дочерних полей по именам. Используйте `errors.get(key)` для отдельного поля и `firstError` у формы или группы, чтобы учесть общее сообщение.",
+          "Child messages by name. Use `errors.get(key)` for one field and `firstError` on the group or form to include a general message."
+        ]
+      },
+      "RecordForm.get_errors": {
+        "returns": [
+          "Сообщения дочерних полей по именам. Используйте `errors.get(key)` для отдельного поля и `firstError` у формы или группы, чтобы учесть общее сообщение.",
+          "Child messages by name. Use `errors.get(key)` for one field and `firstError` on the group or form to include a general message."
+        ]
+      },
+      "FieldGroup.get_firstError": {
+        "returns": [
+          "Первое сообщение группы, затем её полей. При отсутствии ошибок возвращает `null`.",
+          "First message from the group itself, then from its fields. Returns `null` when there are no messages."
+        ]
+      },
+      "RecordForm.get_firstError": {
+        "returns": [
+          "Первое сообщение дочерних полей, затем общих ошибок формы. При отсутствии ошибок возвращает `null`.",
+          "First field message followed in priority by form-wide errors. Returns `null` when there are none."
+        ]
+      },
+      "RecordForm.get_values": {
+        "params": {
+          "path": [
+            "Служебный путь из обращения к свойству. В прикладном коде используйте обычную точку, путь подставит компилятор.",
+            "Internal path derived from property access. Use dot syntax in application code. The compiler supplies this argument."
+          ]
+        },
+        "returns": [
+          "Типизированная запись `form.values`. В неё входят текущие значения, включая проекции составных полей.",
+          "The typed `form.values` record. It includes current values and projections of composite fields."
+        ]
+      },
+      "FieldGroup.get_value": {
+        "params": {
+          "path": [
+            "Служебный путь из обращения к свойству. В прикладном коде используйте обычную точку, путь подставит компилятор.",
+            "Internal path derived from property access. Use dot syntax in application code. The compiler supplies this argument."
+          ]
+        },
+        "returns": [
+          "Собранное значение `group.value`. У `defineField` тип определяется функцией чтения.",
+          "The assembled `group.value`. With `defineField`, its type comes from the reader."
+        ]
+      },
+      "RecordForm.set_values": {
+        "params": {
+          "value": [
+            "Полное значение, включая данные составных полей.",
+            "The whole value, including composite field data."
+          ],
+          "path": [
+            "Служебный путь из обращения к свойству. В прикладном коде используйте обычную точку, путь подставит компилятор.",
+            "Internal path derived from property access. Use dot syntax in application code. The compiler supplies this argument."
+          ],
+          "first": [
+            "Начало серии соседних присваиваний. Устанавливает компилятор.",
+            "Marks the first of adjacent assignments. Supplied by the compiler."
+          ],
+          "last": [
+            "Конец серии. Изменения публикуются вместе по завершении записи.",
+            "Marks the last write. Observers receive the changes together when writing finishes."
+          ]
+        },
+        "returns": [
+          "Запишите свойство через точку, чтобы изменить только выбранное поле. Присваивание всей записи заменяет её целиком, включая значения по умолчанию.",
+          "Use dot syntax to update a selected field. Assigning a whole record replaces all fields, including defaults."
+        ]
+      },
+      "FieldGroup.set_value": {
+        "params": {
+          "value": [
+            "Полное значение, включая данные составных полей.",
+            "The whole value, including composite field data."
+          ],
+          "path": [
+            "Служебный путь из обращения к свойству. В прикладном коде используйте обычную точку, путь подставит компилятор.",
+            "Internal path derived from property access. Use dot syntax in application code. The compiler supplies this argument."
+          ],
+          "first": [
+            "Начало серии соседних присваиваний. Устанавливает компилятор.",
+            "Marks the first of adjacent assignments. Supplied by the compiler."
+          ],
+          "last": [
+            "Конец серии. Изменения публикуются вместе по завершении записи.",
+            "Marks the last write. Observers receive the changes together when writing finishes."
+          ]
+        },
+        "returns": [
+          "Запишите свойство через точку, чтобы изменить только выбранное поле. Присваивание всей записи заменяет её целиком, включая значения по умолчанию.",
+          "Use dot syntax to update a selected field. Assigning a whole record replaces all fields, including defaults."
+        ]
+      },
+      "RecordForm.fill": {
+        "params": {
+          "value": [
+            "Полное значение, включая данные составных полей.",
+            "The whole value, including composite field data."
+          ]
+        },
+        "returns": [
+          "Применяет полное значение в транзакции. Если дочернее поле отклоняет запись, прежние значения остаются на месте.",
+          "Applies the complete value in a transaction. If a child rejects the write, previous values remain in place."
+        ]
+      },
+      "FieldGroup.fill": {
+        "params": {
+          "value": [
+            "Полное значение, включая данные составных полей.",
+            "The whole value, including composite field data."
+          ]
+        },
+        "returns": [
+          "Применяет полное значение в транзакции. Если дочернее поле отклоняет запись, прежние значения остаются на месте.",
+          "Applies the complete value in a transaction. If a child rejects the write, previous values remain in place."
+        ]
+      },
+      "FieldGroup.applyValue": {
+        "params": {
+          "value": [
+            "Значение или подмножество полей обычной группы.",
+            "The value or selected fields of a structural group."
+          ],
+          "path": [
+            "Служебный путь из обращения к свойству. В прикладном коде используйте обычную точку, путь подставит компилятор.",
+            "Internal path derived from property access. Use dot syntax in application code. The compiler supplies this argument."
+          ]
+        },
+        "returns": [
+          "Передаёт полное значение в адаптер группы. Обычная группа также принимает частичную запись. Составному полю с собственным адаптером нужен полный тип.",
+          "Passes a complete value to the group adapter. Structural groups can also take a subset. A custom field requires its complete external type."
+        ]
+      },
+      "RecordForm.setValues": {
+        "params": {
+          "patch": [
+            "Запись с нужными ключами. Пропущенные поля сохраняются, пустая запись ничего не меняет.",
+            "A record of selected keys. Omitted fields remain unchanged and an empty record does nothing."
+          ]
+        },
+        "returns": [
+          "Изменяет выбранные поля вместе. Для обработки возможного отказа адаптера используйте `trySetValues`.",
+          "Updates selected fields together. Use `trySetValues` if an adapter might reject the input."
+        ],
+        "errors": [
+          "При отказе записи вызывает `panic`.",
+          "A rejected write panics."
+        ]
+      },
+      "FieldGroup.setValues": {
+        "params": {
+          "patch": [
+            "Запись с нужными ключами. Пропущенные поля сохраняются, пустая запись ничего не меняет.",
+            "A record of selected keys. Omitted fields remain unchanged and an empty record does nothing."
+          ]
+        },
+        "returns": [
+          "Изменяет выбранные поля вместе. Для обработки возможного отказа адаптера используйте `trySetValues`.",
+          "Updates selected fields together. Use `trySetValues` if an adapter might reject the input."
+        ],
+        "errors": [
+          "При отказе записи вызывает `panic`.",
+          "A rejected write panics."
+        ]
+      },
+      "RecordForm.trySetValues": {
+        "params": {
+          "patch": [
+            "Запись с нужными ключами. Пропущенные поля сохраняются, пустая запись ничего не меняет.",
+            "A record of selected keys. Omitted fields remain unchanged and an empty record does nothing."
+          ]
+        },
+        "returns": [
+          "Возвращает `Ok` после применения всех выбранных изменений. Подходит для ввода из внешнего источника.",
+          "Returns `Ok` once all selected changes have been applied. Useful for data from an external source."
+        ],
+        "errors": [
+          "`Err` содержит первую причину отказа. Идущие перед отказом записи этой операции откатываются.",
+          "`Err` carries the first rejection. Earlier writes within the operation roll back."
+        ]
+      },
+      "FieldGroup.trySetValues": {
+        "params": {
+          "patch": [
+            "Запись с нужными ключами. Пропущенные поля сохраняются, пустая запись ничего не меняет.",
+            "A record of selected keys. Omitted fields remain unchanged and an empty record does nothing."
+          ]
+        },
+        "returns": [
+          "Возвращает `Ok` после применения всех выбранных изменений. Подходит для ввода из внешнего источника.",
+          "Returns `Ok` once all selected changes have been applied. Useful for data from an external source."
+        ],
+        "errors": [
+          "`Err` содержит первую причину отказа. Идущие перед отказом записи этой операции откатываются.",
+          "`Err` carries the first rejection. Earlier writes within the operation roll back."
+        ]
+      },
+      "RecordForm.setErrors": {
+        "params": {
+          "patch": [
+            "Сообщение для всей группы либо запись с ключами полей и вложенными сообщениями. Пустая запись очищает внешние ошибки.",
+            "One group-wide message or a record of field keys and nested messages. An empty record clears external errors."
+          ]
+        },
+        "returns": [
+          "Заменяет весь набор внешних ошибок. Пропущенные ключи теряют старые внешние сообщения. Локальные правила сохраняются.",
+          "Replaces the full set of external errors. Omitted keys lose their previous external messages. Local validation results remain."
+        ],
+        "errors": [
+          "При отказе записи вызывает `panic`. Для обработки отказа используйте `trySetErrors`.",
+          "A write failure panics. Use `trySetErrors` to handle it."
+        ]
+      },
+      "FieldGroup.setErrors": {
+        "params": {
+          "patch": [
+            "Сообщение для всей группы либо запись с ключами полей и вложенными сообщениями. Пустая запись очищает внешние ошибки.",
+            "One group-wide message or a record of field keys and nested messages. An empty record clears external errors."
+          ]
+        },
+        "returns": [
+          "Заменяет весь набор внешних ошибок. Пропущенные ключи теряют старые внешние сообщения. Локальные правила сохраняются.",
+          "Replaces the full set of external errors. Omitted keys lose their previous external messages. Local validation results remain."
+        ],
+        "errors": [
+          "При отказе записи вызывает `panic`. Для обработки отказа используйте `trySetErrors`.",
+          "A write failure panics. Use `trySetErrors` to handle it."
+        ]
+      },
+      "RecordForm.trySetErrors": {
+        "params": {
+          "patch": [
+            "Сообщение для всей группы либо запись с ключами полей и вложенными сообщениями. Пустая запись очищает внешние ошибки.",
+            "One group-wide message or a record of field keys and nested messages. An empty record clears external errors."
+          ]
+        },
+        "returns": [
+          "Очищает старые внешние сообщения и применяет новые в одной транзакции. `Err` оставляет прежний набор.",
+          "Clears old external messages and applies new ones in a transaction. `Err` leaves the previous set intact."
+        ]
+      },
+      "FieldGroup.trySetErrors": {
+        "params": {
+          "patch": [
+            "Сообщение для всей группы либо запись с ключами полей и вложенными сообщениями. Пустая запись очищает внешние ошибки.",
+            "One group-wide message or a record of field keys and nested messages. An empty record clears external errors."
+          ]
+        },
+        "returns": [
+          "Очищает старые внешние сообщения и применяет новые в одной транзакции. `Err` оставляет прежний набор.",
+          "Clears old external messages and applies new ones in a transaction. `Err` leaves the previous set intact."
+        ]
+      },
+      "FieldGroup.applyErrors(message)": {
+        "params": {
+          "message": [
+            "Текст для группы либо пустая строка для очистки.",
+            "Message for the group or an empty string to clear."
+          ]
+        },
+        "returns": [
+          "Заменяет общее сообщение группы. Поля сохраняют свои ошибки.",
+          "Replaces the group-wide message. Child errors remain."
+        ]
+      },
+      "FieldGroup.applyErrors(messages)": {
+        "params": {
+          "messages": [
+            "Список строк. Пустые строки пропускаются.",
+            "A list of messages. Empty strings are skipped."
+          ]
+        },
+        "returns": [
+          "Заменяет только общие сообщения группы.",
+          "Replaces just the group-wide messages."
+        ]
+      },
+      "FieldGroup.applyErrors(patch)": {
+        "params": {
+          "patch": [
+            "Имена дочерних полей с сообщениями.",
+            "Child field names and their messages."
+          ]
+        },
+        "returns": [
+          "Назначает внешние ошибки перечисленным полям без предварительной очистки остальных. Для полной замены используйте `trySetErrors`.",
+          "Applies external messages to named fields without clearing unrelated errors first. Use `trySetErrors` for full replacement."
+        ]
+      },
+      "RecordForm.clearErrors": {
+        "returns": [
+          "Очищает общие и вложенные внешние сообщения. Ошибки правил остаются до редактирования, повторной проверки или явной очистки.",
+          "Clears external messages on the group and its descendants. Rule messages remain until edited, revalidated or explicitly cleared."
+        ]
+      },
+      "FieldGroup.clearErrors": {
+        "returns": [
+          "Очищает общие и вложенные внешние сообщения. Ошибки правил остаются до редактирования, повторной проверки или явной очистки.",
+          "Clears external messages on the group and its descendants. Rule messages remain until edited, revalidated or explicitly cleared."
+        ]
+      },
+      "Field.bind()": {
+        "returns": [
+          "Пара `value` и `onChange` для редактора. Значение берётся при вызове `bind()`. Обработчик записывает в исходную область и игнорирует ввод после её освобождения.",
+          "A `value` and `onChange` pair for an editor. The value is captured when `bind()` runs. The handler writes into the original scope and ignores input after its disposal."
+        ]
+      },
+      "FieldList.bind()": {
+        "returns": [
+          "Пара `value` и `onChange` для редактора. Значение берётся при вызове `bind()`. Обработчик записывает в исходную область и игнорирует ввод после её освобождения.",
+          "A `value` and `onChange` pair for an editor. The value is captured when `bind()` runs. The handler writes into the original scope and ignores input after its disposal."
+        ]
+      },
+      "ShapeField.bind()": {
+        "returns": [
+          "Пара `value` и `onChange` для редактора. Значение берётся при вызове `bind()`. Обработчик записывает в исходную область и игнорирует ввод после её освобождения.",
+          "A `value` and `onChange` pair for an editor. The value is captured when `bind()` runs. The handler writes into the original scope and ignores input after its disposal."
+        ]
+      },
+      "FieldGroup.bind()": {
+        "returns": [
+          "Пара `value` и `onChange` для редактора. Значение берётся при вызове `bind()`. Обработчик записывает в исходную область и игнорирует ввод после её освобождения.",
+          "A `value` and `onChange` pair for an editor. The value is captured when `bind()` runs. The handler writes into the original scope and ignores input after its disposal."
+        ]
+      },
+      "Field.bind(connect)": {
+        "params": {
+          "connect": [
+            "Получает текущее значение и обработчик нового значения. Верните нужные свойства или сам компонент.",
+            "Receives the current value and a change callback. Return the desired props or the component itself."
+          ]
+        },
+        "returns": [
+          "Результат вашей функции подключения. Удобно, если компонент называет свои свойства иначе.",
+          "The result of your connection function. Useful for components that use different property names."
+        ]
+      },
+      "FieldList.bind(connect)": {
+        "params": {
+          "connect": [
+            "Получает текущее значение и обработчик нового значения. Верните нужные свойства или сам компонент.",
+            "Receives the current value and a change callback. Return the desired props or the component itself."
+          ]
+        },
+        "returns": [
+          "Результат вашей функции подключения. Удобно, если компонент называет свои свойства иначе.",
+          "The result of your connection function. Useful for components that use different property names."
+        ]
+      },
+      "ShapeField.bind(connect)": {
+        "params": {
+          "connect": [
+            "Получает текущее значение и обработчик нового значения. Верните нужные свойства или сам компонент.",
+            "Receives the current value and a change callback. Return the desired props or the component itself."
+          ]
+        },
+        "returns": [
+          "Результат вашей функции подключения. Удобно, если компонент называет свои свойства иначе.",
+          "The result of your connection function. Useful for components that use different property names."
+        ]
+      },
+      "FieldGroup.bind(connect)": {
+        "params": {
+          "connect": [
+            "Получает текущее значение и обработчик нового значения. Верните нужные свойства или сам компонент.",
+            "Receives the current value and a change callback. Return the desired props or the component itself."
+          ]
+        },
+        "returns": [
+          "Результат вашей функции подключения. Удобно, если компонент называет свои свойства иначе.",
+          "The result of your connection function. Useful for components that use different property names."
+        ]
+      },
+      "Field.cancelValidation": {
+        "returns": [
+          "Просит остановить активную проверку поля или его дочерних элементов. Значения и сохранённые сообщения остаются.",
+          "Requests cancellation of validation on the field or its children. Values and existing messages remain."
+        ]
+      },
+      "FieldList.cancelValidation": {
+        "returns": [
+          "Просит остановить активную проверку поля или его дочерних элементов. Значения и сохранённые сообщения остаются.",
+          "Requests cancellation of validation on the field or its children. Values and existing messages remain."
+        ]
+      },
+      "ShapeField.cancelValidation": {
+        "returns": [
+          "Просит остановить активную проверку поля или его дочерних элементов. Значения и сохранённые сообщения остаются.",
+          "Requests cancellation of validation on the field or its children. Values and existing messages remain."
+        ]
+      },
+      "FieldGroup.cancelValidation": {
+        "returns": [
+          "Просит остановить активную проверку поля или его дочерних элементов. Значения и сохранённые сообщения остаются.",
+          "Requests cancellation of validation on the field or its children. Values and existing messages remain."
+        ]
+      },
+      "Field.valid": {
+        "returns": [
+          "Текущий признак отсутствия ошибок. Чтение не запускает правила. Перед отправкой используйте `validate()` или `submit()` формы.",
+          "Whether the current state is free of known errors. Reading does not run rules. Use `validate()` or the form’s `submit()` before sending data."
+        ]
+      },
+      "FieldList.valid": {
+        "returns": [
+          "Текущий признак отсутствия ошибок. Чтение не запускает правила. Перед отправкой используйте `validate()` или `submit()` формы.",
+          "Whether the current state is free of known errors. Reading does not run rules. Use `validate()` or the form’s `submit()` before sending data."
+        ]
+      },
+      "ShapeField.valid": {
+        "returns": [
+          "Текущий признак отсутствия ошибок. Чтение не запускает правила. Перед отправкой используйте `validate()` или `submit()` формы.",
+          "Whether the current state is free of known errors. Reading does not run rules. Use `validate()` or the form’s `submit()` before sending data."
+        ]
+      },
+      "FieldGroup.valid": {
+        "returns": [
+          "Текущий признак отсутствия ошибок. Чтение не запускает правила. Перед отправкой используйте `validate()` или `submit()` формы.",
+          "Whether the current state is free of known errors. Reading does not run rules. Use `validate()` or the form’s `submit()` before sending data."
+        ]
+      },
+      "Form.valid": {
+        "returns": [
+          "Текущий признак отсутствия ошибок. Чтение не запускает правила. Перед отправкой используйте `validate()` или `submit()` формы.",
+          "Whether the current state is free of known errors. Reading does not run rules. Use `validate()` or the form’s `submit()` before sending data."
+        ]
+      },
+      "RecordForm.valid": {
+        "returns": [
+          "Текущий признак отсутствия ошибок. Чтение не запускает правила. Перед отправкой используйте `validate()` или `submit()` формы.",
+          "Whether the current state is free of known errors. Reading does not run rules. Use `validate()` or the form’s `submit()` before sending data."
+        ]
+      },
+      "FormControl.valid": {
+        "returns": [
+          "Текущий признак отсутствия ошибок. Чтение не запускает правила. Перед отправкой используйте `validate()` или `submit()` формы.",
+          "Whether the current state is free of known errors. Reading does not run rules. Use `validate()` or the form’s `submit()` before sending data."
+        ]
+      },
+      "Field.pending": {
+        "returns": [
+          "Идёт ли проверка. Для отображения процесса самой отправки у формы есть отдельный сигнал `isSubmitting`.",
+          "Whether validation is running. Forms track submission separately through `isSubmitting`."
+        ]
+      },
+      "FieldList.pending": {
+        "returns": [
+          "Идёт ли проверка. Для отображения процесса самой отправки у формы есть отдельный сигнал `isSubmitting`.",
+          "Whether validation is running. Forms track submission separately through `isSubmitting`."
+        ]
+      },
+      "ShapeField.pending": {
+        "returns": [
+          "Идёт ли проверка. Для отображения процесса самой отправки у формы есть отдельный сигнал `isSubmitting`.",
+          "Whether validation is running. Forms track submission separately through `isSubmitting`."
+        ]
+      },
+      "FieldGroup.pending": {
+        "returns": [
+          "Идёт ли проверка. Для отображения процесса самой отправки у формы есть отдельный сигнал `isSubmitting`.",
+          "Whether validation is running. Forms track submission separately through `isSubmitting`."
+        ]
+      },
+      "Form.pending": {
+        "returns": [
+          "Идёт ли проверка. Для отображения процесса самой отправки у формы есть отдельный сигнал `isSubmitting`.",
+          "Whether validation is running. Forms track submission separately through `isSubmitting`."
+        ]
+      },
+      "RecordForm.pending": {
+        "returns": [
+          "Идёт ли проверка. Для отображения процесса самой отправки у формы есть отдельный сигнал `isSubmitting`.",
+          "Whether validation is running. Forms track submission separately through `isSubmitting`."
+        ]
+      },
+      "FormControl.pending": {
+        "returns": [
+          "Идёт ли проверка. Для отображения процесса самой отправки у формы есть отдельный сигнал `isSubmitting`.",
+          "Whether validation is running. Forms track submission separately through `isSubmitting`."
+        ]
+      },
+      "Field.changed": {
+        "returns": [
+          "Отличается ли текущее состояние от сохранённого снимка. После подтверждения записи обновите снимок через `forceUpdateSnapshot()`.",
+          "Whether current state differs from the saved snapshot. Call `forceUpdateSnapshot()` after confirming a save."
+        ]
+      },
+      "FormControl.changed": {
+        "returns": [
+          "Отличается ли текущее состояние от сохранённого снимка. После подтверждения записи обновите снимок через `forceUpdateSnapshot()`.",
+          "Whether current state differs from the saved snapshot. Call `forceUpdateSnapshot()` after confirming a save."
+        ]
+      },
+      "Form.changed": {
+        "returns": [
+          "Отличается ли текущее состояние от сохранённого снимка. После подтверждения записи обновите снимок через `forceUpdateSnapshot()`.",
+          "Whether current state differs from the saved snapshot. Call `forceUpdateSnapshot()` after confirming a save."
+        ]
+      },
+      "FieldGroup.changed": {
+        "returns": [
+          "Отличается ли текущее состояние от сохранённого снимка. После подтверждения записи обновите снимок через `forceUpdateSnapshot()`.",
+          "Whether current state differs from the saved snapshot. Call `forceUpdateSnapshot()` after confirming a save."
+        ]
+      },
+      "RecordForm.changed": {
+        "returns": [
+          "Отличается ли текущее состояние от сохранённого снимка. После подтверждения записи обновите снимок через `forceUpdateSnapshot()`.",
+          "Whether current state differs from the saved snapshot. Call `forceUpdateSnapshot()` after confirming a save."
+        ]
+      },
+      "FieldList.changed": {
+        "returns": [
+          "Учитывает изменения в элементах, составе и порядке коллекции по сравнению с сохранённым снимком.",
+          "Checks item edits, membership and order against the saved snapshot."
+        ]
+      },
+      "ShapeField.changed": {
+        "returns": [
+          "Учитывает изменения в элементах, составе и порядке коллекции по сравнению с сохранённым снимком.",
+          "Checks item edits, membership and order against the saved snapshot."
+        ]
+      },
+      "Field.clearInnerErrors": {
+        "returns": [
+          "Убирает сообщения локальных проверок. Внешние ошибки остаются. Новая проверка может вернуть те же сообщения.",
+          "Removes local validation messages. External errors remain. A new validation may produce those messages again."
+        ]
+      },
+      "FieldList.clearInnerErrors": {
+        "returns": [
+          "Убирает сообщения локальных проверок. Внешние ошибки остаются. Новая проверка может вернуть те же сообщения.",
+          "Removes local validation messages. External errors remain. A new validation may produce those messages again."
+        ]
+      },
+      "ShapeField.clearInnerErrors": {
+        "returns": [
+          "Убирает сообщения локальных проверок. Внешние ошибки остаются. Новая проверка может вернуть те же сообщения.",
+          "Removes local validation messages. External errors remain. A new validation may produce those messages again."
+        ]
+      },
+      "FieldGroup.clearInnerErrors": {
+        "returns": [
+          "Убирает сообщения локальных проверок. Внешние ошибки остаются. Новая проверка может вернуть те же сообщения.",
+          "Removes local validation messages. External errors remain. A new validation may produce those messages again."
+        ]
+      },
+      "Form.clearInnerErrors": {
+        "returns": [
+          "Убирает сообщения локальных проверок. Внешние ошибки остаются. Новая проверка может вернуть те же сообщения.",
+          "Removes local validation messages. External errors remain. A new validation may produce those messages again."
+        ]
+      },
+      "RecordForm.clearInnerErrors": {
+        "returns": [
+          "Убирает сообщения локальных проверок. Внешние ошибки остаются. Новая проверка может вернуть те же сообщения.",
+          "Removes local validation messages. External errors remain. A new validation may produce those messages again."
+        ]
+      },
+      "FormControl.clearInnerErrors": {
+        "returns": [
+          "Убирает сообщения локальных проверок. Внешние ошибки остаются. Новая проверка может вернуть те же сообщения.",
+          "Removes local validation messages. External errors remain. A new validation may produce those messages again."
+        ]
+      },
+      "Field.clearOuterErrors": {
+        "returns": [
+          "Убирает внешние сообщения, в том числе у вложенных полей. Локальные результаты проверок остаются.",
+          "Removes external messages, including those on nested fields. Local results remain."
+        ]
+      },
+      "FieldList.clearOuterErrors": {
+        "returns": [
+          "Убирает внешние сообщения, в том числе у вложенных полей. Локальные результаты проверок остаются.",
+          "Removes external messages, including those on nested fields. Local results remain."
+        ]
+      },
+      "ShapeField.clearOuterErrors": {
+        "returns": [
+          "Убирает внешние сообщения, в том числе у вложенных полей. Локальные результаты проверок остаются.",
+          "Removes external messages, including those on nested fields. Local results remain."
+        ]
+      },
+      "FieldGroup.clearOuterErrors": {
+        "returns": [
+          "Убирает внешние сообщения, в том числе у вложенных полей. Локальные результаты проверок остаются.",
+          "Removes external messages, including those on nested fields. Local results remain."
+        ]
+      },
+      "Form.clearOuterErrors": {
+        "returns": [
+          "Убирает внешние сообщения, в том числе у вложенных полей. Локальные результаты проверок остаются.",
+          "Removes external messages, including those on nested fields. Local results remain."
+        ]
+      },
+      "RecordForm.clearOuterErrors": {
+        "returns": [
+          "Убирает внешние сообщения, в том числе у вложенных полей. Локальные результаты проверок остаются.",
+          "Removes external messages, including those on nested fields. Local results remain."
+        ]
+      },
+      "FormControl.clearOuterErrors": {
+        "returns": [
+          "Убирает внешние сообщения, в том числе у вложенных полей. Локальные результаты проверок остаются.",
+          "Removes external messages, including those on nested fields. Local results remain."
+        ]
+      },
+      "Field.forceUpdateSnapshot": {
+        "returns": [
+          "Принимает текущие данные за новую исходную точку для `reset()` и `changed()`. Сохраняйте снимок после подтверждения записи. Сам вызов не отправляет данные.",
+          "Makes the current data the baseline for `reset()` and `changed()`. Update the snapshot after a confirmed save. This call does not submit anything."
+        ]
+      },
+      "FormControl.forceUpdateSnapshot": {
+        "returns": [
+          "Принимает текущие данные за новую исходную точку для `reset()` и `changed()`. Сохраняйте снимок после подтверждения записи. Сам вызов не отправляет данные.",
+          "Makes the current data the baseline for `reset()` and `changed()`. Update the snapshot after a confirmed save. This call does not submit anything."
+        ]
+      },
+      "Form.forceUpdateSnapshot": {
+        "returns": [
+          "Принимает текущие данные за новую исходную точку для `reset()` и `changed()`. Сохраняйте снимок после подтверждения записи. Сам вызов не отправляет данные.",
+          "Makes the current data the baseline for `reset()` and `changed()`. Update the snapshot after a confirmed save. This call does not submit anything."
+        ]
+      },
+      "FieldGroup.forceUpdateSnapshot": {
+        "returns": [
+          "Принимает текущие данные за новую исходную точку для `reset()` и `changed()`. Сохраняйте снимок после подтверждения записи. Сам вызов не отправляет данные.",
+          "Makes the current data the baseline for `reset()` and `changed()`. Update the snapshot after a confirmed save. This call does not submit anything."
+        ]
+      },
+      "RecordForm.forceUpdateSnapshot": {
+        "returns": [
+          "Принимает текущие данные за новую исходную точку для `reset()` и `changed()`. Сохраняйте снимок после подтверждения записи. Сам вызов не отправляет данные.",
+          "Makes the current data the baseline for `reset()` and `changed()`. Update the snapshot after a confirmed save. This call does not submit anything."
+        ]
+      },
+      "FieldList.forceUpdateSnapshot": {
+        "returns": [
+          "Сохраняет значения, набор и порядок полей для восстановления через `reset()`. В снимок входят сами экземпляры полей.",
+          "Saves values, members and order for `reset()`. The snapshot includes the field instances themselves."
+        ]
+      },
+      "ShapeField.forceUpdateSnapshot": {
+        "returns": [
+          "Сохраняет значения, набор и порядок полей для восстановления через `reset()`. В снимок входят сами экземпляры полей.",
+          "Saves values, members and order for `reset()`. The snapshot includes the field instances themselves."
+        ]
+      },
+      "Field.messages": {
+        "returns": [
+          "Список сообщений для показа сейчас. У составного поля он включает сообщения вложенных элементов. Пустой массив означает отсутствие сообщений.",
+          "Messages to display now. Composite fields include their children’s messages. An empty list means there are none."
+        ]
+      },
+      "FieldList.messages": {
+        "returns": [
+          "Список сообщений для показа сейчас. У составного поля он включает сообщения вложенных элементов. Пустой массив означает отсутствие сообщений.",
+          "Messages to display now. Composite fields include their children’s messages. An empty list means there are none."
+        ]
+      },
+      "ShapeField.messages": {
+        "returns": [
+          "Список сообщений для показа сейчас. У составного поля он включает сообщения вложенных элементов. Пустой массив означает отсутствие сообщений.",
+          "Messages to display now. Composite fields include their children’s messages. An empty list means there are none."
+        ]
+      },
+      "FieldGroup.messages": {
+        "returns": [
+          "Список сообщений для показа сейчас. У составного поля он включает сообщения вложенных элементов. Пустой массив означает отсутствие сообщений.",
+          "Messages to display now. Composite fields include their children’s messages. An empty list means there are none."
+        ]
+      },
+      "FieldList.validate": {
+        "returns": [
+          "Внешняя ошибка коллекции или группы сразу даёт `Ok(false)`. Иначе дети проверяются по очереди, `Ok(true)` требует успеха всех проверок.",
+          "A group or collection error immediately yields `Ok(false)`. Otherwise children are checked in order. All must pass to get `Ok(true)`."
+        ],
+        "errors": [
+          "`Err` дочерней проверки прерывает обход. Для обычных ошибок ввода читайте `messages()`.",
+          "A child `Err` stops traversal. For ordinary input errors read `messages()`."
+        ]
+      },
+      "ShapeField.validate": {
+        "returns": [
+          "Внешняя ошибка коллекции или группы сразу даёт `Ok(false)`. Иначе дети проверяются по очереди, `Ok(true)` требует успеха всех проверок.",
+          "A group or collection error immediately yields `Ok(false)`. Otherwise children are checked in order. All must pass to get `Ok(true)`."
+        ],
+        "errors": [
+          "`Err` дочерней проверки прерывает обход. Для обычных ошибок ввода читайте `messages()`.",
+          "A child `Err` stops traversal. For ordinary input errors read `messages()`."
+        ]
+      },
+      "FieldGroup.validate": {
+        "returns": [
+          "Внешняя ошибка коллекции или группы сразу даёт `Ok(false)`. Иначе дети проверяются по очереди, `Ok(true)` требует успеха всех проверок.",
+          "A group or collection error immediately yields `Ok(false)`. Otherwise children are checked in order. All must pass to get `Ok(true)`."
+        ],
+        "errors": [
+          "`Err` дочерней проверки прерывает обход. Для обычных ошибок ввода читайте `messages()`.",
+          "A child `Err` stops traversal. For ordinary input errors read `messages()`."
+        ]
+      },
+      "Form.validate": {
+        "returns": [
+          "Результат проверки без отправки. `Ok(false)` означает, что продолжать нельзя. Покажите сообщения полей и общие ошибки формы.",
+          "Validation result without submission. `Ok(false)` means the caller should stop and show field and form messages."
+        ],
+        "errors": [
+          "`Err` означает, что операция проверки не завершилась успешно, например из-за отмены.",
+          "`Err` means validation could not finish, for instance due to cancellation."
+        ]
+      },
+      "RecordForm.validate": {
+        "returns": [
+          "Результат проверки без отправки. `Ok(false)` означает, что продолжать нельзя. Покажите сообщения полей и общие ошибки формы.",
+          "Validation result without submission. `Ok(false)` means the caller should stop and show field and form messages."
+        ],
+        "errors": [
+          "`Err` означает, что операция проверки не завершилась успешно, например из-за отмены.",
+          "`Err` means validation could not finish, for instance due to cancellation."
+        ]
+      },
+      "FormControl.validate": {
+        "returns": [
+          "Результат проверки без отправки. `Ok(false)` означает, что продолжать нельзя. Покажите сообщения полей и общие ошибки формы.",
+          "Validation result without submission. `Ok(false)` means the caller should stop and show field and form messages."
+        ],
+        "errors": [
+          "`Err` означает, что операция проверки не завершилась успешно, например из-за отмены.",
+          "`Err` means validation could not finish, for instance due to cancellation."
+        ]
+      },
+      "Form.submit": {
+        "returns": [
+          "Отменяет предыдущую отправку этой формы, проверяет актуальные данные и вызывает `submit` из настроек. Успех возвращает отправленное значение. При необходимости обновите снимок отдельно.",
+          "Cancels the previous submission, validates current data and calls the configured `submit`. Success returns the submitted value. Update the snapshot separately if needed."
+        ],
+        "errors": [
+          "Обработчик не запускается при ошибках или изменении уже проверенных данных во время проверки. Отказ обработчика и отмену разберите в результате `await`.",
+          "The handler is skipped for invalid input or edits to values already checked during validation. Inspect the awaited result for handler failure or cancellation."
+        ]
+      },
+      "RecordForm.submit": {
+        "returns": [
+          "Отменяет предыдущую отправку этой формы, проверяет актуальные данные и вызывает `submit` из настроек. Успех возвращает отправленное значение. При необходимости обновите снимок отдельно.",
+          "Cancels the previous submission, validates current data and calls the configured `submit`. Success returns the submitted value. Update the snapshot separately if needed."
+        ],
+        "errors": [
+          "Обработчик не запускается при ошибках или изменении уже проверенных данных во время проверки. Отказ обработчика и отмену разберите в результате `await`.",
+          "The handler is skipped for invalid input or edits to values already checked during validation. Inspect the awaited result for handler failure or cancellation."
+        ]
+      },
+      "FieldGroup.reset()": {
+        "returns": [
+          "Восстанавливает значения полей из снимка и очищает ошибки. `Err` содержит причину сбоя.",
+          "Restores field snapshots and clears errors. On failure `Err` contains the reason."
+        ]
+      },
+      "FieldGroup.tryReset": {
+        "returns": [
+          "Восстанавливает значения полей из снимка и очищает ошибки. `Err` содержит причину сбоя.",
+          "Restores field snapshots and clears errors. On failure `Err` contains the reason."
+        ]
+      },
+      "FormControl.tryReset": {
+        "returns": [
+          "Восстанавливает значения полей из снимка и очищает ошибки. `Err` содержит причину сбоя.",
+          "Restores field snapshots and clears errors. On failure `Err` contains the reason."
+        ]
+      },
+      "FieldGroup.reset(fields)": {
+        "params": {
+          "fields": [
+            "Имена полей верхнего уровня. Пустой массив не меняет состояние.",
+            "Top-level field names. An empty array leaves state untouched."
+          ]
+        },
+        "returns": [
+          "Сбрасывает только перечисленные поля. Остальные значения и их ошибки сохраняются. При отказе возвращает `Err`.",
+          "Resets only the named fields. Other values and their errors stay intact. Returns `Err` if the operation fails."
+        ]
+      },
+      "RecordForm.tryReset(fields)": {
+        "params": {
+          "fields": [
+            "Имена полей верхнего уровня. Пустой массив не меняет состояние.",
+            "Top-level field names. An empty array leaves state untouched."
+          ]
+        },
+        "returns": [
+          "Сбрасывает только перечисленные поля. Остальные значения и их ошибки сохраняются. При отказе возвращает `Err`.",
+          "Resets only the named fields. Other values and their errors stay intact. Returns `Err` if the operation fails."
+        ]
+      },
+      "RecordForm.reset(fields)": {
+        "params": {
+          "fields": [
+            "Имена полей верхнего уровня. Пустой массив не меняет состояние.",
+            "Top-level field names. An empty array leaves state untouched."
+          ]
+        },
+        "returns": [
+          "Сбрасывает выбранные поля к сохранённым значениям и отменяет текущие задачи формы для непустого списка.",
+          "Resets selected fields to saved values and cancels active form tasks for a nonempty selection."
+        ],
+        "errors": [
+          "При сбое вызывает `panic`. Для обработки ошибки вызовите `tryReset(fields)`.",
+          "Panics on failure. Use `tryReset(fields)` to handle a failed reset."
+        ]
+      },
+      "RecordForm.reset()": {
+        "returns": [
+          "Сбрасывает все поля, внешние ошибки и задачи формы. Поля вернутся к последнему снимку.",
+          "Resets all fields, external errors and form tasks. Fields return to the latest snapshot."
+        ],
+        "errors": [
+          "При сбое вызывает `panic`. Используйте `tryReset()` для обработки отказа.",
+          "Panics on failure. Use `tryReset()` to handle a failed reset."
+        ]
+      },
+      "RecordForm.tryReset()": {
+        "returns": [
+          "Отменяет проверку и отправку, затем сбрасывает поля и внешние ошибки в транзакции. При ошибке записи возвращается `Err`.",
+          "Cancels validation and submission and then resets fields and external errors in a transaction. A failed write produces `Err`."
+        ]
+      },
+      "Form.reset": {
+        "returns": [
+          "Отменяет проверку и отправку, затем сбрасывает поля и внешние ошибки в транзакции. При ошибке записи возвращается `Err`.",
+          "Cancels validation and submission and then resets fields and external errors in a transaction. A failed write produces `Err`."
+        ]
+      },
+      "Form.tryReset": {
+        "returns": [
+          "Отменяет проверку и отправку, затем сбрасывает поля и внешние ошибки в транзакции. При ошибке записи возвращается `Err`.",
+          "Cancels validation and submission and then resets fields and external errors in a transaction. A failed write produces `Err`."
+        ]
+      },
+      "FieldList.reset": {
+        "returns": [
+          "Восстанавливает сохранённый состав коллекции, порядок, исходные экземпляры полей и их значения. Добавленные после снимка поля удаляются из коллекции.",
+          "Restores the saved membership, order, field instances and values. Entries added after the snapshot leave the collection."
+        ]
+      },
+      "FieldList.tryReset": {
+        "returns": [
+          "Восстанавливает сохранённый состав коллекции, порядок, исходные экземпляры полей и их значения. Добавленные после снимка поля удаляются из коллекции.",
+          "Restores the saved membership, order, field instances and values. Entries added after the snapshot leave the collection."
+        ]
+      },
+      "ShapeField.reset": {
+        "returns": [
+          "Восстанавливает сохранённый состав коллекции, порядок, исходные экземпляры полей и их значения. Добавленные после снимка поля удаляются из коллекции.",
+          "Restores the saved membership, order, field instances and values. Entries added after the snapshot leave the collection."
+        ]
+      },
+      "ShapeField.tryReset": {
+        "returns": [
+          "Восстанавливает сохранённый состав коллекции, порядок, исходные экземпляры полей и их значения. Добавленные после снимка поля удаляются из коллекции.",
+          "Restores the saved membership, order, field instances and values. Entries added after the snapshot leave the collection."
+        ]
+      },
+      "control": {
+        "params": {
+          "field": [
+            "Существующее поле. Если оно ещё нужно редактору, передайте `clone(field)`.",
+            "An existing field. Pass `clone(field)` to keep a handle for your editor."
+          ]
+        },
+        "returns": [
+          "Ссылка на поведение поля через `dyn FormControl`. Подходит для `FormOptions.fields` или шага мастера.",
+          "The field exposed as `dyn FormControl`, suitable for `FormOptions.fields` or a wizard step."
+        ]
+      },
+      "formControl": {
+        "params": {
+          "form": [
+            "Готовая `Form` или `RecordForm`. При передаче в `step` поддерживается и прямое приведение к `FormControl`.",
+            "An existing `Form` or `RecordForm`. A `step` also accepts the form through direct `FormControl` conversion."
+          ]
+        },
+        "returns": [
+          "Общий интерфейс для проверки и сброса формы в мастере. Отправка остаётся у исходной формы.",
+          "A shared interface for validation and reset in a wizard. Submission stays with the original form."
+        ]
+      },
+      "arrayControl": {
+        "params": {
+          "item": [
+            "Список скалярных или составных полей.",
+            "A list of scalar or composite fields."
+          ]
+        },
+        "returns": [
+          "Интерфейс для общей проверки и сброса списка вместе с остальными полями.",
+          "An interface for validating and resetting a list alongside other controls."
+        ]
+      },
+      "createForm": {
+        "params": {
+          "options": [
+            "Опишите `fields` и чтение `values`. Добавьте `fill` для обратной записи и `submit` для отправки. Без `submit` возвращаются проверенные данные.",
+            "Provide `fields` and a `values` reader. Add `fill` to write data back and `submit` to send it. With no submit handler the validated data is returned."
+          ]
+        },
+        "returns": [
+          "Форма для уже существующих контролов и собственного преобразования данных. Для обычной записи достаточно `form(schema)`.",
+          "A form for existing controls and custom conversion logic. For ordinary records use `form(schema)`."
+        ],
+        "errors": [
+          "Свыше 4096 контролов конструктор вызывает `panic`.",
+          "More than 4,096 controls cause a construction panic."
+        ]
+      },
+      "Form.get_value": {
+        "params": {
+          "path": [
+            "Служебный путь из обращения к свойству. В прикладном коде используйте обычную точку, путь подставит компилятор.",
+            "Internal path derived from property access. Use dot syntax in application code. The compiler supplies this argument."
+          ]
+        },
+        "returns": [
+          "Текущий результат `values()` у формы с адаптером. В коде доступен как `form.value`.",
+          "Current result of the form adapter’s `values()` function, exposed as `form.value`."
+        ]
+      },
+      "Form.set_value": {
+        "params": {
+          "value": [
+            "Полная запись для адаптера.",
+            "A complete record for the adapter."
+          ],
+          "path": [
+            "Служебный путь из обращения к свойству. В прикладном коде используйте обычную точку, путь подставит компилятор.",
+            "Internal path derived from property access. Use dot syntax in application code. The compiler supplies this argument."
+          ],
+          "first": [
+            "Начало серии соседних присваиваний. Устанавливает компилятор.",
+            "Marks the first of adjacent assignments. Supplied by the compiler."
+          ],
+          "last": [
+            "Конец серии. Изменения публикуются вместе по завершении записи.",
+            "Marks the last write. Observers receive the changes together when writing finishes."
+          ]
+        },
+        "returns": [
+          "Передаёт новое значение адаптеру `fill`. Для получения `Result` вызывайте `fill` напрямую.",
+          "Passes a new value to the `fill` adapter. Call `fill` directly to receive a `Result`."
+        ],
+        "errors": [
+          "Без адаптера либо при отказе адаптера присваивание вызывает `panic`.",
+          "Assignment panics if the adapter is missing or rejects the value."
+        ]
+      },
+      "Form.fill": {
+        "params": {
+          "value": [
+            "Собранное значение для распределения между контролами.",
+            "Aggregate value to distribute among controls."
+          ]
+        },
+        "returns": [
+          "Вызывает `fill` из `FormOptions` в транзакции. В случае `Err` выполненные в ней реактивные записи откатываются.",
+          "Runs the `FormOptions` fill adapter in a transaction. Returning `Err` rolls back its reactive writes."
+        ],
+        "errors": [
+          "Без настроенного `fill` возвращает `Err`.",
+          "Returns `Err` if no fill adapter is configured."
+        ]
+      },
+      "Form.trySetValues": {
+        "params": {
+          "fields": [
+            "Часть записи с именами и типами полей формы. Пустая запись пропускает вызов адаптера.",
+            "A subset with names and types from the form record. An empty record skips the adapter."
+          ]
+        },
+        "returns": [
+          "Объединяет переданные поля с текущей записью и один раз вызывает `fill`. Результат адаптера доступен вызывающему коду.",
+          "Merges supplied fields into the current record and calls `fill` once. Returns the adapter result to the caller."
+        ]
+      },
+      "Form.setValues": {
+        "params": {
+          "fields": [
+            "Часть записи с именами и типами полей формы. Пустая запись пропускает вызов адаптера.",
+            "A subset with names and types from the form record. An empty record skips the adapter."
+          ]
+        },
+        "returns": [
+          "Передаёт объединённую запись в `fill`. Если адаптер может отклонить правку, вызовите `trySetValues`.",
+          "Sends the merged record to `fill`. Use `trySetValues` when the adapter can reject edits."
+        ],
+        "errors": [
+          "При ошибке записи вызывает `panic`.",
+          "A write failure panics."
+        ]
+      },
+      "Form.get_errors": {
+        "returns": [
+          "Внешние ошибки, заданные для формы через `setErrors`. Ошибки контролов доступны у самих контролов.",
+          "External messages supplied through the form’s `setErrors`. Control errors remain on their controls."
+        ]
+      },
+      "Form.get_firstError": {
+        "returns": [
+          "Первое внешнее сообщение этой формы или `null`. Для локальных ошибок проверьте соответствующие поля.",
+          "First external form message or `null`. Inspect the corresponding fields for local errors."
+        ]
+      },
+      "Form.trySetErrors": {
+        "params": {
+          "messages": [
+            "Запись с именами полей и строками или списками сообщений. Пустые строки пропускаются.",
+            "Record mapping fields to messages or lists of messages. Empty strings are skipped."
+          ]
+        },
+        "returns": [
+          "Заменяет внешние сообщения формы целиком, возвращая результат записи. Локальные ошибки контролов сохраняются.",
+          "Replaces all external form messages and returns the write result. Local control errors remain."
+        ]
+      },
+      "Form.setErrors": {
+        "params": {
+          "messages": [
+            "Запись с именами полей и строками или списками сообщений. Пустые строки пропускаются.",
+            "Record mapping fields to messages or lists of messages. Empty strings are skipped."
+          ]
+        },
+        "returns": [
+          "Заменяет внешние сообщения формы. Пустая запись очищает их. При возможном отказе записи используйте `trySetErrors`.",
+          "Replaces external form messages. An empty record clears them. Use `trySetErrors` if the write can fail."
+        ]
+      },
+      "Form.clearErrors": {
+        "returns": [
+          "Очищает внешние сообщения самой формы. Чтобы очистить их также на контролах, вызовите `clearOuterErrors`.",
+          "Clears external messages on the form itself. Use `clearOuterErrors` to clear them on controls too."
+        ]
+      },
+      "Form.abort": {
+        "returns": [
+          "Запрашивает отмену проверки и отправки формы, сохраняя текущий ввод. Уже принятую сервером запись нужно отменять отдельно.",
+          "Requests cancellation of validation and submission while preserving edits. A write accepted by a server requires separate handling."
+        ]
+      },
+      "selectedFieldCount": {
+        "returns": [
+          "Число полей частичной записи `P`, разрешённых схемой `V`. При неизвестном ключе компилятор отклонит тип.",
+          "The number of keys in partial record `P` checked against schema `V`. An unknown key fails at compile time."
+        ]
+      },
+      "FormErrors.empty": {
+        "returns": [
+          "Пустой набор сообщений для типа `V`. `any()` возвращает `false`, `firstError` равен `null`.",
+          "An empty set of messages for `V`. `any()` is `false` and `firstError` is `null`."
+        ]
+      },
+      "FormErrors.from": {
+        "params": {
+          "data": [
+            "Запись с именами полей и строками или списками сообщений. Пустые строки пропускаются.",
+            "Record mapping fields to messages or lists of messages. Empty strings are skipped."
+          ]
+        },
+        "returns": [
+          "Набор ошибок с проверенными именами полей. Пустые сообщения и пустые списки отбрасываются.",
+          "An error collection with checked field names. Empty messages and empty lists are discarded."
+        ]
+      },
+      "FormErrors.get": {
+        "params": {
+          "field": [
+            "Ключ из типа записи `V`, например `\"email\"`.",
+            "A key of record type `V`, such as `\"email\"`."
+          ]
+        },
+        "returns": [
+          "Все сообщения указанного поля или пустой массив при отсутствии ошибок.",
+          "All messages for the selected field, or an empty array if none exist."
+        ]
+      },
+      "FormErrors.any": {
+        "returns": [
+          "`true`, если хотя бы одно поле имеет непустой список сообщений.",
+          "`true` if at least one field has a nonempty list of messages."
+        ]
+      },
+      "FormErrors.get_firstError": {
+        "returns": [
+          "Первое сообщение в порядке полей набора либо `null`, если ошибок нет.",
+          "First message in collection order or `null` if the collection is empty."
+        ]
+      },
+      "FormErrors.messages": {
+        "returns": [
+          "Плоский список всех сообщений в порядке полей. Подходит для сводки над формой.",
+          "All messages flattened in field order. Useful for an error summary above the form."
+        ]
+      },
+      "FormErrors.project": {
+        "returns": [
+          "Те же сообщения, доступные по ключам соответствующего типа значений. Компилятор сверяет имена полей перед переносом.",
+          "The same messages keyed by the associated value type. The compiler checks field names before conversion."
+        ]
+      },
+      "arrayField": {
+        "params": {
+          "initial": [
+            "Начальные элементы в порядке отображения. При создании допускается до 4096 строк.",
+            "Initial items in display order. Up to 4,096 rows at construction."
+          ],
+          "kind": [
+            "Фабрика скалярных полей для исходных и новых элементов. Например, правило обязательного тега.",
+            "A scalar field factory for initial and new items, such as a required tag rule."
+          ]
+        },
+        "returns": [
+          "Упорядоченный список со своим полем на каждую строку. В `items` находятся сами поля, в `value` — их значения. Без аргументов список пуст.",
+          "An ordered list with a field for each row. `items` exposes the controls and `value` their data. With no arguments the list starts empty."
+        ],
+        "errors": [
+          "При создании более 4096 строк вызывается `panic`.",
+          "Creating more than 4,096 rows panics."
+        ]
+      },
+      "arrayFieldBy": {
+        "params": {
+          "initial": [
+            "Начальные элементы в порядке отображения. При создании допускается до 4096 строк.",
+            "Initial items in display order. Up to 4,096 rows at construction."
+          ],
+          "make": [
+            "Создаёт отдельный контрол для каждого добавляемого значения. При перемещении строки повторно не вызывается.",
+            "Builds a control for each new value. Moving a row does not run it again."
+          ]
+        },
+        "returns": [
+          "Список с произвольным устройством строки. Для контактной книги фабрика может вернуть группу имени и телефона.",
+          "A list with a custom row structure. For an address book, the factory can return a group containing a name and phone number."
+        ],
+        "errors": [
+          "При создании более 4096 строк вызывается `panic`.",
+          "Creating more than 4,096 rows panics."
+        ]
+      },
+      "createArrayField": {
+        "params": {
+          "initial": [
+            "Начальные элементы в порядке отображения. При создании допускается до 4096 строк.",
+            "Initial items in display order. Up to 4,096 rows at construction."
+          ],
+          "options": [
+            "Единые правила, нормализация и политика проверки для каждого элемента.",
+            "Rules, normalization and validation policy applied per item."
+          ]
+        },
+        "returns": [
+          "Список однотипных скалярных полей, созданных с общими настройками и независимыми состояниями.",
+          "A list of scalar fields with shared options and independent state."
+        ],
+        "errors": [
+          "При создании более 4096 строк вызывается `panic`.",
+          "Creating more than 4,096 rows panics."
+        ]
+      },
+      "shapeField": {
+        "params": {
+          "initial": [
+            "Начальная таблица значений. Порядок ключей используется для обхода и сброса.",
+            "Initial value map. Key order is used for traversal and reset."
+          ],
+          "create": [
+            "Получает ключ и значение для нового поля. Позволяет выбрать разные правила для разных имён.",
+            "Receives the key and value for each new field. Use it to define rules by name."
+          ]
+        },
+        "returns": [
+          "Коллекция полей с ключами, которые становятся известны во время работы программы. Без аргументов начинается пустой.",
+          "A collection whose field names can be chosen at runtime. Starts empty if no arguments are supplied."
+        ],
+        "errors": [
+          "При создании более 4096 строк вызывается `panic`.",
+          "Creating more than 4,096 rows panics."
+        ]
+      },
+      "FieldList.get_values": {
+        "returns": [
+          "Сигнал массива значений. Чтобы привязаться к объекту конкретной строки, используйте `items`.",
+          "Signal carrying the array of values. Use `items` to bind to an individual row control."
+        ]
+      },
+      "FieldList.get_value": {
+        "params": {
+          "path": [
+            "Служебный путь из обращения к свойству. В прикладном коде используйте обычную точку, путь подставит компилятор.",
+            "Internal path derived from property access. Use dot syntax in application code. The compiler supplies this argument."
+          ]
+        },
+        "returns": [
+          "Массив текущих значений в порядке строк. Используйте `list.value[index]` для отдельного элемента.",
+          "Current values in row order. Use `list.value[index]` for an individual entry."
+        ]
+      },
+      "FieldList.set_value": {
+        "params": {
+          "value": [
+            "Новый массив в нужном порядке. Для перестановки с сохранением состояния строк используйте `move` или `swap`.",
+            "New array in display order. Use `move` or `swap` to reorder rows along with their state."
+          ],
+          "path": [
+            "Служебный путь из обращения к свойству. В прикладном коде используйте обычную точку, путь подставит компилятор.",
+            "Internal path derived from property access. Use dot syntax in application code. The compiler supplies this argument."
+          ],
+          "first": [
+            "Начало серии соседних присваиваний. Устанавливает компилятор.",
+            "Marks the first of adjacent assignments. Supplied by the compiler."
+          ],
+          "last": [
+            "Конец серии. Изменения публикуются вместе по завершении записи.",
+            "Marks the last write. Observers receive the changes together when writing finishes."
+          ]
+        },
+        "returns": [
+          "Присваивание `list.value` обновляет список. При возможной ошибке записи используйте `fill`.",
+          "Assigning `list.value` updates the list. Use `fill` when a write may fail."
+        ]
+      },
+      "FieldList.fill": {
+        "params": {
+          "values": [
+            "Новый массив в нужном порядке. Для перестановки с сохранением состояния строк используйте `move` или `swap`.",
+            "New array in display order. Use `move` or `swap` to reorder rows along with their state."
+          ]
+        },
+        "returns": [
+          "Обновляет существующие поля по индексам, создаёт недостающие и отменяет проверку удаляемых строк. Все изменения применяются вместе.",
+          "Updates existing controls by index, creates missing rows and cancels validation of removed rows. Changes are applied together."
+        ],
+        "errors": [
+          "При превышении 4096 элементов возвращает `Err`.",
+          "Exceeding 4,096 entries returns `Err`."
+        ]
+      },
+      "FieldList.applyValue": {
+        "params": {
+          "values": [
+            "Новый массив в нужном порядке. Для перестановки с сохранением состояния строк используйте `move` или `swap`.",
+            "New array in display order. Use `move` or `swap` to reorder rows along with their state."
+          ],
+          "path": [
+            "Служебный путь из обращения к свойству. В прикладном коде используйте обычную точку, путь подставит компилятор.",
+            "Internal path derived from property access. Use dot syntax in application code. The compiler supplies this argument."
+          ]
+        },
+        "returns": [
+          "Применяет весь массив или изменение выбранной строки. Для прямого вызова `fill` не требует пути.",
+          "Applies a whole array or one selected row. Direct callers can use `fill` without a path."
+        ],
+        "errors": [
+          "Если размер изменился во время адресной правки или индекс недоступен, возвращает `Err`.",
+          "Returns `Err` if the list size changed during a targeted edit or the index is unavailable."
+        ]
+      },
+      "FieldList.setErrors": {
+        "params": {
+          "value": [
+            "Сообщение или список для коллекции в целом. Пустые строки отбрасываются.",
+            "Message or message list for the collection itself. Empty strings are discarded."
+          ]
+        },
+        "returns": [
+          "Заменяет общие ошибки списка, сохраняя сообщения отдельных элементов.",
+          "Replaces list-level errors while preserving individual row messages."
+        ]
+      },
+      "FieldList.append": {
+        "params": {
+          "value": [
+            "Значение для создания новой строки через фабрику списка.",
+            "Value passed to the list’s row factory."
+          ]
+        },
+        "returns": [
+          "Добавляет строку в конец. `push` и `append` возвращают результат записи. Длину читайте через `length`.",
+          "Appends one row. Both `push` and `append` return a write result. Read the new count through `length`."
+        ],
+        "errors": [
+          "При превышении 4096 элементов возвращает `Err`.",
+          "Exceeding 4,096 entries returns `Err`."
+        ]
+      },
+      "FieldList.push": {
+        "params": {
+          "value": [
+            "Значение для создания новой строки через фабрику списка.",
+            "Value passed to the list’s row factory."
+          ]
+        },
+        "returns": [
+          "Добавляет строку в конец. `push` и `append` возвращают результат записи. Длину читайте через `length`.",
+          "Appends one row. Both `push` and `append` return a write result. Read the new count through `length`."
+        ],
+        "errors": [
+          "При превышении 4096 элементов возвращает `Err`.",
+          "Exceeding 4,096 entries returns `Err`."
+        ]
+      },
+      "FieldList.unshift": {
+        "params": {
+          "value": [
+            "Значение для создания новой строки через фабрику списка.",
+            "Value passed to the list’s row factory."
+          ]
+        },
+        "returns": [
+          "Добавляет строку в начало и сдвигает остальные вправо, сохраняя сами поля.",
+          "Prepends a row and shifts the other controls by one without replacing them."
+        ],
+        "errors": [
+          "При превышении 4096 элементов возвращает `Err`.",
+          "Exceeding 4,096 entries returns `Err`."
+        ]
+      },
+      "FieldList.insert": {
+        "params": {
+          "index": [
+            "Позиция от 0 до `length` включительно. `length` означает конец списка.",
+            "Position from 0 through `length` inclusive. `length` appends at the end."
+          ],
+          "value": [
+            "Значение для создания новой строки через фабрику списка.",
+            "Value passed to the list’s row factory."
+          ]
+        },
+        "returns": [
+          "Создаёт новую строку на указанной позиции. Существующие поля сдвигаются.",
+          "Creates a row at the requested position. Existing controls shift to make room."
+        ],
+        "errors": [
+          "Неверная позиция или превышение 4096 строк возвращает `Err`.",
+          "An invalid position or exceeding 4,096 rows returns `Err`."
+        ]
+      },
+      "FieldList.replace": {
+        "params": {
+          "index": [
+            "Индекс существующей строки от нуля до `length - 1`.",
+            "Existing row index from zero through `length - 1`."
+          ],
+          "value": [
+            "Значение для создания новой строки через фабрику списка.",
+            "Value passed to the list’s row factory."
+          ]
+        },
+        "returns": [
+          "Отменяет проверку старой строки и создаёт новый экземпляр поля на том же месте. Для правки текущего поля измените его `value`.",
+          "Cancels validation of the old row and creates a new control at the same index. To edit the existing field, write its `value`."
+        ],
+        "errors": [
+          "Несуществующий индекс даёт `Err`.",
+          "An out-of-range index produces `Err`."
+        ]
+      },
+      "FieldList.remove": {
+        "params": {
+          "index": [
+            "Индекс существующей строки от нуля до `length - 1`.",
+            "Existing row index from zero through `length - 1`."
+          ]
+        },
+        "returns": [
+          "Удаляет указанную строку и отменяет её проверку. Остальные поля сохраняют собственное состояние.",
+          "Removes the selected row and cancels its validation. Other controls retain their state."
+        ],
+        "errors": [
+          "Несуществующий индекс даёт `Err`.",
+          "An out-of-range index produces `Err`."
+        ]
+      },
+      "FieldList.move": {
+        "params": {
+          "from": [
+            "Исходный индекс с нуля.",
+            "Original zero-based index."
+          ],
+          "to": [
+            "Новый индекс в пределах списка. Равенство с `from` ничего не меняет.",
+            "New index within the list. Matching `from` leaves the list unchanged."
+          ]
+        },
+        "returns": [
+          "Переносит существующий объект строки с его вводом и ошибками. Промежуточные строки сдвигаются.",
+          "Moves the existing row control together with its input and errors. Rows in between shift."
+        ],
+        "errors": [
+          "Несуществующий индекс даёт `Err`.",
+          "An out-of-range index produces `Err`."
+        ]
+      },
+      "FieldList.swap": {
+        "params": {
+          "first": [
+            "Индекс первой строки с нуля.",
+            "Zero-based index of the first row."
+          ],
+          "second": [
+            "Индекс второй строки с нуля.",
+            "Zero-based index of the second row."
+          ]
+        },
+        "returns": [
+          "Меняет местами два объекта строк вместе с их состоянием. Прочие строки сохраняют позиции.",
+          "Exchanges two row controls with their state. Other rows keep their positions."
+        ],
+        "errors": [
+          "Несуществующий индекс даёт `Err`.",
+          "An out-of-range index produces `Err`."
+        ]
+      },
+      "FieldList.get_length": {
+        "returns": [
+          "Текущее число строк, включая незаполненные и не прошедшие проверку.",
+          "Current row count, including empty and invalid rows."
+        ]
+      },
+      "FieldList.pop": {
+        "returns": [
+          "Удаляет последнюю строку. Пустой список даёт `Ok` без изменений. Результат сообщает об успехе записи, удалённое значение прочитайте заранее.",
+          "Removes the last row. An empty list returns `Ok` unchanged. Read the old value first if needed, since the result reports write success."
+        ]
+      },
+      "FieldList.clear": {
+        "returns": [
+          "Удаляет текущие элементы и отменяет их проверки. Сохранённый снимок остаётся доступен для `reset()`.",
+          "Removes the current entries and cancels their checks. The saved snapshot is still available to `reset()`."
+        ]
+      },
+      "ShapeField.clear": {
+        "returns": [
+          "Удаляет текущие элементы и отменяет их проверки. Сохранённый снимок остаётся доступен для `reset()`.",
+          "Removes the current entries and cancels their checks. The saved snapshot is still available to `reset()`."
+        ]
+      },
+      "ShapeField.get_value": {
+        "returns": [
+          "Текущая таблица значений по ключам. Для получения самого поля используйте `get(key)`.",
+          "Current map of values by key. Use `get(key)` for a field handle."
+        ]
+      },
+      "ShapeField.set_value": {
+        "params": {
+          "value": [
+            "Все новые ключи и значения.",
+            "All new keys and values."
+          ]
+        },
+        "returns": [
+          "Присваивание `shape.value` обновляет всю таблицу. Для отказоустойчивой записи используйте `fill`.",
+          "Assigning `shape.value` updates the whole map. Use `fill` to handle write failures."
+        ]
+      },
+      "ShapeField.get_errors": {
+        "returns": [
+          "Сигнал с общими сообщениями и ошибками полей в порядке ключей.",
+          "Signal of collection messages and field errors in key order."
+        ]
+      },
+      "ShapeField.get": {
+        "params": {
+          "key": [
+            "Строковый ключ атрибута.",
+            "String attribute key."
+          ]
+        },
+        "returns": [
+          "Поле с этим именем или `null`. Для чтения данных без объекта поля используйте `shape.value.get(key)`.",
+          "The named field or `null`. Use `shape.value.get(key)` to read only the data."
+        ]
+      },
+      "ShapeField.add": {
+        "params": {
+          "key": [
+            "Строковый ключ атрибута.",
+            "String attribute key."
+          ],
+          "item": [
+            "Готовое поле с собственными правилами и значением.",
+            "Existing field with its own rules and value."
+          ]
+        },
+        "returns": [
+          "Добавляет поле под новым именем в конец коллекции.",
+          "Appends a field under a new name."
+        ],
+        "errors": [
+          "Дубликат имени или превышение 4096 полей возвращает `Err`.",
+          "Duplicate keys and more than 4,096 fields produce `Err`."
+        ]
+      },
+      "ShapeField.set": {
+        "params": {
+          "key": [
+            "Строковый ключ атрибута.",
+            "String attribute key."
+          ],
+          "value": [
+            "Значение до нормализации полем.",
+            "Value before field normalization."
+          ]
+        },
+        "returns": [
+          "Обновляет значение существующего поля или вызывает фабрику для нового ключа.",
+          "Updates an existing field’s value or runs the factory for a new key."
+        ],
+        "errors": [
+          "При превышении 4096 элементов возвращает `Err`.",
+          "Exceeding 4,096 entries returns `Err`."
+        ]
+      },
+      "ShapeField.replace": {
+        "params": {
+          "key": [
+            "Строковый ключ атрибута.",
+            "String attribute key."
+          ],
+          "item": [
+            "Готовое поле с собственными правилами и значением.",
+            "Existing field with its own rules and value."
+          ]
+        },
+        "returns": [
+          "Сохраняет позицию ключа, отменяет старую проверку и заменяет само поле вместе с правилами.",
+          "Keeps the key position, cancels existing validation and replaces the control and its rules."
+        ],
+        "errors": [
+          "При неизвестном ключе возвращает `Err`.",
+          "An unknown key returns `Err`."
+        ]
+      },
+      "ShapeField.remove": {
+        "params": {
+          "key": [
+            "Строковый ключ атрибута.",
+            "String attribute key."
+          ]
+        },
+        "returns": [
+          "Убирает ключ и связанное с ним поле, отменяя незавершённую проверку.",
+          "Removes the key and its field, cancelling any outstanding validation."
+        ],
+        "errors": [
+          "При неизвестном ключе возвращает `Err`.",
+          "An unknown key returns `Err`."
+        ]
+      },
+      "ShapeField.fill": {
+        "params": {
+          "values": [
+            "Новый полный набор атрибутов. Для правки одного ключа используйте `set`.",
+            "Complete replacement attributes. Use `set` to edit one key."
+          ]
+        },
+        "returns": [
+          "Обновляет поля с совпадающими ключами, создаёт новые и удаляет отсутствующие. Итоговый порядок ключей определяется входной таблицей.",
+          "Updates fields with matching keys, creates new ones and drops missing entries. The incoming map determines the resulting key order."
+        ],
+        "errors": [
+          "При превышении 4096 элементов возвращает `Err`.",
+          "Exceeding 4,096 entries returns `Err`."
+        ]
+      },
+      "ShapeField.applyValue": {
+        "params": {
+          "value": [
+            "Полный набор ключей и значений.",
+            "Full set of keys and values."
+          ],
+          "path": [
+            "Служебный путь из обращения к свойству. В прикладном коде используйте обычную точку, путь подставит компилятор.",
+            "Internal path derived from property access. Use dot syntax in application code. The compiler supplies this argument."
+          ]
+        },
+        "returns": [
+          "Применяет таблицу целиком через `fill`. Ключи сопоставляются по имени.",
+          "Applies the entire map via `fill`. Keys are matched by name."
+        ]
+      },
+      "ShapeField.setErrors": {
+        "params": {
+          "errors": [
+            "Сообщение или список для коллекции в целом. Пустые строки отбрасываются.",
+            "Message or message list for the collection itself. Empty strings are discarded."
+          ]
+        },
+        "returns": [
+          "Заменяет сообщения коллекции. Для сообщения у одного поля получите его по ключу.",
+          "Replaces collection messages. Look up a field by key to report a field-specific error."
+        ]
+      },
+      "step": {
+        "params": {
+          "id": [
+            "Уникальное непустое имя для переходов и истории.",
+            "Unique nonempty name used for navigation and history."
+          ],
+          "form": [
+            "Контрол шага, который мастер проверит перед переходом вперёд.",
+            "The step control validated by the wizard before moving forward."
+          ]
+        },
+        "returns": [
+          "Шаг мастера, который видим всегда. Для условного шага создайте `Step` с собственным сигналом `visible`.",
+          "An always-visible wizard step. For conditional visibility create a `Step` with a custom `visible` signal."
+        ]
+      },
+      "createWizard": {
+        "params": {
+          "steps": [
+            "От 1 до 256 шагов в порядке прохождения.",
+            "Between 1 and 256 steps in navigation order."
+          ]
+        },
+        "returns": [
+          "Мастер с текущим шагом и списками посещённых и завершённых шагов. Начинает с первого видимого шага. Если всё скрыто, `currentId` равен `null`.",
+          "A wizard with a current step and lists of visited and completed steps. It starts at the first visible step. With all steps hidden `currentId` is `null`."
+        ],
+        "errors": [
+          "Пустой список, более 256 шагов, пустые или повторяющиеся идентификаторы вызывают `panic`.",
+          "An empty list, more than 256 steps, empty IDs or duplicate IDs panic."
+        ]
+      },
+      "Wizard.start": {
+        "returns": [
+          "Записывает текущий видимый шаг в `visitedIds` без дублей. Если шагов не видно, возвращает `Ok` без изменений.",
+          "Records the current visible step in `visitedIds` without duplicates. With no visible steps, returns `Ok` unchanged."
+        ]
+      },
+      "Wizard.goTo": {
+        "params": {
+          "id": [
+            "Имя нужного шага. Скрытая или неизвестная цель даёт `Ok(false)`.",
+            "Destination ID. A hidden or missing step yields `Ok(false)`."
+          ]
+        },
+        "returns": [
+          "Для перехода вперёд проверяет видимые шаги от текущего до цели, исключая цель. Назад можно вернуться без проверки. Более новый переход отменяет применение старого результата.",
+          "Moving forward validates visible steps from the current one up to, but excluding, the destination. Moving back skips validation. Newer navigation supersedes older results."
+        ],
+        "errors": [
+          "`Ok(false)` означает, что переход не состоялся. `Err` сообщает о сбое изменения состояния мастера.",
+          "`Ok(false)` means no navigation occurred. `Err` reports a wizard state update failure."
+        ]
+      },
+      "Wizard.next": {
+        "returns": [
+          "Открывает следующий видимый шаг после проверки текущего. При ошибке ввода или на последнем шаге возвращает `Ok(false)`.",
+          "Opens the next visible step after validating this one. Invalid input or being on the last step yields `Ok(false)`."
+        ],
+        "errors": [
+          "`Ok(false)` означает, что переход не состоялся. `Err` сообщает о сбое изменения состояния мастера.",
+          "`Ok(false)` means no navigation occurred. `Err` reports a wizard state update failure."
+        ]
+      },
+      "Wizard.back": {
+        "returns": [
+          "Возвращается к предыдущему видимому шагу без проверки и сброса данных. Перед первым шагом возвращает `Ok(false)`.",
+          "Goes to the previous visible step without validation or reset. At the first step it returns `Ok(false)`."
+        ],
+        "errors": [
+          "`Ok(false)` означает, что переход не состоялся. `Err` сообщает о сбое изменения состояния мастера.",
+          "`Ok(false)` means no navigation occurred. `Err` reports a wizard state update failure."
+        ]
+      },
+      "Wizard.complete": {
+        "returns": [
+          "Повторно проверяет все видимые шаги и при успехе обновляет `completedIds`. Отправку данных выполните отдельно после `Ok(true)`.",
+          "Validates every visible step again and updates `completedIds` on success. Submit the data separately after `Ok(true)`."
+        ],
+        "errors": [
+          "Отказ проверки или смена шага во время проверки даёт `Ok(false)`. Ошибка записи состояния даёт `Err`.",
+          "A failed check or superseding navigation yields `Ok(false)`. A state write failure produces `Err`."
+        ]
+      },
+      "Wizard.reset": {
+        "returns": [
+          "По очереди сбрасывает все шаги, в том числе скрытые. Затем очищает историю и возвращает выбор к первому видимому шагу.",
+          "Resets every step in sequence, including hidden ones. Then clears navigation history and returns to the first visible step."
+        ],
+        "errors": [
+          "Останавливается при первом `Err`. Предыдущие шаги могли уже сброситься.",
+          "Stops at the first `Err`. Earlier steps may already be reset."
+        ]
+      }
+    }
   }
 }

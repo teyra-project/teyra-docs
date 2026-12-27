@@ -1,0 +1,19 @@
+import { field, shapeField } from "std/forms";
+import { expect } from "std/testing";
+
+test "restore saved product attributes including removed keys" {
+    const attributes = shapeField<string>();
+    attributes.set("color", "green")?;
+    attributes.add("size", field("M"))?;
+    attributes.forceUpdateSnapshot()?;
+
+    attributes.remove("color")?;
+    attributes.replace("size", field("XL"))?;
+    expect(attributes.value.get("size") ?? "").toBe("XL");
+    expect(attributes.changed()).toBeTrue();
+
+    attributes.reset()?;
+    expect(attributes.value.get("color") ?? "").toBe("green");
+    expect(attributes.value.get("size") ?? "").toBe("M");
+    expect(attributes.changed()).toBeFalse();
+}

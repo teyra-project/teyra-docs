@@ -136,5 +136,264 @@
       "Two rows survive cancellation. Retrying keeps one copy of `Music` and appends `Art`. Refresh returns to page one."
     ],
     "guide": "state/query"
+  },
+  {
+    "module": "std/forms",
+    "symbols": [
+      "form",
+      "fieldType",
+      "FieldType.normalize",
+      "FieldType.validate",
+      "FieldType.create",
+      "group",
+      "RecordForm.setValues",
+      "RecordForm.setErrors",
+      "RecordForm.get_firstError",
+      "RecordForm.clearErrors",
+      "FieldGroup.reset"
+    ],
+    "question": [
+      "Как переиспользовать правила для имени и фамилии и показать ошибку сервера?",
+      "How can first and last names share rules while showing server errors?"
+    ],
+    "answer": [
+      "Соберите фабрику `fieldType` и создайте по полю для каждого имени. Объедините поля через `group`. Передайте ответ сервера в `setErrors` с теми же ключами, что у значений. Когда сообщение больше не актуально, вызовите `clearErrors()`.",
+      "Create a `fieldType` definition, then a separate field for each name. Combine them in a `group`. Pass server errors to `setErrors` using the same keys as the values. Call `clearErrors()` when the response no longer applies."
+    ],
+    "file": "main/form-profile-test.te",
+    "expect": [
+      "Пробелы вокруг Ada удаляются. `firstError` содержит `Already taken`. Сброс группы очищает оба имени и сохраняет переключатель за её пределами.",
+      "Whitespace around Ada is trimmed. `firstError` reads `Already taken`. Resetting the group clears both names while leaving the unrelated toggle on."
+    ],
+    "guide": "state/forms"
+  },
+  {
+    "module": "std/forms",
+    "symbols": [
+      "form",
+      "RecordForm.get_values",
+      "RecordForm.set_values",
+      "RecordForm.setValues",
+      "RecordForm.changed",
+      "RecordForm.submit",
+      "RecordForm.forceUpdateSnapshot",
+      "RecordForm.tryReset",
+      "RecordForm.reset",
+      "RecordForm.get_firstError"
+    ],
+    "question": [
+      "Как сверить два адреса до отправки и вернуться к сохранённым данным?",
+      "How do I compare two email fields before submitting and restore the saved data?"
+    ],
+    "answer": [
+      "Настройте общее правило в `RecordFormOptions`. Для отдельных правок используйте `setValues` или запись через точку. После успешного `submit()` сохраните снимок. При присваивании всей записи пропущенные поля получат значения по умолчанию из `Contact`.",
+      "Set a cross-field rule in `RecordFormOptions`. Use `setValues` or dot assignments for individual edits. Save a snapshot after `submit()` succeeds. Assigning the entire record restores omitted fields to the defaults defined by `Contact`."
+    ],
+    "file": "main/recipe-state-contact-test.te",
+    "expect": [
+      "Разные адреса блокируют отправку. Сброс одного переключателя сохраняет адрес. Полный сброс возвращает принятую версию после замены записи.",
+      "Mismatched addresses block submission. Resetting only the toggle preserves the email. A full reset recovers the saved version after whole-record replacement."
+    ],
+    "guide": "state/forms"
+  },
+  {
+    "module": "std/forms",
+    "symbols": [
+      "defineField",
+      "field",
+      "form",
+      "FieldGroup.get_fields",
+      "RecordForm.get_fields",
+      "RecordForm.trySetValues",
+      "Field.fill"
+    ],
+    "question": [
+      "Как редактировать часы и минуты, а сохранять одно число?",
+      "How can I edit hours and minutes but save a single number?"
+    ],
+    "answer": [
+      "В `defineField` свяжите два поля с общим значением в минутах. Первое преобразование собирает число, второе распределяет его по полям. При отказе от отрицательного значения `trySetValues` откатывает и другие записи этой операции.",
+      "Use `defineField` to expose two fields as a duration in minutes. One function combines the parts and the other splits a total back into fields. Rejecting a negative duration rolls back the other edits in the same `trySetValues` operation."
+    ],
+    "file": "main/recipe-state-duration-test.te",
+    "expect": [
+      "75 минут отображаются как 1 час 15 минут. Правка минут до 20 даёт 80. Отклонённая запись сохраняет и 80, и исходное название.",
+      "75 minutes appears as 1 hour 15 minutes. Editing the minutes to 20 gives 80. A rejected write preserves both 80 and the original title."
+    ],
+    "guide": "state/forms"
+  },
+  {
+    "module": "std/forms",
+    "symbols": [
+      "fieldType",
+      "FieldType.validateAsync",
+      "Field.bind",
+      "Field.focus",
+      "Field.blur",
+      "Field.validate",
+      "Field.setErrors",
+      "Field.get_isTouched",
+      "Field.get_innerErrors",
+      "Field.get_outerErrors",
+      "Field.clearOuterErrors",
+      "Field.valid"
+    ],
+    "question": [
+      "Как проверить имя асинхронно и отделить подсказку поля от ошибки сохранения?",
+      "How can I check a username asynchronously and distinguish it from a save error?"
+    ],
+    "answer": [
+      "Добавьте асинхронное правило после локального. В примере оно имитирует проверку занятости. Подключите редактор через `bind`, сообщайте полю о фокусе. `Ok(false)` означает, что проверка выполнилась и имя не подходит. Отказ при сохранении задайте через `setErrors`.",
+      "Add an async rule after local validation. The example simulates a name availability check. Connect the editor via `bind` and forward focus changes. `Ok(false)` means validation ran but the name is invalid. Use `setErrors` for a save rejection."
+    ],
+    "file": "main/recipe-state-username-test.te",
+    "expect": [
+      "У имени `admin` появляется внутренняя ошибка. После правки на `ada` поле проходит правило. Внешнюю ошибку можно показать и очистить отдельно.",
+      "The name `admin` triggers an internal error. Editing it to `ada` passes validation. A separate external message can be displayed and cleared."
+    ],
+    "guide": "state/forms"
+  },
+  {
+    "module": "std/forms",
+    "symbols": [
+      "arrayField",
+      "FieldList.push",
+      "FieldList.insert",
+      "FieldList.swap",
+      "FieldList.replace",
+      "FieldList.validate",
+      "FieldList.messages",
+      "FieldList.valid",
+      "FieldList.forceUpdateSnapshot",
+      "FieldList.clear",
+      "FieldList.reset",
+      "FieldList.changed"
+    ],
+    "question": [
+      "Как проверить список тегов и сохранить их порядок?",
+      "How do I validate a tag list and save its order?"
+    ],
+    "answer": [
+      "Передайте общую фабрику в `arrayField`. Для исправления строки создайте замену по индексу. Переставляйте элементы через `swap`, затем обновите снимок после успешной проверки.",
+      "Pass a shared factory into `arrayField`. Replace the invalid row by index. Reorder entries using `swap` and update the snapshot after successful validation."
+    ],
+    "file": "main/recipe-state-tags-test.te",
+    "expect": [
+      "Тег из пробелов после нормализации даёт ошибку. После исправления, перестановки и сброса восстановлен порядок `Maps,Food,Travel`.",
+      "A whitespace-only tag fails after normalization. After correction and reordering, reset restores the saved order `Maps,Food,Travel`."
+    ],
+    "guide": "state/forms"
+  },
+  {
+    "module": "std/forms",
+    "symbols": [
+      "arrayFieldBy",
+      "group",
+      "FieldGroup.setErrors",
+      "FieldGroup.get_firstError",
+      "FieldList.unshift",
+      "FieldList.move",
+      "FieldList.remove",
+      "FieldList.reset",
+      "FieldList.get_length"
+    ],
+    "question": [
+      "Как сохранить ввод и ошибку на нужной строке при сортировке контактов?",
+      "How do I keep edits and errors with the correct contact after reordering?"
+    ],
+    "answer": [
+      "Создавайте группу на каждую строку через `arrayFieldBy`. Для перестановки вызывайте `move` у списка. Он меняет положение объекта строки вместе с полями. Внешняя ссылка на контакт остаётся действующей.",
+      "Use `arrayFieldBy` to create one group per row. Call `move` on the list to move a row together with its controls. An existing handle to that contact remains usable."
+    ],
+    "file": "main/recipe-state-contacts-test.te",
+    "expect": [
+      "При вставке и переносе ошибка телефона остаётся у Ada. У Sam ошибок нет. После удаления Ada сброс возвращает её исходную строку.",
+      "The phone error stays with Ada after insertion and movement. Sam has no error. After Ada is removed, resetting restores her original row."
+    ],
+    "guide": "state/forms"
+  },
+  {
+    "module": "std/forms",
+    "symbols": [
+      "shapeField",
+      "ShapeField.set",
+      "ShapeField.add",
+      "ShapeField.replace",
+      "ShapeField.remove",
+      "ShapeField.get_value",
+      "ShapeField.changed",
+      "ShapeField.forceUpdateSnapshot",
+      "ShapeField.reset"
+    ],
+    "question": [
+      "Как редактировать атрибуты товара, если ключи приходят с сервера?",
+      "How do I edit product attributes when the keys arrive from a server?"
+    ],
+    "answer": [
+      "Заведите `shapeField` для полей одного типа. Используйте `set` для значения, `add` и `replace` для целого объекта поля. Сохраните снимок набора перед редактированием.",
+      "Use `shapeField` for controls of one type. Call `set` to write a value and `add` or `replace` to supply a whole field. Snapshot the collection before editing."
+    ],
+    "file": "main/recipe-state-attributes-test.te",
+    "expect": [
+      "После удаления цвета и замены размера `reset()` восстанавливает и ключ `color`, и прежний размер M.",
+      "After deleting the color and replacing the size, `reset()` restores both the `color` key and the previous size M."
+    ],
+    "guide": "state/forms"
+  },
+  {
+    "module": "std/forms",
+    "symbols": [
+      "createField",
+      "control",
+      "createForm",
+      "Form.trySetValues",
+      "Form.setValues",
+      "Form.setErrors",
+      "Form.get_errors",
+      "FormErrors.get",
+      "Form.submit",
+      "Form.clearErrors"
+    ],
+    "question": [
+      "Как объединить уже существующие поля, если данные собирает свой адаптер?",
+      "How can I combine existing controls with a custom data adapter?"
+    ],
+    "answer": [
+      "Передайте общие контролы в `createForm`. `values` собирает запись, `fill` пишет её обратно. Возврат `Err` из `fill` откатит даже уже установленный переключатель. Ошибки сервера храните на форме через `setErrors`.",
+      "Pass the existing controls to `createForm`. The `values` reader builds a record and `fill` writes it back. Returning `Err` from `fill` rolls back even a toggle already changed. Use `setErrors` to keep server messages on the form."
+    ],
+    "file": "main/recipe-state-adapter-test.te",
+    "expect": [
+      "Час 24 отклонён без изменения переключателя. Час 10 попадает в исходное поле. Отправка возможна после очистки внешней ошибки.",
+      "Hour 24 is rejected without changing the toggle. Hour 10 updates the original field. Submission succeeds once the external error is cleared."
+    ],
+    "guide": "state/forms"
+  },
+  {
+    "module": "std/forms",
+    "symbols": [
+      "step",
+      "createWizard",
+      "Wizard.start",
+      "Wizard.next",
+      "Wizard.back",
+      "Wizard.goTo",
+      "Wizard.complete",
+      "Wizard.reset"
+    ],
+    "question": [
+      "Как заблокировать переход к доставке, пока не указан город?",
+      "How do I block the delivery step until a city is supplied?"
+    ],
+    "answer": [
+      "Передайте формы шагов в `createWizard`. Проверяйте результат `await next()` при продвижении. Для возврата используйте `back()`, для перехода по имени — `goTo`. `complete()` повторно проверяет видимые шаги. После успеха можно отправить заказ.",
+      "Pass the step forms to `createWizard`. Check the result of `await next()` when advancing. Use `back()` to return and `goTo` for a named step. `complete()` revalidates visible steps. After success you can submit the order."
+    ],
+    "file": "main/recipe-state-wizard-test.te",
+    "expect": [
+      "Пустой город оставляет пользователя на адресе. После ввода Lisbon доступны оба шага. `reset()` выключает срочную доставку и очищает историю.",
+      "An empty city keeps the user on the address step. Entering Lisbon unlocks both steps. `reset()` clears express delivery and the visit history."
+    ],
+    "guide": "state/forms"
   }
 ]

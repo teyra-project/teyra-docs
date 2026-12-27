@@ -1,0 +1,31 @@
+import { defineField, field, form } from "std/forms";
+import { expect } from "std/testing";
+
+test "edit hours and minutes but save a single duration" {
+    const duration = defineField(
+        { hours: field(0), minutes: field(30) },
+        parts => parts.hours.value * 60 + parts.minutes.value,
+        (parts, total) => {
+            if total < 0 {
+                return Err("Negative duration");
+            }
+
+            parts.hours.fill(total / 60)?;
+            return parts.minutes.fill(total % 60);
+        }
+    );
+    const meeting = form({ title: "Lunch", duration });
+
+    meeting.values.duration = 75;
+    const parts = meeting.fields.duration.fields;
+    expect(parts.hours.value).toBe(1);
+    expect(parts.minutes.value).toBe(15);
+
+    parts.minutes.value = 20;
+    expect(meeting.values.duration).toBe(80);
+
+    const rejected = meeting.trySetValues({ title: "New", duration: -1 });
+    expect(rejected).toBeErr();
+    expect(meeting.values.title).toBe("Lunch");
+    expect(meeting.values.duration).toBe(80);
+}

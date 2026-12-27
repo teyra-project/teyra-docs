@@ -1,0 +1,28 @@
+import { arrayField, fieldType } from "std/forms";
+import { expect } from "std/testing";
+import { trim } from "std/text";
+
+test "reject an empty tag and save a new order" {
+    const tag = fieldType<string>()
+        .normalize(text => trim(text))
+        .validate(text => text.length == 0 ? ["Enter a tag"] : []);
+    const tags = arrayField(["Travel"], tag);
+
+    tags.push("  ")?;
+    expect(await tags.validate()).toBeOk();
+    expect(tags.valid()).toBeFalse();
+    expect(tags.messages()[0]).toBe("Enter a tag");
+
+    tags.replace(1, " Maps ")?;
+    tags.insert(1, "Food")?;
+    tags.swap(0, 2)?;
+    expect(await tags.validate()).toBeOk();
+    expect(tags.valid()).toBeTrue();
+    expect(tags.value.join(",")).toBe("Maps,Food,Travel");
+
+    tags.forceUpdateSnapshot()?;
+    tags.clear()?;
+    tags.reset()?;
+    expect(tags.length).toBe(3);
+    expect(tags.changed()).toBeFalse();
+}

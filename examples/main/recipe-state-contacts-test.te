@@ -1,0 +1,27 @@
+import { arrayFieldBy, group } from "std/forms";
+import { expect } from "std/testing";
+
+struct Contact {
+    name: string;
+    phone: string = "";
+}
+
+test "keep a validation message with the right row" {
+    const contacts = arrayFieldBy([new Contact { name: "Ada" }], data => group(data));
+    const ada = contacts.items.value[0];
+    ada.fields.phone.value = "12";
+    ada.setErrors({ phone: "Too short" });
+
+    contacts.unshift(new Contact { name: "Sam" })?;
+    expect(contacts.value[1].phone).toBe("12");
+    contacts.move(1, 0)?;
+    expect(contacts.items.value[0].firstError ?? "").toBe("Too short");
+    expect(contacts.items.value[1].valid()).toBeTrue();
+
+    contacts.remove(0)?;
+    expect(contacts.value[0].name).toBe("Sam");
+    contacts.reset()?;
+    expect(contacts.length).toBe(1);
+    expect(contacts.value[0].name).toBe("Ada");
+    expect(ada.fields.phone.value).toBe("");
+}
