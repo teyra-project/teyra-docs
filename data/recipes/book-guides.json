@@ -993,5 +993,24 @@
       "The template produces `Date 03.05.2026`. Literal replacement keeps `Date $3.$2.$1`. A limit of 4 makes the full date input fail."
     ],
     "file": "regex-groups-test.te"
+  },
+  {
+    "module": "std/text",
+    "symbols": [
+      "split"
+    ],
+    "question": [
+      "Как получить первые две части строки и отбросить остаток?",
+      "How do I keep just the first two parts of a string?"
+    ],
+    "answer": [
+      "Сравните `split(&path, \"/\")` и `split(&path, \"/\", 2)`. Третий аргумент ограничивает число элементов результата. Последний элемент содержит только свою часть строки.",
+      "Compare `split(&path, \"/\")` with `split(&path, \"/\", 2)`. The third argument limits the number of output items. The last item contains only its own segment."
+    ],
+    "expect": [
+      "Для `photos/2026/winter.jpg` полный массив содержит три части и заканчивается на `winter.jpg`. С лимитом `2` получаются `photos` и `2026`. Лимит `0` даёт пустой массив.",
+      "For `photos/2026/winter.jpg` the full array has three items ending in `winter.jpg`. A limit of `2` gives `photos` and `2026`. A limit of `0` gives an empty array."
+    ],
+    "file": "read-api.te"
   }
 ]
