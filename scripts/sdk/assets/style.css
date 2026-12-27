@@ -123,7 +123,7 @@ p code, .api-doc code { color: var(--accent); background: var(--panel); padding:
 .api-types code { font-size: .9rem; }
 .snippet { margin-block: 1rem; border: 1px solid var(--border); border-radius: 9px; background: var(--panel); overflow: hidden; }
 .code-head { display: flex; flex-wrap: wrap; gap: .4rem .85rem; align-items: center; min-height: 2.35rem; padding: .32rem 1rem; font: 500 .8rem/1.4 system-ui,sans-serif; color: var(--muted); background: var(--header); border-bottom: 1px solid var(--border); }
-.code-head a { text-decoration: none; }
+.code-head .sample-source { overflow-wrap: anywhere; min-width: 0; }
 .code-head button { font: inherit; padding: .1rem .3rem; background: none; border: none; border-radius: 4px; margin-left: auto; color: var(--link); }
 .code-head button:hover { text-decoration: underline; }
 .code-head .passed { color: var(--check); }

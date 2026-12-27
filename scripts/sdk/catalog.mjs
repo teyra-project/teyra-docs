@@ -285,12 +285,21 @@ function resolveSymbol(name, moduleName, modules, parsed, seen = new Set()) {
   }
 }
 
+// Signature text is a source slice. Ignore layout and comments when comparing
+// editions, but keep token boundaries and literal contents (including spaces).
+// The rendered declaration still uses the source for the selected edition.
+export function signatureShape(signature) {
+  if (signature == null) return null;
+  const tokens = signature.match(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`|\/\/[^\n]*|\/\*[\s\S]*?\*\/|[\p{L}\p{N}_]+|[^\s]/gu) ?? [];
+  return JSON.stringify(tokens.filter(t => !t.startsWith('//') && !t.startsWith('/*')));
+}
+
 function normalize(variants, allowed) {
   const collapsed = new Map();
   for (const candidate of variants) {
     const variant = { ...candidate, mask: candidate.mask & allowed };
     if (!variant.mask) continue;
-    const key = JSON.stringify([variant.kind, variant.signature, variant.definingModule, variant.importName]);
+    const key = JSON.stringify([variant.kind, signatureShape(variant.signature), variant.definingModule, variant.importName]);
     const previous = collapsed.get(key);
     if (previous) previous.mask |= variant.mask;
     else collapsed.set(key, variant);
@@ -302,7 +311,7 @@ function apiItem(name, preview, development) {
   const byDeclaration = new Map();
   for (const [versions, values] of [[2, development], [1, preview]]) {
     for (const value of values) {
-      const signature = JSON.stringify([value.kind, value.signature, value.doc, value.mask, value.definingModule, value.importName]);
+      const signature = JSON.stringify([value.kind, signatureShape(value.signature), value.mask, value.definingModule, value.importName]);
       const previous = byDeclaration.get(signature);
       if (previous) {
         previous.versions |= versions;
@@ -320,8 +329,8 @@ function apiItem(name, preview, development) {
 function standardItem(name, preview, current) {
   const variants = current.map(value => {
     const published = preview.find(item =>
-      item.kind === value.kind && item.signature === value.signature &&
-      item.mask === value.mask && item.definingModule === value.definingModule &&
+      item.kind === value.kind && signatureShape(item.signature) === signatureShape(value.signature) &&
+      (item.mask & value.mask) === value.mask && item.definingModule === value.definingModule &&
       item.importName === value.importName
     );
     if (!published) return { ...value, versions: 2 };

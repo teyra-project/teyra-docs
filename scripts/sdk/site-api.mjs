@@ -5,7 +5,7 @@ import { pageLink } from '../../docs/.vitepress/sections.mjs';
 import { site } from '../../landing/src/site.mjs';
 import { descriptions, groupFor, groups, guideFor } from './groups.mjs';
 
-import { prepare, renderCall, escape, id, codeBlock, sourceUrl, inline } from './render-calls.mjs';
+import { prepare, renderCall, escape, id, codeBlock, sourceLocation, inline } from './render-calls.mjs';
 import { importFor, isFunction, callKey } from './call-examples.mjs';
 
 const base = new URL(site.url);
@@ -30,7 +30,7 @@ const text = {
     search: 'Поиск по имени, типу или назначению', placeholder: 'Например, графема, Field.bind() или std/net',
     version: 'Версия', allVersions: 'Все версии', allSystems: 'Все цели', overload: 'Вариант',
     onPage: 'В этом модуле', onPagePlaceholder: 'Имя, тип или назначение', toIndex: 'К началу модуля',
-    scope: 'Без пометки версии объявление есть и в Preview, и в main. Примеры вызова проверены на исходниках main. Разверните пример с типами, чтобы увидеть контекст.',
+    scope: 'Без пометки версии объявление доступно и в Preview, и в main. Метка main указывает на версию в разработке. Примеры вызовов проверены компилятором из этого снимка. Путь и номер строки относятся к указанной версии SDK.',
     filtered: 'Найдено', empty: 'Совпадений нет', more: 'Показать ещё', loadFail: 'Индекс поиска недоступен. Откройте модуль из списка ниже.',
     import: 'Импорт', declarations: 'Объявления', section: 'Разделы', targets: 'Цели', source: 'Объявлено в', code: 'Исходник',
     targetNote: 'Цели показывают, где доступно объявление. Для запуска могут потребоваться системные библиотеки, разрешения или SDK.',
@@ -45,7 +45,7 @@ const text = {
     search: 'Search by name, type, or purpose', placeholder: 'Try grapheme, Field.bind() or std/net',
     version: 'Version', allVersions: 'All versions', allSystems: 'All targets', overload: 'Variant',
     onPage: 'In this module', onPagePlaceholder: 'Name, type or purpose', toIndex: 'Back to module',
-    scope: 'Unmarked declarations are shared by Preview and main. Example calls are checked against main. Expand a typed example to see its context.',
+    scope: 'Unmarked declarations are available in both Preview and main. The main tag marks a development snapshot. Calls are type-checked with that snapshot’s compiler. File locations refer to the indicated version of the SDK.',
     filtered: 'Found', empty: 'No matches', more: 'Show more', loadFail: 'The search index is unavailable. Open a module from the list below.',
     import: 'Import', declarations: 'Declarations', section: 'Sections', targets: 'Targets', source: 'Declared in', code: 'Source',
     targetNote: 'Targets describe where a declaration is available. Runtime use can require system libraries, permissions, or an SDK.',
@@ -243,14 +243,14 @@ function renderVariant(locale, item, variant, module, catalog, context, index) {
     if (origin) code = ' <a href="' + apiHref(locale, ...routeOf(underlying)) + '#' + id(origin.name) + '"><code>' + escape(origin.name) + '</code></a>';
     originParts.push(copy.source + ' ' + moduleLink(locale, underlying) + code);
   }
-  const source = (ref, path, line, label) => {
-    if (!ref || !path || !line) return;
-    originParts.push('<a href="' + escape(sourceUrl(ref, path, line)) + '">' + copy.code + ' · ' + escape(label) + ' ↗</a>');
+  const main = variant.versions & 2 ? sourceLocation(variant.source, variant.line) : '';
+  const preview = variant.versions & 1
+    ? sourceLocation(variant.previewSource ?? variant.source, variant.previewLine ?? variant.line) : '';
+  const source = (label, location) => {
+    originParts.push(escape(label) + ' · <code>' + escape(location) + '</code>');
   };
-  if (variant.versions & 2) source(catalog.revision, variant.source, variant.line, 'main');
-  if (variant.versions & 1) {
-    source(catalog.version, variant.previewSource ?? variant.source, variant.previewLine ?? variant.line, 'Preview');
-  }
+  if (main) source(main === preview ? copy.code : 'main', main);
+  if (preview && main !== preview) source('Preview', preview);
   if (originParts.length) chunks.push('<div class="api-origin origin-links">' + originParts.map(x => '<span>' + x + '</span>').join('') + '</div>');
   chunks.push('</div>');
   return chunks.join('');

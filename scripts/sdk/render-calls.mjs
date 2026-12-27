@@ -7,15 +7,22 @@ import { loadChecks } from './check-calls.mjs';
 export const escape = value => String(value)
   .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 export const id = name => 'item-' + Array.from(name, char => /[A-Za-z0-9_.-]/.test(char) ? char : '~' + char.codePointAt(0).toString(16)).join('');
-export const repository = 'https://github.com/teyra-project/teyra';
-export const sourceUrl = (ref, file, line) =>
-  repository + '/blob/' + encodeURIComponent(ref) + '/' + file.split('/').map(encodeURIComponent).join('/') + '#L' + Number(line);
+// A local snapshot or a private tag has no guaranteed public source URL.
+// Keep locations usable in a matching checkout without leaking build paths.
+export function sourceLocation(file, line) {
+  if (!file || !line) return '';
+  if (!/^(?:native|std|tests|compiler)\/(?:[\w.-]+\/)*[\w.-]+\.te$/.test(file) ||
+      file.includes('..') || !Number.isSafeInteger(line) || line < 1) {
+    throw new Error('Invalid relative SDK source location');
+  }
+  return file + ':' + line;
+}
 
 const labels = {
   ru: {
     callback: 'Вызов со стороны нативного кода', callbackNote: 'Это точка входа для платформы. Пример показывает порядок аргументов. Вызывает её нативный хост с действующим контекстом.',
     rawNote: 'Перед вызовом проверьте требования к адресам, времени жизни данных и потоку выполнения.',
-    signature: 'Сигнатура', usage: 'Пример вызова', fromTest: 'В тестах SDK', context: 'Открыть пример',
+    signature: 'Сигнатура', usage: 'Пример вызова', fromTest: 'В тестах SDK',
     receiver: 'Получатель', inputs: 'Параметры', returns: 'Результат', after: 'После await', errors: 'Ошибка',
     read: 'чтение', write: 'изменение', move: 'передача владения', value: 'по значению',
     optional: 'по умолчанию', generic: 'Параметры типа', checked: 'Типы проверены', more: 'Типы и вызов',
@@ -29,7 +36,7 @@ const labels = {
   en: {
     callback: 'Call from native code', callbackNote: 'This is a platform entry point. The example shows argument order. The native host supplies the live context and invokes it.',
     rawNote: 'Verify address, lifetime and threading requirements before using this operation.',
-    signature: 'Signature', usage: 'Example call', fromTest: 'From the SDK tests', context: 'View in context',
+    signature: 'Signature', usage: 'Example call', fromTest: 'From the SDK tests',
     receiver: 'Receiver', inputs: 'Parameters', returns: 'Return type', after: 'After await', errors: 'Error',
     read: 'read', write: 'mutable', move: 'ownership transfer', value: 'by value',
     optional: 'default', generic: 'Type parameters', checked: 'Type-checked', more: 'Types and usage',
@@ -192,8 +199,8 @@ export function renderCall(locale, m, item, v, catalog, context) {
     parts.push('<details class="typed"><summary>' + t.full + '</summary>' + codeBlock(full, locale, t.full) + '</details>');
   }
   if (sample) {
-    const href = sourceUrl(catalog.revision, sample.file, sample.line);
-    parts.push(codeBlock(sample.code, locale, t.fromTest, '<a href="' + href + '">' + t.context + ' ↗</a>'));
+    const location = sourceLocation(sample.file, sample.line);
+    parts.push(codeBlock(sample.code, locale, t.fromTest, '<span class="sample-source">' + escape(location) + '</span>'));
   }
   if (v.doc && v.doc.trim() !== note.en) {
     parts.push('<details class="source-note"><summary>' + t.source + '</summary><p class="api-doc" lang="en">' + inline(v.doc) + '</p></details>');

@@ -7,9 +7,10 @@ import { noteFor, readNotes } from '../annotations.mjs';
 import { apiHref, readCatalog, variantId, parameterNames } from '../site-api.mjs';
 import { typeIndex, typeList, callForm, importFor } from '../call-examples.mjs';
 import { probe, probeSource } from '../probes.mjs';
-import { highlight, inline, sourceUrl, typedSample } from '../render-calls.mjs';
+import { highlight, inline, sourceLocation, typedSample } from '../render-calls.mjs';
 import { readable } from '../test-examples.mjs';
 import { find } from '../assets/search.mjs';
+import { signatureShape } from '../catalog.mjs';
 
 const catalog = await readCatalog();
 const typeOf = typeIndex(catalog);
@@ -98,7 +99,11 @@ test('rendering keeps markup, links and private fixtures out of snippets', () =>
   assert.equal(inline('`<a>` & `x`'), '<code>&lt;a&gt;</code> &amp; <code>x</code>');
   assert.doesNotMatch(highlight('fn f(x: &T): string => "<script>"; // <b>'), /<script>|<b>/);
   assert.match(highlight('Box<T>', x => x === 'Box' ? '#item-Box' : null), /href="#item-Box"/);
-  assert.equal(sourceUrl('dev/demo', 'std/a b.te', 43).split('/blob/')[1], 'dev%2Fdemo/std/a%20b.te#L43');
+  assert.equal(sourceLocation('std/net/client.te', 43), 'std/net/client.te:43');
+  assert.equal(sourceLocation(null, 0), '');
+  for (const path of ['/home/user/project.te', '../client.te', 'std/../private.te', 'C:\\local.te']) {
+    assert.throws(() => sourceLocation(path, 1), /relative SDK/);
+  }
   assert(readable('name.graphemeAt(1)'));
   for (const example of ['open("/home/u/file")', 'test("PRIVATE KEY")', 'check(a); close(b)', 'call("127.0.0.1")']) {
     assert(!readable(example));
@@ -174,4 +179,14 @@ test('the SDK index omits receivers and distinguishes optional parameters from r
   const { i: reaction } = call('std/reactivity', 'reaction');
   assert(reaction.variants.some(v => parameterNames(v) === 'run,name?,scope?'));
   assert.equal(parameterNames({ kind: 'field', signature: 'Widget.enabled: bool' }), null);
+});
+
+test('Preview matching tolerates wrapping and comments without changing the meaning of an overload', () => {
+  const release = 'export fn run(url:&string,limit:int=3):Result<bool,string>';
+  assert.equal(signatureShape(release),
+    signatureShape('export fn run(\n    url: &string, // optional override\n    limit: int = 3\n): Result<bool, string>'));
+  assert.notEqual(signatureShape(release), signatureShape(release.replace('=3', '=4')));
+  assert.notEqual(signatureShape('fn f(v: &mut T)'), signatureShape('fn f(v: &mutT)'));
+  assert.notEqual(signatureShape('fn f(v: string = "a b")'), signatureShape('fn f(v: string = "ab")'));
+  assert.notEqual(signatureShape('fn f(v: string = "a//b")'), signatureShape('fn f(v: string = "a//c")'));
 });

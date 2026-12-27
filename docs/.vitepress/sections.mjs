@@ -134,6 +134,7 @@ export const sdk = [
     ['background', 'Фоновые задания и перезапуск', 'Background jobs and recovery'],
     ['widgets', 'Виджеты и действия', 'Widgets and intents'],
     ['host', 'Приложение и расширения', 'App and extension hosts'],
+    ['desktop', 'Ссылки, автозапуск и окна', 'Links, launch at login and windows'],
     ['transfers', 'Передача и докачка файлов', 'Resumable transfers'],
     ['documents', 'Выбор и импорт документов', 'Picking and importing documents'],
     ['credentials', 'Хранилище и вход с устройства', 'Credential stores and device sign-in'],
