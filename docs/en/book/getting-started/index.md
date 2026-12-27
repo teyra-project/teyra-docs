@@ -2,7 +2,7 @@
 
 Build a program that prints one line. First run it with `teyra run`, then produce an executable you can launch directly.
 
-The examples use **Teyra Release Preview 7** (`v0.106.0-preview.7`). If you already have Teyra installed, run `teyra self-update` before starting. The [SDK](/en/sdk/) lists the imports, signatures and supported platforms for each library.
+The examples use **Teyra Release Preview 7** (`v0.106.0-preview.7`). The [SDK](/en/sdk/) lists the imports, signatures and supported platforms for each library.
 
 ## 1. Check your tools
 
@@ -25,9 +25,19 @@ teyra --version
 clang --version
 ~~~
 
-The first command checks that your shell can find `teyra`. Both builds used here print `teyra 0.106.0 (release preview)`. That line alone cannot distinguish every build of a release. Use `teyra self-update` to update a Preview installation.
+The first command checks that your shell can find `teyra`. Previews 6 and 7 both print `teyra 0.106.0 (release preview)`.
 
 The second command checks for Clang. Building a native program also requires your platform's system libraries and linker. If you installed Clang in a different location, set the `TEYRA_CLANG` environment variable to its path.
+
+### Check your Preview number and update
+
+If you used the installer on this page, run `teyra self-update --check`. This compares your installation to the Preview channel and leaves your files in place.
+
+- `v0.106.0-preview.7 is up to date` means you already have Preview 7.
+- If you see `is available`, run `teyra self-update`, then repeat `teyra self-update --check`. Restart the language server in your editor to pick up the new version.
+- If you see `installed outside the release channel`, check which executable your shell starts. Run `type -a teyra` in Bash or Zsh, or `Get-Command teyra -All` in PowerShell. Rebuild source installations from the checkout. If you also installed a release, check the order of directories in `PATH`.
+
+When upgrading from Preview 6, see [`take` on a nullable field](/en/book/memory/), [mobile device selection](/en/sdk/ui/app/) and [test coverage](/en/book/testing/).
 
 ## 2. Run the starter project
 
@@ -93,6 +103,6 @@ teyra check example.te --target aarch64-apple-macosx14.0
 
 To check the code for your own system, run `teyra check example.te`. This checks the imports and the function call without running `example`. The [SDK guide](/en/sdk/#reading-the-examples) uses the same function in a program that supplies data and prints the result.
 
-If a diagnostic points to `@embedded:std/` or `@native:native/`, check [known Preview issues](/en/sdk/compatibility/). Match the function, target and source location.
+If a diagnostic points to `@embedded:std/` or `@native:native/`, compare your release with the [tested SDK version](/en/sdk/compatibility/). Open the example for the function and repeat the check with the `--target` it lists.
 
 [Project structure](/en/book/project/) · [Modules and imports](/en/book/modules/) · [Testing and tools](/en/book/testing/)

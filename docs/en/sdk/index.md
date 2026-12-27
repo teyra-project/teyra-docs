@@ -16,7 +16,7 @@ import { data } from '../../.vitepress/guide-index.data.mjs'
 
 These pages describe `main` <code>{{ data.revision || 'local' }}</code> and compare declarations against <code>{{ data.release }}</code>. The output of `teyra --version` can be identical for Preview and a build from source. The search above lets you filter declarations by release and platform.
 
-The installer provides Preview. [Preview compatibility](/en/sdk/compatibility/) lists examples that trigger a type error in the released SDK. A call marked `main · Preview` passed type checking with both editions on the indicated target.
+If you used the [Preview installer](/en/book/getting-started/), run `teyra self-update --check` to check the release. [Preview compatibility](/en/sdk/compatibility/) shows how many examples passed type checking in each version and links to any signatures that differ in the checks. A call marked `main · Preview` passed type checking with both editions on the indicated target.
 
 - **Signature** shows which inputs the function owns, what it borrows and what it returns. The [references chapter](/en/book/references/) explains `&` and `&mut`.
 - **Call** shows how to write an expression. Supply variables such as `request` and `session` from your program. Expand the full example for types and imports.
