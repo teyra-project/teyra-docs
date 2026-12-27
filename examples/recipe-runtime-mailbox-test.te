@@ -1,0 +1,25 @@
+import {
+    RetainedCallbackMailbox,
+    closeRetainedCallbackMailbox,
+    recordRetainedCallback,
+    retainedCallbackMailboxContext
+} from "std/retained_callback_mailbox";
+import { expect } from "std/testing";
+
+test "account for events dropped before the next poll" {
+    const inbox = RetainedCallbackMailbox.make(u64(2))?;
+    defer {
+        unsafe closeRetainedCallbackMailbox(inbox);
+    }
+
+    for (let id = 1; id <= 3; id += 1) {
+        const context = unsafe retainedCallbackMailboxContext(inbox);
+        unsafe recordRetainedCallback(u32(id), context);
+    }
+
+    const batch = inbox.drain(2);
+    expect(batch.length).toBe(2);
+    expect(batch[0].value).toBe(u64(1));
+    expect(batch[1].value).toBe(u64(2));
+    expect(inbox.dropped()).toBe(u64(1));
+}

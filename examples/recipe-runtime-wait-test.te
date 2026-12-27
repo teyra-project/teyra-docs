@@ -1,0 +1,20 @@
+import { IoLoop } from "std/io_loop";
+import { expect } from "std/testing";
+
+test "cancel a pending timer when a view closes" {
+    const loop = IoLoop.make();
+    defer {
+        const _ = loop.close();
+    }
+
+    const timer = match loop.sleep(60000) {
+        Ok(handle) => handle,
+        Err(_) => {
+            return Err("Could not schedule the timeout");
+        }
+    };
+
+    expect(timer.cancel()).toBeTrue();
+    expect(timer.cancel()).toBeFalse();
+    expect(timer.future().isCancelled()).toBeTrue();
+}

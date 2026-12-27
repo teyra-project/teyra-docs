@@ -1,0 +1,24 @@
+import { removeDirectory } from "std/fs";
+import { TempOptions, createDirectory } from "std/fs/temp";
+import { createPrivateDirectory } from "std/fs_private";
+import { join } from "std/path";
+import { expect } from "std/testing";
+
+test "clean up only a directory created by this task" {
+    const work = createDirectory(new TempOptions {})?;
+    defer {
+        const _ = work.cleanup();
+    }
+
+    const base = work.path();
+    const output = join(base, "job")?;
+    if !createPrivateDirectory(output)? {
+        return Err("The destination is already in use");
+    }
+
+    defer {
+        const _ = removeDirectory(output);
+    }
+
+    expect(createPrivateDirectory(output)?).toBeFalse();
+}

@@ -1,0 +1,298 @@
+{
+  "std/syntax/descriptor": {
+    "intro": [
+      "Расширения `command`, `packet`, `routes` и `model` могут формировать описание из нескольких групп. Эта библиотека позволяет прочитать его перед передачей в собственный обработчик.",
+      "The `command`, `packet`, `routes` and `model` extensions can produce a grouped descriptor. Read it here before passing it to a custom consumer."
+    ],
+    "calls": {
+      "definitions": {
+        "params": {
+          "source": [
+            "Строка `spec` с массивом групп. Предел длины — 262 144 кодовые единицы.",
+            "The `spec` string holding an array of groups. The length limit is 262,144 code units."
+          ]
+        },
+        "returns": [
+          "До 128 исходных групп в порядке объявления. Предметные ограничения проверяет потребитель.",
+          "Up to 128 groups in declaration order. The consuming library checks domain rules."
+        ],
+        "errors": [
+          "Невалидный JSON, превышение лимита, пустой тип, пропущенное или повторное имя, неверная форма полей.",
+          "Invalid JSON, a limit violation, an empty kind, a missing or repeated name, or malformed fields."
+        ]
+      }
+    },
+    "types": {
+      "Definition": {
+        "description": [
+          "Одна именованная группа объявления.",
+          "One named group in the declaration."
+        ],
+        "members": {
+          "name": [
+            "Уникальный идентификатор, например `length`.",
+            "Unique identifier such as `length`."
+          ],
+          "kind": [
+            "Вид группы, например `U16`.",
+            "Group kind such as `U16`."
+          ],
+          "fields": [
+            "Объект JSON с параметрами группы.",
+            "JSON object containing the group parameters."
+          ]
+        }
+      }
+    }
+  },
+  "std/console/command": {
+    "intro": [
+      "Связывает параметры командной строки из `std/console/commands` с парсером и интерактивными вопросами.",
+      "Connects command-line options from `std/console/commands` to a parser and interactive prompts."
+    ],
+    "calls": {
+      "commandFrom": {
+        "params": {
+          "name": [
+            "Имя утилиты для справки и сообщений об ошибках.",
+            "Program name to use in help and errors."
+          ],
+          "spec": [
+            "Поле описания, например `serve.spec`.",
+            "The descriptor field, for example `serve.spec`."
+          ]
+        },
+        "returns": [
+          "Проверенная команда с правилами аргументов, портов и вопросов.",
+          "A validated command with argument, port and prompt rules."
+        ],
+        "errors": [
+          "Неподдерживаемый вид параметра, неверные настройки или конфликт имён.",
+          "An unknown parameter kind, invalid settings or conflicting names."
+        ]
+      },
+      "Command.parse": {
+        "params": {
+          "argv": [
+            "Аргументы без имени исполняемого файла. Каждый элемент — один аргумент.",
+            "Arguments after the executable name, one string per argument."
+          ]
+        },
+        "returns": [
+          "Разобранные опции и позиционные аргументы. Прочитайте их по имени через `integer`, `text` или `boolean`.",
+          "Parsed options and positional arguments. Read named values with `integer`, `text` or `boolean`."
+        ],
+        "errors": [
+          "Ошибка разбора аргументов или порт вне диапазона 1–65 535.",
+          "An argument parsing error or a port outside 1–65,535."
+        ]
+      },
+      "Command.prompt": {
+        "params": {
+          "key": [
+            "Имя блока `Prompt` или `Confirm`.",
+            "Name of the `Prompt` or `Confirm` block."
+          ]
+        },
+        "returns": [
+          "Отдельное состояние вопроса. Передайте ввод в `submit` для проверки.",
+          "A separate prompt state. Send input to `submit` for validation."
+        ],
+        "errors": [
+          "Вопрос не найден или его настройки не прошли проверку.",
+          "The question is missing or its settings failed validation."
+        ]
+      }
+    },
+    "types": {
+      "Command": {
+        "description": [
+          "Правила одной команды и доступных ей вопросов.",
+          "Parsing and prompt rules for a single command."
+        ],
+        "members": {
+          "cli": [
+            "Описание для построения справки и базового разбора опций.",
+            "Schema for generating help and parsing ordinary options."
+          ]
+        }
+      }
+    }
+  },
+  "std/net/packet": {
+    "intro": [
+      "Описывает двоичный заголовок через имена и смещения полей. Создайте раскладку один раз и применяйте её к каждому буферу.",
+      "Describes a binary header by field names and offsets. Build the layout once and reuse it across buffers."
+    ],
+    "calls": {
+      "packetLayout": {
+        "params": {
+          "spec": [
+            "Описание из `packet`. Для выравнивания после группы битов укажите `Align`.",
+            "Descriptor produced by `packet`. Use `Align` to align a field after a run of bits."
+          ]
+        },
+        "returns": [
+          "Расположение именованных полей. `Padding` и `Align` сдвигают позицию без создания доступных полей.",
+          "A layout of named fields. `Padding` and `Align` advance the position without adding accessible fields."
+        ],
+        "errors": [
+          "Нет полей, неверная ширина, размер или порядок выравнивания. Размер ограничен 16 МиБ.",
+          "Missing fields, invalid width, size or alignment. Size is limited to 16 MiB."
+        ]
+      },
+      "PacketLayout.byteLength": {
+        "returns": [
+          "Число байтов в буфере, включая выравнивание и заполнение.",
+          "Total byte count including alignment and padding."
+        ]
+      },
+      "PacketLayout.allocate": {
+        "returns": [
+          "Новый заполненный нулями буфер для одного пакета.",
+          "A new zero-filled buffer for one packet."
+        ]
+      },
+      "PacketLayout.field": {
+        "params": {
+          "name": [
+            "Имя поля из объявления пакета.",
+            "Field name in the packet declaration."
+          ]
+        },
+        "returns": [
+          "Смещение, ширина и способ чтения поля.",
+          "Offset, width and encoding of this field."
+        ],
+        "errors": [
+          "Поле с таким именем отсутствует.",
+          "No field has that name."
+        ]
+      },
+      "PacketLayout.read": {
+        "params": {
+          "bytes": [
+            "Буфер полного пакета. Лишние байты в конце не нужны.",
+            "Buffer containing a complete packet. Trailing data is unnecessary."
+          ],
+          "name": [
+            "Имя поля из объявления пакета.",
+            "Field name in the packet declaration."
+          ]
+        },
+        "returns": [
+          "Беззнаковое значение с учётом ширины и порядка байтов.",
+          "Unsigned value decoded using the field width and byte order."
+        ],
+        "errors": [
+          "Буфер короче пакета, поле не найдено или требует `readBytes`.",
+          "The buffer is too short, the field is missing or the field requires `readBytes`."
+        ]
+      },
+      "PacketLayout.write": {
+        "params": {
+          "bytes": [
+            "Изменяемый буфер длиной не меньше `byteLength()`.",
+            "Mutable buffer of at least `byteLength()` bytes."
+          ],
+          "name": [
+            "Имя поля из объявления пакета.",
+            "Field name in the packet declaration."
+          ],
+          "value": [
+            "Беззнаковое значение, которое помещается в заданное число битов.",
+            "Unsigned value that fits in the declared width."
+          ]
+        },
+        "returns": [
+          "Записывает значение на месте, сохраняя соседние биты.",
+          "Updates the buffer in place, retaining neighboring bits."
+        ],
+        "errors": [
+          "Буфер слишком короток, поле неизвестно, значение не помещается или требуется `writeBytes`.",
+          "The buffer is too short, the field is missing, the value overflows or the field needs `writeBytes`."
+        ]
+      },
+      "PacketLayout.readBytes": {
+        "params": {
+          "bytes": [
+            "Буфер полного пакета. Лишние байты в конце не нужны.",
+            "Buffer containing a complete packet. Trailing data is unnecessary."
+          ],
+          "name": [
+            "Имя поля из объявления пакета.",
+            "Field name in the packet declaration."
+          ]
+        },
+        "returns": [
+          "Копия последовательности байтов поля `Bytes`.",
+          "A copy of the contents of a `Bytes` field."
+        ],
+        "errors": [
+          "Неполный пакет или неизвестное поле типа `Bytes`.",
+          "Truncated packet, missing field or a field of a different kind."
+        ]
+      },
+      "PacketLayout.writeBytes": {
+        "params": {
+          "bytes": [
+            "Изменяемый буфер длиной не меньше `byteLength()`.",
+            "Mutable buffer of at least `byteLength()` bytes."
+          ],
+          "name": [
+            "Имя поля из объявления пакета.",
+            "Field name in the packet declaration."
+          ],
+          "value": [
+            "Последовательность точно той длины, которую задаёт `Bytes.length`.",
+            "A sequence whose length matches `Bytes.length` exactly."
+          ]
+        },
+        "returns": [
+          "Подставляет массив байтов в нужную область пакета.",
+          "Writes the byte sequence into the designated region of the packet."
+        ],
+        "errors": [
+          "Неполный пакет, неверное поле или несовпадение длины.",
+          "Truncated packet, invalid field or mismatched length."
+        ]
+      }
+    },
+    "types": {
+      "PacketLayout": {
+        "description": [
+          "Проверенная раскладка для чтения и записи однотипных пакетов.",
+          "A checked layout for reading and writing packets of the same shape."
+        ]
+      },
+      "PacketField": {
+        "description": [
+          "Метаданные именованного поля в раскладке.",
+          "Metadata of a named field in the layout."
+        ],
+        "members": {
+          "name": [
+            "Имя поля из объявления пакета.",
+            "Field name in the packet declaration."
+          ],
+          "bitOffset": [
+            "Смещение в битах от начала буфера.",
+            "Bit offset from the start of the buffer."
+          ],
+          "width": [
+            "Ширина в битах, в том числе у массивов.",
+            "Width in bits, including for arrays."
+          ],
+          "bigEndian": [
+            "При `true` старшие разряды идут первыми.",
+            "When `true` the most significant part comes first."
+          ],
+          "bytes": [
+            "У `Bytes` используйте `readBytes` и `writeBytes`.",
+            "Use `readBytes` and `writeBytes` for a `Bytes` field."
+          ]
+        }
+      }
+    }
+  }
+}

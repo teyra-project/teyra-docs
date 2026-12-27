@@ -11,8 +11,12 @@ motion panel {
 }
 
 test "the panel travels half the distance at half time" {
-    const start = new UiMotionPose { x: panel.open.x };
+    const start = new UiMotionPose {
+        x: panel.open.x
+    };
+
     const end = new UiMotionPose {};
+
     const effect = tween(start, end, int(panel.open.duration));
     expect(sampleEffect(effect, 0.5).x).toBe(-12.0);
     expect(sampleEffect(effect, 1.0).x).toBe(0.0);

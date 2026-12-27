@@ -20,6 +20,8 @@ test "serve accepts a directory and a valid port" {
     const parsed = cli.parse(["-p", "3000", "public"])?;
     expect(unwrapOr(parsed.integer("port"), 0)).toBe(3000);
     expect(unwrapOr(parsed.text("directory"), "")).toBe("public");
+    const defaults = cli.parse(["public"])?;
+    expect(unwrapOr(defaults.integer("port"), 0)).toBe(8080);
     expect(cli.parse(["--port=90000", "public"])).toBeErr();
     expect(cli.parse([])).toBeErr();
 }

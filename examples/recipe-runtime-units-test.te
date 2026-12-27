@@ -1,0 +1,11 @@
+import { codeUnit } from "std/internal/text_access";
+import { expect } from "std/testing";
+import { codeUnitAt, graphemeCount } from "std/text";
+
+test "one flag has two code points and four UTF-16 units" {
+    const flag = "🇦🇹";
+    expect(graphemeCount(flag)).toBe(1);
+    expect(codeUnitAt(flag, 0)?).toBe(0xd83c);
+    expect(codeUnit(flag, 0)?).toBe(codeUnitAt(flag, 0)?);
+    expect(codeUnitAt(flag, 4)).toBeErr();
+}

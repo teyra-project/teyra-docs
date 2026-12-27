@@ -12,8 +12,7 @@ server api {
 
 test "check the deployment address and route without opening a socket" {
     const address = api.host + ":" + toString(api.port);
-    const app = App.make("status")
-        .get(api.prefix + "/health", _ctx => Response.text("ready"));
+    const app = App.make("status").get(api.prefix + "/health", _ctx => Response.text("ready"));
     const request = new HttpRequest {
         method: "GET",
         target: "/v1/health",

@@ -1,0 +1,14 @@
+import { free, readUtf8, utf8 } from "std/ffi";
+import { loadU8 } from "std/raw";
+import { expect } from "std/testing";
+
+test "check the terminator of a short string at an ABI boundary" {
+    const name = utf8("SDK")?;
+    const first = unsafe loadU8(name);
+    const short = unsafe readUtf8(name, 3);
+    const complete = unsafe readUtf8(name, 4);
+    unsafe free(name);
+    expect(first).toBe(u8(83));
+    expect(short).toBeErr();
+    expect(complete?).toBe("SDK");
+}

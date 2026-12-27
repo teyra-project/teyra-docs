@@ -1,0 +1,114 @@
+[
+  {
+    "module": "std/io_loop",
+    "file": "recipe-runtime-wait-test.te",
+    "symbols": [
+      "IoLoop.make",
+      "IoLoop.sleep",
+      "IoWaitHandle.cancel",
+      "IoWaitHandle.future",
+      "IoLoop.close"
+    ],
+    "question": [
+      "Как отменить отложенную операцию при закрытии окна?",
+      "How do I cancel a pending timeout when the window closes?"
+    ],
+    "answer": [
+      "Сохраните результат `sleep` на время работы окна. Когда ожидание больше не нужно, вызовите `cancel`. В тесте закрытие имитирует вызов сразу после регистрации. Завершите свой цикл через `close`.",
+      "Keep the handle returned by `sleep` while the window is open. Call `cancel` once the wait is no longer needed. The test simulates closing the window just after registration. Close the loop you own with `close`."
+    ],
+    "expect": [
+      "Первая отмена возвращает `true`, повторная — `false`. У `Future` установлен флаг отмены. Ждать минуту не придётся.",
+      "The first cancellation returns `true` and the second returns `false`. The future is marked as cancelled without waiting a minute."
+    ]
+  },
+  {
+    "module": "std/retained_callback_mailbox",
+    "file": "recipe-runtime-mailbox-test.te",
+    "symbols": [
+      "RetainedCallbackMailbox.make",
+      "retainedCallbackMailboxContext",
+      "recordRetainedCallback",
+      "RetainedCallbackMailbox.drain",
+      "RetainedCallbackMailbox.dropped",
+      "closeRetainedCallbackMailbox"
+    ],
+    "question": [
+      "Как узнать, что нативные события поступают быстрее, чем их читает приложение?",
+      "How can I detect native events arriving faster than the app consumes them?"
+    ],
+    "answer": [
+      "Для собственного адаптера создайте ограниченную очередь и проверяйте счётчик `dropped`. В тесте все вызовы синхронны. В нативном адаптере сначала остановите источник событий и дождитесь завершения всех обработчиков. Только после этого освобождайте очередь. Копия указателя не продлевает её жизнь.",
+      "For a custom adapter, create a bounded mailbox and inspect `dropped`. The test runs all calls synchronously. In a native adapter stop new events and wait for every in-flight callback to return before closing the mailbox. Copying the pointer does not keep the mailbox alive."
+    ],
+    "expect": [
+      "Очередь на два события отдаст 1 и 2 в порядке записи. Третье событие отброшено, счётчик равен 1.",
+      "The two-slot mailbox returns 1 and 2 in order. It drops the third event and the counter reads 1."
+    ]
+  },
+  {
+    "module": "std/ffi",
+    "file": "recipe-runtime-cstring-test.te",
+    "symbols": [
+      "utf8",
+      "readUtf8",
+      "free"
+    ],
+    "question": [
+      "Как прочитать строку из C с известной границей буфера?",
+      "How do I read a C string with a known buffer bound?"
+    ],
+    "answer": [
+      "Для примера создайте собственную строку `SDK`. В UTF-8 это три байта и завершающий ноль. Передайте в `readUtf8` число доступных байтов с учётом нуля. Буфер должен оставаться доступным до последнего чтения. В прикладном коде используйте `std/text`, когда указатель не нужен.",
+      "Create an owned C string containing `SDK`. Its UTF-8 representation has three bytes and a terminator. Pass the number of accessible bytes including that terminator to `readUtf8`. Keep the buffer alive until the last read. For application text without pointers use `std/text`."
+    ],
+    "expect": [
+      "Первый байт равен 83. При пределе 3 функция вернёт `Err`, при 4 — строку `SDK`. Результат — самостоятельная копия, поэтому его можно проверять после `free`.",
+      "The first byte is 83. A limit of 3 gives `Err` and 4 gives the string `SDK`. The result is a copy, so the test can check it after `free`."
+    ]
+  },
+  {
+    "module": "std/fs_private",
+    "file": "recipe-runtime-private-dir-test.te",
+    "symbols": [
+      "createPrivateDirectory"
+    ],
+    "question": [
+      "Как отличить новую рабочую папку от уже существующей?",
+      "How do I distinguish a newly created working directory from an existing one?"
+    ],
+    "answer": [
+      "Выберите родительскую папку, которую контролируете. Создайте вложенную папку и регистрируйте её удаление только после `Ok(true)`. Так повторная попытка не даёт задаче права очищать чужие файлы.",
+      "Use a parent directory you control. Create a child and register its cleanup only on `Ok(true)`. This way a retry does not take responsibility for another task’s files."
+    ],
+    "expect": [
+      "Повторное создание `job` даст `Ok(false)`. При выходе сначала удаляется пустая вложенная папка, затем временная родительская.",
+      "Creating `job` again gives `Ok(false)`. On exit the empty child directory is removed before its temporary parent."
+    ],
+    "platforms": [
+      "macos",
+      "linux",
+      "ios",
+      "android"
+    ]
+  },
+  {
+    "module": "std/internal/text_access",
+    "file": "recipe-runtime-units-test.te",
+    "symbols": [
+      "codeUnit"
+    ],
+    "question": [
+      "Почему один видимый флаг занимает четыре позиции UTF-16?",
+      "Why does a single flag take four UTF-16 units?"
+    ],
+    "answer": [
+      "Для приложений используйте `graphemeCount` и `codeUnitAt` из `std/text`. Второй вызов проходит через внутренний `codeUnit`. Тест сравнивает результаты на флаге из двух региональных индикаторов.",
+      "Applications should use `graphemeCount` and `codeUnitAt` from `std/text`. The latter delegates to the internal `codeUnit`. This test compares the two layers on a flag formed by two regional indicators."
+    ],
+    "expect": [
+      "У флага одна графема. Оба слоя возвращают `0xd83c` по индексу 0, а индекс 4 уже за пределами строки.",
+      "The flag contains one grapheme. Both layers read `0xd83c` at index 0 and index 4 is past the end."
+    ]
+  }
+]

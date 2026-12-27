@@ -26,7 +26,6 @@ test "two bit fields and one big-endian length fit in three bytes" {
     layout.write(data, "version", 1)?;
     layout.write(data, "channel", 3)?;
     layout.write(data, "length", 258)?;
-
     expect(data).toBe([u8(67), u8(1), u8(2)]);
     expect(layout.read(data, "channel")?).toBe(u64(3));
     expect(layout.write(data, "channel", 64)).toBeErr();

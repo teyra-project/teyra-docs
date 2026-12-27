@@ -1,0 +1,594 @@
+{
+  "std/internal/text_access": {
+    "intro": [
+      "Внутренний слой для алгоритмов `std/text`. Для кода приложения выберите `codeUnitAt` из `std/text`.",
+      "Internal bridge for `std/text` algorithms. Use `codeUnitAt` from `std/text` in applications."
+    ],
+    "calls": {
+      "codeUnit": {
+        "params": {
+          "text": [
+            "Исходная строка.",
+            "Source string."
+          ],
+          "index": [
+            "Индекс кодовой единицы UTF-16 с нуля.",
+            "Zero-based UTF-16 code unit index."
+          ]
+        },
+        "returns": [
+          "Одна 16-битная кодовая единица. Она может быть частью суррогатной пары.",
+          "One 16-bit code unit, possibly part of a surrogate pair."
+        ],
+        "errors": [
+          "Индекс находится вне строки.",
+          "The index is outside the string."
+        ]
+      }
+    }
+  },
+  "std/fs_private": {
+    "calls": {
+      "createPrivateDirectory": {
+        "params": {
+          "path": [
+            "Новый путь в доверенной родительской папке. Родительская папка должна существовать.",
+            "New path in a trusted parent directory that already exists."
+          ]
+        },
+        "returns": [
+          "`true` при успешном создании с режимом 0700 с учётом umask. `false`, если путь уже занят. Права занятого пути сохраняются.",
+          "Returns `true` on creation with mode 0700 subject to umask and `false` for an existing path. Existing permissions remain unchanged."
+        ],
+        "errors": [
+          "Недопустимый путь, сбой кодирования или ошибка создания, кроме существующего пути.",
+          "Invalid path, encoding error or a creation failure other than an existing path."
+        ]
+      }
+    }
+  },
+  "std/ffi": {
+    "intro": [
+      "Обмен данными с нативным кодом. Для каждого указателя заранее определите владельца, длину доступной области и способ освобождения.",
+      "Exchange data with native code. Identify the owner, accessible extent and release operation for each pointer."
+    ],
+    "calls": {
+      "nullPointer": {
+        "returns": [
+          "Указатель с адресом 0. Удобен для обозначения отсутствующего необязательного буфера.",
+          "A pointer with address 0, suitable for an absent optional buffer."
+        ]
+      },
+      "fromAddress": {
+        "params": {
+          "address": [
+            "Числовой адрес, полученный от совместимого нативного API.",
+            "Numeric address obtained from a compatible native API."
+          ]
+        },
+        "returns": [
+          "Указатель на тот же адрес без проверки доступности и передачи владения.",
+          "Pointer to the same address without validation or ownership transfer."
+        ]
+      },
+      "Pointer.isNull": {
+        "returns": [
+          "`true` только для адреса 0. Из `false` нельзя сделать вывод, что указатель ещё действителен.",
+          "Only address 0 returns `true`. A nonzero result from `address` does not establish that the pointer is live."
+        ]
+      },
+      "Pointer.address": {
+        "returns": [
+          "Беззнаковое числовое представление адреса. Время жизни памяти остаётся прежним.",
+          "Unsigned numeric address. The memory lifetime stays unchanged."
+        ]
+      },
+      "utf8": {
+        "params": {
+          "text": [
+            "Строка без встроенных нулей.",
+            "String without embedded NUL characters."
+          ]
+        },
+        "returns": [
+          "Буфер UTF-8 с завершающим нулём. Копия принадлежит вызывающему коду. Передайте её в `free` ровно один раз.",
+          "NUL-terminated UTF-8 buffer. The caller owns the copy. Pass it to `free` exactly once."
+        ],
+        "errors": [
+          "Строку нельзя закодировать или она содержит нулевой байт.",
+          "Encoding failed or the string contains a NUL byte."
+        ]
+      },
+      "readUtf8": {
+        "params": {
+          "pointer": [
+            "Буфер остаётся живым и доступным для чтения в течение всего вызова.",
+            "Keep the entire source range alive and readable for the duration of the call."
+          ],
+          "maxBytes": [
+            "Верхняя граница в байтах, включая завершающий ноль.",
+            "Maximum bytes to scan, including the NUL terminator."
+          ]
+        },
+        "returns": [
+          "Копия декодированной строки до первого нуля.",
+          "A decoded copy up to the first NUL."
+        ],
+        "errors": [
+          "Нулевой адрес, неверный предел, отсутствующий ноль в заданном диапазоне или некорректный UTF-8.",
+          "Null pointer, invalid bound, missing terminator within that bound or invalid UTF-8."
+        ]
+      },
+      "bytes": {
+        "params": {
+          "values": [
+            "Байты, включая возможные нули внутри данных.",
+            "Input bytes, which may include embedded zeroes."
+          ]
+        },
+        "returns": [
+          "Копия принадлежит вызывающему коду. Передайте её в `free` ровно один раз.",
+          "The caller owns the copy. Pass it to `free` exactly once."
+        ]
+      },
+      "readBytes": {
+        "params": {
+          "pointer": [
+            "Буфер остаётся живым и доступным для чтения в течение всего вызова.",
+            "Keep the entire source range alive and readable for the duration of the call."
+          ],
+          "length": [
+            "Точное число байтов для копирования.",
+            "Exact number of bytes to copy."
+          ]
+        },
+        "returns": [
+          "Все указанные байты, включая нули. При нулевой длине возвращается пустой массив.",
+          "All requested bytes, including zeros. Length zero returns an empty array."
+        ],
+        "errors": [
+          "Отрицательная длина или нулевой адрес при ненулевой длине.",
+          "Negative length or a null pointer for a nonempty read."
+        ]
+      },
+      "free": {
+        "params": {
+          "pointer": [
+            "Начальный адрес ещё не освобождённого совместимого буфера или нулевой адрес.",
+            "Base address of a live allocation from the matching allocator, or null."
+          ]
+        },
+        "returns": [
+          "Освобождает буфер. С этого момента использовать копии адреса для доступа к нему нельзя.",
+          "Releases the buffer. Other copies of its address are no longer valid for accessing it."
+        ]
+      },
+      "utf16": {
+        "params": {
+          "value": [
+            "Строка без кодовой единицы 0.",
+            "Input text without zero code units."
+          ]
+        },
+        "returns": [
+          "Копия принадлежит вызывающему коду. Передайте её в `free` ровно один раз.",
+          "The caller owns the copy. Pass it to `free` exactly once."
+        ],
+        "errors": [
+          "Встроенная нулевая единица UTF-16.",
+          "Embedded UTF-16 NUL."
+        ]
+      },
+      "readUtf16": {
+        "params": {
+          "pointer": [
+            "Указатель на доступные для чтения элементы UTF-16.",
+            "Pointer to readable UTF-16 units."
+          ],
+          "maxUnits": [
+            "Верхняя граница от 1 до 1 048 577 кодовых единиц, включая нулевую.",
+            "Upper bound of 1 to 1,048,577 code units including the terminator."
+          ]
+        },
+        "returns": [
+          "Строка до первой нулевой кодовой единицы.",
+          "Text up to the first zero code unit."
+        ],
+        "errors": [
+          "Нулевой адрес, предел вне диапазона или нет завершающего нуля.",
+          "Null pointer, out-of-range bound or missing terminator."
+        ]
+      },
+      "readUtf16Units": {
+        "params": {
+          "pointer": [
+            "Указатель на доступные для чтения элементы UTF-16.",
+            "Pointer to readable UTF-16 units."
+          ],
+          "length": [
+            "Число 16-битных единиц, от 0 до 1 048 576.",
+            "Number of 16-bit units, from 0 to 1,048,576."
+          ]
+        },
+        "returns": [
+          "Строка из указанного числа единиц без поиска завершающего нуля.",
+          "A string built from the given unit count without scanning for a terminator."
+        ],
+        "errors": [
+          "Длина вне диапазона или нулевой адрес при ненулевой длине.",
+          "Out-of-range length or null pointer for a nonempty read."
+        ]
+      }
+    },
+    "types": {
+      "Pointer": {
+        "description": [
+          "Копируемый адрес без автоматического владения памятью. Копирование указателя не копирует буфер.",
+          "A copyable address without automatic ownership. Copying it does not duplicate the buffer."
+        ]
+      }
+    }
+  },
+  "std/raw": {
+    "calls": {
+      "loadU8": {
+        "params": {
+          "pointer": [
+            "Живой указатель, по которому доступен хотя бы один байт.",
+            "Live pointer with at least one readable byte."
+          ]
+        },
+        "returns": [
+          "Один беззнаковый байт. Адрес и время жизни не проверяются.",
+          "One unsigned byte. The address and lifetime are unchecked."
+        ]
+      }
+    }
+  },
+  "std/retained_callback_mailbox": {
+    "calls": {
+      "RetainedCallbackMailbox.make": {
+        "params": {
+          "capacity": [
+            "Количество записей в очереди, от 1 до 1 048 576.",
+            "Number of slots, from 1 to 1,048,576."
+          ]
+        },
+        "returns": [
+          "Пустая очередь. Зарегистрируйте освобождение после отключения источника событий.",
+          "An empty mailbox. Arrange to release it after disconnecting event producers."
+        ],
+        "errors": [
+          "Недопустимая ёмкость очереди.",
+          "Invalid capacity."
+        ]
+      },
+      "RetainedCallbackMailbox.drain": {
+        "params": {
+          "limit": [
+            "Верхняя граница размера одной порции.",
+            "Maximum records in one batch."
+          ]
+        },
+        "returns": [
+          "Старейшие записи в порядке поступления. Неположительный предел даёт пустой массив.",
+          "Oldest records in arrival order. A nonpositive limit returns an empty array."
+        ]
+      },
+      "RetainedCallbackMailbox.dropped": {
+        "returns": [
+          "Число событий, пропущенных из-за переполнения. Измеряйте его до закрытия очереди.",
+          "Count of events dropped due to overflow. Read it before closing the mailbox."
+        ]
+      },
+      "retainedCallbackMailboxContext": {
+        "params": {
+          "mailbox": [
+            "Живая очередь, которой владеет вызывающий код.",
+            "A live mailbox owned by the caller."
+          ]
+        },
+        "returns": [
+          "Заимствованный адрес для нативного вызова. Получение указателя не удерживает владельца.",
+          "A borrowed address for native callbacks. The pointer does not retain the owner."
+        ]
+      },
+      "closeRetainedCallbackMailbox": {
+        "params": {
+          "mailbox": [
+            "Очередь после остановки всех производителей и завершения последних вызовов.",
+            "Mailbox after all producers have stopped and in-flight callbacks have returned."
+          ]
+        },
+        "returns": [
+          "Завершает работу с хранилищем. Все выданные контексты становятся недействительными.",
+          "Releases the backing storage. Existing callback contexts become invalid."
+        ]
+      },
+      "recordRetainedCallback": {
+        "params": {
+          "event": [
+            "Целочисленная метка события, которую получит потребитель.",
+            "Integer event value for the consumer."
+          ],
+          "context": [
+            "Контекст открытой очереди. До возврата нельзя освобождать очередь.",
+            "Context of an open mailbox. Keep the mailbox alive until the call returns."
+          ]
+        },
+        "returns": [
+          "При заполнении очереди новое событие пропускается, а счётчик `dropped` увеличивается.",
+          "If the mailbox is full, the incoming event is dropped and `dropped` increases."
+        ]
+      },
+      "recordRetainedCallback64": {
+        "params": {
+          "event": [
+            "Целочисленная метка события, которую получит потребитель.",
+            "Integer event value for the consumer."
+          ],
+          "context": [
+            "Контекст открытой очереди. До возврата нельзя освобождать очередь.",
+            "Context of an open mailbox. Keep the mailbox alive until the call returns."
+          ]
+        },
+        "returns": [
+          "При заполнении очереди новое событие пропускается, а счётчик `dropped` увеличивается.",
+          "If the mailbox is full, the incoming event is dropped and `dropped` increases."
+        ]
+      },
+      "recordRetainedPeerStateCallback": {
+        "params": {
+          "objectId": [
+            "Идентификатор источника события.",
+            "Identifier of the event source."
+          ],
+          "state": [
+            "Новое состояние соединения.",
+            "New peer state."
+          ],
+          "context": [
+            "Контекст открытой очереди. До возврата нельзя освобождать очередь.",
+            "Context of an open mailbox. Keep the mailbox alive until the call returns."
+          ]
+        },
+        "returns": [
+          "При заполнении очереди новое событие пропускается, а счётчик `dropped` увеличивается.",
+          "If the mailbox is full, the incoming event is dropped and `dropped` increases."
+        ]
+      },
+      "recordRetainedGatheringStateCallback": {
+        "params": {
+          "objectId": [
+            "Идентификатор источника события.",
+            "Identifier of the event source."
+          ],
+          "state": [
+            "Очередной этап сбора кандидатов.",
+            "New candidate gathering state."
+          ],
+          "context": [
+            "Контекст открытой очереди. До возврата нельзя освобождать очередь.",
+            "Context of an open mailbox. Keep the mailbox alive until the call returns."
+          ]
+        },
+        "returns": [
+          "При заполнении очереди новое событие пропускается, а счётчик `dropped` увеличивается.",
+          "If the mailbox is full, the incoming event is dropped and `dropped` increases."
+        ]
+      },
+      "recordRetainedDataChannelCallback": {
+        "params": {
+          "objectId": [
+            "Идентификатор источника события.",
+            "Identifier of the event source."
+          ],
+          "channelId": [
+            "Идентификатор канала данных.",
+            "Data channel identifier."
+          ],
+          "context": [
+            "Контекст открытой очереди. До возврата нельзя освобождать очередь.",
+            "Context of an open mailbox. Keep the mailbox alive until the call returns."
+          ]
+        },
+        "returns": [
+          "При заполнении очереди новое событие пропускается, а счётчик `dropped` увеличивается.",
+          "If the mailbox is full, the incoming event is dropped and `dropped` increases."
+        ]
+      },
+      "recordRetainedTrackCallback": {
+        "params": {
+          "objectId": [
+            "Идентификатор источника события.",
+            "Identifier of the event source."
+          ],
+          "trackId": [
+            "Идентификатор медиадорожки.",
+            "Media track identifier."
+          ],
+          "context": [
+            "Контекст открытой очереди. До возврата нельзя освобождать очередь.",
+            "Context of an open mailbox. Keep the mailbox alive until the call returns."
+          ]
+        },
+        "returns": [
+          "При заполнении очереди новое событие пропускается, а счётчик `dropped` увеличивается.",
+          "If the mailbox is full, the incoming event is dropped and `dropped` increases."
+        ]
+      }
+    },
+    "types": {
+      "RetainedCallbackMailbox": {
+        "description": [
+          "Ограниченная очередь. Остановите нативные обратные вызовы до освобождения связанной памяти.",
+          "A bounded queue. Stop native callbacks before releasing the associated memory."
+        ]
+      },
+      "RetainedCallbackEvent": {
+        "description": [
+          "Значения одного события, скопированные при чтении очереди.",
+          "Event data copied when draining the mailbox."
+        ]
+      }
+    }
+  },
+  "std/io_loop": {
+    "intro": [
+      "Отслеживайте готовность дескрипторов и таймеры. Храните полученный дескриптор ожидания, чтобы отменить его при закрытии экрана или запроса.",
+      "Monitor descriptor readiness and timers. Keep the wait handle to cancel it when a screen closes or a request ends."
+    ],
+    "calls": {
+      "IoLoop.make": {
+        "returns": [
+          "Новый цикл, который нужно закрыть после последних операций.",
+          "A new loop. Close it after its last operations."
+        ]
+      },
+      "IoLoop.sleep": {
+        "params": {
+          "timeoutMs": [
+            "Неотрицательная задержка в миллисекундах.",
+            "Nonnegative delay in milliseconds."
+          ]
+        },
+        "returns": [
+          "Запланированное ожидание с доступом к результату и отмене.",
+          "A pending wait with a result and a cancellation handle."
+        ],
+        "errors": [
+          "Отрицательная задержка или невозможность зарегистрировать ожидание в этом цикле.",
+          "Negative delay or failure to register a wait on this loop."
+        ]
+      },
+      "IoWaitHandle.future": {
+        "returns": [
+          "Доступ к результату существующего ожидания. Второй таймер не создаётся.",
+          "Access to the same pending result. No second timer is started."
+        ]
+      },
+      "IoWaitHandle.cancel": {
+        "returns": [
+          "`true`, когда удалось отменить активное ожидание. Завершённые и отменённые операции дают `false`.",
+          "Returns `true` for a newly cancelled wait. Already completed or cancelled waits return `false`."
+        ]
+      },
+      "IoLoop.close": {
+        "returns": [
+          "При первом вызове останавливает цикл и возвращает `true`. Повторный вызов вернёт `false`.",
+          "The first call stops the loop and returns `true`. Subsequent calls return `false`."
+        ]
+      },
+      "IoLoop.waitReadable": {
+        "params": {
+          "fd": [
+            "Открытый файловый дескриптор. Не закрывайте и не переиспользуйте его, пока ожидание активно.",
+            "An open descriptor. Keep it open and do not reuse it while the wait is active."
+          ],
+          "timeoutMs": [
+            "Ограничение ожидания в миллисекундах.",
+            "Wait timeout in milliseconds."
+          ]
+        },
+        "returns": [
+          "Запланированное ожидание с доступом к результату и отмене.",
+          "A pending wait with a result and a cancellation handle."
+        ]
+      },
+      "IoLoop.waitWritable": {
+        "params": {
+          "fd": [
+            "Открытый файловый дескриптор. Не закрывайте и не переиспользуйте его, пока ожидание активно.",
+            "An open descriptor. Keep it open and do not reuse it while the wait is active."
+          ],
+          "timeoutMs": [
+            "Ограничение ожидания в миллисекундах.",
+            "Wait timeout in milliseconds."
+          ]
+        },
+        "returns": [
+          "Запланированное ожидание с доступом к результату и отмене.",
+          "A pending wait with a result and a cancellation handle."
+        ]
+      },
+      "IoLoop.waitReadableOrWritable": {
+        "params": {
+          "fd": [
+            "Открытый файловый дескриптор. Не закрывайте и не переиспользуйте его, пока ожидание активно.",
+            "An open descriptor. Keep it open and do not reuse it while the wait is active."
+          ],
+          "timeoutMs": [
+            "Ограничение ожидания в миллисекундах.",
+            "Wait timeout in milliseconds."
+          ]
+        },
+        "returns": [
+          "Запланированное ожидание с доступом к результату и отмене.",
+          "A pending wait with a result and a cancellation handle."
+        ]
+      },
+      "waitReadable": {
+        "params": {
+          "fd": [
+            "Открытый файловый дескриптор. Не закрывайте и не переиспользуйте его, пока ожидание активно.",
+            "An open descriptor. Keep it open and do not reuse it while the wait is active."
+          ],
+          "timeoutMs": [
+            "Ограничение ожидания в миллисекундах.",
+            "Wait timeout in milliseconds."
+          ]
+        },
+        "returns": [
+          "Запланированное ожидание с доступом к результату и отмене.",
+          "A pending wait with a result and a cancellation handle."
+        ]
+      },
+      "waitWritable": {
+        "params": {
+          "fd": [
+            "Открытый файловый дескриптор. Не закрывайте и не переиспользуйте его, пока ожидание активно.",
+            "An open descriptor. Keep it open and do not reuse it while the wait is active."
+          ],
+          "timeoutMs": [
+            "Ограничение ожидания в миллисекундах.",
+            "Wait timeout in milliseconds."
+          ]
+        },
+        "returns": [
+          "Запланированное ожидание с доступом к результату и отмене.",
+          "A pending wait with a result and a cancellation handle."
+        ]
+      },
+      "waitReadableOrWritable": {
+        "params": {
+          "fd": [
+            "Открытый файловый дескриптор. Не закрывайте и не переиспользуйте его, пока ожидание активно.",
+            "An open descriptor. Keep it open and do not reuse it while the wait is active."
+          ],
+          "timeoutMs": [
+            "Ограничение ожидания в миллисекундах.",
+            "Wait timeout in milliseconds."
+          ]
+        },
+        "returns": [
+          "Запланированное ожидание с доступом к результату и отмене.",
+          "A pending wait with a result and a cancellation handle."
+        ]
+      }
+    },
+    "types": {
+      "IoLoop": {
+        "description": [
+          "Цикл, объединяющий ожидания ввода-вывода и таймеров.",
+          "A loop that combines I/O readiness waits with timers."
+        ]
+      },
+      "IoWaitHandle": {
+        "description": [
+          "Одно зарегистрированное ожидание, результат и возможность отмены.",
+          "A single pending operation with its result and cancellation handle."
+        ]
+      }
+    }
+  }
+}
