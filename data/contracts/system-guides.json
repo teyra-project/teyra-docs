@@ -1716,5 +1716,337 @@
         ]
       }
     }
+  },
+  "std/system/transfers": {
+    "intro": [
+      "Передавайте файл порциями и сохраняйте смещение после каждой записи. Перед продолжением проверьте размер и ETag источника. Если нужна проверка контрольной суммы после перезапуска, сначала передайте сохранённую часть в `hashChunk`.",
+      "Transfer a file in chunks and save the offset after each write. Check the source size and ETag before resuming. To verify the digest after a restart, feed the saved prefix through `hashChunk` first."
+    ],
+    "calls": {
+      "transferRetryPolicy": {
+        "returns": [
+          "Политика с удвоением задержки до установленного предела.",
+          "A policy that doubles the delay up to a fixed ceiling."
+        ],
+        "params": {
+          "maxAttempts": [
+            "От 1 до 32 попыток, включая первую. При `1` после первого сбоя передача завершится ошибкой.",
+            "From 1 to 32 attempts including the first. At `1` the first failure ends the transfer."
+          ],
+          "baseDelayMillis": [
+            "Начальная задержка от 1 до 3 600 000 мс.",
+            "Initial delay from 1 to 3,600,000 ms."
+          ],
+          "maximumDelayMillis": [
+            "Верхний предел от начальной задержки до 86 400 000 мс.",
+            "Ceiling between the initial delay and 86,400,000 ms."
+          ]
+        },
+        "errors": [
+          "Ноль попыток недопустим для этой стратегии. Чтобы исключить повторы, вызовите `transferNoRetry`.",
+          "This strategy rejects zero attempts. Use `transferNoRetry` to disable retries."
+        ]
+      },
+      "transferNoRetry": {
+        "returns": [
+          "Политика `None`. Ошибка через `TransferController.fail` сразу переводит передачу в `Failed`.",
+          "A `None` policy. An error reported through `TransferController.fail` immediately moves the transfer to `Failed`."
+        ]
+      },
+      "transferRetryDelay": {
+        "returns": [
+          "Задержка в миллисекундах. При базе 500 и пределе 1500 последовательность начинается с `500`, `1000`, `1500`. Таймер запускает вызывающий код.",
+          "Delay in milliseconds. With a base of 500 and a cap of 1,500 the sequence starts at `500`, `1000`, `1500`. The caller schedules the timer."
+        ],
+        "params": {
+          "value": [
+            "Экспоненциальная политика из `transferRetryPolicy`.",
+            "An exponential policy from `transferRetryPolicy`."
+          ],
+          "attempt": [
+            "Индекс с нуля, строго меньше `maxAttempts`. Передайте `0` для начальной задержки.",
+            "Zero-based index below `maxAttempts`. Pass `0` for the initial delay."
+          ]
+        },
+        "errors": [
+          "Ошибка для стратегии `None` или индекса за пределами диапазона.",
+          "Fails for a `None` policy or an index outside the range."
+        ]
+      },
+      "validateTransferDescriptor": {
+        "returns": [
+          "`Ok(null)` при корректном описании. Общий размер ограничен 1 ТиБ, смещение не может превышать размер.",
+          "`Ok(null)` for a valid descriptor. Total size is limited to 1 TiB and the offset cannot exceed it."
+        ],
+        "params": {
+          "value": [
+            "Описание передачи с адресами, полным размером, подтверждённым смещением и политикой повторов.",
+            "Transfer descriptor with endpoints, total size, committed offset and retry policy."
+          ],
+          "nowMillis": [
+            "Неотрицательное время в миллисекундах по тем же часам, что `nextAttemptMillis`.",
+            "Nonnegative time in milliseconds on the same clock as `nextAttemptMillis`."
+          ]
+        },
+        "errors": [
+          "Проверьте идентификатор, адреса, размеры, формат ETag, ожидаемую сумму и параметры повторов.",
+          "Check the ID, endpoints, sizes, ETag, expected digest and retry settings."
+        ]
+      },
+      "transferController": {
+        "returns": [
+          "Независимый контроллер с копией описания и новым контекстом SHA-256. Прочитанные ранее байты восстановите отдельно.",
+          "An independent controller with a descriptor copy and fresh SHA-256 state. Restore the previously read bytes separately."
+        ],
+        "params": {
+          "descriptor": [
+            "Описание передачи с адресами, полным размером, подтверждённым смещением и политикой повторов.",
+            "Transfer descriptor with endpoints, total size, committed offset and retry policy."
+          ],
+          "nowMillis": [
+            "Неотрицательное время в миллисекундах по тем же часам, что `nextAttemptMillis`.",
+            "Nonnegative time in milliseconds on the same clock as `nextAttemptMillis`."
+          ]
+        },
+        "errors": [
+          "Проверьте идентификатор, адреса, размеры, формат ETag, ожидаемую сумму и параметры повторов.",
+          "Check the ID, endpoints, sizes, ETag, expected digest and retry settings."
+        ]
+      },
+      "transferCheckpointJson": {
+        "returns": [
+          "JSON схемы `1` с прогрессом и параметрами повторов. Содержимое файла и внутреннее состояние SHA-256 сохраняйте отдельно или восстанавливайте по файлу.",
+          "Schema `1` JSON with progress and retry settings. File bytes and incremental SHA-256 state are outside this record."
+        ],
+        "params": {
+          "value": [
+            "Описание передачи с адресами, полным размером, подтверждённым смещением и политикой повторов.",
+            "Transfer descriptor with endpoints, total size, committed offset and retry policy."
+          ],
+          "nowMillis": [
+            "Неотрицательное время в миллисекундах по тем же часам, что `nextAttemptMillis`.",
+            "Nonnegative time in milliseconds on the same clock as `nextAttemptMillis`."
+          ]
+        },
+        "errors": [
+          "Неверное описание или превышение лимита `MAX_TRANSFER_CHECKPOINT` даёт ошибку. В `main` предел равен 16 КиБ в UTF-8.",
+          "Invalid descriptors or exceeding `MAX_TRANSFER_CHECKPOINT` fail. In `main` the bound is 16 KiB of UTF-8."
+        ]
+      },
+      "parseTransferCheckpoint": {
+        "returns": [
+          "Проверенное описание для `transferController`. Перед возобновлением сравните смещение с длиной уже записанной части.",
+          "A validated descriptor for `transferController`. Compare the offset against the stored prefix length before resuming."
+        ],
+        "params": {
+          "text": [
+            "JSON одной сохранённой передачи из `transferCheckpointJson`.",
+            "One saved transfer from `transferCheckpointJson`."
+          ],
+          "nowMillis": [
+            "Неотрицательное время в миллисекундах по тем же часам, что `nextAttemptMillis`.",
+            "Nonnegative time in milliseconds on the same clock as `nextAttemptMillis`."
+          ]
+        },
+        "errors": [
+          "Повреждённые поля, неизвестная версия, пустая или слишком длинная строка дают ошибку.",
+          "Malformed fields, unsupported schemas and empty or oversized strings fail."
+        ]
+      },
+      "TransferController.descriptor": {
+        "returns": [
+          "Снимок текущего состояния. Для отложенной попытки проверьте `nextAttemptMillis`.",
+          "A snapshot of current state. Check `nextAttemptMillis` for a delayed retry."
+        ]
+      },
+      "TransferController.cancelled": {
+        "returns": [
+          "`true`, если пользователь или исполнитель отменил передачу. Для различения сбоя и завершения проверьте `descriptor().state`.",
+          "`true` if the user or worker cancelled the transfer. Check `descriptor().state` to distinguish failure from completion."
+        ]
+      },
+      "TransferController.hashChunk": {
+        "returns": [
+          "Обновляет контрольную сумму, оставляя файловое смещение прежним. После восстановления передавайте фрагменты в исходном порядке ровно один раз.",
+          "Updates the digest without advancing the file offset. Replay each stored chunk exactly once in original order after restoration."
+        ],
+        "params": {
+          "data": [
+            "Очередная часть содержимого файла. Включите весь ранее подтверждённый префикс перед продолжением.",
+            "Next chunk of file content. Include the entire committed prefix before continuing."
+          ]
+        },
+        "errors": [
+          "В `main` отклоняет выход за размер, внешние записи во время `runTransfer` и ввод после завершения.",
+          "In `main` rejects excess bytes, external input during `runTransfer` and data after termination."
+        ]
+      },
+      "TransferController.digest": {
+        "returns": [
+          "SHA-256 уже переданных в `hashChunk` данных в шестнадцатеричном виде. Завершение копии позволяет продолжить вычисление.",
+          "Hex SHA-256 of data already fed to `hashChunk`. Finishing a copy leaves the original state available for more input."
+        ],
+        "errors": [
+          "В `main` возвращает ошибку, если обработано меньше байтов, чем указано в `offsetBytes`.",
+          "In `main` fails if fewer bytes have been hashed than `offsetBytes`."
+        ]
+      },
+      "TransferController.begin": {
+        "returns": [
+          "Переводит передачу в `Running` для ручной обработки. Для проверки удалённой версии при продолжении используйте `resume`.",
+          "Moves the transfer into `Running` for manual processing. Use `resume` to validate the remote version when continuing."
+        ],
+        "params": {
+          "nowMillis": [
+            "Неотрицательное время в миллисекундах по тем же часам, что `nextAttemptMillis`.",
+            "Nonnegative time in milliseconds on the same clock as `nextAttemptMillis`."
+          ]
+        },
+        "errors": [
+          "Нельзя начать завершённую передачу. В `main` действуют также проверка времени следующей попытки и блокировка второго исполнителя.",
+          "Terminal transfers cannot start. In `main` the controller also checks the retry time and excludes another active runner."
+        ]
+      },
+      "TransferController.advance": {
+        "returns": [
+          "Снимок прогресса. При достижении полного размера `completed` становится `true`. Для завершения ручной передачи отдельно вызовите `complete`.",
+          "A progress snapshot. At the total size `completed` becomes `true`. Call `complete` separately to finish a manual transfer."
+        ],
+        "params": {
+          "offset": [
+            "Абсолютное число подтверждённых байтов с начала файла.",
+            "Absolute byte count committed from the start of the file."
+          ]
+        },
+        "errors": [
+          "Передача должна выполняться. Смещение не может уменьшиться или превысить общий размер.",
+          "The transfer must be running. Offsets cannot decrease or exceed the total size."
+        ]
+      },
+      "TransferController.pause": {
+        "returns": [
+          "Переводит выполняющуюся передачу в `Paused` с сохранением смещения. Для возобновления передайте данные источника в `resume`.",
+          "Moves a running transfer to `Paused` while retaining its offset. Supply source metadata to `resume` to continue."
+        ],
+        "errors": [
+          "В `main` пауза недоступна во время фиксации данных. Повторная пауза допустима.",
+          "In `main` pausing during commit fails. Pausing an already paused transfer is allowed."
+        ]
+      },
+      "TransferController.resume": {
+        "returns": [
+          "Проверяет версию источника и переводит `Paused` или `Retry` в `Running`.",
+          "Checks the source version and moves `Paused` or `Retry` into `Running`."
+        ],
+        "params": {
+          "remoteTotal": [
+            "Текущий размер всего исходного файла в байтах.",
+            "Current size of the whole source in bytes."
+          ],
+          "remoteEtag": [
+            "Текущий ETag. Если он записан в контрольной точке, его нужно получить повторно.",
+            "Current ETag. If saved in the checkpoint, fetch it again before resuming."
+          ],
+          "nowMillis": [
+            "Неотрицательное время в миллисекундах по тем же часам, что `nextAttemptMillis`.",
+            "Nonnegative time in milliseconds on the same clock as `nextAttemptMillis`."
+          ]
+        },
+        "errors": [
+          "Изменившийся размер, несовпавший или пропущенный сохранённый ETag и недопустимое состояние дают ошибку.",
+          "Changed size, mismatched or missing saved ETag and invalid state all fail."
+        ]
+      },
+      "TransferController.fail": {
+        "returns": [
+          "`Retry` при наличии следующей попытки или `Failed`, если лимит исчерпан. Время следующей попытки читайте из `descriptor`.",
+          "`Retry` when another attempt is available or `Failed` when the budget is exhausted. Read the next attempt time from `descriptor`."
+        ],
+        "params": {
+          "message": [
+            "Причина сбоя длиной от 1 до 1024 единиц UTF-16.",
+            "Failure reason of 1 to 1,024 UTF-16 units."
+          ],
+          "nowMillis": [
+            "Неотрицательное время в миллисекундах по тем же часам, что `nextAttemptMillis`.",
+            "Nonnegative time in milliseconds on the same clock as `nextAttemptMillis`."
+          ]
+        },
+        "errors": [
+          "Возвращает ошибку для завершённой или отменённой передачи и неверного сообщения.",
+          "Rejects a completed or cancelled transfer and invalid messages."
+        ]
+      },
+      "TransferController.complete": {
+        "returns": [
+          "Помечает вручную переданный файл как `Completed` после проверки размера и ожидаемой контрольной суммы.",
+          "Marks a manual transfer `Completed` after checking the size and expected digest."
+        ],
+        "params": {
+          "actualDigest": [
+            "Вычисленная SHA-256 в шестнадцатеричном виде. `null` допустим, если ожидаемая сумма не задана.",
+            "Computed SHA-256 in hex. `null` is allowed when no expected digest is set."
+          ]
+        },
+        "errors": [
+          "Отклоняет неполный файл. Несовпадение контрольной суммы переводит передачу в `Failed`.",
+          "Rejects incomplete data. A digest mismatch marks the transfer `Failed`."
+        ]
+      },
+      "TransferController.cancel": {
+        "returns": [
+          "Отмечает передачу как `Cancelled`. Временные данные удаляет владелец хранилища.",
+          "Marks the transfer `Cancelled`. The storage owner removes temporary data."
+        ],
+        "errors": [
+          "В `main` отмена во время фиксации данных возвращает ошибку.",
+          "In `main` cancellation during a commit fails."
+        ]
+      },
+      "transferPlatformSupport": {
+        "returns": [
+          "Отдельные флаги для фоновой передачи, системного прогресса и восстановления после перезапуска.",
+          "Separate flags for background continuation, OS progress reporting and recovery after restart."
+        ],
+        "params": {
+          "platform": [
+            "Ключ ОС, например `macos` или `linux`.",
+            "OS key such as `macos` or `linux`."
+          ]
+        }
+      },
+      "runTransfer": {
+        "returns": [
+          "Состояние, смещение и число блоков за вызов. Если осталось содержимое, достижение лимита возвращает `Paused`. При завершении результат содержит `Completed`.",
+          "State, byte offset and chunk count for this run. Reaching the limit with data left yields `Paused`. A finished transfer reports `Completed`."
+        ],
+        "params": {
+          "controller": [
+            "Контроллер этой передачи. После восстановления подготовьте ранее записанный префикс для проверки суммы.",
+            "Controller for this transfer. After restoration replay the committed prefix for digest verification."
+          ],
+          "source": [
+            "Читает с указанного смещения не более запрошенного числа байтов. Возвращает полный размер и ETag вместе с блоком.",
+            "Reads up to the requested limit at the specified offset. Returns total size and ETag with each chunk."
+          ],
+          "sink": [
+            "Записывает данные, сохраняет контрольную точку и публикует готовый файл.",
+            "Appends data, saves checkpoints and publishes the completed file."
+          ],
+          "progress": [
+            "Получает обновления о записанных байтах. Подтверждение публикации проверяйте по итогу вызова.",
+            "Receives updates about committed bytes. Use the call result to confirm publication."
+          ],
+          "maximumChunks": [
+            "От 1 до 1024 блоков за вызов, до 256 КиБ каждый.",
+            "From 1 to 1,024 chunks per call, each up to 256 KiB."
+          ]
+        },
+        "errors": [
+          "Ошибки чтения, записи, проверки данных и публикации возвращаются вызывающему коду. В `main` после ошибки последней контрольной точки проверьте `descriptor().state`, файл уже мог быть опубликован.",
+          "Read, write, validation and publication failures propagate. In `main` check `descriptor().state` after a final checkpoint error because the file may already be published."
+        ]
+      }
+    }
   }
 }
