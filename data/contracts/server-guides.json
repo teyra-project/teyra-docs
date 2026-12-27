@@ -1,0 +1,2720 @@
+{
+  "std/app_docs": {
+    "calls": {
+      "DocsTheme.default": {
+        "returns": [
+          "Тема с системной цветовой схемой, радиусом `12`, масштабом шрифта `100` и обычной плотностью.",
+          "Theme with system color scheme, radius `12`, font scale `100` and comfortable density."
+        ]
+      },
+      "buildDocs": {
+        "returns": [
+          "Возвращает `DocsBundle` с HTML, описанием OpenAPI `3.1.2` и числом операций. Сервер при этом не запускается.",
+          "Returns a `DocsBundle` with HTML, an OpenAPI `3.1.2` document and an operation count. No server starts."
+        ],
+        "params": {
+          "facts": [
+            "Метод и путь каждой прикладной операции. Исключите служебные маршруты документации.",
+            "Method and path of each application operation. Exclude documentation endpoints themselves."
+          ],
+          "options": [
+            "Заголовок, версия и тема страницы. Для уточнения операции добавьте метаданные в `operations`.",
+            "Page title, version and theme. Add explicit `operations` metadata to refine an operation."
+          ]
+        },
+        "errors": [
+          "Неверные пути, некорректная тема, ошибки генерации OpenAPI или слишком большая страница дают `Err`.",
+          "Invalid paths, malformed theme settings, OpenAPI generation failures or an oversized page yield `Err`."
+        ]
+      }
+    },
+    "intro": [
+      "Сформируйте из списка маршрутов автономную страницу справочника и JSON для клиентов. Для обслуживания через приложение подключите `App.docs`.",
+      "Build a standalone reference page and client-readable JSON from route facts. Use `App.docs` to serve them through the application."
+    ],
+    "types": {
+      "DocsOptions": {
+        "description": [
+          "Настройки генератора справочника и его подключения к приложению. Отдельный вызов `buildDocs` позволяет предварительно проверить результат.",
+          "Settings for generating an API reference and mounting it in an app. Call `buildDocs` separately to preview the output."
+        ],
+        "members": {
+          "path": [
+            "Абсолютный путь страницы в приложении. По умолчанию `/docs`.",
+            "Absolute path to the page in the application. Defaults to `/docs`."
+          ],
+          "openApiPath": [
+            "Отдельный адрес JSON-описания API, по умолчанию `/openapi.json`.",
+            "Separate URL for the JSON API schema, defaulting to `/openapi.json`."
+          ],
+          "enabled": [
+            "Разрешает подключение справочника в приложении. По умолчанию выключено.",
+            "Enables mounting the reference in the app. Off by default."
+          ],
+          "title": [
+            "Заголовок справочника и название API.",
+            "Reference heading and API title."
+          ],
+          "version": [
+            "Версия описываемого приложения.",
+            "Version of the application being documented."
+          ],
+          "description": [
+            "Общее описание возможностей и назначения API.",
+            "Overview of what the API does and when to use it."
+          ],
+          "servers": [
+            "Базовые адреса серверов для опубликованных операций.",
+            "Server base URLs for the published operations."
+          ],
+          "theme": [
+            "Палитра, радиус скругления, масштаб шрифта и плотность страницы.",
+            "Palette, corner radius, font scale and page density."
+          ],
+          "models": [
+            "Модели данных, на которые ссылаются операции.",
+            "Data models referenced by operations."
+          ],
+          "operations": [
+            "Явные описания операций. Совпадающее описание имеет приоритет над описанием из типизированного маршрута.",
+            "Explicit operation descriptions. A matching override takes precedence over the typed route description."
+          ],
+          "tagOrder": [
+            "Предпочтительный порядок групп операций без повторяющихся тегов.",
+            "Preferred ordering of operation groups, with no duplicate tags."
+          ],
+          "playgroundPath": [
+            "Адрес интерактивной страницы или `null`, если она не подключена.",
+            "Interactive page path or `null` if it is not mounted."
+          ],
+          "examples": [
+            "Добавляет примеры при подготовке запросов для страницы.",
+            "Includes examples when preparing requests for the page."
+          ]
+        }
+      },
+      "DocsTheme": {
+        "description": [
+          "Оформление справочника и интерактивной страницы. Цвета задаются шестизначными значениями вида `#RRGGBB`.",
+          "Styles the reference and interactive page. Supply colors as six-digit `#RRGGBB` values."
+        ],
+        "members": {
+          "accent": [
+            "Основной цвет акцентов.",
+            "Primary accent color."
+          ],
+          "accentText": [
+            "Цвет текста на акцентной заливке.",
+            "Text color on accent backgrounds."
+          ],
+          "radius": [
+            "Скругление углов в диапазоне от 0 до 24.",
+            "Corner radius from 0 to 24."
+          ],
+          "fontScale": [
+            "Масштаб текста в процентах от 80 до 140.",
+            "Font scale from 80 to 140 percent."
+          ],
+          "density": [
+            "`Comfortable` оставляет больше места между элементами, `Compact` уплотняет их.",
+            "`Comfortable` adds space between elements and `Compact` packs them closer."
+          ],
+          "scheme": [
+            "`System` следует теме системы. `Light` и `Dark` явно задают оформление.",
+            "`System` follows the host theme. `Light` and `Dark` select a fixed scheme."
+          ]
+        }
+      },
+      "RouteFact": {
+        "description": [
+          "Запись об одном зарегистрированном маршруте. Перед сборкой списка исключите служебные адреса справочника и интерактивной страницы.",
+          "One registered application route. Exclude endpoints for the reference and interactive page before building this list."
+        ],
+        "members": {
+          "method": [
+            "HTTP-метод маршрута, например `GET`.",
+            "Route HTTP method, such as `GET`."
+          ],
+          "path": [
+            "Шаблон пути с именованными сегментами вида `{id}`.",
+            "Path template with named segments such as `{id}`."
+          ],
+          "operation": [
+            "Операция из схемы типизированного обработчика или `null` для обычного маршрута.",
+            "Operation from the typed handler schema, or `null` for an ordinary route."
+          ],
+          "models": [
+            "Компоненты схемы, используемые этой операцией.",
+            "Schema components used by this operation."
+          ]
+        }
+      },
+      "DocsBundle": {
+        "description": [
+          "Два согласованных представления API из одного вызова `buildDocs`.",
+          "Two consistent views of the API from one `buildDocs` call."
+        ],
+        "members": {
+          "openApiJson": [
+            "JSON для публикации по `openApiPath` или передачи генератору клиентов.",
+            "JSON to serve at `openApiPath` or pass to a client generator."
+          ],
+          "html": [
+            "Готовая HTML-страница справочника.",
+            "Rendered HTML reference page."
+          ],
+          "operationCount": [
+            "Число вошедших в документ операций. Удобно сверить с количеством ожидаемых маршрутов.",
+            "Number of operations included in the document. Compare it with the expected route count."
+          ]
+        }
+      }
+    }
+  },
+  "std/app_docs_assets": {
+    "calls": {
+      "designCss": {
+        "returns": [
+          "Базовые стили справочника и интерактивной страницы. Передавайте проверенные параметры темы.",
+          "Shared base styles for the reference and playground. Pass validated theme settings."
+        ],
+        "params": {
+          "accent": [
+            "Основной цвет в формате `#RRGGBB`.",
+            "Accent color as `#RRGGBB`."
+          ],
+          "accentText": [
+            "Цвет текста поверх акцента в формате `#RRGGBB`.",
+            "Text color over the accent, as `#RRGGBB`."
+          ],
+          "radius": [
+            "Радиус скругления от `0` до `24` пикселей.",
+            "Corner radius from `0` through `24` pixels."
+          ],
+          "fontScale": [
+            "Процент от базового размера шрифта, от `80` до `140`.",
+            "Percentage of the base font size, from `80` to `140`."
+          ],
+          "dense": [
+            "`true` включает компактную раскладку.",
+            "`true` selects the compact layout."
+          ]
+        }
+      },
+      "docsPageCss": {
+        "returns": [
+          "Дополнительные стили страницы справочника. Встраивайте после `designCss`.",
+          "Reference page styles. Embed after `designCss`."
+        ]
+      },
+      "docsPageJs": {
+        "returns": [
+          "Сценарий для интерактивных элементов HTML, созданного `buildDocs`.",
+          "Script for controls in the HTML generated by `buildDocs`."
+        ]
+      },
+      "playgroundPageCss": {
+        "returns": [
+          "Стили формы и панелей интерактивного вызова API. Подключайте после базовых стилей.",
+          "Styles for the interactive API form and panels. Include after the base styles."
+        ]
+      },
+      "playgroundPageJs": {
+        "returns": [
+          "Клиентский скрипт интерактивной страницы. Использует конфигурацию, встроенную `buildPlaygroundPage`.",
+          "Playground client script. Reads the configuration embedded by `buildPlaygroundPage`."
+        ]
+      }
+    },
+    "intro": [
+      "Эти функции возвращают локальные CSS и JavaScript для встраивания в страницу. При использовании `buildDocs` и `buildPlaygroundPage` они подключаются автоматически.",
+      "These functions return local CSS and JavaScript for embedding in a page. `buildDocs` and `buildPlaygroundPage` include them automatically."
+    ]
+  },
+  "std/app_otel_client": {
+    "calls": {
+      "OtelClient.make": {
+        "returns": [
+          "Создаёт адаптер исходящих HTTP-запросов для настроенного сборщика телеметрии.",
+          "Creates an outgoing HTTP adapter for a configured telemetry collector."
+        ],
+        "params": {
+          "otel": [
+            "Экземпляр `OtelHttp`, который будет учитывать исходящие операции.",
+            "The `OtelHttp` instance that will record outgoing operations."
+          ],
+          "config": [
+            "Правила передачи заголовков, предел длины пути и число заголовков. Передача `baggage` по умолчанию выключена.",
+            "Header propagation policy, path length limit and header count. `baggage` propagation is disabled by default."
+          ]
+        },
+        "errors": [
+          "`maxUrlPathBytes` должен быть от `1` до `8192`, а `maxHeaderCount` от `1` до `CURL_MAX_REQUEST_HEADERS`.",
+          "`maxUrlPathBytes` must be from `1` to `8192` and `maxHeaderCount` from `1` to `CURL_MAX_REQUEST_HEADERS`."
+        ]
+      },
+      "OtelClient.inject": {
+        "returns": [
+          "Возвращает копию запроса с недостающими заголовками в пределах заданного бюджета. Сохраняет существующие значения и не выполняет сетевой вызов.",
+          "Copies the request and adds missing headers within the configured budget. Preserves existing values and performs no network I/O."
+        ],
+        "params": {
+          "request": [
+            "Подготовленный запрос с исходными заголовками.",
+            "Prepared request with its original headers."
+          ],
+          "trace": [
+            "Контекст вызывающей операции с идентификаторами трассы и текущего участка.",
+            "Calling operation’s context with trace and current span IDs."
+          ]
+        }
+      }
+    },
+    "intro": [
+      "Подготовьте заголовки трассировки для `CurlRequest` или передайте клиенту выполнение запроса с измерением времени.",
+      "Prepare trace headers for a `CurlRequest` or let the client execute a timed request."
+    ],
+    "types": {
+      "OtelClient": {
+        "description": [
+          "Клиент с конфигурацией исходящих HTTP-трассировок. Вызов `inject` позволяет проверить заголовки до выполнения запроса.",
+          "Client configured for outgoing HTTP traces. Use `inject` to inspect headers before issuing the request."
+        ]
+      },
+      "OtelClientConfig": {
+        "description": [
+          "Настройки переноса контекста трассировки в исходящий запрос. Уже заданные приложением заголовки сохраняются.",
+          "Controls trace propagation to outgoing requests. Headers already set by the application are preserved."
+        ],
+        "members": {
+          "injectTraceparent": [
+            "Добавляет отсутствующий `traceparent` из контекста трассировки.",
+            "Adds a missing `traceparent` from the trace context."
+          ],
+          "injectTracestate": [
+            "Добавляет непустой `tracestate`, если он допустим для HTTP-заголовка.",
+            "Adds nonempty `tracestate` when it is valid as an HTTP header value."
+          ],
+          "propagateBaggage": [
+            "Разрешает перенос `baggage`. По умолчанию дополнительные данные не отправляются.",
+            "Allows `baggage` propagation. This extra data stays local by default."
+          ],
+          "maxUrlPathBytes": [
+            "Предел длины пути для записи в трассировку, от 1 до 8192.",
+            "Path length budget for a trace, from 1 to 8192."
+          ],
+          "maxHeaderCount": [
+            "Общее число заголовков после добавления контекста. Когда мест нет, новые заголовки пропускаются.",
+            "Total headers allowed after propagation. If no room remains, new headers are skipped."
+          ]
+        }
+      }
+    }
+  },
+  "std/app_playground": {
+    "calls": {
+      "buildPlaygroundPage": {
+        "returns": [
+          "Создаёт автономную HTML-страницу с описанием API, путём выполнения вызовов и ограничениями формы.",
+          "Creates a standalone HTML page with the API description, execution path and form limits."
+        ],
+        "params": {
+          "facts": [
+            "Метод и путь каждой прикладной операции. Исключите служебные маршруты документации.",
+            "Method and path of each application operation. Exclude documentation endpoints themselves."
+          ],
+          "options": [
+            "Путь страницы, тема, схема, лимиты запросов и правила доступа.",
+            "Page path, theme, schema, request limits and access settings."
+          ],
+          "isDevelopment": [
+            "Фактический режим приложения. Учитывается при проверке `developmentOnly`.",
+            "Actual application mode, checked against `developmentOnly`."
+          ],
+          "remote": [
+            "Указывает, что страница будет показана удалённому клиенту. Разрешение доступа настраивается через `allowRemote`.",
+            "Indicates that the page is shown to a remote client. Access policy is configured through `allowRemote`."
+          ]
+        },
+        "errors": [
+          "Режим `developmentOnly` отклоняет производственный запуск. Для `allowRemote` обязателен токен.",
+          "`developmentOnly` rejects a production run. `allowRemote` requires a token."
+        ]
+      },
+      "parsePlaygroundCall": {
+        "returns": [
+          "Разбирает метод, локальный путь, параметры, заголовки и тело. Приводит метод к верхнему регистру и отделяет строку запроса от пути.",
+          "Parses method, local path, query, headers and body. Uppercases the method and separates the query from the path."
+        ],
+        "params": {
+          "text": [
+            "JSON с обязательными строками `method` и `path`. Передайте параметры после `?` либо отдельным полем `query`.",
+            "JSON with required string fields `method` and `path`. Supply parameters after `?` or through `query`."
+          ],
+          "maxBodyBytes": [
+            "Максимальный размер тела после кодирования в UTF-8.",
+            "Maximum body size once encoded as UTF-8."
+          ],
+          "maxHeaders": [
+            "Максимальное число заголовков запроса.",
+            "Maximum request header count."
+          ]
+        },
+        "errors": [
+          "Повторное указание запроса или внешний URL дают `400`, недопустимый метод `405`, слишком большое тело `413`.",
+          "Supplying the query twice or using an external URL yields `400`, an unsupported method `405`, and an oversized body `413`."
+        ]
+      },
+      "matchesRoute": {
+        "returns": [
+          "Проверяет совпадение метода и пути с точной записью или шаблоном. Проверка параметров по схеме остаётся у обработчика.",
+          "Checks method and path against exact routes and templates. Schema validation still belongs to the handler."
+        ],
+        "params": {
+          "facts": [
+            "Метод и путь каждой прикладной операции. Исключите служебные маршруты документации.",
+            "Method and path of each application operation. Exclude documentation endpoints themselves."
+          ],
+          "method": [
+            "Метод в верхнем регистре из `parsePlaygroundCall`.",
+            "Uppercase method from `parsePlaygroundCall`."
+          ],
+          "path": [
+            "Путь без строки запроса, например `/notes/8`.",
+            "Path without query, such as `/notes/8`."
+          ]
+        }
+      }
+    },
+    "intro": [
+      "Соберите форму для тестовых запросов и проверяйте введённые данные до передачи приложению. По умолчанию интерфейс рассчитан на локальную разработку.",
+      "Build a form for test requests and check the input before dispatch. The default policy targets local development."
+    ],
+    "types": {
+      "PlaygroundOptions": {
+        "description": [
+          "Условия доступа и ограничения для отправки запросов из интерактивной страницы.",
+          "Access policy and limits for sending requests from the interactive page."
+        ],
+        "members": {
+          "path": [
+            "Адрес страницы. По умолчанию `/playground`.",
+            "Page path, defaulting to `/playground`."
+          ],
+          "enabled": [
+            "Разрешает подключение страницы в приложении. По умолчанию `false`.",
+            "Enables mounting the page in the application. Defaults to `false`."
+          ],
+          "developmentOnly": [
+            "По умолчанию запрещает подключение вне режима разработки.",
+            "Prevents mounting outside development mode by default."
+          ],
+          "allowRemote": [
+            "Разрешает удалённый доступ только при настройке токена.",
+            "Enables remote access only with a configured token."
+          ],
+          "token": [
+            "Токен доступа от 16 до 512 печатных символов ASCII или `null` при локальной работе без токена.",
+            "Access token of 16 to 512 printable ASCII characters, or `null` for local use without a token."
+          ],
+          "maxBodyBytes": [
+            "Размер тела запроса от 0 до 1048576 байт.",
+            "Request body limit from 0 to 1048576 bytes."
+          ],
+          "maxResponseBytes": [
+            "Размер возвращаемого ответа от 1 до 1048576 байт.",
+            "Response limit from 1 to 1048576 bytes."
+          ],
+          "requestBudgetMillis": [
+            "Допустимое время запроса от 1 до 60000 мс.",
+            "Time budget per request from 1 to 60000 ms."
+          ],
+          "maxRequestsPerMinute": [
+            "Лимит запросов за минуту от 1 до 100000.",
+            "Rate limit from 1 to 100000 requests per minute."
+          ],
+          "maxHeaders": [
+            "Число пользовательских заголовков от 0 до 64.",
+            "Custom header limit from 0 to 64."
+          ],
+          "maxHistory": [
+            "Количество записей истории от 0 до 100.",
+            "History size from 0 to 100 entries."
+          ],
+          "models": [
+            "До 128 моделей для построения примеров.",
+            "Up to 128 models used to generate examples."
+          ],
+          "operations": [
+            "До 512 описаний операций для страницы.",
+            "Up to 512 operation descriptions for the page."
+          ],
+          "docsPath": [
+            "Ссылка на справочник или `null`, если он не подключён.",
+            "Reference link or `null` if the reference is not mounted."
+          ],
+          "theme": [
+            "Общие со справочником настройки оформления `DocsTheme`.",
+            "`DocsTheme` settings shared with the reference."
+          ]
+        }
+      },
+      "PlaygroundCall": {
+        "description": [
+          "Проверенные данные одного запроса после разбора `parsePlaygroundCall`. Сопоставьте их с разрешённым маршрутом перед выполнением.",
+          "Validated request data returned by `parsePlaygroundCall`. Match it to an allowed route before dispatch."
+        ],
+        "members": {
+          "method": [
+            "Запрошенный HTTP-метод.",
+            "Requested HTTP method."
+          ],
+          "path": [
+            "Путь без строки запроса.",
+            "Path with the query string removed."
+          ],
+          "query": [
+            "Строка параметров без начального `?`.",
+            "Query string without a leading `?`."
+          ],
+          "headers": [
+            "Разрешённые пользовательские заголовки.",
+            "Permitted custom headers."
+          ],
+          "body": [
+            "Байты тела после проверки ограничения размера.",
+            "Body bytes after checking the size limit."
+          ]
+        }
+      },
+      "PlaygroundFault": {
+        "description": [
+          "Ошибка разбора, пригодная для ответа интерактивной странице.",
+          "Parsing failure suitable for reporting to the interactive page."
+        ],
+        "members": {
+          "status": [
+            "Предлагаемый HTTP-статус ответа.",
+            "Suggested HTTP response status."
+          ],
+          "code": [
+            "Машиночитаемая категория ошибки.",
+            "Machine-readable error category."
+          ],
+          "message": [
+            "Пояснение причины отказа.",
+            "Explanation of why the request was rejected."
+          ]
+        }
+      }
+    }
+  },
+  "std/app_typed": {
+    "calls": {
+      "decodeParams": {
+        "returns": [
+          "Преобразует извлечённые из пути строки в тип `T`.",
+          "Converts captured path strings into a value of type `T`."
+        ],
+        "params": {
+          "params": [
+            "Пары имён и значений из уже сопоставленного пути.",
+            "Captured names and values from the matched path."
+          ],
+          "path": [
+            "Шаблон с именами полей, например `/notes/{id}`.",
+            "Template containing field names, for example `/notes/{id}`."
+          ]
+        },
+        "errors": [
+          "Если поле нельзя преобразовать, `SchemaError.path` указывает на него.",
+          "When a value cannot be converted, `SchemaError.path` identifies its field."
+        ]
+      },
+      "decodeQuery": {
+        "returns": [
+          "Декодирует карту строк в `Query`. Для пропущенных полей используются значения по умолчанию, объявленные в типе.",
+          "Decodes a string map into `Query`. Missing fields use the defaults declared in the type."
+        ],
+        "params": {
+          "query": [
+            "Имена и значения параметров без ведущего `?`.",
+            "Query names and values without the leading `?`."
+          ]
+        },
+        "errors": [
+          "Неверное значение или пропуск обязательного поля дают `SchemaError`.",
+          "An invalid value or missing required field yields `SchemaError`."
+        ]
+      },
+      "queryParameters": {
+        "returns": [
+          "Получает описание параметров OpenAPI по полям типа `Query`. Для вызова укажите тип, например `queryParameters<Display>()`.",
+          "Derives OpenAPI parameter descriptions from the `Query` type. Supply a type argument such as `queryParameters<Display>()`."
+        ],
+        "errors": [
+          "Несовместимая форма схемы запроса даёт `Err`.",
+          "An unsupported query schema shape yields `Err`."
+        ]
+      },
+      "pathParameters": {
+        "returns": [
+          "Строит документацию параметров пути по именам из шаблона и типам из схемы `Params`.",
+          "Builds path parameter descriptions using names from the template and types from the `Params` schema."
+        ],
+        "params": {
+          "path": [
+            "Шаблон с именами полей, например `/notes/{id}`.",
+            "Template containing field names, for example `/notes/{id}`."
+          ]
+        },
+        "errors": [
+          "Неизвестное имя параметра или неподдерживаемый тип дают `Err` при подготовке маршрута.",
+          "Unknown parameter names and unsupported types yield `Err` during route preparation."
+        ]
+      }
+    },
+    "intro": [
+      "Одни и те же схемы работают при декодировании параметров запроса и при подготовке документации OpenAPI.",
+      "Use the same schemas to decode request parameters and prepare OpenAPI documentation."
+    ]
+  },
+  "std/html/entities": {
+    "calls": {
+      "encode": {
+        "returns": [
+          "Заменяет специальные символы HTML на символьные ссылки. В режиме атрибута дополнительно обрабатывает оба вида кавычек.",
+          "Replaces HTML metacharacters with character references. Attribute mode also escapes both quote characters."
+        ],
+        "params": {
+          "text": [
+            "Исходный текст без предварительного экранирования.",
+            "Original text before escaping."
+          ],
+          "context": [
+            "`Text` для текста элемента, `Attribute` для значения атрибута в кавычках.",
+            "`Text` for element content or `Attribute` for a quoted attribute value."
+          ]
+        },
+        "errors": [
+          "Некорректный Unicode или превышение лимитов даёт `HtmlEntityError`.",
+          "Invalid Unicode or exceeding configured limits yields `HtmlEntityError`."
+        ]
+      },
+      "decode": {
+        "returns": [
+          "Преобразует именованные и числовые ссылки в текст. Неизвестные ссылки сохраняются в исходном виде.",
+          "Converts named and numeric character references into text. Unrecognized references are preserved literally."
+        ],
+        "params": {
+          "text": [
+            "Строка с символьными ссылками, например `Tea &amp; Milk`.",
+            "String containing character references, for example `Tea &amp; Milk`."
+          ]
+        },
+        "errors": [
+          "Некорректный Unicode или превышение лимитов даёт `HtmlEntityError`.",
+          "Invalid Unicode or exceeding configured limits yields `HtmlEntityError`."
+        ]
+      }
+    },
+    "intro": [
+      "Кодируйте обычный текст для вставки в HTML и декодируйте символьные ссылки при чтении текста. Для форматированного фрагмента используйте `std/html/sanitize`.",
+      "Encode plain text for HTML output and decode character references when reading text. For formatted fragments use `std/html/sanitize`."
+    ],
+    "types": {
+      "HtmlEntityContext": {
+        "description": [
+          "Где окажется закодированная строка. Выбирайте контекст отдельно для каждого места вставки.",
+          "Where the encoded string will be inserted. Choose the context for each insertion point."
+        ],
+        "members": {
+          "Text": [
+            "Между HTML-тегами. Экранирует `&`, `<` и `>`.",
+            "Between HTML tags. Escapes `&`, `<` and `>`."
+          ],
+          "Attribute": [
+            "Внутри значения атрибута в кавычках. Дополнительно экранирует оба вида кавычек.",
+            "Inside a quoted attribute value. Also escapes both single and double quotes."
+          ]
+        }
+      }
+    }
+  },
+  "std/html/sanitize": {
+    "calls": {
+      "sanitize": {
+        "returns": [
+          "Возвращает сбалансированный фрагмент HTML с разрешёнными элементами. Удаляет комментарии, встроенные стили и содержимое блоков `script`.",
+          "Returns balanced HTML containing allowed elements. Removes comments, inline styles and the contents of `script` blocks."
+        ],
+        "params": {
+          "input": [
+            "Строка с фрагментом разметки. Для обычного текста используйте `escapeHtmlText`.",
+            "HTML fragment as text. For plain text use `escapeHtmlText`."
+          ]
+        },
+        "errors": [
+          "Некорректный ввод или превышение ограничений по размеру и глубине дают `HtmlSanitizeError`. Частичный документ не возвращается.",
+          "Malformed input or size and depth limits yield `HtmlSanitizeError`. No partial document is returned."
+        ]
+      }
+    },
+    "intro": [
+      "Обрабатывайте HTML-фрагменты по списку разрешённых элементов и атрибутов. В результате сохраняется допустимое форматирование текста.",
+      "Process HTML fragments with an allowlist of elements and attributes. Permitted text formatting is preserved."
+    ],
+    "types": {
+      "HtmlSanitizeOptions": {
+        "description": [
+          "Разрешения и пределы очистки HTML-фрагмента. По умолчанию ссылки и изображения разрешены с проверкой адреса.",
+          "Policy and bounds for sanitizing an HTML fragment. Links and images are enabled by default with URL checks."
+        ],
+        "members": {
+          "allowLinks": [
+            "Разрешает оставлять ссылки с допустимыми адресами.",
+            "Allows links with permitted destinations."
+          ],
+          "allowImages": [
+            "Разрешает изображения с допустимыми источниками.",
+            "Allows images with permitted sources."
+          ],
+          "addLinkRel": [
+            "Добавляет `rel` к ссылкам при очистке.",
+            "Adds `rel` to links during sanitization."
+          ],
+          "limits": [
+            "Ограничения размера ввода, вывода и сложности дерева.",
+            "Limits on input size, output size and tree complexity."
+          ]
+        }
+      }
+    }
+  },
+  "std/routing": {
+    "calls": {
+      "parseTypedEntries": {
+        "returns": [
+          "Преобразует пары в карту параметров, проверяет обязательные поля и их типы и возвращает `TypedParams`.",
+          "Builds a parameter map from entries, validates required fields and types, and returns `TypedParams`."
+        ],
+        "params": {
+          "entries": [
+            "Полученные пары имён и строковых значений. Повторные ключи запрещены.",
+            "Input name and text pairs. Repeated keys are rejected."
+          ],
+          "specs": [
+            "Правила для каждого параметра. По умолчанию `required` равен `true`.",
+            "Rules for each parameter. `required` defaults to `true`."
+          ]
+        },
+        "errors": [
+          "Пропущенный обязательный параметр, неизвестное имя, дубликат или неверный тип дают `ParamError`.",
+          "A missing required parameter, unknown name, duplicate or invalid value yields `ParamError`."
+        ]
+      },
+      "TypedParams.int": {
+        "returns": [
+          "Читает текст параметра как целое со знаком, например `\"2\"` как `2`.",
+          "Reads parameter text as a signed integer, for example `\"2\"` as `2`."
+        ],
+        "params": {
+          "name": [
+            "Имя поля из спецификации параметров.",
+            "Field name from the parameter specification."
+          ]
+        },
+        "errors": [
+          "Отсутствующий параметр, неверный формат или переполнение дают `Err`.",
+          "A missing parameter, invalid integer or overflow yields `Err`."
+        ]
+      },
+      "TypedParams.bool": {
+        "returns": [
+          "Преобразует `\"true\"` и `\"false\"` в логическое значение.",
+          "Converts `\"true\"` and `\"false\"` to a boolean."
+        ],
+        "params": {
+          "name": [
+            "Имя поля из спецификации параметров.",
+            "Field name from the parameter specification."
+          ]
+        },
+        "errors": [
+          "Строки `\"0\"`, `\"1\"`, другой регистр и отсутствующий ключ дают `Err`.",
+          "The strings `\"0\"`, `\"1\"`, other capitalizations or a missing key yield `Err`."
+        ]
+      }
+    },
+    "intro": [
+      "Проверяйте сегменты пути и пары параметров до обращения к прикладной модели. Для повторяемых ключей отдельно выберите политику разбора.",
+      "Check path segments and parameter pairs before using them in application code. Choose a separate parsing policy if keys may repeat."
+    ],
+    "types": {
+      "Params": {
+        "description": [
+          "Таблица строковых значений по именам. Чтобы отловить повтор имени до построения таблицы, передайте исходные записи в `parseTypedEntries`.",
+          "A map of string values by name. To catch duplicate names before building the map, pass the original entries to `parseTypedEntries`."
+        ]
+      },
+      "ParamEntry": {
+        "description": [
+          "Одно значение из запроса до проверки типа. Список записей сохраняет повторяющиеся ключи.",
+          "One incoming value before type checking. A list of entries preserves repeated keys."
+        ],
+        "members": {
+          "name": [
+            "Имя, сопоставляемое с `ParamSpec.name`.",
+            "Name matched against `ParamSpec.name`."
+          ],
+          "value": [
+            "Исходный текст значения параметра.",
+            "Original text of the parameter value."
+          ]
+        }
+      },
+      "ParamSpec": {
+        "description": [
+          "Правила проверки одного именованного параметра.",
+          "Validation rules for a single named parameter."
+        ],
+        "members": {
+          "name": [
+            "Имя параметра в списке входных значений.",
+            "Parameter name in the input entries."
+          ],
+          "kind": [
+            "Как интерпретировать текст, например `ParamType.Int`.",
+            "How to interpret the text, for example `ParamType.Int`."
+          ],
+          "required": [
+            "По умолчанию пропуск значения даёт ошибку. Укажите `false` для необязательного поля.",
+            "Omitting the value fails by default. Set `false` for an optional field."
+          ],
+          "maxLength": [
+            "Лимит длины значения от 0 до 8192 единиц строки до проверки типа.",
+            "Length limit from 0 to 8192 string units applied before type validation."
+          ]
+        }
+      },
+      "ParamError": {
+        "description": [
+          "Сообщает, какой параметр нарушил правила разбора.",
+          "Identifies which parameter failed parsing."
+        ],
+        "members": {
+          "kind": [
+            "Категория ошибки для программной обработки.",
+            "Category for programmatic error handling."
+          ],
+          "name": [
+            "Имя проблемного параметра, когда оно известно.",
+            "Name of the offending parameter when known."
+          ],
+          "message": [
+            "Причина, которую можно показать при отладке запроса.",
+            "Reason to display when debugging the request."
+          ]
+        }
+      },
+      "ParamType": {
+        "description": [
+          "Тип, с которым сравнивают входной текст до передачи обработчику.",
+          "Type used to validate incoming text before dispatch."
+        ],
+        "members": {
+          "String": [
+            "Непустая строка.",
+            "Nonempty string."
+          ],
+          "Int": [
+            "Целое число со знаком.",
+            "Signed integer."
+          ],
+          "Uint": [
+            "Целое `u32` без знака и лишних ведущих нулей.",
+            "An unsigned `u32` with no redundant leading zeros."
+          ],
+          "Number": [
+            "Число в формате JSON с преобразованием в `float`.",
+            "A JSON number converted to `float`."
+          ],
+          "Bool": [
+            "Только `true` или `false` в нижнем регистре.",
+            "Only lowercase `true` or `false`."
+          ],
+          "Boolean": [
+            "Те же допустимые значения, что у `Bool`.",
+            "Accepts the same values as `Bool`."
+          ]
+        }
+      },
+      "TypedParams": {
+        "description": [
+          "Параметры, прошедшие проверку спецификаций. Используйте геттеры вроде `int` и `bool`, чтобы получить значения указанных типов.",
+          "Parameters validated against a specification. Use getters such as `int` and `bool` to read values of the declared types."
+        ]
+      }
+    }
+  },
+  "std/schema_value": {
+    "calls": {
+      "SchemaValue.integer": {
+        "returns": [
+          "Схема целого JSON-числа. Для ограничения диапазона добавьте `min` и `max`.",
+          "Schema for a JSON integer. Use `min` and `max` to bound the value."
+        ]
+      },
+      "SchemaValue.object": {
+        "returns": [
+          "Пустая объектная схема. Добавьте разрешённые поля через `field`. По умолчанию дополнительные поля запрещены.",
+          "Empty object schema. Add permitted properties with `field`. Additional properties are disabled by default."
+        ]
+      },
+      "SchemaValue.field": {
+        "returns": [
+          "Возвращает схему объекта с ещё одним полем. Поле обязательно, пока его схема не помечена как `optional()`.",
+          "Returns the object schema with one additional property. A field is required unless its schema uses `optional()`."
+        ],
+        "params": {
+          "name": [
+            "Непустое имя длиной до `1024` кодовых единиц без управляющих символов.",
+            "A nonempty name up to `1024` code units without control characters."
+          ],
+          "item": [
+            "Правило для значения поля, например `SchemaValue.integer()`.",
+            "Schema for the property value, for example `SchemaValue.integer()`."
+          ]
+        },
+        "errors": [
+          "Схема должна описывать объект. Неверное или повторное имя даёт `Err`.",
+          "Requires an object schema. Invalid or duplicate names yield `Err`."
+        ]
+      },
+      "SchemaValue.min": {
+        "returns": [
+          "Устанавливает включительную нижнюю границу числа, длины строки или количества элементов массива.",
+          "Sets an inclusive lower bound on a number, string length or array item count."
+        ],
+        "params": {
+          "bound": [
+            "Минимальное значение. Для длины и числа элементов укажите неотрицательное число.",
+            "Minimum value. Use a nonnegative number for lengths and item counts."
+          ]
+        },
+        "errors": [
+          "Противоречивые границы или неподходящий вид схемы дают `SchemaError`.",
+          "Inconsistent bounds or an incompatible schema kind yield `SchemaError`."
+        ]
+      },
+      "SchemaValue.max": {
+        "returns": [
+          "Устанавливает включительную верхнюю границу числа, длины строки или количества элементов массива.",
+          "Sets an inclusive upper bound on a number, string length or array item count."
+        ],
+        "params": {
+          "bound": [
+            "Максимальное допустимое значение, включая его самого.",
+            "Largest value accepted by the schema."
+          ]
+        },
+        "errors": [
+          "Противоречивые границы или неподходящий вид схемы дают `SchemaError`.",
+          "Inconsistent bounds or an incompatible schema kind yield `SchemaError`."
+        ]
+      },
+      "SchemaValue.denyAdditionalProperties": {
+        "returns": [
+          "Запрещает поля вне объявленного списка. Удобно для обнаружения опечаток в именах ключей.",
+          "Disallows undeclared fields. Useful for detecting misspelled keys."
+        ],
+        "errors": [
+          "Применяется только к объектным схемам.",
+          "Applies only to object schemas."
+        ]
+      },
+      "validateText": {
+        "returns": [
+          "Разбирает JSON и возвращает проверенное значение. Для уже разобранного `Json` используйте `schema.validate`.",
+          "Parses JSON and returns a validated value. For an existing `Json` value use `schema.validate`."
+        ],
+        "params": {
+          "text": [
+            "Полный текст одного JSON-значения.",
+            "Complete text of one JSON value."
+          ],
+          "schema": [
+            "Динамическая схема для проверки документа.",
+            "Runtime schema used to validate the document."
+          ]
+        },
+        "errors": [
+          "При ошибке разбора или нарушении схемы изучите `SchemaError.path` и `message`.",
+          "For a parse or validation failure, inspect `SchemaError.path` and `message`."
+        ]
+      }
+    },
+    "intro": [
+      "Описывайте контракт JSON во время выполнения. Это удобно для ограничений из конфигурации и импортируемых схем. Результат проверки остаётся значением `Json`.",
+      "Describe JSON contracts at runtime. Use configuration-dependent limits or imported schemas. Validation returns a `Json` value."
+    ],
+    "types": {
+      "SchemaValue": {
+        "description": [
+          "Правило проверки значения JSON. Соберите вложенную схему из полей и ограничений, затем передайте её в `validateText` для проверки входной строки.",
+          "A validation rule for a JSON value. Assemble a nested schema from fields and constraints, then pass it to `validateText` to check input text."
+        ]
+      }
+    }
+  },
+  "std/http1_request": {
+    "calls": {
+      "RequestLimits.defaults": {
+        "returns": [
+          "Ограничивает строку запроса `8192` байтами, заголовочную часть `65536` байтами и `128` заголовками, тело `32` МиБ.",
+          "Limits the request line to `8192` bytes, the head to `65536` bytes and `128` headers, and the body to `32` MiB."
+        ]
+      },
+      "RequestParser.make": {
+        "returns": [
+          "Создаёт отдельный накопитель байтов для входящего потока.",
+          "Creates a byte accumulator for one incoming stream."
+        ],
+        "params": {
+          "limits": [
+            "Лимиты строки запроса, заголовков, тела и завершающих полей. За основу возьмите `RequestLimits.defaults()`.",
+            "Request-line, head, body and trailer limits. Start with `RequestLimits.defaults()`."
+          ]
+        }
+      },
+      "RequestParser.default": {
+        "returns": [
+          "Новый пустой парсер со стандартными ограничениями. Переиспользуйте его для следующих порций того же соединения.",
+          "A fresh parser with default limits. Reuse it for later chunks on the same connection."
+        ]
+      },
+      "RequestParser.feed": {
+        "returns": [
+          "Добавляет порцию байтов к накопленным данным. Для получения целого запроса вызовите `next()`.",
+          "Appends a chunk to the buffered bytes. Call `next()` to obtain a complete request."
+        ],
+        "params": {
+          "chunk": [
+            "Очередная порция байтов без преобразования в строку.",
+            "The next raw bytes without converting them to text."
+          ]
+        },
+        "errors": [
+          "После ошибки парсера создайте новый экземпляр. Превышение размера буфера даёт `Err`.",
+          "Create a new parser after failure. Exceeding the buffer limit yields `Err`."
+        ]
+      },
+      "RequestParser.next": {
+        "returns": [
+          "Извлекает один запрос или возвращает `Ok(null)`, пока данных недостаточно. Следующий вызов обрабатывает оставшиеся байты.",
+          "Extracts one request or returns `Ok(null)` while input is incomplete. The next call processes remaining bytes."
+        ],
+        "errors": [
+          "Неверная строка запроса, ошибки заголовков или нарушения границ тела дают `Err`.",
+          "An invalid request line, malformed headers or body framing errors yield `Err`."
+        ]
+      },
+      "RequestParser.finish": {
+        "returns": [
+          "Проверяет, оборвалось ли сообщение в конце ввода. Сначала прочитайте готовые запросы через `next()`.",
+          "Checks whether a message was cut short at end of input. Retrieve complete requests with `next()` first."
+        ],
+        "errors": [
+          "Неполное сообщение или ранее зафиксированная ошибка парсера дают `Err`.",
+          "A truncated message or an earlier parser failure yields `Err`."
+        ]
+      }
+    },
+    "intro": [
+      "Передавайте фрагменты запроса в один парсер. До конца ввода забирайте доступные сообщения через `next`, затем проверьте остаток через `finish`.",
+      "Feed request fragments into one parser. Consume available messages through `next`, then use `finish` to check the remainder at end of input."
+    ],
+    "types": {
+      "HttpRequest": {
+        "description": [
+          "Полный HTTP/1-запрос из `RequestParser.next()`. Проверьте кодировку тела отдельно, если ожидаете текст.",
+          "A complete HTTP/1 request from `RequestParser.next()`. Check the body encoding separately if text is expected."
+        ],
+        "members": {
+          "method": [
+            "Метод из первой строки запроса.",
+            "Method from the request line."
+          ],
+          "target": [
+            "Цель запроса, включая строку параметров, если она есть.",
+            "Request target, including any query string."
+          ],
+          "version": [
+            "Версия HTTP из строки запроса.",
+            "HTTP version from the request line."
+          ],
+          "headers": [
+            "Список разобранных полей заголовка.",
+            "List of parsed header fields."
+          ],
+          "body": [
+            "Данные тела после разбора HTTP-фрейминга.",
+            "Payload bytes after processing HTTP framing."
+          ],
+          "keepAlive": [
+            "Допускает ли запрос повторное использование соединения.",
+            "Whether the request permits connection reuse."
+          ]
+        }
+      },
+      "HttpHeader": {
+        "description": [
+          "Одно поле заголовка HTTP. Имя и значение передаются отдельно.",
+          "One HTTP header field. Supply its name and value separately."
+        ],
+        "members": {
+          "name": [
+            "Имя поля без двоеточия.",
+            "Field name without a colon."
+          ],
+          "value": [
+            "Значение без завершающего перевода строки.",
+            "Field value without a trailing line break."
+          ]
+        }
+      },
+      "RequestParser": {
+        "description": [
+          "Изменяемое состояние разбора HTTP/1. Передавайте данные через `feed` и извлекайте полные запросы через `next`.",
+          "Mutable HTTP/1 parser state. Append bytes with `feed` and read complete requests with `next`."
+        ],
+        "members": {
+          "input": [
+            "Буфер полученных байтов. Изменением буфера управляет парсер.",
+            "Received byte buffer managed by the parser."
+          ],
+          "start": [
+            "Смещение начала необработанных данных.",
+            "Offset of the first unprocessed byte."
+          ],
+          "limits": [
+            "Настройки проверки размеров и количества полей.",
+            "Bounds on input sizes and field counts."
+          ],
+          "error": [
+            "Ошибка разбора или `null`, пока её нет.",
+            "Parser error, or `null` while no error has occurred."
+          ]
+        }
+      },
+      "RequestLimits": {
+        "description": [
+          "Размеры указаны в байтах. Значения `defaults()` одновременно служат верхними границами настроек.",
+          "Sizes are measured in bytes. Values from `defaults()` also serve as the upper bounds."
+        ],
+        "members": {
+          "requestLine": [
+            "Длина строки запроса от 1 до 8192.",
+            "Request-line length limit from 1 to 8192."
+          ],
+          "head": [
+            "Размер начальной части запроса с заголовками от 1 до 65536.",
+            "Request head size including headers, from 1 to 65536."
+          ],
+          "headerCount": [
+            "Число полей заголовка от 1 до 128.",
+            "Header field count limit from 1 to 128."
+          ],
+          "body": [
+            "Размер тела от 0 до 33554432. Ноль запрещает непустое тело.",
+            "Body size limit from 0 to 33554432. Zero disallows a nonempty body."
+          ],
+          "chunkLine": [
+            "Длина строки размера одного фрагмента от 1 до 4096.",
+            "Chunk-size line limit from 1 to 4096."
+          ],
+          "trailerBytes": [
+            "Размер завершающих полей от 0 до 16384.",
+            "Trailer size limit from 0 to 16384."
+          ],
+          "trailerCount": [
+            "Число завершающих полей от 0 до 32.",
+            "Trailer field count limit from 0 to 32."
+          ]
+        }
+      }
+    }
+  },
+  "std/http1/stream": {
+    "calls": {
+      "encodeHttp1ResponseHeaders": {
+        "returns": [
+          "Собирает строки заголовков приложения с окончанием CRLF.",
+          "Builds CRLF-terminated application header lines."
+        ],
+        "params": {
+          "headers": [
+            "До `64` заголовков. Суммарный размер после кодирования ограничен `65536` байтами.",
+            "Up to `64` headers. Total encoded size is limited to `65536` bytes."
+          ]
+        },
+        "errors": [
+          "Некорректные имена и значения отклоняются. `Content-Length`, `Transfer-Encoding` и `Connection` зарезервированы транспортом.",
+          "Invalid names and values are rejected. `Content-Length`, `Transfer-Encoding` and `Connection` are reserved for the transport."
+        ]
+      },
+      "encodeHttp1ChunkPrefix": {
+        "returns": [
+          "Преобразует длину в шестнадцатеричную строку с CRLF. Сами данные и их окончание добавляются отдельно.",
+          "Converts a length to hexadecimal text ending in CRLF. Payload bytes and their terminator are added separately."
+        ],
+        "params": {
+          "length": [
+            "Длина порции в байтах от `0` до `65536`. Ноль обозначает конец данных.",
+            "Chunk length in bytes from `0` to `65536`. Zero marks the end of data."
+          ]
+        },
+        "errors": [
+          "Отрицательная длина или значение выше `65536` дают `Err`.",
+          "Negative lengths and values above `65536` yield `Err`."
+        ]
+      },
+      "Http1StreamBudget.make": {
+        "returns": [
+          "Обнуляет счётчики вызовов, непустых порций и байтов для одного ответа.",
+          "Initializes producer call, nonempty chunk and byte counts for one response."
+        ]
+      },
+      "Http1StreamBudget.beginPull": {
+        "returns": [
+          "Регистрирует один вызов производителя до получения порции. Отдельный счётчик учитывает и последнюю пустую порцию.",
+          "Records one producer call before fetching a chunk. The call count includes the final empty chunk."
+        ],
+        "errors": [
+          "Разрешено не более `4097` вызовов для одного ответа.",
+          "At most `4097` calls are allowed per response."
+        ]
+      },
+      "Http1StreamBudget.account": {
+        "returns": [
+          "Проверяет размер полученной порции и учитывает её в пределах общего бюджета ответа.",
+          "Checks a chunk’s size and counts it against the total response budget."
+        ],
+        "params": {
+          "length": [
+            "Длина текущей порции до `65536` байтов.",
+            "Current chunk length up to `65536` bytes."
+          ],
+          "final": [
+            "`true` для последней порции, в том числе пустой.",
+            "`true` for the final chunk, which may be empty."
+          ]
+        },
+        "errors": [
+          "Пустая промежуточная порция, более `4096` непустых порций или тело больше `32` МиБ дают `Err`.",
+          "An empty nonfinal chunk, over `4096` nonempty chunks or more than `32` MiB of body data yields `Err`."
+        ]
+      }
+    },
+    "intro": [
+      "Для потокового ответа учитывайте байты после кодирования и число вызовов производителя. Заголовки транспортного уровня формируются отдельно.",
+      "For streaming responses, track encoded bytes and producer calls. Transport framing headers are handled separately."
+    ],
+    "types": {
+      "Http1StreamBudget": {
+        "description": [
+          "Счётчики одного потокового ответа. `beginPull` резервирует обращение к источнику, `account` проверяет очередной фрагмент. Допускается до 4096 непустых фрагментов общим размером до 32 МиБ.",
+          "Counters for one streaming response. `beginPull` reserves one call to the producer and `account` checks the returned chunk. A response can contain up to 4096 nonempty chunks totaling up to 32 MiB."
+        ]
+      }
+    }
+  },
+  "std/openapi": {
+    "calls": {
+      "generateOpenApiProfile": {
+        "returns": [
+          "JSON-документ с указанной версией и требованиями к операциям. Проверку прав выполняет обработчик запроса или промежуточный слой сервера.",
+          "A JSON document with the selected version and operation requirements. Your handler or server middleware enforces access checks."
+        ],
+        "params": {
+          "document": [
+            "Описание API с уникальными `operationId`. Его можно собрать из маршрутов через `router.openApiDocument`.",
+            "API description with unique `operationId` values. Build it from registered routes with `router.openApiDocument`."
+          ],
+          "profile": [
+            "Версия спецификации. Выберите `Version3_2_1` или `Compatibility3_1_2`, если потребитель понимает только 3.1.",
+            "Specification version. Choose `Version3_2_1` or use `Compatibility3_1_2` for consumers limited to 3.1."
+          ],
+          "schemes": [
+            "До 32 именованных схем авторизации. Для `Bearer` оставьте `parameter` пустым, для ключа укажите имя заголовка, cookie или параметра запроса.",
+            "Up to 32 named authorization schemes. Leave `parameter` empty for `Bearer`. For API keys, specify the header, cookie or query parameter name."
+          ],
+          "requirements": [
+            "До 512 записей по `operationId`. В каждой допустимо до 32 альтернативных схем. Пустой список схем явно разрешает анонимный доступ в описании операции.",
+            "Up to 512 entries keyed by `operationId`, each with up to 32 alternative schemes. An empty list of schemes explicitly documents anonymous access to the operation."
+          ]
+        },
+        "errors": [
+          "Генерация завершается ошибкой при неверном документе, повторе имён или ссылке на неизвестную операцию или схему.",
+          "Generation fails for an invalid document, duplicate names or references to unknown operations or schemes."
+        ]
+      }
+    },
+    "intro": [
+      "Опишите схемы авторизации рядом с маршрутами и выберите версию OpenAPI для потребителей документа.",
+      "Describe authorization schemes alongside your routes and choose the OpenAPI version your consumers support."
+    ],
+    "types": {
+      "OpenApiProfile": {
+        "description": [
+          "Версия, записываемая в поле `openapi` результирующего документа.",
+          "Version assigned to the generated document’s `openapi` field."
+        ],
+        "members": {
+          "Version3_2_1": [
+            "Описание в версии `3.2.1`.",
+            "Schema using version `3.2.1`."
+          ],
+          "Compatibility3_1_2": [
+            "Версия `3.1.2` для инструментов, работающих с веткой 3.1.",
+            "Version `3.1.2` for tools using the 3.1 series."
+          ]
+        }
+      },
+      "OpenApiAuthKind": {
+        "description": [
+          "Формат передачи учётных данных, который увидит потребитель схемы.",
+          "Credential format documented for consumers of the schema."
+        ],
+        "members": {
+          "Bearer": [
+            "Токен в заголовке `Authorization` по схеме `Bearer`.",
+            "Token in the `Authorization` header using the `Bearer` scheme."
+          ],
+          "ApiKeyHeader": [
+            "Ключ в именованном заголовке.",
+            "API key in a named header."
+          ],
+          "ApiKeyQuery": [
+            "Ключ в параметре строки запроса.",
+            "API key in a query parameter."
+          ],
+          "ApiKeyCookie": [
+            "Ключ в именованной cookie.",
+            "API key in a named cookie."
+          ]
+        }
+      },
+      "OpenApiSecurityScheme": {
+        "description": [
+          "Одна схема авторизации в `components.securitySchemes`. Указывайте описание способа доступа, сами секреты в документ не помещайте.",
+          "An authorization scheme in `components.securitySchemes`. Describe the access mechanism and keep actual credentials out of the document."
+        ],
+        "members": {
+          "name": [
+            "Уникальное имя для ссылок из `OpenApiSecurityRequirement`. Допустимы латинские буквы, цифры, `_`, `-` и `.`, всего от 1 до 128 знаков.",
+            "Unique name referenced by `OpenApiSecurityRequirement`. Use 1 to 128 ASCII letters, digits, `_`, `-` or `.`."
+          ],
+          "kind": [
+            "Где ожидаются учётные данные.",
+            "Where credentials are expected."
+          ],
+          "parameter": [
+            "Имя поля с ключом. Для `Bearer` оставьте пустую строку.",
+            "Field name for an API key. Leave empty for `Bearer`."
+          ]
+        }
+      },
+      "OpenApiSecurityRequirement": {
+        "description": [
+          "Политика одной операции в опубликованной спецификации. Применяйте соответствующие проверки при обработке запроса.",
+          "Policy for one operation in the published specification. Enforce its checks during request handling."
+        ],
+        "members": {
+          "operationId": [
+            "Идентификатор одной из операций документа.",
+            "ID of an operation in the document."
+          ],
+          "schemes": [
+            "Массив имён объявленных схем без повторов. Подходит любая из списка. Пустой массив документирует доступ без авторизации.",
+            "Distinct names of declared schemes. Any listed scheme is sufficient. An empty array documents anonymous access."
+          ]
+        }
+      }
+    }
+  },
+  "std/openapi/client": {
+    "calls": {
+      "generateTeyraOpenApiClient": {
+        "returns": [
+          "Исходный текст модуля с функциями `call_<operationId>`. Сохраните его в файл `.te`. Сетевой запрос происходит только при вызове созданной функции.",
+          "Source code for a module with `call_<operationId>` functions. Save it to a `.te` file. The generated function makes a network request only when called."
+        ],
+        "params": {
+          "document": [
+            "Описание API с уникальными `operationId`. Его можно собрать из маршрутов через `router.openApiDocument`.",
+            "API description with unique `operationId` values. Build it from registered routes with `router.openApiDocument`."
+          ]
+        },
+        "errors": [
+          "Некорректная схема или повтор одной переменной в шаблоне пути прерывает генерацию. Проверки значений конкретного запроса выполняются внутри созданной функции.",
+          "An invalid schema or a repeated path variable stops generation. The generated function checks individual request values when called."
+        ]
+      }
+    },
+    "intro": [
+      "Создайте клиент Teyra из тех же описаний операций, из которых строится документация сервера.",
+      "Generate a Teyra client from the operation descriptions used to document the server."
+    ]
+  },
+  "std/openapi/swagger": {
+    "calls": {
+      "withSwaggerUi": {
+        "returns": [
+          "Копия роутера с пятью маршрутами `GET` для `index.html`, `openapi.json`, двух скриптов и таблицы стилей. Схема фиксируется в момент вызова, поэтому сначала зарегистрируйте все операции.",
+          "A copy of the router with five `GET` routes for `index.html`, `openapi.json`, two scripts and a stylesheet. Register all operations first because the schema is captured at call time."
+        ],
+        "params": {
+          "router": [
+            "Исходный роутер. Для запуска сервера используйте возвращённую копию.",
+            "Source router. Use the returned copy to run your server."
+          ],
+          "mount": [
+            "Абсолютный префикс длиной от 2 до 128 знаков без завершающего слеша, например `/docs`. Страница откроется по `/docs/index.html`.",
+            "Absolute prefix of 2 to 128 characters with no trailing slash. With `/docs` the entry point is `/docs/index.html`."
+          ],
+          "title": [
+            "Название API в `info.title`.",
+            "API name in `info.title`."
+          ],
+          "version": [
+            "Версия приложения в `info.version`.",
+            "Application version in `info.version`."
+          ],
+          "bundle": [
+            "Непустой JS-файл с `SwaggerUIBundle`, до 8 МиБ.",
+            "Nonempty JavaScript asset exposing `SwaggerUIBundle`, up to 8 MiB."
+          ],
+          "stylesheet": [
+            "Непустой CSS-файл до 1 МиБ.",
+            "Nonempty CSS asset up to 1 MiB."
+          ],
+          "profile": [
+            "Версия спецификации. Выберите `Version3_2_1` или `Compatibility3_1_2`, если потребитель понимает только 3.1.",
+            "Specification version. Choose `Version3_2_1` or use `Compatibility3_1_2` for consumers limited to 3.1."
+          ],
+          "schemes": [
+            "До 32 именованных схем авторизации. Для `Bearer` оставьте `parameter` пустым, для ключа укажите имя заголовка, cookie или параметра запроса.",
+            "Up to 32 named authorization schemes. Leave `parameter` empty for `Bearer`. For API keys, specify the header, cookie or query parameter name."
+          ],
+          "requirements": [
+            "До 512 записей по `operationId`. В каждой допустимо до 32 альтернативных схем. Пустой список схем явно разрешает анонимный доступ в описании операции.",
+            "Up to 512 entries keyed by `operationId`, each with up to 32 alternative schemes. An empty list of schemes explicitly documents anonymous access to the operation."
+          ]
+        },
+        "errors": [
+          "Проверьте префикс, размеры ресурсов, схему и конфликты с уже зарегистрированными маршрутами.",
+          "Check the prefix, asset sizes, schema and conflicts with previously registered routes."
+        ]
+      }
+    },
+    "intro": [
+      "Опубликуйте схему API и локальные файлы Swagger UI вместе с приложением.",
+      "Serve an API schema and local Swagger UI assets from the application."
+    ]
+  },
+  "std/server": {
+    "calls": {
+      "Router.make": {
+        "returns": [
+          "Пустой роутер. Сохраните его в `let` для регистрации маршрутов. Сокет на этом шаге не открывается.",
+          "An empty router. Bind it with `let` to register routes. Creating the router opens no sockets."
+        ]
+      },
+      "Router.add": {
+        "returns": [
+          "`Ok(null)` после регистрации синхронного обработчика в этом роутере.",
+          "`Ok(null)` once the synchronous handler has been registered on this router."
+        ],
+        "params": {
+          "method": [
+            "Один из методов `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `OPTIONS` или `HEAD` в верхнем регистре.",
+            "One of `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `OPTIONS` or `HEAD`, in uppercase."
+          ],
+          "path": [
+            "Абсолютный путь от `/` длиной до 2048 знаков без запроса и фрагмента. Например, `/status`.",
+            "Absolute path starting with `/`, up to 2048 characters, without a query or fragment. For example, `/status`."
+          ],
+          "handler": [
+            "Функция принимает `&HttpRequest` и возвращает `Result<HttpResponse, string>`. Для ожидаемого статуса вроде `404` верните сам ответ через `Ok`.",
+            "Function taking `&HttpRequest` and returning `Result<HttpResponse, string>`. For an expected status such as `404`, return the response through `Ok`."
+          ]
+        },
+        "errors": [
+          "Повтор пары метод–путь, неподдерживаемый метод, некорректный путь или исчерпанный лимит маршрутов дают `Err`.",
+          "A duplicate method and path, unsupported method, invalid path or exhausted route capacity returns `Err`."
+        ]
+      },
+      "Router.mountHealth": {
+        "returns": [
+          "Регистрирует два обработчика `GET`. При положительной проверке они отвечают кодом `200`, при отрицательной — `503`.",
+          "Registers two `GET` handlers. A passing check responds with `200` and a failing check with `503`."
+        ],
+        "params": {
+          "livePath": [
+            "Адрес проверки работоспособности процесса. Для ответа `200` достаточно `live`.",
+            "Liveness URL. A true `live` flag is sufficient for `200`."
+          ],
+          "readyPath": [
+            "Отдельный адрес готовности принимать трафик. Требуются одновременно `live` и `ready`.",
+            "Separate readiness URL used to route traffic. Both `live` and `ready` must be true."
+          ],
+          "probe": [
+            "Вызывается на каждом запросе и возвращает `Result<ServiceHealth, string>`. Здесь можно учитывать доступность зависимостей.",
+            "Runs for each request and returns `Result<ServiceHealth, string>`. Include dependency availability in this check."
+          ]
+        },
+        "errors": [
+          "Регистрация отклоняется, если пути совпадают, неверны, уже заняты или в роутере нет места для двух записей.",
+          "Registration fails if paths are identical, invalid or already served, or if the router lacks space for both entries."
+        ]
+      }
+    },
+    "intro": [
+      "Зарегистрируйте обработчики, проверьте их через локальный клиент и подключите готовый роутер к серверу.",
+      "Register handlers, exercise them through an in-process client and connect the configured router to your server."
+    ],
+    "types": {
+      "Router": {
+        "description": [
+          "Сопоставляет метод и путь HTTP-запроса с обработчиком. Один настроенный роутер можно использовать для локальных тестов и для обслуживания соединений.",
+          "Matches HTTP request methods and paths to handlers. The same router configuration works for in-process tests and serving connections."
+        ]
+      },
+      "ServiceHealth": {
+        "description": [
+          "Состояние сервиса в момент проверки. При запуске можно установить `live` в `true` раньше `ready`.",
+          "Service state at probe time. A starting service can set `live` to `true` before it becomes `ready`."
+        ],
+        "members": {
+          "live": [
+            "Может ли процесс продолжать работу.",
+            "Whether the process can continue running."
+          ],
+          "ready": [
+            "Готовы ли зависимости и можно ли принимать трафик. Проверка готовности также требует `live`.",
+            "Whether dependencies are ready and the service can accept traffic. The readiness check also requires `live`."
+          ]
+        }
+      },
+      "OpenApiDocument": {
+        "description": [
+          "Общее описание API для генерации спецификации и исходного кода клиента.",
+          "Shared API description used to generate a specification and client source."
+        ],
+        "members": {
+          "title": [
+            "Имя API в разделе `info`.",
+            "API name in `info`."
+          ],
+          "version": [
+            "Версия публикуемого API.",
+            "Version of the API being published."
+          ],
+          "description": [
+            "Назначение и особенности API.",
+            "Purpose and behavior of the API."
+          ],
+          "servers": [
+            "Доступные базовые URL для вызова операций.",
+            "Available base URLs for invoking operations."
+          ],
+          "models": [
+            "Общие модели запросов и ответов.",
+            "Reusable request and response models."
+          ],
+          "operations": [
+            "Список методов, путей и контрактов обработки запросов.",
+            "Methods, paths and contracts for handling requests."
+          ]
+        }
+      },
+      "OpenApiOperation": {
+        "description": [
+          "Описание одного метода по конкретному пути. Оно связывает параметры, тела запроса и ответа, статус и сведения для генератора клиента.",
+          "Description of one method on a specific path. It links parameters, request and response bodies, status and metadata for the client generator."
+        ],
+        "members": {
+          "method": [
+            "HTTP-метод операции.",
+            "HTTP method for the operation."
+          ],
+          "path": [
+            "Шаблон пути операции, например `/items/{id}`.",
+            "Operation path template such as `/items/{id}`."
+          ],
+          "operationId": [
+            "Уникальный идентификатор для привязки политик доступа и имени клиентской функции.",
+            "Unique ID used for authorization metadata and the generated client function name."
+          ],
+          "summary": [
+            "Короткий заголовок операции.",
+            "Short title for the operation."
+          ],
+          "description": [
+            "Пояснение поведения и условий вызова.",
+            "Behavior and calling requirements."
+          ],
+          "tags": [
+            "Группы этой операции в справочнике.",
+            "Groups containing the operation in the reference."
+          ],
+          "requestModel": [
+            "Имя модели тела запроса или `null`, если оно не описано.",
+            "Request body model name or `null` if unspecified."
+          ],
+          "responseModel": [
+            "Имя модели успешного ответа или `null`, если она не задана.",
+            "Success response model name or `null` if unspecified."
+          ],
+          "responseIsArray": [
+            "Описывает массив объектов `responseModel` вместо одиночного объекта.",
+            "Describes an array of `responseModel` objects."
+          ],
+          "successStatus": [
+            "Код успешного ответа, по умолчанию `200`.",
+            "Success response code, defaulting to `200`."
+          ],
+          "queryParameters": [
+            "Типы и ограничения значений в строке запроса.",
+            "Types and constraints for query string values."
+          ],
+          "pathParameters": [
+            "Правила для именованных переменных шаблона пути.",
+            "Rules for named variables in the path template."
+          ],
+          "requiresIfMatch": [
+            "Объявляет обязательным заголовок запроса `If-Match`.",
+            "Documents a required `If-Match` request header."
+          ],
+          "requiresIdempotencyKey": [
+            "Объявляет обязательным заголовок `Idempotency-Key`.",
+            "Documents a required `Idempotency-Key` request header."
+          ],
+          "returnsEntityTag": [
+            "Документирует `ETag` в заголовках ответа.",
+            "Documents an `ETag` response header."
+          ],
+          "returnsNextCursor": [
+            "Документирует `Next-Cursor` для запроса следующей страницы.",
+            "Documents `Next-Cursor` for fetching the next page."
+          ]
+        }
+      }
+    }
+  },
+  "std/server/test": {
+    "calls": {
+      "HttpTestClient.make": {
+        "returns": [
+          "Клиент владеет заданным роутером и создаёт новый парсер для каждой отправки. Ему не нужен открытый порт.",
+          "The client owns the configured router and creates a fresh parser for each send. No listening port is needed."
+        ],
+        "params": {
+          "router": [
+            "Готовый роутер вместе с обработчиками.",
+            "Configured router and its handlers."
+          ],
+          "limits": [
+            "Ограничения на входящий запрос. Для обычных тестов используйте `RequestLimits.defaults()`.",
+            "Limits on the incoming request. Use `RequestLimits.defaults()` for ordinary tests."
+          ]
+        }
+      },
+      "HttpTestClient.send": {
+        "returns": [
+          "Ответ синхронного обработчика, включая статусы `4xx` и `5xx`. Проверяйте поле `status` после успешного разбора.",
+          "The synchronous handler response, including `4xx` and `5xx` statuses. Inspect `status` after parsing succeeds."
+        ],
+        "params": {
+          "wire": [
+            "Байты ровно одного HTTP/1-запроса с переводами строк `\\r\\n`, пустой строкой после заголовков и полным телом, если оно заявлено.",
+            "Bytes of exactly one HTTP/1 request with `\\r\\n` line endings, a blank line after the headers and a complete body when declared."
+          ]
+        },
+        "errors": [
+          "Обрыв запроса, превышение лимита, ошибка разбора и второй запрос в том же буфере дают `Err` до вызова обработчика.",
+          "A truncated request, limit violation, parse error or second request in the same buffer yields `Err` before dispatch."
+        ]
+      }
+    },
+    "intro": [
+      "Отлаживайте маршруты с настоящим разбором HTTP/1, сохраняя запрос и ответ внутри одного процесса.",
+      "Test routes with the HTTP/1 parser while keeping both request and response in process."
+    ],
+    "types": {
+      "HttpTestClient": {
+        "description": [
+          "Владеет роутером и настройками разбора. Позволяет прогонять отдельные HTTP-запросы через реальные обработчики прямо в тесте.",
+          "Owns a router and its parser limits. Dispatches individual HTTP requests to the real handlers inside a test."
+        ]
+      }
+    }
+  },
+  "std/tcp_server": {
+    "calls": {
+      "TcpListener.bindIpv4": {
+        "returns": [
+          "Слушающий TCP-сокет. Прочитайте назначенный порт через `localPort()` и закройте слушатель после работы.",
+          "A listening TCP socket. Read the assigned port with `localPort()` and close the listener when done."
+        ],
+        "params": {
+          "address": [
+            "Числовой IPv4-адрес локального интерфейса. Для теста на одной машине подходит `127.0.0.1`.",
+            "Numeric IPv4 address of a local interface. Use `127.0.0.1` for a test on one machine."
+          ],
+          "port": [
+            "Номер от 0 до 65535. Передайте `0`, чтобы ОС выбрала свободный локальный порт.",
+            "A number from 0 through 65535. Pass `0` to let the OS pick an available local port."
+          ]
+        },
+        "errors": [
+          "Проверьте запись IPv4, диапазон порта и доступность адреса. Привязка к уже занятому порту может завершиться ошибкой.",
+          "Check the IPv4 literal, port range and address availability. Binding a port already in use may fail."
+        ]
+      }
+    },
+    "intro": [
+      "Привяжите слушающий сокет к интерфейсу и порту. Обработчики HTTP возвращают статус, заголовки и байты тела.",
+      "Bind a listening socket to an interface and port. HTTP handlers return a status, headers and body bytes."
+    ],
+    "types": {
+      "TcpListener": {
+        "description": [
+          "Слушающий TCP-сокет. Для повторяемых локальных тестов можно попросить ОС выбрать порт и затем узнать его через `localPort`.",
+          "A listening TCP socket. For repeatable local tests, let the OS pick a port and retrieve it with `localPort`."
+        ]
+      },
+      "HttpResponse": {
+        "description": [
+          "Завершённый ответ сервера, который можно проверить в памяти или отправить через HTTP-адаптер.",
+          "A complete server response for in-memory checks or transmission through an HTTP adapter."
+        ],
+        "members": {
+          "status": [
+            "Числовой код HTTP, например `200` или `404`.",
+            "Numeric HTTP status such as `200` or `404`."
+          ],
+          "body": [
+            "Полезная нагрузка в байтах. Текст перед отправкой преобразуйте через `utf8`.",
+            "Payload bytes. Convert text with `utf8` before sending."
+          ],
+          "headers": [
+            "Дополнительные поля ответа, например `Content-Type`. По умолчанию пустой список.",
+            "Extra response fields such as `Content-Type`. Defaults to an empty list."
+          ]
+        }
+      },
+      "HttpResponseHeader": {
+        "description": [
+          "Поле ответа, передаваемое отдельно от тела. Не добавляйте двоеточие и разделители строк.",
+          "Response field supplied separately from the body. Omit the colon and line delimiters."
+        ],
+        "members": {
+          "name": [
+            "Имя заголовка, например `Content-Type`.",
+            "Header name such as `Content-Type`."
+          ],
+          "value": [
+            "Значение, например `application/json`.",
+            "Header value such as `application/json`."
+          ]
+        }
+      }
+    }
+  },
+  "std/server/socket": {
+    "calls": {
+      "ownAcceptedSocket": {
+        "returns": [
+          "Байтовый поток в роли сервера с управляемым закрытием. Владение дескриптором переходит при вызове, даже если настройка завершается ошибкой.",
+          "A server-side byte stream with managed close. The call consumes the descriptor even if setup fails."
+        ],
+        "params": {
+          "fd": [
+            "Действующий дескриптор принятого сокета в исключительном владении вызывающего кода. После вызова не используйте и не закрывайте его вручную.",
+            "A live accepted socket descriptor owned exclusively by the caller. Never reuse or close it manually after the call."
+          ],
+          "loop": [
+            "Цикл, который сообщает потоку о готовности сокета к чтению и записи.",
+            "Loop that signals when the socket is ready to read or write."
+          ]
+        },
+        "errors": [
+          "Отрицательный дескриптор или сбой настройки сокета даёт `Err`. Вызов `unsafe` требует заранее проверить принадлежность дескриптора.",
+          "A negative descriptor or failed socket setup returns `Err`. Verify descriptor ownership before this `unsafe` call."
+        ]
+      }
+    },
+    "intro": [
+      "Передайте принятое нативное соединение циклу ввода-вывода Teyra, сохранив единственного владельца сокета.",
+      "Hand an accepted native connection to the Teyra I/O loop with one owner for the socket."
+    ]
+  },
+  "std/server/tls": {
+    "calls": {
+      "newTlsServerContext": {
+        "returns": [
+          "Контекст для серверных TLS-соединений с выбранным протоколом приложения. На этом шаге проверяются сертификат и ключ сервера.",
+          "A context for server TLS connections using the selected application protocol. The server certificate and key are checked during setup."
+        ],
+        "params": {
+          "certificatePath": [
+            "Путь к файлу с цепочкой сертификатов сервера. Все пути должны быть длиной от 1 до 4096 знаков без нулевого символа.",
+            "Path to the server certificate chain file. All paths must contain 1 to 4096 characters with no embedded NUL."
+          ],
+          "keyPath": [
+            "Путь к закрытому ключу, соответствующему сертификату сервера.",
+            "Path to the private key matching the server certificate."
+          ],
+          "protocol": [
+            "Выберите `Http1` или `Http2` для согласования протокола через ALPN.",
+            "Choose `Http1` or `Http2` for ALPN protocol negotiation."
+          ],
+          "clientPolicy": [
+            "`None` отключает проверку клиента по сертификату. `Optional` проверяет сертификат при его наличии. `Required` требует его на каждом соединении.",
+            "`None` disables client certificate checks. `Optional` verifies a certificate if provided. `Required` requires one on each connection."
+          ],
+          "clientCaFile": [
+            "Путь к доверенным центрам сертификации клиентов для `Optional` и `Required`. Для `None` передайте `null`.",
+            "Path to trusted client certificate authorities for `Optional` or `Required`. Pass `null` for `None`."
+          ]
+        },
+        "errors": [
+          "Несогласованные настройки проверки клиента, ошибка загрузки файлов, несовместимая пара ключа и сертификата или недоступный провайдер TLS дают `Err`.",
+          "Inconsistent client verification options, unreadable files, a mismatched key and certificate or an unavailable TLS provider yield `Err`."
+        ]
+      }
+    },
+    "intro": [
+      "Подготовьте общий контекст TLS сервера до приёма соединений и задайте правила проверки клиентских сертификатов.",
+      "Prepare the server TLS context before accepting connections and set client certificate requirements."
+    ],
+    "types": {
+      "TlsServerProtocol": {
+        "description": [
+          "Протокол приложения, для которого создаётся контекст TLS сервера.",
+          "Application protocol selected for the server TLS context."
+        ],
+        "members": {
+          "Http1": [
+            "HTTP/1.1 для обычных запросов HTTP.",
+            "HTTP/1.1 for conventional HTTP requests."
+          ],
+          "Http2": [
+            "HTTP/2 с согласованием `h2` для многопоточного соединения.",
+            "HTTP/2 with `h2` negotiation for a multiplexed connection."
+          ]
+        }
+      },
+      "ClientCertificatePolicy": {
+        "description": [
+          "Определяет, требуется ли сертификат клиента при установке TLS-соединения.",
+          "Controls whether the client must present a certificate during the TLS handshake."
+        ],
+        "members": {
+          "None": [
+            "Проверка сертификата клиента отключена. Оставьте `clientCaFile` равным `null`.",
+            "Client certificate verification is disabled. Leave `clientCaFile` set to `null`."
+          ],
+          "Optional": [
+            "Клиент может не предъявить сертификат. Если он есть, выполняется проверка с указанным файлом CA.",
+            "A client may omit its certificate. When present, it is verified against the supplied CA file."
+          ],
+          "Required": [
+            "Клиент обязан предъявить сертификат, проверяемый по указанному файлу CA.",
+            "A client must present a certificate that validates against the supplied CA file."
+          ]
+        }
+      }
+    }
+  },
+  "std/http2/frame": {
+    "calls": {
+      "defaultH2Limits": {
+        "returns": [
+          "Лимиты на один кадр. Под данные выделено до 16384 байт, под весь входной буфер с заголовком — 16393 байта.",
+          "Per-frame limits. The payload can occupy up to 16384 bytes and the entire input buffer including its header up to 16393 bytes."
+        ]
+      },
+      "newH2FrameParser": {
+        "returns": [
+          "Парсер с пустым буфером и собственной копией лимитов. Создайте один на каждую входящую последовательность кадров.",
+          "A parser with an empty buffer and a copy of the limits. Create one per incoming frame sequence."
+        ],
+        "params": {
+          "limits": [
+            "Укажите `maxFrameBytes` от 1 до 16384 и `maxBufferedBytes` ровно на 9 байт больше для заголовка.",
+            "Set `maxFrameBytes` between 1 and 16384 and `maxBufferedBytes` exactly 9 bytes higher for the header."
+          ]
+        },
+        "errors": [
+          "Несогласованные размеры кадра и буфера или выход за жёсткий предел дают `Err`.",
+          "Inconsistent frame and buffer sizes or a value outside the hard limit yields `Err`."
+        ]
+      },
+      "encodeH2Frame": {
+        "returns": [
+          "Девятибайтовый заголовок с вычисленной длиной и следующие за ним байты `payload`. Передайте их транспорту в исходном порядке.",
+          "A nine-byte header with a computed length followed by the payload. Send the bytes through the transport in order."
+        ],
+        "params": {
+          "frame": [
+            "Задайте тип, флаги, 31-битный идентификатор потока и полезную нагрузку. Например, `PING` использует поток `0` и восемь байт данных.",
+            "Specify a type, flags, 31-bit stream ID and payload. For example, `PING` uses stream `0` with eight payload bytes."
+          ],
+          "limits": [
+            "Укажите `maxFrameBytes` от 1 до 16384 и `maxBufferedBytes` ровно на 9 байт больше для заголовка.",
+            "Set `maxFrameBytes` between 1 and 16384 and `maxBufferedBytes` exactly 9 bytes higher for the header."
+          ]
+        },
+        "errors": [
+          "Идентификатор вне диапазона, недопустимая длина, неверный поток для типа кадра или превышение лимита дают `Err`.",
+          "An out-of-range ID, an invalid length or stream for the frame type, or an exceeded limit yields `Err`."
+        ]
+      },
+      "feedH2FrameParser": {
+        "returns": [
+          "`values` содержит готовые кадры в порядке поступления. Массив пуст, если целого кадра ещё нет. Остаток хранится в парсере.",
+          "`values` contains complete frames in arrival order. An empty array means no frame is complete yet. The parser keeps any remainder."
+        ],
+        "params": {
+          "parser": [
+            "Тот же изменяемый парсер для всех частей одной последовательности.",
+            "Reuse the same mutable parser for every part of a sequence."
+          ],
+          "bytes": [
+            "Только новые байты кадров. Вместе с сохранённым остатком они должны поместиться в `maxBufferedBytes`.",
+            "Only newly received frame bytes. These and the buffered remainder must fit in `maxBufferedBytes`."
+          ]
+        },
+        "errors": [
+          "После ошибки формата или переполнения буфера парсер перестаёт принимать данные. Не продолжайте разбор повреждённой последовательности.",
+          "A framing error or buffer overflow puts the parser into a failed state. Stop parsing the invalid sequence."
+        ]
+      },
+      "encodeH2ClientPreface": {
+        "returns": [
+          "24 байта клиентской преамбулы и пустой кадр `SETTINGS`. Отправьте эту последовательность один раз до первого запроса.",
+          "A 24-byte client preface and an empty `SETTINGS` frame. Send this sequence once before the first request."
+        ],
+        "params": {
+          "limits": [
+            "Лимиты кодирования первого кадра. Для обычного соединения подойдёт `defaultH2Limits()`.",
+            "Limits for encoding the first frame. Use `defaultH2Limits()` for an ordinary connection."
+          ]
+        },
+        "errors": [
+          "Неверные ограничения размера кадра или буфера дают `Err` при кодировании `SETTINGS`.",
+          "Invalid frame or buffer limits yield `Err` while encoding `SETTINGS`."
+        ]
+      }
+    },
+    "intro": [
+      "Собирайте двоичные кадры HTTP/2 и разбирайте их по мере чтения из транспорта. Один фрагмент данных может содержать часть кадра или несколько кадров.",
+      "Encode binary HTTP/2 frames and parse them as transport bytes arrive. One chunk can hold part of a frame or several frames."
+    ],
+    "types": {
+      "H2Limits": {
+        "description": [
+          "Пределы одного парсера HTTP/2. Размер буфера включает фиксированный заголовок.",
+          "Limits for one HTTP/2 parser. The buffer size includes the fixed header."
+        ],
+        "members": {
+          "maxFrameBytes": [
+            "Размер полезной нагрузки от 1 до 16384 байт.",
+            "Payload limit from 1 to 16384 bytes."
+          ],
+          "maxBufferedBytes": [
+            "Должен быть равен `maxFrameBytes + 9`.",
+            "Must equal `maxFrameBytes + 9`."
+          ]
+        }
+      },
+      "H2Frame": {
+        "description": [
+          "Кадр HTTP/2 после разбора двоичного заголовка или перед отправкой.",
+          "An HTTP/2 frame after decoding its binary header or before encoding it."
+        ],
+        "members": {
+          "typeId": [
+            "Числовой код типа кадра, например `0` для `DATA` или `1` для `HEADERS`.",
+            "Numeric frame type, such as `0` for `DATA` or `1` for `HEADERS`."
+          ],
+          "flags": [
+            "Битовая маска, которую интерпретируют в зависимости от типа кадра.",
+            "Bit flags whose meaning depends on the frame type."
+          ],
+          "streamId": [
+            "Номер потока от 0 до 2147483647. Ноль используют кадры уровня соединения.",
+            "Stream ID from 0 to 2147483647. Connection-level frames use zero."
+          ],
+          "payload": [
+            "Байты данных без девятибайтового заголовка кадра.",
+            "Data bytes excluding the nine-byte frame header."
+          ]
+        }
+      },
+      "H2Frames": {
+        "description": [
+          "Кадры, доступные после обработки очередного фрагмента.",
+          "Frames available after processing an input chunk."
+        ],
+        "members": {
+          "values": [
+            "Завершённые кадры по порядку. Если данных пока недостаточно, массив пуст.",
+            "Complete frames in order. Empty if input is still incomplete."
+          ]
+        }
+      },
+      "H2FrameParser": {
+        "description": [
+          "Хранит неполный кадр между вызовами `feedH2FrameParser`. После ошибки формата используйте новый парсер только для новой последовательности.",
+          "Keeps a partial frame between calls to `feedH2FrameParser`. After a framing error, use a fresh parser for a new sequence."
+        ]
+      }
+    }
+  },
+  "std/http2/hpack": {
+    "calls": {
+      "createHpackDecoder": {
+        "returns": [
+          "Новый декодер с пустой динамической таблицей. Используйте его последовательно для всех входящих потоков одного соединения.",
+          "A decoder with an empty dynamic table. Reuse it in order for all incoming streams on the same connection."
+        ],
+        "params": {
+          "maxDynamicTableBytes": [
+            "Лимит размера динамической таблицы от 0 до 4096 байт. Ноль отключает хранение динамических записей.",
+            "Dynamic table budget from 0 to 4096 bytes. Zero disables retention of dynamic entries."
+          ]
+        },
+        "errors": [
+          "Значение за пределами допустимого диапазона даёт `Err`.",
+          "Passing a value outside the allowed range returns `Err`."
+        ]
+      },
+      "HpackDecoder.decodeHeaderBlock": {
+        "returns": [
+          "Поля заголовка в исходном порядке. Имя и значение — массивы байтов, `neverIndexed` отражает специальную форму кодирования поля.",
+          "Ordered header fields. Name and value are byte arrays, and `neverIndexed` records whether the field used the never-indexed representation."
+        ],
+        "params": {
+          "block": [
+            "Один полный блок HPACK размером до 65536 байт. Сначала объедините части из `HEADERS` и `CONTINUATION` без заголовков кадров.",
+            "One complete HPACK block up to 65536 bytes. Join fragments from `HEADERS` and `CONTINUATION` first, excluding frame headers."
+          ]
+        },
+        "errors": [
+          "Ошибки индекса, кода Хаффмана и превышение 128 полей или 65536 байт после распаковки выводят декодер из строя. В лимите учитываются ещё 32 байта на поле.",
+          "An invalid index, malformed Huffman data or more than 128 fields or 65536 decoded bytes leaves the decoder unusable. Each field adds 32 bytes to the size calculation."
+        ]
+      }
+    },
+    "intro": [
+      "Раскройте сжатые поля HTTP/2, сохраняя динамическую таблицу заголовков между сообщениями одного соединения.",
+      "Decode compressed HTTP/2 fields while keeping a dynamic header table across messages on one connection."
+    ],
+    "types": {
+      "HpackDecoder": {
+        "description": [
+          "Контекст декодирования с динамической таблицей для одного направления соединения. После ошибки декодирования продолжать работу с ним нельзя.",
+          "Decoder context with a dynamic table for one connection direction. A decoding error invalidates this context."
+        ]
+      },
+      "HpackHeader": {
+        "description": [
+          "Поле после распаковки HPACK. Учитывается в лимите размера как длина имени и значения плюс 32 байта.",
+          "A decoded HPACK field. Its size contribution is the name length plus the value length plus 32 bytes."
+        ],
+        "members": {
+          "name": [
+            "Байты имени поля, включая начальное `:` для псевдозаголовков.",
+            "Name bytes, including the initial `:` on pseudo-headers."
+          ],
+          "value": [
+            "Байтовое значение поля без преобразования в строку.",
+            "Raw field value without text conversion."
+          ],
+          "neverIndexed": [
+            "Поле было передано в форме `never indexed`. Сохраните это свойство при повторном кодировании.",
+            "The field used the `never indexed` representation. Preserve this property when re-encoding."
+          ]
+        }
+      }
+    }
+  },
+  "std/http2/session": {
+    "calls": {
+      "newH2ServerSession": {
+        "returns": [
+          "Серверная сессия для одного потока. Передайте ей клиентскую преамбулу и кадры по порядку.",
+          "A single-stream server session. Feed it the client preface followed by frames in order."
+        ],
+        "params": {
+          "limits": [
+            "Пределы размера кадров, блоков заголовков и тела. По умолчанию допускаются кадры до 16384 байт и тело обычного входящего запроса до 1 МиБ.",
+            "Bounds on frames, header blocks and bodies. Defaults allow 16384-byte frames and a buffered request body up to 1 MiB."
+          ]
+        },
+        "errors": [
+          "Сессия отклоняет недопустимые размеры, например `maxFrameBytes` вне диапазона от 4 до 16384.",
+          "The session rejects invalid limits, such as `maxFrameBytes` outside 4 to 16384."
+        ]
+      },
+      "feedH2ServerSession": {
+        "returns": [
+          "Отправьте каждый буфер из `outbound` даже при `request == null`. Завершённый запрос появляется в `request` один раз.",
+          "Send every buffer in `outbound` even when `request == null`. A complete request appears in `request` exactly once."
+        ],
+        "params": {
+          "session": [
+            "Изменяемая сессия текущего соединения, включая состояние разбора и таблицу HPACK.",
+            "Mutable session for the current connection, including parser state and the HPACK table."
+          ],
+          "input": [
+            "Следующая часть клиентской преамбулы или кадров. За один вызов подайте не более `maxFrameBytes + 9` байт.",
+            "Next bytes from the client preface or frames. Supply at most `maxFrameBytes + 9` bytes per call."
+          ]
+        },
+        "errors": [
+          "Вызов отклоняется при закрытой сессии или слишком большом фрагменте. Нарушение последовательности кадров закрывает сессию.",
+          "A closed session or oversized chunk causes an error. Invalid frame ordering closes the session."
+        ]
+      },
+      "respondH2ServerSession": {
+        "returns": [
+          "Байты кадров ответа в порядке отправки. Успех закрывает сессию для дальнейших запросов и ответов. Для `HEAD` тело не передаётся.",
+          "Encoded response frames in transmission order. Success closes the session to further requests and responses. A `HEAD` response omits the body."
+        ],
+        "params": {
+          "session": [
+            "Сессия, которая уже выдала завершённый запрос и ещё не начала ответ.",
+            "Session that has emitted a complete request and has yet to start a response."
+          ],
+          "response": [
+            "Код статуса, заголовки, тело и при необходимости завершающие поля. Для тела больше 65535 байт используйте потоковую отправку.",
+            "Status, headers, body and optional trailers. Use streaming for a body over 65535 bytes."
+          ]
+        },
+        "errors": [
+          "Повторный или преждевременный ответ, недопустимые заголовки и превышение доступного окна отправки дают `Err`.",
+          "A repeated or premature response, invalid headers or insufficient flow-control credit yields `Err`."
+        ]
+      }
+    },
+    "intro": [
+      "Обработайте один поток запроса и ответа на уровне байтов. Чтением и записью занимается вызывающий транспорт.",
+      "Handle one request and response stream at the byte level. The caller manages transport reads and writes."
+    ],
+    "types": {
+      "H2SessionLimits": {
+        "description": [
+          "Ограничения серверной сессии с одним потоком. Размеры данных указываются в байтах.",
+          "Bounds for a single-stream server session. Data sizes are measured in bytes."
+        ],
+        "members": {
+          "maxFrameBytes": [
+            "Полезная нагрузка одного кадра от 4 до 16384 байт.",
+            "Frame payload size from 4 to 16384 bytes."
+          ],
+          "maxHeaderBlockBytes": [
+            "Размер собранного входного блока HPACK до 65536 байт.",
+            "Assembled incoming HPACK block size up to 65536 bytes."
+          ],
+          "maxContinuationFrames": [
+            "Число кадров продолжения на блок заголовков, максимум 64.",
+            "Continuation frames per header block, up to 64."
+          ],
+          "maxRequestBodyBytes": [
+            "Размер тела запроса для получения целиком, до 1 МиБ.",
+            "Request body limit for buffered delivery, up to 1 MiB."
+          ],
+          "maxRequestStreamBytes": [
+            "Объём тела запроса при потоковом чтении, до 4 МиБ.",
+            "Request body limit for streaming, up to 4 MiB."
+          ],
+          "maxRequestDataFrames": [
+            "Число кадров данных запроса, до 8192.",
+            "Request data frame limit, up to 8192."
+          ],
+          "maxResponseHeaderBytes": [
+            "Лимит начального блока заголовков ответа, до 16384 байт.",
+            "Initial response header block limit, up to 16384 bytes."
+          ],
+          "maxResponseTrailerBytes": [
+            "Лимит завершающих полей ответа, до 16384 байт.",
+            "Response trailer limit, up to 16384 bytes."
+          ],
+          "maxResponseStreamBytes": [
+            "Суммарный размер данных потокового ответа, до 4 МиБ.",
+            "Total streamed response data, up to 4 MiB."
+          ]
+        }
+      },
+      "H2Request": {
+        "description": [
+          "Один завершённый запрос из `H2SessionBatch`. Заголовки и тело хранятся в байтах.",
+          "One complete request from `H2SessionBatch`. Headers and body are represented as bytes."
+        ],
+        "members": {
+          "streamId": [
+            "Идентификатор потока запроса.",
+            "Request stream ID."
+          ],
+          "method": [
+            "Значение `:method`, например `GET`.",
+            "`:method` value such as `GET`."
+          ],
+          "scheme": [
+            "Значение `:scheme`, например `https`.",
+            "`:scheme` value such as `https`."
+          ],
+          "authority": [
+            "Значение `:authority` с именем узла и необязательным портом.",
+            "`:authority` with host and optional port."
+          ],
+          "path": [
+            "Значение `:path`, включая параметры запроса.",
+            "`:path` value including the query string."
+          ],
+          "headers": [
+            "Распакованный список полей HPACK.",
+            "Decoded HPACK fields."
+          ],
+          "body": [
+            "Байты тела, собранные из кадров `DATA`.",
+            "Body bytes assembled from `DATA` frames."
+          ]
+        }
+      },
+      "H2Response": {
+        "description": [
+          "Буферизованный ответ для `respondH2ServerSession`. Идентификатор потока хранится в сессии.",
+          "Buffered response for `respondH2ServerSession`. The session tracks the target stream ID."
+        ],
+        "members": {
+          "status": [
+            "Числовой HTTP-статус для `:status`.",
+            "Numeric HTTP status used for `:status`."
+          ],
+          "contentType": [
+            "Значение `content-type` в байтах или `null`.",
+            "Bytes for `content-type`, or `null`."
+          ],
+          "headers": [
+            "Дополнительные поля в начале ответа.",
+            "Additional response fields sent before the body."
+          ],
+          "body": [
+            "Байты полезной нагрузки, до 65535. Для крупных ответов используйте потоковый интерфейс.",
+            "Payload bytes, up to 65535. Use the streaming interface for larger responses."
+          ],
+          "trailers": [
+            "Поля, которые идут после тела. Для статуса `204` оставьте список пустым.",
+            "Fields sent after the body. Leave empty for a `204` response."
+          ]
+        }
+      },
+      "H2SessionBatch": {
+        "description": [
+          "Результат обработки фрагмента HTTP/2. Чтение данных и отправку служебных ответов можно продолжать до появления запроса.",
+          "Result of consuming an HTTP/2 chunk. Continue reading and sending control replies while waiting for a request."
+        ],
+        "members": {
+          "request": [
+            "Готовый буферизованный запрос или `null`.",
+            "A complete buffered request or `null`."
+          ],
+          "events": [
+            "События для потокового чтения запроса.",
+            "Events for streamed request input."
+          ],
+          "outbound": [
+            "Байтовые буферы ответных кадров в порядке отправки.",
+            "Buffers of reply frames in send order."
+          ],
+          "closed": [
+            "Закрыта ли сессия для дальнейшего ввода.",
+            "Whether the session has closed to further input."
+          ]
+        }
+      }
+    }
+  },
+  "std/http2/nghttp2": {
+    "calls": {
+      "newH2NativeSession": {
+        "returns": [
+          "Нативная сессия с начальными `SETTINGS`. Для получения типизированных событий через `pollEvent` используйте `newH2NativeEventSession`.",
+          "A native session with initial `SETTINGS` queued. Use `newH2NativeEventSession` to read typed events through `pollEvent`."
+        ],
+        "params": {
+          "client": [
+            "`true` выбирает роль клиента, `false` — сервера. Для пары соединённых сессий задайте противоположные роли.",
+            "Use `true` for a client or `false` for a server. Use opposite roles when pairing two sessions."
+          ],
+          "maxStreams": [
+            "Число параллельных потоков, сообщаемое другой стороне в `SETTINGS`, от 1 до 256.",
+            "Concurrent stream limit announced to the peer in `SETTINGS`, from 1 to 256."
+          ]
+        },
+        "errors": [
+          "Неподдерживаемое число потоков, отказ в создании нативной сессии или постановке `SETTINGS` в очередь дают `Err`.",
+          "Invalid concurrency, failure to create the native session or failure to queue `SETTINGS` yields `Err`."
+        ]
+      },
+      "newH2NativeEventSession": {
+        "returns": [
+          "Сессия с очередью событий и ручным управлением окном приёма. После обработки `DATA` подтвердите число принятых байтов через `acknowledge`.",
+          "A session with an event queue and manual receive-window management. After processing `DATA`, call `acknowledge` with the consumed byte count."
+        ],
+        "params": {
+          "client": [
+            "`true` выбирает роль клиента, `false` — сервера. Для пары соединённых сессий задайте противоположные роли.",
+            "Use `true` for a client or `false` for a server. Use opposite roles when pairing two sessions."
+          ],
+          "maxStreams": [
+            "Число параллельных потоков, сообщаемое другой стороне в `SETTINGS`, от 1 до 256.",
+            "Concurrent stream limit announced to the peer in `SETTINGS`, from 1 to 256."
+          ],
+          "maxQueuedBytes": [
+            "Предел памяти очереди событий от 4096 до 16777216 байт. В него входят служебные данные каждого элемента.",
+            "Event queue budget from 4096 to 16777216 bytes, including per-entry overhead."
+          ]
+        },
+        "errors": [
+          "Сессия отклоняет выход за пределы лимитов. Ошибка также возможна при недоступных обработчиках нативных событий.",
+          "The session rejects out-of-range limits. Unavailable native callbacks can also cause initialization to fail."
+        ]
+      },
+      "H2NativeSession.requestHeaders": {
+        "returns": [
+          "Идентификатор нового клиентского потока для запроса без тела. Считайте выходные байты вызовами `nextOutput` и передайте их другой стороне.",
+          "ID of a new client stream for a request without a body. Drain `nextOutput` and forward the bytes to the peer."
+        ],
+        "params": {
+          "headers": [
+            "От 1 до 128 полей. Псевдозаголовки, включая `:method` и `:path`, идут первыми. Имя занимает до 1024 байт, значение до 16384, весь список до 65536 с учётом 32 байт на поле.",
+            "Supply 1 to 128 fields. Put pseudo-headers such as `:method` and `:path` first. Names take up to 1024 bytes, values up to 16384 and the list up to 65536 including 32 bytes per field."
+          ]
+        },
+        "errors": [
+          "Открыть поток может только активный клиент. Закрывающаяся сессия, недопустимые размеры полей или отказ провайдера дают `Err`.",
+          "Only an active client can open a stream. A draining session, invalid field sizes or a provider rejection yields `Err`."
+        ]
+      },
+      "H2NativeSession.nextOutput": {
+        "returns": [
+          "Копия очередной порции байтов для отправки. Повторяйте вызов до пустого массива. Он означает, что сейчас отправлять нечего.",
+          "A copy of the next bytes to send. Repeat until an empty array indicates there is no pending output."
+        ],
+        "errors": [
+          "Закрытая сессия возвращает ошибку. Если провайдер сообщает недопустимый размер, сессия закрывается.",
+          "A closed session returns an error. An invalid output size from the provider closes the session."
+        ]
+      },
+      "H2NativeSession.receive": {
+        "returns": [
+          "Число принятых байтов. Сохраните необработанный хвост входного буфера и проверьте `nextOutput` на наличие ответных кадров.",
+          "Number of bytes consumed. Keep any unconsumed tail and check `nextOutput` for response frames."
+        ],
+        "params": {
+          "input": [
+            "До 1 МиБ следующих байтов от другой стороны. Пустой фрагмент активная сессия принимает с результатом `0`.",
+            "Up to 1 MiB of new bytes from the peer. An active session consumes an empty slice with result `0`."
+          ]
+        },
+        "errors": [
+          "Закрытая сессия и слишком большой фрагмент дают `Err`. При ошибке разбора внутри провайдера сессия закрывается.",
+          "A closed session or an oversized chunk yields `Err`. A parsing failure in the provider closes the session."
+        ]
+      },
+      "H2NativeSession.pollEvent": {
+        "returns": [
+          "Следующее событие, например поле заголовка, данные или конец потока. `Ok(null)` означает, что очередь пока пуста. Вызов не ждёт поступления данных.",
+          "The next event, such as a header field, data or end of stream. `Ok(null)` means the queue is currently empty. Polling does not wait for input."
+        ],
+        "errors": [
+          "Ошибка возникает при вызове без очереди, после закрытия или при превышении лимита очереди либо неподтверждённых данных.",
+          "Polling without a queue, polling after close or exceeding the queue or unacknowledged-data budget returns an error."
+        ]
+      },
+      "H2NativeSession.lastProcessedStream": {
+        "returns": [
+          "Идентификатор последнего обработанного потока другой стороны. У новой сессии значение равно `0`.",
+          "ID of the last peer stream processed. A new session starts at `0`."
+        ],
+        "errors": [
+          "После закрытия сессии прочитать идентификатор нельзя.",
+          "Reading the ID after closing the session returns an error."
+        ]
+      },
+      "H2NativeSession.close": {
+        "returns": [
+          "`true` при первом освобождении нативной сессии, источников данных и очереди. Повторное закрытие возвращает `false`.",
+          "`true` when the native session, body sources and queue are first released. Subsequent closes return `false`."
+        ]
+      }
+    },
+    "intro": [
+      "Обменивайтесь кадрами через `libnghttp2`, передавая байты между сессиями или внешним транспортом. Системе нужна установленная библиотека `libnghttp2`.",
+      "Exchange frames through `libnghttp2` by moving bytes between sessions or through an external transport. The host needs an installed copy of `libnghttp2`."
+    ],
+    "types": {
+      "H2NativeSession": {
+        "description": [
+          "Контекст `libnghttp2` для одной стороны соединения. При ручной передаче данных чередуйте `receive`, `pollEvent` для сессии с очередью и `nextOutput`. По окончании вызовите `close`.",
+          "A `libnghttp2` context for one side of a connection. For manual transfer, alternate `receive`, `pollEvent` on event-enabled sessions and `nextOutput`. Finish with `close`."
+        ]
+      },
+      "H2NativeHeader": {
+        "description": [
+          "Одно поле исходящего сообщения HTTP/2 в байтах.",
+          "One outgoing HTTP/2 field represented as bytes."
+        ],
+        "members": {
+          "name": [
+            "Имя в нижнем регистре, например `content-type` или `:method`.",
+            "Lowercase field name such as `content-type` or `:method`."
+          ],
+          "value": [
+            "Байты значения без разделителя строк.",
+            "Value bytes without a line terminator."
+          ]
+        }
+      },
+      "H2NativeEvent": {
+        "description": [
+          "Событие из `pollEvent`. Распределяйте его по потокам согласно `streamId`. События разных потоков могут чередоваться.",
+          "An event from `pollEvent`. Route stream events by `streamId` because events from different streams can interleave."
+        ],
+        "members": {
+          "Header": [
+            "Одно поле заголовка для указанного потока.",
+            "One header field for the identified stream."
+          ],
+          "HeadersComplete": [
+            "Конец блока заголовков. Проверьте `endStream`, прежде чем ждать тело.",
+            "End of a header block. Check `endStream` before waiting for body data."
+          ],
+          "Data": [
+            "Фрагмент тела. После обработки верните кредит окна приёма вызовом `acknowledge`.",
+            "Body fragment. Restore receive-window credit with `acknowledge` after processing it."
+          ],
+          "EndStream": [
+            "Входящие данные для этого потока завершены.",
+            "Input has ended for this stream."
+          ],
+          "Reset": [
+            "Другая сторона сбросила поток. Проверьте код причины.",
+            "The peer reset the stream. Inspect its reason code."
+          ],
+          "GoAway": [
+            "Соединение завершает работу. Прекратите открывать на нём новые потоки.",
+            "The connection is draining. Stop opening new streams on it."
+          ],
+          "StreamClosed": [
+            "Поток закрыт. Можно освободить состояние, хранящееся по идентификатору.",
+            "The stream has closed. Release the per-stream state associated with its ID."
+          ]
+        }
+      }
+    }
+  },
+  "std/http2/nghttp2_callbacks": {
+    "calls": {
+      "newH2NativeEventQueue": {
+        "returns": [
+          "Пустая очередь нативных событий. При самостоятельном создании освободите её после отключения источника событий.",
+          "An empty native event queue. If you construct one directly, release it after detaching the event source."
+        ],
+        "params": {
+          "maxBytes": [
+            "Предел памяти очереди событий от 4096 до 16777216 байт. В него входят служебные данные каждого элемента.",
+            "Event queue budget from 4096 to 16777216 bytes, including per-entry overhead."
+          ]
+        },
+        "errors": [
+          "Слишком маленький или большой лимит даёт `Err` до создания очереди.",
+          "A budget outside the allowed range returns `Err` before queue creation."
+        ]
+      },
+      "H2NativeEventQueue.poll": {
+        "returns": [
+          "Извлекает первое событие с копиями полей `name` и `value`. Для пустой открытой очереди результат равен `Ok(null)`.",
+          "Removes the oldest event and copies its `name` and `value` fields. An empty open queue yields `Ok(null)`."
+        ],
+        "errors": [
+          "Закрытая или переполненная очередь возвращает `Err`.",
+          "A closed queue or one that exceeded its budget returns `Err`."
+        ]
+      },
+      "H2NativeEventQueue.close": {
+        "returns": [
+          "Освобождает очередь вместе с непрочитанными событиями. Повторное закрытие допустимо. После вызова старый нативный указатель недействителен.",
+          "Frees the queue and any unread events. Repeated calls are safe. The old native pointer is invalid after close."
+        ]
+      }
+    },
+    "intro": [
+      "Принимайте необработанные события нативного адаптера в очереди с ограниченной памятью. Для обычного приложения доступна готовая сессия `newH2NativeEventSession`.",
+      "Collect raw native adapter events in a bounded queue. For application-level use, `newH2NativeEventSession` manages the queue for you."
+    ],
+    "types": {
+      "H2NativeEventQueue": {
+        "description": [
+          "Очередь между нативными обработчиками и `poll`. Каждый извлечённый элемент освобождает место. Закрытие освобождает и непрочитанные элементы.",
+          "Queue linking native callbacks and `poll`. Each retrieved item frees capacity. Closing also releases unread entries."
+        ]
+      },
+      "H2RawEvent": {
+        "description": [
+          "Низкоуровневое событие до преобразования в `H2NativeEvent`. Значение полей зависит от `kind`.",
+          "Low-level event before conversion to `H2NativeEvent`. The meaning of each field depends on `kind`."
+        ],
+        "members": {
+          "kind": [
+            "Числовая категория события, например `1` для заголовка и `4` для данных.",
+            "Numeric event category such as `1` for a header and `4` for data."
+          ],
+          "streamId": [
+            "Идентификатор потока, к которому относится событие.",
+            "ID of the stream associated with the event."
+          ],
+          "flags": [
+            "Флаги исходного кадра, если они доступны.",
+            "Original frame flags, when available."
+          ],
+          "code": [
+            "Код причины для событий сброса и закрытия.",
+            "Reason code for reset and close events."
+          ],
+          "name": [
+            "Байты имени поля для события заголовка.",
+            "Field name bytes for a header event."
+          ],
+          "value": [
+            "Байты значения заголовка или фрагмента данных.",
+            "Header value or data chunk bytes."
+          ]
+        }
+      }
+    }
+  },
+  "std/http2/driver": {
+    "calls": {
+      "newH2SessionDriver": {
+        "returns": [
+          "Драйвер, который владеет сессией и управляет вводом-выводом. Подготовка драйвера сама по себе не запускает чтение.",
+          "A driver that owns the session and manages I/O. Construction alone does not start a read."
+        ],
+        "params": {
+          "session": [
+            "Открытая сессия `libnghttp2`. Для `nextEvent` создайте её через `newH2NativeEventSession`.",
+            "An open `libnghttp2` session. For `nextEvent`, construct it with `newH2NativeEventSession`."
+          ],
+          "reader": [
+            "Возвращает `Future` с очередной порцией байтов. Принимает максимум байтов и абсолютный срок по монотонным часам в наносекундах.",
+            "Returns a future for the next input bytes. Receives a byte limit and an absolute deadline in monotonic nanoseconds."
+          ],
+          "writer": [
+            "Асинхронно записывает весь переданный буфер до абсолютного срока в монотонных наносекундах.",
+            "Writes the complete buffer asynchronously by the absolute deadline in monotonic nanoseconds."
+          ],
+          "close": [
+            "Завершает работу транспорта при остановке драйвера. Драйвер вызывает функцию один раз.",
+            "Shuts down the transport when the driver retires. The driver invokes it once."
+          ]
+        },
+        "errors": [
+          "Для уже закрытой сессии создание драйвера возвращает `Err`.",
+          "Constructing a driver for a closed session returns `Err`."
+        ]
+      },
+      "H2SessionDriver.withSession": {
+        "returns": [
+          "Результат синхронной операции над сессией. После её завершения драйвер получает сигнал проверить доступную работу.",
+          "Result of a synchronous session operation. On completion the driver is signalled to check for pending work."
+        ],
+        "params": {
+          "operation": [
+            "Короткая операция над `&H2NativeSession`. Завершите её до ожидания ввода-вывода и не передавайте ссылку параллельной задаче.",
+            "A short operation on `&H2NativeSession`. Finish before waiting for I/O and keep the reference out of concurrent tasks."
+          ]
+        },
+        "errors": [
+          "Закрытый драйвер и повторный вход при активном вызове дают `Err`. Ошибка самой операции передаётся вызывающему коду.",
+          "A closed driver or a reentrant call while another callback is active yields `Err`. The operation's own error propagates to the caller."
+        ]
+      },
+      "H2SessionDriver.close": {
+        "returns": [
+          "Отменяет ожидающие задачи, закрывает транспорт и нативную сессию. Возвращает `true` при первом закрытии и `false` при повторном.",
+          "Cancels pending tasks and shuts down the transport and native session. Returns `true` on the first close and `false` on subsequent calls."
+        ]
+      }
+    },
+    "intro": [
+      "Свяжите нативную сессию с асинхронными операциями транспорта. Драйвер упорядочивает запись и отменяет незавершённый ввод-вывод при закрытии.",
+      "Connect a native session to asynchronous transport operations. The driver orders writes and cancels pending I/O during shutdown."
+    ],
+    "types": {
+      "H2SessionDriver": {
+        "description": [
+          "Владелец нативной сессии и ожидающих операций чтения и записи. Передавайте команды через `withSession`. Одновременно допускается только одно ожидание `nextEvent`.",
+          "Owns a native session and pending reads and writes. Submit operations through `withSession`. Only one `nextEvent` wait may be active at a time."
+        ]
+      },
+      "H2DriverRead": {
+        "description": [
+          "Асинхронное чтение с ограничением размера и абсолютным сроком по монотонным часам в наносекундах. Пустой массив сообщает драйверу о закрытии транспорта.",
+          "Asynchronous read with a byte limit and an absolute deadline in monotonic nanoseconds. An empty array tells the driver the transport has closed."
+        ]
+      },
+      "H2DriverWrite": {
+        "description": [
+          "Асинхронная запись всего буфера до абсолютного срока по монотонным часам в наносекундах. Завершайте `Future` только после записи всех байтов или при ошибке.",
+          "Asynchronous write of a full buffer by an absolute deadline in monotonic nanoseconds. Resolve the future only after writing all bytes or on failure."
+        ]
+      }
+    }
+  },
+  "std/http2/tls": {
+    "calls": {
+      "newH2TlsConnection": {
+        "returns": [
+          "Соединение HTTP/2 с драйвером и метаданными переданного транспорта. Настройка самого TLS предшествует вызову.",
+          "An HTTP/2 connection with a driver and the supplied transport metadata. Complete the TLS handshake before calling."
+        ],
+        "params": {
+          "owned": [
+            "Поток, которому транспорт присвоил проверенные метаданные TLS и согласованный ALPN `h2`. Владение передаётся функции.",
+            "A stream carrying verified TLS metadata and negotiated ALPN `h2` from the transport. The call takes ownership."
+          ],
+          "role": [
+            "Роль потока. Клиенту требуется подтверждённая идентичность сервера, серверу с обязательной проверкой клиентов — проверенный клиентский сертификат.",
+            "Stream role. A client requires verified server identity. A server requiring client certificates needs a verified client certificate."
+          ],
+          "maxStreams": [
+            "Число параллельных потоков, сообщаемое другой стороне в `SETTINGS`, от 1 до 256.",
+            "Concurrent stream limit announced to the peer in `SETTINGS`, from 1 to 256."
+          ],
+          "maxQueuedBytes": [
+            "Предел памяти очереди событий от 4096 до 16777216 байт. В него входят служебные данные каждого элемента.",
+            "Event queue budget from 4096 to 16777216 bytes, including per-entry overhead."
+          ]
+        },
+        "errors": [
+          "Обычный TCP, несовпадение ролей, другой ALPN и ошибка создания нативной сессии приводят к `Err`. При отказе переданный поток закрывается.",
+          "Plain TCP, mismatched roles, a different ALPN or a failed native session setup yields `Err`. Construction closes the transferred stream on failure."
+        ]
+      }
+    },
+    "intro": [
+      "Подключите драйвер HTTP/2 к потоку с уже согласованным TLS и проверьте роль и результат ALPN.",
+      "Attach an HTTP/2 driver to an established TLS stream and check the role and ALPN result."
+    ],
+    "types": {
+      "H2TlsConnection": {
+        "description": [
+          "Связывает драйвер HTTP/2 с проверенным транспортом. `close` начинает завершение, а `drained` позволяет узнать, освобождён ли ресурс транспорта.",
+          "Pairs an HTTP/2 driver with a verified transport. `close` starts shutdown and `drained` reports whether the transport resource has been released."
+        ]
+      }
+    }
+  },
+  "std/http2/server": {
+    "calls": {
+      "newH2ServerConnection": {
+        "returns": [
+          "Серверное соединение, готовое к запуску обработчиков. Оно управляет очередями потоков и учитывает объём данных.",
+          "A server connection ready to run request handlers. It manages stream queues and tracks byte counts."
+        ],
+        "params": {
+          "tls": [
+            "Готовое соединение `H2TlsConnection` с ролью `StreamRole.Server`.",
+            "An established `H2TlsConnection` with the `StreamRole.Server` role."
+          ],
+          "limits": [
+            "Бюджет очередей, заголовков, потоков и времени ожидания. По умолчанию допускаются 16 потоков и 1 МиБ входных данных в буфере.",
+            "Limits on queues, headers, streams and I/O wait time. Defaults allow 16 streams and 1 MiB of buffered input."
+          ]
+        },
+        "errors": [
+          "Неверная роль, несогласованные лимиты или недоступная сессия дают `Err` и закрывают переданное соединение.",
+          "An incorrect role, inconsistent limits or an unavailable session yields `Err` and closes the supplied connection."
+        ]
+      }
+    },
+    "intro": [
+      "Обрабатывайте несколько потоков запросов на одном соединении HTTP/2 с отдельными ограничениями для потока и соединения.",
+      "Handle concurrent request streams on one HTTP/2 connection with per-stream and connection-wide limits."
+    ],
+    "types": {
+      "H2ServerConnection": {
+        "description": [
+          "Управляет всеми запросами на одном серверном соединении. Общие ограничения дополняют лимиты отдельных потоков, чтобы один медленный обработчик не занимал весь буфер.",
+          "Manages requests on a single server connection. Per-stream limits complement shared limits so a slow handler can be kept within its own budget."
+        ]
+      },
+      "H2ServerLimits": {
+        "description": [
+          "Пределы параллелизма, размера данных и времени ожидания для одного соединения. Размеры указаны в байтах.",
+          "Concurrency, data and timeout limits for one connection. Sizes are measured in bytes."
+        ],
+        "members": {
+          "maxStreams": [
+            "Одновременно обрабатываемые потоки, от 1 до 256.",
+            "Concurrent streams, from 1 to 256."
+          ],
+          "maxStreamEvents": [
+            "Число событий в очереди потока, от 1 до 4096.",
+            "Events queued per stream, from 1 to 4096."
+          ],
+          "maxBufferedBytes": [
+            "Суммарный входной буфер от 65535 до 16777216 байт.",
+            "Shared input buffer from 65535 to 16777216 bytes."
+          ],
+          "maxStreamBytes": [
+            "Данные одного потока в очереди и у обработчика до подтверждения. От 1 до `maxBufferedBytes`.",
+            "Data queued or awaiting handler acknowledgement on one stream, from 1 to `maxBufferedBytes`."
+          ],
+          "maxHeaders": [
+            "Количество полей в блоке заголовков от 1 до 128.",
+            "Header fields per block from 1 to 128."
+          ],
+          "maxHeaderBytes": [
+            "Размер блока заголовков от 128 до 65536 байт.",
+            "Header block size from 128 to 65536 bytes."
+          ],
+          "maxQueuedOutputBytes": [
+            "Бюджет ожидающих записей от `maxWriteBytes` до 1 МиБ.",
+            "Pending write budget from `maxWriteBytes` to 1 MiB."
+          ],
+          "maxWriteBytes": [
+            "Размер одной записи от 1 байта до 1 МиБ.",
+            "Individual write size from 1 byte to 1 MiB."
+          ],
+          "maxConnectionBytes": [
+            "Положительный предел общего объёма входящих данных `DATA` за время работы соединения.",
+            "Positive limit on cumulative incoming `DATA` bytes over the lifetime of the connection."
+          ],
+          "ioTimeoutNanos": [
+            "Тайм-аут операций ввода-вывода в наносекундах. Больше нуля, максимум сутки. По умолчанию 60 секунд.",
+            "I/O timeout in nanoseconds. Must be positive and at most one day. Defaults to 60 seconds."
+          ]
+        }
+      }
+    }
+  }
+}
