@@ -1,4 +1,6 @@
 import { defineConfig } from 'vitepress';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { book, sdk, pageLink } from './sections.mjs';
 import teyra from './teyra.mjs';
 import { site } from '../../landing/src/site.mjs';
@@ -79,6 +81,22 @@ export default defineConfig({
   markdown: {
     languages: [teyra],
     config(markdown) {
+      // Use the same footer in both languages without copying generated markup
+      // into the authored Markdown or bundling the entire catalog into Vue.
+      markdown.core.ruler.before('normalize', 'sdk-reference', state => {
+        const path = state.env.relativePath ?? '';
+        if (!/^(en\/)?sdk\/[\w-]+\/[\w-]+\/index\.md$/.test(path)) return;
+        const rel = (path.startsWith('en/') ? '../' : '') + '../../../.vitepress/theme/GuideApi.vue';
+        const code = rel.replace('GuideApi', 'GuideCode');
+        state.src = state.src.replace(/^<<< @\/\.\.\/examples\/([a-z0-9/-]+\.te)\{te\}$/gm, (include, file) => {
+          const source = readFileSync(resolve('examples', file), 'utf8');
+          const fold = source.trimEnd().split('\n').length > 13 ? ' fold' : '';
+          return '<GuideCode file="' + file + '"' + fold + '>\n\n' + include + '\n\n</GuideCode>';
+        });
+        state.src = '<script setup>\nimport GuideApi from "' + rel + '"\nimport GuideCode from "' + code + '"\n</script>\n\n' +
+          state.src.replace(/^# [^\n]+/m, title => title + '\n\n<GuideApi jump />') +
+          '\n\n## API {#api}\n\n<GuideApi />\n';
+      });
       const renderLink = markdown.renderer.rules.link_open!;
       markdown.renderer.rules.link_open = (tokens, index, options, env, self) => {
         const link = tokens[index].attrGet('href');

@@ -25,6 +25,22 @@ teyra app run . --target android
 
 iOS requires Xcode. Physical devices also require signing and device trust. Use the Android SDK and Gradle setup from the generated template for Android. Pass `--device` to select a connected device or a configured simulator.
 
+## Replace the system title bar
+
+For a custom toolbar, request `compactTitleBar: true` and put [CompactTitleBar](/en/sdk/api/std/ui/application/#item-CompactTitleBar) first in the view. This option is available on `main`. To keep the standard frame, leave the flag at `false` and omit the component. The navigator’s `headerShown` option controls the title inside a screen.
+
+<<< @/../examples/main/recipe-window-titlebar.te{te}
+
+A supported window displays `Notes / Today` in its top row. On macOS the leading inset leaves room for native controls. On Windows and Linux the component places the buttons on the right and reserves three consecutive keys. Here they are `100`, `101` and `102`.
+
+Read the [title bar height](/en/sdk/api/std/ui/application/#item-currentTitleBarInset) inside `view`. When the inset is zero, the host kept its regular frame. The example then draws a 40-point toolbar inside the window.
+
+## Respond to focus changes
+
+Switch to another application and back. The indicator switches from `Editing` to `Paused` when the window loses focus. The terminal shows when the window opens, closes and the application exits. See [application events](/en/sdk/api/std/ui/application/#kind-event) for all eight stages.
+
+<<< @/../examples/recipe-window-focus.te{te}
+
 ## Check handler order without a window
 
 Handlers added with `on` run in registration order. This test invokes `app.lifecycle` to simulate event delivery to handlers alone. `WindowMounted` arrives between start and shutdown. It adds no log entry because there is no matching handler.

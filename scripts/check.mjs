@@ -171,6 +171,12 @@ for (const canonical of expected) {
     assert(body.includes('data-issue-filter') === Boolean(affected), 'Incorrect compatibility filter at ' + canonical);
     assert(!body.includes('!reference-capture'), 'Internal diagnostic code leaked into ' + canonical);
   }
+  if (/^(?:en\/)?sdk\/(?!api\/)[\w-]+\/[\w-]+\/$/.test(path)) {
+    assert(body.split('data-guide-api').length === 2 && body.split('id="api"').length === 2 &&
+      body.includes('class="guide-jump vp-raw"'), 'Missing guide reference or API shortcut in ' + canonical);
+    const count = body.split('class="guide-code sdk-cards"').length - 1;
+    assert(count && body.split('data-download=').length - 1 === count, 'Missing guide source downloads in ' + canonical);
+  }
   const isLanding = path === '' || path === 'en/';
   if (!isLanding && !isApi(canonical)) {
     for (const [tag] of body.matchAll(/<a\s[^>]+>/g)) {
