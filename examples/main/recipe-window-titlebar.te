@@ -1,0 +1,36 @@
+import { Align, Column, Node, Row, Text } from "std/ui";
+import {
+    CompactTitleBar,
+    UIApplication,
+    currentTitleBarInset,
+    currentTitleBarLeadingInset
+} from "std/ui/application";
+
+fn workspace(): Node {
+    const inset = currentTitleBarInset();
+    const header = (
+        <Row align={Align.Center} gap={12.0} height={inset > 0.0 ? inset : 40.0}>
+            <Column width={currentTitleBarLeadingInset()} />
+            <Text value="Notes / Today" />
+        </Row>
+    );
+
+    return (
+        <Column gap={0.0} padding={0.0}>
+            <CompactTitleBar content={header} key={100} />
+            <Column padding={16.0}>
+                <Text value="Write a note" />
+            </Column>
+        </Column>
+    );
+}
+
+fn main(): int {
+    const app = new UIApplication {
+        title: "Notes",
+        view: workspace,
+        compactTitleBar: true
+    };
+
+    return app.start();
+}

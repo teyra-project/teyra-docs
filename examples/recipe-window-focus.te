@@ -1,0 +1,33 @@
+import { print } from "std/io";
+import { store } from "std/reactivity";
+import { Column, Node, Text } from "std/ui";
+import { UIApplication, UIApplicationEvent } from "std/ui/application";
+
+const focused = store(true);
+
+fn status(): Node {
+    return (
+        <Column padding={20.0}>
+            <Text value={focused.get() ? "Editing" : "Paused"} />
+        </Column>
+    );
+}
+
+fn showFocus(active: bool) {
+    match focused.set(active) {
+        Ok(_) => {},
+        Err(message) => print(message),
+    }
+}
+
+fn main(): int {
+    let app = new UIApplication { title: "Editor", view: status };
+
+    app.on(UIApplicationEvent.WindowMounted, () => print("Window ready"));
+    app.on(UIApplicationEvent.Inactive, () => showFocus(false));
+    app.on(UIApplicationEvent.Active, () => showFocus(true));
+    app.on(UIApplicationEvent.WindowClosed, () => print("Window closed"));
+    app.on(UIApplicationEvent.Terminating, () => print("Exiting"));
+
+    return app.start();
+}

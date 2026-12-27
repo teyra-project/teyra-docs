@@ -1,0 +1,13 @@
+import { print } from "std/io";
+import { snapshot } from "std/ui/application";
+
+fn main() {
+    match snapshot() {
+        Ok(info) => {
+            const title = info.name ?? "Notes";
+            const version = info.version ?? "local build";
+            print(title + " · " + version);
+        },
+        Err(_) => print("Application details unavailable"),
+    }
+}

@@ -1,0 +1,146 @@
+[
+  {
+    "module": "std/ui/application",
+    "symbols": [
+      "UIApplication",
+      "UIApplication.start",
+      "UIApplicationView"
+    ],
+    "question": [
+      "Как открыть окно и менять счётчик по нажатию?",
+      "How do I open a window with a counter button?"
+    ],
+    "answer": [
+      "Верните дерево из `view` и храните счётчик в `store` за пределами этой функции. При запуске с компьютера `main` получает приложение и вызывает `start()`.",
+      "Return the tree from `view` and keep the counter in a `store` outside it. The desktop entry point gets the application and calls `start()`."
+    ],
+    "expect": [
+      "Откроется окно Counter со значением `0`. Нажатие на `+1` обновит текст. После закрытия процесс вернёт код завершения.",
+      "The Counter window starts at `0`. Pressing `+1` updates the text. Closing the window returns the process exit code."
+    ],
+    "file": "counter.te",
+    "guide": "ui/app",
+    "platforms": [
+      "macos",
+      "windows",
+      "linux"
+    ]
+  },
+  {
+    "module": "std/ui/application",
+    "symbols": [
+      "UIApplication.on",
+      "UIApplicationEvent"
+    ],
+    "question": [
+      "Как реагировать на потерю фокуса и закрытие окна?",
+      "How can I handle focus changes and window closure?"
+    ],
+    "answer": [
+      "Подпишите приложение на события один раз до `start()`. Регистрация внутри `view` добавляла бы новые обработчики при каждом построении дерева.",
+      "Register handlers once before `start()`. Registering them inside `view` would add new handlers on each render."
+    ],
+    "expect": [
+      "Переключитесь на другое приложение. Надпись изменится на `Paused`, а при возврате снова появится `Editing`. В консоли виден порядок создания и закрытия окна.",
+      "Switch to a different application. The label changes to `Paused`, then back to `Editing` on return. The console shows when the window opens and closes."
+    ],
+    "file": "recipe-window-focus.te",
+    "guide": "ui/app",
+    "platforms": [
+      "macos",
+      "windows",
+      "linux"
+    ]
+  },
+  {
+    "module": "std/ui/application",
+    "symbols": [
+      "UIApplication",
+      "CompactTitleBar",
+      "currentTitleBarInset",
+      "currentTitleBarLeadingInset"
+    ],
+    "question": [
+      "Как убрать стандартный заголовок окна и поставить свою панель?",
+      "How do I replace the system title bar with my toolbar?"
+    ],
+    "answer": [
+      "Установите `compactTitleBar: true`. Разместите `CompactTitleBar` первым в дереве. Внутри панели оставьте слева место под системные кнопки macOS. На Windows и Linux компонент сам добавит кнопки справа и займёт ключи `100`, `101`, `102`.",
+      "Set `compactTitleBar: true` and place `CompactTitleBar` first in the tree. Leave room on the left for macOS window controls. On Windows and Linux the component adds buttons on the right and uses keys `100`, `101`, `102`."
+    ],
+    "expect": [
+      "На поддерживаемом хосте в верхней строке появится `Notes / Today`. Если `currentTitleBarInset()` вернул ноль, обычная рамка останется, а панель займёт 40 пунктов внутри окна. Эта настройка сохраняет управление окном.",
+      "A supported host shows `Notes / Today` in the top row. If `currentTitleBarInset()` returns zero, system decorations remain and the toolbar occupies 40 points inside the window. The window controls stay available."
+    ],
+    "file": "main/recipe-window-titlebar.te",
+    "guide": "ui/app",
+    "platforms": [
+      "macos",
+      "windows",
+      "linux"
+    ]
+  },
+  {
+    "module": "std/ui/application",
+    "symbols": [
+      "UIApplicationNavigation",
+      "UIApplicationView"
+    ],
+    "question": [
+      "Как связать экран, историю переходов и системную кнопку «Назад»?",
+      "How do I connect the view, navigation history and system Back?"
+    ],
+    "answer": [
+      "Создайте роутер и стек один раз. Передайте `stack.renderContent` через `view`, а `stack.applicationNavigation()` через `navigation`. Оба используют один стек, в том числе для системного возврата.",
+      "Create the router and stack once. Render `stack.renderContent` in `view` and pass `stack.applicationNavigation()` to `navigation`. They share the same stack, including system back navigation."
+    ],
+    "expect": [
+      "Нажмите `Open profile`. Появится экран `Profile`. Если хост передаёт системное событие возврата, оно откроет `Home`. Отменённый переход оставит текущий экран на месте.",
+      "Press `Open profile` to see `Profile`. On hosts that deliver a system Back event, going back shows `Home`. Cancelled navigation leaves the current screen in place."
+    ],
+    "file": "router.te",
+    "guide": "ui/app"
+  },
+  {
+    "module": "std/ui/application",
+    "symbols": [
+      "snapshot",
+      "ApplicationInfo"
+    ],
+    "question": [
+      "Как показать версию в окне «О приложении»?",
+      "How do I show the version in an About box?"
+    ],
+    "answer": [
+      "Считайте метаданные запущенной программы. Подставляйте запасные значения для отдельных полей, которые ОС не сообщает. Полный отказ чтения обрабатывается отдельно.",
+      "Read metadata from the running program. Supply fallbacks for individual fields that the OS omits. Handle a failed read separately."
+    ],
+    "expect": [
+      "У собранного приложения появятся имя и версия, если они указаны в пакете. У локального файла без версии выводится `local build`.",
+      "Packaged apps show a name and version when these are set. A local executable without a version displays `local build`."
+    ],
+    "file": "recipe-window-info.te",
+    "guide": "ui/app"
+  },
+  {
+    "module": "std/ui/application",
+    "symbols": [
+      "UIApplication.on",
+      "UIApplicationEvent"
+    ],
+    "question": [
+      "Как проверить обработчики без открытия окна?",
+      "How can I test lifecycle handlers without opening a window?"
+    ],
+    "answer": [
+      "В тесте передайте события в `app.lifecycle` и сохраните порядок действий. Это проверка чистой логики подписки. Для собственного хоста в `main` используйте `dispatchLifecycle`, чтобы обновлялись также системные настройки.",
+      "In a test, send events to `app.lifecycle` and record their order. This isolates subscription logic. In a custom host on `main`, use `dispatchLifecycle` to synchronize system preferences as well."
+    ],
+    "expect": [
+      "После `Started` журнал содержит `open load `, событие `WindowMounted` ничего не добавляет. Завершение дописывает `close`.",
+      "After `Started`, the log contains `open load `. `WindowMounted` adds nothing. Termination appends `close`."
+    ],
+    "file": "app-events-test.te",
+    "guide": "ui/app"
+  }
+]

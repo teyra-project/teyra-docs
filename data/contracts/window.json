@@ -1,0 +1,338 @@
+{
+  "std/ui/application": {
+    "intro": [
+      "Создайте `UIApplication`, укажите `view` и зарегистрируйте события через `app.on`. На компьютере `app.start()` управляет окном до закрытия. На телефоне запуском и системными событиями занимается хост приложения.",
+      "Create a `UIApplication`, set its `view` and register events with `app.on`. On desktop, `app.start()` runs the window until it closes. The mobile host handles launch and lifecycle events."
+    ],
+    "calls": {
+      "snapshot": {
+        "returns": [
+          "`Ok(info)` содержит путь к программе и доступные данные пакета. В `ApplicationInfo` указано, какие поля заполняет каждая ОС.",
+          "`Ok(info)` includes the executable path and available package details. See `ApplicationInfo` for field availability by platform."
+        ],
+        "errors": [
+          "При сбое чтения возвращается `SdkError`. Отсутствие номера версии само по себе допустимо.",
+          "A failed read yields `SdkError`. A missing version alone is valid."
+        ]
+      },
+      "formatWindowsFileVersion": {
+        "returns": [
+          "Например, слова `0x00010002` и `0x00030004` дадут строку `1.2.3.4`. Доступ к файлу не требуется.",
+          "For example, `0x00010002` and `0x00030004` produce `1.2.3.4`. The function does not read the file."
+        ],
+        "params": {
+          "ms": [
+            "Старшие 32 бита версии файла содержат первые два числа.",
+            "The high 32 bits of the file version contain the first two numbers."
+          ],
+          "ls": [
+            "Младшие 32 бита содержат третье и четвёртое числа.",
+            "The low 32 bits contain the last two numbers."
+          ]
+        }
+      },
+      "UIApplication.on": {
+        "returns": [
+          "Меняет `app.lifecycle` на месте. Объекта подписки нет. Если зарегистрировать функцию дважды, она сработает дважды.",
+          "Updates `app.lifecycle` in place. There is no subscription handle. Registering a handler twice makes it run twice."
+        ],
+        "params": {
+          "event": [
+            "Этап жизненного цикла, на котором срабатывает обработчик. Регистрируйте по одному событию за вызов.",
+            "The lifecycle stage to listen to. Register one event per call."
+          ],
+          "handler": [
+            "Функция без аргументов. Получает управление после ранее зарегистрированных обработчиков этого события.",
+            "A parameterless function that runs after earlier handlers for this event."
+          ]
+        }
+      },
+      "UIApplication.rendererView": {
+        "returns": [
+          "Передайте функции текущий `WindowSize`. Результат можно отдать хосту, который принимает только `Node`.",
+          "Pass the current `WindowSize` to the returned function. Its output fits a host that only accepts a `Node`."
+        ]
+      },
+      "UIApplication.rendererContent": {
+        "returns": [
+          "Функция возвращает `Node` или `UiPositionedView` в зависимости от `view`. Передайте её рендереру с поддержкой переходов.",
+          "The callback yields a `Node` or `UiPositionedView` depending on `view`. Give it to a renderer that supports transitions."
+        ]
+      },
+      "CompactTitleBar.render": {
+        "returns": [
+          "На Windows и Linux при активной рамке к содержимому справа добавятся три кнопки. В остальных случаях вернётся содержимое или пустая полоса нужной высоты.",
+          "With a compact frame on Windows and Linux, three buttons follow the content. Otherwise this returns the content or an empty strip matching the inset."
+        ]
+      },
+      "currentTitleBarInset": {
+        "returns": [
+          "Высота в логических пунктах. При обычной рамке и вне построения окна возвращает `0.0`. Читайте значение внутри `view`.",
+          "Height in logical points. Returns `0.0` for an ordinary frame or outside window rendering. Read it inside `view`."
+        ]
+      },
+      "currentTitleBarLeadingInset": {
+        "returns": [
+          "В компактном окне macOS это отступ под кнопки слева. На остальных системах и при стандартной рамке значение равно `0.0`.",
+          "Leading clearance for the macOS controls in a compact frame. Returns `0.0` elsewhere and for a standard frame."
+        ]
+      },
+      "UIApplication.start": {
+        "returns": [
+          "Код завершения настольного приложения. `0` означает нормальное закрытие, `1` означает ошибку запуска или работы окна. Верните этот код из `main`.",
+          "Desktop exit status. `0` means a normal close, `1` indicates a launch or window failure. Return the code from `main`."
+        ]
+      },
+      "UIApplicationNavigation.inScope": {
+        "returns": [
+          "Значение, которое вернула `body`. Если `scope` не задана или уже активна, тело вызывается в текущей области.",
+          "The value produced by `body`. If `scope` is unset or already active, the body runs in the current scope."
+        ],
+        "params": {
+          "body": [
+            "Операция, которой нужен доступ к данным той же области, что и экрану.",
+            "Work that needs access to the same state scope as the screen."
+          ]
+        }
+      },
+      "UIApplicationNavigation.goBack": {
+        "returns": [
+          "После ожидания `Ok(true)` означает, что возврат обработан. При `Ok(false)` хост может применить стандартное поведение. Если задан обработчик `back`, результат определяет он.",
+          "After awaiting, `Ok(true)` means the back action was handled. `Ok(false)` lets the host use its default behavior. A supplied `back` handler controls the result."
+        ],
+        "errors": [
+          "`Err` содержит сообщение обработчика или роутера. Обработайте его отдельно от отмены перехода.",
+          "`Err` carries the handler or router error. Handle this separately from a declined transition."
+        ]
+      },
+      "runUiApplication": {
+        "returns": [
+          "Дожидается закрытия окна и возвращает `0` при успехе или `1` при ошибке. На мобильных устройствах приложение запускает штатный хост.",
+          "Waits for the window to close and returns `0` on success or `1` on failure. Mobile apps launch through the native package entry point."
+        ],
+        "params": {
+          "application": [
+            "Настроенное приложение с `view` и зарегистрированными обработчиками.",
+            "The configured app with its view and registered handlers."
+          ]
+        }
+      },
+      "UIApplication.dispatchLifecycle": {
+        "returns": [
+          "Синхронно вызывает обработчики. При использовании штатного хоста этот метод вызывает сам SDK.",
+          "Invokes the registered handlers synchronously. The standard app host makes this call for you."
+        ],
+        "params": {
+          "event": [
+            "Событие, которое получил хост. Передавайте его один раз за переход.",
+            "The event received by the host. Forward it once per transition."
+          ],
+          "reducedMotion": [
+            "`true` сокращает движение, `false` разрешает обычное движение. `null` оставляет выбор системному обработчику.",
+            "`true` reduces motion, `false` allows normal motion. `null` leaves the decision to system preference handling."
+          ]
+        }
+      },
+      "applicationMetadata": {
+        "returns": [
+          "`Ok` со строкой, если ключ найден. `Ok(null)` допустим при отсутствии ключа и на системах без таких метаданных. Файлы и переменные окружения не опрашиваются.",
+          "`Ok` contains the string when present. An absent key or unsupported platform can return `Ok(null)`. No files or environment variables are consulted."
+        ],
+        "errors": [
+          "При ошибке чтения пакета вернётся `Err` с сообщением платформы.",
+          "A failed bundle read returns `Err` with a platform message."
+        ],
+        "params": {
+          "key": [
+            "Строковый ключ в пакете, например `CFBundleVersion` для номера сборки.",
+            "A bundle key, for example `CFBundleVersion` for the build number."
+          ]
+        }
+      }
+    },
+    "types": {
+      "UIApplication": {
+        "description": [
+          "Описывает главное окно, его содержимое и подключённые службы. Создайте приложение один раз до запуска.",
+          "Describes the main window, its content and connected services. Build it once before launch."
+        ],
+        "members": {
+          "title": [
+            "Подпись окна в системе. Оставьте осмысленный заголовок и в компактном режиме.",
+            "The system window title. Keep it meaningful even in compact mode."
+          ],
+          "width": [
+            "Начальная ширина окна в логических пунктах. После изменения размера читайте текущую ширину из контекста.",
+            "Initial width in logical points. After a resize, read the current width from the view context."
+          ],
+          "height": [
+            "Начальная высота окна в логических пунктах. На телефоне доступное пространство определяет хост.",
+            "Initial height in logical points. On a phone the host determines the available space."
+          ],
+          "view": [
+            "Вызывается при построении интерфейса. Регистрируйте подписки и создавайте постоянные модели вне этой функции.",
+            "Called when building the UI. Keep subscriptions and long-lived models outside the function."
+          ],
+          "textScale": [
+            "Функция, задающая масштаб текста при построении содержимого. `null` оставляет базовый масштаб.",
+            "Supplies the text scale when rendering content. `null` keeps the default scale."
+          ],
+          "lifecycle": [
+            "Общий обработчик всех событий. Для отдельных событий удобнее вызвать `on`.",
+            "Receives all lifecycle events. Use `on` to handle individual events."
+          ],
+          "navigation": [
+            "Настройки системной навигации. Для стека передайте результат `stack.applicationNavigation()`.",
+            "Host navigation configuration. For a stack, pass `stack.applicationNavigation()`."
+          ],
+          "compactTitleBar": [
+            "Запрашивает компактную рамку на компьютере. Для собственной верхней строки добавьте `CompactTitleBar` в дерево.",
+            "Requests a compact desktop frame. Place `CompactTitleBar` in the tree to supply a toolbar."
+          ]
+        }
+      },
+      "UIApplicationEvent": {
+        "description": [
+          "События жизненного цикла от хоста. Варианты не передают данные. Для подписки на один этап используйте `UIApplication.on`.",
+          "Host lifecycle events. Variants carry no payload. Use `UIApplication.on` to subscribe to one stage."
+        ],
+        "members": {
+          "Started": [
+            "Службы приложения готовы. На компьютере это происходит до создания окна. Здесь можно начать загрузку данных.",
+            "Application services are ready. On desktop this precedes window creation. Start loading data here."
+          ],
+          "Foreground": [
+            "Приложение возвращается из фона. Обновите данные, которые могли устареть за время паузы.",
+            "The app is returning from the background. Refresh data that may have gone stale."
+          ],
+          "Active": [
+            "Окно получило фокус или приложение стало активным. Возобновите приостановленные обновления.",
+            "The window gained focus or the app became active. Resume paused updates."
+          ],
+          "Inactive": [
+            "Окно потеряло фокус или приложение временно неактивно. Переход в фон может и не последовать.",
+            "The window lost focus or the app became temporarily inactive. A background transition may never follow."
+          ],
+          "Background": [
+            "Мобильный хост перевёл приложение в фон. Сохраните оставшиеся изменения и приостановите ненужные задачи.",
+            "The mobile host moved the app into the background. Save outstanding changes and pause unnecessary work."
+          ],
+          "WindowMounted": [
+            "Окно создано. Теперь можно подключить ресурсы, требующие действующего окна. При пересоздании событие может повториться.",
+            "A window is ready. Attach resources that require a live window. This can recur when the host recreates it."
+          ],
+          "WindowClosed": [
+            "Окно закрыто. Освободите привязанные к нему ресурсы. Процесс может продолжить работу.",
+            "A window closed. Release its resources. The process can remain alive."
+          ],
+          "Terminating": [
+            "Хост завершает приложение. Закройте оставшиеся ресурсы. Сохраняйте важные данные заранее, поскольку процесс может завершиться внезапно.",
+            "The host is shutting down the app. Release remaining resources. Save important data earlier because the process can stop abruptly."
+          ]
+        }
+      },
+      "UIApplicationNavigation": {
+        "description": [
+          "Связывает историю роутера с системной навигацией и областью данных экранов.",
+          "Connects router history to system navigation and the state scope shared by views."
+        ],
+        "members": {
+          "router": [
+            "Тот же роутер, которым пользуются экраны.",
+            "The same router instance used by the screens."
+          ],
+          "scope": [
+            "Область реактивных данных для приложения и системного возврата.",
+            "Reactive state scope for the app and system back action."
+          ],
+          "headerShown": [
+            "Показывать заголовок навигации. Системной рамкой окна управляет `compactTitleBar`.",
+            "Whether to show the navigation header. Use `compactTitleBar` to control window decorations."
+          ],
+          "nativeTransitions": [
+            "Отключите при собственных переходах экрана. Стек и интерактивный возврат сохраняются.",
+            "Turn off for custom screen transitions. The stack and interactive back remain available."
+          ],
+          "restoreState": [
+            "Запрашивает восстановление состояния навигации у поддерживающего хоста.",
+            "Requests navigation state restoration from a supporting host."
+          ],
+          "back": [
+            "Свой обработчик системного возврата. Без него используется `router.backExternal()`.",
+            "Custom system Back handler. Defaults to `router.backExternal()`."
+          ]
+        }
+      },
+      "UIApplicationView": {
+        "description": [
+          "Функция построения содержимого. Возвращайте `Node` для обычной вёрстки или `UiPositionedView` для готовой геометрии и переходов. Размер окна можно прочитать из контекста.",
+          "The content builder. Return a `Node` for regular layout or a `UiPositionedView` for positioned content with transitions. Window size is also available from context."
+        ]
+      },
+      "CompactTitleBar": {
+        "description": [
+          "Содержимое верхней полосы для окна с `compactTitleBar: true`. Перетаскивание и системные команды зависят от хоста.",
+          "The top strip for a window with `compactTitleBar: true`. Dragging and window commands depend on the host."
+        ],
+        "members": {
+          "key": [
+            "Первый из трёх последовательных ключей для кнопок окна. Оставьте два следующих свободными.",
+            "First of three consecutive window control keys. Reserve the next two as well."
+          ],
+          "background": [
+            "Цвет фона полосы.",
+            "Background color of the strip."
+          ],
+          "color": [
+            "Цвет символов управления окном.",
+            "Color of the window control glyphs."
+          ],
+          "content": [
+            "Ваша панель на всю доступную ширину. Её высота должна вмещать `currentTitleBarInset()`.",
+            "A toolbar taking the available width. Its height must accommodate `currentTitleBarInset()`."
+          ],
+          "minimizeLabel": [
+            "Доступное имя кнопки сворачивания.",
+            "Accessible label for minimizing the window."
+          ],
+          "maximizeLabel": [
+            "Доступное имя кнопки изменения размера окна.",
+            "Accessible label for maximizing or restoring the window."
+          ],
+          "closeLabel": [
+            "Доступное имя кнопки закрытия.",
+            "Accessible label for closing the window."
+          ]
+        }
+      },
+      "ApplicationInfo": {
+        "description": [
+          "Сведения о запущенном приложении на момент вызова `snapshot`. Проверяйте запасные значения по каждому полю отдельно.",
+          "Information about the running app at the time of `snapshot`. Provide a fallback for each missing field."
+        ],
+        "members": {
+          "id": [
+            "Идентификатор пакета на macOS, iOS и Android, если доступен.",
+            "Bundle or package identifier on macOS, iOS and Android when available."
+          ],
+          "name": [
+            "Имя процесса или файла программы. В реализации Android это поле пустое.",
+            "Process or executable name. The Android implementation leaves it unset."
+          ],
+          "version": [
+            "Версия из пакета или ресурса файла Windows. На Linux поле равно `null`.",
+            "Version from the package or Windows file resource. Linux returns `null`."
+          ],
+          "build": [
+            "Номер сборки из пакета Apple или код версии Android, если он доступен.",
+            "Bundle build number or Android version code when available."
+          ],
+          "executable": [
+            "Путь к запущенному исполняемому файлу. Не показывайте его целиком в публичных отчётах.",
+            "Path of the running executable. Omit full paths from public reports."
+          ]
+        }
+      }
+    }
+  }
+}
