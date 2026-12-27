@@ -1,0 +1,36 @@
+import { Button, Column, Node, Row, SharedElement, SharedTransitionBoundary, Text } from "std/ui";
+import { store } from "std/reactivity";
+
+const expanded = store(false);
+
+fn toggle() {
+    expanded.set(!expanded.get());
+}
+
+fn preview(): Node {
+    if expanded.get() {
+        return (
+            <Column padding={20.0}>
+                <SharedElement tag="photo-1"><Text size={32.0} value="Photo" /></SharedElement>
+                <Text value="A larger view with details" />
+            </Column>
+        );
+    }
+
+    return (
+        <Row padding={8.0}>
+            <SharedElement tag="photo-1"><Text value="Photo" /></SharedElement>
+        </Row>
+    );
+}
+
+export fn view(): Node {
+    return (
+        <SharedTransitionBoundary id={expanded.get() ? "detail" : "preview"}>
+            <Column>
+                {preview()}
+                <Button key={1} onClick={toggle} value="Toggle preview" />
+            </Column>
+        </SharedTransitionBoundary>
+    );
+}

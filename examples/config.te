@@ -1,0 +1,31 @@
+import { print } from "std/io";
+import { parse, Json } from "std/json";
+import { toString } from "std/text";
+
+struct Config {
+    host: string;
+    port: int;
+}
+
+fn loadConfig(source: &string): Result<Config, string> {
+    const json = parse(source)?;
+    const port = match json.getOrNull("port") {
+        value: Json => match value.asInt() {
+            Ok(number) => number,
+            Err(_) => { return Err("Port must be an integer"); },
+        },
+        null => 8080,
+    };
+    if port < 1 || port > 65535 {
+        return Err("Invalid server port");
+    }
+
+    return Ok(new Config { host: "127.0.0.1", port });
+}
+
+fn main() {
+    match loadConfig("{\"port\":9000}") {
+        Ok(config) => print(config.host + ":" + toString(config.port)),
+        Err(error) => print(error),
+    }
+}

@@ -1,0 +1,19 @@
+import { print } from "std/io";
+import { Concurrency, query, QueryOptions } from "std/query";
+import { EffectContext } from "std/reactivity";
+
+async fn load(id: int, context: EffectContext): Result<string, string> {
+    if id == 1 {
+        return Ok("Notebook");
+    }
+    return Err("Unknown item");
+}
+
+async fn main() {
+    const item = query(new QueryOptions<int, string, string> {
+        concurrency: Concurrency.TakeLatest,
+        handler: load,
+    });
+    await item.call(1);
+    print(item.data.get() ?? "Unavailable");
+}

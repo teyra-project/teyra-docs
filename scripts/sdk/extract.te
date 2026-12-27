@@ -1,0 +1,177 @@
+// Compile inside the compiler checkout. Spans use byte offsets in the source.
+import { args } from "std/process";
+import { readBytes, readText } from "std/fs";
+import { print, eprint } from "std/io";
+import { split, toString } from "std/text";
+import { Json, stringify } from "std/json";
+import { Map } from "std/maps";
+import { clone } from "std/memory";
+import { Source, Span } from "../compiler/source";
+import { parseModule } from "../compiler/parser";
+import { ModuleItem, ModuleTree, ModuleItemKind, MacroTemplate } from "../compiler/ast";
+import { selectTemplateTarget } from "../compiler/cfg";
+import { Target } from "../compiler/target";
+
+fn number(value: int): Json => Json.Number(toString(value));
+
+fn range(span: &Span): Json => Json.Array([number(span.start), number(span.end)]);
+
+fn optionalRange(value: &(Span | null)): Json {
+    return match &value {
+        span: Span => range(span),
+        null => Json.Null,
+    };
+}
+
+fn activeItems(tree: &ModuleTree): Result<Map<int, int>, string> {
+    let masks = Map<int, int>.make();
+    if tree.cfgConditions.length == 0 {
+        return Ok(masks);
+    }
+
+    const template = new MacroTemplate {
+        items: clone(tree.items),
+        cfgConditions: clone(tree.cfgConditions),
+        cfgEvents: clone(tree.cfgEvents),
+    };
+    const systems = ["macos", "macos", "linux", "linux", "windows", "windows",
+        "ios", "ios", "android", "android", "wasm", "wasi"];
+    const arches = ["aarch64", "x86_64", "aarch64", "x86_64", "aarch64", "x86_64",
+        "aarch64", "x86_64", "aarch64", "x86_64", "wasm32", "wasm32"];
+    let position = 0;
+    while position < systems.length {
+        const target = new Target { os: systems[position], arch: arches[position], osVersion: null };
+        const selected = match selectTemplateTarget(&template, &target) {
+            Ok(items) => items,
+            Err(error) => { return Err(error.message); },
+        };
+        let i = 0;
+        while i < selected.length {
+            const offset = selected[i].span.start;
+            const previous = masks.get(offset) ?? 0;
+            masks.set(offset, previous | (1 << position));
+            i += 1;
+        }
+        position += 1;
+    }
+    return Ok(masks);
+}
+
+fn declaration(kind: string, item: &ModuleItem, name: &Span, signatureEnd: int,
+    exported: bool, mask: int, detail: Json): Json {
+    return Json.Array([Json.String(kind), range(name), Json.Boolean(exported), number(mask),
+        number(item.span.start), number(signatureEnd), number(item.span.line), detail]);
+}
+
+fn describe(tree: &ModuleTree, item: &ModuleItem, mask: int): Json {
+    return match &item.kind {
+        ModuleItemKind.Function(value) => {
+            let end = item.span.end;
+            let kind = "function";
+            if value.globalAccess == 1 {
+                kind = "constant";
+            } else if value.globalAccess == 2 {
+                kind = "variable";
+            } else if value.owner != null {
+                kind = "method";
+            }
+            if value.bodyStart >= item.span.start && value.globalAccess == 0 {
+                end = value.bodyStart;
+            }
+            declaration(kind, item, value.name, end, value.exported, mask, optionalRange(value.owner))
+        },
+        ModuleItemKind.Structure(value) => {
+            let fields: Json[] = [];
+            let i = 0;
+            while i < value.fields.length {
+                const field = &value.fields[i];
+                if !field.private {
+                    const initial = match field.defaultValue {
+                        index: int => range(&tree.expressions[index].span),
+                        null => Json.Null,
+                    };
+                    fields.push(Json.Array([range(field.name), range(field.typeSyntax), initial, number(int(field.ownership))]));
+                }
+                i += 1;
+            }
+            let kind = "struct";
+            if value.entity { kind = "entity"; }
+            declaration(kind, item, value.name, item.span.end, value.exported, mask, Json.Array(fields))
+        },
+        ModuleItemKind.Enumeration(value) => {
+            let members: Json[] = [];
+            let i = 0;
+            while i < value.variants.length {
+                const variant = &value.variants[i];
+                members.push(Json.Array([range(variant.name), optionalRange(variant.typeSyntax), optionalRange(variant.value)]));
+                i += 1;
+            }
+            declaration("enum", item, value.name, item.span.end, value.exported, mask, Json.Array(members))
+        },
+        ModuleItemKind.Interface(value) => declaration("interface", item, value.name, item.span.end, value.exported, mask, Json.Null),
+        ModuleItemKind.Alias(value) => declaration("type", item, value.name, item.span.end, value.exported, mask, Json.Null),
+        ModuleItemKind.MacroDefinition(value) => declaration("macro", item, value.name, item.span.end, value.exported, mask, Json.Null),
+        ModuleItemKind.Import(value) => {
+            let names: Json[] = [];
+            let i = 0;
+            while i < value.names.length {
+                const pair = &value.names[i];
+                names.push(Json.Array([range(pair.original), range(pair.local)]));
+                i += 1;
+            }
+            Json.Array([Json.String("import"), Json.Null, Json.Boolean(value.exported), number(mask),
+                number(item.span.start), number(item.span.end), number(item.span.line),
+                Json.Array([Json.String(value.path ?? ""), Json.Array(names)])])
+        },
+        _ => Json.Null,
+    };
+}
+
+fn emit(path: &string): Result<null, string> {
+    const bytes = readBytes(path)?;
+    const source = match Source.fromBytes(bytes) {
+        Ok(value) => value,
+        Err(error) => { return Err(path + ": " + error.message); },
+    };
+    const tree = match parseModule(&source) {
+        Ok(value) => value,
+        Err(error) => { return Err(path + ":" + toString(error.span.line) + ": " + error.message); },
+    };
+    const masks = activeItems(&tree)?;
+    let items: Json[] = [];
+    let i = 0;
+    while i < tree.items.length {
+        const item = &tree.items[i];
+        let mask = 4095;
+        if tree.cfgConditions.length != 0 { mask = masks.get(item.span.start) ?? 0; }
+        if mask != 0 {
+            const info = describe(&tree, item, mask);
+            match &info {
+                Json.Null => {},
+                _ => { items.push(clone(info)); },
+            }
+        }
+        i += 1;
+    }
+    print(stringify(Json.Array([Json.String(clone(path)), Json.Array(items)]))?);
+    return Ok(null);
+}
+
+fn run(): Result<null, string> {
+    const arguments = args()?;
+    if arguments.length != 1 { return Err("expected a file containing one source path per line"); }
+    const paths = split(readText(&arguments[0])?, "\n");
+    let i = 0;
+    while i < paths.length {
+        if paths[i].length != 0 { emit(&paths[i])?; }
+        i += 1;
+    }
+    return Ok(null);
+}
+
+fn main(): int {
+    return match run() {
+        Ok(_) => 0,
+        Err(error) => { eprint(error); return 1; },
+    };
+}

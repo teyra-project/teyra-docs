@@ -1,0 +1,16 @@
+import { Button, Column, Dialog, Node, Text } from "std/ui";
+import { store } from "std/reactivity";
+
+const showing = store(false);
+
+export fn view(): Node {
+    return (
+        <Column>
+            <Button key={1} onClick={() => { showing.set(true); }} value="Details" />
+            <Dialog key={2} onDismiss={() => { showing.set(false); }} open={showing.get()}>
+                <Text value="Saved locally" />
+                <Button key={3} onClick={() => { showing.set(false); }} value="Close" />
+            </Dialog>
+        </Column>
+    );
+}

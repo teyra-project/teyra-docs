@@ -1,0 +1,30 @@
+import { entitySchema } from "std/orm/checked_metadata";
+import { CheckedOrmCatalog, CheckedOrmCatalogConfig, OrmDatabaseEntityMapping, OrmDatabaseFieldMapping, makeCheckedOrmCatalog } from "std/orm/checked_adapter";
+import { DbError } from "std/db/core";
+import { defaultQueryLimits } from "std/db/query";
+import { nativeType } from "std/types";
+
+entity Note {
+    id: i64;
+    title: string;
+}
+
+export fn noteCatalog(): Result<CheckedOrmCatalog, DbError> {
+    const note = new OrmDatabaseEntityMapping {
+        schema: entitySchema<Note>(),
+        table: "notes",
+        fields: [
+            new OrmDatabaseFieldMapping {
+                fieldName: "id", nativeType: nativeType<i64>(), column: "id",
+                nullable: false, primaryKey: true, unique: true,
+            },
+            new OrmDatabaseFieldMapping {
+                fieldName: "title", nativeType: nativeType<string>(), column: "title",
+                nullable: false, primaryKey: false, unique: false,
+            },
+        ],
+    };
+    const catalog = new CheckedOrmCatalogConfig { entities: [note], relations: [] };
+    const limits = defaultQueryLimits();
+    return makeCheckedOrmCatalog(&catalog, &limits);
+}

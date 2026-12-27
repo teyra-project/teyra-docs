@@ -1,0 +1,28 @@
+import { createField, FieldOptions } from "std/forms";
+import { print } from "std/io";
+
+fn validateName(value: &string): string[] {
+    if value.length < 2 {
+        return ["Enter at least two characters"];
+    }
+    return [];
+}
+
+async fn edit(): Result<null, string> {
+    const name = createField("", new FieldOptions<string> { validate: validateName });
+    name.fill("A")?;
+    await name.validate();
+    print(name.errors.get()[0]);
+
+    name.fill("Ada")?;
+    await name.validate();
+    print(name.isValid.get());
+    return Ok(null);
+}
+
+async fn main() {
+    match await edit() {
+        Ok(_) => {},
+        Err(message) => print(message),
+    }
+}

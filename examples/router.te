@@ -1,0 +1,41 @@
+import { clone } from "std/memory";
+import { route, routerFromRoutes } from "std/router";
+import { Button, Column, Node, Text } from "std/ui";
+import { UIApplication } from "std/ui/application";
+import { StackOptions, routeView, stackNavigator, useRouter } from "std/ui/router";
+
+const home = route("/");
+const profile = route("/profile");
+
+fn homeView(): Node {
+    const router = useRouter();
+    return (
+        <Column gap={12.0} padding={16.0}>
+            <Text value="Home" />
+            <Button key={1} onClick={() => { router.navigate("/profile"); }} value="Open profile" />
+        </Column>
+    );
+}
+fn profileView(): Node => <Text value="Profile" />;
+
+export fn application(): UIApplication {
+    const router = routerFromRoutes([clone(home), clone(profile)]);
+    const stack = stackNavigator(new StackOptions {
+        router,
+        routes: [
+            routeView(clone(home), _ => homeView()),
+            routeView(clone(profile), _ => profileView()),
+        ],
+    });
+
+    return new UIApplication {
+        title: "Routes",
+        view: () => stack.renderContent(homeView),
+        navigation: stack.applicationNavigation(),
+    };
+}
+
+fn main(): int {
+    const app = application();
+    return app.start();
+}

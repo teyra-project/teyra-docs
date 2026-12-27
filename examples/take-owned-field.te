@@ -1,0 +1,24 @@
+import { print } from "std/io";
+import { owned, take } from "std/memory";
+
+struct Entry {
+    value: int;
+    owns next: Owned<Entry> | null = null;
+}
+
+fn main() {
+    let entry = new Entry {
+        value: 1,
+        next: owned(new Entry { value: 42 }),
+    };
+
+    match take(entry.next) {
+        item: Entry => print(item.value),
+        null => print("empty"),
+    }
+
+    match &entry.next {
+        remaining: Owned<Entry> => print(remaining.value),
+        null => print("cleared"),
+    }
+}

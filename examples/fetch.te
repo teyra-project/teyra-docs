@@ -1,0 +1,10 @@
+import { print } from "std/io";
+import { Request, fetchHttps } from "std/net";
+
+async fn main(): int {
+    const request = Request.get("https://example.com/");
+    return match await fetchHttps(&request) {
+        Ok(response) => { print(response.status); return 0; },
+        Err(error) => { print(error); return 1; },
+    };
+}

@@ -1,0 +1,27 @@
+import { DbError, SqlParameter, SqlValue } from "std/db/core";
+import { SqliteStep, bind, close, finalize, open, prepare, step } from "std/db/sqlite";
+import { print } from "std/io";
+
+fn readOnce(): Result<null, DbError> {
+    const db = open(":memory:")?;
+    defer { close(&db); }
+
+    const query = prepare(&db, "SELECT ?")?;
+    defer { finalize(&query); }
+
+    const parameters = [new SqlParameter { position: 0, name: null, value: SqlValue.Text("Hello from SQLite") }];
+    bind(&query, &parameters)?;
+
+    match step(&query)? {
+        SqliteStep.Row(_) => print("Received one row"),
+        SqliteStep.Done => {},
+    };
+    return Ok(null);
+}
+
+fn main(): int {
+    return match readOnce() {
+        Ok(_) => 0,
+        Err(error) => { print(error.message); return 1; },
+    };
+}

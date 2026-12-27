@@ -1,0 +1,365 @@
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { gzipSync } from 'node:zlib';
+import { intrinsicAliases, intrinsics, unbacked } from './intrinsics.mjs';
+
+export const targets = [
+  ['macos', 'aarch64', 'macOS arm64'], ['macos', 'x86_64', 'macOS x64'],
+  ['linux', 'aarch64', 'Linux arm64'], ['linux', 'x86_64', 'Linux x64'],
+  ['windows', 'aarch64', 'Windows arm64'], ['windows', 'x86_64', 'Windows x64'],
+  ['ios', 'aarch64', 'iOS arm64'], ['ios', 'x86_64', 'iOS simulator x64'],
+  ['android', 'aarch64', 'Android arm64'], ['android', 'x86_64', 'Android x64'],
+  ['wasm', 'wasm32', 'WebAssembly'], ['wasi', 'wasm32', 'WASI'],
+];
+const allTargets = (1 << targets.length) - 1;
+const operatingSystems = ['macos', 'ios', 'android', 'linux', 'windows', 'wasi'];
+const fields = ['', 'owns ', 'borrow ', 'borrow mut ', 'shared ', 'weak ', 'borrows '];
+const json = path => JSON.parse(readFileSync(path, 'utf8'));
+const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+
+function declarationsText(bytes, [kind, nameRange, exported, mask, start, end, line, detail]) {
+  const crop = ([a, b]) => bytes.subarray(a, b).toString('utf8');
+  if (kind === 'import') {
+    const [from, bindings] = detail;
+    return { kind, from, exported, mask, bindings: bindings.map(([original, alias]) => [crop(original), crop(alias)]) };
+  }
+  const member = crop(nameRange);
+  const owner = kind === 'method' && detail ? crop(detail) : '';
+  const name = owner ? owner + '.' + member : member;
+  let signature = crop([start, end]).trim();
+  const members = new Map();
+  if (kind === 'struct' || kind === 'entity') {
+    // Keep attributes, generics and public field defaults from the parsed source.
+    const head = signature.slice(0, signature.indexOf('{')).trimEnd();
+    const publicFields = detail.map(([fieldName, type, initial, role]) => (
+      '    ' + fields[role] + crop(fieldName) + ': ' + crop(type)
+      + (initial ? ' = ' + crop(initial) : '') + ';'
+    ));
+    signature = publicFields.length > 0 ? head + ' {\n' + publicFields.join('\n') + '\n}' : head + ' { }';
+    for (const field of publicFields) {
+      const simple = field.trim().slice(0, field.indexOf(':') - 4).split(/\s+/).at(-1);
+      members.set(simple, { kind: 'field', signature: name + '.' + field.trim().replace(/;$/, '') });
+    }
+  } else if (kind === 'enum') {
+    for (const [memberName, type, constant] of detail) {
+      const key = crop(memberName);
+      let declaration = name + '.' + key;
+      if (type) declaration += '(' + crop(type) + ')';
+      if (constant) declaration += ' = ' + crop(constant);
+      members.set(key, { kind: 'variant', signature: declaration });
+    }
+  } else if (kind === 'macro') {
+    const body = signature.search(/=>|\{(?=\s*(?:\(|\n))/);
+    if (body >= 0) signature = signature.slice(0, body).trimEnd();
+  }
+  // Triple-slash comments are part of the API. Ordinary implementation comments stay in source.
+  const leading = bytes.subarray(0, start).toString('utf8').split('\n');
+  if (/^\s*$/.test(leading.at(-1))) leading.pop();
+  const docs = [];
+  while (leading.at(-1)?.trimStart().startsWith('///') && !leading.at(-1)?.trimStart().startsWith('////')) {
+    docs.unshift(leading.pop().trim().slice(3).replace(/^ /, ''));
+  }
+  return { kind, name, exported, mask, line, signature, doc: docs.join('\n'), members };
+}
+
+function exportMask(osMask) {
+  if (!osMask) return allTargets;
+  return targets.reduce((mask, [os], index) => {
+    const bit = operatingSystems.indexOf(os);
+    return bit >= 0 && (osMask & (1 << bit)) ? mask | (1 << index) : mask;
+  }, 0);
+}
+
+function releaseRows(manifest) {
+  return new Map(manifest.catalog.map(row => {
+    const [path, values] = row.split('\t');
+    return [path, new Map((values ? values.split(',') : []).map(value => {
+      const [name, mask] = value.split('@');
+      return [name, exportMask(Number(mask))];
+    }))];
+  }));
+}
+
+function mainRows(manifest) {
+  return new Map(manifest.map(row => {
+    const masked = new Map((row.availability ?? []).flatMap(group => group.exports.map(name => [
+      name, targets.reduce((bits, [os], index) => group.os.includes(os) ? bits | (1 << index) : bits, 0),
+    ])));
+    return [row.path, new Map(row.exports.map(name => [name, masked.get(name) ?? allTargets]))];
+  }));
+}
+
+function sourceMap() {
+  const paths = new Map();
+  const physical = new Map();
+  const add = (path, module) => {
+    paths.set(path, module);
+    // More than one native package can expose the same source file.
+    const location = module.location ?? module.file;
+    if (!physical.has(location)) physical.set(location, []);
+    physical.get(location).push(path);
+  };
+  return { paths, physical, add };
+}
+
+function standardCandidates(path) {
+  const name = path.slice('std/'.length);
+  const flat = name.startsWith('internal/')
+    ? name.slice('internal/'.length).replaceAll('-', '_') : name;
+  return [name + '/index.te', name + '.te', flat.replaceAll('/', '_') + '.te'];
+}
+
+function addNativeModules(modules, sdk, fallback) {
+  const manifest = json(join(sdk, 'manifest.json'));
+  for (const module of manifest.modules) {
+    const mask = targets.reduce((bits, [os, arch], index) => (
+      module.os.includes(os) && (!module.arch || module.arch.includes(arch)) ? bits | (1 << index) : bits
+    ), 0);
+    const file = resolve(sdk, module.file);
+    const source = 'native/sdk/' + module.file;
+    const previous = fallback?.paths.get(module.name);
+    const shared = previous?.source === source && sha(readFileSync(file)) === sha(readFileSync(previous.file));
+    modules.add(module.name, {
+      file: shared ? previous.file : file, location: file, source, publicPackage: !module.internal, mask, kind: 'native',
+    });
+  }
+}
+
+function sourceMaps(manifest, checked, source, std, previewNative) {
+  const release = sourceMap();
+  const development = sourceMap();
+  const digests = new Map();
+  for (const row of manifest.modules) {
+    const file = resolve(std, row.source);
+    if (sha(readFileSync(file)) !== row.sha256) throw new Error('Preview module SHA-256 mismatch: ' + row.path);
+    digests.set(row.path, row.sha256);
+    release.add(row.path, { file, source: 'std/' + row.source, publicPackage: true, mask: allTargets, kind: 'standard' });
+  }
+  for (const name of checked.keys()) {
+    const previous = release.paths.get(name);
+    const relative = standardCandidates(name).map(path => 'std/' + path)
+      .find(path => existsSync(join(source, path)));
+    if (!relative) continue;
+    const file = resolve(source, relative);
+    const shared = previous?.source === relative && sha(readFileSync(file)) === digests.get(name);
+    development.add(name, {
+      file: shared ? previous.file : file, location: file, source: relative, publicPackage: true, mask: allTargets, kind: 'standard',
+    });
+  }
+  const currentNative = join(source, 'native/sdk');
+  addNativeModules(release, previewNative ?? currentNative);
+  addNativeModules(development, currentNative, release);
+  return [release, development];
+}
+
+function runExtractor(extractor, filenames, temp) {
+  const request = join(temp, 'sdk-files.txt');
+  const response = join(temp, 'sdk-ast.jsonl');
+  writeFileSync(request, [...new Set(filenames)].join('\n') + '\n');
+  const out = spawnSync(extractor, [request], { encoding: 'utf8', maxBuffer: 160 * 1024 * 1024 });
+  if (out.error) throw out.error;
+  if (out.status !== 0) throw new Error(out.stderr);
+  writeFileSync(response, out.stdout);
+  return new Map(out.stdout.trimEnd().split('\n').map(line => {
+    const [file, declarations] = JSON.parse(line);
+    const bytes = readFileSync(file);
+    const symbols = new Map();
+    const imports = [];
+    for (const item of declarations) {
+      const descriptor = declarationsText(bytes, item);
+      if (descriptor.kind === 'import') {
+        imports.push(descriptor);
+        continue;
+      }
+      if (!symbols.has(descriptor.name)) symbols.set(descriptor.name, []);
+      symbols.get(descriptor.name).push(descriptor);
+    }
+    return [file, { symbols, imports }];
+  }));
+}
+
+function resolveSymbol(name, moduleName, modules, parsed, seen = new Set()) {
+  const identity = moduleName + '\t' + name;
+  if (seen.has(identity)) return [];
+  seen.add(identity);
+  try {
+    const entry = modules.paths.get(moduleName);
+    const file = entry?.file;
+    const ast = parsed.get(file);
+    const special = intrinsics[moduleName]?.[name];
+    const source = entry?.source ?? null;
+    const alias = intrinsicAliases[moduleName]?.[name];
+    const definitions = ast?.symbols.get(name) ?? (alias ? ast?.symbols.get(alias) : undefined) ?? [];
+    const resolved = definitions.map(item => ({
+      kind: alias ? 'method' : item.kind, mask: item.mask,
+      signature: alias ? item.signature.replace(alias, 'Array.' + name) : item.signature,
+      doc: item.doc, source, line: item.line, definingModule: moduleName,
+    }));
+    if (resolved.length) return resolved;
+    const dot = name.indexOf('.');
+    if (dot > 0 && ast) {
+      const owner = name.slice(0, dot);
+      const member = name.slice(dot + 1);
+      for (const item of ast.symbols.get(owner) ?? []) {
+        const nested = item.members.get(member);
+        if (nested) resolved.push({
+          ...nested, mask: item.mask, source, line: item.line, doc: '', definingModule: moduleName,
+        });
+      }
+    }
+    if (resolved.length) return resolved;
+    if (!ast) return special ? [special] : [];
+    for (const item of ast.imports) {
+      let original = item.bindings.find(([, alias]) => alias === name)?.[0];
+      if (original === undefined && name.includes('.')) {
+        const [owner, ...members] = name.split('.');
+        const underlying = item.bindings.find(([, alias]) => alias === owner)?.[0];
+        if (underlying) original = underlying + '.' + members.join('.');
+      }
+      if (!original) continue;
+      let possible = [item.from];
+      if (item.from.startsWith('.')) {
+        const filePath = resolve(dirname(entry.location ?? file), item.from);
+        possible = [filePath, filePath + '.te', join(filePath, 'index.te')].flatMap(path => modules.physical.get(path) ?? []);
+      }
+      for (const dependency of possible) {
+        if (dependency === moduleName) continue;
+        const alternatives = resolveSymbol(original, dependency, modules, parsed, seen);
+        for (const variant of alternatives) {
+          const mask = variant.mask & item.mask;
+          if (mask) resolved.push({
+            ...variant, mask,
+            importName: original === name ? variant.importName : original,
+          });
+        }
+      }
+    }
+    if (resolved.length) return resolved;
+    return special ? [special] : [];
+  } finally {
+    seen.delete(identity);
+  }
+}
+
+function normalize(variants, allowed) {
+  const collapsed = new Map();
+  for (const candidate of variants) {
+    const variant = { ...candidate, mask: candidate.mask & allowed };
+    if (!variant.mask) continue;
+    const key = JSON.stringify([variant.kind, variant.signature, variant.definingModule, variant.importName]);
+    const previous = collapsed.get(key);
+    if (previous) previous.mask |= variant.mask;
+    else collapsed.set(key, variant);
+  }
+  return [...collapsed.values()];
+}
+
+function apiItem(name, preview, development) {
+  const byDeclaration = new Map();
+  for (const [versions, values] of [[1, preview], [2, development]]) {
+    for (const value of values) {
+      const signature = JSON.stringify([value.kind, value.signature, value.doc, value.mask, value.definingModule, value.importName]);
+      const previous = byDeclaration.get(signature);
+      if (previous) previous.versions |= versions;
+      else byDeclaration.set(signature, { ...value, versions });
+    }
+  }
+  return { name, variants: [...byDeclaration.values()] };
+}
+
+// Keep the current standard API authoritative. The last published bundle
+// only tells us whether an identical declaration shipped in that release.
+function standardItem(name, preview, current) {
+  const variants = current.map(value => {
+    const published = preview.find(item =>
+      item.kind === value.kind && item.signature === value.signature &&
+      item.mask === value.mask && item.definingModule === value.definingModule &&
+      item.importName === value.importName
+    );
+    if (!published) return { ...value, versions: 2 };
+    return { ...value, source: published.source, line: published.line, versions: 3 };
+  });
+  return { name, variants };
+}
+
+function publicExports(module, imports, parsed) {
+  const result = new Map(imports ?? []);
+  if (!module?.publicPackage) return result;
+  const ast = parsed.get(module.file);
+  if (module.kind === 'native') {
+    for (const [name, definitions] of ast.symbols) {
+      const mask = definitions.reduce((bits, item) => bits | (item.exported ? item.mask : 0), 0);
+      if (mask) result.set(name, mask & module.mask);
+    }
+    for (const item of ast.imports) {
+      if (item.exported) for (const [, alias] of item.bindings) result.set(alias, module.mask & item.mask);
+    }
+  } else {
+    // Public associated methods are available through the exported owner and
+    // are not always enumerated as free imports in the compact catalog.
+    for (const [symbol, declarations] of ast.symbols) {
+      const [owner, member] = symbol.split('.');
+      if (!member || !result.has(owner) || result.has(symbol)) continue;
+      const mask = declarations.reduce((bits, item) =>
+        bits | (item.exported && item.kind === 'method' ? item.mask : 0), 0);
+      if (mask) result.set(symbol, mask & result.get(owner));
+    }
+  }
+  return result;
+}
+
+export function generateCatalog({ preview, source, previewNative, extractor, temp, version, revision, output, audit }) {
+  const std = join(preview, 'std');
+  const manifest = json(join(std, '.teyra-standard-bundle.json'));
+  const checked = mainRows(json(join(source, 'tools/standard_exports.json')));
+  const released = releaseRows(manifest);
+  const maps = sourceMaps(manifest, checked, source, std, previewNative);
+  const parsed = runExtractor(extractor, maps.flatMap(modules => [...modules.paths.values()].map(item => item.file)), temp);
+  const entries = [];
+  const unresolved = [];
+  const changedModules = [];
+  const moduleNames = new Set([...released.keys(), ...checked.keys(), ...maps.flatMap(modules => [...modules.paths.keys()])]);
+  for (const name of moduleNames) {
+    const standard = name.startsWith('std/');
+    if (standard && !checked.has(name)) continue;
+    const [release, development] = maps.map(modules => modules.paths.get(name));
+    if ((release?.kind ?? development?.kind) === 'native' && !release?.publicPackage && !development?.publicPackage) continue;
+    if (release?.file !== development?.file || release?.mask !== development?.mask
+      || released.has(name) !== checked.has(name)) changedModules.push(name);
+    const versions = [publicExports(release, released.get(name), parsed), publicExports(development, checked.get(name), parsed)];
+    const api = [];
+    const names = standard ? versions[1].keys() : new Set(versions.flatMap(catalog => [...catalog.keys()]));
+    for (const exported of names) {
+      const records = versions.map((catalog, index) => {
+        if (!catalog.has(exported)) return [];
+        const allowed = catalog.get(exported);
+        if (!allowed) return [];
+        const variants = normalize(resolveSymbol(exported, name, maps[index], parsed), allowed);
+        if (variants.length) return variants;
+        const known = unbacked[name]?.[exported];
+        if (!known) unresolved.push([name, exported, index]);
+        return [{
+          kind: 'unavailable', mask: allowed, signature: null, line: 0, source: null, doc: '', definingModule: name,
+          replacement: known ?? null,
+        }];
+      });
+      const item = standard ? standardItem(exported, ...records) : apiItem(exported, ...records);
+      if (item.variants.length) api.push(item);
+    }
+    entries.push({ path: name, kind: release?.kind ?? development?.kind ?? 'standard', api });
+  }
+  entries.sort((a, b) => a.path.localeCompare(b.path, 'en'));
+  const payload = { version, revision, targets, modules: entries };
+  mkdirSync(dirname(output), { recursive: true });
+  writeFileSync(output, gzipSync(JSON.stringify(payload)));
+  const report = {
+    preview: released.size, main: checked.size, native: entries.filter(row => row.kind === 'native').length,
+    exports: entries.reduce((count, row) => count + row.api.length, 0),
+    releaseExportCount: [...released.values()].reduce((n, row) => n + row.size, 0),
+    changedModules, unresolved,
+  };
+  writeFileSync(audit, JSON.stringify(report, null, 2) + '\n');
+  return report;
+}

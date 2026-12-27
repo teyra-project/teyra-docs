@@ -1,0 +1,117 @@
+import { readdir, readFile, stat } from 'node:fs/promises';
+import { resolve, sep } from 'node:path';
+import { site } from '../landing/src/site.mjs';
+import { book, pageLink, sdk } from '../docs/.vitepress/sections.mjs';
+import { readCatalog, referenceRoutes } from './sdk/site-api.mjs';
+
+const base = new URL(site.url);
+const dist = resolve(import.meta.dirname, '../dist');
+const decode = text => text
+  .replaceAll('&amp;', '&').replaceAll('&quot;', '"').replaceAll('&#39;', "'");
+const externalRelease = ['install.sh', 'install.ps1', 'releases/preview.txt'].map(path => new URL(path, base).pathname);
+const expected = [];
+for (const locale of ['ru', 'en']) {
+  const route = (...parts) => new URL(pageLink(locale, ...parts).replace(/^\//, ''), base).href;
+  expected.push(route(), route('book'), route('sdk'));
+  expected.push(...book.map(([slug]) => route('book', slug)));
+  expected.push(...sdk.flatMap(([kind, , , topics]) => topics.map(([slug]) => route('sdk', kind, slug))));
+}
+
+function assert(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+async function verifyLink(value, current) {
+  const link = new URL(decode(value), current);
+  if (link.origin !== base.origin || externalRelease.includes(link.pathname)) return;
+  assert(link.pathname.startsWith(base.pathname), 'Link leaves the site mount at ' + current + ' → ' + link);
+  let target = resolve(dist, decodeURIComponent(link.pathname.slice(base.pathname.length)));
+  assert(target === dist || target.startsWith(dist + sep), 'Invalid path ' + link);
+  if ((await stat(target)).isDirectory()) target = resolve(target, 'index.html');
+  await stat(target);
+  if (link.hash) {
+    const body = await readFile(target, 'utf8');
+    assert(body.includes('id="' + decodeURIComponent(link.hash.slice(1)) + '"'), 'Missing anchor ' + link);
+  }
+}
+
+const catalog = await readCatalog();
+const apiPaths = referenceRoutes(catalog).map(route => route.url);
+const searchIndex = JSON.parse(await readFile(resolve(dist, 'assets/sdk-reference/search.json'), 'utf8'));
+const symbolsByModule = new Map(searchIndex);
+assert(symbolsByModule.size === catalog.modules.length, 'API modules missing from search');
+const apiModules = new Map();
+let constants = 0;
+for (const module of catalog.modules) {
+  if (module.kind === 'standard') {
+    for (const item of module.api) {
+      assert(item.variants.every(variant => variant.versions & 2), 'Retired standard export in reference: ' + module.path + '.' + item.name);
+    }
+  }
+  const search = symbolsByModule.get(module.path) ?? [];
+  const entries = new Map(search.map(([name, kind, anchor]) => [name, { kind, anchor }]));
+  assert(entries.size === module.api.length && entries.size === search.length, 'Invalid search entries for ' + module.path);
+  for (const item of module.api) {
+    const indexed = entries.get(item.name);
+    assert(indexed?.kind === item.variants[0].kind && indexed.anchor, 'Missing search entry for ' + module.path + ' ' + item.name);
+    if (item.variants.some(variant => variant.kind === 'constant')) constants++;
+  }
+  for (const locale of ['ru', 'en']) {
+    const route = pageLink(locale, 'sdk', 'api', ...module.path.split('/')).slice(1);
+    apiModules.set(route, search);
+  }
+}
+const isApi = url => /^(?:en\/)?sdk\/api\//.test(url.slice(base.href.length));
+const landingPaths = new Set([base.pathname, new URL('en/', base).pathname]);
+expected.push(...apiPaths);
+const pages = new Set(expected);
+assert(pages.size === expected.length, 'A site route is duplicated');
+
+let links = 0;
+for (const canonical of expected) {
+  const path = canonical.slice(base.href.length);
+  const body = await readFile(resolve(dist, path, 'index.html'), 'utf8');
+  assert(body.includes('rel="canonical" href="' + canonical + '"'), 'Canonical URL missing for ' + canonical);
+  const indexed = apiModules.get(path);
+  if (indexed) {
+    const anchors = new Set([...body.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]));
+    assert(indexed.every(([, , anchor]) => anchors.has(anchor)), 'Missing API anchor in ' + canonical);
+  }
+  if (/^(?:en\/)?sdk\/api\/constants\/$/.test(path)) {
+    const list = body.match(/<ul class="constant-list">([\s\S]*?)<\/ul>/)?.[1] ?? '';
+    assert([...list.matchAll(/<li>/g)].length === constants, 'Missing exported constant in ' + canonical);
+  }
+  const isLanding = path === '' || path === 'en/';
+  if (!isLanding && !isApi(canonical)) {
+    for (const [tag] of body.matchAll(/<a\s[^>]+>/g)) {
+      const href = tag.match(/\shref="([^"]+)"/)?.[1];
+      if (!href) continue;
+      const link = new URL(decode(href), canonical);
+      if (link.origin === base.origin && landingPaths.has(link.pathname)) {
+        assert(/\starget="[^"]+"/.test(tag), 'Landing link must load its own document at ' + canonical + ' → ' + link);
+      }
+    }
+  }
+  if (isLanding) {
+    for (const value of ['data-pulsar', 'id="install"', 'teyra self-update', 'data-release-index']) {
+      assert(body.includes(value), 'Missing landing feature ' + value);
+    }
+  } else if (!isApi(canonical) && !/^(?:en\/)?(?:book|sdk)\/$/.test(path) && !path.endsWith('book/project/')) {
+    assert(body.includes('language-te'), 'Teyra example missing for ' + canonical);
+  }
+  for (const match of body.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
+    await verifyLink(match[1], canonical);
+    links++;
+  }
+}
+
+const sitemap = await readFile(resolve(dist, 'sitemap.xml'), 'utf8');
+const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+assert(sitemapUrls.length === expected.length && expected.every(url => sitemapUrls.includes(url)), 'Unexpected sitemap coverage');
+for (const [, alt] of sitemap.matchAll(/href="([^"]+)"/g)) {
+  assert(pages.has(alt), 'Unexpected sitemap alternate ' + alt);
+}
+const docsAssets = await readdir(resolve(dist, 'assets/chunks'));
+assert(['root', 'en'].every(lang => docsAssets.some(name => name.includes('@localSearchIndex' + lang + '.'))), 'Search index missing');
+
+console.log('Checked ' + expected.length + ' pages, ' + links + ' links and assets, search index and sitemap.');

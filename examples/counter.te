@@ -1,0 +1,29 @@
+import { Column, Button, Node, Text } from "std/ui";
+import { UIApplication, UIApplicationEvent } from "std/ui/application";
+import { print } from "std/io";
+import { store } from "std/reactivity";
+import { toString } from "std/text";
+
+const count = store(0);
+
+fn counterView(): Node {
+    return (
+        <Column gap={12.0} padding={20.0}>
+            <Text value={"Count: " + toString(count.get())} />
+            <Button key={1} onClick={() => {
+                count.update(value => { value += 1; });
+            }} value="+1" />
+        </Column>
+    );
+}
+
+export fn application(): UIApplication {
+    let app = new UIApplication { title: "Counter", view: counterView };
+    app.on(UIApplicationEvent.Started, () => { print("Counter started"); });
+    return app;
+}
+
+fn main(): int {
+    const app = application();
+    return app.start();
+}
