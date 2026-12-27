@@ -16,6 +16,20 @@ After installation the site builds offline from the saved SDK data in `data/`. T
 
 Local builds and Git commits do not update the public site. After deploying the validated static files, keep the same `dist/` and run `pnpm run check:public`. This command makes read-only HTTPS requests for both languages, the API search data and the sitemap. It compares the response bytes with the local build and reports stale pages even if the server returns HTTP 200. Append any changed routes, for example `pnpm run check:public sdk/system/sensors/ en/sdk/system/sensors/`. The release server has its own checks for the installer and binaries.
 
+## Organize SDK documentation by library
+
+Start at [SDK](https://movpushmov.dev/teyra-language/sdk/). A library lives at its actual import path, for example [`std/ui/application`](https://movpushmov.dev/teyra-language/sdk/std/ui/application/). Navigation, links, syntax packages and the search index share the same library tree. A directory without an import leads to its children. Platform bindings are grouped under `native`. Keep new links in that tree. The old `sdk/api/` paths only redirect existing bookmarks.
+
+For a new library or task, work in this order.
+
+1. Check the import in the active catalog. Add a concise Russian and English label to `data/libraries.json` for a new top-level `std` section. Check `scripts/sdk/groups.mjs` for the most useful guide. A syntax extension also needs the matching compiler grammar and a checked program that imports it.
+2. Start with a concrete task. Put the complete program in `examples/` or `examples/main/` for a main-only feature. Cover the normal path and a meaningful boundary in the same example. Use a second program when the setup or outcome changes. For instance, window focus events and changing the native title bar are separate tasks. Keep companion files adjacent or use relative imports.
+3. Register the program in `data/recipes/*.json`. Include the primary `module`, `symbols`, `file` and paired Russian and English `question`, `answer` and `expect` strings. Use `guide` to override the default chapter or `platforms` when a program needs a specific OS. State the prerequisite and what the reader can observe. Distinguish type checking, simulated events and physical device tests.
+4. Add reusable details under `data/contracts/*.json`. A call can explain `purpose`, `params`, `returns` and `errors`. A type can describe its `members`. Use a name for all overloads or `method(a,b?)` for a particular shape. Explicit imports and matching source declarations connect the same program to other libraries. Keep its source in one place.
+5. Link both guide editions to the library or include the same source with `<<< @/../examples/file.te{te}`. The article shows examples first and the complete API below. Use `/sdk/std/ui/application/#item-UIApplication.on` for a declaration or `#use-window-focus` for a task. English URLs start with `/en/`.
+
+Run `TEYRA="$MAIN" node scripts/check-examples.mjs <filename>` and repeat with `TEYRA="$PREVIEW"` and `--preview` for shared examples. Run the offline site checks above. They validate both languages, the links from guides to code, target availability, search results by import path and the typed declarations. Passing these checks does not establish that hardware, system permissions or an external service are available.
+
 ## Look up an SDK declaration offline
 
 Search the saved SDK data without building the site or running Teyra. Use `module#name` for an exact export, a module path for its declarations, or a free query for names, signatures and descriptions. Preserve case when names differ only in capitalization. For example, `std/bytes#byteParts` selects the function and `std/bytes#ByteParts` selects the struct. Quote queries that contain spaces or parentheses.

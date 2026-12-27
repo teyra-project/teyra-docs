@@ -214,9 +214,22 @@ export function readScenarios(catalog, root = defaultRoot) {
   return { contracts, byModule, byGuide, byImport, all, origins };
 }
 
-export function taskIndex(scenarios) {
-  return scenarios.all.map(({ module, question, symbols, guide, id, main, platforms }) =>
-    ({ module, question, symbols, guide, id, main, platforms }));
+export function taskIndex(scenarios, catalog) {
+  // A qualified query is about an actual SDK path. Include explicit secondary
+  // imports, syntax imported from a companion file, and proven re-exports.
+  // The task still links to its original page and only appears once.
+  const tasks = new Map();
+  for (const { module, question, symbols, guide, id, main, platforms, imports } of scenarios.all) {
+    const via = [...imports].filter(([path]) => path !== module).map(([path, names]) => [path, [...names]]);
+    tasks.set(module + '#' + id, { module, question, symbols, guide, id, main, platforms, via });
+  }
+  for (const m of catalog.modules) {
+    const { primary, related } = moduleCases(scenarios, m);
+    for (const task of [...primary, ...related]) if (task.shared) {
+      tasks.get(task.module + '#' + task.id).via.push([m.path, task.symbols]);
+    }
+  }
+  return [...tasks.values()];
 }
 
 // Keep the original task on its primary page. Pages for additional imports

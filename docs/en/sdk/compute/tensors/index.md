@@ -22,7 +22,7 @@ Adjacent entries in each row of `columns` lie three slots apart. Simply flatteni
 
 ## A two-layer classifier
 
-On `main` the `model` extension checks the network description. [`sequential`](/en/sdk/std/ml/sequential/#item-sequential) binds it to weights by layer name. For `Linear` use weights in `[outputs, inputs]` order. Input rows are shaped `[batch size, features]`.
+On `main` the [`model`](/en/sdk/std/ml/models/) extension checks the network description. [`sequential`](/en/sdk/std/ml/sequential/#item-sequential) binds it to weights by layer name. For `Linear` use weights in `[outputs, inputs]` order. Input rows are shaped `[batch size, features]`.
 
 <<< @/../examples/main/score-model-test.te{te}
 

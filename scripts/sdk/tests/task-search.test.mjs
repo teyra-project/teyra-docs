@@ -22,3 +22,22 @@ test('task results honour edition and OS filters', () => {
   assert.deepEqual(findTasks(data, 'title bar', { os: 'ios' }), []);
   assert.deepEqual(findTasks(data, 'title bar', { os: 'linux' }), [data[0]]);
 });
+
+test('resolve an import by path, including secondary imports, instead of matching task words', () => {
+  const style = { module: 'std/ui', id: 'use-card', symbols: ['Card'], via: [['std/ui/styles', ['style']]],
+    question: ['Стиль карточки', 'Card style'] };
+  const unrelated = { module: 'std/net/fetch', id: 'use-other-server', symbols: ['fetch'],
+    question: ['Получить ответ от сервера', 'Call an HTTP server'] };
+  const routes = { module: 'std/app', id: 'use-config', symbols: ['App'], via: [['std/net/server', ['server']]],
+    question: ['Настроить адрес', 'Configure an address'] };
+  const input = [style, routes, unrelated, ...data];
+  assert.deepEqual(findTasks(input, 'std/ui/styles/'), [style]);
+  assert.deepEqual(findTasks(input, 'std/ui/styles#style'), [style]);
+  assert.deepEqual(findTasks(input, 'std/net/server'), [routes]);
+  assert.deepEqual(findTasks(input, 'std/net/server#fetch'), []);
+  assert.deepEqual(findTasks(input, 'std/ui/application::UIApplication.on()'), [data[1]]);
+  assert.deepEqual(findTasks(input, 'std/ui/application#item-UIApplication.on'), [data[1]]);
+  assert.deepEqual(findTasks(input, 'std/ui'), [style, data[0], data[1]]);
+  assert.deepEqual(findTasks(input, 'std/net'), [data[2], unrelated, routes]);
+  assert.deepEqual(findTasks(input, 'std/netw'), []);
+});

@@ -526,7 +526,7 @@ export async function renderReference(dist) {
   await copyFile(join(assets, 'cards.css'), join(output, 'cards.css'));
   await copyFile(join(assets, 'style.css'), join(output, 'style.css'));
   await copyFile(join(assets, 'cards.mjs'), join(output, 'cards.js'));
-  await writeFile(join(output, 'tasks.json'), JSON.stringify(taskIndex(context.scenarios)));
+  await writeFile(join(output, 'tasks.json'), JSON.stringify(taskIndex(context.scenarios, catalog)));
   await copyFile(join(assets, 'search.mjs'), join(output, 'search.js'));
   await copyFile(join(assets, 'library.mjs'), join(output, 'library.js'));
   const search = catalog.modules.map(module => [

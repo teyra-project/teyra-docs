@@ -24,7 +24,7 @@ export default {
       (modules[route] ??= []).push(path);
     }
     const scenarios = readScenarios(catalog, resolve('.'));
-    const tasks = taskIndex(scenarios);
+    const tasks = taskIndex(scenarios, catalog);
     const priority = {
       'sdk/ui/app': 'std/ui/application', 'sdk/system/signals': 'std/system/battery',
       'sdk/state/scopes': 'std/reactivity', 'sdk/state/events': 'std/reactivity',

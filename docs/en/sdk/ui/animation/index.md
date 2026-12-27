@@ -40,6 +40,8 @@ In `main.te` reference the animation under `&:pressed`. Hover animates the backg
 
 Run `teyra test main.te`. The test checks the resulting node properties. To see motion, place the same button in an [application view](/en/sdk/ui/app/) and press it. Use the same import to reuse `pulse` in other styles.
 
+[`animation`](/en/sdk/std/ui/styles/animation/) defines values at specific points in time. If a sliding panel only needs an offset and duration, store those in [`motion`](/en/sdk/std/ui/motion/). In the example `tween` moves the panel from `-24` to `0` over 180 ms. The midpoint is `-12`.
+
 ## Test motion over time
 
 Pass the total number of passes to [`motionSequence`](/en/sdk/std/ui/animation/composition/#item-motionSequence). With two alternating passes the second half brings the value back to its start. Durations are in milliseconds.

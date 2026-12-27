@@ -10,6 +10,8 @@
 | Describe a header layout | [`std/net/packet`](/en/sdk/std/net/packet/) | Specify byte order and field alignment. For manual parsing see [buffers and cursors](/en/sdk/system/files/). |
 | Multiplex independent streams | [`std/net/quic`](/en/sdk/std/net/quic/) | Deliver datagrams, advance timers and drain events. |
 
+On `main`, describe a header with [`packet`](/en/sdk/std/net/packets/). In the example, a two-bit version and a six-bit channel occupy one byte, followed by a big-endian 16-bit length. [`packetLayout`](/en/sdk/std/net/packet/#item-packetLayout) computes the offsets and rejects channel `64` because it exceeds six bits.
+
 ## Check behavior offline
 
 A bidirectional stream can receive a reply after its write side finishes. The second test shows how HTTP/3 redirect status 303 changes POST to GET and removes the body. A 307 preserves the method and body.

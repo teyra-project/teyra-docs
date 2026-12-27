@@ -85,7 +85,7 @@
   "std/process": ["Запуск дочерних процессов, потоки и коды завершения","Start subprocesses, handle streams and exit codes"],
   "std/protobuf": ["Описание и кодирование сообщений Protocol Buffers","Define and encode Protocol Buffers messages"],
   "std/query": ["Загрузка данных, повторные запросы и мутации","Data fetching, request retries and mutations"],
-  "std/random": ["Генерация случайных байтов","Generate random bytes"],
+  "std/random": ["Случайные байты для WASI","Random bytes for WASI"],
   "std/raw": ["Выделение памяти, смещения и доступ по адресу","Allocate memory, calculate offsets and access addresses"],
   "std/reactivity": ["Хранилища, события, эффекты и изоляция моделей","Stores, events, effects and isolated model scopes"],
   "std/records": ["Макросы записей и токены полей","Record macros and field tokens"],

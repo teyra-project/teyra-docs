@@ -20,23 +20,31 @@ const kinds = {
 };
 const q = ref(''), version = ref(''), target = ref(''), kind = ref('');
 const fields = { q, version, target, kind };
-const native = ref(), input = ref(), symbols = shallowRef([]), busy = ref(false), error = ref(false);
+const native = ref(), input = ref(), hits = shallowRef([]), busy = ref(false), error = ref(false);
 const searching = computed(() => Boolean(q.value.trim() || target.value || version.value || kind.value));
-const max = ref(24), limit = ref(5);
+const max = ref(24), limit = ref(5), sectionLimit = ref(8);
 const tasks = computed(() => !kind.value && q.value ? findTasks(data.tasks, q.value, {
   version: version.value, os: target.value.split('-')[0],
 }) : []);
 const sections = computed(() => {
   const value = q.value.trim().toLowerCase();
-  if (!value && kind.value !== 'syntax' || kind.value && !['module','syntax'].includes(kind.value)) return [];
+  if (kind.value && kind.value !== 'syntax') return [];
+  if (!value && kind.value !== 'syntax') return [];
   const base = (version.value || target.value || kind.value) ? [] :
     [...data.roots.std, ...data.roots.native, ...data.directories.filter(name => name.split('/').length > 2)];
   const grammar = version.value === 'preview' ? [] : Object.keys(data.syntax);
-  const score = path => path === value || data.syntax[path]?.includes(value) ? 0 : path.startsWith(value) ? 1 : 2;
+  const score = path => path.toLowerCase() === value || data.syntax[path]?.some(k => k.toLowerCase() === value)
+    ? 0 : path.toLowerCase().startsWith(value) ? 1 : 2;
   return [...base, ...grammar].filter(path =>
     path.toLowerCase().includes(value) || data.syntax[path]?.some(key => key.toLowerCase() === value) ||
     data.descriptions[path]?.some(label => label.toLowerCase().includes(value)))
     .sort((a, b) => score(a) - score(b));
+});
+
+const symbols = computed(() => {
+  if (!sections.value.length) return hits.value;
+  const listed = new Set(sections.value);
+  return hits.value.filter(([path, name]) => name || !listed.has(path));
 });
 
 const cache = new Map();
@@ -81,7 +89,7 @@ async function search() {
     else url.searchParams.delete(key);
   }
   if (location.href !== url.href) history.replaceState(history.state, '', url);
-  symbols.value = [];
+  hits.value = [];
   error.value = false;
   busy.value = searching.value;
   if (!searching.value) return;
@@ -92,11 +100,11 @@ async function search() {
   try {
     const index = await load('search');
     if (task !== generation) return;
-    symbols.value = find(index, null, options);
+    hits.value = find(index, null, options);
     if (options.query.length > 1 && options.kind !== 'module') {
       const details = await load('descriptions-' + locale.value);
       if (task !== generation) return;
-      symbols.value = find(index, details, options);
+      hits.value = find(index, details, options);
     }
   } catch {
     if (task === generation) error.value = true;
@@ -108,7 +116,8 @@ watch([q, version, kind, target, locale], () => {
   generation++;
   busy.value = searching.value;
   error.value = false;
-  symbols.value = [];
+  hits.value = [];
+  sectionLimit.value = 8;
   max.value = 24;
   limit.value = 5;
   clearTimeout(timer);
@@ -180,10 +189,11 @@ onUnmounted(() => {
         <button @click="reset">{{ t('Все библиотеки', 'All libraries') }}</button>
       </div>
       <section v-if="sections.length">
-        <h3>{{ t('Разделы', 'Libraries') }}</h3>
+        <h3>{{ t('Разделы', 'Libraries') }} · {{ sections.length }}</h3>
         <ul class="sdk-results">
-          <li v-for="path in sections" :key="path"><a :href="link(path)" target="_self">{{ path }}<small>{{ data.descriptions[path]?.[en?1:0]?.replaceAll('`', '') }}</small></a></li>
+          <li v-for="path in sections.slice(0,sectionLimit)" :key="path"><a :href="link(path)" target="_self">{{ path }}<small>{{ data.descriptions[path]?.[en?1:0]?.replaceAll('`', '') }}</small></a></li>
         </ul>
+        <button v-if="sectionLimit<sections.length" @click="sectionLimit += 24">{{ t('Ещё разделы', 'More libraries') }}</button>
       </section>
       <section v-if="tasks.length">
         <h3>{{ t('Примеры', 'Examples') }} · {{ tasks.length }}</h3>

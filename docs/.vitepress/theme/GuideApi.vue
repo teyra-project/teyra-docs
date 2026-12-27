@@ -46,10 +46,10 @@ async function populate() {
   symbols = [];
   reader.value.replaceChildren();
   try {
-    // Use the very same generated cards as the standalone reference. In a
+    // Reuse the same cards shown on the SDK library page. In a
     // guide with many related modules only the requested one is downloaded.
     const response = await fetch(url, { signal: next.signal, redirect: 'error' });
-    if (!response.ok) throw new Error('Unavailable reference');
+    if (!response.ok) throw new Error('Unavailable library');
     const html = await response.text();
     if (next.signal.aborted) return;
     const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -130,7 +130,7 @@ onUnmounted(() => {
     </div>
     <p v-if="status === 'loading'" role="status">{{ t('Загрузка API…', 'Loading API…') }}</p>
     <p v-else-if="status === 'error'" role="status">
-      {{ t('Не удалось загрузить карточки.', 'Unable to load the reference.') }}
+      {{ t('Не удалось загрузить карточки.', 'Unable to load API cards.') }}
       <button @click="populate">{{ t('Повторить', 'Retry') }}</button>
     </p>
     <p v-else-if="query && !matches" role="status">{{ t('Совпадений нет', 'No matches') }}</p>

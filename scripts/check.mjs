@@ -6,8 +6,9 @@ import { apiHref, readCatalog, referenceRoutes, variantId, parameterNames } from
 import { prepare } from './sdk/render-calls.mjs';
 import { kindOf } from './sdk/render-types.mjs';
 import { libraries } from './sdk/libraries.mjs';
-import { moduleCases, readScenarios } from './sdk/recipes.mjs';
+import { moduleCases, readScenarios, taskIndex } from './sdk/recipes.mjs';
 import { find } from './sdk/assets/search.mjs';
+import { findTasks } from './sdk/assets/tasks.mjs';
 import { isFunction } from './sdk/call-examples.mjs';
 
 const base = new URL(site.url);
@@ -58,10 +59,19 @@ const tree = libraries(catalog);
 // cannot be imported directly. Verify guide sources in both languages so a
 // new walkthrough cannot silently vanish from the library pages or search.
 const usage = new Map(catalog.modules.map(m => [m.path, moduleCases(scenarios, m)]));
+const indexedTasks = JSON.parse(await readFile(resolve(dist, 'assets/sdk/tasks.json'), 'utf8'));
+assert(JSON.stringify(indexedTasks) === JSON.stringify(taskIndex(scenarios, catalog)), 'Outdated SDK task search');
+for (const path of Object.keys(tree.syntax)) {
+  const actual = findTasks(indexedTasks, path);
+  for (const task of scenarios.byImport.get(path) ?? []) {
+    assert(actual.some(t => t.module === task.module && t.id === task.id), 'Unsearchable syntax example ' + task.file);
+  }
+}
 const rootsWithUsage = new Set([...usage].filter(([, cases]) => cases.primary.length)
   .map(([path]) => path.split('/').slice(0, 2).join('/')));
 for (const path of tree.roots.std) {
   assert(rootsWithUsage.has(path), 'Missing usage under ' + path);
+  assert(findTasks(indexedTasks, path).length, 'Unsearchable SDK section ' + path);
 }
 const exampleNames = new Set();
 const recipeFiles = records => new Set(records.flatMap(r => [r.file, ...r.companions.map(c => c.name)]));
