@@ -1,8 +1,9 @@
 // Run the book's CLI examples outside the checkout. Add --suite-coverage for
 // compilers that can merge coverage from separately compiled test files.
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { once } from 'node:events';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -12,7 +13,7 @@ assert(args.every(arg => arg === '--suite-coverage'), 'Usage: node scripts/check
 const input = process.env.TEYRA || 'teyra';
 const compiler = /[\\/]/.test(input) ? resolve(input) : input;
 const examples = resolve(import.meta.dirname, '../examples');
-const work = mkdtempSync(join(tmpdir(), 'teyra-book-tools-'));
+const work = realpathSync(mkdtempSync(join(tmpdir(), 'teyra-book-tools-')));
 const file = name => join(work, name);
 const text = name => readFileSync(file(name), 'utf8');
 const json = name => JSON.parse(text(name));
@@ -21,20 +22,16 @@ const price = 'tests/prices-test.te';
 const calendar = 'tests/calendar-property-test.te';
 let commands = 0;
 
-function run(argv, { cwd = work, status = 0, input, optionalLsp = false } = {}) {
+function run(argv, { cwd = work, status = 0 } = {}) {
   const result = spawnSync(compiler, argv, {
-    cwd, input, encoding: 'utf8', timeout: 180000, maxBuffer: 8 * 1024 * 1024,
+    cwd, encoding: 'utf8', timeout: 180000, maxBuffer: 8 * 1024 * 1024,
     env: { ...process.env, TEYRA_BUILD_WORKER: 'off', TMPDIR: work, TEMP: work, TMP: work, NO_COLOR: '1' },
   });
   if (result.error) throw result.error;
   const output = result.stdout + result.stderr;
-  if (optionalLsp && result.status === 1 && output.includes('native language server is missing beside the compiler')) {
-    console.log('Skipped LSP handshake (no teyra-lsp beside this compiler).');
-    return null;
-  }
   assert.equal(result.status, status, 'teyra ' + argv.join(' ') + '\n' + output);
   commands++;
-  return optionalLsp || argv[0] === 'run' ? result.stdout : output;
+  return argv[0] === 'run' ? result.stdout : output;
 }
 
 function checkSource() {
@@ -186,24 +183,96 @@ function checkArtifacts() {
   console.log('Checked ownership edges in Mermaid and JSON, five index profiles and LLVM IR.');
 }
 
-function checkLanguageServer() {
-  const messages = [
-    { id: 1, method: 'initialize', params: { processId: null, rootUri: pathToFileURL(work).href, capabilities: {} } },
-    { method: 'initialized', params: {} },
-    { id: 2, method: 'shutdown', params: null },
-    { method: 'exit', params: null },
-  ];
-  const input = messages.map(message => {
-    const body = JSON.stringify({ jsonrpc: '2.0', ...message });
-    return 'Content-Length: ' + Buffer.byteLength(body) + '\r\n\r\n' + body;
-  }).join('');
-  const output = run(['lsp', '--stdio'], { input, optionalLsp: true });
-  if (output === null) return;
-  const replies = output.split(/Content-Length: \d+\r?\n\r?\n/i).slice(1).map(frame => JSON.parse(frame));
-  const capabilities = replies.find(reply => reply.id === 1)?.result?.capabilities;
-  assert(capabilities?.hoverProvider && capabilities?.definitionProvider && capabilities?.completionProvider);
-  assert.equal(replies.find(reply => reply.id === 2)?.result, null);
-  console.log('Checked LSP initialization, capabilities and shutdown.');
+async function* replies(stream) {
+  let data = Buffer.alloc(0);
+  for await (const chunk of stream) {
+    data = Buffer.concat([data, chunk]);
+    while (true) {
+      const split = data.indexOf('\r\n\r\n');
+      if (split === -1) break;
+      const length = data.toString('ascii', 0, split).match(/^Content-Length:\s*(\d+)$/im);
+      assert(length, 'Missing LSP Content-Length');
+      const end = split + 4 + Number(length[1]);
+      if (data.length < end) break;
+      const message = JSON.parse(data.toString('utf8', split + 4, end));
+      data = data.subarray(end);
+      if (Object.hasOwn(message, 'id') && !message.method) yield message;
+    }
+  }
+  if (data.length && data.toString().includes('native language server is missing beside the compiler')) {
+    yield { unavailable: true };
+  } else {
+    assert.equal(data.length, 0, 'Incomplete LSP response');
+  }
+}
+
+async function checkLanguageServer() {
+  const source = [
+    'fn count(value: int): int => value + 1;', '', 'fn main() {',
+    '    const total = count(4);', '    const copy = total;', '}', '',
+  ].join('\n');
+  const uri = pathToFileURL(file('sample.te')).href;
+  writeFileSync(file('sample.te'), source);
+  const child = spawn(compiler, ['lsp', '--stdio'], {
+    cwd: work, timeout: 60000, killSignal: 'SIGKILL',
+    env: { ...process.env, TEYRA_BUILD_WORKER: 'off', TMPDIR: work, TEMP: work, TMP: work, NO_COLOR: '1' },
+  });
+  const closed = once(child, 'close');
+  let stderr = '', step = 1;
+  child.stderr.setEncoding('utf8').on('data', text => { stderr += text; });
+  child.stdin.on('error', error => { stderr += error.message; });
+  function send(method, params, id) {
+    const body = JSON.stringify({ jsonrpc: '2.0', method, params, id });
+    child.stdin.write('Content-Length: ' + Buffer.byteLength(body) + '\r\n\r\n' + body);
+  }
+  function query(method, line, character) {
+    send('textDocument/' + method, { textDocument: { uri }, position: { line, character } }, step);
+  }
+  // Wait for each response. An early shutdown can cancel pending semantic work.
+  try {
+    send('initialize', { processId: null, rootUri: pathToFileURL(work).href, capabilities: {} }, step);
+    for await (const { id, result, error, unavailable } of replies(child.stdout)) {
+      if (unavailable) {
+        stderr += 'native language server is missing beside the compiler';
+        continue;
+      }
+      assert.equal(id, step++);
+      assert(!error, JSON.stringify(error));
+      if (id === 1) {
+        const caps = result.capabilities;
+        assert(caps.hoverProvider && caps.definitionProvider && caps.completionProvider);
+        send('initialized', {});
+        send('textDocument/didOpen', { textDocument: { uri, version: 1, languageId: 'teyra', text: source } });
+        query('hover', 4, 18);
+      } else if (id === 2) {
+        assert.match(result.contents.value, /\btotal: int\b/);
+        query('definition', 3, 20);
+      } else if (id === 3) {
+        assert.equal(result.uri, uri);
+        assert.deepEqual(result.range.start, { line: 0, character: 3 });
+        query('completion', 4, 19);
+      } else if (id === 4) {
+        assert(result.items.some(item => item.label === 'total' && item.detail === 'total: int'));
+        send('shutdown', null, step);
+      } else {
+        assert.equal(result, null);
+        send('exit', null);
+        child.stdin.end();
+      }
+    }
+    const [code, signal] = await closed;
+    if (step === 1 && code === 1 && stderr.includes('native language server is missing beside the compiler')) {
+      console.log('Skipped LSP checks (no teyra-lsp beside this compiler).');
+      return;
+    }
+    assert.equal(code, 0, 'LSP exit ' + (signal || code) + '\n' + stderr);
+    assert.equal(step, 6, 'Missing LSP reply ' + step);
+    commands++;
+    console.log('Checked LSP initialization, hover, definition, completion and shutdown.');
+  } finally {
+    if (child.exitCode === null && !child.signalCode) child.kill('SIGKILL');
+    await closed;
+  }
 }
 
 try {
@@ -217,7 +286,7 @@ try {
   checkTests();
   checkCoverage();
   checkArtifacts();
-  checkLanguageServer();
+  await checkLanguageServer();
   console.log('Verified ' + commands + ' CLI invocations, including expected diagnostics.');
 } finally {
   rmSync(work, { recursive: true, force: true });
