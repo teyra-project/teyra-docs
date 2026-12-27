@@ -12,7 +12,7 @@ curl http://127.0.0.1:46827/health
 
 Expect `ok`. On a bind failure such as an occupied port, the program prints the cause and exits with status 1. To check the route table before binding, call `app.compile()`. For immediate registration errors use `tryGet`, `tryPost` and the other `try` variants.
 
-On `main` you can put the host, port and path prefix in [`server api`](/en/sdk/std/net/server/). The declaration stores settings. To test `GET /v1/health` without starting a listener, join `api.prefix` and `"/health"` and pass the request to `app.dispatch`.
+You can put the host, port and path prefix in [`server api`](/en/sdk/std/net/server/). The declaration stores settings. To test `GET /v1/health` without starting a listener, join `api.prefix` and `"/health"` and pass the request to `app.dispatch`.
 
 ## Type path and query parameters
 
@@ -34,7 +34,7 @@ Decide where each value belongs. In `/notes/5?lines=4`, the number 5 identifies 
 
 ## One declaration for the handler and OpenAPI
 
-On **main** a `routes` block from [`std/net/routes`](/en/sdk/std/net/routes/) supplies the route to both the handler and the API document. Documentation is off by default. Here `enabled: true` adds `/docs` and `/openapi.json`.
+A `routes` block from [`std/net/routes`](/en/sdk/std/net/routes/) supplies the route to both the handler and the API document. Documentation is off by default. Here `enabled: true` adds `/docs` and `/openapi.json`.
 
 <<< @/../examples/main/declared-routes-test.te{te}
 

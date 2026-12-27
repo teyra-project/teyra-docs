@@ -4,7 +4,7 @@ A video call needs permission, samples and a presentation target. The [controlle
 
 ## Test a preview without a camera
 
-**Main branch.** This test supplies four bytes from the application. It exercises session control without prompting for access or displaying an image.
+This test supplies four bytes from the application. It exercises session control without prompting for access or displaying an image.
 
 <<< @/../examples/main/capture-frames-test.te{te}
 
@@ -20,7 +20,7 @@ A video call needs permission, samples and a presentation target. The [controlle
 | Platform | Host responsibilities |
 | --- | --- |
 | [macOS and iOS](/en/sdk/std/rtc/capture/avfoundation/) | Choose a camera or microphone by `uniqueId` and provide usage descriptions in the app. Read `rtcAvfNextFrame` directly for dimensions, format, row stride and sample sequence. Separate functions capture a display or the app’s own window on macOS. |
-| [Android](/en/sdk/std/rtc/capture/android/) | Request system consent, deliver the activity result and supply frames through `nextFrame`. On main the projection source ID is the decimal request number, for example `"12"`. Each new session requires [fresh consent](https://developer.android.com/media/grow/media-projection#user-consent). |
+| [Android](/en/sdk/std/rtc/capture/android/) | Request system consent, deliver the activity result and supply frames through `nextFrame`. The projection source ID is the decimal request number, for example `"12"`. Each new session requires [fresh consent](https://developer.android.com/media/grow/media-projection#user-consent). |
 | [Linux](/en/sdk/std/rtc/capture/pipewire/) | Obtain the node and descriptor from the portal. Register them with `rtcRegisterPipeWireGrant` using the same ID as in `request`. The host reads PipeWire frames. |
 | [Windows](/en/sdk/std/rtc/capture/windows/) | Register the selected window or display and surface using `rtcRegisterWindowsCaptureGrant`. Match the requested source kind to the selection. The host owns the handles. |
 
@@ -28,9 +28,7 @@ Backend probes report system capability. Check access to a specific device or wi
 
 ## End a session
 
-Call `revoke(sourceId)` when access is withdrawn and `deviceLost(id)` if the device disappears. On main revocation closes frame admission immediately. Retry cleanup if the system stop operation fails. Calling `close()` ends all platform sessions.
-
-Preview 0.106.0-preview.6 supports the `pushFrame` metadata path. Use main for device capture with the fixes for memory handling, permissions and late frames.
+Call `revoke(sourceId)` when access is withdrawn and `deviceLost(id)` if the device disappears. Revocation closes frame admission immediately. Retry cleanup if the system stop operation fails. Calling `close()` ends all platform sessions.
 
 ## Shared controller or single device
 
@@ -40,6 +38,6 @@ A [std/system/capture](/en/sdk/std/system/capture/) session can combine up to fo
 
 Pausing a [CaptureController](/en/sdk/std/system/capture/#item-CaptureController.pause) changes logical state and keeps `tracks()` descriptors available. Use [CaptureSession.pause](/en/sdk/std/system/capture/sessions/#item-CaptureSession.pause) to pause a device. Call `start()` to resume. After `stop()`, release the handle with `close()`.
 
-On `main` each `poll()` takes up to four samples of the device’s kind. Closing or pausing inside a callback prevents delivery of the next queued sample. RGBA needs exactly `width × height × 4` bytes and accepts up to 8 MiB per frame. Watch `stats().droppedFrames` for skips. A 1920 × 1080 frame fits at 8,294,400 bytes. Downscale 3840 × 2160 before delivery.
+Each `poll()` takes up to four samples of the device’s kind. Closing or pausing inside a callback prevents delivery of the next queued sample. RGBA needs exactly `width × height × 4` bytes and accepts up to 8 MiB per frame. Watch `stats().droppedFrames` for skips. A 1920 × 1080 frame fits at 8,294,400 bytes. Downscale 3840 × 2160 before delivery.
 
 Controller picture-in-picture takes a screen or window source. On a single device, `openPip` previews a running camera. Check [adapter support](/en/sdk/std/system/capture/platform/#item-capturePlatformReport) before offering the action.

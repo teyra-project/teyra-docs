@@ -19,7 +19,7 @@ An I/O failure returns `Err` to the caller. For a transient failure, call `contr
 
 ## Recover from disk
 
-This `main` test runs on macOS and Linux on arm64 or x86‑64. It uses a temporary directory and an in-memory byte source. The first session writes `hello`. The second reads the journal and transfers only ` world`.
+This test runs on macOS and Linux on arm64 or x86‑64. It uses a temporary directory and an in-memory byte source. The first session writes `hello`. The second reads the journal and transfers only ` world`.
 
 <<< @/../examples/main/transfer-resume-test.te{te}
 
@@ -41,6 +41,6 @@ The built-in upload uses `PUT <resource>/parts/<index>` starting at index 0 foll
 
 ### When to use a custom adapter
 
-On `main` [androidTransferStart](/en/sdk/std/system/transfers/native/#item-androidTransferStart) accepts a new download at offset zero. [DownloadManager](https://developer.android.com/reference/android/app/DownloadManager) schedules resumption itself. Calling `androidTransferResume` manually returns an error.
+[androidTransferStart](/en/sdk/std/system/transfers/native/#item-androidTransferStart) accepts a new download at offset zero. [DownloadManager](https://developer.android.com/reference/android/app/DownloadManager) schedules resumption itself. Calling `androidTransferResume` manually returns an error.
 
 For a custom operation, [androidWorkManagerStart](/en/sdk/std/system/transfers/native/#item-androidWorkManagerStart) passes the JSON from `transferCheckpointJson` to `inputData` under `teyra.transfer`. The Worker class implements the transfer. [WorkManager](https://developer.android.com/reference/androidx/work/WorkManager) exposes job state by UUID. While a query is pending, polling returns the last known state. Release the local token with `nativeTransferClose` after use.

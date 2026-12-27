@@ -4,7 +4,7 @@ Encoder bitrate, bytes sent and bytes delivered answer different questions. Comp
 
 ## Where half the traffic went
 
-**Main branch.** At 1 Mbps a 20 ms burst can send 2500 bytes. Two 1250-byte packets consume the entire budget. One more byte becomes available at eight microseconds. A check at one microsecond leaves seven to wait.
+At 1 Mbps a 20 ms burst can send 2500 bytes. Two 1250-byte packets consume the entire budget. One more byte becomes available at eight microseconds. A check at one microsecond leaves seven to wait.
 
 <<< @/../examples/main/rtc-delivery-test.te{te}
 
@@ -27,7 +27,7 @@ The controller takes loss in parts per thousand. [`RtcNetworkSimulator`](/en/sdk
 
 ## Leave the old transport closed
 
-**Main branch.** A disconnect at 10 ms schedules the first retry for 110 ms. A second error at 20 ms leaves the deadline unchanged. Each callback must retain the generation for which it was registered.
+A disconnect at 10 ms schedules the first retry for 110 ms. A second error at 20 ms leaves the deadline unchanged. Each callback must retain the generation for which it was registered.
 
 <<< @/../examples/main/rtc-reconnect-test.te{te}
 

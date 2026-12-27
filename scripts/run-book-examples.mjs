@@ -103,7 +103,6 @@ try {
     recursive: true, filter: path => !['dist', '.DS_Store', '.teyra'].includes(basename(path)),
   });
   for (const [key, expected] of Object.entries(programs)) {
-    if (preview && key.startsWith('main/')) continue;
     if (select.length && !select.some(x => key.includes(x))) continue;
     const bin = join(work, 'out');
     mkdirSync(bin);

@@ -2,7 +2,7 @@
 
 A notebook app opens a note from a link, handles a second link while running and lets the user hide its window in the notification area. We’ll decide when to show the note, restore the right window after a restart and handle a missing tray icon.
 
-The first five examples work in Preview 6 and on `main`. They use test callbacks, so the browser and system settings stay closed. Run the first test from the documentation project root.
+The first five examples use test callbacks, so the browser and system settings stay closed. Run the first test from the documentation project root.
 
 ```sh
 teyra test examples/desktop-lesson-links-test.te --memory-check
@@ -22,9 +22,9 @@ For `https://notes.example/note/18`, `receive` returns `Err` with `AssociationUn
 
 The [platform backend](/en/sdk/std/system/links/platform/#item-platformLinkBackend) supports different associations on each OS. For `universalHosts`, the macOS host checks the app’s Associated Domains entitlement. The Linux and Windows adapters reject a nonempty `universalHosts` list. Leave both web host lists empty when registering the custom `notedemo` scheme with these adapters.
 
-On Windows and Linux, [nativeInboundURL](/en/sdk/std/system/links/platform/#item-nativeInboundURL) reads launch arguments. On `main`, it checks the first user argument too. Preview 6 skips that argument and can miss the only URL.
+On Windows and Linux, [nativeInboundURL](/en/sdk/std/system/links/platform/#item-nativeInboundURL) reads launch arguments. It checks the first user argument too.
 
-In Preview 6, call `close()` only after `register()` succeeds. Otherwise the router asks the host to remove schemes it never registered. On `main`, closing an unregistered router skips that step.
+Call `close()` when you finish handling links. If you never called `register()`, the router skips the request to remove unregistered schemes.
 
 ## Send a link to another application
 
@@ -87,11 +87,11 @@ The [std/system/windows](/en/sdk/std/system/windows/) module models windows acro
 
 If the OS launches a second process, use [singleInstanceBridge](/en/sdk/std/system/windows/platform/#item-singleInstanceBridge) with a transport to forward its request to the primary process. The [singleInstance](/en/sdk/std/system/windows/#item-singleInstance) queue lives in one process.
 
-Pass a limit from 0 to 64 to [receive(maximum)](/en/sdk/std/system/windows/platform/#item-SingleInstanceBridge.receive). On `main`, an oversized transport reply returns `Err`. In Preview 6, check the length of the returned array before processing it.
+Pass a limit from 0 to 64 to [receive(maximum)](/en/sdk/std/system/windows/platform/#item-SingleInstanceBridge.receive). An oversized transport reply returns `Err`.
 
 ## Read one D-Bus message on Linux
 
-This example requires `main`. In Preview 6, the connection has no `close()` method. You can check the Linux code without connecting to the bus.
+Check the Linux code without connecting to the bus. In an application, call `close()` when you finish using the connection.
 
 ```sh
 teyra check examples/main/desktop-lesson-dbus.te --target x86_64-unknown-linux6.1-gnu
@@ -103,4 +103,4 @@ With no arguments, the program prints `Pass --read-one to inspect the Linux sess
 
 [takeMessage](/en/sdk/native/linux/DBus/#item-DBusConnection.takeMessage) returns `Ok(null)` when the queue is empty. The example then prints `No message waiting`. For a message with a `member` header, it prints the method or signal name. [poll](/en/sdk/native/linux/DBus/#item-DBusConnection.poll) discards up to 16 messages. Calling it before `takeMessage()` could discard the event you need.
 
-The inner `defer` calls `message.unref()` after reading the header. The outer one closes the connection even on a read error. On `main`, copies of the same handle share its state. Releasing it again through another copy returns `false`.
+The inner `defer` calls `message.unref()` after reading the header. The outer one closes the connection even on a read error. Copies of the same handle share its state. Releasing it again through another copy returns `false`.

@@ -21,8 +21,8 @@ For a user file, replace the array construction with a size-limited read. Both `
 
 Think of a queue in units of time. Ten milliseconds at 48 kHz take 480 frames. The same interval takes 441 frames after switching to 44.1 kHz.
 
-::: info On main
-The example checks that a closed session ignores a late notification. This fix and the SDL adapter corrections landed after Preview 6.
+::: info Late notifications
+The example checks that a closed session ignores a late notification.
 :::
 
 <<< @/../examples/main/audio-route-test.te{te}

@@ -44,7 +44,6 @@ function* sources(path, prefix = '') {
   for (const entry of readdirSync(path, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
     if (entry.isSymbolicLink()) continue;
     if (entry.isDirectory()) {
-      if (entry.name === 'main' && preview) continue;
       if (entry.name === 'providers' && skipProviders) continue;
       if (!['assets', '.teyra', 'dist'].includes(entry.name)) yield* sources(join(path, entry.name), prefix + entry.name + '/');
     } else if (entry.name.endsWith('.te') && (!prefix.endsWith('modules/') || entry.name === 'main.te')) {
@@ -65,7 +64,7 @@ try {
   if (archives) {
     const files = readdirSync(archives, { withFileTypes: true })
       .filter(file => file.isFile() && /^[a-f0-9]{64}\.tar\.gz$/.test(file.name));
-    for (const base of preview ? [examples] : [examples, join(examples, 'main')]) {
+    for (const base of [examples, join(examples, 'main')]) {
       const dest = join(base, '.teyra/build/native-dependencies/sources');
       mkdirSync(dest, { recursive: true });
       for (const { name } of files) copyFileSync(join(archives, name), join(dest, name));
@@ -107,10 +106,6 @@ try {
     if (target) args.push('--target', target);
     if (name === 'main/providers/interop-apple.te' && process.platform !== 'darwin') {
       args.push('--target', 'aarch64-apple-macosx14.0');
-    }
-    // Preview 6 requires an exact deployment target for the macOS ThorVG archive.
-    if (preview && name === 'svg-pixels-test.te' && process.platform === 'darwin' && process.arch === 'arm64') {
-      args.push('--target', 'arm64-apple-macosx26.0.0');
     }
     const result = spawnSync(compiler, args, {
       cwd: work, encoding: 'utf8', timeout: 300000,

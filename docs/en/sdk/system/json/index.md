@@ -26,7 +26,7 @@ A port setting has three outcomes. A missing key selects 8080. An integer must p
 
 ## Large integer IDs
 
-**In main.** To read a signed 64-bit identifier, call [asI64](/en/sdk/std/json/#item-Json.asI64) directly. JSON keeps the original spelling until conversion. The odd value below lies beyond the range where a double represents every integer. If an upstream service already rounded it, the decoder cannot restore its low bit. Agree on a string format when the sender cannot preserve large numbers.
+To read a signed 64-bit identifier, call [asI64](/en/sdk/std/json/#item-Json.asI64) directly. JSON keeps the original spelling until conversion. The odd value below lies beyond the range where a double represents every integer. If an upstream service already rounded it, the decoder cannot restore its low bit. Agree on a string format when the sender cannot preserve large numbers.
 
 <<< @/../examples/main/json-integer-test.te{te}
 

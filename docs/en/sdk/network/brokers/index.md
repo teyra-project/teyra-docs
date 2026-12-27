@@ -23,7 +23,7 @@ MQTT queues incoming publications while waiting for replies. Check `queuedCount`
 
 Supply monotonic time in **nanoseconds**. `keepaliveWaitMillis` and `heartbeatWaitMillis` return a delay in **milliseconds**. Bound your event wait by that delay and read the clock again. AMQP returns `2147483647` when heartbeats are disabled.
 
-On **main**, with a one-second MQTT interval and a PINGREQ sent at 1 s, the client waits for PINGRESP until 2.5 s. At 2 s the remaining wait is 500 ms. An intervening publish cannot postpone that deadline. On Preview, rate-limit repeated polls while awaiting the response.
+With a one-second MQTT interval and a PINGREQ sent at 1 s, the client waits for PINGRESP until 2.5 s. At 2 s the remaining wait is 500 ms. An intervening publish cannot postpone that deadline.
 
 ## Recover a subscription
 

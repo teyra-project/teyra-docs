@@ -16,7 +16,7 @@ Use `Store.inspect` or `Signal.inspect` when a short borrowed read is enough for
 
 The cart above starts at 5250. Adding another item raises the subtotal to 9400 and makes delivery free. Both values follow from the cart contents. There is no separate write to keep the total current.
 
-A transfer between accounts has another requirement. If the transfer fails, both balances must stay unchanged. In the `main` SDK [transactionResult](/en/sdk/std/reactivity/#item-transactionResult) honors an `Err` returned by the body itself. Check the balances and count notifications separately.
+A transfer between accounts has another requirement. If the transfer fails, both balances must stay unchanged. SDK [transactionResult](/en/sdk/std/reactivity/#item-transactionResult) honors an `Err` returned by the body itself. Check the balances and count notifications separately.
 
 <<< @/../examples/main/rollback-test.te{te}
 
@@ -35,7 +35,7 @@ Rolling back graph writes cannot undo an HTTP request or a file write. Keep thes
 
 ## What a computed value sees inside a transaction
 
-On `main`, reading a `computed` value within a transaction accounts for writes already made there. Subscribers see changes only after a successful commit. The cart total starts at 2. Within the first transaction it reads 6 and then 12. Only 12 reaches the history. In the second transaction a temporary price change takes the total to 15, but a rejection restores 12.
+Reading a `computed` value within a transaction accounts for writes already made there. Subscribers see changes only after a successful commit. The cart total starts at 2. Within the first transaction it reads 6 and then 12. Only 12 reaches the history. In the second transaction a temporary price change takes the total to 15, but a rejection restores 12.
 
 <<< @/../examples/main/transaction-reads-test.te{te}
 

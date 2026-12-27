@@ -65,7 +65,7 @@ Use `Pick` to keep a fixed set of fields in a public view. To keep all accessibl
 
 ## 4. Keep the field names and change the values
 
-**Main only.** A stock record holds an `int` count for each product. A reorder list needs the same product names with a `bool` flag for each. Preview 6 lacks the `FieldValues` and `mapFields` exports.
+A stock record holds an `int` quantity for each product. A reorder list uses the same field names with a `bool` flag for each. Use `FieldValues` to derive the new type and `mapFields` to compute each flag.
 
 <<< @/../examples/main/workshop-map-fields-test.te{te}
 

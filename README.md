@@ -23,7 +23,7 @@ Start at [SDK](https://movpushmov.dev/teyra-language/sdk/). A library lives at i
 For a new library or task, work in this order.
 
 1. Check the import in the active catalog. Add a concise Russian and English label to `data/libraries.json` for a new top-level `std` section. Check `scripts/sdk/groups.mjs` for the most useful guide. A syntax extension also needs the matching compiler grammar and a checked program that imports it.
-2. Start with a concrete task. Put the complete program in `examples/` or `examples/main/` for a main-only feature. Cover the normal path and a meaningful boundary in the same example. Use a second program when the setup or outcome changes. For instance, window focus events and changing the native title bar are separate tasks. Keep companion files adjacent or use relative imports.
+2. Start with a concrete task. Put the complete program in `examples/`. Check new snippets with the tagged compiler and the development build. Cover the normal path and a meaningful boundary in the same example. Use a second program when the setup or outcome changes. For instance, window focus events and changing the native title bar are separate tasks. Keep companion files adjacent or use relative imports.
 3. Register the program in `data/recipes/*.json`. Include the primary `module`, `symbols`, `file` and paired Russian and English `question`, `answer` and `expect` strings. Use `guide` to override the default chapter or `platforms` when a program needs a specific OS. State the prerequisite and what the reader can observe. Distinguish type checking, simulated events and physical device tests.
 4. Add reusable details under `data/contracts/*.json`. A call can explain `purpose`, `params`, `returns` and `errors`. A type can describe its `members`. Use a name for all overloads or `method(a,b?)` for a particular shape. Explicit imports and matching source declarations connect the same program to other libraries. Keep its source in one place.
 5. Link both guide editions to the library or include the same source with `<<< @/../examples/file.te{te}`. The article shows examples first and the complete API below. Use `/sdk/std/ui/application/#item-UIApplication.on` for a declaration or `#use-window-focus` for a task. English URLs start with `/en/`.
@@ -62,7 +62,7 @@ Exit status 0 means a match or help, 1 means no match (`results: []` in JSON), a
 
 ## Verify the book
 
-Use a desktop Teyra compiler with its matching standard library and native toolchain. These shell examples assume sibling directories for a built `main` checkout and an unpacked `v0.106.0-preview.6` release. Adjust the paths for your machine.
+Use a desktop Teyra compiler with its matching standard library and native toolchain. These shell examples assume sibling directories for a built `main` checkout and an unpacked `v0.106.0-preview.7` release. Adjust the paths for your machine.
 
 ~~~sh
 MAIN=../teyra/bin/teyra
@@ -73,22 +73,22 @@ TEYRA="$MAIN" pnpm run check:book-tools --suite-coverage
 TEYRA="$MAIN" pnpm run check:examples workshop-
 
 TEYRA="$PREVIEW" pnpm run run:examples --preview
-TEYRA="$PREVIEW" pnpm run check:book-tools
+TEYRA="$PREVIEW" pnpm run check:book-tools --suite-coverage
 TEYRA="$PREVIEW" pnpm run check:examples --preview workshop-
 ~~~
 
 - `run:examples` builds and runs an explicit list of local programs. It checks stdout, stderr and exit status. To run one exercise, append a name such as `workshop-await`.
-- `check:book-tools` runs the project, diagnostics, formatting, test, coverage, graph, index and IR exercises in a temporary directory. When `teyra-lsp` is installed, it checks hover, definition and completion on an open document. Preview 6 needs separate coverage reports. Add `--suite-coverage` on `main` to check the merged report too.
+- `check:book-tools` runs the project, diagnostics, formatting, test, coverage, graph, index and IR exercises in a temporary directory. When `teyra-lsp` is installed, it checks hover, definition and completion on an open document. Use `--suite-coverage` to compare the merged report with both single-file reports.
 - `check:examples` type-checks programs and runs files containing tests with `--memory-check`. Remove `workshop-` for the full collection. Use `--skip-providers` to omit provider examples.
 
-`TEYRA` selects the executable and defaults to `teyra` on `PATH`. The `--preview` flag on the example scripts skips `examples/main/`. Each script works on temporary copies.
+`TEYRA` selects the executable and defaults to `teyra` on `PATH`. Run the example scripts with `--preview` and set `TEYRA` to the binary from the release archive. Preview 7 runs the full set, including `examples/main/`. Each script works on temporary copies.
 
 ## Refresh SDK libraries
 
 Only run this when updating the saved data. The compiler repository must contain the local `main` branch and the Preview tag. Verify the archive against the installer manifest before unpacking it. The development and release compilers can print the same `--version` string. Use a compiler built from the same `main` revision for the main checks. The Preview pass requires the executable from the unpacked release, including its matching standard library.
 
 ~~~sh
-TEYRA="$MAIN" pnpm run refresh:api ../teyra ../teyra-preview/bin v0.106.0-preview.6
+TEYRA="$MAIN" pnpm run refresh:api ../teyra ../teyra-preview/bin v0.106.0-preview.7
 TEYRA="$MAIN" pnpm run check:calls --write
 TEYRA="$MAIN" pnpm run refresh:examples ../teyra
 TEYRA="$MAIN" pnpm run check:typed --all --write

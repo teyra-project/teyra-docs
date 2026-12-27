@@ -21,7 +21,7 @@ At the other end, feed arriving packets into the [playout buffer](/en/sdk/std/we
 
 ## Connect a telephone channel
 
-**Main branch.** This input is mono audio at 8 kHz. Four PCM bytes become two [G.711](https://www.itu.int/rec/T-REC-G.711/en) codes. The test checks quantization boundaries and a truncated sample.
+This input is mono audio at 8 kHz. Four PCM bytes become two [G.711](https://www.itu.int/rec/T-REC-G.711/en) codes. The test checks quantization boundaries and a truncated sample.
 
 <<< @/../examples/main/g711-test.te{te}
 

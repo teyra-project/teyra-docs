@@ -10,7 +10,7 @@ System preferences and sensors can change independently of the UI. Keep the late
 
 With a subscription attached, each system event signals the monitor to reread the source. `monitor.current()` returns the last valid snapshot. Check `monitor.lastError()` if an update is missing. Apply the theme to [components](/en/sdk/ui/theme/) and honor `reduceMotion` when choosing [transitions](/en/sdk/ui/animation/). An unrecognized theme name produces `Unknown`.
 
-## Local orientation on main
+## Local orientation
 
 A full-screen video preview can temporarily prefer landscape layout. [scopedOrientation](/en/sdk/std/system/screen_orientation/) tracks the measured `derived` orientation separately from the `effective` result. Unlocking immediately restores the latest measurement.
 
@@ -20,7 +20,7 @@ A full-screen video preview can temporarily prefer landscape layout. [scopedOrie
 
 ## Reading battery and network state
 
-On `main`, the `watch` methods for [battery](/en/sdk/std/system/battery/), [network](/en/sdk/std/system/network/) and [device](/en/sdk/std/system/device/) register a listener. Call `refresh` to supply new readings on system events or at an appropriate interval. Read once on entry to populate the initial state.
+The `watch` methods for [battery](/en/sdk/std/system/battery/), [network](/en/sdk/std/system/network/) and [device](/en/sdk/std/system/device/) register a listener. Call `refresh` to supply new readings on system events or at an appropriate interval. Read once on entry to populate the initial state.
 
 <<< @/../examples/main/system-battery-test.te{te}
 

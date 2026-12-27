@@ -21,7 +21,7 @@ Pass the `QueueLease` returned by `claim` back to `ack` or `nack`. Tie side effe
 - `deadLetters(0)` returns retained dead letters up to queue capacity. `purgeDeadLetters` releases their IDs.
 - `matchingSubscriptions` finds named filters. The caller handles fan-out.
 
-**Main branch.** Each lease belongs to its issuing queue. `visibilityTimeoutNanos` must be positive. Account for this when moving from Preview 0.106.0-preview.6.
+Each lease belongs to its issuing queue. `visibilityTimeoutNanos` must be positive.
 
 ## Catch up after reconnecting
 
@@ -31,11 +31,11 @@ Pass the `QueueLease` returned by `claim` back to `ack` or `nack`. Tie side effe
 
 Publishing pumps the broker once. Call `pump` on readiness or on a schedule for frames from other publishers. Check `disconnected` and `dropped` in each `poll` result. Use `lostFrom` and `lostTo` to identify the recovery range.
 
-With Redis each hub keeps its own replay window. On main the connection waits for subscription acknowledgment and retains frames read beyond the `pump` limit for the next call. Pub/Sub alone cannot recover messages missed during a disconnect.
+With Redis each hub keeps its own replay window. The connection waits for subscription acknowledgment and retains frames read beyond the `pump` limit for the next call. Pub/Sub alone cannot recover messages missed during a disconnect.
 
 ## Recover after a consumer restart
 
-**Main branch.** Use stable channel and consumer names. The test creates a temporary file, closes it and reopens it. After two deliveries, a smaller retry page of one preserves the ability to acknowledge both messages.
+Use stable channel and consumer names. The test creates a temporary file, closes it and reopens it. After two deliveries, a smaller retry page of one preserves the ability to acknowledge both messages.
 
 <<< @/../examples/main/chat-backfill-test.te{te}
 

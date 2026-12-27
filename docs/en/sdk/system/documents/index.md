@@ -17,7 +17,7 @@ This test supplies a picker response so it never opens a window. [DocumentServic
 
 ## Keep a copy in the app directory
 
-This `main` test creates a five-byte document and simulates its selection. Notice where `stageDocumentFile` runs. It needs the grant held during the callback. The copy remains readable after `withOpenFile` returns. The app chooses the destination and the operation fails if it already exists.
+This test creates a five-byte document and simulates its selection. Notice where `stageDocumentFile` runs. It needs the grant held during the callback. The copy remains readable after `withOpenFile` returns. The app chooses the destination and the operation fails if it already exists.
 
 <<< @/../examples/main/document-import-test.te{te}
 
@@ -25,7 +25,7 @@ For a real window, use [documentDialogs()](/en/sdk/std/system/documents/dialogs/
 
 ## One cover or several attachments
 
-In `main`, [mediaFileRequest](/en/sdk/std/system/documents/#item-mediaFileRequest) selects the mode and filters. This test plans dialogs for two operating systems without displaying them. File filters guide selection. Inspect the [actual media container](/en/sdk/std/media/containers/) before decoding.
+[mediaFileRequest](/en/sdk/std/system/documents/#item-mediaFileRequest) selects the mode and filters. This test plans dialogs for two operating systems without displaying them. File filters guide selection. Inspect the [actual media container](/en/sdk/std/media/containers/) before decoding.
 
 <<< @/../examples/main/picker-limit-test.te{te}
 
@@ -33,8 +33,8 @@ The low-level [panel port](/en/sdk/std/system/documents/platform/#item-nativeDoc
 
 ## Reopen a document after restart
 
-On `main`, the creation time round-trips with millisecond precision beyond 32-bit values. This test uses synthetic bookmark data. The caller supplies the revocation flag, so a valid and recent record can still be `Revoked`.
+The creation time round-trips with millisecond precision beyond 32-bit values. This test uses synthetic bookmark data. The caller supplies the revocation flag, so a valid and recent record can still be `Revoked`.
 
 <<< @/../examples/main/bookmark-test.te{te}
 
-Match the app ID and path. If the user revoked access, request a fresh selection. Pair every successful [SecurityScopeLease.acquire](/en/sdk/std/system/documents/platform/#item-SecurityScopeLease.acquire) with `release` on the same port, including error exits. Release before calling `restart`. On `main` revocation blocks future acquisition and keeps an outstanding access to be released.
+Match the app ID and path. If the user revoked access, request a fresh selection. Pair every successful [SecurityScopeLease.acquire](/en/sdk/std/system/documents/platform/#item-SecurityScopeLease.acquire) with `release` on the same port, including error exits. Release before calling `restart`. Revocation blocks future acquisition and keeps an outstanding access to be released.

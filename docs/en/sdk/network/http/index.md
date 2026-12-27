@@ -24,7 +24,7 @@ At 999 ms both slots are taken. The first one opens in 1 ms, so `retryAfterSecon
 - Bound storage with `maxKeys` and `maxPerKey`. Their product must fit within 1,000,000. Separate processes have independent in-memory counters.
 - Supply a shared atomic counter to [`rateLimitPluginWith`](/en/sdk/std/web/rate_limit/#item-rateLimitPluginWith). For per-user budgets pass `keyFromUser` a lookup that already knows the authenticated user ID.
 
-On `main` each sliding window uses its own duration during cleanup. In Preview use separate stores for different intervals. On either version keep the policy stable for a given key.
+Each sliding window uses its own duration during cleanup. Keep the rate policy stable for a given key.
 
 ## Uploads and temporary files
 
@@ -58,4 +58,4 @@ Verify the original request bytes. Serializing JSON a second time can change fie
 
 The event timestamp uses seconds while the injected clock uses milliseconds. `verifyWebhookSignature` keeps no history. `WebhookVerifier` has bounded capacity and can evict older IDs. When an operation must happen once even across restarts, store the processed ID alongside the operation's result.
 
-[`WebhookSender.deliver`](/en/sdk/std/web/webhooks/#item-WebhookSender.deliver) makes one attempt. Inspect `outcome.delivered` even for `Ok`. A transient failure can set `nextRetryAtMillis`. `deliverWithRetry` calls the supplied sleeper between attempts. On Preview use `jitterPercent: 0` for multiple retries to avoid an integer overflow. On `main` the regression test covers all 16 possible attempt numbers.
+[`WebhookSender.deliver`](/en/sdk/std/web/webhooks/#item-WebhookSender.deliver) makes one attempt. Inspect `outcome.delivered` even for `Ok`. A transient failure can set `nextRetryAtMillis`. `deliverWithRetry` calls the supplied sleeper between attempts.

@@ -24,7 +24,7 @@ Publish a new instance with expected revision zero through `ServiceDiscovery.pub
 
 The application performs the network probe. `begin` issues tickets. Pass the matching ticket to `complete` with the observed result. After a revision change, a late reply from an older probe leaves the new record untouched.
 
-**Main branch.** The registration expires at 50 ms. The probe has only 5 of its requested 10 ms available. Even a successful reply at expiry cannot restore the endpoint to service.
+The registration expires at 50 ms. The probe has only 5 of its requested 10 ms available. Even a successful reply at expiry cannot restore the endpoint to service.
 
 <<< @/../examples/main/service-health-test.te{te}
 

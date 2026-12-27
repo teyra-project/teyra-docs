@@ -12,7 +12,7 @@ For a plan, choose even dimensions from 2 to 4,096, a pixel format of `yuv420p`,
 
 ## Convert between time bases
 
-**On `main`.** [rescaleTimestamp](/en/sdk/std/media/ffmpeg/#item-rescaleTimestamp) converts tick counts without intermediate rounding. It truncates the remainder toward zero. The ten-day example exercises an intermediate product that exceeds `i64` even though the result fits.
+[rescaleTimestamp](/en/sdk/std/media/ffmpeg/#item-rescaleTimestamp) converts tick counts without intermediate rounding. It truncates the remainder toward zero. The ten-day example exercises an intermediate product that exceeds `i64` even though the result fits.
 
 <<< @/../examples/main/video-timebase-test.te{te}
 
@@ -32,7 +32,7 @@ For cancellable decoding, create `ffmpegCancel()` and give the job owner a copy.
 
 ## Save lossless RGBA
 
-**On `main` with the separate writer module.** [encodeFramesToNut](/en/sdk/std/media/ffmpeg/encode/#item-encodeFramesToNut) writes one FFV1 video track to a NUT container, including alpha. The file contains no audio. The call is synchronous. This example caps the output file at 8 MiB.
+**Separate writer module.** [encodeFramesToNut](/en/sdk/std/media/ffmpeg/encode/#item-encodeFramesToNut) writes one FFV1 video track to a NUT container, including alpha. The file contains no audio. The call is synchronous. This example caps the output file at 8 MiB.
 
 <<< @/../examples/main/providers/ffv1.te{te}
 

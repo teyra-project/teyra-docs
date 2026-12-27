@@ -80,17 +80,13 @@ tests/prices-test.te  lines 7/8 (87.5%)  branches 14/30 (46.7%)
 
 Почему у функции с одним вычитанием столько ветвей? В `files[]` найдите объект с `path`, оканчивающимся на `prices-test.te`. В его `lines[]` есть записи с `function` равным `discounted` и служебная функция `__teyra_test_main`. Для проверки вызова `discounted` найдите у неё `hits > 0`. Поле `totals` учитывает также модули SDK, поэтому общие проценты зависят от версии. Второй отчёт сохраняется в `calendar-coverage.json`, где таким же способом можно найти `roundTrip`.
 
-В `main` с исправлением объединения отчётов запустите оба файла за один раз.
+Запустите оба файла вместе, чтобы получить один отчёт о покрытии.
 
 ~~~bash
 teyra test tests --coverage --jobs 1 --coverage-report suite-coverage.json
 ~~~
 
 В `suite-coverage.json` должны присутствовать оба файла. Для каждого сравните `line_hits`, `line_total`, `branch_hits` и `branch_total` с его отдельным отчётом. В программе на Teyra прочитать отчёт помогает [`loadCoverageReport`](/sdk/std/testing/coverage/#item-loadCoverageReport).
-
-::: warning Preview 6
-В `v0.106.0-preview.6` оба теста проходят, но при объединении именно этой пары файлов команда завершается с кодом `1` и сообщением `coverage dump branch metadata changed between children`. Используйте два отдельных запуска выше.
-:::
 
 ## Проверить программу и применить форматирование
 

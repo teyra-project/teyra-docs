@@ -4,7 +4,7 @@ Declare a URL with [`route`](/en/sdk/std/router/#item-route), register the same 
 
 ## Bind a screen to a route
 
-**On `main`.** This library has two pages. `routesView` returns a `<Pages />` component that selects the deepest open route at render time. Before the first navigation it uses `otherwise`. `Book` reads its own route’s `id`.
+This library has two pages. `routesView` returns a `<Pages />` component that selects the deepest open route at render time. Before the first navigation it uses `otherwise`. `Book` reads its own route’s `id`.
 
 <<< @/../examples/main/route-screens-test.te{te}
 
@@ -20,7 +20,7 @@ Use `parseLocation` for single values. The final test shows it rejecting two `ta
 
 ## Attach a stack to the app
 
-This program works on Preview and `main`. `applicationNavigation()` connects the stack to the window host and `renderContent()` builds its content. For a standalone stack call `start()`. Keep the stack alive across renders.
+`applicationNavigation()` connects the stack to the window host and `renderContent()` builds its content. For a standalone stack call `start()`. Keep the stack alive across renders.
 
 <<< @/../examples/router.te{te}
 

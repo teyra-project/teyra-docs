@@ -12,11 +12,11 @@ Subscribe to `received` before calling `startReceiving()`. The receive task comp
 - `close(code, reason)` starts the closing handshake. Await its result when acknowledgement matters.
 - `abort()` stops the transport immediately. Here it also handles early exit on error.
 
-**Preview 0.106.0-preview.6** supports the async client on 64-bit macOS, Linux and Windows. Mobile targets return an unavailable error in that release. On **main**, the owned stream path also connects to iOS and Android SDK adapters on arm64 and x86-64. On a phone you need the SDK host with its native transport. The `Request` overload of `connectWebSocketAsync` on main accepts GET headers and exposes HTTP rejections through `WebSocketConnectError`.
+Use the asynchronous client on 64-bit macOS, Linux and Windows. On iOS and Android (arm64 or x86-64), run it in the SDK host with the native transport. Pass a `Request` to `connectWebSocketAsync` to include GET headers. If the server rejects the upgrade, read the HTTP status from `WebSocketConnectError`.
 
 ## Route messages to events
 
-On **main**, [`messagePool`](/en/sdk/std/net/messages/#item-messagePool) lets you exercise the rules offline. The first message violates the schema, the second triggers two handlers and the third changes only the latest post.
+[`messagePool`](/en/sdk/std/net/messages/#item-messagePool) lets you exercise the rules offline. The first message violates the schema, the second triggers two handlers and the third changes only the latest post.
 
 <<< @/../examples/main/message-pool-test.te{te}
 

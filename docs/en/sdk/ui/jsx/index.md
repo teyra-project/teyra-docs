@@ -30,7 +30,7 @@ Moving `store(false)` inside the returned function would reset the bookmark on e
 
 ## Pass props and reveal details on click
 
-**On `main`.** `Heading` takes typed props and gives `size` a default in its parameter list. `Card` reads the same store in the button label and a conditional child.
+`Heading` takes typed props and gives `size` a default in its parameter list. `Card` reads the same store in the button label and a conditional child.
 
 <<< @/../examples/main/jsx-card-test.te{te}
 

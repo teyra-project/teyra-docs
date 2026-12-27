@@ -25,7 +25,7 @@ The internal [status type](/en/sdk/std/system/internal/core/#item-CapabilityStat
 | `Unknown` | Keep the UI pending until the provider responds |
 | `NotApplicable` | Check the module contract. A system prompt may be unavailable on this target |
 
-## Screen state on main
+## Screen state
 
 The [permission registry](/en/sdk/std/system/permissions/#item-scopedPermissions) holds the latest known status. Calling `registry.set` updates only that registry. The test uses it to simulate a host response. In an app, update the record from the OS reply and when returning from system settings.
 
@@ -35,7 +35,7 @@ The [permission registry](/en/sdk/std/system/permissions/#item-scopedPermissions
 
 ## Leaving the screen before the reply
 
-On `main`, inspect `currentPermission` and call [requestPermission](/en/sdk/std/system/permissions/#item-requestPermission) on user action. Set up screen state first. The callback can run before the token is returned. Leaving the screen can cancel interest in the result even if the system prompt stays visible.
+Inspect `currentPermission` and call [requestPermission](/en/sdk/std/system/permissions/#item-requestPermission) on user action. Set up screen state first. The callback can run before the token is returned. Leaving the screen can cancel interest in the result even if the system prompt stays visible.
 
 <<< @/../examples/main/permission-prompt-test.te{te}
 

@@ -14,7 +14,7 @@ Use `mutation` to update data. `MutationOptions` can supply an optimistic update
 
 ## Event-driven search and unsubscribe
 
-A search box can subscribe when a screen opens and disconnect on exit. In the `main` SDK [trigger](/en/sdk/std/query/#item-trigger) returns a function that removes that connection. Cancelling an in-flight operation is a separate concern.
+A search box can subscribe when a screen opens and disconnect on exit. SDK [trigger](/en/sdk/std/query/#item-trigger) returns a function that removes that connection. Cancelling an in-flight operation is a separate concern.
 
 <<< @/../examples/main/query-trigger-test.te{te}
 

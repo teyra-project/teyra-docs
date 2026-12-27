@@ -20,7 +20,7 @@ The system store can restrict individual operations further. This test supplies 
 
 ## Add a meeting
 
-On `main`, keep meeting creation separate from system store selection. Pass in a [CalendarBackend](/en/sdk/std/system/contacts/#item-CalendarBackend) and the actual grant. Use a unique ID for a new meeting. The example uses a fixed one for clarity.
+Keep meeting creation separate from system store selection. Pass in a [CalendarBackend](/en/sdk/std/system/contacts/#item-CalendarBackend) and the actual grant. Use a unique ID for a new meeting. The example uses a fixed one for clarity.
 
 <<< @/../examples/main/calendar-event.te{te}
 
@@ -30,23 +30,23 @@ For tasks, use [reminderSession](/en/sdk/std/system/contacts/#item-reminderSessi
 
 ## Refresh a list after an external edit
 
-On `main`, create a separate [observer](/en/sdk/std/system/contacts/platform/#item-dataChangeObserver) for each domain. A nonzero generation identifies a particular subscription. In an application, `subscribe` and `unsubscribe` connect to system notifications and the handler passes changes to `deliver`. This example simulates the same system signal twice.
+Create a separate [observer](/en/sdk/std/system/contacts/platform/#item-dataChangeObserver) for each domain. A nonzero generation identifies a particular subscription. In an application, `subscribe` and `unsubscribe` connect to system notifications and the handler passes changes to `deliver`. This example simulates the same system signal twice.
 
 <<< @/../examples/main/contact-observer-test.te{te}
 
 `deliver` filters duplicates within a 32-event window and ignores other generations and domains. The queue holds the last 32 changes. Reload the underlying store after a burst of edits. If unsubscribing fails, retry `close()`. The observer already rejects further events.
 
-Use [ChangeJournal](/en/sdk/std/system/contacts/#item-changeJournal) to process sequential revisions. Its first generation is zero. Creation starts at revision 1 and each later change advances it by one. `restart()` clears up to 1,024 events in a generation and keeps known revisions. After 4,096 distinct domain and ID pairs, `main` rejects an unseen record with `LimitExceeded`. Treat that signal as a reason to reconcile with the source.
+Use [ChangeJournal](/en/sdk/std/system/contacts/#item-changeJournal) to process sequential revisions. Its first generation is zero. Creation starts at revision 1 and each later change advances it by one. `restart()` clears up to 1,024 events in a generation and keeps known revisions. After 4,096 distinct domain and ID pairs, the journal rejects an unseen record with `LimitExceeded`. Treat that signal as a reason to reconcile with the source.
 
 ## Edit a contact without losing fields
 
-On `main`, edit a copy of the record you read, including its `id` and `revision`. If the store declines the edit, the screen can still show the last confirmed value and offer to reload. This test models two edits based on the same original. The second edit uses a stale version.
+Edit a copy of the record you read, including its `id` and `revision`. If the store declines the edit, the screen can still show the last confirmed value and offer to reload. This test models two edits based on the same original. The second edit uses a stale version.
 
 <<< @/../examples/main/contact-edit-test.te{te}
 
 The [ContactsBackend](/en/sdk/std/system/contacts/#item-ContactsBackend) decides how to check revisions. When implementing a backend, compare and advance the revision in the same transaction. On success, keep the ID and revision **from the returned record**. To create a record, supply a nonempty temporary ID and `revision: u64(0)`.
 
-### Android on `main`
+### Android
 
 The [contacts adapter](/en/sdk/std/system/contacts/android/#item-androidContactsBackend) reads given and family names, organization, phones and email addresses separately. [androidContactsPermission](/en/sdk/std/system/contacts/android/#item-androidContactsPermission) checks `READ_CONTACTS`. Writes also require `WRITE_CONTACTS`. Call the adapter inside an active Android host context.
 

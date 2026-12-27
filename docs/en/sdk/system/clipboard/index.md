@@ -26,13 +26,13 @@ The example uses placeholder absolute paths. `validateSharePayload` checks the s
 
 [nativeShareTargets](/en/sdk/std/system/share/platform/#item-nativeShareTargets) requests destinations for a particular payload. Display the list, then pass the selected target and the same data to `present` on a [nativeShareHandoff](/en/sdk/std/system/share/platform/#item-nativeShareHandoff) controller.
 
-In this test for `main`, control has passed to another application and the host cannot withdraw the offer.
+In this test, control has passed to another application and the host cannot withdraw the offer.
 
 <<< @/../examples/main/share-handoff-test.te{te}
 
 - `Presented` means a handoff is active. Pass the recipient’s actual decision to `complete(accepted)` once the host reports it.
-- On `main`, `cancel() == Ok(false)` may mean an offer has already reached the destination. Avoid promising that the recipient cannot see it.
-- `close` ends the local session and returns the number of confirmed cancellations. On `main` you can retry a failed close. Local status does not establish delivery or a read receipt.
+- `cancel() == Ok(false)` may mean an offer has already reached the destination. Avoid promising that the recipient cannot see it.
+- `close` ends the local session and returns the number of confirmed cancellations. You can retry a failed close. Local status does not establish delivery or a read receipt.
 
 ## Drag selected text
 

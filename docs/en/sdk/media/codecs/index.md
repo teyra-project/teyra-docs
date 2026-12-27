@@ -4,7 +4,7 @@ A camera provides pixels. An IVF file needs VP8 packets and timestamps. [Choose 
 
 ## Encode ten VP8 frames
 
-**Main branch.** This example requires 64-bit macOS or Linux on ARM64 or x86-64 and libvpx 1.17.0. The SDK probes the library version and symbols before opening the encoder. If `vp8` is `false`, read `reason` and offer an available format.
+This example requires 64-bit macOS or Linux on ARM64 or x86-64 and libvpx 1.17.0. The SDK probes the library version and symbols before opening the encoder. If `vp8` is `false`, read `reason` and offer an available format.
 
 <<< @/../examples/main/providers/rtc-video-test.te{te}
 
@@ -18,12 +18,10 @@ In the book sources `pnpm run check:media` writes a temporary IVF file. Install 
 
 ## Read audio blocks
 
-**Main branch.** This example supplies four mono PCM16 samples. Asking for three samples when only two remain fails. The next read still receives the third and fourth samples.
+This example supplies four mono PCM16 samples. Asking for three samples when only two remain fails. The next read still receives the third and fourth samples.
 
 <<< @/../examples/main/pcm-file-test.te{te}
 
 [`fileRtcPcmSource`](/en/sdk/std/rtc/audio_route/#item-fileRtcPcmSource) takes bytes already in memory. The name labels the source. Copies share a cursor. Open two sources for independent readers.
 
 For [`RtcOpusEncoder`](/en/sdk/std/rtc/encoder/#item-RtcOpusEncoder.encode) at 48 kHz supply 960 samples per channel per call. That is 1,920 bytes for mono and 3,840 for stereo. The adapter requires Opus. On macOS the voice codec with echo cancellation also needs SpeexDSP.
-
-On Preview 0.106.0-preview.6 use existing encoded frames with the containers. Use main for sequential file reads, dependency checks and encoding.

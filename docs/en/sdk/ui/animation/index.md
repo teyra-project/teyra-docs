@@ -18,11 +18,11 @@ The example uses three identifiers with different jobs.
 
 [`UiMotion`](/en/sdk/std/ui/#item-UiMotion) uses `id` differently. Keep it stable to animate the same node. Supply `enter` and `exit` for appearance and removal. Set `initial={true}` to animate an entrance on the first frame. Change the `revision` string to replay the `change` effect when content changes.
 
-On Preview, `ThemeMotion.reduced` defaults to `false`. On `main` a new theme reads the host preference. Check that the new content is visible and usable right away with animations disabled.
+A new theme reads the system preference for reduced motion into `ThemeMotion.reduced`. With animations disabled, check that the new content is visible and usable immediately.
 
 ## Draw attention to a count change
 
-**On `main`.** Call `badge` with the current unread count as a string. Going from `"2"` to `"3"` changes `revision`. Rendering `"3"` again keeps the same revision.
+Call `badge` with the current unread count as a string. Going from `"2"` to `"3"` changes `revision`. Rendering `"3"` again keeps the same revision.
 
 <<< @/../examples/main/ui-lesson-motion-test.te{te}
 
@@ -30,7 +30,7 @@ On Preview, `ThemeMotion.reduced` defaults to `false`. On `main` a new theme rea
 
 ## Express button feedback in a style
 
-**On `main`.** Save these two files side by side. In `keyframes.te` define three points in time. The button reaches its smallest size at 100 ms and returns to its starting size at 200 ms.
+Save these two files side by side. In `keyframes.te` define three points in time. The button reaches its smallest size at 100 ms and returns to its starting size at 200 ms.
 
 <<< @/../examples/main/motion/modules/keyframes.te{te}
 

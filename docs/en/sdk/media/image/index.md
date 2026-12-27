@@ -22,9 +22,9 @@ Two opaque pixels, red and blue, take eight RGBA bytes. Doubling the width repea
 | `resizeContain` | Keep the full photo on a canvas with transparent padding |
 | `circleCover` | Create a square avatar with a smooth circular edge |
 
-The final three operations are available on `main`. Bilinear scaling blends each 8-bit channel independently. Consider linear light, HDR or the original TIFF bit depth before converting to RGBA8.
+Bilinear scaling blends each 8-bit channel independently. Consider linear light, HDR or the original TIFF bit depth before converting to RGBA8.
 
-### Transparent padding and PNG on main
+### Transparent padding and PNG
 
 A 2 × 1 image occupies the middle two rows of a 4 × 4 square. Rows run from top to bottom. Alpha values at offsets 3, 19 and 63 check the first, second and final rows. Lowering the limit from 64 to 63 bytes makes the decoder reject the raster.
 

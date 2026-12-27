@@ -14,7 +14,7 @@ For a list, request [videoThumbnailFile](/en/sdk/std/media/video/thumbnail/#item
 
 ## Embed a player in a screen
 
-**On `main`.** Check [videoViewAvailable](/en/sdk/std/media/video/viewer/#item-videoViewAvailable), call `openVideoFile(&path, false)` once and keep the resulting player in the screen model. Attach that instance to a single [VideoView](/en/sdk/std/ui/video/#item-VideoView). The view has no built-in controls.
+Check [videoViewAvailable](/en/sdk/std/media/video/viewer/#item-videoViewAvailable), call `openVideoFile(&path, false)` once and keep the resulting player in the screen model. Attach that instance to a single [VideoView](/en/sdk/std/ui/video/#item-VideoView). The view has no built-in controls.
 
 <<< @/../examples/main/video-view.te{te}
 
@@ -26,7 +26,7 @@ Use [presentVideoFile](/en/sdk/std/media/video/player/#item-presentVideoFile) or
 
 ## Read parts on demand
 
-**On `main`.** [verifiedVideoSource](/en/sdk/std/media/video/ranges/#item-verifiedVideoSource) takes the object length, part size, a digest list and a reader. The example uses a single digest fixed in advance for the sample clip. An in-memory reader stands in for the transport.
+[verifiedVideoSource](/en/sdk/std/media/video/ranges/#item-verifiedVideoSource) takes the object length, part size, a digest list and a reader. The example uses a single digest fixed in advance for the sample clip. An in-memory reader stands in for the transport.
 
 <<< @/../examples/main/video-range-test.te{te}
 
@@ -44,7 +44,7 @@ Both anchors passed to [videoClock](/en/sdk/std/media/video/clock/#item-videoClo
 
 ### Replay after the end
 
-**On `main`.** Supply host times as `i64`. Convert an `int` to `i64` before multiplying seconds by a million. The player validates timestamps at construction and uses binary search for each selection. Seek through the owner of the queue. Seeking through the clock alone invalidates queued frames.
+Supply host times as `i64`. Convert an `int` to `i64` before multiplying seconds by a million. The player validates timestamps at construction and uses binary search for each selection. Seek through the owner of the queue. Seeking through the clock alone invalidates queued frames.
 
 <<< @/../examples/main/video-seek-test.te{te}
 

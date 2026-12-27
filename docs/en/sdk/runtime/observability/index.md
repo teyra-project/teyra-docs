@@ -38,7 +38,7 @@ Redaction matches field names case-insensitively. Defaults include `token` and `
 
 ## Isolate nested work
 
-**Main branch.** `clear()` hides the current trace in the nested scope. On return, the outer trace is visible again. Changing sampling preserves the [W3C random trace ID flag](https://www.w3.org/TR/trace-context-2/#random-trace-id-flag). In Preview 0.106.0-preview.6, `clear()` leaves the visible context unchanged and `withSampling` discards the second bit.
+`clear()` hides the current trace in the nested scope. On return, the outer trace is visible again. Changing sampling preserves the [W3C random trace ID flag](https://www.w3.org/TR/trace-context-2/#random-trace-id-flag).
 
 <<< @/../examples/main/trace-scope-test.te{te}
 

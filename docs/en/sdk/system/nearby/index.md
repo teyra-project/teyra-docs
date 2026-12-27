@@ -12,7 +12,7 @@ Devices are keyed by `id`. A second advertisement updates the signal level. A se
 
 ## Read battery level over BLE
 
-A GATT service groups characteristics. Each has a UUID and supported operations. Declare a battery level that supports reads and notifications. [bleGattSessionPlan](/en/sdk/std/system/nearby/platform/#item-bleGattSessionPlan) takes between 1 and 32 characteristics. This example for `main` substitutes a port that reports 82% battery.
+A GATT service groups characteristics. Each has a UUID and supported operations. Declare a battery level that supports reads and notifications. [bleGattSessionPlan](/en/sdk/std/system/nearby/platform/#item-bleGattSessionPlan) takes between 1 and 32 characteristics. This example substitutes a port that reports 82% battery.
 
 <<< @/../examples/main/gatt-battery-test.te{te}
 
@@ -20,14 +20,14 @@ In an app, supply a [NearbyIoPort](/en/sdk/std/system/nearby/platform/#item-Near
 
 - `read(uuid, maximum)` takes a limit of 0 to 4096 bytes. The reply can be shorter. Check its length against the sensor format before indexing.
 - `write` returns the actual number of bytes written. For a partial write, send the remainder. If the driver returns zero, break the loop and handle the lack of progress.
-- On `main`, writes in a session share an 8 MiB budget. `transferred()` counts bytes written. The limit is checked before calling the port.
-- `lost` disables further data exchange. On `main` call `close` even after losing connectivity. Retry closing if the driver fails. Wait for each port operation to finish before starting another on the same session.
+- Writes in a session share an 8 MiB budget. `transferred()` counts bytes written. The limit is checked before calling the port.
+- `lost` disables further data exchange. Call `close` even after losing connectivity. Retry closing if the driver fails. Wait for each port operation to finish before starting another on the same session.
 
 If another driver moves the bytes, [peripheralConnection](/en/sdk/std/system/nearby/#item-peripheralConnection) can track a separate budget. Pass the block length and cancellation flag to `transfer`. The driver performs the wire or radio transfer.
 
 ## Read an NFC tag
 
-`decodeNdefRecord` on `main` takes the format, type and payload of **one** record. Here `84` is the code for T, `2` is the length of the language code `en`, and the remaining bytes spell `Cat`.
+`decodeNdefRecord` takes the format, type and payload of **one** record. Here `84` is the code for T, `2` is the length of the language code `en`, and the remaining bytes spell `Cat`.
 
 <<< @/../examples/main/nfc-text-test.te{te}
 
@@ -43,13 +43,13 @@ Serial plans accept 300–4,000,000 baud, 5–8 data bits, 1 or 2 stop bits and 
 
 ## Broadcast a BLE beacon on Windows
 
-A beacon can carry a format version and a sequence number in two bytes. Manufacturer-specific data needs a company identifier assigned to your organization. Pass it separately from the payload. [Windows reserves the local name sections](https://learn.microsoft.com/en-us/uwp/api/windows.devices.bluetooth.advertisement.bluetoothleadvertisementpublisher?view=winrt-26100) for the system, so on `main` publishing a name with `windowsBleAdvertisementPublisherStart` returns `Err`.
+A beacon can carry a format version and a sequence number in two bytes. Manufacturer-specific data needs a company identifier assigned to your organization. Pass it separately from the payload. [Windows reserves the local name sections](https://learn.microsoft.com/en-us/uwp/api/windows.devices.bluetooth.advertisement.bluetoothleadvertisementpublisher?view=winrt-26100) for the system, so publishing a name with `windowsBleAdvertisementPublisherStart` returns `Err`.
 
 <<< @/../examples/main/windows-ble-test.te{te}
 
 The test uses deliberately invalid IDs and leaves the radio off. To transmit, run `startBeacon` with your own ID on a thread where [WinRT is initialized](/sdk/std/interop/winrt/#item-roInitialize). The [publisher](/sdk/std/system/nearby/windows/#item-windowsBleManufacturerStart) accepts 1–27 payload bytes. While the radio is pending, `active()` returns `false`. The task loop stops this beacon after three seconds. If the screen closes earlier, call `close()` before leaving WinRT. Repeated calls are safe.
 
-To exchange data with a known device over [GATT](/sdk/std/system/nearby/windows/#item-windowsGattOpen), supply its 48-bit address and full service and characteristic UUIDs. On `main` the timeout of 100–60,000 ms applies separately to device lookup, each read and each write. The `transferred()` counter increases only on successful transfers. Subscriptions require a host event handler.
+To exchange data with a known device over [GATT](/sdk/std/system/nearby/windows/#item-windowsGattOpen), supply its 48-bit address and full service and characteristic UUIDs. The timeout of 100–60,000 ms applies separately to device lookup, each read and each write. The `transferred()` counter increases only on successful transfers. Subscriptions require a host event handler.
 
 ## Open a device
 

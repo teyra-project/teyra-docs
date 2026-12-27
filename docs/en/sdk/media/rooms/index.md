@@ -16,13 +16,13 @@ In [`RtcSfuEndpointBridge.forward`](/en/sdk/std/webrtc/sfu_endpoint/#item-RtcSfu
 
 ## Retry only pending messages
 
-**Main branch.** Storage temporarily declined the second message. The first was already acknowledged, so the retry expects the second one immediately.
+Storage temporarily declined the second message. The first was already acknowledged, so the retry expects the second one immediately.
 
 <<< @/../examples/main/rtc-queue-test.te{te}
 
 `Ok(false)` pauses processing normally. `Err` reports a reason. In both cases the [server queue](/en/sdk/std/webrtc/server/endpoint/) retains the current item. [`RtcPeerPump`](/en/sdk/std/webrtc/server/peer/) reads from a native session before invoking the handler. Save that message to a queue if retries are required.
 
-**Types on main.** Cumulative SFU counters and aggregate `queuedBytes` across all participants use `i64`. `RtcServerEndpoint.close` and `RtcSfuEndpointBridge.close` return the total released byte count as `i64`. Preview 0.106.0-preview.6 uses `int` here. To migrate, let the result type be inferred and convert another variable with `i64(x)` before arithmetic. Individual packet sizes still use `int`.
+**Byte counts.** Cumulative SFU counters, aggregate `queuedBytes`, and the values returned by `RtcServerEndpoint.close` and `RtcSfuEndpointBridge.close` use `i64`. Let the compiler infer the result type. Convert the other operand with `i64(x)` before arithmetic. Individual packet sizes still use `int`.
 
 ## Mix two voices
 

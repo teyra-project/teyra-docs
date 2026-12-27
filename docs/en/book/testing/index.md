@@ -80,17 +80,13 @@ tests/prices-test.te  lines 7/8 (87.5%)  branches 14/30 (46.7%)
 
 Why are there so many branches for one subtraction? In `files[]` find the object whose `path` ends in `prices-test.te`. Its `lines[]` contains entries for both `discounted` and the generated `__teyra_test_main` function. To see whether the calculation ran, look for `function` equal to `discounted` and `hits > 0`. The `totals` field also includes SDK modules, so the overall percentages vary by version. Use the same approach to find `roundTrip` in the second report, `calendar-coverage.json`.
 
-On `main` with the coverage merge fix, run the two files together.
+Run the two files together to produce one coverage report.
 
 ~~~bash
 teyra test tests --coverage --jobs 1 --coverage-report suite-coverage.json
 ~~~
 
 Both files should appear in `suite-coverage.json`. For each one, compare `line_hits`, `line_total`, `branch_hits` and `branch_total` with its individual report. To read a report in Teyra, use [`loadCoverageReport`](/en/sdk/std/testing/coverage/#item-loadCoverageReport).
-
-::: warning Preview 6
-In `v0.106.0-preview.6` both tests pass, but merging this pair of files exits with status `1` and the message `coverage dump branch metadata changed between children`. Use the two separate calls above.
-:::
 
 ## Check and format a program
 

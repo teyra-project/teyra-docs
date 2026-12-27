@@ -2,7 +2,7 @@
 
 ## A profile composed from fields
 
-In the `main` SDK [form](/en/sdk/std/forms/#item-form) infers the value type from a field description. Start a toggle with `false`. For the first and last names, configure a shared normalizer and rule through [fieldType](/en/sdk/std/forms/#item-fieldType), then create **two instances**. They share the rules and keep separate values and errors.
+SDK [form](/en/sdk/std/forms/#item-form) infers the value type from a field description. Start a toggle with `false`. For the first and last names, configure a shared normalizer and rule through [fieldType](/en/sdk/std/forms/#item-fieldType), then create **two instances**. They share the rules and keep separate values and errors.
 
 <<< @/../examples/main/form-profile-test.te{te}
 
@@ -15,7 +15,7 @@ In the `main` SDK [form](/en/sdk/std/forms/#item-form) infers the value type fro
 
 ## A standalone field and asynchronous validation
 
-Use `createField` for a standalone field object. `fill` edits its value, `touch` marks interaction and `validate` runs validation. The next example runs on Preview too.
+Use `createField` for a standalone field object. `fill` edits its value, `touch` marks interaction and `validate` runs validation.
 
 <<< @/../examples/form-field.te{te}
 

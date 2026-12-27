@@ -17,7 +17,7 @@ The program prints `Ready` and exits with code `0`. Follow the execution in orde
 
 Marking a function `async` does not create a separate thread for a long computation. A large synchronous loop makes other tasks on the same executor wait.
 
-**Check the version difference.** Temporarily remove `await` before `report()`. In Preview 6, this program passes the check and exits without printing `Ready`. In `main`, the compiler reports `unused Future`. Explicitly discarding the result with `const _ = report()` also lets `main` exit without waiting. Restore `await`.
+**Try dropping `await`.** Remove `await` before `report()`. The compiler reports `unused Future`. Writing `const _ = report()` explicitly discards the result, so `main` can exit before the message appears. Restore `await` to make the program wait for `Ready`.
 
 ## 2. Unwrap two layers of results
 

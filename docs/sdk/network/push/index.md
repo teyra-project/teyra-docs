@@ -30,7 +30,7 @@
 
 ## Что означает ответ
 
-На `main` используйте [`classify`](/sdk/std/notifications/push/provider/#item-PushTransportResponse.classify) с провайдером отправки. Ошибка `INVALID_ARGUMENT` может относиться к телу сообщения. [Рекомендации FCM по токенам](https://firebase.google.com/docs/cloud-messaging/manage-tokens) объясняют, когда можно удалять регистрацию.
+Используйте [`classify`](/sdk/std/notifications/push/provider/#item-PushTransportResponse.classify) с провайдером отправки. Ошибка `INVALID_ARGUMENT` может относиться к телу сообщения. [Рекомендации FCM по токенам](https://firebase.google.com/docs/cloud-messaging/manage-tokens) объясняют, когда можно удалять регистрацию.
 
 <<< @/../examples/main/push-response-test.te{te}
 
@@ -43,7 +43,7 @@
 
 ## Подключение к серверу
 
-1. Загрузите настройки через [`loadPushBackendConfig`](/sdk/std/notifications/push/backend/config/#item-loadPushBackendConfig). Ключи провайдеров остаются на сервере. Для сетевой отправки используйте `main`, где подписываются кодированные сегменты [JWS](https://www.rfc-editor.org/rfc/rfc7515.html#section-5.1). Старый Preview 6 собирал неверный формат.
+1. Загрузите настройки через [`loadPushBackendConfig`](/sdk/std/notifications/push/backend/config/#item-loadPushBackendConfig). Ключи провайдеров остаются на сервере. При отправке SDK подписывает закодированные [сегменты JWS](https://www.rfc-editor.org/rfc/rfc7515.html#section-5.1).
 2. Создайте [сервис из настроек](/sdk/std/notifications/push/backend/service/#item-pushBackendServiceFromConfig) либо [сервис с владельцем SQLite](/sdk/std/notifications/push/backend/sqlite/#item-openSqlitePushBackend). Во втором случае сохраните `store` и закройте после остановки обработчика.
 3. Подключите [маршруты](/sdk/std/notifications/push/backend/routes/#item-mountPushBackendRoutes) под авторизацией приложения. Для `POST /push/tokens/register` и `POST /push/tokens/unregister` сверьте аккаунт с сессией. `POST /push/send` ограничьте доверенными отправителями.
 4. Маршрут отправки ставит задачу в очередь. Вызывайте `deliverDue` в серверном цикле и проверяйте `outcomes().recent(limit)`. Для разовой попытки используйте `deliver`.

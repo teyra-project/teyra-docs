@@ -12,7 +12,7 @@ For a deferred reply, save both `name()` and `generation()`. After a restart the
 
 ## Tie permission requests to the app phase
 
-The [mobile host](/en/sdk/std/system/host/mobile/#item-sdkHost) requires an `Active` phase for a permission prompt. Keep the token until the OS responds. The adapter uses the request ID for cancellation, while the token associates the reply with a particular attempt. In this `main` test, termination cancels request 17.
+The [mobile host](/en/sdk/std/system/host/mobile/#item-sdkHost) requires an `Active` phase for a permission prompt. Keep the token until the OS responds. The adapter uses the request ID for cancellation, while the token associates the reply with a particular attempt. In this test, termination cancels request 17.
 
 <<< @/../examples/main/host-termination-test.te{te}
 

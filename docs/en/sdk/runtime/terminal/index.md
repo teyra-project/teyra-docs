@@ -2,7 +2,7 @@
 
 When a command writes JSON or tabular data for another process, keep its result on `stdout` and direct progress to `stderr`. Start with [CLI argument parsing](/en/book/cli/). Here we add and test output, line editing and cell updates.
 
-On `main`, declare a required directory and an optional port with [`command`](/en/sdk/std/console/commands/). In the test, `serve public` uses port `8080` and `serve -p 3000 public` overrides it with `3000`.
+Declare a required directory and an optional port with [`command`](/en/sdk/std/console/commands/). In the test, `serve public` uses port `8080` and `serve -p 3000 public` overrides it with `3000`.
 
 ## Report progress
 

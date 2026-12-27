@@ -28,7 +28,7 @@ Pass the base size in JSX. `Text` and `Button` already multiply it by `typograph
 
 ## Measure the resulting heading
 
-**On `main`.** Import `style` from [`std/ui/styles`](/en/sdk/std/ui/styles/). Define the size, font weight, letter spacing and minimum line height together. `theme.text` resolves where the node is built, so one stylesheet can serve different providers.
+Import `style` from [`std/ui/styles`](/en/sdk/std/ui/styles/). Define the size, font weight, letter spacing and minimum line height together. `theme.text` resolves where the node is built, so one stylesheet can serve different providers.
 
 <<< @/../examples/main/type-scale-test.te{te}
 

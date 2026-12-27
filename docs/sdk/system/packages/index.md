@@ -6,7 +6,7 @@
 
 ## Проверить политику без установки
 
-[StagedUpdate](/sdk/std/system/install/#item-StagedUpdate.make) моделирует этапы установки. `make` проверяет идентификатор приложения, режим распространения, версии и поля манифеста. В `main` версии `1.0` и `1.0.0` считаются равными. Переход требует увеличения версии.
+[StagedUpdate](/sdk/std/system/install/#item-StagedUpdate.make) моделирует этапы установки. `make` проверяет идентификатор приложения, режим распространения, версии и поля манифеста. Версии `1.0` и `1.0.0` считаются равными. Переход требует увеличения версии.
 
 <<< @/../examples/main/package-rollback-test.te{te}
 
@@ -14,7 +14,7 @@
 
 ## Подготовить загрузку
 
-Пример для `main` соединяет системные операции и создаёт [SystemUpdatePipeline](/sdk/std/system/install/platform/#item-systemUpdatePipeline). Хост передаёт политику доверия, пути и описание релиза. Для отделённой подписи используйте CMS или OpenPGP. Пакеты со встроенной подписью проверяются через [verifyNativeSignedPackage](/sdk/std/system/install/native/#item-verifyNativeSignedPackage).
+Пример соединяет системные операции и создаёт [SystemUpdatePipeline](/sdk/std/system/install/platform/#item-systemUpdatePipeline). Хост передаёт политику доверия, пути и описание релиза. Для отделённой подписи используйте CMS или OpenPGP. Пакеты со встроенной подписью проверяются через [verifyNativeSignedPackage](/sdk/std/system/install/native/#item-verifyNativeSignedPackage).
 
 <<< @/../examples/main/install-package.te{te}
 
@@ -22,7 +22,7 @@
 
 ## Применить и проверить
 
-Вызывайте `run()` один раз вне потока интерфейса. На `main` установщик получает путь от `finish`. Адрес загрузки остаётся в `artifact.url`. Вариант `run(bool)` из Preview также использует фактический результат `installer.activate`. Переданный флаг на результат не влияет.
+Вызовите `run()` один раз вне потока интерфейса. Установщик получит локальный путь от `finish`. Адрес загрузки останется в `artifact.url`. Прежде чем сообщить об успехе, проверьте результат активации.
 
 | Этап | Что делает SDK | Что может сделать приложение |
 | --- | --- | --- |

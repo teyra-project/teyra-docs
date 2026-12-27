@@ -8,7 +8,7 @@ Input arrives as events, simulation advances in steps, and the window presents f
 
 <<< @/../examples/main/game-time-test.te{te}
 
-This test covers a fix on `main`. In Preview 6 the counter stayed at one after the first frame. On `main` the returned frame index starts at zero and `frameIndex()` reports the next index. The `behind` flag requires a gap of strictly more than two target periods.
+The returned frame index starts at zero and `frameIndex()` reports the next index. The `behind` flag requires a gap of strictly more than two target periods.
 
 For fixed-step physics, accumulate time, simulate in 20 ms steps and carry the remainder forward. Cap the steps per frame so that a long debugger pause cannot starve input.
 

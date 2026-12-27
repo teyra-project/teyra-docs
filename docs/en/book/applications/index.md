@@ -1,6 +1,6 @@
 # From a program to an app
 
-Build a counter window. Pressing `+1` should change the label from `Count: 0` to `Count: 1`. To test this without a mouse or a screen, separate the data from the view and send the action to the button in a test. This example uses APIs shared by Preview 6 and `main`.
+Build a counter window. Pressing `+1` should change the label from `Count: 0` to `Count: 1`. To test this without a mouse or a screen, separate the data from the view and send the action to the button in a test.
 
 ## 1. Keep the generated entry point
 

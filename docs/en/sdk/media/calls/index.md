@@ -10,11 +10,11 @@ The [coordinator](/en/sdk/std/calls/multi_device/) holds registrations, calls an
 
 `pendingDeliveries` leaves messages queued. The example uses `ack` to represent completed delivery to the phone. In a sender, call it after the selected transport confirms delivery. Another answer from the laptop returns `Replay`. A competing answer from the phone yields `AlreadyAnswered`.
 
-**Main branch.** The coordinator retires obsolete `Ring` messages once a decision is made. When the new messages do not fit the 1024-entry queue, the operation fails. Failed fan-out preserves the call state and sequence cursor. Drain some pending deliveries and retry.
+The coordinator retires obsolete `Ring` messages once a decision is made. When the new messages do not fit the 1024-entry queue, the operation fails. Failed fan-out preserves the call state and sequence cursor. Drain some pending deliveries and retry.
 
 ## Stop ringing on time
 
-**Main branch.** The same deadline has two roles. Once it arrives, a normal invitation is invalid and `Expired` becomes applicable. An event with a different identity or deadline cannot end this invitation.
+The same deadline has two roles. Once it arrives, a normal invitation is invalid and `Expired` becomes applicable. An event with a different identity or deadline cannot end this invitation.
 
 <<< @/../examples/main/calls-expiry-test.te{te}
 

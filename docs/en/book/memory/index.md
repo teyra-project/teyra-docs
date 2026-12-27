@@ -20,15 +20,15 @@ A regular field gets its role from its type. The explicit `owns`, `borrow`, `bor
 
 `take` accepts a mutable `Owned<T> | null` place, returns its payload as `T | null`, and writes `null` back to the field. You can borrow the field immediately to check it. This example prints `42` followed by `cleared`.
 
-::: warning Choose the right version
-Run the next example on `main` with the `take` fix. On `v0.106.0-preview.6`, the borrowing `match` immediately after extraction crashes this program. Use the second example below on that version.
+::: tip Before Preview 7
+Preview 7 fixes a crash in Preview 6 when a borrowing `match` reads a nullable field immediately after `take`. Update with `teyra self-update` or use the `replace` example below on Preview 6.
 :::
 
 <<< @/../examples/main/take-owned-field.te{te}
 
 ### Keep the previous owner
 
-If you want the `Owned<Entry>` itself, swap `null` into the slot with `replace`. Its result has the same type as the field. The first branch now matches `Owned<Entry>` where `take` produced `Entry`. In both cases the second `match` observes an empty field. This version was tested on both Preview and `main`.
+If you want the `Owned<Entry>` itself, swap `null` into the slot with `replace`. Its result has the same type as the field. The first branch now matches `Owned<Entry>` where `take` produced `Entry`. In both cases the second `match` observes an empty field.
 
 <<< @/../examples/replace-owned-field.te{te}
 
@@ -93,4 +93,4 @@ A capacity-one pool must reuse the same index for its next object. The test deli
 
 **Exercise.** Remove `clone` from `release(clone(first))`. The compiler will stop at the next use of the moved `first`. Restore the copy. Now the pool performs its generation check. These checks run at different stages.
 
-In `main` independent `FixedAllocator.open` calls are distinct even with identical domain and token values. Copies of one allocator continue to share its storage. A `CheckedSlice.subslice` can have weaker alignment after an offset. For example, a one-byte shift from an 8-byte-aligned start guarantees only 1-byte alignment.
+Independent `FixedAllocator.open` calls are distinct even with identical domain and token values. Copies of one allocator continue to share its storage. A `CheckedSlice.subslice` can have weaker alignment after an offset. For example, a one-byte shift from an 8-byte-aligned start guarantees only 1-byte alignment.

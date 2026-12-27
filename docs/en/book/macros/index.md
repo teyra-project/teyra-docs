@@ -1,6 +1,6 @@
 # Macros and generated declarations
 
-A function is enough to double a number. Use a macro when the syntax of the argument matters or when you want to declare a type and its methods together. We will see how expansion affects the number of calls, compiler diagnostics, and JSON decoding. The examples work in Preview 6 and `main`.
+A function is enough to double a number. Use a macro when the syntax of the argument matters or when you want to declare a type and its methods together. We will see how expansion affects the number of calls, compiler diagnostics, and JSON decoding.
 
 ## 1. Count how often an argument runs
 

@@ -6,7 +6,7 @@ This chapter covers replacing a desktop application package. For code running in
 
 ## Test policy without installing
 
-[StagedUpdate](/en/sdk/std/system/install/#item-StagedUpdate.make) models installation stages. `make` checks application identity, distribution mode, versions and manifest fields. On `main`, `1.0` and `1.0.0` compare equal. An update must advance the version.
+[StagedUpdate](/en/sdk/std/system/install/#item-StagedUpdate.make) models installation stages. `make` checks application identity, distribution mode, versions and manifest fields. `1.0` and `1.0.0` compare equal. An update must advance the version.
 
 <<< @/../examples/main/package-rollback-test.te{te}
 
@@ -14,7 +14,7 @@ Here `true` and `false` simulate host replies. A rejected signature leaves the p
 
 ## Prepare the download
 
-This `main` example connects native operations to create a [SystemUpdatePipeline](/en/sdk/std/system/install/platform/#item-systemUpdatePipeline). The host supplies trust policy, paths and release details. Use CMS or OpenPGP for a detached signature. Use [verifyNativeSignedPackage](/en/sdk/std/system/install/native/#item-verifyNativeSignedPackage) for packages with embedded signatures.
+This example connects native operations to create a [SystemUpdatePipeline](/en/sdk/std/system/install/platform/#item-systemUpdatePipeline). The host supplies trust policy, paths and release details. Use CMS or OpenPGP for a detached signature. Use [verifyNativeSignedPackage](/en/sdk/std/system/install/native/#item-verifyNativeSignedPackage) for packages with embedded signatures.
 
 <<< @/../examples/main/install-package.te{te}
 
@@ -22,7 +22,7 @@ Reserve a dedicated download path in `options.artifactPath` before calling this 
 
 ## Apply and confirm
 
-Call `run()` once off the UI thread. On `main` the installer gets the path from `finish`. The download URL remains in `artifact.url`. The Preview form `run(bool)` also uses the actual `installer.activate` result. The supplied flag has no effect.
+Call `run()` once off the UI thread. The installer receives the local path returned by `finish`. The download URL stays in `artifact.url`. Check the result of activation before reporting success.
 
 | Stage | SDK behavior | Application action |
 | --- | --- | --- |

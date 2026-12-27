@@ -2,7 +2,7 @@
 
 Build a program that prints one line. First run it with `teyra run`, then produce an executable you can launch directly.
 
-The shared examples in these chapters work on **Release Preview 0.106.0** (`v0.106.0-preview.6`) and builds from the `main` branch. If you're using Preview, skip sections marked **main only**. The function named `main` exists in both versions.
+The examples use **Teyra Release Preview 7** (`v0.106.0-preview.7`). If you already have Teyra installed, run `teyra self-update` before starting. The [SDK](/en/sdk/) lists the imports, signatures and supported platforms for each library.
 
 ## 1. Check your tools
 

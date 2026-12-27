@@ -18,20 +18,20 @@ The test displays no banner. To survive a restart, persist the request and resto
 
 ## Delivery time
 
-On `main` you can inspect a [transport plan](/en/sdk/std/notifications/actions/#item-notificationTransportPlan) for another OS from your development machine. Supply Unix time in milliseconds and the interval in seconds.
+You can inspect a [transport plan](/en/sdk/std/notifications/actions/#item-notificationTransportPlan) for another OS from your development machine. Supply Unix time in milliseconds and the interval in seconds.
 
 <<< @/../examples/main/notifications-plan-test.te{te}
 
 Android uses `triggerAtMillis` as the absolute [RTC_WAKEUP](https://developer.android.com/reference/android/app/AlarmManager#RTC_WAKEUP) time. Apple uses the relative `delaySeconds` field. The optional `expiresAtMillis` sets the validity boundary. Planning rejects delivery at or after expiration.
 
-| Transport on main | Immediate | Interval | Host requirements |
+| Transport | Immediate | Interval | Host requirements |
 | --- | --- | --- | --- |
 | macOS and iOS | Yes | Once | App bundle, UserNotifications permission and action categories |
 | Android | Yes | Once | Channel, Java host classes and receiver. If exact alarms are unavailable, the OS chooses a time within its available window |
 | Windows | Yes | App-managed | A registered AppUserModelID |
 | Linux | Yes | App-managed | Session bus and notification service |
 
-Resolve a calendar request or repeat into the next occurrence in the relevant [time zone](/en/sdk/system/time/). For an immediate-only transport, wait in the application and submit a request with `notificationImmediateTrigger()`. Preview 6 has known scheduling errors on this path.
+Resolve a calendar request or repeat into the next occurrence in the relevant [time zone](/en/sdk/system/time/). For an immediate-only transport, wait in the application and submit a request with `notificationImmediateTrigger()`.
 
 ## Installing an app host
 

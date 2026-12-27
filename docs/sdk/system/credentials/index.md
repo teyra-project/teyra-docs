@@ -19,13 +19,13 @@
 
 <<< @/../examples/auth-outcome-test.te{te}
 
-Лишь `SystemAuthOutcome.Success` означает успешное подтверждение. `Ok` также оборачивает отказ, отмену и блокировку. Для нескольких попыток создайте [systemAuthSession](/sdk/std/system/credentials/platform/#item-systemAuthSession) с лимитом от 1 до 5. В `main` отмена и блокировка завершают проверку. Если пользователь закрыл окно, `close()` не даст позднему ответу изменить решение.
+Лишь `SystemAuthOutcome.Success` означает успешное подтверждение. `Ok` также оборачивает отказ, отмену и блокировку. Для нескольких попыток создайте [systemAuthSession](/sdk/std/system/credentials/platform/#item-systemAuthSession) с лимитом от 1 до 5. Отмена и блокировка завершают проверку. Если пользователь закрыл окно, `close()` не даст позднему ответу изменить решение.
 
 На Android используйте [beginAndroidSystemAuth](/sdk/std/system/credentials/android/#item-beginAndroidSystemAuth) с идентификатором запроса и поколением Activity. На Linux для системного подтверждения понадобится собственный обработчик.
 
 ## Войти по ключу доступа
 
-[PasskeySession](/sdk/std/system/credentials/#item-passkeySession) отслеживает один локальный запрос. В тесте сервер разрешил ключ `b2Fr`, а ответ относится к `ZWxt`. В `main` такой запрос переходит в `Failed`. Время отсчитывается от создания сеанса по одним часам в миллисекундах.
+[PasskeySession](/sdk/std/system/credentials/#item-passkeySession) отслеживает один локальный запрос. В тесте сервер разрешил ключ `b2Fr`, а ответ относится к `ZWxt`. Такой запрос переходит в `Failed`. Время отсчитывается от создания сеанса по одним часам в миллисекундах.
 
 <<< @/../examples/main/passkey-lifecycle-test.te{te}
 

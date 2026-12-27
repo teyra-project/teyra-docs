@@ -8,7 +8,7 @@
 
 <<< @/../examples/watch-motion.te{te}
 
-Значение `sample.y` приходит в единицах `g`. Чтобы получить ускорение по этой оси в м/с², умножьте его на `9.80665`. Например, для `0.5` получится примерно 4,90 м/с². В `main` функция [`unitFor(SensorKind.Accelerometer)`](/sdk/std/ui/sensor_policy/#item-unitFor) возвращает `SensorUnit.StandardGravity`. В Preview 6 она ошибочно указывает м/с². Коэффициент нужен только для отдельного потока акселерометра. В `deviceMotion()` векторы `gravity`, `acceleration` и `accelerationIncludingGravity` уже выражены в м/с².
+Значение `sample.y` приходит в единицах `g`. Чтобы получить ускорение по этой оси в м/с², умножьте его на `9.80665`. Например, для `0.5` получится примерно 4,90 м/с². Функция [`unitFor(SensorKind.Accelerometer)`](/sdk/std/ui/sensor_policy/#item-unitFor) возвращает `SensorUnit.StandardGravity`. Коэффициент нужен только для отдельного потока акселерометра. В `deviceMotion()` векторы `gravity`, `acceleration` и `accelerationIncludingGravity` уже выражены в м/с².
 
 Для вывода последнего значения в интерфейсе можно читать сигнал `data`, для обработки каждого полученного измерения подходит событие `samples`. Ошибка уже запущенного источника приходит в `errors`. Ошибки уведомления подписчиков доступны отдельно в `notificationErrors`.
 

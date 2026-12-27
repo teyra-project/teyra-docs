@@ -14,11 +14,11 @@ The test measurer assigns each ASCII character half the font size. With 80 units
 
 ## What the reader sees
 
-Directives start disabled. Set `limits.directives` when parsing a document that supports spoilers. In `main` the collapsed layout uses the same document as [markdownPlainText](/en/sdk/std/media/markdown/#item-markdownPlainText) and [markdownLinks](/en/sdk/std/media/markdown/#item-markdownLinks). Revealing a spoiler affects layout. To navigate links in the revealed part, consult inline runs in the original blocks.
+Directives start disabled. Set `limits.directives` when parsing a document that supports spoilers. The collapsed layout uses the same document as [markdownPlainText](/en/sdk/std/media/markdown/#item-markdownPlainText) and [markdownLinks](/en/sdk/std/media/markdown/#item-markdownLinks). Revealing a spoiler affects layout. To navigate links in the revealed part, consult inline runs in the original blocks.
 
 <<< @/../examples/main/markdown-preview-test.te{te}
 
-For a concealed card in Preview 6, use `markdownPlainText`. The source still exists on the client. Spoilers affect presentation. Your application controls access to the data itself.
+The source still exists on the client. Spoilers affect presentation. Your application controls access to the data itself.
 
 | [markdownLimits](/en/sdk/std/media/markdown/#item-markdownLimits) setting | Default ceiling |
 | --- | ---: |
@@ -27,11 +27,11 @@ For a concealed card in Preview 6, use `markdownPlainText`. The source still exi
 | `maxInlines` | 16,384 inline runs across the document |
 | `maxLinkBytes` | 2,048 UTF-8 bytes per destination |
 
-In `main` text and link limits count UTF-8 bytes. A code block including the newline before the closing fence can take up to 256 KiB. [formatMarkdownCodeBlock](/en/sdk/std/media/markdown/#item-formatMarkdownCodeBlock) chooses a fence that survives markers inside the sample. Links accept `https://`, `mailto:` and `#fragments`. Decide which destinations your app may open. Raw HTML remains text. Image syntax returns an error.
+Text and link limits count UTF-8 bytes. A code block including the newline before the closing fence can take up to 256 KiB. [formatMarkdownCodeBlock](/en/sdk/std/media/markdown/#item-formatMarkdownCodeBlock) chooses a fence that survives markers inside the sample. Links accept `https://`, `mailto:` and `#fragments`. Decide which destinations your app may open. Raw HTML remains text. Image syntax returns an error.
 
 ## Font metrics
 
-[textShapingBackend](/en/sdk/std/media/text_shaping/#item-textShapingBackend) maps OS names to engine families. On Linux and Windows, try [openTextShaper](/en/sdk/std/media/text_shaping/#item-openTextShaper) with the intended family. In `main` it needs Pango, PangoCairo and GObject.
+[textShapingBackend](/en/sdk/std/media/text_shaping/#item-textShapingBackend) maps OS names to engine families. On Linux and Windows, try [openTextShaper](/en/sdk/std/media/text_shaping/#item-openTextShaper) with the intended family. It needs Pango, PangoCairo and GObject.
 
 1. Pass the full text and a size from 1 to 256 pixels to `measure`.
 2. Convert pixel widths and heights to UI units. At scale 2, 144 pixels span 72 logical units.
@@ -50,7 +50,7 @@ Save the [two-page PDF](/examples/assets/two-page-rgb.pdf) at `examples/assets/t
 | Platform | How to check support |
 | --- | --- |
 | macOS and iOS | [pdfProviderStatus](/en/sdk/std/media/pdf/provider/#item-pdfProviderStatus) identifies CoreGraphics. |
-| Linux and Windows | In `main` the same call probes all PDFium entry points used here. Point `TEYRA_PDFIUM_LIBRARY` at a trusted installed provider if needed. |
+| Linux and Windows | The same call probes all PDFium entry points used here. Point `TEYRA_PDFIUM_LIBRARY` at a trusted installed provider if needed. |
 | Android | [pdfPreviewAvailable](/en/sdk/std/media/pdf/preview/#item-pdfPreviewAvailable) checks the preview service. Own the task on the UI thread. Cancellation releases the service and temporary files. |
 
 Install the library before starting the program. If the host also uses [PDFium](https://pdfium.googlesource.com/pdfium/+/main/public/fpdfview.h), coordinate instance ownership and serialize calls. Synchronous page rendering can delay input. Keep finished thumbnails in a [bounded cache](/en/sdk/state/cache/).

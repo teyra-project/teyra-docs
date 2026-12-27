@@ -18,7 +18,7 @@
 
 Адаптер принимает самостоятельный статический SVG. Внутренние ссылки вроде `#shape` допустимы, внешние ресурсы и циклы отклоняются. Максимум 1 МиБ исходника, 8 192 пикселя по стороне и 64 МиБ RGBA8. Передайте меньшие бюджеты для миниатюр. Программный холст ThorVG выполняет работу на CPU. Для повторного показа сохраните результат по ключу из содержимого, размера и масштаба или используйте [svgImageView](/sdk/std/media/svg/ui/#item-svgImageView).
 
-Для проверки пикселей нужен закреплённый архив ThorVG. На Apple Silicon в Preview 6 версия платформы должна совпадать с архивом. Команда для проверенного архива macOS 26 выглядит так.
+Для проверки пикселей нужен архив ThorVG. На Apple Silicon укажите целевую версию macOS, совместимую с архивом. Команда ниже рассчитана на сборку для macOS 26.
 
 ```sh
 teyra test svg-pixels-test.te --target arm64-apple-macosx26.0.0 --memory-check
@@ -36,7 +36,7 @@ teyra test svg-pixels-test.te --target arm64-apple-macosx26.0.0 --memory-check
 | 16 667 | 0 | `duplicate` позволяет оставить готовый растр. |
 | 50 000 | 1 | С последнего вызова прошло два интервала обновления. Один пропущен. |
 
-На настольной системе загрузите реальную шкалу через [inspectLottieTimeline](/sdk/std/media/lottie/player/#item-inspectLottieTimeline) из `main`. Если композиция ссылается на картинки, подготовьте JSON один раз с [prepareLottieWithAssets](/sdk/std/media/lottie/#item-prepareLottieWithAssets). Передайте данные изображений явно. Для нового индекса вызовите [renderLottieFrame](/sdk/std/media/lottie/#item-renderLottieFrame). Используйте номер кадра, размер и идентификатор композиции как ключ кэша. Повторное создание холста ради того же кадра обычно дороже проверки индекса.
+На настольной системе загрузите реальную шкалу через [inspectLottieTimeline](/sdk/std/media/lottie/player/#item-inspectLottieTimeline). Если композиция ссылается на картинки, подготовьте JSON один раз с [prepareLottieWithAssets](/sdk/std/media/lottie/#item-prepareLottieWithAssets). Передайте данные изображений явно. Для нового индекса вызовите [renderLottieFrame](/sdk/std/media/lottie/#item-renderLottieFrame). Используйте номер кадра, размер и идентификатор композиции как ключ кэша. Повторное создание холста ради того же кадра обычно дороже проверки индекса.
 
 ### Единицы времени
 
@@ -50,7 +50,7 @@ teyra test svg-pixels-test.te --target arm64-apple-macosx26.0.0 --memory-check
 
 При переходе с `observe` на `tick` делите абсолютную отметку на 1 000. Если `tick` уже продвинул ролик, второй вызов `advance` с тем же интервалом удвоит скорость. После перемотки используйте [LottieFramePacer.seek](/sdk/std/media/lottie/player/#item-LottieFramePacer.seek), чтобы обновить точку отсчёта.
 
-## Измеряем частоту в main
+## Измеряем частоту
 
 Пример начинается через десять суток после начала отсчёта. Частота появляется со второй отметки. На 120 Гц обычный интервал занимает около 8,33 мс, следующий интервал в 25 мс охватывает три обновления. Счётчик регистрирует два пропуска.
 
@@ -58,7 +58,7 @@ teyra test svg-pixels-test.te --target arm64-apple-macosx26.0.0 --memory-check
 
 `measuredHzPermille` хранит тысячные доли герца для последнего измерения. `acceptsMeasuredHz(10)` допускает отклонение 1%. Чтобы оценить весь сеанс, смотрите на `trace()`, включая минимальный и максимальный интервалы и общее число пропусков. Время уведомления само по себе не доказывает, что GPU успел вывести кадр.
 
-| Источник в main | Как подключить |
+| Источник | Как подключить |
 | --- | --- |
 | [iOS](/sdk/std/media/lottie/pacing/ios/) | Откройте один [CADisplayLink](https://developer.apple.com/documentation/quartzcore/cadisplaylink/timestamp) на 60 или 120 Гц в пределах возможностей экрана. Заберите новое измерение через `drain()`. |
 | [Android](/sdk/std/media/lottie/pacing/android/) | Откройте один [Choreographer](https://developer.android.com/ndk/reference/group/choreographer) на потоке с Looper. Если `drain()` вернул `null`, свежей отметки нет. |
@@ -71,11 +71,11 @@ teyra test svg-pixels-test.te --target arm64-apple-macosx26.0.0 --memory-check
 
 [inspectRive](/sdk/std/media/rive/#item-inspectRive) позволяет прочитать версию до создания сцены. Число 129 записано двумя байтами. В примере после заголовка остался всего один байт, так что открывать его как анимацию нельзя.
 
-В `main` детектор контейнера и парсер ищут `RIVE` по смещению 0. По [формату заголовка](https://github.com/rive-app/rive-runtime/blob/main/include/rive/runtime_header.hpp) `fileId` имеет тип `u64`. Заголовок включает завершающий ноль списка свойств и таблицу индексов полей. В Preview 6 идентификатор имел тип `int`, а смещение данных могло указывать внутрь таблицы.
+Детектор контейнера и парсер ищут `RIVE` по смещению 0. По [формату заголовка](https://github.com/rive-app/rive-runtime/blob/main/include/rive/runtime_header.hpp) `fileId` имеет тип `u64`. Заголовок включает завершающий ноль списка свойств и таблицу индексов полей.
 
 <<< @/../examples/main/rive-header-test.te{te}
 
-Для воспроизведения нужен отдельный совместимый C-мост хоста. В `main` [openRiveRuntime](/sdk/std/media/rive/#item-openRiveRuntime) требует `unsafe`. Укажите путь к доверенной библиотеке через `TEYRA_RIVE_LIBRARY` и проверьте [riveProviderStatus](/sdk/std/media/rive/#item-riveProviderStatus). Проверка находит восемь имён. Сигнатуры, происхождение фабрики и рендерера остаются ответственностью хоста.
+Для воспроизведения нужен отдельный совместимый C-мост хоста. [openRiveRuntime](/sdk/std/media/rive/#item-openRiveRuntime) требует `unsafe`. Укажите путь к доверенной библиотеке через `TEYRA_RIVE_LIBRARY` и проверьте [riveProviderStatus](/sdk/std/media/rive/#item-riveProviderStatus). Проверка находит восемь имён. Сигнатуры, происхождение фабрики и рендерера остаются ответственностью хоста.
 
 | Операция | Обязательные символы моста |
 | --- | --- |

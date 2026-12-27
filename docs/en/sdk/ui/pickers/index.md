@@ -1,6 +1,6 @@
 # Date and time pickers
 
-**On `main`.** For an arrival date use [`PlainDate`](/en/sdk/std/time/#item-PlainDate). For local opening hours choose `PlainTime`. For a reminder that should fire at a particular moment, keep an `Instant` and a zone. See [date and time](/en/sdk/system/time/).
+For an arrival date use [`PlainDate`](/en/sdk/std/time/#item-PlainDate). For local opening hours choose `PlainTime`. For a reminder that should fire at a particular moment, keep an `Instant` and a zone. See [date and time](/en/sdk/system/time/).
 
 ## Limit a booking window
 

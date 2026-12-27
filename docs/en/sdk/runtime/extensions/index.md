@@ -26,12 +26,12 @@ For `Integer` mode, export `evaluate(value: i64): i64`. This example subtracts o
 
 <<< @/../examples/interop-source.te{te}
 
-On `main` the integer driver accepts the full `i64` range. For example, `quote` returns `8100000000` for a subtotal of `9000000000`. Release and development builds have separate cache keys. On Preview 6, keep inputs in the `int` range and give builds with different settings separate work directories.
+The integer driver accepts the full `i64` range. For example, `quote` returns `8100000000` for a subtotal of `9000000000`. Release and development builds have separate cache keys.
 
 Check `program.cached()` on subsequent opens. The key includes the source, compiler version and settings. Keep one `SourceProgram` open for a series of calls. Each execution starts a child process.
 
 - `close()` releases the handle and leaves the build in the cache.
-- `remove()` requests removal of this build. In main `evalInteger` and `evalText` close their handles and preserve shared builds. Preview requests removal after a one-shot call even on a cache hit.
+- `remove()` requests removal of this build. `evalInteger` and `evalText` close their handles and preserve shared builds.
 - `clearSourceCache` clears the entire cache under the work root. Finish programs using it first.
 
 `SourceProfile.Sandbox` checks source text and rejects imports, `native` and `unsafe` among other constructs. Filesystem, network and process resource restrictions require separate configuration. For [execution with an external isolation tool](/en/sdk/std/interop/sandbox/), inspect the arguments returned by `buildModSandboxCommand` and check that the selected runtime is installed. `None` starts the command directly. Restrict write access to the work directory and cache to trusted parties.

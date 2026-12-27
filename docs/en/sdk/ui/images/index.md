@@ -14,20 +14,20 @@ Check `photoDecodingAvailable()` on the target and release handles when evicting
 
 ## Play every frame in a loop
 
-**Desktop, main.** Suppose the first frame lasts 80 ms and the second lasts 30 ms. Pass the start times and the end of the sequence as `[0, 80, 110]`. Frame two appears at 80 ms and the loop wraps at 110 ms. The example checks both boundaries without a window or wall-clock delay.
+**Desktop.** Suppose the first frame lasts 80 ms and the second lasts 30 ms. Pass the start times and the end of the sequence as `[0, 80, 110]`. Frame two appears at 80 ms and the loop wraps at 110 ms. The example checks both boundaries without a window or wall-clock delay.
 
 <<< @/../examples/main/image-timeline-test.te{te}
 
 Pass the difference between successive timestamps to `advance`. A call to `draw` paints the selected frame into the active `Canvas`. Pause by withholding ticks. Keep the player between draw calls.
 
-| Input on main | Behavior |
+| Input | Behavior |
 | --- | --- |
 | `[0, 80]`, loop | The second frame repeats the previous interval. One cycle lasts 160 ms. |
 | `[0, 80]`, one shot | The player stops on frame two at 80 ms. |
 | `[0, 80, 110]`, one shot | Frame two appears at 80 ms. `isFinished()` becomes true at 110 ms. |
 | A single frame | Supply a start and end such as `[0, 250]`. |
 
-Constructing a player transfers the sequence to it. Invalid timing closes the transferred view and its aliases. Close a successful player with `defer`. Preview 0.106.0-preview.6 lacks the extra end time and skips the final frame when looping. Select frames manually with `present(index)` on that release.
+Constructing a player transfers the sequence to it. Invalid timing closes the transferred view and its aliases. Close a successful player with `defer`. Call `present(index)` to select a frame manually.
 
 ## Check upload costs
 

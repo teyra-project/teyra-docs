@@ -9,7 +9,7 @@ The examples use synthetic timestamps and in-memory handlers. They require no me
 | What the app plays | Where to read the position | How to finish |
 | --- | --- | --- |
 | A compressed audio clip up to 8 MiB | Open [`AudioPlayback`](/en/sdk/std/media/audio/player/#item-openAudioPlayback) on the UI thread. [`snapshot()`](/en/sdk/std/media/audio/player/#item-AudioPlayback.snapshot) returns a `Result<AudioPlaybackSnapshot, string>` | Call `close()` and handle errors even if the clip is still preparing |
-| Embedded video on `main` | After [`openVideoFile`](/en/sdk/std/media/video/player/#item-openVideoFile), display the player in the UI. [`snapshot()`](/en/sdk/std/media/video/player/#item-VideoPlayer.snapshot) returns a `VideoStatus` with the last measured position | Unmounting the player closes it. If it never appeared, call `close()` yourself |
+| Embedded video | After [`openVideoFile`](/en/sdk/std/media/video/player/#item-openVideoFile), display the player in the UI. [`snapshot()`](/en/sdk/std/media/video/player/#item-VideoPlayer.snapshot) returns a `VideoStatus` with the last measured position | Unmounting the player closes it. If it never appeared, call `close()` yourself |
 | Decoded frames with your own audio output | [`VideoClock.position`](/en/sdk/std/media/video/clock/#item-VideoClock.position) maps monotonic host time to the video timeline | Stop feeding data and close the [audio output](/en/sdk/media/audio/) |
 
 On the built-in players, `positionMillis` and `durationMillis` are `int` values. The [`MediaSessionController`](/en/sdk/std/system/media_session/#item-mediaSessionController) takes milliseconds as `i64`. Both video clock timestamps are in microseconds. Widen the type before multiplying, as in `i64(positionMillis) * i64(1000)`.
@@ -38,7 +38,7 @@ After `seek(45000)` and `pause()`, the position is 45,000 ms. Calling `stop()` r
 
 ### When the system rejects an update
 
-**On `main`.** The `publish` handler receives the proposed snapshot. While the handler runs, `snapshot()` shows the last accepted state. This example rejects a seek to 2,000 ms.
+The `publish` handler receives the proposed snapshot. While the handler runs, `snapshot()` shows the last accepted state. This example rejects a seek to 2,000 ms.
 
 <<< @/../examples/main/playback-rollback-test.te{te}
 
@@ -66,7 +66,7 @@ An event has two time fields of type `i64`. The `receivedAtMillis` timestamp ord
 
 Check `outcome.accepted` in the handler. On rejection, display the `reason`. On success, apply the command to the playback engine. For `Seek`, take `positionMillis` from `outcome.snapshot`, convert it to `int` and pass it to [`AudioPlayback.seek`](/en/sdk/std/media/audio/player/#item-AudioPlayback.seek) or [`VideoPlayer.seek`](/en/sdk/std/media/video/player/#item-VideoPlayer.seek). Check the actual position once the seek completes. If the player refuses the operation, correct the system panel using the player's state. After the surface closes, `route` itself returns `Err`.
 
-**Check your version.** Immediately after `Next`, `surface.lastError()` returns `null` on `main`. In `v0.106.0-preview.6` it retains the error from the earlier seek. Use the current command's event to decide what to do in either version.
+After `Next` succeeds, `surface.lastError()` returns `null`. Use the event for each command to distinguish a failed seek from a successful track change.
 
 ## When headphones disconnect
 
@@ -78,11 +78,11 @@ Check `outcome.accepted` in the handler. On rejection, display the `reason`. On 
 teyra test playback-lesson-route-test.te --memory-check --jobs 1
 ~~~
 
-Both changes set `defaultOutputChanged` to `true`. Only `Playing` sets `interrupted`. Treat that flag as a signal to the app. Pause the output, remember the previous state and call `session.interrupt(...)`. If the listener chooses to continue, resume the player and call `session.resume()`. On `main`, `Play` and `Toggle` are rejected during an interruption. Leave an already paused player paused.
+Both changes set `defaultOutputChanged` to `true`. Only `Playing` sets `interrupted`. Treat that flag as a signal to the app. Pause the output, remember the previous state and call `session.interrupt(...)`. If the listener chooses to continue, resume the player and call `session.resume()`. `Play` and `Toggle` are rejected during an interruption. Leave an already paused player paused.
 
 ## Connect MPRIS on Linux
 
-**On `main` with `linuxMediaClose`.** MPRIS lets system panels control a player over the D-Bus session bus. In this example one process owns the temporary name `org.mpris.MediaPlayer2.TeyraLesson`. The session starts paused at 45 seconds. It demonstrates transport commands and publishes state without playing sound.
+**Linux MPRIS controls.** MPRIS lets system panels control a player over the D-Bus session bus. In this example one process owns the temporary name `org.mpris.MediaPlayer2.TeyraLesson`. The session starts paused at 45 seconds. It demonstrates transport commands and publishes state without playing sound.
 
 <<< @/../examples/main/playback-lesson-linux.te{te}
 
@@ -103,7 +103,7 @@ teyra run playback-lesson-linux.te -- --serve
 3. The MPRIS `Seek` command specifies a **relative offset in microseconds**. At 45,000 ms, an offset of `2000000` produces `seekMillis = 47000`. The absolute `SetPosition` command requires the current track path and a timestamp in microseconds. The adapter ignores an outdated path or a position outside the recording.
 4. The example runs 200 iterations with 50 ms waits. After the loop it unregisters the buttons with `surface.close()`, clears the published state with `session.close()` and calls `linuxMediaClose()` from `defer`. This last call releases the process-wide name. Create new adapters when reopening.
 
-The [Linux adapter](/en/sdk/std/system/media_session/linux/) supports one active button handler. On `main`, `configure` installs the replacement while the previous registration is still active. On Linux, change the command set by closing the old surface, creating a new one on the same session and subscribing again. If unregistering fails on `main`, you can retry `close()`. Preview 6 lacks `linuxMediaClose`.
+The [Linux adapter](/en/sdk/std/system/media_session/linux/) supports one active button handler. `configure` installs the replacement while the previous registration is still active. On Linux, change the command set by closing the old surface, creating a new one on the same session and subscribing again. If unregistering fails, you can retry `close()`.
 
 ## Other platforms
 

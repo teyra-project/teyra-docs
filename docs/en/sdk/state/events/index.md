@@ -29,7 +29,7 @@ In tests [runReady](/en/sdk/std/tasks/#item-runReady) advances ready tasks. The 
 
 ## Connect an event to an effect
 
-On `main`, [reaction](/en/sdk/std/reactivity/#item-reaction) connects a source to an action. Register both reactions for the lifetime of the owner. The final assertion shows that an event after `scope` exits no longer runs the calculation.
+[reaction](/en/sdk/std/reactivity/#item-reaction) connects a source to an action. Register both reactions for the lifetime of the owner. The final assertion shows that an event after `scope` exits no longer runs the calculation.
 
 <<< @/../examples/main/event-reaction-test.te{te}
 

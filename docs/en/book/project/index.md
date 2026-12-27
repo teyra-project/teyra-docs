@@ -4,7 +4,7 @@ Suppose a tool must work on your development machine and on an x86-64 Linux serv
 
 ## Inspect the generated project
 
-These commands work in Preview 6 and `main`. Start where there is no existing `parcel` directory.
+Start where there is no existing `parcel` directory.
 
 ~~~bash
 teyra create parcel --type cli

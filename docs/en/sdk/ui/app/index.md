@@ -27,7 +27,7 @@ iOS requires Xcode. Physical devices also require signing and device trust. Use 
 
 ## Replace the system title bar
 
-For a custom toolbar, request `compactTitleBar: true` and put [CompactTitleBar](/en/sdk/std/ui/application/#item-CompactTitleBar) first in the view. This option is available on `main`. To keep the standard frame, leave the flag at `false` and omit the component. The navigator’s `headerShown` option controls the title inside a screen.
+For a custom toolbar, request `compactTitleBar: true` and put [CompactTitleBar](/en/sdk/std/ui/application/#item-CompactTitleBar) first in the view. To keep the standard frame, leave the flag at `false` and omit the component. The navigator’s `headerShown` option controls the title inside a screen.
 
 <<< @/../examples/main/recipe-window-titlebar.te{te}
 
@@ -59,4 +59,4 @@ On desktop `Started` arrives before window creation. The host sends `WindowMount
 
 Save drafts as the user edits to limit data loss if the process ends unexpectedly. Tie each screen’s resources to its [scope](/en/sdk/state/scopes/).
 
-For a custom host, use [`rendererContent()`](/en/sdk/std/ui/application/#item-UIApplication.rendererContent) if `view` returns a `UiPositionedView` with bounds and transition hooks. `rendererView()` retains only the `Node` tree. On `main` send system events through [`dispatchLifecycle`](/en/sdk/std/ui/application/#item-UIApplication.dispatchLifecycle). It processes system preferences before calling listeners.
+For a custom host, use [`rendererContent()`](/en/sdk/std/ui/application/#item-UIApplication.rendererContent) if `view` returns a `UiPositionedView` with bounds and transition hooks. `rendererView()` retains only the `Node` tree. Send system events through [`dispatchLifecycle`](/en/sdk/std/ui/application/#item-UIApplication.dispatchLifecycle). It processes system preferences before calling listeners.

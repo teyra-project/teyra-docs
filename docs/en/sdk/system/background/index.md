@@ -15,13 +15,13 @@ The [queue](/en/sdk/std/system/background/#item-backgroundScheduler) lives in me
 
 ## Recovering from process termination
 
-This test requires `main`. Its clock uses epoch milliseconds. Persist the JSON in a [file](/en/sdk/system/files/) or [database](/en/sdk/network/database/) before starting long work and again after recording the outcome.
+The test clock counts milliseconds since the Unix epoch. Persist the JSON in a [file](/en/sdk/system/files/) or [database](/en/sdk/network/database/) before starting long work and again after recording the outcome.
 
 <<< @/../examples/main/background-restart-test.te{te}
 
 Recovery changes `Running` to `Pending` unless the deadline has passed. A job may already have changed data before the process stopped. Use a stable key for repeatable operations, such as the job ID plus a catalogue revision.
 
-`restore` merges records by ID. On `main` duplicate IDs in the batch, invalid records, exceeding 256 total rows or overwriting a live run leave the old queue intact. Terminal records count toward the limit. Archive them and build the next queue from the remaining jobs.
+`restore` merges records by ID. Duplicate IDs in the batch, invalid records, exceeding 256 total rows or overwriting a live run leave the old queue intact. Terminal records count toward the limit. Archive them and build the next queue from the remaining jobs.
 
 ## Host responsibilities
 
@@ -29,10 +29,10 @@ Recovery changes `Running` to `Pending` unless the deadline has passed. A job ma
 | --- | --- |
 | Check a schedule against OS capabilities | [backgroundPlatformRegistration](/en/sdk/std/system/background/platform/#item-backgroundPlatformRegistration) |
 | Inspect parameters destined for the adapter | [backgroundPlatformPlan](/en/sdk/std/system/background/platform/#item-backgroundPlatformPlan) |
-| Connect the supplied queue to installation and cancellation | [backgroundPlatformService](/en/sdk/std/system/background/platform/#item-backgroundPlatformService) on `main` |
+| Connect the supplied queue to installation and cancellation | [backgroundPlatformService](/en/sdk/std/system/background/platform/#item-backgroundPlatformService) |
 | Register a callback with a native adapter | [backgroundNativeService](/en/sdk/std/system/background/native/#item-backgroundNativeService) |
 
-On `main`, `validateSchedule` checks the job and queue before contacting the system. Successful registration means the adapter returned a token. The OS determines when to grant execution time. Recheck conditions on wake-up. If the host started a fresh process, load the saved queue first.
+`validateSchedule` checks the job and queue before contacting the system. Successful registration means the adapter returned a token. The OS determines when to grant execution time. Recheck conditions on wake-up. If the host started a fresh process, load the saved queue first.
 
 On Android the plan and native adapter have different roles. The portable plan requires at least 900 seconds for periodic jobs. The [native adapter](/en/sdk/std/system/background/android/) uses [AlarmManager](https://developer.android.com/reference/android/app/AlarmManager) with an [explicit PendingIntent](https://developer.android.com/reference/android/app/PendingIntent). Declare the receiver class in your app and specify its name in `AndroidBackgroundConfig`. For an action of the form `dev.teyra.background.<id>` pass only the ID to `androidBackgroundDelivered`. Callback registrations live in the process. Restore application context before handling a cold start.
 

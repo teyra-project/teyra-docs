@@ -9,7 +9,7 @@ Consider a clock on the home screen and a build widget that opens a specific bui
 
 ## Update a clock
 
-On `main` the initial launch below exceeds a 256-byte budget. One hundred `日` characters take 300 UTF-8 bytes. The session remains `Unloaded`, so it can launch again with no shared state. The clock then accepts a new revision exactly once.
+The initial launch below exceeds a 256-byte budget. One hundred `日` characters take 300 UTF-8 bytes. The session remains `Unloaded`, so it can launch again with no shared state. The clock then accepts a new revision exactly once.
 
 <<< @/../examples/main/widget-retry-test.te{te}
 

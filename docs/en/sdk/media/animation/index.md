@@ -18,7 +18,7 @@ Two pixels of `#336699` yield two sets of `51, 102, 153, 255`. The adapter check
 
 The adapter accepts self-contained static SVG. Local references such as `#shape` are allowed. External resources and cycles are rejected. The ceilings are 1 MiB of input, 8,192 pixels per side and 64 MiB of RGBA8 output. Set tighter budgets for thumbnails. The ThorVG software canvas runs on the CPU. Reuse the result by content, size and scale or use [svgImageView](/en/sdk/std/media/svg/ui/#item-svgImageView).
 
-Running the pixel test requires the pinned ThorVG archive. On Apple Silicon with Preview 6, the deployment target must match the archive. This command uses the tested macOS 26 archive.
+The pixel test uses a pinned ThorVG archive. On Apple Silicon, select a target compatible with the archive. The example below uses the macOS 26 build.
 
 ```sh
 teyra test svg-pixels-test.te --target arm64-apple-macosx26.0.0 --memory-check
@@ -36,7 +36,7 @@ To test frame selection you only need the timeline. Two seconds at 30 frames per
 | 16,667 | 0 | `duplicate` lets the renderer reuse its raster. |
 | 50,000 | 1 | Two refresh intervals passed since the previous tick. One was missed. |
 
-On desktop, read a real timeline with [inspectLottieTimeline](/en/sdk/std/media/lottie/player/#item-inspectLottieTimeline) in `main`. For compositions with images, prepare JSON once with [prepareLottieWithAssets](/en/sdk/std/media/lottie/#item-prepareLottieWithAssets) and supply the images explicitly. For a new index call [renderLottieFrame](/en/sdk/std/media/lottie/#item-renderLottieFrame). Key a cache by frame index, dimensions and composition ID. Recreating a canvas for the same frame usually costs more than checking the index.
+On desktop, read a real timeline with [inspectLottieTimeline](/en/sdk/std/media/lottie/player/#item-inspectLottieTimeline). For compositions with images, prepare JSON once with [prepareLottieWithAssets](/en/sdk/std/media/lottie/#item-prepareLottieWithAssets) and supply the images explicitly. For a new index call [renderLottieFrame](/en/sdk/std/media/lottie/#item-renderLottieFrame). Key a cache by frame index, dimensions and composition ID. Recreating a canvas for the same frame usually costs more than checking the index.
 
 ### Time units
 
@@ -50,7 +50,7 @@ On desktop, read a real timeline with [inspectLottieTimeline](/en/sdk/std/media/
 
 Divide the absolute timestamp by 1,000 when moving from `observe` to `tick`. If `tick` has already advanced playback, calling `advance` for the same interval doubles the speed. After a jump, use [LottieFramePacer.seek](/en/sdk/std/media/lottie/player/#item-LottieFramePacer.seek) to reset the time origin.
 
-## Measure refresh cadence in main
+## Measure refresh cadence
 
 The example starts ten days into a monotonic clock. The second timestamp supplies the first rate. At 120 Hz a normal interval takes about 8.33 ms. The next 25 ms interval spans three refreshes, so the counter records two missed slots.
 
@@ -58,7 +58,7 @@ The example starts ten days into a monotonic clock. The second timestamp supplie
 
 `measuredHzPermille` stores the latest measurement in thousandths of a hertz. `acceptsMeasuredHz(10)` allows a 1% deviation. For session-level diagnostics, read `trace()` including minimum and maximum intervals and total dropped slots. Callback timing alone cannot tell you whether the GPU presented each frame.
 
-| Source in main | Integration |
+| Source | Integration |
 | --- | --- |
 | [iOS](/en/sdk/std/media/lottie/pacing/ios/) | Open one [CADisplayLink](https://developer.apple.com/documentation/quartzcore/cadisplaylink/timestamp) at 60 or 120 Hz within panel limits. Collect a new measurement with `drain()`. |
 | [Android](/en/sdk/std/media/lottie/pacing/android/) | Open one [Choreographer](https://developer.android.com/ndk/reference/group/choreographer) on a thread with a Looper. A `null` result from `drain()` means no fresh sample. |
@@ -71,11 +71,11 @@ Use `pause` and `resume` for visibility changes. Call `close` before destroying 
 
 [inspectRive](/en/sdk/std/media/rive/#item-inspectRive) reads a version before creating a scene. The ID 129 occupies two bytes. This sample has just one payload byte and cannot serve as a playable animation.
 
-In `main` both the container detector and the header reader look for `RIVE` at offset zero. Following the [runtime header format](https://github.com/rive-app/rive-runtime/blob/main/include/rive/runtime_header.hpp), `fileId` is a `u64`. The header includes the property list terminator and field-index words. In Preview 6 the ID used `int` and the payload offset could still point into that table.
+Both the container detector and the header reader look for `RIVE` at offset zero. Following the [runtime header format](https://github.com/rive-app/rive-runtime/blob/main/include/rive/runtime_header.hpp), `fileId` is a `u64`. The header includes the property list terminator and field-index words.
 
 <<< @/../examples/main/rive-header-test.te{te}
 
-Playback requires a compatible host C bridge. In `main` [openRiveRuntime](/en/sdk/std/media/rive/#item-openRiveRuntime) requires `unsafe`. Set `TEYRA_RIVE_LIBRARY` to a trusted library path and call [riveProviderStatus](/en/sdk/std/media/rive/#item-riveProviderStatus). The probe finds eight names. The host must establish signature, factory and renderer compatibility.
+Playback requires a compatible host C bridge. [openRiveRuntime](/en/sdk/std/media/rive/#item-openRiveRuntime) requires `unsafe`. Set `TEYRA_RIVE_LIBRARY` to a trusted library path and call [riveProviderStatus](/en/sdk/std/media/rive/#item-riveProviderStatus). The probe finds eight names. The host must establish signature, factory and renderer compatibility.
 
 | Operation | Required bridge symbols |
 | --- | --- |

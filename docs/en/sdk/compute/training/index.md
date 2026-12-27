@@ -10,10 +10,6 @@ Five samples are grouped into pairs without shuffling. After the first pair the 
 
 There is no accumulated velocity at the start. `scaledSgdStep` divides 16 by 8 and subtracts `0.25 × 2` from the weight. This leaves 2.5 in the checkpoint. On overflow check `applied`. A skipped step retains weights and step count while reducing the scale. Keep the indices if you need to retry the batch before calling `cursor.next()` again.
 
-::: warning SDK version
-This example was tested on `main`. In Preview 6 reading an SGD checkpoint fails to compile because `std/ml/train` expects an older return type from `Json.get`.
-:::
-
 ## What to persist
 
 | Goal | State to keep |

@@ -36,7 +36,7 @@ A persistent queue and all its workers must compare timestamps on the same scale
 
 ## Prune past results
 
-**Fixed on main.** Zero is a valid timestamp. In-memory and SQLite queues now handle jobs completed at time zero consistently with the Redis adapter. `prune` applies an inclusive cutoff only to terminal states.
+Zero is a valid timestamp. In-memory and SQLite queues now handle jobs completed at time zero consistently with the Redis adapter. `prune` applies an inclusive cutoff only to terminal states.
 
 <<< @/../examples/main/job-prune-test.te{te}
 

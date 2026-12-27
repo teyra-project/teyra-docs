@@ -19,13 +19,13 @@ The test handler returns the code for choosing another sign-in method. By defaul
 
 <<< @/../examples/auth-outcome-test.te{te}
 
-Only `SystemAuthOutcome.Success` indicates successful verification. `Ok` can also contain denial, cancellation or lockout. For multiple attempts, create a [systemAuthSession](/en/sdk/std/system/credentials/platform/#item-systemAuthSession) with a limit of 1 to 5. On `main` cancellation and lockout end evaluation. If the user closes the window, `close()` prevents late replies from changing the outcome.
+Only `SystemAuthOutcome.Success` indicates successful verification. `Ok` can also contain denial, cancellation or lockout. For multiple attempts, create a [systemAuthSession](/en/sdk/std/system/credentials/platform/#item-systemAuthSession) with a limit of 1 to 5. Cancellation and lockout end evaluation. If the user closes the window, `close()` prevents late replies from changing the outcome.
 
 On Android use [beginAndroidSystemAuth](/en/sdk/std/system/credentials/android/#item-beginAndroidSystemAuth) with a request ID and Activity generation. Linux requires a custom verification backend.
 
 ## Sign in with a passkey
 
-[PasskeySession](/en/sdk/std/system/credentials/#item-passkeySession) tracks a single local request. In the test the server allowed credential `b2Fr` and the response identifies `ZWxt`. On `main` this takes the request to `Failed`. Use the same millisecond clock throughout, starting at session creation.
+[PasskeySession](/en/sdk/std/system/credentials/#item-passkeySession) tracks a single local request. In the test the server allowed credential `b2Fr` and the response identifies `ZWxt`. This takes the request to `Failed`. Use the same millisecond clock throughout, starting at session creation.
 
 <<< @/../examples/main/passkey-lifecycle-test.te{te}
 

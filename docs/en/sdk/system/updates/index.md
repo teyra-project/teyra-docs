@@ -1,6 +1,6 @@
 # Mobile app updates
 
-On `main`, [`std/update`](/en/sdk/std/update/) can deliver a new program for an embedded interpreter. The installed application sets policy, stores verification keys, grants capabilities and builds the native controls. Preview 6 does not include this API.
+[`std/update`](/en/sdk/std/update/) can deliver a new program for an embedded interpreter. The installed application sets policy, stores verification keys, grants capabilities and builds the native controls.
 
 ## What a button should carry
 

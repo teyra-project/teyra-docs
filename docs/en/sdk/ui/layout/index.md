@@ -20,7 +20,7 @@ Custom layout can use `Length.Points`, `Length.Percent`, and `Length.Auto` from 
 
 ## Express responsive behavior in a style
 
-**On main.** [A `style` rule](/en/sdk/std/ui/styles/) can respond to window and container sizes. The card takes half the width on a large display. Below a window width of 640 it fills the available space. When the card sits in a narrow column, padding shrinks independently of the window width.
+[A `style` rule](/en/sdk/std/ui/styles/) can respond to window and container sizes. The card takes half the width on a large display. Below a window width of 640 it fills the available space. When the card sits in a narrow column, padding shrinks independently of the window width.
 
 <<< @/../examples/main/responsive-card-test.te{te}
 

@@ -55,9 +55,9 @@ The comparisons `==` and `>=` produce a `bool`, either `true` or `false`. The op
 
 **Practice.** Replace `>=` with `>` and run the test. The final assertion will receive 5350. Restore `>=` and add a check just above the threshold with `expect(checkout([5001])).toBe(5001);`.
 
-## Main only · Find the first invalid input
+## Find the first invalid input
 
-We assumed prices were nonnegative. When prices come from a file, it helps to point to the first invalid line. On Preview 6, use the indexed loop from the previous section. This example uses the `for … of` loop available on `main`.
+Until now, we assumed prices were nonnegative. If they come from a file, use `for … of` to check each price and return the first invalid line number.
 
 <<< @/../examples/main/learn-indexed-test.te{te}
 

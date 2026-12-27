@@ -19,7 +19,7 @@
 
 ## Восстановить загрузку с диска
 
-Этот тест для `main` работает на macOS и Linux с архитектурой arm64 или x86‑64. Он использует временный каталог и берёт байты из памяти. В первом сеансе приёмник записывает `hello`. Во втором читает журнал и переносит только ` world`.
+Этот тест работает на macOS и Linux с архитектурой arm64 или x86‑64. Он использует временный каталог и берёт байты из памяти. В первом сеансе приёмник записывает `hello`. Во втором читает журнал и переносит только ` world`.
 
 <<< @/../examples/main/transfer-resume-test.te{te}
 
@@ -41,6 +41,6 @@
 
 ### Когда нужен собственный адаптер
 
-В `main` [androidTransferStart](/sdk/std/system/transfers/native/#item-androidTransferStart) принимает новую загрузку с нулевой позиции. [DownloadManager](https://developer.android.com/reference/android/app/DownloadManager) сам планирует возобновление. Ручная попытка `androidTransferResume` вернёт ошибку.
+[androidTransferStart](/sdk/std/system/transfers/native/#item-androidTransferStart) принимает новую загрузку с нулевой позиции. [DownloadManager](https://developer.android.com/reference/android/app/DownloadManager) сам планирует возобновление. Ручная попытка `androidTransferResume` вернёт ошибку.
 
 Для своей операции [androidWorkManagerStart](/sdk/std/system/transfers/native/#item-androidWorkManagerStart) передаёт JSON из `transferCheckpointJson` в `inputData` по ключу `teyra.transfer`. Класс Worker реализует перенос данных. [WorkManager](https://developer.android.com/reference/androidx/work/WorkManager) предоставляет состояние задания по UUID. Пока оно загружается, опрос возвращает последнее известное состояние. После работы освободите локальный токен через `nativeTransferClose`.

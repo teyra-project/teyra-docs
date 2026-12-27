@@ -4,7 +4,7 @@
 
 ## Показать точку на карте
 
-В мобильном приложении из `main` вызывайте [currentLocation](/sdk/std/system/location/#item-currentLocation) по действию пользователя. Дождитесь результата в задаче. Пока системная служба готовит ответ, отмена задачи снимает ожидающий запрос.
+В мобильном приложении вызывайте [currentLocation](/sdk/std/system/location/#item-currentLocation) по действию пользователя. Дождитесь результата в задаче. Пока системная служба готовит ответ, отмена задачи снимает ожидающий запрос.
 
 <<< @/../examples/main/location-fix.te{te}
 
@@ -14,14 +14,14 @@
 
 [LocationSession](/sdk/std/system/location/#item-LocationSession) принимает готовые измерения. В активном сеансе `accept` проверяет границы координат, конечность высоты, погрешности от 0 до 100 000 м и ненулевую отметку времени. Возраст записи выбирает приложение.
 
-[LocationProvider](/sdk/std/system/location/platform/#item-LocationProvider) ещё и управляет источником через `LocationProviderPort`. В этом тесте из `main` роль системы играет объект с пятью функциями. Проверяем, что повторный `stop` уже ничего не выключает.
+[LocationProvider](/sdk/std/system/location/platform/#item-LocationProvider) ещё и управляет источником через `LocationProviderPort`. В этом тесте роль системы играет объект с пятью функциями. Проверяем, что повторный `stop` уже ничего не выключает.
 
 <<< @/../examples/main/monitor-location-test.te{te}
 
-1. Получите доступ. При `NotDetermined` дождитесь решения системы, при отказе оставьте ручной выбор точки. В `main` выдача разрешения сама по себе не запускает наблюдение.
+1. Получите доступ. При `NotDetermined` дождитесь решения системы, при отказе оставьте ручной выбор точки. Выдача разрешения сама по себе не запускает наблюдение.
 2. Вызовите `start(false, 25.0)`. Второй аргумент — запрашиваемый порог перемещения в метрах, от 0 до 100 000. Фоновый режим требует поддержки в адаптере и `AuthorizedAlways`.
 3. Передавайте измерения в `acceptFix`. Пара `pause` и `resume` управляет локальным приёмом. Чтобы прекратить работу системного источника, нужен `stop`.
-4. При уходе с экрана вызовите `close`. Он останавливает поток и возвращает число снятых геозон. В `main` копии провайдера делят состояние. Если система отказала при остановке, обработайте ошибку и повторите `close`, пока адаптер доступен.
+4. При уходе с экрана вызовите `close`. Он останавливает поток и возвращает число снятых геозон. Копии провайдера делят состояние. Если система отказала при остановке, обработайте ошибку и повторите `close`, пока адаптер доступен.
 
 ## Напомнить о станции
 
@@ -31,7 +31,7 @@
 
 Здесь второе сообщение о входе возвращает ошибку даже при тех же координатах. В одном поколении допускается по одному входу и выходу для каждой зоны. Для нового цикла `restart` сбрасывает историю и возвращает список для регистрации. Фоновый переход требует `AuthorizedAlways`.
 
-Храните определения зон, а системные токены получайте заново. У [restoreFences](/sdk/std/system/location/platform/#item-LocationProvider.restoreFences) в `main` есть предварительная проверка списка. Ошибка системы уже во время регистрации может оставить часть зон обновлёнными. Сверьте `fences()` с желаемым списком.
+Храните определения зон, а системные токены получайте заново. У [restoreFences](/sdk/std/system/location/platform/#item-LocationProvider.restoreFences) есть предварительная проверка списка. Ошибка системы уже во время регистрации может оставить часть зон обновлёнными. Сверьте `fences()` с желаемым списком.
 
 ## Какой источник выбрать
 
@@ -46,9 +46,9 @@
 
 ## Чем кэш Android отличается от нового измерения
 
-В `main` [androidRequestLocationPermission](/sdk/std/system/location/android/#item-androidRequestLocationPermission) принимает уже выданный приблизительный доступ. Если нужен диалог, Activity запрашивает оба разрешения вместе. Добавьте их в манифест, выберите свободный `requestId` в диапазоне 0–65535 и при `Ok(false)` дождитесь системного ответа. Приложение должно оставаться полезным и с приблизительной точкой. См. [запрос разрешений Android](https://developer.android.com/develop/sensors-and-location/location/permissions/runtime).
+[androidRequestLocationPermission](/sdk/std/system/location/android/#item-androidRequestLocationPermission) принимает уже выданный приблизительный доступ. Если нужен диалог, Activity запрашивает оба разрешения вместе. Добавьте их в манифест, выберите свободный `requestId` в диапазоне 0–65535 и при `Ok(false)` дождитесь системного ответа. Приложение должно оставаться полезным и с приблизительной точкой. См. [запрос разрешений Android](https://developer.android.com/develop/sensors-and-location/location/permissions/runtime).
 
-[androidLastKnownLocation](/sdk/std/system/location/android/#item-androidLastKnownLocation) обращается к [кэшу LocationManager](https://developer.android.com/reference/android/location/LocationManager#getLastKnownLocation(java.lang.String)). В `main` SDK сравнивает время точек, при совпадении предпочитает меньшую горизонтальную погрешность.
+[androidLastKnownLocation](/sdk/std/system/location/android/#item-androidLastKnownLocation) обращается к [кэшу LocationManager](https://developer.android.com/reference/android/location/LocationManager#getLastKnownLocation(java.lang.String)). SDK сравнивает время точек, при совпадении предпочитает меньшую горизонтальную погрешность.
 
 | Результат | Действие экрана |
 | --- | --- |

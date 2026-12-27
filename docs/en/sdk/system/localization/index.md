@@ -2,10 +2,6 @@
 
 A document list displays both a modification date and a label such as “3 pages”. Use `std/intl` to format the date. Supply the word forms in a `MessageCatalog` and let `std/i18n/reactive` select the translation as the count or language changes.
 
-::: info Version
-These examples were tested with the `main` SDK. The published Preview may expose a different set of functions. The reference marks availability on each signature.
-:::
-
 ## Dates and relative time
 
 Specify a locale and a zone explicitly in tests and background jobs. In an interface, read [currentLocale](/en/sdk/std/time/local/#item-currentLocale) and [currentTimeZone](/en/sdk/std/time/local/#item-currentTimeZone) from the active model scope.

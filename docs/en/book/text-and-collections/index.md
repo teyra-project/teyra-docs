@@ -4,7 +4,7 @@ Core types include `int`, fixed-width integers such as `i32` and `u8`, `usize` a
 
 ## Strings and Unicode
 
-Backtick templates interpolate expressions with `${expression}`. String lengths and indices count UTF-16 code units. Use `graphemeCount` from `std/text` to count visible characters. Use `utf8` for network bytes. If you only need the size, use [utf8Length](/en/sdk/std/text/#item-utf8Length) on `main`. For example, `utf8Length("xя日🎯")` returns `Ok(10)`. The same four characters have a `length` of 5. In the [widget example](/en/sdk/system/widgets/) this distinction determines whether the data fits in the shared container. Decoding validates the incoming bytes.
+Backtick templates interpolate expressions with `${expression}`. String lengths and indices count UTF-16 code units. Use `graphemeCount` from `std/text` to count visible characters. Use `utf8` for network bytes. If you only need the size, use [utf8Length](/en/sdk/std/text/#item-utf8Length). For example, `utf8Length("xя日🎯")` returns `Ok(10)`. The same four characters have a `length` of 5. In the [widget example](/en/sdk/system/widgets/) this distinction determines whether the data fits in the shared container. Decoding validates the incoming bytes.
 
 <<< @/../examples/unicode-text.te{te}
 

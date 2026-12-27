@@ -27,7 +27,7 @@ teyra app run . --target android
 
 ## Как убрать стандартный заголовок окна
 
-Для собственной верхней панели запросите `compactTitleBar: true` и поместите [CompactTitleBar](/sdk/std/ui/application/#item-CompactTitleBar) в начало дерева. Эта возможность появилась в `main`. Если нужна обычная рамка, оставьте значение `false` и уберите компонент. Параметр `headerShown` у навигатора управляет заголовком экрана внутри приложения.
+Для собственной верхней панели запросите `compactTitleBar: true` и поместите [CompactTitleBar](/sdk/std/ui/application/#item-CompactTitleBar) в начало дерева. Если нужна обычная рамка, оставьте значение `false` и уберите компонент. Параметр `headerShown` у навигатора управляет заголовком экрана внутри приложения.
 
 <<< @/../examples/main/recipe-window-titlebar.te{te}
 
@@ -59,4 +59,4 @@ teyra app run . --target android
 
 Записывайте черновик по мере редактирования, чтобы внезапное завершение процесса не уничтожило всю работу. Привяжите ресурсы отдельного экрана к его [области видимости](/sdk/state/scopes/).
 
-Для своего хоста используйте [`rendererContent()`](/sdk/std/ui/application/#item-UIApplication.rendererContent), если `view` возвращает `UiPositionedView` с готовой геометрией и переходами. `rendererView()` оставляет только дерево `Node`. В `main` передавайте системные события через [`dispatchLifecycle`](/sdk/std/ui/application/#item-UIApplication.dispatchLifecycle). Этот метод учитывает системные настройки перед вызовом обработчиков.
+Для своего хоста используйте [`rendererContent()`](/sdk/std/ui/application/#item-UIApplication.rendererContent), если `view` возвращает `UiPositionedView` с готовой геометрией и переходами. `rendererView()` оставляет только дерево `Node`. Передавайте системные события через [`dispatchLifecycle`](/sdk/std/ui/application/#item-UIApplication.dispatchLifecycle). Этот метод учитывает системные настройки перед вызовом обработчиков.

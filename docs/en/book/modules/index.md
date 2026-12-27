@@ -74,9 +74,9 @@ If you rename `format.te`, only the path in `index.te` needs to change. A re-exp
 | `'units' is private` when importing from `./labels/format` | The module exists, but `units` has no `export` |
 | `'units' is not declared` when importing from `./labels/index` | This module exposes only `label` |
 
-**Preview and main.** The explicit path `./labels/index` works in both versions. In `main`, `./labels` also works for this directory tree. Preview 6 looks for `labels.te` and its [platform variants](/en/book/platforms/). That shorter path never reaches `labels/index.te`.
+**Import a directory.** With this layout, `./labels` and `./labels/index` both resolve to `labels/index.te`. Try the shorter path, then check the project again. See [platform-specific files](/en/book/platforms/) if a target needs its own implementation.
 
-In a project with entry point `src/main.te`, this program can use `@/labels/index`. Here `@/` points to `src`. In `main`, you can also add `"aliases": { "@labels": "./src/labels" }` to [`project.json`](/en/book/project/). The path is relative to the manifest. An import of `@labels/index` then reaches the same file. Preview 6 treats `@labels` here as a package name.
+If the entry point is `src/main.te`, `@/labels` starts at `src`. To use `@labels/index` instead, add `"aliases": { "@labels": "./src/labels" }` to [`project.json`](/en/book/project/). Alias paths are relative to the manifest.
 
 ## Embed text at build time
 

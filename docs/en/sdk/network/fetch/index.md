@@ -10,7 +10,7 @@ This example makes a real request. A 2xx response exits with `0`. Other HTTP sta
 
 ## Decode a value against a schema
 
-On **main**, [`std/net/fetch`](/en/sdk/std/net/fetch/) provides a client with a base URL and an injectable transport. The test answers requests locally. Requests to the same path show where status handling occurs.
+[`std/net/fetch`](/en/sdk/std/net/fetch/) provides a client with a base URL and an injectable transport. The test answers requests locally. Requests to the same path show where status handling occurs.
 
 <<< @/../examples/main/http-client-test.te{te}
 

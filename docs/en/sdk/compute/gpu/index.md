@@ -24,7 +24,7 @@ Both texture roles matter. `ColorAttachment` permits drawing and `CopySource` pe
 1. Create a surface with `gpu.createSurface` and choose settings from `surface.capabilities()`.
 2. Keep the result of `surface.configure`. For each frame get the command buffer from `chain.acquire` and the texture from `chain.colorTarget`.
 3. Match the pass format to the surface. After `endRenderPass` and `finish` call `chain.present()`. Watch for `suboptimal` and window size changes.
-4. Acquire a fresh target after a resize. On `main` closing an unfinished command buffer cancels its frame. Resizing and reconfiguration invalidate the old recording.
+4. Acquire a fresh target after a resize. Closing an unfinished command buffer cancels its frame. Resizing and reconfiguration invalidate the old recording.
 
 ## Device support
 
@@ -35,4 +35,4 @@ Both texture roles matter. `ColorAttachment` permits drawing and `CopySource` pe
 | [Direct3D 12](/en/sdk/std/gpu/d3d12/) | Windows. `attach` requires one active device. `resourceHandle` for a portable buffer currently returns `BackendUnavailable` |
 | [OpenGL](/en/sdk/std/gpu/opengl/) | The provider creates its own context through CGL on macOS. `createBufferPersistent` delegates to regular buffer allocation without persistent mapping |
 
-From the Teyra source tree, `sh native/gpu/build.sh build/gpu-native` builds OpenGL and, when the loader and headers are installed, Vulkan. On macOS set `DYLD_LIBRARY_PATH` to that directory’s absolute path for the test process. On `main` diagnostics distinguish an absent OpenGL library from context creation failure.
+From the Teyra source tree, `sh native/gpu/build.sh build/gpu-native` builds OpenGL and, when the loader and headers are installed, Vulkan. On macOS set `DYLD_LIBRARY_PATH` to that directory’s absolute path for the test process. Diagnostics distinguish an absent OpenGL library from context creation failure.
