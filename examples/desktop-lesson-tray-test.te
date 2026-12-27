@@ -1,0 +1,37 @@
+import { expect } from "std/testing";
+import {
+    TrayCloseDecision, TrayMenuEntry, TrayWindowPort,
+    trayMenuTracker, trayWindowCoordinator, unsupportedTrayWindowPort
+} from "std/system/tray/platform";
+
+test "restore the notebook even if the tray icon disappears" {
+    const port = new TrayWindowPort {
+        hide: () => Ok(null),
+        restore: () => Ok(null),
+        quit: () => Ok(null)
+    };
+    const window = trayWindowCoordinator(port, true, true);
+    expect(window.closeRequested()?).toBe(TrayCloseDecision.HiddenToTray);
+
+    window.trayAvailability(false);
+    expect(window.hidden()).toBeTrue();
+    expect(window.restore()?).toBe(TrayCloseDecision.Unchanged);
+    expect(window.hidden()).toBeFalse();
+    expect(window.closeRequested()?).toBe(TrayCloseDecision.Quit);
+
+    const failed = trayWindowCoordinator(unsupportedTrayWindowPort(), true, true);
+    expect(failed.closeRequested()).toBeErr();
+    expect(failed.hidden()).toBeFalse();
+}
+
+test "skip the disabled menu item and return the selected action ID" {
+    const menu = trayMenuTracker();
+    menu.open([
+        new TrayMenuEntry { identifier: "sync", label: "Sync", enabled: false },
+        new TrayMenuEntry { identifier: "show", label: "Show notes", enabled: true }
+    ])?;
+    expect(menu.move(1)?).toBe(1);
+    expect(menu.activate()?).toBe("show");
+    expect(menu.activate()).toBeErr();
+    menu.dispose();
+}

@@ -1,0 +1,38 @@
+import { eprint, print } from "std/io";
+import { args } from "std/process";
+
+@cfg(os == "linux") {
+    import { DBusMessage, openSession } from "native/linux/DBus";
+
+    fn inspectOne(): Result<string, string> {
+        const bus = openSession()?;
+        defer { const _ = bus.close(); }
+        match bus.takeMessage()? {
+            null => { return Ok("No message waiting"); },
+            message: DBusMessage => {
+                defer { const _ = message.unref(); }
+                const member = message.member();
+                return Ok(member == "" ? "No member header" : member);
+            }
+        }
+    }
+}
+
+@cfg(os != "linux") {
+    fn inspectOne(): Result<string, string> => Err("Linux session bus required");
+}
+
+fn run(): Result<string, string> {
+    const arguments = args()?;
+    if arguments.length != 1 || arguments[0] != "--read-one" {
+        return Ok("Pass --read-one to inspect the Linux session bus");
+    }
+    return inspectOne();
+}
+
+fn main(): int {
+    match run() {
+        Ok(text) => { print(text); return 0; },
+        Err(message) => { eprint(message); return 1; }
+    }
+}

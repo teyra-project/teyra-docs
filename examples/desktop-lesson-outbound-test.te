@@ -1,0 +1,20 @@
+import { expect } from "std/testing";
+import { read, share, write } from "std/memory";
+import { OpenURLBackend, OpenURLOutcome, openURLWithBackend } from "std/system/open_url";
+
+fn request(url: &string, calls: &Shared<int>): Result<OpenURLOutcome, string> {
+    return openURLWithBackend(url, new OpenURLBackend {
+        open: address => {
+            write(calls, count => { count += 1; });
+            return Ok(address == "https://notes.example/help");
+        }
+    });
+}
+
+test "distinguish a rejected request from an invalid URL" {
+    const calls = share(0);
+    expect(request("https://notes.example/help", &calls)?).toBe(OpenURLOutcome.Requested);
+    expect(request("mailto:help@notes.example", &calls)?).toBe(OpenURLOutcome.Rejected);
+    expect(request("notedemo://note/17", &calls)).toBeErr();
+    expect(read(calls, count => count)).toBe(2);
+}

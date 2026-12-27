@@ -1,0 +1,46 @@
+import { expect } from "std/testing";
+import {
+    LinkBackend, LinkFailure, LinkKind, LinkRegistration, openLinkRouter
+} from "std/system/links";
+
+test "route a launch link and a later link to an open notebook" {
+    const router = openLinkRouter(new LinkRegistration {
+        schemes: ["notedemo"],
+        universalHosts: ["notes.example"],
+        appLinkHosts: []
+    }, new LinkBackend {
+        registerScheme: scheme => Ok(null),
+        unregisterScheme: scheme => Ok(null),
+        installAssociations: (web, app) => Ok(null)
+    })?;
+    router.register()?;
+
+    match router.receive("notedemo://note/17", true) {
+        Ok(link) => { expect(link.kind).toBe(LinkKind.CustomScheme); },
+        Err(error) => { return Err(error.message); }
+    }
+    const launch = router.takeColdStart();
+    expect(launch.length).toBe(1);
+    expect(launch[0].url).toBe("notedemo://note/17");
+    match router.receive("notedemo://note/18", true) {
+        Err(error) => { expect(error.kind).toBe(LinkFailure.DuplicateColdStart); },
+        Ok(_) => { return Err("second launch accepted"); }
+    }
+
+    const url = "https://notes.example/note/18";
+    match router.receive(url, false) {
+        Err(error) => { expect(error.kind).toBe(LinkFailure.AssociationUnverified); },
+        Ok(_) => { return Err("unverified host reached the notebook"); }
+    }
+    router.verifyAssociation(LinkKind.Universal, "notes.example", true)?;
+    match router.receive(url, false) {
+        Ok(link) => { expect(link.coldStart).toBeFalse(); },
+        Err(error) => { return Err(error.message); }
+    }
+    const later = router.drainWarm();
+    expect(later.length).toBe(1);
+    expect(later[0].kind).toBe(LinkKind.Universal);
+    expect(later[0].url).toBe(url);
+    expect(router.pendingWarm()).toBe(0);
+    router.close()?;
+}

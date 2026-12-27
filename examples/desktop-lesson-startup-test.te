@@ -1,0 +1,18 @@
+import { expect } from "std/testing";
+import { LoginAtStartupStatus, loginStatusFromProbe } from "std/system/startup/macos";
+import {
+    SettingsOpenReceipt, requestOpenLoginItemsSettingsWith
+} from "std/system/startup/actions/macos";
+
+test "decode the login service reply before offering to open settings" {
+    expect(loginStatusFromProbe(true, i64(0))?).toBe(LoginAtStartupStatus.NotRegistered);
+    expect(loginStatusFromProbe(true, i64(1))?).toBe(LoginAtStartupStatus.Enabled);
+    expect(loginStatusFromProbe(true, i64(2))?).toBe(LoginAtStartupStatus.RequiresApproval);
+    expect(loginStatusFromProbe(true, i64(3))?).toBe(LoginAtStartupStatus.NotFound);
+    expect(loginStatusFromProbe(false, i64(1))).toBeErr();
+    expect(loginStatusFromProbe(true, i64(9))).toBeErr();
+
+    const receipt = requestOpenLoginItemsSettingsWith(() => Ok(null))?;
+    expect(receipt).toBe(SettingsOpenReceipt.RequestedOpen);
+    expect(requestOpenLoginItemsSettingsWith(() => Err("no settings host"))).toBeErr();
+}

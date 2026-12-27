@@ -1,0 +1,44 @@
+import { expect } from "std/testing";
+import { clone } from "std/memory";
+import {
+    WindowDescriptor, WindowGeometry, WindowState,
+    parseWindowSnapshot, windowSession, windowSnapshotJson
+} from "std/system/windows";
+import { windowRestorationPlan } from "std/system/windows/platform";
+
+fn note(id: string, x: float): WindowDescriptor => new WindowDescriptor {
+    identifier: id,
+    title: "Notes",
+    geometry: new WindowGeometry {
+        x: x, y: 30.0, width: 480.0, height: 600.0, scale: 1.0
+    },
+    state: WindowState.Normal,
+    restoredGeometry: null
+};
+
+test "keep the active note when restoring two windows" {
+    const session = windowSession([note("inbox", 20.0), note("note-17", 520.0)])?;
+    session.focus("note-17")?;
+    const snapshot = session.snapshot();
+    const json = windowSnapshotJson(&snapshot)?;
+    const generation = session.frameGeneration();
+    expect(session.shutdown()).toBe(2);
+
+    const saved = parseWindowSnapshot(json)?;
+    expect(windowRestorationPlan(&saved, u64(0))).toBeErr();
+    const plan = windowRestorationPlan(&saved, generation)?;
+    const restored = windowSession(clone(plan.snapshot.windows))?;
+    match &plan.snapshot.focused {
+        id: string => { restored.focus(id)?; },
+        null => { return Err("lost the focused note"); }
+    }
+    const active = restored.snapshot();
+    match &active.focused {
+        id: string => { expect(id).toBe("note-17"); },
+        null => { return Err("no active window"); }
+    }
+    expect(restored.close("note-17")?).toBeTrue();
+    expect(restored.snapshot().quitRequested).toBeFalse();
+    expect(restored.close("inbox")?).toBeTrue();
+    expect(restored.snapshot().quitRequested).toBeTrue();
+}
