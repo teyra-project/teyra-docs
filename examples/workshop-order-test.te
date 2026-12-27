@@ -1,0 +1,22 @@
+import { Future, deferred } from "std/tasks";
+import { expect } from "std/testing";
+
+async fn doubled(input: Future<int>): int {
+    const value = await input;
+    return value * 2;
+}
+
+test "a pending first request does not hold up a ready second request" {
+    const firstReply = deferred<int>();
+    const secondReply = deferred<int>();
+    const first = doubled(firstReply.future());
+    const second = doubled(secondReply.future());
+
+    expect(secondReply.resolve(5)).toBeTrue();
+    const secondValue = await second;
+    expect(secondValue).toBe(10);
+
+    expect(firstReply.resolve(3)).toBeTrue();
+    const firstValue = await first;
+    expect(firstValue).toBe(6);
+}
