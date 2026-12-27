@@ -2649,8 +2649,8 @@
         ],
         "members": {
           "kind": [
-            "Категория ошибки для разбора в §match§.",
-            "Error category for a §match§ expression."
+            "Категория ошибки для разбора в `match`.",
+            "Error category for a `match` expression."
           ],
           "rule": [
             "Идентификатор нарушенного правила.",
@@ -4783,6 +4783,1146 @@
           "maxExpansionRatio": [
             "Допустимое отношение размера результата к размеру входа от 1 до 1 048 576.",
             "Allowed ratio of output to input size from 1 through 1,048,576."
+          ]
+        }
+      }
+    }
+  },
+  "std/log": {
+    "intro": [
+      "Запишите событие один раз, разделив сообщение и типизированные поля. Выберите приёмник для терминала, JSON или теста без вывода. Для HTTP наблюдатель умеет учитывать статус и длительность запроса.",
+      "Record an event with a message and typed fields. Configure terminal output, JSON or a silent test sink. For HTTP, a completion observer can capture response status and duration."
+    ],
+    "calls": {
+      "LogLevel.text": {
+        "returns": [
+          "Имя уровня строчными буквами, например `warn` или `success`. Подходит для машинной обработки.",
+          "Lowercase level name such as `warn` or `success`, suitable for machine processing."
+        ]
+      },
+      "LogCause.make": {
+        "returns": [
+          "Описание одной причины для `LogErrorInfo.withCause` с пустым кодом.",
+          "A single cause with an empty code for `LogErrorInfo.withCause`."
+        ],
+        "params": {
+          "message": [
+            "Краткое описание причины. Не включайте данные, которые нельзя выводить в журнал.",
+            "Short description of the cause. Keep private data out of the message."
+          ]
+        }
+      },
+      "LogCause.coded": {
+        "returns": [
+          "Причина с отдельным кодом, который можно проверять независимо от текста.",
+          "A cause with a separate code that can be inspected independently of its message."
+        ],
+        "params": {
+          "message": [
+            "Краткое описание причины. Не включайте данные, которые нельзя выводить в журнал.",
+            "Short description of the cause. Keep private data out of the message."
+          ],
+          "code": [
+            "Стабильный код для группировки похожих сбоев.",
+            "Stable code for grouping similar failures."
+          ]
+        }
+      },
+      "LogErrorInfo.make": {
+        "returns": [
+          "Описание ошибки с категорией и сообщением. Причины и кадры стека добавляйте по мере необходимости.",
+          "An error description with a category and message. Attach causes and stack frames as needed."
+        ],
+        "params": {
+          "kind": [
+            "Название категории ошибки, например `ImportError`.",
+            "Error category name, such as `ImportError`."
+          ],
+          "message": [
+            "Краткое описание причины. Не включайте данные, которые нельзя выводить в журнал.",
+            "Short description of the cause. Keep private data out of the message."
+          ]
+        }
+      },
+      "LogErrorInfo.coded": {
+        "returns": [
+          "Структурированное описание с категорией, сообщением и кодом для `LogField.error`.",
+          "Structured details including a category, message and code for `LogField.error`."
+        ],
+        "params": {
+          "kind": [
+            "Название категории ошибки, например `ImportError`.",
+            "Error category name, such as `ImportError`."
+          ],
+          "message": [
+            "Краткое описание причины. Не включайте данные, которые нельзя выводить в журнал.",
+            "Short description of the cause. Keep private data out of the message."
+          ],
+          "code": [
+            "Стабильный код для группировки похожих сбоев.",
+            "Stable code for grouping similar failures."
+          ]
+        }
+      },
+      "LogErrorInfo.withCode": {
+        "returns": [
+          "Копия описания с заменённым кодом. Исходное описание остаётся доступным.",
+          "Copy with the updated code. The original description stays available."
+        ],
+        "params": {
+          "code": [
+            "Стабильный код для группировки похожих сбоев.",
+            "Stable code for grouping similar failures."
+          ]
+        }
+      },
+      "LogErrorInfo.withCause": {
+        "returns": [
+          "Копия с новой причиной в конце списка. Порядок добавления сохраняется.",
+          "Copy with a new cause appended in insertion order."
+        ],
+        "params": {
+          "cause": [
+            "Причина, подготовленная через `LogCause.make` или `LogCause.coded`.",
+            "Cause prepared with `LogCause.make` or `LogCause.coded`."
+          ]
+        }
+      },
+      "LogErrorInfo.withFrame": {
+        "returns": [
+          "Копия с дополнительным кадром для показа места сбоя.",
+          "Copy with an extra frame for locating the failure."
+        ],
+        "params": {
+          "frame": [
+            "Относительное имя файла, строка, столбец и при необходимости имя функции. Передавайте только пригодные для публикации сведения.",
+            "Relative file name, line, column and optional function name. Include only details safe to publish."
+          ]
+        }
+      },
+      "LogErrorInfo.withField": {
+        "returns": [
+          "Копия с дополнительным свойством ошибки внутри её описания.",
+          "Copy with one more property attached to the error itself."
+        ],
+        "params": {
+          "field": [
+            "Поле, относящееся к этому сбою, например номер строки входного документа.",
+            "A detail specific to this failure, such as an input row number."
+          ]
+        }
+      },
+      "LogField.text": {
+        "returns": [
+          "Строковое поле записи, например имя операции.",
+          "A string field for a record, such as an operation name."
+        ],
+        "params": {
+          "key": [
+            "Имя поля для поиска и фильтрации. По умолчанию допускается до 128 байтов UTF-8.",
+            "Searchable field name. By default it may use up to 128 UTF-8 bytes."
+          ],
+          "value": [
+            "Текст для этого поля.",
+            "Text value for this field."
+          ]
+        }
+      },
+      "LogField.integer": {
+        "returns": [
+          "Знаковое целое поле. Для количества строк передайте число напрямую, чтобы обработчик мог его агрегировать.",
+          "Signed integer field. Pass a row count as a number so downstream tools can aggregate it."
+        ],
+        "params": {
+          "key": [
+            "Имя поля для поиска и фильтрации. По умолчанию допускается до 128 байтов UTF-8.",
+            "Searchable field name. By default it may use up to 128 UTF-8 bytes."
+          ],
+          "value": [
+            "Целое число со знаком в формате `i64`.",
+            "Signed `i64` value."
+          ]
+        }
+      },
+      "LogField.unsigned": {
+        "returns": [
+          "Беззнаковое целое поле, например значение возрастающего счётчика.",
+          "An unsigned integer field, such as a cumulative counter."
+        ],
+        "params": {
+          "key": [
+            "Имя поля для поиска и фильтрации. По умолчанию допускается до 128 байтов UTF-8.",
+            "Searchable field name. By default it may use up to 128 UTF-8 bytes."
+          ],
+          "value": [
+            "Неотрицательное значение `u64`.",
+            "Nonnegative `u64` value."
+          ]
+        }
+      },
+      "LogField.float": {
+        "returns": [
+          "Числовое поле для дробного показания, например доли выполненной работы.",
+          "A numeric field for a fractional reading, such as a completion ratio."
+        ],
+        "params": {
+          "key": [
+            "Имя поля для поиска и фильтрации. По умолчанию допускается до 128 байтов UTF-8.",
+            "Searchable field name. By default it may use up to 128 UTF-8 bytes."
+          ],
+          "value": [
+            "Конечное число с плавающей точкой.",
+            "Finite floating-point value."
+          ]
+        }
+      },
+      "LogField.boolean": {
+        "returns": [
+          "Логический признак в составе записи.",
+          "A boolean flag on the record."
+        ],
+        "params": {
+          "key": [
+            "Имя поля для поиска и фильтрации. По умолчанию допускается до 128 байтов UTF-8.",
+            "Searchable field name. By default it may use up to 128 UTF-8 bytes."
+          ],
+          "value": [
+            "`true` или `false` для фиксируемого условия.",
+            "`true` or `false` for the condition being recorded."
+          ]
+        }
+      },
+      "LogField.json": {
+        "returns": [
+          "Поле с копией значения JSON, сохраняющей вложенную структуру.",
+          "A copy of a JSON value preserving nested structure."
+        ],
+        "params": {
+          "key": [
+            "Имя поля для поиска и фильтрации. По умолчанию допускается до 128 байтов UTF-8.",
+            "Searchable field name. By default it may use up to 128 UTF-8 bytes."
+          ],
+          "value": [
+            "Готовое значение `Json`, например список обработанных категорий.",
+            "A prepared `Json` value such as a list of processed categories."
+          ]
+        }
+      },
+      "LogField.duration": {
+        "returns": [
+          "Поле длительности. При форматировании журнал учитывает единицы измерения.",
+          "A duration field that carries its unit into formatted output."
+        ],
+        "params": {
+          "key": [
+            "Имя поля для поиска и фильтрации. По умолчанию допускается до 128 байтов UTF-8.",
+            "Searchable field name. By default it may use up to 128 UTF-8 bytes."
+          ],
+          "milliseconds": [
+            "Время выполнения операции в миллисекундах.",
+            "Elapsed time in milliseconds."
+          ]
+        }
+      },
+      "LogField.bytes": {
+        "returns": [
+          "Поле размера в байтах для объёма файла или ответа.",
+          "A byte-count field for a file or response size."
+        ],
+        "params": {
+          "key": [
+            "Имя поля для поиска и фильтрации. По умолчанию допускается до 128 байтов UTF-8.",
+            "Searchable field name. By default it may use up to 128 UTF-8 bytes."
+          ],
+          "value": [
+            "Неотрицательный размер в байтах.",
+            "Nonnegative byte count."
+          ]
+        }
+      },
+      "LogField.error": {
+        "returns": [
+          "Поле ошибки с копией её кода, описания, причин и кадров.",
+          "An error field copying the code, message, causes and frames."
+        ],
+        "params": {
+          "key": [
+            "Имя поля для поиска и фильтрации. По умолчанию допускается до 128 байтов UTF-8.",
+            "Searchable field name. By default it may use up to 128 UTF-8 bytes."
+          ],
+          "value": [
+            "Подготовленные сведения `LogErrorInfo`.",
+            "Prepared `LogErrorInfo` details."
+          ]
+        }
+      },
+      "Theme.default": {
+        "returns": [
+          "Тема с цветными метками в верхнем регистре. Уровни `Error` и `Fatal` выделяются жирным.",
+          "Theme with uppercase colored labels and bold `Error` and `Fatal` levels."
+        ]
+      },
+      "Theme.minimal": {
+        "returns": [
+          "Короткие метки строчными буквами в цвете терминала. Уровни `Error` и `Fatal` сохраняют жирное начертание.",
+          "Short lowercase labels in the default terminal color. `Error` and `Fatal` remain bold."
+        ]
+      },
+      "Theme.mono": {
+        "returns": [
+          "Тема с прописными метками и нейтральными стилями текста для одноцветного вывода.",
+          "Theme with uppercase labels and neutral text styles for monochrome output."
+        ]
+      },
+      "Theme.level": {
+        "returns": [
+          "Метка и стиль уровня. Для отсутствующей записи используется имя из `LogLevel.text`.",
+          "Label and style for a level. Missing entries use the name from `LogLevel.text`."
+        ],
+        "params": {
+          "level": [
+            "Уровень, который предстоит оформить.",
+            "Level to render."
+          ]
+        }
+      },
+      "LogEnvironment.fromPairs": {
+        "returns": [
+          "Настройки терминала на основе переданного списка. Удобно проверить цвета и ширину вывода без изменения окружения процесса.",
+          "Terminal settings parsed from the supplied list. Useful for testing color and width without changing the process environment."
+        ],
+        "params": {
+          "pairs": [
+            "До 256 строк вида `NAME=value`, например `COLUMNS=100`.",
+            "Up to 256 `NAME=value` strings, such as `COLUMNS=100`."
+          ]
+        },
+        "errors": [
+          "Пустое имя, отсутствие `=`, некорректное значение или превышение 4096 кодовых единиц UTF-16 в значении дают `Err`.",
+          "An empty name, missing `=`, malformed value or value longer than 4,096 UTF-16 code units returns `Err`."
+        ]
+      },
+      "LogEnvironment.detect": {
+        "returns": [
+          "Текущие признаки терминала, ширина и настройки цвета из окружения. Режим TTY определяется по стандартному выводу.",
+          "Current terminal flags, width and color settings from the environment. TTY status is checked on standard output."
+        ]
+      },
+      "defaultRedaction": {
+        "returns": [
+          "Политика со стандартными именами скрываемых полей и подстановкой `[REDACTED]`. Сообщение следует очищать отдельно.",
+          "Policy with default field names to hide and `[REDACTED]` as the replacement. Keep the message itself free of sensitive values."
+        ]
+      },
+      "defaultConfig": {
+        "returns": [
+          "Стандартная конфигурация JSON с порогом `Info`. По умолчанию допускается 32 поля и до 8192 байтов UTF-8 на сообщение.",
+          "Default JSON configuration with an `Info` threshold. Allows 32 fields and up to 8,192 UTF-8 bytes per message by default."
+        ]
+      },
+      "defaultPrettyOptions": {
+        "returns": [
+          "Настройки для терминала с выравниванием, автоматическим выбором цвета и временем с миллисекундами.",
+          "Terminal formatting options with aligned fields, automatic color selection and millisecond timestamps."
+        ]
+      },
+      "LogClock.fixed": {
+        "returns": [
+          "Часы, возвращающие одну отметку для всех событий. Подходят для воспроизводимой проверки журнала.",
+          "Clock returning the same timestamp for every event, useful for repeatable log tests."
+        ],
+        "params": {
+          "value": [
+            "Фиксированная отметка времени в миллисекундах.",
+            "Fixed timestamp in milliseconds."
+          ]
+        }
+      },
+      "LogClock.system": {
+        "returns": [
+          "Часы, которые читают системное время в миллисекундах при подготовке записи.",
+          "Clock that reads system time in milliseconds while preparing each record."
+        ]
+      },
+      "LogSink.discard": {
+        "returns": [
+          "Приёмник, который подтверждает запись без внешнего вывода. Сформированная запись и счётчики остаются доступны для проверки.",
+          "A sink that acknowledges writes without external output. Records and counters remain available for inspection."
+        ]
+      },
+      "LogSink.stdout": {
+        "returns": [
+          "Приёмник, направляющий готовые строки в стандартный вывод.",
+          "Sink writing formatted lines to standard output."
+        ]
+      },
+      "LogSink.stderr": {
+        "returns": [
+          "Приёмник для потока ошибок. Подходит для команд, у которых стандартный вывод занят данными.",
+          "Sink writing to standard error. Useful when standard output is reserved for command data."
+        ]
+      },
+      "LogRecord.level": {
+        "returns": [
+          "Уровень, с которым отправлено событие.",
+          "Level used when sending the event."
+        ]
+      },
+      "LogRecord.message": {
+        "returns": [
+          "Копия сообщения без метки уровня, полей и дополнительного форматирования.",
+          "Copy of the message without a level label, fields or extra formatting."
+        ]
+      },
+      "LogRecord.fields": {
+        "returns": [
+          "Копия общих и локальных полей после применения правил скрытия данных.",
+          "Copy of preset and event-specific fields after redaction."
+        ]
+      },
+      "LogRecord.timestampMillis": {
+        "returns": [
+          "Отметка в миллисекундах от часов, выбранных при создании журнала.",
+          "Timestamp in milliseconds from the clock selected at logger creation."
+        ]
+      },
+      "LogRecord.sequence": {
+        "returns": [
+          "Порядковый номер от единицы. Номер назначается до отправки, поэтому при сбоях возможны пропуски.",
+          "Sequence starting at one. Numbers are assigned before delivery, so failures can leave gaps."
+        ]
+      },
+      "LogRecord.redactedFields": {
+        "returns": [
+          "Число скрытых полей в этой записи.",
+          "Number of fields redacted in this record."
+        ]
+      },
+      "LogRecord.scope": {
+        "returns": [
+          "Имя области с точками между уровнями вложенности. У корневого журнала строка пустая.",
+          "Scope name with dot-separated components. An unscoped root logger uses an empty string."
+        ]
+      },
+      "LogRecord.toJson": {
+        "returns": [
+          "Объект `Json` с уровнем, временем, номером, сообщением и полями. Свойство `scope` есть только при непустом имени.",
+          "A `Json` object containing level, time, sequence, message and fields. Its `scope` is present only when nonempty."
+        ],
+        "errors": [
+          "`Err`, если поле невозможно представить в JSON.",
+          "Returns `Err` if a field cannot be represented as JSON."
+        ]
+      },
+      "LogRecord.renderJson": {
+        "returns": [
+          "Строка JSON без завершающего перевода строки и без записи в приёмник.",
+          "JSON text without a trailing newline or a sink write."
+        ],
+        "errors": [
+          "Сбой преобразования полей или сериализации даёт `Err`.",
+          "Field conversion or serialization failure returns `Err`."
+        ]
+      },
+      "LogRecord.renderText": {
+        "returns": [
+          "Текстовое представление без завершающего перевода строки. Повторной отправки в журнал нет.",
+          "Plain-text representation without a trailing newline. Rendering does not emit the record again."
+        ]
+      },
+      "LogRecord.renderPretty": {
+        "returns": [
+          "Оформленная для терминала строка без завершающего перевода строки. Счётчики журнала сохраняются.",
+          "Formatted terminal text without a trailing newline. Logger counters are unchanged."
+        ],
+        "params": {
+          "options": [
+            "Тема, режим цвета, ширина и порядок полей, например `defaultPrettyOptions()`.",
+            "Theme, color mode, width and field order, such as `defaultPrettyOptions()`."
+          ]
+        },
+        "errors": [
+          "При ошибке оформления возвращается `LogError`.",
+          "Formatting failure returns a `LogError`."
+        ]
+      },
+      "Logger.make": {
+        "returns": [
+          "Новый корневой журнал с выбранными часами, приёмником и собственными счётчиками.",
+          "New root logger using the supplied clock and sink, with its own counters."
+        ],
+        "params": {
+          "config": [
+            "Минимальный уровень, формат, ограничения размера и правила скрытия полей.",
+            "Minimum level, format, size limits and field redaction rules."
+          ],
+          "clock": [
+            "Часы для отметок событий. Используйте `LogClock.fixed` в тестах и `LogClock.system` для текущего времени.",
+            "Clock for event timestamps. Use `LogClock.fixed` in tests and `LogClock.system` for current time."
+          ],
+          "sink": [
+            "Приёмник готовой строки с завершающим переводом строки.",
+            "Sink that receives the rendered line including a trailing newline."
+          ]
+        },
+        "errors": [
+          "Недопустимые пределы или параметры форматирования дают `InvalidConfig`.",
+          "Invalid bounds or formatting options return `InvalidConfig`."
+        ]
+      },
+      "Logger.makeWithFallback": {
+        "returns": [
+          "Журнал с запасным приёмником для сигнала о сбое. При отказе основного приёмника вызывающий код всё равно получает `Err`.",
+          "Logger with a backup sink for failure notices. The original call still receives `Err` when the primary sink fails."
+        ],
+        "params": {
+          "config": [
+            "Минимальный уровень, формат, ограничения размера и правила скрытия полей.",
+            "Minimum level, format, size limits and field redaction rules."
+          ],
+          "clock": [
+            "Часы для отметок событий. Используйте `LogClock.fixed` в тестах и `LogClock.system` для текущего времени.",
+            "Clock for event timestamps. Use `LogClock.fixed` in tests and `LogClock.system` for current time."
+          ],
+          "sink": [
+            "Приёмник готовой строки с завершающим переводом строки.",
+            "Sink that receives the rendered line including a trailing newline."
+          ],
+          "fallback": [
+            "Запасной приёмник, которому отправляется только `log sink failed` при сбое основного.",
+            "Secondary sink receiving only `log sink failed` on primary sink failure."
+          ]
+        },
+        "errors": [
+          "Недопустимые пределы или параметры форматирования дают `InvalidConfig`.",
+          "Invalid bounds or formatting options return `InvalidConfig`."
+        ]
+      },
+      "Logger.makeDefault": {
+        "returns": [
+          "Корневой журнал с `defaultConfig()`. Записи от `Info` и выше отправляются в формате JSON.",
+          "Root logger using `defaultConfig()`. Events at `Info` and above are sent as JSON."
+        ],
+        "params": {
+          "clock": [
+            "Часы для отметок событий. Используйте `LogClock.fixed` в тестах и `LogClock.system` для текущего времени.",
+            "Clock for event timestamps. Use `LogClock.fixed` in tests and `LogClock.system` for current time."
+          ],
+          "sink": [
+            "Приёмник готовой строки с завершающим переводом строки.",
+            "Sink that receives the rendered line including a trailing newline."
+          ]
+        }
+      },
+      "Logger.pretty": {
+        "returns": [
+          "Журнал с оформлением для терминала. Часы и приёмник берутся из параметров.",
+          "Terminal-formatted logger using the clock and sink from the options."
+        ],
+        "params": {
+          "options": [
+            "Настройки порога, темы, меток времени и вывода.",
+            "Threshold, theme, timestamp and output settings."
+          ]
+        },
+        "errors": [
+          "Недопустимые пределы или параметры форматирования дают `InvalidConfig`.",
+          "Invalid bounds or formatting options return `InvalidConfig`."
+        ]
+      },
+      "Logger.json": {
+        "returns": [
+          "Журнал для обработки программами. Каждая принятая запись формирует отдельную строку JSON.",
+          "Machine-readable logger producing one JSON line per accepted record."
+        ],
+        "params": {
+          "options": [
+            "Порог, приёмник, часы, пределы полей и правила скрытия значений.",
+            "Threshold, sink, clock, field limits and redaction rules."
+          ]
+        },
+        "errors": [
+          "Недопустимые пределы или параметры форматирования дают `InvalidConfig`.",
+          "Invalid bounds or formatting options return `InvalidConfig`."
+        ]
+      },
+      "Logger.child": {
+        "returns": [
+          "Дочерний журнал с уточнённым именем области. Счётчики, нумерация и приёмник общие с родителем.",
+          "Child logger with a nested scope. Counters, sequence and sink are shared with the parent."
+        ],
+        "params": {
+          "scope": [
+            "Часть имени области. Вложенные имена соединяются точкой. Общее имя ограничено 256 байтами UTF-8 и проверяется при записи.",
+            "One scope component. Nested names join with a dot. The complete scope is limited to 256 UTF-8 bytes and checked when logging."
+          ]
+        }
+      },
+      "Logger.childWith": {
+        "returns": [
+          "Дочерний журнал с собственным именем и дополнительными постоянными полями.",
+          "Child logger with a nested scope and additional preset fields."
+        ],
+        "params": {
+          "scope": [
+            "Часть имени области. Вложенные имена соединяются точкой. Общее имя ограничено 256 байтами UTF-8 и проверяется при записи.",
+            "One scope component. Nested names join with a dot. The complete scope is limited to 256 UTF-8 bytes and checked when logging."
+          ],
+          "fields": [
+            "Поля, которые будут добавляться к каждому событию до полей самого вызова.",
+            "Fields prepended to the call-specific fields of every event."
+          ]
+        }
+      },
+      "Logger.withFields": {
+        "returns": [
+          "Журнал с прежней областью и расширенным набором полей. Исходный журнал остаётся без изменений.",
+          "Logger retaining the same scope with additional preset fields. The original logger stays unchanged."
+        ],
+        "params": {
+          "fields": [
+            "Поля, которые будут добавляться к каждому событию до полей самого вызова.",
+            "Fields prepended to the call-specific fields of every event."
+          ]
+        }
+      },
+      "Logger.withFallback": {
+        "returns": [
+          "Журнал с тем же основным приёмником и отдельной отправкой короткого сообщения о сбоях.",
+          "Logger retaining the primary sink and sending a short failure notice separately."
+        ],
+        "params": {
+          "fallback": [
+            "Запасной приёмник, которому отправляется только `log sink failed` при сбое основного.",
+            "Secondary sink receiving only `log sink failed` on primary sink failure."
+          ]
+        }
+      },
+      "Logger.enabled": {
+        "returns": [
+          "`true`, если уровень достиг порога. Используйте перед дорогостоящей подготовкой полей.",
+          "`true` when the level meets the threshold. Check before preparing expensive fields."
+        ],
+        "params": {
+          "level": [
+            "Уровень планируемого события.",
+            "Level of the planned event."
+          ]
+        }
+      },
+      "Logger.minLevel": {
+        "returns": [
+          "Настроенный порог журнала. `Verbose` и `Debug` имеют одинаковый приоритет.",
+          "Configured threshold. `Verbose` and `Debug` have equal rank."
+        ]
+      },
+      "Logger.format": {
+        "returns": [
+          "Выбранный формат вывода — `Json`, `Text` или `Pretty`.",
+          "Configured output format, one of `Json`, `Text` or `Pretty`."
+        ]
+      },
+      "Logger.emitted": {
+        "returns": [
+          "Количество успешных отправок, включая дочерние журналы. Отключённые события и сбои не учитываются.",
+          "Number of successful writes including child loggers. Disabled events and failures are excluded."
+        ]
+      },
+      "Logger.failures": {
+        "returns": [
+          "Количество сбоев основного приёмника. Ошибки проверок, произошедшие до записи, сюда не входят.",
+          "Number of primary sink failures. Validation failures before writing are excluded."
+        ]
+      },
+      "Logger.fallbackFailures": {
+        "returns": [
+          "Сколько раз отправка уведомления запасному приёмнику завершилась ошибкой.",
+          "Number of times sending the failure notice to the fallback sink failed."
+        ]
+      },
+      "Logger.scope": {
+        "returns": [
+          "Полное имя области, например `import.csv` после двух вызовов `child`.",
+          "Full scope name, such as `import.csv` after two calls to `child`."
+        ]
+      },
+      "Logger.preset": {
+        "returns": [
+          "Копия общих полей журнала без полей отдельных событий.",
+          "Copy of the logger’s preset fields excluding per-event fields."
+        ]
+      },
+      "Logger.log": {
+        "returns": [
+          "Запись после успешной отправки. Для уровня ниже порога сразу возвращается `Ok(null)` без проверки полей и обращения к приёмнику.",
+          "Record after successful delivery. Below the threshold, `Ok(null)` returns before validating fields or touching the sink."
+        ],
+        "params": {
+          "level": [
+            "Выбранный приоритет события.",
+            "Selected event priority."
+          ],
+          "message": [
+            "Короткое сообщение без закрытых данных. По умолчанию до 8192 байтов UTF-8.",
+            "Short message free of private data. The default limit is 8,192 UTF-8 bytes."
+          ],
+          "fields": [
+            "Дополнительные поля события. Передайте `[]` для сообщения без новых полей.",
+            "Event fields. Pass `[]` to attach no additional fields."
+          ]
+        },
+        "errors": [
+          "Недопустимые поля, превышение лимита, ошибка форматирования или сбой приёмника дают `Err`. Ошибка приёмника учитывается в `failures()`.",
+          "Invalid fields, exceeded limits, formatting errors or sink failure return `Err`. A sink failure also increments `failures()`."
+        ]
+      },
+      "Logger.trace": {
+        "returns": [
+          "Запись уровня `Trace` после успешной отправки или `Ok(null)`, если уровень отключён.",
+          "A `Trace` record after successful delivery, or `Ok(null)` when the level is disabled."
+        ],
+        "params": {
+          "message": [
+            "Короткое сообщение без закрытых данных. По умолчанию до 8192 байтов UTF-8.",
+            "Short message free of private data. The default limit is 8,192 UTF-8 bytes."
+          ],
+          "fields": [
+            "Дополнительные поля события. Передайте `[]` для сообщения без новых полей.",
+            "Event fields. Pass `[]` to attach no additional fields."
+          ]
+        },
+        "errors": [
+          "Недопустимые поля, превышение лимита, ошибка форматирования или сбой приёмника дают `Err`. Ошибка приёмника учитывается в `failures()`.",
+          "Invalid fields, exceeded limits, formatting errors or sink failure return `Err`. A sink failure also increments `failures()`."
+        ],
+        "purpose": [
+          "Запишите отдельный шаг подробной трассировки. По умолчанию уровень выключен.",
+          "Record an individual trace step. This level is off by default."
+        ]
+      },
+      "Logger.debug": {
+        "returns": [
+          "Запись уровня `Debug` после успешной отправки или `Ok(null)`, если уровень отключён.",
+          "A `Debug` record after successful delivery, or `Ok(null)` when the level is disabled."
+        ],
+        "params": {
+          "message": [
+            "Короткое сообщение без закрытых данных. По умолчанию до 8192 байтов UTF-8.",
+            "Short message free of private data. The default limit is 8,192 UTF-8 bytes."
+          ],
+          "fields": [
+            "Дополнительные поля события. Передайте `[]` для сообщения без новых полей.",
+            "Event fields. Pass `[]` to attach no additional fields."
+          ]
+        },
+        "errors": [
+          "Недопустимые поля, превышение лимита, ошибка форматирования или сбой приёмника дают `Err`. Ошибка приёмника учитывается в `failures()`.",
+          "Invalid fields, exceeded limits, formatting errors or sink failure return `Err`. A sink failure also increments `failures()`."
+        ],
+        "purpose": [
+          "Запишите данные для отладки. Для дорогих вычислений сначала проверьте `enabled(LogLevel.Debug)`.",
+          "Record debugging details. For expensive values, check `enabled(LogLevel.Debug)` first."
+        ]
+      },
+      "Logger.verbose": {
+        "returns": [
+          "Запись уровня `Verbose` после успешной отправки или `Ok(null)`, если уровень отключён.",
+          "A `Verbose` record after successful delivery, or `Ok(null)` when the level is disabled."
+        ],
+        "params": {
+          "message": [
+            "Короткое сообщение без закрытых данных. По умолчанию до 8192 байтов UTF-8.",
+            "Short message free of private data. The default limit is 8,192 UTF-8 bytes."
+          ],
+          "fields": [
+            "Дополнительные поля события. Передайте `[]` для сообщения без новых полей.",
+            "Event fields. Pass `[]` to attach no additional fields."
+          ]
+        },
+        "errors": [
+          "Недопустимые поля, превышение лимита, ошибка форматирования или сбой приёмника дают `Err`. Ошибка приёмника учитывается в `failures()`.",
+          "Invalid fields, exceeded limits, formatting errors or sink failure return `Err`. A sink failure also increments `failures()`."
+        ],
+        "purpose": [
+          "Опишите промежуточный ход работы. Порог совпадает с `Debug`, а метка в журнале отличается.",
+          "Describe intermediate progress. The threshold matches `Debug` and the record carries its own label."
+        ]
+      },
+      "Logger.info": {
+        "returns": [
+          "Запись уровня `Info` после успешной отправки или `Ok(null)`, если уровень отключён.",
+          "A `Info` record after successful delivery, or `Ok(null)` when the level is disabled."
+        ],
+        "params": {
+          "message": [
+            "Короткое сообщение без закрытых данных. По умолчанию до 8192 байтов UTF-8.",
+            "Short message free of private data. The default limit is 8,192 UTF-8 bytes."
+          ],
+          "fields": [
+            "Дополнительные поля события. Передайте `[]` для сообщения без новых полей.",
+            "Event fields. Pass `[]` to attach no additional fields."
+          ]
+        },
+        "errors": [
+          "Недопустимые поля, превышение лимита, ошибка форматирования или сбой приёмника дают `Err`. Ошибка приёмника учитывается в `failures()`.",
+          "Invalid fields, exceeded limits, formatting errors or sink failure return `Err`. A sink failure also increments `failures()`."
+        ],
+        "purpose": [
+          "Зафиксируйте обычное событие, например завершение импорта с числом обработанных строк.",
+          "Record a routine event, such as an import finishing with a row count."
+        ]
+      },
+      "Logger.success": {
+        "returns": [
+          "Запись уровня `Success` после успешной отправки или `Ok(null)`, если уровень отключён.",
+          "A `Success` record after successful delivery, or `Ok(null)` when the level is disabled."
+        ],
+        "params": {
+          "message": [
+            "Короткое сообщение без закрытых данных. По умолчанию до 8192 байтов UTF-8.",
+            "Short message free of private data. The default limit is 8,192 UTF-8 bytes."
+          ],
+          "fields": [
+            "Дополнительные поля события. Передайте `[]` для сообщения без новых полей.",
+            "Event fields. Pass `[]` to attach no additional fields."
+          ]
+        },
+        "errors": [
+          "Недопустимые поля, превышение лимита, ошибка форматирования или сбой приёмника дают `Err`. Ошибка приёмника учитывается в `failures()`.",
+          "Invalid fields, exceeded limits, formatting errors or sink failure return `Err`. A sink failure also increments `failures()`."
+        ],
+        "purpose": [
+          "Отметьте успешное завершение операции отдельным уровнем между `Info` и `Warn`.",
+          "Mark successful completion with a distinct level between `Info` and `Warn`."
+        ]
+      },
+      "Logger.warn": {
+        "returns": [
+          "Запись уровня `Warn` после успешной отправки или `Ok(null)`, если уровень отключён.",
+          "A `Warn` record after successful delivery, or `Ok(null)` when the level is disabled."
+        ],
+        "params": {
+          "message": [
+            "Короткое сообщение без закрытых данных. По умолчанию до 8192 байтов UTF-8.",
+            "Short message free of private data. The default limit is 8,192 UTF-8 bytes."
+          ],
+          "fields": [
+            "Дополнительные поля события. Передайте `[]` для сообщения без новых полей.",
+            "Event fields. Pass `[]` to attach no additional fields."
+          ]
+        },
+        "errors": [
+          "Недопустимые поля, превышение лимита, ошибка форматирования или сбой приёмника дают `Err`. Ошибка приёмника учитывается в `failures()`.",
+          "Invalid fields, exceeded limits, formatting errors or sink failure return `Err`. A sink failure also increments `failures()`."
+        ],
+        "purpose": [
+          "Сообщите об отклонении, после которого программа продолжает работу.",
+          "Report an unusual condition that allows the program to continue."
+        ]
+      },
+      "Logger.error": {
+        "returns": [
+          "Запись уровня `Error` после успешной отправки или `Ok(null)`, если уровень отключён.",
+          "A `Error` record after successful delivery, or `Ok(null)` when the level is disabled."
+        ],
+        "params": {
+          "message": [
+            "Короткое сообщение без закрытых данных. По умолчанию до 8192 байтов UTF-8.",
+            "Short message free of private data. The default limit is 8,192 UTF-8 bytes."
+          ],
+          "fields": [
+            "Дополнительные поля события. Передайте `[]` для сообщения без новых полей.",
+            "Event fields. Pass `[]` to attach no additional fields."
+          ]
+        },
+        "errors": [
+          "Недопустимые поля, превышение лимита, ошибка форматирования или сбой приёмника дают `Err`. Ошибка приёмника учитывается в `failures()`.",
+          "Invalid fields, exceeded limits, formatting errors or sink failure return `Err`. A sink failure also increments `failures()`."
+        ],
+        "purpose": [
+          "Опишите сбой операции. Для кода, причин и места ошибки приложите `LogField.error`.",
+          "Record an operation failure. Attach `LogField.error` for a code, cause chain and location."
+        ]
+      },
+      "Logger.fatal": {
+        "returns": [
+          "Запись уровня `Fatal` после успешной отправки или `Ok(null)`, если уровень отключён.",
+          "A `Fatal` record after successful delivery, or `Ok(null)` when the level is disabled."
+        ],
+        "params": {
+          "message": [
+            "Короткое сообщение без закрытых данных. По умолчанию до 8192 байтов UTF-8.",
+            "Short message free of private data. The default limit is 8,192 UTF-8 bytes."
+          ],
+          "fields": [
+            "Дополнительные поля события. Передайте `[]` для сообщения без новых полей.",
+            "Event fields. Pass `[]` to attach no additional fields."
+          ]
+        },
+        "errors": [
+          "Недопустимые поля, превышение лимита, ошибка форматирования или сбой приёмника дают `Err`. Ошибка приёмника учитывается в `failures()`.",
+          "Invalid fields, exceeded limits, formatting errors or sink failure return `Err`. A sink failure also increments `failures()`."
+        ],
+        "purpose": [
+          "Запишите критическую ошибку с высшим приоритетом. Решение о завершении процесса остаётся у вызывающего кода.",
+          "Log a critical failure at the highest priority. The caller still decides whether to exit."
+        ]
+      },
+      "requestLogger": {
+        "returns": [
+          "Адаптер, который учитывает завершённые HTTP-запросы и выбирает уровень записи по статусу и задержке.",
+          "Adapter that counts completed HTTP requests and picks a log level based on status and latency."
+        ],
+        "params": {
+          "logger": [
+            "Основной журнал, задающий порог, формат и приёмник.",
+            "Underlying logger providing the threshold, format and sink."
+          ],
+          "options": [
+            "Порог медленного ответа, частота отбора событий и состав полей запроса.",
+            "Slow-response threshold, sampling rate and request field selection."
+          ]
+        }
+      },
+      "RequestLogger.logger": {
+        "returns": [
+          "Основной журнал с его общими счётчиками. Счётчики только для запросов доступны через `stats`.",
+          "Underlying logger with its shared counters. Use `stats` for request-only counters."
+        ]
+      },
+      "RequestLogger.stats": {
+        "returns": [
+          "Снимок общего числа обработанных запросов, отправленных записей, пропусков по выборке и ошибок записи.",
+          "Snapshot counting observed requests, emitted records, sampled-out requests and log failures."
+        ]
+      },
+      "RequestLogger.logEvent": {
+        "returns": [
+          "Готовая запись либо `Ok(null)`, когда запрос пропущен при выборке, уровень отключён или запись не удалась.",
+          "A completed record, or `Ok(null)` when sampling skipped it, its level was disabled or logging failed."
+        ],
+        "params": {
+          "event": [
+            "Завершённый запрос со статусом, длительностью в наносекундах и объёмом ответа в байтах.",
+            "Completed request with status, duration in nanoseconds and response size in bytes."
+          ]
+        },
+        "errors": [
+          "При сбое журнала увеличивается `stats().failed`. Проверьте этот счётчик, чтобы отличить сбой от обычного пропуска.",
+          "A logger failure increments `stats().failed`. Check this counter to distinguish failure from a normal skip."
+        ]
+      },
+      "RequestLogger.observer": {
+        "returns": [
+          "Обработчик завершённых запросов с итоговым статусом, временем и объёмом ответа. Его можно передать роутеру или объединить с другим наблюдателем.",
+          "Callback for completed requests, including response status, duration and size. Pass it to the router or compose it with another observer."
+        ]
+      },
+      "RequestLogger.install": {
+        "returns": [
+          "`Ok(null)` после установки наблюдателя через `setObserver`. При необходимости сохранить прежний обработчик скомпонуйте их вручную через `observer`.",
+          "`Ok(null)` after calling `setObserver`. To preserve an existing handler, compose the two callbacks manually with `observer`."
+        ],
+        "params": {
+          "router": [
+            "Изменяемая ссылка на HTTP-роутер приложения.",
+            "Mutable reference to the application’s HTTP router."
+          ]
+        }
+      },
+      "RequestLogger.middleware": {
+        "returns": [
+          "Обработчик начала запроса для уровня `Debug`. Для записи итогового статуса и времени ответа подключите `observer` или `install`.",
+          "A `Debug` handler for the start of a request. Attach `observer` or use `install` to record final status and latency."
+        ]
+      },
+      "RequestLogEvent.fromObservation": {
+        "returns": [
+          "Событие с методом, путём, маршрутом, статусом, временем, размером и идентификатором запроса из наблюдения роутера.",
+          "Event with method, path, route, status, timing, size and request ID copied from the router observation."
+        ],
+        "params": {
+          "event": [
+            "Сведения от наблюдателя HTTP-роутера после завершения запроса.",
+            "Data supplied by the HTTP router’s observer after completion."
+          ]
+        }
+      },
+      "RequestLogEvent.withTrace": {
+        "returns": [
+          "Принимает событие во владение и возвращает его с `traceId`, `spanId` и признаком выборки.",
+          "Consumes the event and returns it with `traceId`, `spanId` and the sampling flag."
+        ],
+        "params": {
+          "trace": [
+            "Контекст трассировки именно этого запроса.",
+            "Trace context associated with this request."
+          ]
+        }
+      },
+      "TermEnvironment.fromPairs": {
+        "returns": [
+          "Настройки терминала, полученные из заданных пар без чтения окружения текущего процесса.",
+          "Terminal settings parsed from the supplied pairs without reading the current process environment."
+        ],
+        "params": {
+          "pairs": [
+            "Строки вида `NAME=value`, например `TERM=xterm`.",
+            "Strings in `NAME=value` form, such as `TERM=xterm`."
+          ]
+        },
+        "errors": [
+          "Строки без имени, неверная кодировка или превышение пределов длины и количества дают `Err`.",
+          "Missing names, malformed text or exceeded size and count limits return `Err`."
+        ]
+      },
+      "detectCapabilities": {
+        "returns": [
+          "Сведения о цвете, оформлении и доступной ширине для выбранных параметров терминала.",
+          "Color support, styling and available width for the supplied terminal settings."
+        ],
+        "params": {
+          "environment": [
+            "Признаки терминала и переменные среды из `TermEnvironment`.",
+            "Terminal flags and environment values from `TermEnvironment`."
+          ],
+          "options": [
+            "Настройки ширины и оформления из `TermOptions` модуля `std/console/term`.",
+            "Width and styling preferences from `TermOptions` in `std/console/term`."
+          ]
+        }
+      }
+    },
+    "types": {
+      "LogRecord": {
+        "description": [
+          "Сформированная запись со временем, уровнем, полями после обработки и номером в последовательности журнала.",
+          "Prepared event with timestamp, level, processed fields and logger sequence number."
+        ]
+      },
+      "LogSink": {
+        "description": [
+          "Получатель готовых строк.",
+          "Destination for rendered records."
+        ],
+        "members": {
+          "write": [
+            "Принимает одну строку с завершающим переводом строки. Возвращает `Ok(null)` при успешной записи.",
+            "Accepts one record with its trailing newline. Returns `Ok(null)` on success."
+          ]
+        }
+      },
+      "LogClock": {
+        "description": [
+          "Источник времени журнала.",
+          "Clock used by the logger."
+        ],
+        "members": {
+          "nowMillis": [
+            "Возвращает текущую отметку в миллисекундах для новой записи.",
+            "Returns a millisecond timestamp for the next record."
+          ]
+        }
+      },
+      "LogRedaction": {
+        "description": [
+          "Правила подстановки для выбранных имён полей. Сообщение формируйте без личных данных.",
+          "Replacement rules for selected field names. Keep the message free of personal data."
+        ],
+        "members": {
+          "defaultKeys": [
+            "Включает встроенный список имён полей для скрытия.",
+            "Enables the built-in list of field names to redact."
+          ],
+          "keys": [
+            "Дополнительные имена полей для скрытия.",
+            "Additional field names to redact."
+          ],
+          "replacement": [
+            "Строка для подстановки вместо скрываемого значения.",
+            "String replacing a redacted value."
+          ]
+        }
+      },
+      "LogError": {
+        "description": [
+          "Ошибка формирования или доставки записи.",
+          "Failure preparing or delivering a record."
+        ],
+        "members": {
+          "kind": [
+            "Категория отказа для разбора через `match`.",
+            "Failure category for a `match` expression."
+          ],
+          "rule": [
+            "Идентификатор конкретной проверки.",
+            "Identifier of the specific failed check."
+          ],
+          "message": [
+            "Пояснение ошибки.",
+            "Description of the failure."
+          ]
+        }
+      },
+      "Logger": {
+        "description": [
+          "Экземпляр с настройками, часами, приёмником и счётчиками. В дочерних областях сохраняется общая нумерация.",
+          "Instance holding configuration, clock, sink and counters. Child scopes share the sequence."
+        ]
+      },
+      "RequestLogStats": {
+        "description": [
+          "Счётчики наблюдателя завершённых запросов.",
+          "Counters maintained by the request completion observer."
+        ],
+        "members": {
+          "total": [
+            "Все обработанные события до фильтрации.",
+            "Every observed event before filtering."
+          ],
+          "logged": [
+            "События, которые успешно записаны.",
+            "Successfully emitted events."
+          ],
+          "sampled": [
+            "События, пропущенные из-за частоты выборки.",
+            "Events skipped by the sampling rate."
+          ],
+          "failed": [
+            "Ошибки записи. Количество ответов 4xx и 5xx учитывайте отдельно.",
+            "Log write failures. Count 4xx and 5xx responses separately."
+          ]
+        }
+      },
+      "RequestLogOptions": {
+        "description": [
+          "Параметры журналирования HTTP-запросов.",
+          "HTTP request logging settings."
+        ],
+        "members": {
+          "slowMillis": [
+            "Начиная с этого времени в миллисекундах успешный запрос считается медленным. Ноль отключает проверку.",
+            "Successful requests reaching this duration in milliseconds are slow. Zero disables the check."
+          ],
+          "sampleEvery": [
+            "Записывается каждый N-й обычный запрос. Значение ограничивается диапазоном от 1 до 1 000 000.",
+            "Logs every Nth ordinary request. Clamped to the range from 1 through 1,000,000."
+          ],
+          "sampleErrors": [
+            "Разрешает отдельную выборку для статусов от 400. По умолчанию такие события не прореживаются.",
+            "Enables separate sampling for statuses of 400 or above. These events bypass sampling by default."
+          ],
+          "includeUser": [
+            "Добавляет сведения о пользователе, если они переданы. Отключите, когда они журналу не нужны.",
+            "Includes user details when supplied. Disable when the log does not require them."
+          ],
+          "includeClient": [
+            "Учитывает переданный адрес клиента. Отключите, чтобы не сохранять адреса.",
+            "Includes a supplied client address. Disable to avoid recording addresses."
+          ],
+          "includeTrace": [
+            "Включает доступные идентификаторы трассировки.",
+            "Includes available tracing IDs."
           ]
         }
       }
