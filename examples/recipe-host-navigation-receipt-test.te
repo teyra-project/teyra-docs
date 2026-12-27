@@ -1,0 +1,23 @@
+import { expect } from "std/testing";
+import { NavigationOrigin, route, routerFromRoutes } from "std/router";
+import { HostNavigationKind, hostSync } from "std/router_host_sync";
+
+test "accept one host callback and ignore late duplicates" {
+    const pages = routerFromRoutes([route("/"), route("/books")]);
+    const sync = hostSync(1);
+    const token = sync.begin(1, HostNavigationKind.Push, "/books", 0.0)?;
+    expect(await pages.navigateExternal("/books")).toBeOk();
+
+    const url = pages.location.get()?.pathname ?? "";
+    const origin = pages.origin().get();
+    expect(origin).toBe(NavigationOrigin.External);
+    expect(sync.acknowledge(token, 1, url, origin)?).toBeTrue();
+    expect(sync.acknowledge(token, 1, url, origin)?).toBeFalse();
+
+    const old = sync.begin(1, HostNavigationKind.Replace, "/", 1.0)?;
+    const next = sync.begin(2, HostNavigationKind.Replace, "/", 2.0)?;
+    expect(sync.acknowledge(old, 1, "/", origin)?).toBeFalse();
+    expect(sync.cancel(next)?).toBeTrue();
+    expect(sync.snapshot().pending).toBe(0);
+    expect(sync.close()?).toBeTrue();
+}

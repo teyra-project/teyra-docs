@@ -1,0 +1,22 @@
+import { expect } from "std/testing";
+import { PermissionState } from "std/system/internal/core";
+import {
+    IOSPermissionFeature,
+    featureName,
+    parseFeature,
+    permissionState,
+    promptSupported
+} from "std/mobile_ios_permissions";
+
+test "keep limited photo access distinct from a full grant" {
+    const photos = IOSPermissionFeature.Photos;
+    expect(featureName(photos)).toBe("photos");
+    expect(parseFeature("unknown") == null).toBeTrue();
+    expect(promptSupported(photos)).toBeTrue();
+
+    const allowed = 3;
+    const limited = 4;
+    expect(permissionState(allowed)).toBe(PermissionState.Granted);
+    expect(permissionState(limited)).toBe(PermissionState.Limited);
+    expect(permissionState(99)).toBe(PermissionState.Unknown);
+}

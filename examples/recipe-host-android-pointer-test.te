@@ -1,0 +1,48 @@
+import { clone } from "std/memory";
+import { expect } from "std/testing";
+import { shouldHandleKeyCode } from "std/mobile_android_input";
+import {
+    AndroidFocusEvent,
+    AndroidFocusState,
+    androidFocusDispatchEnabled,
+    transitionAndroidFocus
+} from "std/mobile_android_focus";
+import {
+    androidKeyEvent,
+    androidPointerEvent,
+    androidViewport
+} from "std/mobile_android_ui_input";
+
+test "losing focus cancels a pointer in a live Android window" {
+    const ready = new AndroidFocusState {
+        resumed: true,
+        focused: true,
+        windowAvailable: true,
+        viewportValid: true,
+        pointerActive: false
+    };
+    expect(androidFocusDispatchEnabled(&ready)).toBeTrue();
+
+    const area = androidViewport(1080, 1920, 480)?;
+    const down = androidPointerEvent(0, 7, null, 90.0, 180.0, 1000000000, &area)?;
+    expect(down.event?.x ?? -1.0).toBe(30.0);
+    expect(down.event?.seconds ?? -1.0).toBe(1.0);
+
+    const drag = transitionAndroidFocus(ready, AndroidFocusEvent.PointerStarted)?;
+    const lost = transitionAndroidFocus(clone(drag.state), AndroidFocusEvent.FocusLost)?;
+    expect(lost.cancelPointer).toBeTrue();
+    expect(lost.dispatchEnabled).toBeFalse();
+
+    const gained = transitionAndroidFocus(clone(lost.state), AndroidFocusEvent.FocusGained)?;
+    expect(gained.refreshViewport).toBeTrue();
+    expect(gained.dispatchEnabled).toBeFalse();
+}
+
+test "leave the system back key to the host" {
+    const area = androidViewport(1080, 1920, 480)?;
+    const back = 4;
+    expect(shouldHandleKeyCode(back)).toBeFalse();
+    expect(androidKeyEvent(0, back, 0, &area, 0)? == null).toBeTrue();
+    const letter = androidKeyEvent(0, 29, 0, &area, 0)?;
+    expect(letter?.code ?? 0).toBe(65);
+}

@@ -1,0 +1,232 @@
+[
+  {
+    "module": "std/mobile_android_lifecycle",
+    "guide": "system/host",
+    "symbols": [
+      "transition",
+      "ActivityState",
+      "ActivityEvent",
+      "ActivityTransition"
+    ],
+    "question": [
+      "Когда на Android освобождать поверхность окна, а когда ресурсы всей Activity?",
+      "When should an Android host release the window surface and when should it clean up the activity?"
+    ],
+    "answer": [
+      "Передавайте события Activity в `transition`, а события окна в `transitionSurface`. Хост выполняет команды из результата. Тест воспроизводит паузу и потерю окна без устройства.",
+      "Feed activity callbacks to `transition` and window callbacks to `transitionSurface`. The host performs the actions returned by each. This test simulates a pause and a lost window without a device."
+    ],
+    "expect": [
+      "Пауза оставляет ресурсы Activity живыми. После потери окна запрос кадра даёт `Err`. Только первый `Destroy` выставляет `cleanupResources`.",
+      "Pausing keeps activity resources alive. A frame request after window loss returns `Err`. Only the first `Destroy` sets `cleanupResources`."
+    ],
+    "file": "recipe-host-android-window-test.te"
+  },
+  {
+    "module": "std/mobile_android_focus",
+    "guide": "ui/gestures",
+    "symbols": [
+      "AndroidFocusState",
+      "AndroidFocusEvent",
+      "androidFocusDispatchEnabled",
+      "transitionAndroidFocus"
+    ],
+    "question": [
+      "Как отменить перетаскивание при потере фокуса на Android и оставить клавишу «Назад» системе?",
+      "How do I cancel a drag on Android focus loss and leave Back to the system?"
+    ],
+    "answer": [
+      "Проверяйте `dispatchEnabled` перед вводом. При `cancelPointer` завершите жест, а по `refreshViewport` заново измерьте окно и отправьте `ViewportValidated`. Для клавиатуры используйте `androidKeyEvent`. Диагностический `shouldHandleKeyCode` узнаёт только клавишу A.",
+      "Check `dispatchEnabled` before forwarding input. End the gesture on `cancelPointer`, then remeasure the window on `refreshViewport` and emit `ViewportValidated`. For keyboard input use `androidKeyEvent`. The diagnostic `shouldHandleKeyCode` only recognizes A."
+    ],
+    "expect": [
+      "При `480` dpi касание на `90` пикселях даёт `30` логических единиц. После возврата фокуса ввод ждёт обновления размеров. Клавиша «Назад» не создаёт события UI.",
+      "At `480` dpi a touch at `90` pixels maps to `30` logical units. After focus returns, input waits for new viewport measurements. Back produces no UI event."
+    ],
+    "file": "recipe-host-android-pointer-test.te"
+  },
+  {
+    "module": "std/mobile_ios_ui_input",
+    "guide": "ui/gestures",
+    "symbols": [
+      "iosViewport",
+      "iosPointerEvent",
+      "iosPreeditEvent",
+      "iosTextEvent",
+      "iosSelectionEvent"
+    ],
+    "question": [
+      "Как передать касания, набор текста и выделение из iOS в UI?",
+      "How do I forward touches, text composition and selections from iOS into the UI?"
+    ],
+    "answer": [
+      "Передавайте координаты в точках и сохраняйте `activeTouchId` между событиями. Черновой текст клавиатуры отправляйте через `iosPreeditEvent`, подтверждённый через `iosTextEvent`. Границы выделения задаются в единицах UTF-16.",
+      "Supply coordinates in points and carry `activeTouchId` between events. Send provisional keyboard input through `iosPreeditEvent` and committed text through `iosTextEvent`. Selection endpoints count UTF-16 units."
+    ],
+    "expect": [
+      "При масштабе `3` координата `90` остаётся `90`. Второй палец не перехватывает жест. В `A🌙B` диапазон от `1` до `3` выделяет луну, а конец `5` даёт `Err`.",
+      "At scale `3`, coordinate `90` stays `90`. A second finger does not take over the gesture. In `A🌙B`, the range from `1` to `3` selects the moon and endpoint `5` returns `Err`."
+    ],
+    "file": "recipe-host-ios-input-test.te"
+  },
+  {
+    "module": "std/mobile_android_navigation",
+    "guide": "ui/navigation",
+    "symbols": [
+      "AndroidBackRootPolicy",
+      "AndroidBackAction",
+      "openAndroidBackSession",
+      "androidBackSessionAction",
+      "encodeAndroidNavigationSnapshot",
+      "decodeAndroidNavigationSnapshot",
+      "closeAndroidBackSession"
+    ],
+    "question": [
+      "Как восстановить стек выбранной вкладки на Android и передать «Назад» системе в корне?",
+      "How do I restore the selected Android tab and delegate Back at the root?"
+    ],
+    "answer": [
+      "Откройте сессию с `DelegateToSystem` и сохраните байты `tabs.snapshot()` через кодировщик. При `PopSelectedStack` вызовите `tabs.back()`. Для восстановления декодируйте снимок и дождитесь `tabs.restore`. Закройте сессию при завершении работы хоста.",
+      "Open a session with `DelegateToSystem` and encode `tabs.snapshot()` for storage. Call `tabs.back()` on `PopSelectedStack`. Decode the saved bytes and await `tabs.restore` to recover the stack. Close the session when the host shuts down."
+    ],
+    "expect": [
+      "На странице книги жест возвращает к списку. В корне его обрабатывает система. После восстановления снова доступен возврат из книги, а закрытый ID даёт `Err`.",
+      "Back from a book returns to the list. At the root, the system handles it. Restoring the snapshot puts the book back on the stack. The closed ID returns `Err`."
+    ],
+    "file": "recipe-host-android-back-test.te"
+  },
+  {
+    "module": "std/router_host_sync",
+    "guide": "ui/navigation",
+    "symbols": [
+      "hostSync",
+      "HostNavigationKind",
+      "HostSync.begin",
+      "HostSync.acknowledge",
+      "HostSync.cancel",
+      "HostSync.snapshot",
+      "HostSync.close"
+    ],
+    "question": [
+      "Как распознать повторное подтверждение перехода из нативного окна?",
+      "How do I ignore duplicate navigation confirmations from a native window?"
+    ],
+    "answer": [
+      "Перед переходом сохраните токен `begin`. После `navigateExternal` передайте в `acknowledge` этот токен, поколение окна, применённый URL и источник из роутера. При замене окна увеличьте поколение. Снимите отменённые запросы через `cancel`.",
+      "Keep the token from `begin` before navigating. After `navigateExternal`, pass that token, window generation, applied URL and router origin to `acknowledge`. Increment the generation when replacing the window. Use `cancel` for abandoned requests."
+    ],
+    "expect": [
+      "Первый ответ для `/books` принимается. Дубликат и поздний ответ предыдущего окна дают `false`. После отмены последнего запроса `pending` равен `0`.",
+      "The first response for `/books` is accepted. The duplicate and a late response from the previous window return `false`. Cancelling the last request leaves `pending` at `0`."
+    ],
+    "file": "recipe-host-navigation-receipt-test.te"
+  },
+  {
+    "module": "std/router_host_sync",
+    "guide": "ui/navigation",
+    "symbols": [
+      "hostSnapshotSync",
+      "hostSnapshotOf",
+      "hostSnapshotRouter",
+      "HostSnapshotDecision",
+      "HostSnapshotSync.recordWrite",
+      "HostSnapshotSync.classify",
+      "HostSnapshotSync.adopted",
+      "HostSnapshotSync.close"
+    ],
+    "question": [
+      "Как синхронизировать историю с хостом без цикла повторных переходов?",
+      "How do I sync host history without creating a navigation loop?"
+    ],
+    "answer": [
+      "Отмечайте свою отправку через `recordWrite`. Для входящего снимка вызовите `classify` с текущей историей. Восстанавливайте роутер только при `Adopt`. Подтвердите успешное применение через `adopted`, а ошибку или отказ через `rejected`.",
+      "Track outbound history with `recordWrite`. Call `classify` with each incoming snapshot and the current history. Restore the router only for `Adopt`. Mark a successful restore with `adopted` and a failure or refusal with `rejected`."
+    ],
+    "expect": [
+      "Ответ на собственную запись получает `Echo`, повтор того же номера получает `Stale`. Следующий снимок возвращает пользователя из `/books` на `/` с индексом истории `0`.",
+      "The host response to a local write gets `Echo` and the duplicate sequence gets `Stale`. The next snapshot takes the user from `/books` to `/` at history index `0`."
+    ],
+    "file": "recipe-host-history-echo-test.te"
+  },
+  {
+    "module": "std/mobile_android_permissions",
+    "guide": "system/capabilities",
+    "symbols": [
+      "AndroidPermissionFeature",
+      "manifestPermissions",
+      "AndroidPermissionPlatform",
+      "androidPermissionBroker",
+      "AndroidPermissionBroker.request",
+      "AndroidPermissionBroker.pending",
+      "AndroidPermissionBroker.resolve"
+    ],
+    "question": [
+      "Как проверить отложенный ответ на запрос уведомлений Android без системного диалога?",
+      "How do I test a delayed Android notification permission result without showing a system prompt?"
+    ],
+    "answer": [
+      "Замените `AndroidPermissionPlatform` в тесте. Пусть проверка вернёт `false`, а запрос вернёт `Ok(false)` и останется в ожидании. Вызовите `resolve` с тем же кодом, который получит хост из Android. Настоящее разрешение на устройстве не меняется.",
+      "Supply a test `AndroidPermissionPlatform`. Return `false` from the check and `Ok(false)` from the request to keep it pending. Call `resolve` with the same request code Android would send to the host. Device permissions stay untouched."
+    ],
+    "expect": [
+      "На API `32` список пуст, на `33` в нём есть `POST_NOTIFICATIONS`. Запрос `81` получает `Denied` один раз. Повтор для того же кода игнорируется, ожидающих запросов нет.",
+      "The list is empty on API `32` and includes `POST_NOTIFICATIONS` on `33`. Request `81` receives `Denied` once. A duplicate reply is ignored and no requests remain pending."
+    ],
+    "file": "recipe-host-android-permissions-test.te"
+  },
+  {
+    "module": "std/mobile_ios_permissions",
+    "guide": "system/capabilities",
+    "symbols": [
+      "IOSPermissionFeature",
+      "featureName",
+      "parseFeature",
+      "promptSupported",
+      "permissionState"
+    ],
+    "question": [
+      "Как отличить ограниченный доступ к фотографиям на iOS от полного?",
+      "How do I tell limited iOS photo access from full access?"
+    ],
+    "answer": [
+      "В адаптере хоста преобразуйте код ответа через `permissionState` и сохраните вариант `Limited`. `promptSupported` говорит лишь о наличии способа запросить разрешение. Тест подаёт готовые коды без обращения к медиатеке.",
+      "In the host adapter, convert the status code through `permissionState` and preserve the `Limited` case. `promptSupported` only says a prompt path exists. The test supplies codes directly without accessing the photo library."
+    ],
+    "expect": [
+      "Код адаптера `3` даёт `Granted`, `4` даёт `Limited`, а `99` даёт `Unknown`. Для неизвестного имени `parseFeature` возвращает `null`.",
+      "Adapter code `3` yields `Granted`, `4` yields `Limited` and `99` yields `Unknown`. An unrecognized capability name returns `null` from `parseFeature`."
+    ],
+    "file": "recipe-host-ios-permissions-test.te"
+  },
+  {
+    "module": "std/mobile_ios_accessibility",
+    "guide": "ui/accessibility",
+    "symbols": [
+      "IOSAccessibilityElement",
+      "IOSAccessibilityFrame",
+      "IOSAccessibilityRole",
+      "descriptor",
+      "traitButton",
+      "focusOrder",
+      "announcementQueue",
+      "IOSAnnouncementPriority",
+      "IOSAnnouncementQueue.enqueue",
+      "IOSAnnouncementQueue.next",
+      "IOSAnnouncementQueue.pending",
+      "IOSAnnouncementQueue.close"
+    ],
+    "question": [
+      "Как задать порядок чтения кнопок и не озвучивать «Сохранено» дважды на iOS?",
+      "How do I set the reading order of buttons and avoid announcing “Saved” twice on iOS?"
+    ],
+    "answer": [
+      "Задайте каждой кнопке ключ, подпись и рамку. Проверьте признаки в `descriptor` и порядок ключей в `focusOrder`. Поставьте сообщение в очередь и заберите его через `next` для передачи диктору. Тест проверяет очередь и порядок без запуска VoiceOver.",
+      "Give each button a key, label and frame. Inspect traits in `descriptor` and the key sequence in `focusOrder`. Enqueue the status and take it out with `next` for the screen reader. This test checks order and queuing without starting VoiceOver."
+    ],
+    "expect": [
+      "Верхняя кнопка с ключом `5` идёт перед `4` независимо от порядка в массиве. Для второго подряд сообщения `Saved` с тем же приоритетом `enqueue` возвращает `false`.",
+      "The top button with key `5` precedes `4` despite their array order. A second consecutive `Saved` with the same priority makes `enqueue` return `false`."
+    ],
+    "file": "recipe-host-ios-reader-test.te"
+  }
+]

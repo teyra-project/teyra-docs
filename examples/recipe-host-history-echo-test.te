@@ -1,0 +1,32 @@
+import { expect } from "std/testing";
+import { route, routerFromRoutes } from "std/router";
+import {
+    HostSnapshotDecision,
+    hostSnapshotOf,
+    hostSnapshotRouter,
+    hostSnapshotSync
+} from "std/router_host_sync";
+
+test "separate a host echo from a genuine history change" {
+    const pages = routerFromRoutes([route("/"), route("/books")]);
+    expect(await pages.navigate("/")).toBeOk();
+    const home = pages.snapshot()?;
+    expect(await pages.navigate("/books")).toBeOk();
+    const current = pages.snapshot()?;
+
+    const sync = hostSnapshotSync(1);
+    expect(sync.recordWrite(&current, 1000)?).toBe(1);
+    const echo = hostSnapshotOf(1, 1, &current, 1010)?;
+    expect(sync.classify(&echo, &current, 1011)?).toBe(HostSnapshotDecision.Echo);
+    expect(sync.classify(&echo, &current, 1012)?).toBe(HostSnapshotDecision.Stale);
+
+    const incoming = hostSnapshotOf(1, 2, &home, 1020)?;
+    const decision = sync.classify(&incoming, &current, 1021)?;
+    expect(decision).toBe(HostSnapshotDecision.Adopt);
+    const restored = hostSnapshotRouter(&incoming)?;
+    const applied = await pages.restore(&restored);
+    expect(applied?).toBeTrue();
+    expect(sync.adopted(incoming.sequence)?).toBeTrue();
+    expect(pages.history.get().index).toBe(0);
+    expect(sync.close()?).toBeTrue();
+}

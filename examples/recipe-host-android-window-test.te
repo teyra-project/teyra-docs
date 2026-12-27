@@ -1,0 +1,31 @@
+import { expect } from "std/testing";
+import {
+    ActivityEvent,
+    ActivityState,
+    transition
+} from "std/mobile_android_lifecycle";
+import {
+    SurfaceEvent,
+    SurfaceState,
+    transitionSurface
+} from "std/mobile_android_surface";
+
+test "release a window separately from its activity" {
+    const started = transition(ActivityState.Created, ActivityEvent.Start)?;
+    const running = transition(started.current, ActivityEvent.Resume)?;
+    const window = transitionSurface(SurfaceState.Detached, SurfaceEvent.Created)?;
+    expect(window.createSurface).toBeTrue();
+    expect(window.drawFrame).toBeTrue();
+
+    const paused = transition(running.current, ActivityEvent.Pause)?;
+    expect(paused.cleanupResources).toBeFalse();
+    const lost = transitionSurface(window.state, SurfaceEvent.Destroyed)?;
+    expect(lost.destroySurface).toBeTrue();
+    expect(transitionSurface(lost.state, SurfaceEvent.RedrawNeeded)).toBeErr();
+
+    const stopped = transition(paused.current, ActivityEvent.Stop)?;
+    const closed = transition(stopped.current, ActivityEvent.Destroy)?;
+    expect(closed.cleanupResources).toBeTrue();
+    const duplicate = transition(closed.current, ActivityEvent.Destroy)?;
+    expect(duplicate.cleanupResources).toBeFalse();
+}

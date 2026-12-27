@@ -1,0 +1,41 @@
+import { expect } from "std/testing";
+import {
+    IOSAccessibilityElement,
+    IOSAccessibilityFrame,
+    IOSAccessibilityRole,
+    IOSAnnouncementPriority,
+    announcementQueue,
+    descriptor,
+    focusOrder,
+    traitButton
+} from "std/mobile_ios_accessibility";
+
+fn action(key: u64, title: string, top: float): IOSAccessibilityElement => new IOSAccessibilityElement {
+    key: key,
+    role: IOSAccessibilityRole.Button,
+    label: title,
+    frame: new IOSAccessibilityFrame {
+        x: 12.0,
+        y: top,
+        width: 140.0,
+        height: 48.0
+    }
+};
+
+test "read buttons in visual order and only queue a status once" {
+    const save = action(4, "Save", 90.0);
+    const cancel = action(5, "Cancel", 24.0);
+    const item = descriptor(&save)?;
+    expect(item.traits & traitButton).toBe(traitButton);
+    const order = focusOrder([save, cancel])?;
+    expect(order[0]).toBe(u64(5));
+    expect(order[1]).toBe(u64(4));
+
+    let queue = announcementQueue();
+    const priority = IOSAnnouncementPriority.Default;
+    expect(queue.enqueue("Saved", priority)?).toBeTrue();
+    expect(queue.enqueue("Saved", priority)?).toBeFalse();
+    expect(queue.next()?.text ?? "").toBe("Saved");
+    expect(queue.pending()).toBe(0);
+    queue.close();
+}

@@ -1,0 +1,45 @@
+import { expect } from "std/testing";
+import { read, share, write } from "std/memory";
+import { PermissionState } from "std/system/internal/core";
+import {
+    AndroidPermissionFeature,
+    AndroidPermissionPlatform,
+    androidPermissionBroker,
+    manifestPermissions
+} from "std/mobile_android_permissions";
+
+test "route a delayed permission response to its original request" {
+    const notifications = AndroidPermissionFeature.Notifications;
+    expect(manifestPermissions(notifications, 32).length).toBe(0);
+    expect(manifestPermissions(notifications, 33)[0]).toBe("android.permission.POST_NOTIFICATIONS");
+
+    const denied = share(false);
+    const platform = new AndroidPermissionPlatform {
+        check: permission => Ok(false),
+        request: (permission, requestCode) => Ok(false)
+    };
+    const broker = androidPermissionBroker();
+    const result = broker.request(
+        "notifications",
+        81,
+        33,
+        (state: PermissionState) => {
+            write(denied, current => {
+                current = state == PermissionState.Denied;
+            });
+        },
+        &platform
+    );
+
+    const pending = match result {
+        Ok(granted) => !granted,
+        Err(_) => false
+    };
+
+    expect(pending).toBeTrue();
+    expect(broker.pending()).toBe(1);
+    expect(broker.resolve(81, PermissionState.Denied)).toBeTrue();
+    expect(broker.resolve(81, PermissionState.Granted)).toBeFalse();
+    expect(read(denied, current => current)).toBeTrue();
+    expect(broker.pending()).toBe(0);
+}

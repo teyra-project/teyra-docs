@@ -1,0 +1,37 @@
+import { expect } from "std/testing";
+import { route, routerFromRoutes } from "std/router";
+import { StackOptions, Tab, TabsOptions, bottomTabsNavigator, stackNavigator } from "std/ui/router";
+import {
+    AndroidBackAction,
+    AndroidBackRootPolicy,
+    androidBackSessionAction,
+    closeAndroidBackSession,
+    decodeAndroidNavigationSnapshot,
+    encodeAndroidNavigationSnapshot,
+    openAndroidBackSession
+} from "std/mobile_android_navigation";
+
+test "restore the selected page and let Android handle Back at the root" {
+    const pages = routerFromRoutes([route("/"), route("/book/:id")]);
+    const stack = stackNavigator(new StackOptions { router: pages, routes: [] });
+    const tabs = bottomTabsNavigator(new TabsOptions {
+        key: 40,
+        tabs: [new Tab { id: "books", label: "Books", stack: stack }],
+        initialId: "books"
+    });
+    const session = openAndroidBackSession(&tabs, AndroidBackRootPolicy.DelegateToSystem)?;
+    expect(await tabs.start()).toBeOk();
+    expect(await tabs.tabs[0].stack.push("/book/42")).toBeOk();
+
+    const snapshot = tabs.snapshot()?;
+    const bytes = encodeAndroidNavigationSnapshot(&snapshot)?;
+    expect(androidBackSessionAction(session)?).toBe(AndroidBackAction.PopSelectedStack);
+    expect(await tabs.back()).toBeOk();
+    expect(androidBackSessionAction(session)?).toBe(AndroidBackAction.DelegateToSystem);
+
+    const restored = decodeAndroidNavigationSnapshot(&bytes)?;
+    expect(await tabs.restore(&restored)).toBeOk();
+    expect(androidBackSessionAction(session)?).toBe(AndroidBackAction.PopSelectedStack);
+    closeAndroidBackSession(session)?;
+    expect(androidBackSessionAction(session)).toBeErr();
+}
