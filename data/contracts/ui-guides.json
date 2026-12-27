@@ -3310,6 +3310,388 @@
             "Thresholds for text and graphics. Start with `standardContrastPolicy()`."
           ]
         }
+      },
+      "theme": {
+        "returns": [
+          "Полная тема по выбранному пресету.",
+          "A complete theme from the requested preset."
+        ],
+        "params": {
+          "preset": [
+            "Светлый, тёмный или контрастный вариант `ThemePreset`.",
+            "Light, dark or high-contrast `ThemePreset`."
+          ]
+        }
+      },
+      "themeForAppearance": {
+        "returns": [
+          "Готовая тема с учётом двух независимых настроек оформления.",
+          "A preset combining two independent appearance preferences."
+        ],
+        "params": {
+          "appearance": [
+            "Светлый или тёмный режим.",
+            "Light or dark mode."
+          ],
+          "highContrast": [
+            "`true` включает вариант с повышенной контрастностью.",
+            "`true` requests a high-contrast variant."
+          ]
+        }
+      },
+      "themeFromKit": {
+        "returns": [
+          "Тема на основе цветов, размеров и движения UI Kit.",
+          "A theme from UI Kit colors, dimensions and motion."
+        ],
+        "errors": [
+          "Проверьте границы раскладки и альфа-каналы. `surface` и `text` должны быть непрозрачными, смысловые цвета должны быть видимы.",
+          "Check layout limits and alpha channels. `surface` and `text` must be opaque, and semantic colors must be visible."
+        ],
+        "params": {
+          "tokens": [
+            "Набор значений, например результат `theme.kitTokens()`.",
+            "Settings such as the result of `theme.kitTokens()`."
+          ]
+        }
+      },
+      "themeWith": {
+        "returns": [
+          "Новая тема. Исходная тема остаётся без изменений. Полученную тему можно передать в `ThemeProvider`.",
+          "A new theme, leaving the base unchanged. Pass the result to `ThemeProvider`."
+        ],
+        "errors": [
+          "Проверьте границы раскладки и альфа-каналы. `surface` и `text` должны быть непрозрачными, смысловые цвета должны быть видимы.",
+          "Check layout limits and alpha channels. `surface` and `text` must be opaque, and semantic colors must be visible."
+        ],
+        "params": {
+          "base": [
+            "Исходная тема, например `currentTheme()`.",
+            "Base theme such as `currentTheme()`."
+          ],
+          "overrides": [
+            "Только изменяемые настройки. Для правки одного размера скопируйте и измените предыдущую группу `typography`.",
+            "Only changed settings. To adjust a single size, copy and edit the previous `typography` group."
+          ]
+        }
+      },
+      "themeTokenName": {
+        "returns": [
+          "Имя роли в нижнем регистре, например `accent`.",
+          "Lowercase role name such as `accent`."
+        ],
+        "params": {
+          "token": [
+            "Роль палитры.",
+            "Palette role."
+          ]
+        }
+      },
+      "themeTokenFromName": {
+        "returns": [
+          "Роль по строгому имени, пригодная для `Theme.resolve`.",
+          "Role from an exact name for use with `Theme.resolve`."
+        ],
+        "errors": [
+          "Неизвестная строка возвращает `Err`.",
+          "Unknown strings yield `Err`."
+        ],
+        "params": {
+          "name": [
+            "Имя из `themeTokenName` без изменения регистра.",
+            "Name from `themeTokenName` with matching case."
+          ]
+        }
+      },
+      "standardContrastPolicy": {
+        "returns": [
+          "Минимум `4.5` для обычного текста и `3` для крупного текста, графики и фокуса.",
+          "Minimum `4.5` for normal text and `3` for large text, graphics and focus."
+        ]
+      },
+      "highContrastPolicy": {
+        "returns": [
+          "Минимум `7` для обычного текста и `4.5` для крупного текста, графики и фокуса.",
+          "Minimum `7` for normal text and `4.5` for large text, graphics and focus."
+        ]
+      },
+      "ThemeContrastReport.passed": {
+        "returns": [
+          "`true`, когда все проверенные пары достигли своих порогов.",
+          "`true` when all checked pairs meet their thresholds."
+        ]
+      },
+      "ThemeContrastReport.count": {
+        "returns": [
+          "Общее число проверенных пар.",
+          "Total number of checked pairs."
+        ]
+      },
+      "ThemeContrastReport.failedCount": {
+        "returns": [
+          "Число пар с недостаточным контрастом.",
+          "Number of pairs with insufficient contrast."
+        ]
+      },
+      "ThemeContrastReport.checks": {
+        "returns": [
+          "Копия всех результатов, включая успешные.",
+          "A copy of all checks, including passing checks."
+        ]
+      },
+      "ThemeContrastReport.failures": {
+        "returns": [
+          "Копия только не прошедших проверку пар с их отношениями и порогами.",
+          "A copy of the failing pairs with measured ratios and thresholds."
+        ]
+      },
+      "colorAlpha": {
+        "returns": [
+          "Непрозрачность от `0` до `255`.",
+          "Opacity from `0` to `255`."
+        ],
+        "params": {
+          "color": [
+            "Цвет в формате `0xAARRGGBB`.",
+            "Color in `0xAARRGGBB` format."
+          ]
+        }
+      },
+      "colorRed": {
+        "returns": [
+          "Красный от `0` до `255`.",
+          "Red from `0` to `255`."
+        ],
+        "params": {
+          "color": [
+            "Цвет в формате `0xAARRGGBB`.",
+            "Color in `0xAARRGGBB` format."
+          ]
+        }
+      },
+      "colorGreen": {
+        "returns": [
+          "Зелёный от `0` до `255`.",
+          "Green from `0` to `255`."
+        ],
+        "params": {
+          "color": [
+            "Цвет в формате `0xAARRGGBB`.",
+            "Color in `0xAARRGGBB` format."
+          ]
+        }
+      },
+      "colorBlue": {
+        "returns": [
+          "Синий от `0` до `255`.",
+          "Blue from `0` to `255`."
+        ],
+        "params": {
+          "color": [
+            "Цвет в формате `0xAARRGGBB`.",
+            "Color in `0xAARRGGBB` format."
+          ]
+        }
+      },
+      "argb": {
+        "returns": [
+          "Цвет в формате `0xAARRGGBB`.",
+          "Color in `0xAARRGGBB` format."
+        ],
+        "errors": [
+          "Значение канала вне `0…255` возвращает `Err`.",
+          "A channel outside `0…255` returns `Err`."
+        ],
+        "params": {
+          "alpha": [
+            "Непрозрачность от `0` до `255`.",
+            "Opacity from `0` to `255`."
+          ],
+          "red": [
+            "Красный от `0` до `255`.",
+            "Red from `0` to `255`."
+          ],
+          "green": [
+            "Зелёный от `0` до `255`.",
+            "Green from `0` to `255`."
+          ],
+          "blue": [
+            "Синий от `0` до `255`.",
+            "Blue from `0` to `255`."
+          ]
+        }
+      },
+      "rgb": {
+        "returns": [
+          "Непрозрачный цвет в формате `0xFFRRGGBB`.",
+          "Opaque color in `0xFFRRGGBB` format."
+        ],
+        "errors": [
+          "Значение канала вне `0…255` возвращает `Err`.",
+          "A channel outside `0…255` returns `Err`."
+        ],
+        "params": {
+          "red": [
+            "Красный от `0` до `255`.",
+            "Red from `0` to `255`."
+          ],
+          "green": [
+            "Зелёный от `0` до `255`.",
+            "Green from `0` to `255`."
+          ],
+          "blue": [
+            "Синий от `0` до `255`.",
+            "Blue from `0` to `255`."
+          ]
+        }
+      },
+      "withAlpha": {
+        "returns": [
+          "Тот же цвет с новой непрозрачностью.",
+          "The original RGB channels with the new opacity."
+        ],
+        "errors": [
+          "Значение канала вне `0…255` возвращает `Err`.",
+          "A channel outside `0…255` returns `Err`."
+        ],
+        "params": {
+          "color": [
+            "Цвет в формате `0xAARRGGBB`.",
+            "Color in `0xAARRGGBB` format."
+          ],
+          "alpha": [
+            "Непрозрачность от `0` до `255`.",
+            "Opacity from `0` to `255`."
+          ]
+        }
+      },
+      "mixColor": {
+        "returns": [
+          "Смесь двух цветов по каналам.",
+          "Channel-wise interpolation of two colors."
+        ],
+        "errors": [
+          "Коэффициент должен быть конечным числом от `0` до `1`.",
+          "The factor must be finite and in `0…1`."
+        ],
+        "params": {
+          "from": [
+            "Начальный цвет.",
+            "Starting color."
+          ],
+          "to": [
+            "Конечный цвет.",
+            "Ending color."
+          ],
+          "weight": [
+            "Доля второго цвета. `0` даёт первый, `1` даёт второй.",
+            "Weight of the second color. `0` gives the first and `1` the second."
+          ]
+        }
+      },
+      "lighten": {
+        "returns": [
+          "Смесь с белым с сохранением непрозрачности.",
+          "Color mixed toward white, preserving alpha."
+        ],
+        "errors": [
+          "Коэффициент должен быть конечным числом от `0` до `1`.",
+          "The factor must be finite and in `0…1`."
+        ],
+        "params": {
+          "color": [
+            "Цвет в формате `0xAARRGGBB`.",
+            "Color in `0xAARRGGBB` format."
+          ],
+          "amount": [
+            "Сила смешивания от `0` до `1`.",
+            "Mix amount from `0` to `1`."
+          ]
+        }
+      },
+      "darken": {
+        "returns": [
+          "Смесь с чёрным с сохранением непрозрачности.",
+          "Color mixed toward black, preserving alpha."
+        ],
+        "errors": [
+          "Коэффициент должен быть конечным числом от `0` до `1`.",
+          "The factor must be finite and in `0…1`."
+        ],
+        "params": {
+          "color": [
+            "Цвет в формате `0xAARRGGBB`.",
+            "Color in `0xAARRGGBB` format."
+          ],
+          "amount": [
+            "Сила смешивания от `0` до `1`.",
+            "Mix amount from `0` to `1`."
+          ]
+        }
+      },
+      "composite": {
+        "returns": [
+          "Цвет результата наложения переднего плана на непрозрачный фон.",
+          "Foreground composited over an opaque background."
+        ],
+        "params": {
+          "foreground": [
+            "Цвет поверх фона с учётом альфа-канала.",
+            "Foreground color including its alpha."
+          ],
+          "background": [
+            "Фон считается непрозрачным.",
+            "Background treated as opaque."
+          ]
+        }
+      },
+      "relativeLuminance": {
+        "returns": [
+          "Относительная яркость RGB от `0` для чёрного до `1` для белого. Полупрозрачный цвет сначала наложите на фон.",
+          "Relative RGB luminance from `0` for black to `1` for white. Composite translucent colors first."
+        ],
+        "params": {
+          "color": [
+            "Цвет в формате `0xAARRGGBB`.",
+            "Color in `0xAARRGGBB` format."
+          ]
+        }
+      },
+      "contrastRatio": {
+        "returns": [
+          "Отношение контраста от `1` до `21` после наложения на фон.",
+          "Contrast ratio from `1` to `21` after compositing."
+        ],
+        "params": {
+          "foreground": [
+            "Цвет поверх фона с учётом альфа-канала.",
+            "Foreground color including its alpha."
+          ],
+          "background": [
+            "Фон считается непрозрачным.",
+            "Background treated as opaque."
+          ]
+        }
+      },
+      "contrastPasses": {
+        "returns": [
+          "`true`, если отношение не ниже порога. Недопустимый порог даёт `false`.",
+          "`true` if the ratio meets the threshold. Invalid thresholds yield `false`."
+        ],
+        "params": {
+          "foreground": [
+            "Цвет поверх фона с учётом альфа-канала.",
+            "Foreground color including its alpha."
+          ],
+          "background": [
+            "Фон считается непрозрачным.",
+            "Background treated as opaque."
+          ],
+          "minimum": [
+            "Порог от `1` до `21`, например `standardContrastPolicy().normalText`.",
+            "Threshold in `1…21`, such as `standardContrastPolicy().normalText`."
+          ]
+        }
       }
     },
     "types": {
@@ -3690,6 +4072,2362 @@
             "Right."
           ]
         }
+      },
+      "Font": {
+        "description": [
+          "Семейство шрифта для текста и элементов управления.",
+          "Font family for text and controls."
+        ],
+        "members": {
+          "Sans": [
+            "Пропорциональный шрифт без засечек.",
+            "Proportional sans serif."
+          ],
+          "Mono": [
+            "Моноширинный шрифт для кода и чисел.",
+            "Monospace for code and numbers."
+          ]
+        }
+      },
+      "KitAppearance": {
+        "description": [
+          "Оформление панели или приложения. Если режим окна неизвестен, выберите исходный вариант приложения.",
+          "Appearance for a panel or app. If window appearance is unknown, use your app default."
+        ],
+        "members": {
+          "Light": [
+            "Светлое оформление.",
+            "Light appearance."
+          ],
+          "Dark": [
+            "Тёмное оформление.",
+            "Dark appearance."
+          ]
+        }
+      },
+      "ThemePreset": {
+        "description": [
+          "Один из четырёх готовых вариантов оформления.",
+          "One of four built-in theme presets."
+        ],
+        "members": {
+          "Light": [
+            "Светлое оформление.",
+            "Light appearance."
+          ],
+          "Dark": [
+            "Тёмное оформление.",
+            "Dark appearance."
+          ],
+          "HighContrastLight": [
+            "Контрастный светлый вариант.",
+            "High-contrast light variant."
+          ],
+          "HighContrastDark": [
+            "Контрастный тёмный вариант.",
+            "High-contrast dark variant."
+          ]
+        }
+      },
+      "ThemeToken": {
+        "description": [
+          "Смысловая роль цвета. Для динамических строк используйте `themeTokenFromName`.",
+          "Semantic color role. Use `themeTokenFromName` for dynamic strings."
+        ],
+        "members": {
+          "Surface": [
+            "Фон панелей и карточек.",
+            "Panel and card surface."
+          ],
+          "Text": [
+            "Основной текст на поверхности.",
+            "Primary text on a surface."
+          ],
+          "Accent": [
+            "Цвет основного действия и выделенных элементов.",
+            "Primary actions and highlighted elements."
+          ],
+          "Danger": [
+            "Ошибки и опасные действия.",
+            "Errors and destructive actions."
+          ],
+          "Success": [
+            "Подтверждение успешной операции.",
+            "Positive confirmation."
+          ],
+          "Warning": [
+            "Предупреждения, требующие внимания.",
+            "Warnings requiring attention."
+          ],
+          "Border": [
+            "Контуры и разделители.",
+            "Outlines and dividers."
+          ],
+          "Focus": [
+            "Индикатор фокуса.",
+            "Focus indicator."
+          ]
+        }
+      },
+      "ThemeOverrides": {
+        "description": [
+          "Переопределения для `themeWith`. Пропущенные свойства наследуются от основы. Вложенные группы, например `typography`, заменяются целиком.",
+          "Overrides for `themeWith`. Omitted properties inherit from the base. Nested groups such as `typography` are replaced in full."
+        ],
+        "members": {
+          "background": [
+            "Фон окна или страницы.",
+            "Window or page background."
+          ],
+          "surface": [
+            "Фон панелей и карточек.",
+            "Panel and card surface."
+          ],
+          "text": [
+            "Основной текст на поверхности.",
+            "Primary text on a surface."
+          ],
+          "accent": [
+            "Цвет основного действия и выделенных элементов.",
+            "Primary actions and highlighted elements."
+          ],
+          "danger": [
+            "Ошибки и опасные действия.",
+            "Errors and destructive actions."
+          ],
+          "success": [
+            "Подтверждение успешной операции.",
+            "Positive confirmation."
+          ],
+          "warning": [
+            "Предупреждения, требующие внимания.",
+            "Warnings requiring attention."
+          ],
+          "border": [
+            "Контуры и разделители.",
+            "Outlines and dividers."
+          ],
+          "focus": [
+            "Индикатор фокуса.",
+            "Focus indicator."
+          ],
+          "actionText": [
+            "Подпись на фоне основного действия.",
+            "Label on a primary action."
+          ],
+          "muted": [
+            "Вторичные подписи и подсказки.",
+            "Secondary labels and hints."
+          ],
+          "inputBackground": [
+            "Фон редактора.",
+            "Editor background."
+          ],
+          "disabled": [
+            "Недоступные элементы.",
+            "Disabled controls."
+          ],
+          "overlay": [
+            "Затемнение за модальным слоем.",
+            "Backdrop behind a modal layer."
+          ],
+          "selection": [
+            "Выделенный текстовый диапазон.",
+            "Text selection highlight."
+          ],
+          "layout": [
+            "Порог компактной раскладки и отступы страницы.",
+            "Compact breakpoint and page padding."
+          ],
+          "spacing": [
+            "Базовые интервалы и отступы.",
+            "Base spacing and insets."
+          ],
+          "typography": [
+            "Шрифты, размеры, интервалы и масштаб текста.",
+            "Font families, sizes, spacing and scale."
+          ],
+          "shape": [
+            "Общие скругления, контуры и высота поверхности.",
+            "Shared corners, outlines and elevation."
+          ],
+          "motion": [
+            "Ограничение движения и длительности эффектов.",
+            "Motion preference and duration scaling."
+          ],
+          "button": [
+            "Переопределения для кнопок.",
+            "Button overrides."
+          ],
+          "input": [
+            "Переопределения для полей ввода.",
+            "Input overrides."
+          ],
+          "panel": [
+            "Переопределения для панелей и диалогов.",
+            "Panel and dialog overrides."
+          ]
+        }
+      },
+      "KitTokens": {
+        "description": [
+          "Палитра и базовые значения для компонентов UI Kit.",
+          "Palette and basic settings for UI Kit controls."
+        ],
+        "members": {
+          "surface": [
+            "Фон панелей и карточек.",
+            "Panel and card surface."
+          ],
+          "text": [
+            "Основной текст на поверхности.",
+            "Primary text on a surface."
+          ],
+          "muted": [
+            "Вторичные подписи и подсказки.",
+            "Secondary labels and hints."
+          ],
+          "accent": [
+            "Цвет основного действия и выделенных элементов.",
+            "Primary actions and highlighted elements."
+          ],
+          "focus": [
+            "Индикатор фокуса.",
+            "Focus indicator."
+          ],
+          "border": [
+            "Контуры и разделители.",
+            "Outlines and dividers."
+          ],
+          "success": [
+            "Подтверждение успешной операции.",
+            "Positive confirmation."
+          ],
+          "warning": [
+            "Предупреждения, требующие внимания.",
+            "Warnings requiring attention."
+          ],
+          "danger": [
+            "Ошибки и опасные действия.",
+            "Errors and destructive actions."
+          ],
+          "disabled": [
+            "Недоступные элементы.",
+            "Disabled controls."
+          ],
+          "overlay": [
+            "Затемнение за модальным слоем.",
+            "Backdrop behind a modal layer."
+          ],
+          "radius": [
+            "Радиус скругления углов в пунктах.",
+            "Corner radius in points."
+          ],
+          "elevation": [
+            "Высота поверхности для оформления слоёв.",
+            "Surface elevation for layered styling."
+          ],
+          "heading": [
+            "Размер заголовков.",
+            "Heading size."
+          ],
+          "body": [
+            "Размер основного текста.",
+            "Body text size."
+          ],
+          "caption": [
+            "Размер пояснений.",
+            "Caption size."
+          ],
+          "space": [
+            "Размер восьми базовых пунктов. При `null` используется `8`.",
+            "Size of eight base points. `null` uses `8`."
+          ],
+          "fontScale": [
+            "Общий множитель текста от `0.5` до `4`. Значение вне диапазона заменяется на `1`.",
+            "Global text multiplier from `0.5` to `4`. Values outside the range use `1`."
+          ],
+          "reducedMotion": [
+            "При `true` метод `duration` возвращает ноль.",
+            "When `true`, `duration` returns zero."
+          ],
+          "motionScale": [
+            "Доля исходной длительности от `0` до `1`. Вне диапазона используется `1`.",
+            "Fraction of original duration from `0` to `1`. Values outside that interval use `1`."
+          ]
+        }
+      },
+      "ContrastPolicy": {
+        "description": [
+          "Минимальные отношения контраста в интервале `1…21`. Порог обычного текста должен быть не ниже порога крупного.",
+          "Minimum contrast ratios in `1…21`. The normal-text threshold must be at least as high as the large-text threshold."
+        ],
+        "members": {
+          "normalText": [
+            "Обычный текст и смысловые цвета.",
+            "Normal text and semantic colors."
+          ],
+          "largeText": [
+            "Крупный текст.",
+            "Large text."
+          ],
+          "nonText": [
+            "Графические элементы, включая контуры.",
+            "Graphics including borders."
+          ],
+          "focus": [
+            "Индикатор фокуса.",
+            "Focus indicator."
+          ],
+          "highContrast": [
+            "Признак режима повышенной контрастности.",
+            "High-contrast mode flag."
+          ]
+        }
+      },
+      "ThemeContrastCheck": {
+        "description": [
+          "Результат проверки одной пары цветов.",
+          "Result for one color pair."
+        ],
+        "members": {
+          "rule": [
+            "Постоянное имя правила для тестов.",
+            "Stable rule name for tests."
+          ],
+          "foreground": [
+            "Имя роли переднего плана.",
+            "Foreground role name."
+          ],
+          "background": [
+            "Имя роли фона.",
+            "Background role name."
+          ],
+          "required": [
+            "Требуемый минимум отношения.",
+            "Required minimum ratio."
+          ],
+          "ratio": [
+            "Измеренное отношение контраста.",
+            "Measured contrast ratio."
+          ],
+          "passed": [
+            "Отношение достигает порога.",
+            "Ratio reaches the threshold."
+          ]
+        }
+      },
+      "ThemeContrastFailure": {
+        "description": [
+          "Нарушение, возвращаемое `checkContrast` для одной пары.",
+          "Failure returned by `checkContrast` for an individual pair."
+        ],
+        "members": {
+          "rule": [
+            "Постоянное имя правила для тестов.",
+            "Stable rule name for tests."
+          ],
+          "foreground": [
+            "Имя роли переднего плана.",
+            "Foreground role name."
+          ],
+          "background": [
+            "Имя роли фона.",
+            "Background role name."
+          ],
+          "required": [
+            "Требуемый минимум отношения.",
+            "Required minimum ratio."
+          ],
+          "actual": [
+            "Измеренное отношение. При неверном пороге равно нулю.",
+            "Measured ratio. Zero if the threshold itself is invalid."
+          ]
+        }
+      },
+      "ThemeContrastReport": {
+        "description": [
+          "Результаты `auditContrast`. Для списка нарушений используйте `failures()`.",
+          "Results from `auditContrast`. Call `failures()` for the failing checks."
+        ]
+      }
+    },
+    "intro": [
+      "Начните с готовой темы, затем задайте локальные изменения через `themeWith`. Проверяйте пары текста и фона через `contrastPasses`, а основные сочетания темы через `auditContrast`.",
+      "Start from a preset, then apply local changes with `themeWith`. Use `contrastPasses` for individual colors and `auditContrast` for the main theme pairs."
+    ]
+  },
+  "std/ui/kit/bottom_sheet": {
+    "intro": [
+      "Выберите высоты панели как доли области окна. Создайте состояние один раз, открывайте нужную позицию из обработчиков и держите действия в закреплённой нижней части.",
+      "Set sheet heights as fractions of the viewport. Create the state once, open a stop from an event handler and keep actions in a pinned footer."
+    ],
+    "types": {
+      "BottomSheetState": {
+        "description": [
+          "Хранит целевую позицию и движение одной панели в текущей области состояния.",
+          "Keeps the requested position and motion for one sheet in the current state scope."
+        ],
+        "members": {
+          "position": [
+            "`-1` для закрытой панели, иначе индекс ступени с нуля. Текущую высоту во время движения читайте через `visibleHeight()`.",
+            "`-1` for hidden, otherwise a zero-based stop index. Read `visibleHeight()` for the presented height during motion."
+          ]
+        }
+      },
+      "BottomSheet": {
+        "description": [
+          "Панель у нижней границы окна с фиксированными ступенями, жестом перетаскивания и отдельной областью действий.",
+          "A sheet at the bottom of a window with snap stops, drag handling and a dedicated action area."
+        ],
+        "members": {
+          "key": [
+            "Постоянный ключ узла. Для интерактивных элементов используйте уникальные ненулевые ключи. Строку из JSX можно воспроизвести через `uiKey`.",
+            "Stable node key. Give interactive elements unique nonzero keys. Reproduce a JSX string key with `uiKey`."
+          ],
+          "state": [
+            "Состояние из `bottomSheetState()`. Передайте копию дескриптора, чтобы управлять им снаружи.",
+            "State from `bottomSheetState()`. Pass a cloned handle for external control."
+          ],
+          "snapPoints": [
+            "Непустой список строго возрастающих долей высоты от `0` исключительно до `1` включительно. По умолчанию две трети и полная высота.",
+            "Nonempty, strictly increasing fractions of viewport height in `(0, 1]`. Defaults to two thirds and full height."
+          ],
+          "modal": [
+            "При `true` перекрывает взаимодействие с фоном.",
+            "When `true`, blocks interaction with the background."
+          ],
+          "dragEnabled": [
+            "Разрешает изменение высоты жестом.",
+            "Enables dragging to resize."
+          ],
+          "dragFromContent": [
+            "Разрешает начинать жест в содержимом панели.",
+            "Allows dragging from the body."
+          ],
+          "dragFromFooter": [
+            "Разрешает начинать жест на нижней панели.",
+            "Allows dragging from the footer."
+          ],
+          "dragThreshold": [
+            "Минимальный путь в пунктах для начала перетаскивания. Ноль оставляет системный порог.",
+            "Minimum movement in points to start dragging. Zero uses the host threshold."
+          ],
+          "snapThreshold": [
+            "Путь до соседней ступени в пунктах. При нуле учитывается скорость жеста.",
+            "Travel in points to change stops. Zero uses velocity-based snapping."
+          ],
+          "dismissThreshold": [
+            "Путь вниз от первой ступени для закрытия в пунктах. Положительный порог требуется превысить.",
+            "Downward travel in points from the first stop for dismissal. A positive threshold must be exceeded."
+          ],
+          "dimOpenMillis": [
+            "Время появления затемнения в мс. При обоих отрицательных значениях затемнение следует за высотой панели.",
+            "Backdrop fade-in in ms. When both fade times are negative, dimming follows the sheet height."
+          ],
+          "dimCloseMillis": [
+            "Время исчезновения затемнения в мс. Если задано только время появления, используется длительность закрытия.",
+            "Backdrop fade-out in ms. When only fade-in is specified this follows the closing duration."
+          ],
+          "onPositionChange": [
+            "Получает новую ступень при интерактивной смене положения, включая `-1` при закрытии.",
+            "Receives a new stop on interactive changes, including `-1` on dismissal."
+          ],
+          "onDismiss": [
+            "Вызывается при интерактивном закрытии. При прямом `state.dismiss()` модель меняет позицию сама.",
+            "Runs on interactive dismissal. A direct `state.dismiss()` updates position itself."
+          ],
+          "dismissLabel": [
+            "Доступное название действия закрытия. Передайте перевод для языка интерфейса.",
+            "Accessible label for dismissal. Supply a translation for the interface language."
+          ],
+          "handleKey": [
+            "Ключ встроенной ручки. Ноль убирает её, остальным значениям нужен ключ, отличный от ключа панели.",
+            "Built-in handle key. Zero hides it. Other values must differ from the sheet key."
+          ],
+          "handleLabel": [
+            "Доступное название действия изменения высоты.",
+            "Accessible description of the height action."
+          ],
+          "header": [
+            "Верхний узел над содержимым.",
+            "Header node above the body."
+          ],
+          "headerHeight": [
+            "Высота заголовка в пунктах.",
+            "Header height in points."
+          ],
+          "footer": [
+            "Узел закреплённых действий.",
+            "Pinned action node."
+          ],
+          "footerHeight": [
+            "Высота нижней части в пунктах.",
+            "Footer height in points."
+          ],
+          "floatingFooter": [
+            "Показывает действия поверх содержимого. Оставьте снизу место для последней строки списка.",
+            "Draws actions over the body. Add bottom padding so the last list row remains reachable."
+          ],
+          "fixedViewport": [
+            "Запрашивает раскладку по наибольшей ступени, чтобы при раскрытии не менять высоту списка. Подходит для плавающего футера.",
+            "Requests layout at the highest stop to keep list height stable as the sheet expands. Useful with a floating footer."
+          ],
+          "children": [
+            "Дочерние узлы JSX. Оставьте пустыми при использовании `content`.",
+            "JSX children. Leave empty when providing `content`."
+          ],
+          "content": [
+            "Строит содержимое по доступной высоте в пунктах, например виртуальную сетку.",
+            "Builds the body from available height in points, useful for a virtual grid."
+          ],
+          "openMillis": [
+            "Открытие в мс до масштабирования темой.",
+            "Opening time in ms before theme scaling."
+          ],
+          "snapMillis": [
+            "Переход между ступенями в мс.",
+            "Transition between stops in ms."
+          ],
+          "closeMillis": [
+            "Закрытие в мс.",
+            "Closing time in ms."
+          ],
+          "style": [
+            "Правила оформления панели.",
+            "Sheet styling rules."
+          ]
+        }
+      }
+    },
+    "calls": {
+      "bottomSheetState": {
+        "returns": [
+          "Состояние для повторных построений одной панели. Без аргументов панель изначально скрыта.",
+          "State to reuse across renders of a sheet. Without arguments the sheet starts hidden."
+        ],
+        "params": {
+          "initial": [
+            "Начальный индекс в `snapPoints`. Отрицательный индекс скрывает панель.",
+            "Initial index in `snapPoints`. A negative index hides the sheet."
+          ]
+        }
+      },
+      "BottomSheetState.open": {
+        "returns": [
+          "Запрашивает открытие на выбранной ступени. Без аргументов выбирает первую. Завершения анимации не ждёт.",
+          "Requests the selected stop, defaulting to the first. Returns before the animation finishes."
+        ],
+        "params": {
+          "index": [
+            "Индекс с нуля. Отрицательное значение даёт первую высоту, слишком большое при отрисовке ограничивается последней.",
+            "Zero-based index. Negative values choose the first height and excessive values are capped at the last stop on render."
+          ]
+        }
+      },
+      "BottomSheetState.dismiss": {
+        "returns": [
+          "Устанавливает позицию в `-1`. Видимая высота достигает нуля при завершении закрытия.",
+          "Sets position to `-1`. Visible height reaches zero when closing completes."
+        ]
+      },
+      "BottomSheetState.visibleHeight": {
+        "returns": [
+          "Отображаемая высота в логических пунктах с учётом движения. Для проверки конечной высоты без ожидания используйте `theme.motion.reduced` и постройте узел.",
+          "Presented height in logical points including motion. To check the final height immediately, enable `theme.motion.reduced` and build the node."
+        ]
+      },
+      "BottomSheet.build": {
+        "returns": [
+          "Проверяет параметры, измеряет доступную область и возвращает узел панели. В тесте задайте размеры через `withUiViewport`.",
+          "Validates options, measures available space and returns the sheet node. Use `withUiViewport` in tests."
+        ],
+        "errors": [
+          "`Err` при отсутствии положительного размера окна, неверных ключах, отрицательных порогах, несортированных или недопустимых ступенях и одновременных `content` и `children`.",
+          "`Err` for missing or nonpositive viewport dimensions, invalid keys, negative thresholds, invalid or unordered stops, or both `content` and `children`."
+        ]
+      },
+      "BottomSheet.render": {
+        "returns": [
+          "Узел для JSX, собранный через `build()`.",
+          "A node for JSX created through `build()`."
+        ],
+        "errors": [
+          "При ошибке построения вызывает `panic`. Для обработки ошибки вызовите `build()` вручную.",
+          "Calls `panic` on construction failure. To handle errors, call `build()` directly."
+        ]
+      }
+    }
+  },
+  "std/ui/layout/virtual": {
+    "intro": [
+      "Разметьте список переменной высоты по постоянным ключам. После замера замените оценку фактической высотой, а при изменении данных перенесите положение по видимой строке.",
+      "Index variable-height rows by stable key. Replace estimates after measurement and retain position by visible row when data changes."
+    ],
+    "types": {
+      "VirtualRow": {
+        "description": [
+          "Положение одной строки в текущей раскладке.",
+          "One row in the current layout."
+        ],
+        "members": {
+          "index": [
+            "Индекс строки с нуля.",
+            "Zero-based row index."
+          ],
+          "key": [
+            "Постоянный ключ записи.",
+            "Stable record key."
+          ],
+          "top": [
+            "Расстояние от начала списка до верхней границы строки.",
+            "Distance from the list start to the row top."
+          ],
+          "height": [
+            "Высота строки в пунктах от `0.01` включительно до `1000000` исключительно.",
+            "Row height in points from `0.01` inclusive to `1000000` exclusive."
+          ]
+        }
+      },
+      "VirtualAnchor": {
+        "description": [
+          "Метка видимой позиции, устойчивая к вставке строк перед ней.",
+          "A visible position that survives rows being prepended."
+        ],
+        "members": {
+          "key": [
+            "Постоянный ключ записи.",
+            "Stable record key."
+          ],
+          "within": [
+            "Отступ от начала этой строки в пунктах.",
+            "Inset in points from this row’s top."
+          ]
+        }
+      },
+      "VirtualRange": {
+        "description": [
+          "Постройте строки с `first` до `last` исключительно. По краям оставьте `leading` и `trailing`.",
+          "Build rows from `first` up to but excluding `last`. Reserve `leading` and `trailing` space at the edges."
+        ],
+        "members": {
+          "first": [
+            "Первый индекс с учётом запаса.",
+            "First index including overscan."
+          ],
+          "last": [
+            "Первый индекс за пределами диапазона.",
+            "First index beyond the range."
+          ],
+          "leading": [
+            "Высота пропущенных строк сверху.",
+            "Height skipped above."
+          ],
+          "trailing": [
+            "Высота пропущенных строк снизу.",
+            "Height skipped below."
+          ],
+          "offset": [
+            "Смещение после ограничения по содержимому.",
+            "Offset clamped to content."
+          ],
+          "extent": [
+            "Полная высота списка.",
+            "Total list height."
+          ]
+        }
+      },
+      "VirtualLayout": {
+        "description": [
+          "Индекс ключей и измерений строк. Хранит геометрию отдельно от объектов интерфейса.",
+          "Index of row keys and measurements. Holds geometry independently of UI objects."
+        ]
+      }
+    },
+    "calls": {
+      "virtualLayout": {
+        "returns": [
+          "Раскладка с начальной оценкой высоты каждой строки.",
+          "Layout with an initial height estimate for each row."
+        ],
+        "errors": [
+          "Неверные или повторяющиеся ключи, неподходящая высота либо суммарная длина свыше `10¹⁰` пунктов.",
+          "Invalid or duplicate keys, invalid height or a total extent above `10¹⁰` points."
+        ],
+        "params": {
+          "keys": [
+            "До `65536` разных ключей в порядке показа. Каждый от `1` до `2⁶³ − 1`.",
+            "Up to `65536` distinct keys in display order, each from `1` through `2⁶³ − 1`."
+          ],
+          "estimatedHeight": [
+            "Оценка высоты новой строки в пунктах. Укажите положительное значение, например `40`.",
+            "Estimated new row height in points. Supply a positive value such as `40`."
+          ]
+        }
+      },
+      "VirtualLayout.count": {
+        "returns": [
+          "Число всех строк, включая невидимые.",
+          "Number of rows including those outside the viewport."
+        ]
+      },
+      "VirtualLayout.extent": {
+        "returns": [
+          "Сумма измеренных и пока ещё оценочных высот в пунктах.",
+          "Sum of measured and still-estimated heights in points."
+        ]
+      },
+      "VirtualLayout.indexOf": {
+        "returns": [
+          "Текущий индекс или `null`, если запись отсутствует.",
+          "Current index or `null` for an absent record."
+        ],
+        "params": {
+          "key": [
+            "Постоянный ключ записи.",
+            "Stable record key."
+          ]
+        }
+      },
+      "VirtualLayout.row": {
+        "returns": [
+          "Ключ, индекс, верхняя граница и текущая высота строки.",
+          "Row key, index, top edge and current height."
+        ],
+        "errors": [
+          "Индекс вне `[0, count())` возвращает `Err`.",
+          "An index outside `[0, count())` returns `Err`."
+        ],
+        "params": {
+          "index": [
+            "Индекс строки с нуля.",
+            "Zero-based row index."
+          ]
+        }
+      },
+      "VirtualLayout.measure": {
+        "returns": [
+          "Обновляет высоту строки и суммарную высоту списка. При успехе возвращает `Ok(null)`.",
+          "Updates row height and total extent. Returns `Ok(null)` on success."
+        ],
+        "errors": [
+          "Ошибка при неизвестном ключе, недопустимой высоте или превышении предела общей высоты.",
+          "Fails on an unknown key, invalid height or excessive total extent."
+        ],
+        "params": {
+          "key": [
+            "Постоянный ключ записи.",
+            "Stable record key."
+          ],
+          "height": [
+            "Высота строки в пунктах от `0.01` включительно до `1000000` исключительно.",
+            "Row height in points from `0.01` inclusive to `1000000` exclusive."
+          ]
+        }
+      },
+      "VirtualLayout.range": {
+        "returns": [
+          "Диапазон с запасом по краям и размерами пропущенных участков.",
+          "Range including overscan and sizes of skipped regions."
+        ],
+        "errors": [
+          "Высоту и запас задавайте в пределах `0…1000000`, абсолютное смещение до `10¹⁰` пунктов.",
+          "Use height and overscan in `0…1000000` and an absolute offset up to `10¹⁰` points."
+        ],
+        "params": {
+          "offset": [
+            "Смещение в пунктах от начала списка.",
+            "Offset in points from the start of the list."
+          ],
+          "viewport": [
+            "Видимая высота в пунктах.",
+            "Viewport height in points."
+          ],
+          "overscan": [
+            "Дополнительное расстояние с каждой стороны в пунктах.",
+            "Additional distance on each side in points."
+          ]
+        }
+      },
+      "VirtualLayout.anchor": {
+        "returns": [
+          "Ключ строки и отступ внутри неё. Для пустого списка возвращает `Ok(null)`.",
+          "Row key and inset within it. An empty list yields `Ok(null)`."
+        ],
+        "errors": [
+          "Ошибка при неконечном смещении или модуле больше `10¹⁰` пунктов.",
+          "Fails for nonfinite offsets or magnitudes above `10¹⁰` points."
+        ],
+        "params": {
+          "offset": [
+            "Смещение в пунктах от начала списка.",
+            "Offset in points from the start of the list."
+          ]
+        }
+      },
+      "VirtualLayout.offsetFor": {
+        "returns": [
+          "Новое смещение с учётом предыдущих строк. Внутренний отступ ограничивается текущей высотой записи.",
+          "New offset accounting for preceding rows. The inset is capped at the current row height."
+        ],
+        "errors": [
+          "Если ключ исчез или отступ недопустим, вернёт `Err`. Сохраните запасное абсолютное смещение.",
+          "Missing keys and invalid insets return `Err`. Keep an absolute offset as a fallback."
+        ],
+        "params": {
+          "anchor": [
+            "Позиция из `anchor()` перед изменением списка.",
+            "Position from `anchor()` before changing the list."
+          ]
+        }
+      },
+      "VirtualLayout.reconcile": {
+        "returns": [
+          "Заменяет порядок записей, сохраняя измерения оставшихся ключей. Новые строки получают оценку высоты.",
+          "Reorders records, retaining measured heights by key. New rows use the estimate."
+        ],
+        "errors": [
+          "Неверные или повторяющиеся ключи, неподходящая высота либо суммарная длина свыше `10¹⁰` пунктов.",
+          "Invalid or duplicate keys, invalid height or a total extent above `10¹⁰` points."
+        ],
+        "params": {
+          "keys": [
+            "До `65536` разных ключей в порядке показа. Каждый от `1` до `2⁶³ − 1`.",
+            "Up to `65536` distinct keys in display order, each from `1` through `2⁶³ − 1`."
+          ],
+          "estimatedHeight": [
+            "Оценка высоты новой строки в пунктах. Укажите положительное значение, например `40`.",
+            "Estimated new row height in points. Supply a positive value such as `40`."
+          ]
+        }
+      }
+    }
+  },
+  "std/ui/kit/virtual": {
+    "intro": [
+      "Для одинаковых строк используйте `VirtualList`, для сетки `VirtualGrid`. При переменной высоте храните измерения в `VirtualLayout` и передавайте их в `virtualListWithLayout`.",
+      "Use `VirtualList` for equal-height rows and `VirtualGrid` for tiles. For variable heights keep measurements in `VirtualLayout` and pass them to `virtualListWithLayout`."
+    ],
+    "types": {
+      "VirtualList": {
+        "description": [
+          "Ленивый вертикальный список с одинаковой высотой строк.",
+          "Lazy vertical list with fixed-height rows."
+        ],
+        "members": {
+          "key": [
+            "Отдельный ключ списка. Не используйте его как ключ строки.",
+            "Dedicated list key. Keep row keys distinct from it."
+          ],
+          "height": [
+            "Высота видимой области в пунктах.",
+            "Viewport height in points."
+          ],
+          "onStartReached": [
+            "Запросить более ранние данные при входе в зону начала списка.",
+            "Request earlier data when entering the start threshold."
+          ],
+          "onEndReached": [
+            "Загрузить продолжение при входе в зону конца. На время запроса защитите модель от повторной загрузки.",
+            "Load more on entering the end threshold. Guard the model against duplicate requests while one is running."
+          ],
+          "edgeThreshold": [
+            "Расстояние в пунктах от начала или конца, при котором срабатывают обработчики края.",
+            "Distance in points from either edge that activates the edge callbacks."
+          ],
+          "count": [
+            "Общее число записей от `0` до `1000000`.",
+            "Total item count from `0` through `1000000`."
+          ],
+          "offset": [
+            "Хранилище вертикального смещения в пунктах. Создайте один раз на список.",
+            "Vertical offset store in points. Create one per list."
+          ],
+          "overscan": [
+            "От `0` до `64` дополнительных строк с каждой стороны.",
+            "Between `0` and `64` extra rows on each side."
+          ],
+          "keyAt": [
+            "Получает индекс с нуля и возвращает уникальный ключ записи. Для сортировки используйте идентификатор модели.",
+            "Takes a zero-based index and returns a unique item key. Use model IDs for sortable data."
+          ],
+          "rowHeight": [
+            "Высота одной строки от `1` до `10000` пунктов.",
+            "Row height from `1` to `10000` points."
+          ],
+          "row": [
+            "Строит узел по индексу и ключу. Ошибка прерывает сборку списка.",
+            "Build a row by index and key. A failure stops list construction."
+          ]
+        }
+      },
+      "VirtualListOptions": {
+        "description": [
+          "Управление размером, подгрузкой и отслеживанием видимых строк.",
+          "Sizing, pagination and visible-row tracking."
+        ],
+        "members": {
+          "onStartReached": [
+            "Запросить более ранние данные при входе в зону начала списка.",
+            "Request earlier data when entering the start threshold."
+          ],
+          "onEndReached": [
+            "Загрузить продолжение при входе в зону конца. На время запроса защитите модель от повторной загрузки.",
+            "Load more on entering the end threshold. Guard the model against duplicate requests while one is running."
+          ],
+          "edgeThreshold": [
+            "Расстояние в пунктах от начала или конца, при котором срабатывают обработчики края.",
+            "Distance in points from either edge that activates the edge callbacks."
+          ],
+          "fillParent": [
+            "Передать окончательный размер родителю. `height` останется оценкой для расчёта видимого диапазона.",
+            "Let the parent determine the final size. `height` remains an estimate for the visible range."
+          ],
+          "onFirstVisibleChange": [
+            "Получает индекс первой видимой строки при его изменении.",
+            "Receives the first visible row index when it changes."
+          ]
+        }
+      },
+      "VirtualListPositions": {
+        "description": [
+          "История до 32 последних списков в каждой области. Хранит ключ строки и отступ, сохраняя только геометрию позиции.",
+          "History of up to 32 recent lists per scope. Keeps row keys and insets for position recovery."
+        ]
+      },
+      "GridViewport": {
+        "description": [
+          "Диапазон ячеек `[first, end)` с размерами одной плитки.",
+          "Cell range `[first, end)` and the size of a tile."
+        ],
+        "members": {
+          "first": [
+            "Индекс первой плитки.",
+            "First tile index."
+          ],
+          "end": [
+            "Индекс за последней плиткой.",
+            "Index after the last tile."
+          ],
+          "columns": [
+            "Рассчитанное число колонок.",
+            "Computed column count."
+          ],
+          "cellWidth": [
+            "Ширина плитки без промежутков.",
+            "Tile width excluding gaps."
+          ],
+          "cellHeight": [
+            "Высота плитки без промежутков.",
+            "Tile height excluding gaps."
+          ]
+        }
+      },
+      "VirtualGrid": {
+        "description": [
+          "Ленивая сетка, строящая видимые ряды и запас по краям. Размер плитки зависит от ширины и числа колонок.",
+          "Lazy grid building visible rows plus overscan. Tile size follows viewport width and column count."
+        ],
+        "members": {
+          "key": [
+            "Отдельный ключ списка. Не используйте его как ключ строки.",
+            "Dedicated list key. Keep row keys distinct from it."
+          ],
+          "count": [
+            "Общее число записей от `0` до `1000000`.",
+            "Total item count from `0` through `1000000`."
+          ],
+          "height": [
+            "Высота сетки в пунктах. Ноль запрашивает высоту окна.",
+            "Grid height in points. Zero requests viewport height."
+          ],
+          "offset": [
+            "Хранилище вертикального смещения в пунктах. Создайте один раз на список.",
+            "Vertical offset store in points. Create one per list."
+          ],
+          "overscan": [
+            "От `0` до `64` дополнительных строк с каждой стороны.",
+            "Between `0` and `64` extra rows on each side."
+          ],
+          "keyAt": [
+            "Получает индекс с нуля и возвращает уникальный ключ записи. Для сортировки используйте идентификатор модели.",
+            "Takes a zero-based index and returns a unique item key. Use model IDs for sortable data."
+          ],
+          "width": [
+            "Ширина сетки в пунктах. Ноль запрашивает ширину окна.",
+            "Grid width in points. Zero requests viewport width."
+          ],
+          "columns": [
+            "От `1` до `256` колонок. При нуле подбираются автоматически.",
+            "From `1` to `256` columns. Zero chooses automatically."
+          ],
+          "minCellWidth": [
+            "Минимальная ширина плитки для автоматического подбора, от одного пункта.",
+            "Minimum cell width for automatic column selection, at least one point."
+          ],
+          "aspectRatio": [
+            "Ширина, делённая на высоту. `1` даёт квадрат.",
+            "Width divided by height. `1` gives a square."
+          ],
+          "gap": [
+            "Расстояние между соседними элементами в пунктах.",
+            "Spacing between neighboring items in points."
+          ],
+          "item": [
+            "Получает индекс, ключ, ширину и высоту ячейки. По этим размерам подберите миниатюру.",
+            "Receives index, key, width and height. Use those dimensions to size the thumbnail."
+          ],
+          "paddingBottom": [
+            "Дополнительное место внизу, например под плавающую кнопку.",
+            "Extra space at the bottom, for example under a floating button."
+          ],
+          "leadingRows": [
+            "Резерв для начального блока от `0` до `64` строк.",
+            "Reserve `0` to `64` leading rows."
+          ],
+          "leading": [
+            "Строит начальный блок по доступным ширине и высоте. Нужен при положительном `leadingRows`.",
+            "Build the leading block using the supplied width and height. Required for a positive `leadingRows`."
+          ],
+          "onVisibleRange": [
+            "Получает видимый диапазон без запаса после прокрутки.",
+            "Receives the visible range without overscan after scrolling."
+          ],
+          "onEndReached": [
+            "Вызывается при пересечении порога подгрузки у конца списка.",
+            "Called on crossing the loading threshold near the end."
+          ]
+        }
+      }
+    },
+    "calls": {
+      "virtualListPositions": {
+        "returns": [
+          "Пустая история прокрутки. Переиспользуйте при перестроении списка и вызывайте `reset()` при смене пользователя.",
+          "Empty scroll history. Reuse across renders and call `reset()` when switching accounts."
+        ]
+      },
+      "VirtualListPositions.reset": {
+        "returns": [
+          "Очищает историю и меняет поколение. События от прежних обработчиков игнорируются. Постройте список заново.",
+          "Clears history and advances its generation. Old handlers can no longer record offsets. Rebuild the list."
+        ]
+      },
+      "VirtualListPositions.revision": {
+        "returns": [
+          "Поколение истории с нуля. Меняется при сбросе, между прокрутками сохраняется.",
+          "Zero-based history generation. It advances on reset and stays stable across scrolling."
+        ]
+      },
+      "VirtualListPositions.offset": {
+        "returns": [
+          "Смещение по сохранённой записи. Если запись удалена, используется последнее абсолютное смещение. Для нового списка результат равен нулю.",
+          "Offset from the saved row. A deleted row falls back to the last absolute offset. A new list starts at zero."
+        ],
+        "params": {
+          "key": [
+            "Отдельный ключ списка. Не используйте его как ключ строки.",
+            "Dedicated list key. Keep row keys distinct from it."
+          ],
+          "layout": [
+            "Текущая раскладка с измерениями строк.",
+            "Current layout with row measurements."
+          ]
+        }
+      },
+      "virtualListWithLayout": {
+        "returns": [
+          "Узел прокрутки для переменных высот. Вариант с `positions` переносит позицию при перестановке записей. Вариант с `offset` даёт управление смещением приложению.",
+          "Scroll node for variable heights. The `positions` overload preserves position across reordering. The `offset` overload gives the app control of the offset."
+        ],
+        "errors": [
+          "Ошибка при конфликте ключей, недопустимой геометрии, более 1024 одновременно построенных строках или отказе фабрики строки.",
+          "Fails on key conflicts, invalid geometry, more than 1024 mounted rows, or row builder errors."
+        ],
+        "params": {
+          "key": [
+            "Отдельный ключ списка. Не используйте его как ключ строки.",
+            "Dedicated list key. Keep row keys distinct from it."
+          ],
+          "height": [
+            "Высота видимой области в пунктах.",
+            "Viewport height in points."
+          ],
+          "layout": [
+            "Текущая раскладка с измерениями строк.",
+            "Current layout with row measurements."
+          ],
+          "offset": [
+            "Хранилище вертикального смещения в пунктах. Создайте один раз на список.",
+            "Vertical offset store in points. Create one per list."
+          ],
+          "positions": [
+            "Общая история из `virtualListPositions()`.",
+            "Shared history from `virtualListPositions()`."
+          ],
+          "overscanPoints": [
+            "Дополнительное расстояние в пунктах по обе стороны видимой области.",
+            "Extra distance in points on either side of the viewport."
+          ],
+          "row": [
+            "Готовит узел из `VirtualRow` с измерением, индексом и ключом.",
+            "Build a node from a `VirtualRow` carrying geometry, index and key."
+          ],
+          "options": [
+            "Настройки размеров и событий. Для стандартных параметров передайте `{}`.",
+            "Sizing and event settings. Pass `{}` for defaults."
+          ]
+        }
+      },
+      "VirtualList.build": {
+        "returns": [
+          "Узел с видимыми строками, запасом и местом для пропущенного содержимого.",
+          "Node containing visible and overscan rows with space for skipped content."
+        ],
+        "errors": [
+          "Ошибки геометрии, повторяющиеся ключи и сбои создания строки дают `Err`.",
+          "Invalid geometry, duplicate keys and row builder errors yield `Err`."
+        ]
+      },
+      "VirtualGrid.visible": {
+        "returns": [
+          "Диапазон видимых индексов без `overscan` и размеры плиток. Функция `item` не вызывается.",
+          "Visible indices without `overscan` and cell dimensions. Does not call `item`."
+        ],
+        "errors": [
+          "Ошибка при недопустимых размерах, числе колонок, смещении или параметрах сетки.",
+          "Fails on invalid dimensions, column count, offset or grid options."
+        ]
+      },
+      "VirtualGrid.build": {
+        "returns": [
+          "Узел сетки с видимыми плитками и соседними строками. При сортировке совпадение сохраняется по ключам.",
+          "Grid node containing visible tiles and neighboring rows. Stable keys preserve identity when sorted."
+        ],
+        "errors": [
+          "`Err` при неверной геометрии, конфликте ключей, отсутствии начального блока, сбое фабрики или более 4096 одновременно построенных ячеек.",
+          "`Err` for invalid geometry, conflicting keys, a missing leading block, a builder failure or more than 4096 mounted cells."
+        ]
+      },
+      "VirtualGrid.render": {
+        "returns": [
+          "Узел для JSX, собранный через `build()`.",
+          "A node for JSX created through `build()`."
+        ],
+        "errors": [
+          "При ошибке построения вызывает `panic`. Для обработки ошибки вызовите `build()` вручную.",
+          "Calls `panic` on construction failure. To handle errors, call `build()` directly."
+        ]
+      },
+      "VirtualList.render": {
+        "returns": [
+          "Узел для JSX, собранный через `build()`.",
+          "A node for JSX created through `build()`."
+        ],
+        "errors": [
+          "При ошибке построения вызывает `panic`. Для обработки ошибки вызовите `build()` вручную.",
+          "Calls `panic` on construction failure. To handle errors, call `build()` directly."
+        ]
+      }
+    }
+  },
+  "std/ui/kit/controls": {
+    "intro": [
+      "Готовые элементы интерфейса. Держите черновик в модели редактора, отдельно проверяйте разбор и прикладные ограничения. Для настраиваемых компонентов `build()` позволяет вернуть ошибку вызывающему коду.",
+      "Ready-made UI controls. Keep draft text in the editor model and check parsing separately from application limits. Use `build()` to propagate configuration errors."
+    ],
+    "types": {
+      "NumberInput": {
+        "description": [
+          "Числовое поле с шагом и границами. Ввод можно проверять независимо от того, доступно ли следующее нажатие.",
+          "A numeric editor with steppers and limits. Check input independently from whether the next step is available."
+        ],
+        "members": {
+          "key": [
+            "Начало трёх последовательных ключей. `key + 1` уменьшает, `key + 2` увеличивает значение.",
+            "First of three consecutive keys. `key + 1` decrements and `key + 2` increments."
+          ],
+          "label": [
+            "Название поля от 1 до 256 единиц UTF-16.",
+            "Field label from 1 to 256 UTF-16 units."
+          ],
+          "model": [
+            "Хранилище `TextEditor`, общее для поля и читающего его кода. Для отправки прочитайте `text()`.",
+            "A `TextEditor` store shared by the input and its readers. Read `text()` for submission."
+          ],
+          "placeholder": [
+            "Подсказка в пустом поле. Сохраните `label` после заполнения.",
+            "Hint in an empty field. Keep the `label` after entry."
+          ],
+          "size": [
+            "Базовый размер текста до применения масштаба темы и локального масштаба.",
+            "Base text size before theme and local text scaling."
+          ],
+          "color": [
+            "Цвет текста в формате `0xAARRGGBB`.",
+            "Text color in `0xAARRGGBB` format."
+          ],
+          "placeholderColor": [
+            "Цвет текста подсказки.",
+            "Placeholder text color."
+          ],
+          "selectionColor": [
+            "Цвет выделения текста.",
+            "Text selection color."
+          ],
+          "focusColor": [
+            "Цвет индикатора фокуса.",
+            "Color of the focus indicator."
+          ],
+          "width": [
+            "Ширина в логических пунктах. При `null` её выбирает раскладка.",
+            "Width in logical points. `null` leaves it to layout."
+          ],
+          "flex": [
+            "Вес при распределении свободного места между гибкими элементами.",
+            "Weight when dividing free space among flexible items."
+          ],
+          "min": [
+            "Включённая нижняя граница или `null`.",
+            "Inclusive minimum or `null`."
+          ],
+          "max": [
+            "Включённая верхняя граница или `null`.",
+            "Inclusive maximum or `null`."
+          ],
+          "step": [
+            "Положительная величина изменения. На `main` используйте до девяти десятичных знаков.",
+            "Positive change amount. On `main`, use up to nine decimal places."
+          ],
+          "inputPadding": [
+            "Внутренний отступ от края до содержимого в пунктах.",
+            "Space in points between the edge and the content."
+          ],
+          "inputBackground": [
+            "Цвет фона в формате `0xAARRGGBB`.",
+            "Background color in `0xAARRGGBB` format."
+          ],
+          "inputRadius": [
+            "Радиус скругления углов в пунктах.",
+            "Corner radius in points."
+          ],
+          "gap": [
+            "Расстояние между соседними элементами в пунктах.",
+            "Spacing between neighboring items in points."
+          ],
+          "buttonWidth": [
+            "Ширина каждой кнопки в пунктах.",
+            "Width of each step button in points."
+          ],
+          "buttonPadding": [
+            "Внутренний отступ кнопок.",
+            "Step button padding."
+          ],
+          "buttonBackground": [
+            "Фон кнопок.",
+            "Button background."
+          ],
+          "buttonColor": [
+            "Цвет знаков изменения.",
+            "Step symbol color."
+          ],
+          "unavailableColor": [
+            "Цвет недоступной кнопки.",
+            "Disabled button color."
+          ],
+          "buttonRadius": [
+            "Скругление углов кнопок.",
+            "Step button corner radius."
+          ]
+        }
+      },
+      "UiNumberInputSemantics": {
+        "description": [
+          "Текущее число, допустимость и доступность шагов. Проверяйте `valid` и `inRange` перед отправкой.",
+          "Current number, range and allowed steps. Check both `valid` and `inRange` before submitting."
+        ],
+        "members": {
+          "role": [
+            "Роль числового поля.",
+            "Numeric input role."
+          ],
+          "key": [
+            "Постоянный ключ узла. Для интерактивных элементов используйте уникальные ненулевые ключи. Строку из JSX можно воспроизвести через `uiKey`.",
+            "Stable node key. Give interactive elements unique nonzero keys. Reproduce a JSX string key with `uiKey`."
+          ],
+          "label": [
+            "Понятное имя поля, в том числе для средств доступности.",
+            "Descriptive control label, including for assistive technology."
+          ],
+          "valid": [
+            "Черновик удалось разобрать как число.",
+            "The draft parsed as a number."
+          ],
+          "value": [
+            "Число либо `null` при ошибке разбора.",
+            "Number or `null` after a parse failure."
+          ],
+          "inRange": [
+            "Число находится между заданными границами.",
+            "Number is within the configured limits."
+          ],
+          "canStepDown": [
+            "Уменьшение доступно.",
+            "A decrement is available."
+          ],
+          "canStepUp": [
+            "Увеличение доступно.",
+            "An increment is available."
+          ]
+        }
+      },
+      "ParsedPhoneInput": {
+        "description": [
+          "Результат разбора международного номера.",
+          "Parsed international number."
+        ],
+        "members": {
+          "canonical": [
+            "Знак `+` и цифры номера.",
+            "Leading `+` and phone digits."
+          ],
+          "digitCount": [
+            "Количество цифр без `+`.",
+            "Digit count excluding `+`."
+          ]
+        }
+      },
+      "ColorInputValue": {
+        "description": [
+          "Цвет из текстового редактора.",
+          "Color from an editor draft."
+        ],
+        "members": {
+          "red": [
+            "Красный от `0` до `255`.",
+            "Red from `0` to `255`."
+          ],
+          "green": [
+            "Зелёный от `0` до `255`.",
+            "Green from `0` to `255`."
+          ],
+          "blue": [
+            "Синий от `0` до `255`.",
+            "Blue from `0` to `255`."
+          ],
+          "alpha": [
+            "Непрозрачность от `0` до `255`.",
+            "Opacity from `0` to `255`."
+          ],
+          "argb": [
+            "Цвет `0xAARRGGBB`.",
+            "Packed `0xAARRGGBB` color."
+          ]
+        }
+      },
+      "Grid": {
+        "description": [
+          "Небольшая сетка с готовыми узлами. Для ленивой загрузки используйте `VirtualGrid`.",
+          "A small grid of prebuilt nodes. Use `VirtualGrid` for lazy loading."
+        ],
+        "members": {
+          "padding": [
+            "Внутренний отступ от края до содержимого в пунктах.",
+            "Space in points between the edge and the content."
+          ],
+          "background": [
+            "Цвет фона в формате `0xAARRGGBB`.",
+            "Background color in `0xAARRGGBB` format."
+          ],
+          "width": [
+            "Ширина в логических пунктах. При `null` её выбирает раскладка.",
+            "Width in logical points. `null` leaves it to layout."
+          ],
+          "height": [
+            "Высота в логических пунктах. При `null` её выбирает раскладка.",
+            "Height in logical points. `null` leaves it to layout."
+          ],
+          "flex": [
+            "Вес при распределении свободного места между гибкими элементами.",
+            "Weight when dividing free space among flexible items."
+          ],
+          "items": [
+            "От `1` до `128` ячеек в порядке чтения.",
+            "From `1` to `128` cells in reading order."
+          ],
+          "columns": [
+            "От `1` до `12` колонок.",
+            "From `1` to `12` columns."
+          ],
+          "rowGap": [
+            "Интервал между рядами до `128` пунктов.",
+            "Spacing between rows up to `128` points."
+          ],
+          "columnGap": [
+            "Интервал между колонками до `128` пунктов.",
+            "Spacing between columns up to `128` points."
+          ]
+        }
+      },
+      "UiGridSemantics": {
+        "description": [
+          "Размеры таблицы для средств доступности.",
+          "Grid dimensions for assistive technology."
+        ],
+        "members": {
+          "role": [
+            "Роль сетки.",
+            "Grid role."
+          ],
+          "rows": [
+            "Число рядов, включая последний неполный.",
+            "Row count including a partial final row."
+          ],
+          "columns": [
+            "Заданное число колонок.",
+            "Configured column count."
+          ],
+          "cells": [
+            "Фактическое число ячеек.",
+            "Actual cell count."
+          ]
+        }
+      }
+    },
+    "calls": {
+      "NumberInput.validate": {
+        "returns": [
+          "`Ok(null)` при корректной конфигурации. Текущий текст проверяется отдельно.",
+          "`Ok(null)` for a valid configuration. The current text is checked separately."
+        ],
+        "errors": [
+          "Неверные ключи, размеры, подпись, неположительный шаг или `min > max` дают `Err`.",
+          "Invalid keys, dimensions, label, a nonpositive step or `min > max` yield `Err`."
+        ]
+      },
+      "NumberInput.semantics": {
+        "returns": [
+          "Состояние черновика и двух кнопок. Неполный текст даёт `valid = false` в отчёте.",
+          "Draft and button state. Incomplete input yields `valid = false` in the report."
+        ],
+        "errors": [
+          "Неверные ключи, размеры, подпись, неположительный шаг или `min > max` дают `Err`.",
+          "Invalid keys, dimensions, label, a nonpositive step or `min > max` yield `Err`."
+        ]
+      },
+      "NumberInput.build": {
+        "returns": [
+          "Строка из редактора и кнопок изменения числа.",
+          "A row with an editor and step buttons."
+        ],
+        "errors": [
+          "Неверные ключи, размеры, подпись, неположительный шаг или `min > max` дают `Err`.",
+          "Invalid keys, dimensions, label, a nonpositive step or `min > max` yield `Err`."
+        ]
+      },
+      "NumberInput.parsedValue": {
+        "returns": [
+          "Число из редактора, даже если оно вне `min` и `max`. Для проверки границ используйте `semantics()`.",
+          "The number in the editor, even outside `min` and `max`. Use `semantics()` to check the range."
+        ],
+        "errors": [
+          "Ошибка конфигурации, неверный формат или незавершённый ввод, например `12.`.",
+          "Invalid configuration, invalid format or unfinished input such as `12.`."
+        ]
+      },
+      "NumberInput.stepDown": {
+        "returns": [
+          "Уменьшает число на шаг до нижней границы.",
+          "Decrements by one step down to the minimum."
+        ],
+        "errors": [
+          "`Err` при уже достигнутой границе, неверном черновике, выходе исходного значения за диапазон или непредставимом шаге.",
+          "`Err` at the limit, for an invalid draft or initial value outside the range, or an unrepresentable step."
+        ]
+      },
+      "NumberInput.stepUp": {
+        "returns": [
+          "Увеличивает число на шаг до верхней границы.",
+          "Increments by one step up to the maximum."
+        ],
+        "errors": [
+          "`Err` при уже достигнутой границе, неверном черновике, выходе исходного значения за диапазон или непредставимом шаге.",
+          "`Err` at the limit, for an invalid draft or initial value outside the range, or an unrepresentable step."
+        ]
+      },
+      "parseNumberInput": {
+        "returns": [
+          "Десятичное число независимо от границ конкретного поля.",
+          "Decimal number independent of any control limits."
+        ],
+        "errors": [
+          "Пустой, неполный или слишком длинный ввод и значения вне поддерживаемого диапазона дают `Err`.",
+          "Empty, incomplete or excessively long input and unsupported magnitudes return `Err`."
+        ],
+        "params": {
+          "value": [
+            "Десятичная строка ASCII с точкой для дробной части. В `main` допустимы до девяти дробных знаков.",
+            "ASCII decimal text with a dot for fractions. On `main`, up to nine fractional digits are supported."
+          ]
+        }
+      },
+      "parsePhoneInput": {
+        "returns": [
+          "Номер с `+` и цифрами без разделителей, а также число цифр. Проверяется формат ввода.",
+          "Number with a leading `+` and digits only, plus the digit count. Checks the input format."
+        ],
+        "errors": [
+          "Первая цифра `0`, неправильные разделители, незакрытая скобка или длина свыше 32 единиц UTF-16 дают `Err`.",
+          "A leading zero, misplaced separators, an unclosed group or over 32 UTF-16 units return `Err`."
+        ],
+        "params": {
+          "value": [
+            "Международный номер с `+` и 1–15 цифрами ASCII. Допустимы пробелы, дефисы, точки и скобки вокруг группы цифр.",
+            "International number starting with `+` and 1–15 ASCII digits. Spaces, hyphens, dots and parentheses around a group are allowed."
+          ]
+        }
+      },
+      "parseColorInput": {
+        "returns": [
+          "Каналы и упакованный `0xAARRGGBB` для интерфейса. Без альфа-канала цвет непрозрачен.",
+          "Channels and packed `0xAARRGGBB` for UI. Missing alpha means fully opaque."
+        ],
+        "errors": [
+          "Другие длины, отсутствие `#` или неверная шестнадцатеричная цифра дают `Err`.",
+          "Other lengths, missing `#` or invalid hex digits return `Err`."
+        ],
+        "params": {
+          "value": [
+            "`#RRGGBB` или `#RRGGBBAA`. Альфа в строке идёт в конце.",
+            "`#RRGGBB` or `#RRGGBBAA`. Alpha comes last in the input."
+          ]
+        }
+      },
+      "Grid.validate": {
+        "returns": [
+          "`Ok(null)` при корректной геометрии и допустимом числе ячеек.",
+          "`Ok(null)` for valid geometry and cell count."
+        ],
+        "errors": [
+          "Пустой набор, превышение ограничений сетки или недостаточная высота после вычета отступов и промежутков.",
+          "Empty items, exceeded grid limits or insufficient height after padding and gaps."
+        ]
+      },
+      "Grid.build": {
+        "returns": [
+          "Узел с разложенными по рядам ячейками.",
+          "A node with cells arranged in rows."
+        ],
+        "errors": [
+          "Пустой набор, превышение ограничений сетки или недостаточная высота после вычета отступов и промежутков.",
+          "Empty items, exceeded grid limits or insufficient height after padding and gaps."
+        ]
+      },
+      "Grid.semantics": {
+        "returns": [
+          "Число рядов, колонок и ячеек без построения дерева.",
+          "Row, column and cell counts without building the tree."
+        ],
+        "errors": [
+          "Пустой набор, превышение ограничений сетки или недостаточная высота после вычета отступов и промежутков.",
+          "Empty items, exceeded grid limits or insufficient height after padding and gaps."
+        ]
+      }
+    }
+  },
+  "std/ui/kit/date_picker": {
+    "intro": [
+      "Для календарного дня используйте `PlainDate`, для времени на часах `PlainTime`. Если выбор должен означать точный момент, задайте `Instant` и часовой пояс в `DateTimePickerOptions`.",
+      "Use `PlainDate` for a calendar day and `PlainTime` for clock time. For an exact moment use an `Instant` and a time zone in `DateTimePickerOptions`."
+    ],
+    "types": {
+      "CalendarPage": {
+        "description": [
+          "Уровень детализации календаря.",
+          "Calendar zoom level."
+        ],
+        "members": {
+          "Days": [
+            "Дни текущего месяца.",
+            "Days of the current month."
+          ],
+          "Months": [
+            "Месяцы текущего года.",
+            "Months of the current year."
+          ],
+          "Years": [
+            "Блок из 12 лет.",
+            "A block of 12 years."
+          ]
+        }
+      },
+      "DatePickerOptions": {
+        "description": [
+          "Границы и начальное положение календаря. Без выбора показывается текущий местный месяц с учётом границ.",
+          "Calendar limits and initial position. With no selection the display starts at the current local month clamped to the range."
+        ],
+        "members": {
+          "value": [
+            "Начальный выбор или `null` для пустого поля.",
+            "Initial selection or `null` for an empty field."
+          ],
+          "minimum": [
+            "Первая доступная дата включительно.",
+            "First selectable date, inclusive."
+          ],
+          "maximum": [
+            "Последняя доступная дата включительно.",
+            "Last selectable date, inclusive."
+          ],
+          "locale": [
+            "Язык и регион подписей, например `en-GB`.",
+            "Label locale such as `en-GB`."
+          ],
+          "firstDayOfWeek": [
+            "`0` выбирает начало недели по локали. День начала недели по ISO, от `1` для понедельника до `7` для воскресенья.",
+            "`0` uses the locale default. ISO week start, from `1` for Monday through `7` for Sunday."
+          ]
+        }
+      },
+      "DatePickerState": {
+        "description": [
+          "Переиспользуемое состояние календаря. Выбор и отображаемый месяц можно менять независимо.",
+          "Reusable calendar state. Selection and displayed month can change independently."
+        ],
+        "members": {
+          "value": [
+            "Выбранный день или `null`. Для проверки границ используйте `select`.",
+            "Selected day or `null`. Use `select` to enforce limits."
+          ],
+          "minimum": [
+            "Первая доступная дата включительно.",
+            "First selectable date, inclusive."
+          ],
+          "maximum": [
+            "Последняя доступная дата включительно.",
+            "Last selectable date, inclusive."
+          ],
+          "firstDayOfWeek": [
+            "День начала недели по ISO, от `1` для понедельника до `7` для воскресенья.",
+            "ISO week start, from `1` for Monday through `7` for Sunday."
+          ]
+        }
+      },
+      "DatePicker": {
+        "description": [
+          "Календарь для выбора одного дня. Укажите `state` из `datePickerState`.",
+          "Single-day calendar. Supply `state` from `datePickerState`."
+        ],
+        "members": {
+          "key": [
+            "Постоянный ключ узла. Для интерактивных элементов используйте уникальные ненулевые ключи. Строку из JSX можно воспроизвести через `uiKey`.",
+            "Stable node key. Give interactive elements unique nonzero keys. Reproduce a JSX string key with `uiKey`."
+          ],
+          "state": [
+            "Модель календаря с реактивным выбором даты.",
+            "Calendar model with reactive date selection."
+          ],
+          "onChange": [
+            "Действие при выборе нового дня.",
+            "Action on selecting a different day."
+          ],
+          "disabled": [
+            "Блокирует взаимодействие с элементом.",
+            "Disables interaction with this control."
+          ],
+          "rowHeight": [
+            "Высота строки в пределах `22…120` пунктов.",
+            "Row height in `22…120` points."
+          ]
+        }
+      },
+      "DateTimeField": {
+        "description": [
+          "Колесо, в котором сделан выбор.",
+          "Wheel receiving a selection."
+        ],
+        "members": {
+          "Day": [
+            "Индекс дня от начала диапазона.",
+            "Day index from the range start."
+          ],
+          "Hour": [
+            "Час от `0` до `23`.",
+            "Hour from `0` to `23`."
+          ],
+          "Minute": [
+            "Индекс в списке минут с учётом дополнительных значений.",
+            "Index in the minute list including off-step entries."
+          ]
+        }
+      },
+      "TimePickerState": {
+        "description": [
+          "Время и подписи колёс. Индекс минуты может отличаться от её числового значения.",
+          "Time and wheel labels. A minute index can differ from the actual minute."
+        ],
+        "members": {
+          "value": [
+            "Точное местное время, включая секунды и доли секунды.",
+            "Exact local time, including seconds and fractions."
+          ],
+          "hours": [
+            "Локализованные подписи 24 часов.",
+            "Localized labels for 24 hours."
+          ],
+          "minutes": [
+            "Подписи доступных минут.",
+            "Labels for available minutes."
+          ],
+          "minuteIndex": [
+            "Текущая позиция в массиве `minutes`.",
+            "Current position in `minutes`."
+          ]
+        }
+      },
+      "DateTimePickerOptions": {
+        "description": [
+          "Настройки ограниченного списка местных дат и времени.",
+          "Options for a bounded list of local dates and times."
+        ],
+        "members": {
+          "value": [
+            "Момент для отображения в выбранном часовом поясе.",
+            "Instant to show in the selected time zone."
+          ],
+          "zone": [
+            "Пояс для преобразования момента. При `null` используется текущий.",
+            "Zone for converting the instant. `null` uses the current one."
+          ],
+          "start": [
+            "Первая дата списка. По умолчанию местная дата начального момента.",
+            "First date in the list. Defaults to the initial instant’s local date."
+          ],
+          "relativeTo": [
+            "Опорный день для подписей вроде «сегодня». При `null` используется календарная подпись.",
+            "Reference day for relative labels such as “today”. `null` uses calendar labels."
+          ],
+          "days": [
+            "Количество дней от `1` до `1024`.",
+            "Number of days from `1` through `1024`."
+          ],
+          "minuteStep": [
+            "Шаг минут от `1` до `60` включительно. Текущая минута между делениями остаётся доступной.",
+            "Minute interval from `1` through `60`. The current off-step minute remains available."
+          ],
+          "locale": [
+            "Язык и регион подписей, например `en-GB`.",
+            "Label locale such as `en-GB`."
+          ],
+          "hour12": [
+            "Использовать 12-часовые подписи. Часовые индексы остаются в пределах `0…23`.",
+            "Use 12-hour labels. Hour indices stay in `0…23`."
+          ]
+        }
+      },
+      "DateTimePickerState": {
+        "description": [
+          "Положение трёх колёс и часовой пояс для разрешения местного времени в точный момент.",
+          "Three wheel positions and the zone for resolving a local time to an instant."
+        ],
+        "members": {
+          "zone": [
+            "Пояс преобразования.",
+            "Conversion zone."
+          ],
+          "start": [
+            "День с индексом ноль.",
+            "Day at index zero."
+          ],
+          "days": [
+            "Подписи дней.",
+            "Day labels."
+          ],
+          "day": [
+            "Текущий индекс в `days`.",
+            "Current index into `days`."
+          ],
+          "clock": [
+            "Состояние часового и минутного колёс.",
+            "Hour and minute wheel state."
+          ]
+        }
+      },
+      "DATE_TIME_GAP": {
+        "description": [
+          "Выбранное время пропущено при переводе часов. Предложите другое время.",
+          "The chosen local time was skipped by a clock change. Ask for another time."
+        ]
+      },
+      "DATE_TIME_OUT_OF_RANGE": {
+        "description": [
+          "Местная дата выходит за пределы доступных дней. Измените выбор или диапазон.",
+          "Local date falls outside the available days. Change the selection or range."
+        ]
+      },
+      "PickerLabels": {
+        "description": [
+          "Доступные названия колёс. Передайте переводы для текущего языка.",
+          "Accessible wheel labels. Supply translations for the current language."
+        ],
+        "members": {
+          "date": [
+            "Подпись дня.",
+            "Day label."
+          ],
+          "hour": [
+            "Подпись часа.",
+            "Hour label."
+          ],
+          "minute": [
+            "Подпись минуты.",
+            "Minute label."
+          ]
+        }
+      },
+      "PickerStyle": {
+        "description": [
+          "Внешний вид колёс даты и времени.",
+          "Style of the date and time wheels."
+        ],
+        "members": {
+          "foreground": [
+            "Цвет выбранного текста.",
+            "Selected text color."
+          ],
+          "muted": [
+            "Цвет остальных значений.",
+            "Other item color."
+          ],
+          "selectionBackground": [
+            "Фон текущей строки.",
+            "Current row background."
+          ],
+          "focusColor": [
+            "Цвет индикатора фокуса.",
+            "Color of the focus indicator."
+          ],
+          "rowHeight": [
+            "Высота одной строки в пунктах.",
+            "Row height in points."
+          ],
+          "gap": [
+            "Расстояние между соседними элементами в пунктах.",
+            "Spacing between neighboring items in points."
+          ],
+          "dateFlex": [
+            "Относительная ширина столбца даты.",
+            "Relative width of the date column."
+          ]
+        }
+      },
+      "TimePicker": {
+        "description": [
+          "Колёса часов и минут.",
+          "Hour and minute wheels."
+        ],
+        "members": {
+          "key": [
+            "Постоянный ключ узла. Для интерактивных элементов используйте уникальные ненулевые ключи. Строку из JSX можно воспроизвести через `uiKey`.",
+            "Stable node key. Give interactive elements unique nonzero keys. Reproduce a JSX string key with `uiKey`."
+          ],
+          "value": [
+            "Текущее состояние колёс.",
+            "Current wheel state."
+          ],
+          "onChange": [
+            "Сохраните полученное состояние в модели для следующей отрисовки.",
+            "Save the received state in the model for the next render."
+          ],
+          "labels": [
+            "Локализованные названия столбцов.",
+            "Localized column names."
+          ],
+          "style": [
+            "Оформление и размеры колёс.",
+            "Wheel appearance and dimensions."
+          ]
+        }
+      },
+      "DateTimePicker": {
+        "description": [
+          "Колёса дня, часа и минуты.",
+          "Day, hour and minute wheels."
+        ],
+        "members": {
+          "key": [
+            "Постоянный ключ узла. Для интерактивных элементов используйте уникальные ненулевые ключи. Строку из JSX можно воспроизвести через `uiKey`.",
+            "Stable node key. Give interactive elements unique nonzero keys. Reproduce a JSX string key with `uiKey`."
+          ],
+          "value": [
+            "Текущее состояние колёс.",
+            "Current wheel state."
+          ],
+          "onChange": [
+            "Сохраните полученное состояние в модели для следующей отрисовки.",
+            "Save the received state in the model for the next render."
+          ],
+          "labels": [
+            "Локализованные названия столбцов.",
+            "Localized column names."
+          ],
+          "style": [
+            "Оформление и размеры колёс.",
+            "Wheel appearance and dimensions."
+          ]
+        }
+      }
+    },
+    "calls": {
+      "datePickerState": {
+        "returns": [
+          "Календарь с локализованными подписями и включёнными границами. По умолчанию разрешены годы с 1 по 9999.",
+          "A localized calendar with inclusive bounds. Defaults to years 1 through 9999."
+        ],
+        "errors": [
+          "`Err` при обратном диапазоне, дате за границами, неверном дне недели или ошибке локализации.",
+          "`Err` for reversed bounds, selection outside the range, invalid weekday or localization failure."
+        ],
+        "params": {
+          "options": [
+            "Выбор, диапазон и правила календаря. Без аргумента дата не выбрана.",
+            "Initial value, date range and calendar rules. Omit for no selection."
+          ]
+        }
+      },
+      "DatePickerState.visibleMonth": {
+        "returns": [
+          "Первое число показываемого месяца. Выбор даты может оставаться пустым.",
+          "First day of the displayed month. The selection can still be empty."
+        ]
+      },
+      "DatePickerState.page": {
+        "returns": [
+          "Открытый уровень календаря для выбора дня, месяца или года.",
+          "Current day, month or year selection level."
+        ]
+      },
+      "DatePickerState.show": {
+        "returns": [
+          "Меняет уровень календаря и сохраняет выбор.",
+          "Changes the calendar level while keeping the selection."
+        ],
+        "params": {
+          "page": [
+            "Показать `Days`, `Months` или `Years`.",
+            "Show `Days`, `Months` or `Years`."
+          ]
+        }
+      },
+      "DatePickerState.select": {
+        "returns": [
+          "Переходит к месяцу даты и возвращает `Ok(true)` для нового выбора. Повторное подтверждение даёт `Ok(false)`.",
+          "Shows the date’s month and returns `Ok(true)` for a new selection. Re-selecting it gives `Ok(false)`."
+        ],
+        "errors": [
+          "За пределами диапазона возвращает `Err` и сохраняет выбор.",
+          "An out-of-range date returns `Err` and keeps the selection."
+        ],
+        "params": {
+          "date": [
+            "День в замкнутом диапазоне от `minimum` до `maximum`.",
+            "Day within the inclusive `minimum` and `maximum` range."
+          ]
+        }
+      },
+      "DatePickerState.clear": {
+        "returns": [
+          "Записывает `null` в `value`, сохраняя положение календаря.",
+          "Writes `null` to `value` while preserving the calendar position."
+        ]
+      },
+      "DatePickerState.navigate": {
+        "returns": [
+          "`true` при переходе на соседний месяц, год или блок из 12 лет. `false` при недоступной странице или неверном направлении.",
+          "`true` after moving to an adjacent month, year or 12-year block. `false` for an unavailable page or invalid direction."
+        ],
+        "params": {
+          "direction": [
+            "`-1` назад или `1` вперёд.",
+            "`-1` for previous or `1` for next."
+          ]
+        }
+      },
+      "DatePickerState.localized": {
+        "returns": [
+          "Новый набор подписей с общими выбором и положением календаря. Настройка начала недели сохраняется.",
+          "Relabeled calendar sharing selection and cursor. Keeps the original week start."
+        ],
+        "errors": [
+          "Может вернуть ошибку создания форматтера.",
+          "May return a formatter creation error."
+        ],
+        "params": {
+          "locale": [
+            "Язык и регион подписей, например `en-GB`.",
+            "Label locale such as `en-GB`."
+          ]
+        }
+      },
+      "timePickerState": {
+        "returns": [
+          "Состояние колёс без округления переданного времени.",
+          "Wheel state preserving the supplied time without rounding."
+        ],
+        "errors": [
+          "Некорректный шаг или ошибка форматирования времени.",
+          "Invalid step or time formatting error."
+        ],
+        "params": {
+          "value": [
+            "Точное местное время, включая секунды и доли секунды.",
+            "Exact local time, including seconds and fractions."
+          ],
+          "minuteStep": [
+            "Шаг минут от `1` до `60` включительно. Текущая минута между делениями остаётся доступной.",
+            "Minute interval from `1` through `60`. The current off-step minute remains available."
+          ],
+          "locale": [
+            "Язык и регион подписей, например `en-GB`.",
+            "Label locale such as `en-GB`."
+          ],
+          "hour12": [
+            "Использовать 12-часовые подписи. Часовые индексы остаются в пределах `0…23`.",
+            "Use 12-hour labels. Hour indices stay in `0…23`."
+          ]
+        }
+      },
+      "TimePickerState.setTime": {
+        "returns": [
+          "Заменяет время, перестраивает доступные минуты и сбрасывает движение колёс.",
+          "Replaces the time, rebuilds minute choices and resets wheel motion."
+        ],
+        "errors": [
+          "Некорректный шаг или ошибка форматирования времени.",
+          "Invalid step or time formatting error."
+        ],
+        "params": {
+          "value": [
+            "Точное местное время, включая секунды и доли секунды.",
+            "Exact local time, including seconds and fractions."
+          ]
+        }
+      },
+      "TimePickerState.choose": {
+        "returns": [
+          "`true` при реальной смене выбора. Изменение обнуляет секунды и дробную часть. Повторный или неверный индекс даёт `false`.",
+          "`true` for a changed selection. An edit clears seconds and fractions. The same or an invalid index yields `false`."
+        ],
+        "params": {
+          "field": [
+            "Выберите `Hour` или `Minute`.",
+            "Choose `Hour` or `Minute`."
+          ],
+          "index": [
+            "Индекс с нуля в соответствующем массиве подписей.",
+            "Zero-based index in the corresponding label array."
+          ]
+        }
+      },
+      "dateTimePickerState": {
+        "returns": [
+          "Контролируемое состояние даты и времени. До реального изменения сохраняет исходный момент, включая повторяющийся час.",
+          "Controlled date and time state. Preserves the original instant until an actual edit, even in a repeated hour."
+        ],
+        "errors": [
+          "`Err` при выходе даты из диапазона, недопустимом числе дней, шаге минут или сбое преобразования.",
+          "`Err` for out-of-range dates, an invalid day count, minute step or conversion failure."
+        ],
+        "params": {
+          "options": [
+            "Момент, пояс, диапазон и локализация подписей.",
+            "Instant, zone, range and localization."
+          ]
+        }
+      },
+      "DateTimePickerState.setInstant": {
+        "returns": [
+          "Переводит колёса на новый момент в текущем поясе.",
+          "Moves the wheels to a new instant in the current zone."
+        ],
+        "errors": [
+          "Проверьте попадание местной даты в диапазон. Вне него возвращается `DATE_TIME_OUT_OF_RANGE`.",
+          "Check the local date against the range. Outside it the result is `DATE_TIME_OUT_OF_RANGE`."
+        ],
+        "params": {
+          "value": [
+            "Момент для отображения в выбранном часовом поясе.",
+            "Instant to show in the selected time zone."
+          ]
+        }
+      },
+      "DateTimePickerState.choose": {
+        "returns": [
+          "`true` при реальной смене выбора. Изменение обнуляет секунды и дробную часть. Повторный или неверный индекс даёт `false`.",
+          "`true` for a changed selection. An edit clears seconds and fractions. The same or an invalid index yields `false`."
+        ],
+        "params": {
+          "field": [
+            "Выберите `Day`, `Hour` или `Minute`.",
+            "Choose `Day`, `Hour` or `Minute`."
+          ],
+          "index": [
+            "Индекс с нуля в соответствующем массиве подписей.",
+            "Zero-based index in the corresponding label array."
+          ]
+        }
+      },
+      "DateTimePickerState.instant": {
+        "returns": [
+          "До изменения возвращает исходный момент. После правки неоднозначного времени по умолчанию выбирает более ранний момент.",
+          "Returns the original instant until edited. After editing an ambiguous time, defaults to the earlier occurrence."
+        ],
+        "errors": [
+          "`DATE_TIME_GAP` означает отсутствующее местное время. `DATE_TIME_OUT_OF_RANGE` означает день за пределами списка. Возможны ошибки часового пояса.",
+          "`DATE_TIME_GAP` means the local time does not exist. `DATE_TIME_OUT_OF_RANGE` means the day is outside the list. Zone errors may also occur."
+        ],
+        "params": {
+          "afterMillis": [
+            "Порог в миллисекундах Unix для повторяющегося часа. Если ранний момент не позже порога, пробуется поздний. Допустимость итогового момента проверьте отдельно.",
+            "Unix millisecond threshold for repeated hours. If the earlier instant is at or before it, the later one is tried. Validate the resulting instant separately."
+          ]
+        }
+      },
+      "DateTimePickerState.offsetLabel": {
+        "returns": [
+          "Смещение часового пояса для момента, который выбрал бы `instant` с тем же аргументом.",
+          "Zone offset label for the instant resolved by `instant` with the same argument."
+        ],
+        "errors": [
+          "`DATE_TIME_GAP` означает отсутствующее местное время. `DATE_TIME_OUT_OF_RANGE` означает день за пределами списка. Возможны ошибки часового пояса.",
+          "`DATE_TIME_GAP` means the local time does not exist. `DATE_TIME_OUT_OF_RANGE` means the day is outside the list. Zone errors may also occur."
+        ],
+        "params": {
+          "afterMillis": [
+            "Порог в миллисекундах Unix для повторяющегося часа. Если ранний момент не позже порога, пробуется поздний. Допустимость итогового момента проверьте отдельно.",
+            "Unix millisecond threshold for repeated hours. If the earlier instant is at or before it, the later one is tried. Validate the resulting instant separately."
+          ]
+        }
+      },
+      "DatePicker.build": {
+        "returns": [
+          "Календарь на текущей странице.",
+          "Calendar at the current page."
+        ],
+        "errors": [
+          "Проверьте ключи, размеры и допустимость выбора при `Err`.",
+          "Check keys, geometry and selection validity on `Err`."
+        ]
+      },
+      "DatePicker.render": {
+        "returns": [
+          "Строит компонент для JSX. При ошибке возвращает пустую колонку. Чтобы получить причину, вызовите `build()` напрямую.",
+          "Builds the JSX component. Returns an empty column on error. Call `build()` directly for diagnostics."
+        ]
+      },
+      "TimePicker.build": {
+        "returns": [
+          "Колёса часов и минут.",
+          "Hour and minute wheels."
+        ],
+        "errors": [
+          "Проверьте ключи, размеры и допустимость выбора при `Err`.",
+          "Check keys, geometry and selection validity on `Err`."
+        ]
+      },
+      "TimePicker.render": {
+        "returns": [
+          "Строит компонент для JSX. При ошибке возвращает пустую колонку. Чтобы получить причину, вызовите `build()` напрямую.",
+          "Builds the JSX component. Returns an empty column on error. Call `build()` directly for diagnostics."
+        ]
+      },
+      "DateTimePicker.build": {
+        "returns": [
+          "Колёса дня, часа и минуты.",
+          "Day, hour and minute wheels."
+        ],
+        "errors": [
+          "Проверьте ключи, размеры и допустимость выбора при `Err`.",
+          "Check keys, geometry and selection validity on `Err`."
+        ]
+      },
+      "DateTimePicker.render": {
+        "returns": [
+          "Строит компонент для JSX. При ошибке возвращает пустую колонку. Чтобы получить причину, вызовите `build()` напрямую.",
+          "Builds the JSX component. Returns an empty column on error. Call `build()` directly for diagnostics."
+        ]
+      }
+    }
+  },
+  "std/ui/animation/effects": {
+    "intro": [
+      "Соберите движение из поз и переходов, а затем передайте эффект в `UiMotion`. Для проверки промежуточных значений достаточно `sampleEffect` без таймеров и окна.",
+      "Build motion from poses and transitions, then give the effect to `UiMotion`. Check intermediate values with `sampleEffect` without timers or a window."
+    ],
+    "calls": {
+      "tween": {
+        "returns": [
+          "Переход между двумя позами с интерполяцией смещения, масштаба и прозрачности.",
+          "Transition interpolating translation, scale and opacity between two poses."
+        ],
+        "params": {
+          "from": [
+            "Начальная поза.",
+            "Starting pose."
+          ],
+          "to": [
+            "Конечная поза.",
+            "Ending pose."
+          ],
+          "duration": [
+            "Длительность перехода в миллисекундах.",
+            "Duration in milliseconds."
+          ],
+          "easing": [
+            "Кривая времени, по умолчанию линейная.",
+            "Easing function, linear by default."
+          ]
+        }
+      },
+      "sequence": {
+        "returns": [
+          "Один эффект с последовательным выполнением шагов. Длительности и задержки суммируются.",
+          "A single effect playing steps in order. Durations and delays add up."
+        ],
+        "errors": [
+          "`Err` при недопустимом количестве, интервале или общей длительности свыше 24 часов.",
+          "`Err` for invalid counts, timing or a combined duration beyond 24 hours."
+        ],
+        "params": {
+          "effects": [
+            "От `1` до `256` эффектов. У каждого положительная длительность и задержка `0…5000` мс.",
+            "From `1` to `256` effects. Each needs a positive duration and a delay of `0…5000` ms."
+          ]
+        }
+      },
+      "parallel": {
+        "returns": [
+          "Эффекты стартуют вместе. Сдвиги складываются, масштаб и непрозрачность перемножаются. Длительность определяется самым долгим эффектом.",
+          "Effects start together. Translations add, scale and opacity multiply. The longest effect determines duration."
+        ],
+        "errors": [
+          "`Err` при недопустимом количестве, интервале или общей длительности свыше 24 часов.",
+          "`Err` for invalid counts, timing or a combined duration beyond 24 hours."
+        ],
+        "params": {
+          "effects": [
+            "От `1` до `256` эффектов. У каждого положительная длительность и задержка `0…5000` мс.",
+            "From `1` to `256` effects. Each needs a positive duration and a delay of `0…5000` ms."
+          ]
+        }
+      },
+      "stagger": {
+        "returns": [
+          "Композиция со сдвигом начала каждого следующего эффекта. При нулевом интервале совпадает с `parallel`.",
+          "Composition with each successive start shifted. A zero gap matches `parallel`."
+        ],
+        "errors": [
+          "`Err` при недопустимом количестве, интервале или общей длительности свыше 24 часов.",
+          "`Err` for invalid counts, timing or a combined duration beyond 24 hours."
+        ],
+        "params": {
+          "gap": [
+            "Неотрицательное расстояние между началами в миллисекундах.",
+            "Nonnegative gap between starts in milliseconds."
+          ],
+          "effects": [
+            "От `1` до `256` эффектов. У каждого положительная длительность и задержка `0…5000` мс.",
+            "From `1` to `256` effects. Each needs a positive duration and a delay of `0…5000` ms."
+          ]
+        }
+      },
+      "reverse": {
+        "returns": [
+          "Эффект с обратным ходом, исходной задержкой и длительностью.",
+          "Reversed effect keeping its original delay and duration."
+        ],
+        "params": {
+          "effect": [
+            "Исходный эффект движения.",
+            "Source motion effect."
+          ]
+        }
+      },
+      "repeat": {
+        "returns": [
+          "Эффект из заданного числа проходов. Задержка входит в каждый проход.",
+          "Effect with a fixed pass count. Each pass includes the delay."
+        ],
+        "errors": [
+          "`Err` при недопустимом количестве, интервале или общей длительности свыше 24 часов.",
+          "`Err` for invalid counts, timing or a combined duration beyond 24 hours."
+        ],
+        "params": {
+          "effect": [
+            "Исходный эффект движения.",
+            "Source motion effect."
+          ],
+          "count": [
+            "Полное число проходов от одного.",
+            "Total pass count, at least one."
+          ],
+          "alternate": [
+            "Каждый второй проход идёт в обратном направлении.",
+            "Play every second pass backward."
+          ]
+        }
+      },
+      "sampleEffect": {
+        "returns": [
+          "Поза с учётом кривой движения. Внешняя задержка в прогресс не входит. Значения за пределами диапазона ограничиваются его концами.",
+          "Pose after easing. Progress excludes the outer delay. Out-of-range progress is clamped."
+        ],
+        "params": {
+          "effect": [
+            "Исходный эффект движения.",
+            "Source motion effect."
+          ],
+          "progress": [
+            "Доля длительности от `0` до `1`. Для 80 мс из 200 мс передайте `0.4`.",
+            "Fraction of duration from `0` to `1`. Use `0.4` for 80 ms into a 200 ms effect."
+          ]
+        }
+      },
+      "motionTrigger": {
+        "returns": [
+          "Подписка с номером версии. Создавайте один раз внутри владельца, чтобы связь закрылась при его уничтожении.",
+          "Subscription with a revision counter. Create it once inside an owner for automatic disposal."
+        ],
+        "errors": [
+          "Ошибка подписки приводит к `panic`.",
+          "Subscription failure triggers `panic`."
+        ],
+        "params": {
+          "source": [
+            "Событие, каждое срабатывание которого перезапускает эффект.",
+            "Event whose every emission restarts the effect."
+          ]
+        }
+      },
+      "MotionTrigger.revision": {
+        "returns": [
+          "Строка текущей версии для `UiMotion`. Начинается с `\"0\"` и меняется при каждом событии.",
+          "Current revision string for `UiMotion`. Starts at `\"0\"` and changes with each emission."
+        ]
+      },
+      "MotionTrigger.cancel": {
+        "returns": [
+          "Останавливает подписку. Новые события больше не меняют версию.",
+          "Stops the subscription. Further emissions leave the revision unchanged."
+        ]
+      }
+    },
+    "types": {
+      "MotionTrigger": {
+        "description": [
+          "Связь события с `UiMotion.revision`. Срабатывает и при повторном событии с теми же данными.",
+          "Connects an event to `UiMotion.revision`. Repeated events with identical payloads still count."
+        ]
       }
     }
   }
