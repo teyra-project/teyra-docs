@@ -1,0 +1,7 @@
+import { print } from "std/io";
+import { label as itemLabel } from "./labels/index";
+
+fn main() {
+    print(itemLabel(1));
+    print(itemLabel(3));
+}

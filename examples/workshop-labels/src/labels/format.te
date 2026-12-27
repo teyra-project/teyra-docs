@@ -1,0 +1,3 @@
+fn units(count: int): string => count == 1 ? "item" : "items";
+
+export fn label(count: int): string => `${count} ${units(count)}`;

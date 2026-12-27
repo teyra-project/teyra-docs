@@ -1,0 +1,7 @@
+import { expect } from "std/testing";
+import { label } from "../src/labels/index";
+
+test "zero also uses the plural" {
+    expect(label(0)).toBe("0 items");
+    expect(label(1)).toBe("1 item");
+}
