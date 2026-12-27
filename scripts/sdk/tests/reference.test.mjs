@@ -4,7 +4,7 @@ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { noteFor, readNotes } from '../annotations.mjs';
-import { apiHref, readCatalog, variantId } from '../site-api.mjs';
+import { apiHref, readCatalog, variantId, parameterNames } from '../site-api.mjs';
 import { typeIndex, typeList, callForm, importFor } from '../call-examples.mjs';
 import { probe, probeSource } from '../probes.mjs';
 import { highlight, inline, sourceUrl, typedSample } from '../render-calls.mjs';
@@ -113,4 +113,65 @@ test('search joins purpose with module and applies release and platform to the s
   assert.equal(search('words', 1, 2).length, 0);
   assert.equal(search('string', 1, 1)[0][2], 'one');
   assert.equal(search('words')[0][1], 'words');
+});
+
+test('pasted API paths, call syntax, field types and nested generics select the named export', () => {
+  const make = (name, kind) => [name, kind, 'item-' + name, [[3, 1, '']]];
+  const modules = [
+    ['std/text', [make('graphemeCount', 'function'), make('other', 'function')]],
+    ['std/ui/kit/controls', [make('CheckboxGroup.disabled', 'field')]],
+    ['native/android/JNI', [make('javaLong', 'method')]],
+  ];
+  const details = [
+    [[['Считает графемы', 'fn graphemeCount(text: &string): Result<int, string>', 'text']],
+     [['Use graphemeCount()', 'fn other(): Result<int,string>', '']]],
+    [[['', 'CheckboxGroup.disabled: bool = false']]],
+    [[['Call Java (I)J', 'fn javaLong(): i64', '']]],
+  ];
+  const search = query => find(modules, details, { query });
+  for (const query of ['std/text.graphemeCount', 'std/text#graphemeCount',
+    'std/text::graphemeCount', 'std/text#item-graphemeCount', 'graphemeCount()', 'graphemeCount(label)']) {
+    assert.equal(search(query)[0]?.[1], 'graphemeCount', query);
+  }
+  assert.equal(search('std/ui/kit/controls#CheckboxGroup.disabled bool')[0]?.[1], 'CheckboxGroup.disabled');
+  assert.deepEqual(search('Result<int, string>'), search('Result<int,string>'));
+  assert.equal(search('Result<int, string>').length, 2);
+  assert.deepEqual(search('СЧИТАЕТ'), search('считает'));
+  assert.equal(search('(I)J')[0]?.[1], 'javaLong');
+  assert.equal(find(modules, null, { query: 'std/text.graphemeCount()' })[0][1], 'graphemeCount');
+});
+
+test('empty, named, positional and nested arguments pick the matching overload, including optional parameters', () => {
+  const variants = [[3, 3, 'simple', ''], [2, 1, 'connect', 'connect'], [2, 2, 'two', 'send,options?']];
+  const modules = [['std/forms', [['Field.bind', 'method', 'item-Field.bind', variants]]]];
+  const details = [[[[
+    'See bind(connect)', 'fn Field<T>.bind(self: &Self): Binding<T>', '',
+  ], [
+    'Connect a widget', 'fn Field<T>.bind<R>(self: &Self, connect: fn(T, fn(T): void): R): R', 'connect',
+  ], [
+    'Connect with options', 'fn Field<T>.bind(self: &Self, send: Handler, options: Config = {}): R', 'send,options?',
+  ]]]];
+  const anchor = (query, version, target) => find(modules, details, { query, version, target })[0]?.[2];
+  assert.equal(anchor('Field.bind'), 'item-Field.bind');
+  assert.equal(anchor('Field.bind()'), 'simple');
+  assert.equal(find(modules, null, { query: 'Field.bind(connect)' })[0][2], 'connect');
+  assert.equal(anchor('std/forms#Field.bind(connect)'), 'connect');
+  assert.equal(anchor('bind(connect)'), 'connect');
+  assert.equal(anchor('bind(send)'), 'two');
+  assert.equal(anchor('bind(build(a, b))'), 'connect');
+  assert.equal(anchor('Field.bind(handler, { label: "a,b" })'), 'two');
+  assert.equal(anchor('Field.bind connect'), 'connect');
+  assert.equal(anchor('bind(handler)', 2, 2), 'two');
+  assert.equal(anchor('bind()', 1, 1), 'simple');
+  assert.equal(anchor('bind(connect)', 1, 2), 'simple');
+  assert.equal(anchor('bind(connect)', 2, 4), undefined);
+});
+
+test('the SDK index omits receivers and distinguishes optional parameters from required ones', () => {
+  const { i } = call('std/forms', 'Field.bind');
+  assert(i.variants.some(v => parameterNames(v) === ''));
+  assert(i.variants.some(v => parameterNames(v) === 'connect'));
+  const { i: reaction } = call('std/reactivity', 'reaction');
+  assert(reaction.variants.some(v => parameterNames(v) === 'run,name?,scope?'));
+  assert.equal(parameterNames({ kind: 'field', signature: 'Widget.enabled: bool' }), null);
 });

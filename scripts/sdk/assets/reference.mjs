@@ -1,3 +1,5 @@
+import { find, setup } from './search.js';
+
 const language = document.querySelector('.language');
 function preservePosition() {
   const url = new URL(language.href);
@@ -10,7 +12,7 @@ addEventListener('hashchange', preservePosition);
 addEventListener('pageshow', preservePosition);
 
 if (document.querySelector('[data-sdk-search]')) {
-  import('./search.js').then(({ setup }) => setup(preservePosition));
+  setup(preservePosition);
 }
 
 const input = document.querySelector('[data-local]');
@@ -19,7 +21,7 @@ if (input) {
   const narrow = matchMedia('(max-width: 830px)');
   const labels = [...tree.querySelectorAll('[data-jump]')].map(link => {
     const target = document.getElementById(link.hash.slice(1));
-    const name = link.textContent.toLowerCase();
+    const name = link.textContent;
     return { link, target, name };
   });
   const groups = [...tree.querySelectorAll('.index-group')];
@@ -28,14 +30,31 @@ if (input) {
   adjust();
   narrow.addEventListener('change', adjust);
   input.parentElement.hidden = false;
-  input.addEventListener('input', () => {
-    const words = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
-    let visible = 0;
-    for (const row of labels) {
-      row.haystack ??= [row.name, ...Array.from(row.target.querySelectorAll('.purpose, .api-types'), p => p.textContent.toLowerCase())].join(' ');
-      row.link.hidden = !words.every(word => row.haystack.includes(word));
-      if (!row.link.hidden) visible++;
+  let localIndex;
+  function indexDeclarations() {
+    const symbols = [], details = [];
+    for (const { target, name } of labels) {
+      const variants = [...target.querySelectorAll('.api-variant')];
+      const ids = variants.map(v => [1, 1, variants.length > 1 ? v.id : '', v.dataset.params]);
+      symbols.push([name, 'symbol', target.id, ids]);
+      details.push(variants.map(v => [
+        Array.from(v.querySelectorAll('.purpose, .api-doc, .api-types'), el => el.textContent).join(' '),
+        v.querySelector('.signature')?.textContent.replace(/\s+/g, ' ') ?? '',
+      ]));
     }
+    return { modules: [[input.dataset.module, symbols]], details: [details] };
+  }
+  input.addEventListener('input', () => {
+    localIndex ??= indexDeclarations();
+    const hits = find(localIndex.modules, localIndex.details, { query: input.value });
+    const found = new Map(hits.map(([, name, id]) => [name, id]));
+    let visible = 0;
+    for (const { link, target, name } of labels) {
+      link.hidden = !found.has(name);
+      link.hash = found.get(name) ?? target.id;
+      if (!link.hidden) visible++;
+    }
+
     for (const group of groups) group.hidden = !group.querySelector('[data-jump]:not([hidden])');
     empty.hidden = visible > 0;
   });

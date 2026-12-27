@@ -2,7 +2,8 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
 import { site } from '../landing/src/site.mjs';
 import { book, pageLink, sdk } from '../docs/.vitepress/sections.mjs';
-import { readCatalog, referenceRoutes, variantId } from './sdk/site-api.mjs';
+import { readCatalog, referenceRoutes, variantId, parameterNames } from './sdk/site-api.mjs';
+import { find } from './sdk/assets/search.mjs';
 import { isFunction } from './sdk/call-examples.mjs';
 
 const base = new URL(site.url);
@@ -68,10 +69,12 @@ for (const [mi, module] of catalog.modules.entries()) {
     const indexed = entries.get(item.name);
     assert(search[ii][0] === item.name && search[ii][3].length === item.variants.length, 'Variant list missing in ' + module.path);
     for (const [vi, v] of item.variants.entries()) {
-      const [versions, mask, anchor] = search[ii][3][vi];
+      const [versions, mask, anchor, params] = search[ii][3][vi];
+      assert((params ?? null) === parameterNames(v), 'Stale argument list in search for ' + item.name);
       assert(versions === v.versions && mask === v.mask && (!anchor || anchor === variantId(module, item, v)), 'Stale variant ' + item.name);
       for (const [language, descriptions] of details) {
         const [purpose, sig] = descriptions[mi][ii][vi];
+        assert(sig === (v.signature?.replace(/\s+/g, ' ') ?? ''), 'Stale ' + language + ' signature for ' + item.name);
         if (isFunction(v)) assert(purpose && sig, 'Missing ' + language + ' search description for ' + item.name);
       }
     }
@@ -82,6 +85,16 @@ for (const [mi, module] of catalog.modules.entries()) {
     const route = pageLink(locale, 'sdk', 'api', ...module.path.split('/')).slice(1);
     apiModules.set(route, { search, module });
   }
+}
+for (const [language, entries] of details) {
+  const first = query => find(searchIndex, entries, { query })[0];
+  const bind = first('std/forms#Field.bind()');
+  const connect = first('Field.bind(connect)');
+  assert(bind?.[0] === 'std/forms' && connect?.[0] === 'std/forms' && bind[2] !== connect[2],
+    'Wrong ' + language + ' overload for Field.bind');
+  assert(first('std/text.graphemeCount')?.[1] === 'graphemeCount', 'Cannot search by module and symbol');
+  assert(first('std/ui/kit/controls#CheckboxGroup.disabled bool')?.[1] === 'CheckboxGroup.disabled',
+    'Cannot search for a typed field');
 }
 const isApi = url => /^(?:en\/)?sdk\/api\//.test(url.slice(base.href.length));
 const landingPaths = new Set([base.pathname, new URL('en/', base).pathname]);

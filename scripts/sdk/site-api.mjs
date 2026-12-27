@@ -27,7 +27,7 @@ const kinds = {
 const text = {
   ru: {
     title: 'Справочник API', book: 'Книга', guides: 'Гайды SDK', modules: 'Все модули', constants: 'Все константы',
-    search: 'Поиск по имени, типу или назначению', placeholder: 'Например, графема, Store или std/net',
+    search: 'Поиск по имени, типу или назначению', placeholder: 'Например, графема, Field.bind() или std/net',
     version: 'Версия', allVersions: 'Все версии', allSystems: 'Все цели', overload: 'Вариант',
     onPage: 'В этом модуле', onPagePlaceholder: 'Имя, тип или назначение', toIndex: 'К началу модуля',
     scope: 'Без пометки версии объявление есть и в Preview, и в main. Примеры вызова проверены на исходниках main. Разверните пример с типами, чтобы увидеть контекст.',
@@ -42,7 +42,7 @@ const text = {
   },
   en: {
     title: 'API reference', book: 'Book', guides: 'SDK guides', modules: 'All modules', constants: 'All constants',
-    search: 'Search by name, type, or purpose', placeholder: 'Try grapheme, Store or std/net',
+    search: 'Search by name, type, or purpose', placeholder: 'Try grapheme, Field.bind() or std/net',
     version: 'Version', allVersions: 'All versions', allSystems: 'All targets', overload: 'Variant',
     onPage: 'In this module', onPagePlaceholder: 'Name, type or purpose', toIndex: 'Back to module',
     scope: 'Unmarked declarations are shared by Preview and main. Example calls are checked against main. Expand a typed example to see its context.',
@@ -199,10 +199,19 @@ export function variantId(module, item, variant) {
   return 'variant-' + id(item.name).slice(5) + '-' + callKey(module, item, variant);
 }
 
+export function parameterNames(variant) {
+  const params = variant.call?.params;
+  if (!params) return null;
+  const skip = variant.call.owner && params[0]?.name === 'self' ? 1 : 0;
+  return params.slice(skip).map(p => p.name + (p.default != null ? '?' : '')).join(',');
+}
+
 function renderVariant(locale, item, variant, module, catalog, context, index) {
   const copy = text[locale];
   const key = variantId(module, item, variant);
-  const chunks = ['<div class="api-variant" id="' + key + '">'];
+  const shape = item.variants.length > 1 ? parameterNames(variant) : null;
+  const hint = shape === null ? '' : ' data-params="' + escape(shape) + '"';
+  const chunks = ['<div class="api-variant" id="' + key + '"' + hint + '>'];
   const anchor = item.variants.length > 1
     ? '<a class="variant-link" href="#' + key + '">' + copy.overload + ' ' + (index + 1) + '</a>' : '';
   const tags = versions(variant, locale, catalog) + platforms(variant.mask, catalog);
@@ -279,7 +288,7 @@ ${kindGroups.get(kind).map(item => '<a data-jump href="#' + id(item.name) + '"><
   const nav = options && `<aside class="local-toc">
 <details class="api-nav-tree" open>
 <summary>${copy.onPage}<span class="family-count">${module.api.length}</span></summary>
-<label class="local-search" hidden><input type="search" data-local aria-label="${copy.onPage}" placeholder="${copy.onPagePlaceholder}" spellcheck="false"></label>
+<label class="local-search" hidden><input type="search" data-local data-module="${escape(module.path)}" aria-label="${copy.onPage}" placeholder="${copy.onPagePlaceholder}" spellcheck="false"></label>
 <nav aria-label="${copy.declarations}">${options}
 <span class="muted" data-empty hidden>${copy.empty}</span>
 </nav>
@@ -339,7 +348,8 @@ export async function renderReference(dist) {
   const search = catalog.modules.map(module => [
     module.path,
     module.api.map(item => [item.name, item.variants[0].kind, id(item.name),
-      item.variants.map(v => [v.versions, v.mask, item.variants.length > 1 ? variantId(module, item, v) : ''])]),
+      item.variants.map(v => [v.versions, v.mask, item.variants.length > 1 ? variantId(module, item, v) : '',
+        ...(v.call ? [parameterNames(v)] : [])])]),
   ]);
   await writeFile(join(output, 'search.json'), JSON.stringify(search));
   await Promise.all(langs.map(async locale => {
@@ -347,7 +357,7 @@ export async function renderReference(dist) {
     // The larger language-specific index is loaded only after a textual query.
     const descriptions = catalog.modules.map(m => m.api.map(i => i.variants.map(v => [
       context.data.get(v)?.note[locale] ?? v.doc ?? '',
-      isFunction(v) ? v.signature.replace(/\s+/g, ' ') : '',
+      v.signature?.replace(/\s+/g, ' ') ?? '',
     ])));
     await writeFile(join(output, 'descriptions-' + locale + '.json'), JSON.stringify(descriptions));
     await mkdir(join(folder, 'constants'), { recursive: true });

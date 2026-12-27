@@ -1,16 +1,69 @@
 const lower = value => value.toLowerCase().replaceAll('ё', 'е');
+const normalize = text => lower(text).replace(/\s*,\s*/g, ',');
 const includes = (text, query) => query.every(term => text.includes(term));
 const accepts = ([versions, mask], version, target) =>
   (!version || (versions & version)) && (!target || (mask & target));
 
+// Count only top-level arguments. Quoted commas, nested calls, type arguments
+// and record literals belong to the current argument.
+function argumentsOf(source) {
+  const args = [];
+  let quote = '', depth = 0, start = 0;
+  for (let i = 0; i < source.length; i++) {
+    const ch = source[i];
+    if (quote) {
+      if (ch === '\\') i++;
+      else if (ch === quote) quote = '';
+    } else if ("'\"\x60".includes(ch)) quote = ch;
+    else if ('([{<'.includes(ch)) depth++;
+    else if (')]}'.includes(ch) || (ch === '>' && source[i - 1] !== '=')) depth--;
+    else if (ch === ',' && !depth) {
+      args.push(source.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  const last = source.slice(start).trim();
+  if (last) args.push(last);
+  return args;
+}
+
+function parseQuery(query) {
+  const source = normalize(query.trim());
+  const qualified = source.match(/^((?:std|native|compiler)\/[\w/-]+)(?:[.#]|::)(?:item-)?(?=[\w$])/u);
+  const path = qualified ? qualified[1] + ' ' + source.slice(qualified[0].length) : source;
+  const call = path.match(/^((?:[\w/-]+\s+)?[\p{L}_$][\p{L}\p{N}_$.]*)\s*\((.*)\)$/u);
+  const terms = (call ? call[1] : path).split(/\s+/).filter(Boolean);
+  return { terms, scope: qualified?.[1], combined: terms.join(' '), args: call ? argumentsOf(call[2]) : null };
+}
+
+// An empty pair of parentheses is also common shorthand for a function name.
+// Prefer an exact match but retain the closest available overload.
+function callScore(args, shape) {
+  if (shape == null) return 4;
+  const params = shape ? lower(shape).split(',') : [];
+  const minimum = params.filter(p => !p.endsWith('?')).length;
+  if (args.length < minimum || args.length > params.length) return 3;
+  const names = args.every((arg, i) => arg === params[i].replace(/\?$/, ''));
+  return names ? 0 : args.length === params.length ? 1 : 2;
+}
+
+// Detail rows persist across keystrokes. Fold each signature and localized
+// note at most once, without modifying the transport data or retaining pages.
+const folded = new WeakMap();
+function detail(row) {
+  if (!row) return ['', ''];
+  if (!folded.has(row)) folded.set(row, [normalize(row[0]), normalize(row[1])]);
+  return folded.get(row);
+}
+
 export function find(modules, details, { query, kind, version, target }) {
-  const terms = lower(query).split(/\s+/).filter(Boolean);
-  const combined = terms.join(' ');
-  const groups = [[], [], [], [], []];
+  const { terms, combined, args, scope } = parseQuery(query);
+  const groups = Array.from({ length: args ? 10 : 6 }, () => []);
   for (const [row, [path, symbols]] of modules.entries()) {
     const module = lower(path);
+    if (scope && module !== scope) continue;
     const entries = details?.[row];
-    if ((!kind || kind === 'module') && includes(module, terms) &&
+    if (!args && (!kind || kind === 'module') && includes(module, terms) &&
         symbols.some(s => s[3].some(v => accepts(v, version, target)))) {
       groups[module === combined ? 0 : module.startsWith(combined) ? 1 : 2].push([path, null, null]);
     }
@@ -20,23 +73,33 @@ export function find(modules, details, { query, kind, version, target }) {
       const title = lower(symbol);
       const label = module + ' ' + title;
       const nameMatch = includes(label, terms);
-      if (!nameMatch && !entries) continue;
+      if (!nameMatch && (!entries || args)) continue;
       const short = title.slice(title.lastIndexOf('.') + 1);
-      const rank = title === combined || short === combined ? 0 :
-        title.startsWith(combined) || short.startsWith(combined) ? 1 : nameMatch ? 2 : 4;
+      const exact = title === combined || label === combined;
+      const member = short === combined || module + ' ' + short === combined;
+      if (args && !exact && !member) continue;
+      const rank = exact ? 0 : member ? 1 : title.startsWith(combined) || short.startsWith(combined) ? 2 : 3;
       let chosen;
       for (const [j, v] of variants.entries()) {
         if (!accepts(v, version, target)) continue;
-        const [note, signature] = entries?.[i]?.[j] ?? ['', ''];
-        const needle = nameMatch ? '' : label + ' ' + lower(signature);
-        const score = nameMatch ? rank : includes(needle, terms) ? 3 :
-          includes(needle + ' ' + lower(note), terms) ? 4 : 5;
-        if (score === 5 || (chosen && chosen.score <= score)) continue;
-        const overload = version || target || !nameMatch;
-        chosen = { score, result: [path, symbol, (overload && v[2]) || anchor, note] };
-        if (nameMatch || score === 3) break;
+        const row = entries?.[i]?.[j];
+        let score = rank;
+        if (!nameMatch) {
+          const [note, signature] = detail(row);
+          const needle = label + ' ' + signature;
+          if (includes(needle, terms)) score = 4;
+          else if (includes(needle + ' ' + note, terms)) score = 5;
+          else continue;
+        }
+        const fit = args ? callScore(args, v[3]) : 0;
+        if (chosen && (chosen.score < score || (chosen.score === score && chosen.fit <= fit))) continue;
+        const overload = version || target || !nameMatch || args;
+        chosen = { score, fit, result: [path, symbol, (overload && v[2]) || anchor, row?.[0] ?? ''] };
+        if (!fit && (nameMatch || score === 4)) break;
       }
-      if (chosen) groups[chosen.score].push(chosen.result);
+      if (!chosen) continue;
+      const bucket = args?.length ? chosen.fit * 2 + chosen.score : chosen.score;
+      groups[bucket].push(chosen.result);
     }
   }
   return groups.flat();
