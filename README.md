@@ -83,6 +83,24 @@ TEYRA="$PREVIEW" pnpm run check:examples --preview workshop-
 
 `TEYRA` selects the executable and defaults to `teyra` on `PATH`. Run the example scripts with `--preview` and set `TEYRA` to the binary from the release archive. Preview 7 runs the full set, including `examples/main/`. Each script works on temporary copies.
 
+### Run examples with native dependencies
+
+Start with `pnpm run check:examples --preview --skip-providers`. To reuse downloaded native source archives offline, set `TEYRA_EXAMPLE_ARCHIVES` to a directory containing the compiler's SHA-256-named `.tar.gz` files. The script copies these into the temporary build tree. The compiler still verifies the checksums.
+
+For the optional integration tests, install the providers used by the selected examples. On macOS with Homebrew Python and libnghttp2, the following runs the Python, HTTP/2 and FFV1 tests. First [build the FFV1 bridge](docs/en/sdk/media/encoding/index.md) from the matching Teyra checkout and set `TEYRA_FFMPEG_ENCODER_LIBRARY` to its absolute path.
+
+~~~sh
+export TEYRA_PYTHON_LIBRARY="$(brew --prefix python@3)/Frameworks/Python.framework/Versions/Current/Python"
+nghttp2="$(brew --prefix libnghttp2)/lib"
+DYLD_FALLBACK_LIBRARY_PATH="$nghttp2:/usr/local/lib:/usr/lib" \
+  TEYRA="$PREVIEW" node scripts/check-examples.mjs --preview --python --ffv1 \
+  interop-python.te recipe-server-h2-native-test.te recipe-server-h2-driver-test.te ffv1.te
+~~~
+
+On macOS, invoke Node directly for this test. A package script may launch a system shell that drops `DYLD_FALLBACK_LIBRARY_PATH` before starting the tests.
+
+`--source` also runs the source-package fixture. `--display` renders one frame in a hidden window and requires a graphics session. Omit filename filters to run the whole collection. Without the fixture flags, the script can check a helper's types without exercising its native runtime.
+
 ## Refresh SDK libraries
 
 Only run this when updating the saved data. The compiler repository must contain the local `main` branch and the Preview tag. Verify the archive against the installer manifest before unpacking it. The development and release compilers can print the same `--version` string. Use a compiler built from the same `main` revision for the main checks. The Preview pass requires the executable from the unpacked release, including its matching standard library.

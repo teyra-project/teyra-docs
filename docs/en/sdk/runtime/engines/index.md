@@ -20,6 +20,13 @@ Supply the path to a CPython shared library. `engine.call` takes a module name, 
 
 <<< @/../examples/providers/interop-python.te{te}
 
+`library` takes the path to the shared library. With a Homebrew Python installation on macOS, use the following command to find it. Pass the printed path as the first argument of `factorial`.
+
+```sh
+library="$(brew --prefix python@3)/Frameworks/Python.framework/Versions/Current/Python"
+test -r "$library" && printf '%s\n' "$library"
+```
+
 This example opens an engine for one call. In a service, open one [`PythonEngine`](/en/sdk/std/interop/python/) and pass it to handlers by reference. Use `exec` followed by `callGlobal` for a function you define from source. `PythonValue` copies supported values across the boundary. Agree on a serialization format for more complex data such as nested dictionaries.
 
 Shut down on the owner thread. Close subinterpreters and release generation pins first. `close` returns `false` while these are active. If `freeThreaded()` is true, serialize adapter calls in the host.
