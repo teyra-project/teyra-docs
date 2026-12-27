@@ -1,0 +1,26 @@
+import { print } from "std/io";
+import { Button, Column, Node, Text } from "std/ui";
+import { UIApplication, UIApplicationEvent } from "std/ui/application";
+import { currentCount, increment } from "./model";
+
+fn addOne() {
+    match increment() {
+        Ok(_) => {},
+        Err(message) => print(message),
+    }
+}
+
+export fn counterView(): Node => (
+    <Column gap={12.0} padding={20.0}>
+        <Text size={28.0} value={`Count: ${currentCount()}`} />
+        <Button key={1} onClick={addOne} value="+1" />
+    </Column>
+);
+
+export fn application(): UIApplication {
+    let app = new UIApplication {
+        title: "Counter", width: 320, height: 180, view: counterView,
+    };
+    app.on(UIApplicationEvent.Started, () => { print("Counter started"); });
+    return app;
+}

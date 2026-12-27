@@ -1,0 +1,17 @@
+import { expect } from "std/testing";
+import { FieldValues, mapFields } from "std/types";
+
+struct Stock {
+    pens: int;
+    notebooks: int;
+}
+
+fn empty(count: &int): bool => count == 0;
+
+test "restock flags have the same keys as stock" {
+    const stock = new Stock { pens: 0, notebooks: 4 };
+    const reorder: FieldValues<Stock, bool> = mapFields<Stock, int, bool>(stock, empty);
+    expect(reorder.pens).toBeTrue();
+    expect(reorder.notebooks).toBeFalse();
+    expect(stock.notebooks).toBe(4);
+}

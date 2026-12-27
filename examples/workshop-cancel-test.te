@@ -1,0 +1,25 @@
+import { Future, deferred, ownFuture } from "std/tasks";
+import { expect } from "std/testing";
+
+async fn leaveScreen(request: Future<int>): int {
+    const pending = ownFuture(request);
+    return 7;
+}
+
+test "a cancelled request cannot publish a late reply" {
+    const reply = deferred<int>();
+    const pending = reply.future();
+    expect(pending.cancel()).toBeTrue();
+    expect(pending.isCancelled()).toBeTrue();
+    expect(reply.resolve(42)).toBeFalse();
+    expect(pending.cancel()).toBeFalse();
+}
+
+test "leaving the parent cancels its unfinished request" {
+    const reply = deferred<int>();
+    const page = leaveScreen(reply.future());
+    const result = await page;
+    expect(result).toBe(7);
+    expect(reply.future().isCancelled()).toBeTrue();
+    expect(reply.resolve(42)).toBeFalse();
+}

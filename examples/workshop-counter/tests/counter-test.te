@@ -1,0 +1,30 @@
+import { createScope, scoped } from "std/reactivity";
+import { expect } from "std/testing";
+import { Node, dispatch } from "std/ui";
+import { counterView } from "../src/application";
+
+fn caption(view: &Node): string {
+    match &view {
+        Node.Column(box) => {
+            match &box.children[0] {
+                Node.Text(text) => { return text.value; },
+                _ => panic("expected the counter label"),
+            }
+        },
+        _ => panic("expected a column"),
+    }
+}
+
+test "the button changes the next caption" {
+    const scope = createScope();
+    scoped(&scope, () => {
+        const view = counterView();
+        expect(caption(view)).toBe("Count: 0");
+        match dispatch(&view, u64(1)) {
+            Ok(handled) => expect(handled).toBeTrue(),
+            Err(message) => panic(message),
+        }
+        expect(caption(counterView())).toBe("Count: 1");
+    });
+    expect(scope.dispose()).toBeOk();
+}

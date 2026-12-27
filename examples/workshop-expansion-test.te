@@ -1,0 +1,21 @@
+import { expect } from "std/testing";
+
+macro twice(value: expr) => value + value;
+
+fn double(value: int): int => value + value;
+
+fn next(counter: &mut int): int {
+    counter += 1;
+    return counter;
+}
+
+test "a repeated expression runs once per use" {
+    let calls = 0;
+    const sum = twice!(next(calls));
+    expect(sum).toBe(3);
+    expect(calls).toBe(2);
+
+    calls = 0;
+    expect(double(next(calls))).toBe(2);
+    expect(calls).toBe(1);
+}

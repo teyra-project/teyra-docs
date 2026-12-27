@@ -1,0 +1,23 @@
+import { expect } from "std/testing";
+import { Field, Pick, ReturnType, TypeEquals } from "std/types";
+
+struct Parcel {
+    id: int;
+    city: string;
+    internalNote: string;
+}
+
+type City = Field<Parcel, "city">;
+type Label = Pick<Parcel, types["id", "city"]>;
+
+fn toLabel(parcel: &Parcel): Label => { id: parcel.id, city: parcel.city };
+fn same<const Value: bool>(): bool => Value;
+
+test "a label preserves the city and parcel id" {
+    const parcel = new Parcel { id: 7, city: "Oslo", internalNote: "check seal" };
+    const label: ReturnType<typeof toLabel> = toLabel(parcel);
+    const city: City = label.city;
+    expect(city).toBe("Oslo");
+    expect(label.id).toBe(7);
+    expect(same<TypeEquals<City, string>>()).toBeTrue();
+}

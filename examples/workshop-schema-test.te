@@ -1,0 +1,30 @@
+import { SchemaErrorKind, schemaOf } from "std/schema";
+import { expect } from "std/testing";
+
+@derive(Schema)
+struct Profile {
+    @rename("display_name") name: string;
+    @optional note: string | null;
+    visits: int = 0;
+}
+
+test "an omitted note and visit count have defined values" {
+    match schemaOf<Profile>().parse("{\"display_name\":\"Ada\"}") {
+        Ok(profile) => {
+            expect(profile.name).toBe("Ada");
+            expect(profile.note).toBeNull();
+            expect(profile.visits).toBe(0);
+        },
+        Err(error) => panic(error.message),
+    }
+}
+
+test "a required field is reported by its JSON key" {
+    match schemaOf<Profile>().parse("{}") {
+        Ok(_) => panic("accepted an unnamed profile"),
+        Err(error) => {
+            expect(error.kind).toBe(SchemaErrorKind.MissingField);
+            expect(error.path).toBe("/display_name");
+        },
+    }
+}

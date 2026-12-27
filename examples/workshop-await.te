@@ -1,0 +1,30 @@
+import { print } from "std/io";
+import { Future } from "std/tasks";
+import { sleep } from "std/time";
+
+async fn stock(id: int): Result<int, string> {
+    await sleep(1);
+    if id == 7 { return Ok(3); }
+    if id == 8 { return Ok(0); }
+    return Err("unknown item");
+}
+
+async fn afterSale(id: int): Result<int, string> {
+    const pending: Future<Result<int, string>> = stock(id);
+    const available: int = (await pending)?;
+    if available == 0 { return Err("sold out"); }
+    return Ok(available - 1);
+}
+
+async fn report(id: int) {
+    match await afterSale(id) {
+        Ok(left) => print(`${id}: remaining ${left}`),
+        Err(message) => print(`${id}: ${message}`),
+    }
+}
+
+async fn main() {
+    await report(7);
+    await report(8);
+    await report(9);
+}

@@ -1,0 +1,9 @@
+import { store } from "std/reactivity";
+
+const count = store(0);
+
+export fn currentCount(): int => count.get();
+
+export fn increment(): Result<null, string> {
+    return count.update(value => { value += 1; });
+}
