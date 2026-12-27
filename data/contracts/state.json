@@ -283,6 +283,332 @@
           "`Err` reports a state reset failure. No data is fetched."
         ]
       }
+    },
+    "types": {
+      "Concurrency": {
+        "description": [
+          "Определяет, что делать при следующем вызове, пока предыдущий ещё выполняется.",
+          "Controls how a new call interacts with unfinished work."
+        ],
+        "members": {
+          "TakeLatest": [
+            "Отменяет прежнюю работу. Для поиска по мере ввода подходит этот режим по умолчанию.",
+            "Cancels prior work. This default suits search as you type."
+          ],
+          "TakeFirst": [
+            "Возвращает результат уже выполняемого вызова, даже если новые параметры отличаются.",
+            "Shares the first active call even when new parameters differ."
+          ],
+          "TakeEvery": [
+            "Запускает каждый вызов. Ранее начатый запрос может завершиться позже и обновить данные.",
+            "Runs every call. An earlier request may finish later and update the data."
+          ],
+          "Queue": [
+            "Выполняет вызовы по очереди. Число зарезервированных мест ограничивает `queueLimit`.",
+            "Runs calls in order. `queueLimit` bounds the number of reserved slots."
+          ]
+        }
+      },
+      "QueryError": {
+        "description": [
+          "Причина неудачи запроса. Для ошибки доменной операции сначала разберите `Handler`.",
+          "The query failure. Inspect `Handler` to recover an application error."
+        ],
+        "members": {
+          "Handler": [
+            "Ошибка типа `E`, которую вернул обработчик.",
+            "The error of type `E` returned by the handler."
+          ],
+          "Timeout": [
+            "Одна попытка превысила `timeoutMs`. При оставшихся повторах запрос попробует снова.",
+            "An attempt exceeded `timeoutMs`. Remaining retries may run."
+          ],
+          "Cancelled": [
+            "Выполнение прервано. На уровне результата эффекта отмена также имеет вариант `EffectError.Cancelled`.",
+            "Execution was interrupted. The outer effect result also has `EffectError.Cancelled`."
+          ],
+          "Unavailable": [
+            "Сообщение о недоступности операции. При невозможности запуска проверяйте также `EffectError.Unavailable`.",
+            "Reason the operation is unavailable. For startup failures also check `EffectError.Unavailable`."
+          ]
+        }
+      },
+      "QueryJsonError": {
+        "description": [
+          "Разделяет ошибки источника и несоответствие ответа ожидаемому типу.",
+          "Distinguishes retrieval failures from responses that do not match the expected type."
+        ],
+        "members": {
+          "Source": [
+            "Не удалось получить текст. Сохраняется исходная ошибка источника.",
+            "Could not obtain the text. Preserves the original source error."
+          ],
+          "Decode": [
+            "Текст получен, но проверка JSON не прошла. Читайте `kind` и `path` у `SchemaError`.",
+            "Text arrived but JSON validation failed. Check `kind` and `path` on the `SchemaError`."
+          ]
+        }
+      },
+      "Retry": {
+        "description": [
+          "Политика повторов для одного вызова. По умолчанию выполняется одна попытка.",
+          "Retry policy for one call. The default makes one attempt."
+        ],
+        "members": {
+          "times": [
+            "Число дополнительных попыток от 0 до 32. Значение 2 допускает три запуска обработчика.",
+            "Additional attempts from 0 to 32. A value of 2 allows three handler runs."
+          ],
+          "delayMs": [
+            "Задержка перед первым повтором от 0 до 86 400 000 мс. Ноль означает повтор без ожидания.",
+            "Delay before the first retry, from 0 to 86,400,000 ms. Zero retries immediately."
+          ],
+          "backoff": [
+            "Удваивает задержку после ожидания, пока текущее значение меньше 30 000 мс. При исходном нуле задержка остаётся нулевой.",
+            "Doubles the delay after each wait while its current value is below 30,000 ms. A zero initial delay stays zero."
+          ]
+        }
+      },
+      "QueryOptions": {
+        "description": [
+          "Настройки запроса от поступления параметров до последней попытки и обработки результата.",
+          "A request’s settings from receiving parameters through its last attempt and outcome handling."
+        ],
+        "members": {
+          "handler": [
+            "Выполняет операцию по параметрам `P` в `EffectContext`, возвращая данные `D` или ошибку `E`.",
+            "Runs the operation with input `P` in `EffectContext`, yielding data `D` or an error `E`."
+          ],
+          "initialData": [
+            "Данные до первого ответа и после сброса. Если данных нет, `stale` изначально истинен.",
+            "Value before the first response and after reset. Missing initial data starts the query as stale."
+          ],
+          "concurrency": [
+            "Обработка пересекающихся запусков. По умолчанию приоритет у последнего вызова.",
+            "How overlapping calls are handled. The latest call wins by default."
+          ],
+          "debounceMs": [
+            "Задержка старта от 0 до 86 400 000 мс. Применяется один раз до первой попытки. Значение 0 запускает сразу.",
+            "Start delay from 0 to 86,400,000 ms. Applied once before the first attempt. Zero starts immediately."
+          ],
+          "timeoutMs": [
+            "Лимит одной попытки от 0 до 86 400 000 мс. Ноль отключает таймаут. Задержка ввода и ожидание повтора в него не входят.",
+            "Per-attempt limit from 0 to 86,400,000 ms. Zero disables timeout. Debounce and retry waits are excluded."
+          ],
+          "retry": [
+            "Число повторов и паузы между ними. При отмене новые попытки не запускаются.",
+            "Retry count and wait policy. Cancellation prevents new attempts."
+          ],
+          "queueLimit": [
+            "Для `Queue` от 1 до 10 000 вызовов, включая выполняемый. По умолчанию 256.",
+            "For `Queue`, permits 1 to 10,000 calls including active work. Defaults to 256."
+          ],
+          "fallback": [
+            "После исчерпания попыток может вернуть данные вместо ошибки. Тогда вызывается `onSuccess`.",
+            "Can turn an exhausted failure into data. This takes the `onSuccess` path."
+          ],
+          "onStart": [
+            "Вызывается перед первой попыткой после ожидания очереди и задержки ввода.",
+            "Runs before the first attempt after queue and debounce waits."
+          ],
+          "onCancel": [
+            "Получает параметры прерванного вызова после его старта, пока область жива.",
+            "Receives cancelled call parameters once started and while the scope is live."
+          ],
+          "onSuccess": [
+            "Принимает параметры и данные обработчика либо `fallback`.",
+            "Receives input and data from the handler or `fallback`."
+          ],
+          "onError": [
+            "Получает параметры и окончательную ошибку, когда `fallback` отсутствует.",
+            "Receives the input and final error when no `fallback` exists."
+          ],
+          "onSettled": [
+            "Завершает обработку начатого запроса при любом исходе, пока область жива.",
+            "Final callback for a started request, regardless of outcome, while the scope remains live."
+          ]
+        }
+      },
+      "InfiniteQueryOptions": {
+        "description": [
+          "Описывает ответ страницы `D`, элемент `T` и связь между страницами для одних параметров `P`.",
+          "Describes page response `D`, row `T` and how to traverse pages for input `P`."
+        ],
+        "members": {
+          "handler": [
+            "Получает фильтр, строку курсора и контекст отмены. Пустая строка запрашивает первую страницу.",
+            "Receives filter, cursor string and cancellation context. An empty cursor requests the first page."
+          ],
+          "items": [
+            "Извлекает массив записей из ответа до объединения страниц.",
+            "Extracts rows from the response before pages are merged."
+          ],
+          "keyBy": [
+            "Возвращает постоянный ключ строки для устранения дублей между страницами.",
+            "Returns a stable row key to deduplicate overlaps across pages."
+          ],
+          "nextCursor": [
+            "Извлекает курсор из полного ответа, даже если новых строк не появилось. `null`, пустая строка и уже встреченный курсор завершают ленту.",
+            "Extracts a cursor from the full response even when no new rows appeared. Null, empty and repeated cursors end the feed."
+          ],
+          "debounceMs": [
+            "Задержка старта от 0 до 86 400 000 мс. Применяется один раз до первой попытки. Значение 0 запускает сразу.",
+            "Start delay from 0 to 86,400,000 ms. Applied once before the first attempt. Zero starts immediately."
+          ],
+          "timeoutMs": [
+            "Лимит одной попытки от 0 до 86 400 000 мс. Ноль отключает таймаут. Задержка ввода и ожидание повтора в него не входят.",
+            "Per-attempt limit from 0 to 86,400,000 ms. Zero disables timeout. Debounce and retry waits are excluded."
+          ],
+          "retry": [
+            "Число повторов и паузы между ними. При отмене новые попытки не запускаются.",
+            "Retry count and wait policy. Cancellation prevents new attempts."
+          ]
+        }
+      },
+      "Query": {
+        "description": [
+          "Состояние одного запроса и события отдельных запусков. Для отображения используйте сигналы. Для реакции на каждый исход подпишитесь на события.",
+          "State of one query and events for individual calls. Use signals for display and subscribe to events to react to each outcome."
+        ],
+        "members": {
+          "data": [
+            "Последние доступные данные, включая `initialData` или результат `fallback`.",
+            "Latest available data, including `initialData` or a `fallback` result."
+          ],
+          "error": [
+            "Окончательная ошибка запроса. Успешный ответ или сброс очищают её.",
+            "The final request error. A successful result or reset clears it."
+          ],
+          "params": [
+            "Последний принятый аргумент. Параметры сохраняются и при ошибке выполнения.",
+            "Most recent accepted input. Execution failure does not discard it."
+          ],
+          "stale": [
+            "Данные отсутствуют, помечены устаревшими или последний запрос завершился ошибкой. Этот флаг сам по себе не запускает обновление.",
+            "Data is missing, invalidated or affected by a failed request. This flag alone does not trigger a reload."
+          ],
+          "pending": [
+            "`true`, пока выполняется хотя бы один вызов, в том числе во время ожидания.",
+            "`true` while at least one call is in progress, including scheduled waits."
+          ],
+          "inFlight": [
+            "Число незавершённых вызовов в этой области.",
+            "Count of outstanding calls in this scope."
+          ],
+          "started": [
+            "Событие с параметрами принятого запуска.",
+            "Event carrying the input of an accepted call."
+          ],
+          "done": [
+            "Пара исходных параметров и успешного результата.",
+            "Original parameters paired with a successful result."
+          ],
+          "doneData": [
+            "Событие с данными успешного вызова без его параметров.",
+            "Successful result event without the original parameters."
+          ],
+          "failed": [
+            "Пара параметров и ошибки эффекта, включая отмену.",
+            "Input paired with an effect error, including cancellation."
+          ],
+          "failData": [
+            "Событие с ошибкой эффекта без исходных параметров.",
+            "Effect error event without the original parameters."
+          ],
+          "aborted": [
+            "Параметры отменённого вызова и причина отмены.",
+            "Cancelled call’s parameters and cancellation reason."
+          ],
+          "notificationErrors": [
+            "Сбои при уведомлении подписчиков. Проверяйте отдельно от результата обработчика.",
+            "Failures while notifying subscribers. Inspect separately from the handler result."
+          ]
+        }
+      },
+      "InfiniteQuery": {
+        "description": [
+          "Лента с догрузкой по курсору. Читайте `items` для показа списка и `hasMore` для кнопки продолжения.",
+          "A cursor-paginated feed. Render `items` and use `hasMore` for the load-more control."
+        ],
+        "members": {
+          "items": [
+            "Собранные записи, объединённые по `keyBy`.",
+            "Accumulated rows merged by `keyBy`."
+          ],
+          "firstPage": [
+            "Первый полный ответ, включая метаданные. Подходит для сохранения и последующего `seed`.",
+            "Full first response including metadata. Save it for a later `seed`."
+          ],
+          "cursor": [
+            "Строка для следующего вызова `next()` либо `null`, если продолжения нет.",
+            "Cursor for the next `next()` call or `null` at the end."
+          ],
+          "hasMore": [
+            "Есть ли новый непустой курсор.",
+            "Whether a new nonempty cursor is available."
+          ],
+          "pending": [
+            "`true`, пока выполняется хотя бы один вызов, в том числе во время ожидания.",
+            "`true` while at least one call is in progress, including scheduled waits."
+          ],
+          "appending": [
+            "Идёт дозагрузка по непустому курсору. Покажите индикатор под уже полученными строками.",
+            "A later page is loading with a nonempty cursor. Show progress below the existing rows."
+          ],
+          "error": [
+            "Окончательная ошибка запроса. Успешный ответ или сброс очищают её.",
+            "The final request error. A successful result or reset clears it."
+          ],
+          "doneData": [
+            "Изначальный ответ очередной страницы до объединения с лентой.",
+            "Original response for one page, separate from merged items."
+          ],
+          "failData": [
+            "Событие с ошибкой эффекта без исходных параметров.",
+            "Effect error event without the original parameters."
+          ],
+          "notificationErrors": [
+            "Сбои при уведомлении подписчиков. Проверяйте отдельно от результата обработчика.",
+            "Failures while notifying subscribers. Inspect separately from the handler result."
+          ]
+        }
+      },
+      "MutationOptions": {
+        "description": [
+          "Настройка записи с ранним изменением интерфейса и подтверждением результата.",
+          "Write configuration for optimistic UI updates and confirmation."
+        ],
+        "members": {
+          "handler": [
+            "Выполняет операцию по параметрам `P` в `EffectContext`, возвращая данные `D` или ошибку `E`.",
+            "Runs the operation with input `P` in `EffectContext`, yielding data `D` or an error `E`."
+          ],
+          "optimistic": [
+            "Применяет локальное изменение при старте конкретного вызова.",
+            "Applies a local edit when that call starts."
+          ],
+          "rollback": [
+            "Отменяет локальное изменение отказавшего или отменённого вызова. Используйте исходные параметры, чтобы не затереть соседние правки.",
+            "Reverts the rejected or cancelled call’s local edit. Use its original input to preserve unrelated edits."
+          ],
+          "invalidates": [
+            "Действия после успеха в порядке объявления. Например, пометьте итог корзины устаревшим.",
+            "Actions run in order after success, such as marking a cart total stale."
+          ]
+        }
+      },
+      "Mutation": {
+        "description": [
+          "Запись с независимой обработкой каждого вызова. Для совместного отображения состояния читайте `query`.",
+          "A write operation handling each call independently. Use `query` for shared progress and outcome state."
+        ],
+        "members": {
+          "query": [
+            "Внутренний `Query` с политикой `TakeEvery`. `pending` и `inFlight` отражают все вызовы.",
+            "The underlying `Query` uses `TakeEvery`. Its `pending` and `inFlight` cover all calls."
+          ]
+        }
+      }
     }
   },
   "std/forms": {
@@ -2437,6 +2763,380 @@
           "Stops at the first `Err`. Earlier steps may already be reset."
         ]
       }
+    },
+    "types": {
+      "FieldOptions": {
+        "description": [
+          "Правила нормализации, сравнения и проверки одного значения.",
+          "Rules for normalizing, comparing and validating one value."
+        ],
+        "members": {
+          "normalize": [
+            "Преобразует исходное и каждое записанное значение перед сохранением.",
+            "Transforms the initial value and every edit before storage."
+          ],
+          "validate": [
+            "Синхронная проверка нормализованного значения. Пустой список разрешает переход к асинхронной проверке.",
+            "Synchronous check of the normalized value. An empty list allows async validation to run."
+          ],
+          "validateAsync": [
+            "Проверка с контекстом отмены. Подходит для запроса доступности имени. Новая правка отменяет предыдущую проверку.",
+            "A check with cancellation context, useful for username availability. A new edit cancels the previous check."
+          ],
+          "equal": [
+            "Сравнивает значение с сохранённым снимком. Для записей можно задать сравнение значимых полей.",
+            "Compares the value with its snapshot. For records you can compare just relevant fields."
+          ],
+          "validateOnChange": [
+            "Запускает проверку после записи значения. По умолчанию выключено.",
+            "Starts validation after a write. Off by default."
+          ],
+          "validateOnFocus": [
+            "Запускает проверку при получении фокуса. По умолчанию выключено.",
+            "Starts validation on gaining focus. Off by default."
+          ],
+          "validateOnBlur": [
+            "Запускает проверку при `touch()` и потере фокуса. По умолчанию включено.",
+            "Starts validation on `touch()` and blur. On by default."
+          ]
+        }
+      },
+      "Field": {
+        "description": [
+          "Один контрол ввода с локальной проверкой, сообщениями сервера и собственной точкой сброса.",
+          "A single control with local validation, server messages and a reset baseline."
+        ],
+        "members": {
+          "fieldKind": [
+            "Скалярное поле с одним значением типа `T`.",
+            "A scalar field holding a value of type `T`."
+          ],
+          "state": [
+            "Сигнал текущего значения. Для присваивания используйте `value`.",
+            "Signal carrying the current value. Use `value` for assignment."
+          ],
+          "read": [
+            "Возвращает текущее значение без доступа к внутреннему хранилищу.",
+            "Reads the current value without exposing the underlying store."
+          ]
+        }
+      },
+      "FieldKind": {
+        "description": [
+          "Устройство поля. Тип определяет способ обхода его содержимого.",
+          "Field structure, describing how to traverse its contents."
+        ],
+        "members": {
+          "Scalar": [
+            "Одно значение и его правила.",
+            "One value and its rules."
+          ],
+          "Group": [
+            "Именованные дочерние поля, объединённые в значение.",
+            "Named fields combined into a value."
+          ],
+          "Array": [
+            "Последовательность строк с целочисленным индексом.",
+            "Ordered rows addressed by integer indices."
+          ],
+          "Shape": [
+            "Поля с динамическими строковыми ключами.",
+            "Fields addressed by dynamic string keys."
+          ]
+        }
+      },
+      "FieldType": {
+        "description": [
+          "Повторно используемое определение поля. Через `create` создавайте независимые экземпляры для разных вводов.",
+          "A reusable field definition. Call `create` for independent controls with the same rules."
+        ]
+      },
+      "FieldGroup": {
+        "description": [
+          "Объединяет состояние дочерних контролов. Родительская форма управляет отправкой, а группу можно сбросить отдельно.",
+          "Combines child controls. The parent form owns submission and the group can reset independently."
+        ],
+        "members": {
+          "fieldKind": [
+            "Именованная группа, включая поля с собственным адаптером.",
+            "A named group, including a field with a custom adapter."
+          ],
+          "state": [
+            "Сигнал текущего значения. Для присваивания используйте `value`.",
+            "Signal carrying the current value. Use `value` for assignment."
+          ],
+          "read": [
+            "Возвращает текущее значение без доступа к внутреннему хранилищу.",
+            "Reads the current value without exposing the underlying store."
+          ],
+          "isValid": [
+            "Показывает отсутствие известных ошибок. Явная проверка выполняется через `validate()`.",
+            "`true` when there are no known errors. Call `validate()` for an explicit check."
+          ],
+          "isChanged": [
+            "Показывает изменения относительно последнего снимка.",
+            "Tracks changes relative to the latest snapshot."
+          ],
+          "isValidationPending": [
+            "Хотя бы одна проверка ещё выполняется.",
+            "At least one validation is still running."
+          ]
+        }
+      },
+      "FieldAdapter": {
+        "description": [
+          "Преобразует набор контролов `F` в прикладное значение `V` и обратно.",
+          "Converts controls of type `F` to an application value `V` and back."
+        ],
+        "members": {
+          "read": [
+            "Собирает значение из текущих полей, например общее число минут.",
+            "Combines current controls into a value, such as total minutes."
+          ],
+          "write": [
+            "Разбирает значение на отдельные поля. `Err` отменяет изменения операции.",
+            "Splits the value into fields. Returning `Err` rolls back writes in that operation."
+          ]
+        }
+      },
+      "FieldList": {
+        "description": [
+          "Список значений `T` с объектом поля `I` для каждой строки. Для перестановки строк вместе с редакторами используйте `move` или `swap`.",
+          "A list of values `T` with a field object `I` per row. Move controls along with their edits through `move` or `swap`."
+        ],
+        "members": {
+          "fieldKind": [
+            "Список с позиционной адресацией.",
+            "A list addressed by index."
+          ],
+          "items": [
+            "Объекты строк в текущем порядке. По ним доступны индивидуальные поля и ошибки.",
+            "Row controls in current order, exposing each row’s fields and errors."
+          ],
+          "state": [
+            "Сигнал текущего значения. Для присваивания используйте `value`.",
+            "Signal carrying the current value. Use `value` for assignment."
+          ],
+          "read": [
+            "Возвращает текущее значение без доступа к внутреннему хранилищу.",
+            "Reads the current value without exposing the underlying store."
+          ],
+          "isValid": [
+            "Показывает отсутствие известных ошибок. Явная проверка выполняется через `validate()`.",
+            "`true` when there are no known errors. Call `validate()` for an explicit check."
+          ],
+          "isChanged": [
+            "Показывает изменения относительно последнего снимка.",
+            "Tracks changes relative to the latest snapshot."
+          ],
+          "isValidationPending": [
+            "Хотя бы одна проверка ещё выполняется.",
+            "At least one validation is still running."
+          ],
+          "errors": [
+            "Сначала сообщения списка, затем сообщения строк в порядке отображения.",
+            "List-level messages followed by row messages in display order."
+          ]
+        }
+      },
+      "ArrayField": {
+        "description": [
+          "Короткая запись для списка, где каждая строка — самостоятельное поле `Field<T>`. Для строк из нескольких контролов используйте `arrayFieldBy`.",
+          "A list where each row is a single `Field<T>`. Use `arrayFieldBy` for rows composed of multiple controls."
+        ]
+      },
+      "ShapeField": {
+        "description": [
+          "Коллекция полей одного типа для ключей, полученных во время работы, например атрибутов товара.",
+          "A collection of same-typed fields keyed at runtime, such as product attributes."
+        ],
+        "members": {
+          "fieldKind": [
+            "Коллекция со строковыми ключами.",
+            "A string-keyed collection."
+          ],
+          "fields": [
+            "Таблица объектов полей. Через них можно проверить или сбросить отдельный атрибут.",
+            "Map of field objects for checking or resetting individual attributes."
+          ],
+          "state": [
+            "Сигнал текущего значения. Для присваивания используйте `value`.",
+            "Signal carrying the current value. Use `value` for assignment."
+          ],
+          "read": [
+            "Возвращает текущее значение без доступа к внутреннему хранилищу.",
+            "Reads the current value without exposing the underlying store."
+          ],
+          "isChanged": [
+            "Показывает изменения относительно последнего снимка.",
+            "Tracks changes relative to the latest snapshot."
+          ]
+        }
+      },
+      "FormControl": {
+        "description": [
+          "Общие операции над полями, группами, коллекциями и формами. Через `dyn FormControl` мастер может проверять разные типы шагов по одному интерфейсу.",
+          "Common operations for fields, groups, collections and forms. A wizard can validate different step types through `dyn FormControl`."
+        ]
+      },
+      "FormOptions": {
+        "description": [
+          "Адаптер готовых контролов для общей проверки и отправки через `createForm`.",
+          "Adapts existing controls for validation and submission through `createForm`."
+        ],
+        "members": {
+          "fields": [
+            "Контролы для общей проверки, отслеживания и сброса, не более 4096.",
+            "Controls for validation, change tracking and reset, up to 4,096."
+          ],
+          "values": [
+            "Читает контролы и собирает типизированную запись. Прочитанные сигналы становятся зависимостями.",
+            "Reads controls into a typed record. Signals read here become dependencies."
+          ],
+          "submit": [
+            "Получает проверенные данные и `EffectContext`. Без обработчика отправка возвращает значения без сетевого вызова.",
+            "Receives validated data and `EffectContext`. Without a handler, submission returns the values without network activity."
+          ],
+          "fill": [
+            "Распределяет запись по контролам. Нужен для присваивания `value`, вызовов `fill` и непустых `setValues`.",
+            "Writes a record back into controls. Required for `value` assignment, `fill` and nonempty `setValues`."
+          ]
+        }
+      },
+      "RecordFormOptions": {
+        "description": [
+          "Необязательные настройки обычной формы, созданной через `form`.",
+          "Optional settings for a record form created with `form`."
+        ],
+        "members": {
+          "equal": [
+            "Уточняет сравнение всей записи со снимком, например игнорирует поле подтверждения при определении изменений.",
+            "Refines equality against the saved record, such as ignoring confirmation for change tracking."
+          ],
+          "validate": [
+            "Проверяет связи между полями. Возвращает общие ошибки формы или пустой список.",
+            "Checks relationships between fields. Returns form-wide messages or an empty list."
+          ],
+          "submit": [
+            "Получает проверенные данные и `EffectContext`. Без обработчика отправка возвращает значения без сетевого вызова.",
+            "Receives validated data and `EffectContext`. Without a handler, submission returns the values without network activity."
+          ]
+        }
+      },
+      "RecordForm": {
+        "description": [
+          "Выводит типы `fields` и `values` из исходной записи и объединяет отправку всех её полей.",
+          "Infers `fields` and `values` from a record and submits its controls together."
+        ],
+        "members": {
+          "changes": [
+            "Сигнал с полным текущим набором данных, включая значения вложенных полей.",
+            "Signal of the full current record including nested values."
+          ],
+          "formErrors": [
+            "Общие внешние сообщения и результат правила `RecordFormOptions.validate`. Сообщения отдельных полей доступны через `errors`.",
+            "General external messages and `RecordFormOptions.validate` results. Individual field messages live in `errors`."
+          ],
+          "isValid": [
+            "Показывает отсутствие известных ошибок. Явная проверка выполняется через `validate()`.",
+            "`true` when there are no known errors. Call `validate()` for an explicit check."
+          ],
+          "isChanged": [
+            "Показывает изменения относительно последнего снимка.",
+            "Tracks changes relative to the latest snapshot."
+          ],
+          "isValidationPending": [
+            "Хотя бы одна проверка ещё выполняется.",
+            "At least one validation is still running."
+          ],
+          "isSubmitting": [
+            "Выполняется `submit()`, включая этап проверки перед отправкой.",
+            "A `submit()` call is running, including its validation phase."
+          ]
+        }
+      },
+      "FormErrors": {
+        "description": [
+          "Набор сообщений с проверкой имён полей на этапе компиляции. `get` подходит для подсказки у поля, `messages` — для общей сводки.",
+          "Messages with compile-time field-name checks. Use `get` for inline feedback and `messages` for a summary."
+        ]
+      },
+      "Form": {
+        "description": [
+          "Форма с явным преобразованием между контролами и значением `V`. Собирается через `createForm`.",
+          "A form with explicit conversion between controls and data of type `V`. Build it with `createForm`."
+        ],
+        "members": {
+          "fields": [
+            "Контролы в порядке их обхода при проверке.",
+            "Controls in validation order."
+          ],
+          "values": [
+            "Вычисляемая запись из `FormOptions.values`. Одно текущее значение доступно как `form.value`.",
+            "Computed record from `FormOptions.values`. Read the current value through `form.value`."
+          ],
+          "isValid": [
+            "Показывает отсутствие известных ошибок. Явная проверка выполняется через `validate()`.",
+            "`true` when there are no known errors. Call `validate()` for an explicit check."
+          ],
+          "isChanged": [
+            "Показывает изменения относительно последнего снимка.",
+            "Tracks changes relative to the latest snapshot."
+          ],
+          "isValidationPending": [
+            "Хотя бы одна проверка ещё выполняется.",
+            "At least one validation is still running."
+          ],
+          "isSubmitting": [
+            "Выполняется `submit()`, включая этап проверки перед отправкой.",
+            "A `submit()` call is running, including its validation phase."
+          ]
+        }
+      },
+      "Step": {
+        "description": [
+          "Один шаг многостраничного ввода. Сигнал `visible` позволяет адаптировать маршрут к предыдущим ответам.",
+          "A step in a multi-page form. Its `visible` signal can adapt the flow to earlier answers."
+        ],
+        "members": {
+          "id": [
+            "Уникальный непустой идентификатор для `goTo`.",
+            "Unique nonempty ID for `goTo`."
+          ],
+          "form": [
+            "Контрол шага для проверки при продвижении и сброса.",
+            "The control validated on forward navigation and reset with the step."
+          ],
+          "visible": [
+            "Скрытые шаги пропускаются при переходе и проверке завершения.",
+            "Hidden steps are skipped during navigation and completion validation."
+          ]
+        }
+      },
+      "Wizard": {
+        "description": [
+          "Последовательность видимых шагов с проверкой при движении вперёд. `complete()` проверяет данные, отправка остаётся у приложения.",
+          "Visible steps with validation on forward navigation. `complete()` validates the data and the app handles submission."
+        ],
+        "members": {
+          "steps": [
+            "Определения шагов в порядке прохождения, от 1 до 256.",
+            "One to 256 steps in navigation order."
+          ],
+          "currentId": [
+            "Идентификатор выбранного видимого шага либо `null`, когда все скрыты.",
+            "Selected visible step ID or `null` if all steps are hidden."
+          ],
+          "visitedIds": [
+            "Идентификаторы посещённых шагов без повторов. `start()` отмечает первый активный шаг.",
+            "Distinct visited IDs. `start()` records the initial active step."
+          ],
+          "completedIds": [
+            "Шаги, отмеченные завершёнными. При финальном `complete()` видимые шаги проверяются заново.",
+            "Steps marked complete. A final `complete()` rechecks visible steps."
+          ]
+        }
+      }
     }
   },
   "std/reactivity": {
@@ -4433,6 +5133,362 @@
         "returns": [
           "Снимок доступных записей от старых к новым. Чтение не очищает буфер.",
           "A snapshot of retained records in chronological order. Reading leaves the buffer intact."
+        ]
+      }
+    },
+    "types": {
+      "Owner": {
+        "description": [
+          "Управляет временем жизни подписок, дочерних владельцев и очисткой. Используйте `owner()` для ручного закрытия или `scope()` для автоматического.",
+          "Manages subscription lifetimes, child owners and cleanup. Use `owner()` for manual disposal or `scope()` for automatic cleanup."
+        ]
+      },
+      "Scope": {
+        "description": [
+          "Изолированный набор значений и вычислений. Один `store` может содержать разное состояние в двух окнах через `createScope()` и `scoped()`.",
+          "An isolated set of values and computations. A shared `store` can have independent state in two windows using `createScope()` and `scoped()`."
+        ]
+      },
+      "Store": {
+        "description": [
+          "Изменяемая реактивная ячейка типа `T`. В обычном коде используйте `value`, для контролируемых ошибок — `tryGet`, `set` и `update`.",
+          "Mutable reactive state of type `T`. Use `value` for ordinary access and `tryGet`, `set` or `update` for explicit error handling."
+        ]
+      },
+      "Signal": {
+        "description": [
+          "Чтение реактивных данных и подписка без методов записи. Получается из `store.readonly()`, `map()` или `computed()`.",
+          "Read and subscribe to reactive data without write operations. Produced by `store.readonly()`, `map()` or `computed()`."
+        ]
+      },
+      "ReadSnapshot": {
+        "description": [
+          "Запоминает зависимости части вычисления для проверки, можно ли использовать сохранённый результат. Сам результат храните отдельно.",
+          "Records the dependencies of part of a computation to check whether a cached result remains usable. Store the result separately."
+        ]
+      },
+      "Event": {
+        "description": [
+          "Источник действий с данными типа `T`. Передаёт сообщения присутствующим подписчикам. Для действия без данных используйте `Event<null>`.",
+          "A source of actions carrying `T`. Messages go to current listeners. Use `Event<null>` for actions without data."
+        ]
+      },
+      "EventView": {
+        "description": [
+          "Внешняя сторона события для подписки, преобразования и фильтрации. Создайте её через `event.readonly()`, когда право отправки остаётся у модели.",
+          "An event view for subscription, transformation and filtering. Use `event.readonly()` to let only the model send events."
+        ]
+      },
+      "Effect": {
+        "description": [
+          "Операция с параметрами `P`, результатом `D` и ошибкой обработчика `E`. События позволяют обновлять модель независимо от вызывающего кода.",
+          "An operation with input `P`, result `D` and handler error `E`. Outcome events can update the model independently of the caller."
+        ],
+        "members": {
+          "pending": [
+            "`true`, пока выполняется хотя бы один вызов, в том числе во время ожидания.",
+            "`true` while at least one call is in progress, including scheduled waits."
+          ],
+          "inFlight": [
+            "Число незавершённых вызовов в этой области.",
+            "Count of outstanding calls in this scope."
+          ],
+          "started": [
+            "Событие с параметрами принятого запуска.",
+            "Event carrying the input of an accepted call."
+          ],
+          "done": [
+            "Пара исходных параметров и успешного результата.",
+            "Original parameters paired with a successful result."
+          ],
+          "doneData": [
+            "Событие с данными успешного вызова без его параметров.",
+            "Successful result event without the original parameters."
+          ],
+          "failed": [
+            "Пара параметров и ошибки эффекта, включая отмену.",
+            "Input paired with an effect error, including cancellation."
+          ],
+          "failData": [
+            "Событие с ошибкой эффекта без исходных параметров.",
+            "Effect error event without the original parameters."
+          ],
+          "aborted": [
+            "Параметры отменённого вызова и причина отмены.",
+            "Cancelled call’s parameters and cancellation reason."
+          ],
+          "notificationErrors": [
+            "Сбои при уведомлении подписчиков. Проверяйте отдельно от результата обработчика.",
+            "Failures while notifying subscribers. Inspect separately from the handler result."
+          ],
+          "settled": [
+            "Один из исходов `Done` или `Failed`. Ветка отказа также охватывает отмену.",
+            "Either `Done` or `Failed`. The failure branch also covers cancellation."
+          ]
+        }
+      },
+      "EffectContext": {
+        "description": [
+          "Контекст текущего вызова, передаваемый обработчику вместе с параметрами.",
+          "Per-call context passed to the handler with its input."
+        ],
+        "members": {
+          "signal": [
+            "Токен отмены. Передайте его вложенной операции или проверяйте между этапами долгого расчёта.",
+            "Cancellation token. Forward it to nested work or check it between stages of long computations."
+          ],
+          "scope": [
+            "Область, в которой стартовала операция. Для отложенного обращения к её данным используйте `scoped`.",
+            "Scope where the operation began. Re-enter it with `scoped` for delayed access to its data."
+          ]
+        }
+      },
+      "EffectError": {
+        "description": [
+          "Разделяет ошибку обработчика, отмену и невозможность запустить работу.",
+          "Distinguishes handler failure, cancellation and inability to start."
+        ],
+        "members": {
+          "Failed": [
+            "Операция выполнилась и вернула ошибку типа `E`.",
+            "The handler ran and returned an error of type `E`."
+          ],
+          "Cancelled": [
+            "Работа прервана. Содержит `CancellationReason`, например закрытие владельца.",
+            "Work was interrupted. Carries a `CancellationReason`, such as owner disposal."
+          ],
+          "Unavailable": [
+            "Строка с причиной недоступности, например попытка запуска во время синхронной транзакции.",
+            "A reason string, such as attempting to start work inside a synchronous transaction."
+          ]
+        }
+      },
+      "EffectResult": {
+        "description": [
+          "Результат ожидания эффекта. В `Ok` находятся данные `D`, в `Err` — `EffectError<E>`.",
+          "Result of awaiting an effect. `Ok` carries data `D` and `Err` carries `EffectError<E>`."
+        ]
+      },
+      "EffectDone": {
+        "description": [
+          "Успешное завершение. Исходные параметры помогают связать ответ с нужной строкой.",
+          "Successful completion. The original input helps match a response to its row."
+        ],
+        "members": {
+          "params": [
+            "Исходные параметры конкретного вызова.",
+            "Original input for this invocation."
+          ],
+          "result": [
+            "Данные успешного ответа.",
+            "Successful response payload."
+          ]
+        }
+      },
+      "EffectFailed": {
+        "description": [
+          "Завершение с ошибкой или отменой с сохранением исходных параметров.",
+          "An unsuccessful or cancelled call retaining the original input."
+        ],
+        "members": {
+          "params": [
+            "Исходные параметры конкретного вызова.",
+            "Original input for this invocation."
+          ],
+          "error": [
+            "Причина завершения. При `Cancelled` можно скрыть сообщение об ошибке от пользователя.",
+            "Reason the call ended. Cancellation may not require a user-facing message."
+          ]
+        }
+      },
+      "EffectAborted": {
+        "description": [
+          "Уведомление о прерванном вызове с причиной отмены.",
+          "Details of an interrupted call, including its cancellation reason."
+        ],
+        "members": {
+          "params": [
+            "Исходные параметры конкретного вызова.",
+            "Original input for this invocation."
+          ],
+          "reason": [
+            "Причина отмены, например запрос вызывающего кода или закрытие области.",
+            "Why the operation stopped, such as caller cancellation or scope disposal."
+          ]
+        }
+      },
+      "EffectSettled": {
+        "description": [
+          "Общий поток завершений эффекта. Позволяет одинаково завершать индикацию при разных исходах.",
+          "A single stream of completions. Useful for ending progress indications regardless of outcome."
+        ],
+        "members": {
+          "Done": [
+            "Параметры и данные ответа.",
+            "Parameters and response value."
+          ],
+          "Failed": [
+            "Параметры и причина ошибки или отмены.",
+            "Parameters and reason for failure or cancellation."
+          ]
+        }
+      },
+      "Reaction": {
+        "description": [
+          "Связь источников с обработчиком. `stop()` разрывает связь и отменяет незавершённые запуски.",
+          "A link between sources and an action. `stop()` detaches it and cancels in-progress runs."
+        ],
+        "members": {
+          "explicit": [
+            "`true`, когда источники заданы через `on`. Иначе зависимости определяются чтениями при выполнении.",
+            "`true` when `on` supplies explicit sources. Otherwise the reads performed by the callback determine dependencies."
+          ]
+        }
+      },
+      "ReactionContext": {
+        "description": [
+          "Контекст конкретного запуска обработчика с явным источником.",
+          "Context for one handler run with an explicit source."
+        ],
+        "members": {
+          "scope": [
+            "Область события или изменения.",
+            "Scope of the event or change."
+          ],
+          "signal": [
+            "Токен этого запуска. Для отмены предыдущего запроса передавайте его в `Effect.callWith`.",
+            "Token for this run. Pass it into `Effect.callWith` to cancel the superseded request."
+          ]
+        }
+      },
+      "ReactionSource": {
+        "description": [
+          "Общий тип для разных источников с одним типом содержимого. Соберите список через `reactionSource`.",
+          "A common wrapper for different sources carrying the same payload type. Build a list with `reactionSource`."
+        ]
+      },
+      "Model": {
+        "description": [
+          "Описание семейства записей. `T` хранит данные, `U` описывает доступные через `run` элементы модели. Для каждой области существует своя коллекция.",
+          "A family of records with data `T` and members `U` accessible through `run`. Each scope has its own collection."
+        ]
+      },
+      "ModelState": {
+        "description": [
+          "Доступ к данным текущей строки внутри `setup`. Изменение должно сохранять `keyBy`. Для смены идентификатора используйте `ModelInstance.rebind`.",
+          "Access to the current row within `setup`. Edits must preserve `keyBy`. Use `ModelInstance.rebind` to change identity."
+        ]
+      },
+      "Collection": {
+        "description": [
+          "Именованные экземпляры одной модели в текущей области. Повторный `add` с тем же идентификатором обновляет существующую строку.",
+          "Instances of a single model keyed within a scope. Adding the same ID again updates the existing row."
+        ],
+        "members": {
+          "items": [
+            "Сигнал порядка экземпляров. Для данных конкретной строки используйте `get()` или `select()` её экземпляра.",
+            "Signal of the ordered instances. Use the instance’s `get()` or `select()` for row data."
+          ]
+        }
+      },
+      "ModelInstance": {
+        "description": [
+          "Одна строка со своим состоянием, событиями и сроком жизни. Её ключ интерфейса остаётся постоянным при смене серверного ID.",
+          "A row with its own state, events and lifetime. Its view key survives server ID changes."
+        ],
+        "members": {
+          "key": [
+            "Постоянный числовой ключ экземпляра для отображения списка.",
+            "Stable numeric key for rendering a list."
+          ],
+          "id": [
+            "Сигнал имени, полученного через `keyBy`. Обновляется при `rebind`.",
+            "Signal of the ID derived by `keyBy`. Updated by `rebind`."
+          ],
+          "alive": [
+            "Сигнал присутствия строки в коллекции. Перед операцией из другой области проверьте `isAlive()`.",
+            "Whether the row remains in its collection. Check `isAlive()` before accessing it from another scope."
+          ]
+        }
+      },
+      "TraceKind": {
+        "description": [
+          "Тип узла, который оставил запись в трассировке.",
+          "Type of reactive unit that produced a trace entry."
+        ],
+        "members": {
+          "Event": [
+            "Отправка события.",
+            "Event emission."
+          ],
+          "Effect": [
+            "Запуск эффекта.",
+            "Effect invocation."
+          ],
+          "Store": [
+            "Изменение хранилища.",
+            "Store update."
+          ],
+          "Computed": [
+            "Пересчёт производного сигнала.",
+            "Derived signal computation."
+          ],
+          "Reaction": [
+            "Запуск реакции.",
+            "Reaction execution."
+          ],
+          "View": [
+            "Изменение сигнала, помеченного через `asView`.",
+            "Update of a signal tagged through `asView`."
+          ]
+        }
+      },
+      "TraceRecord": {
+        "description": [
+          "Одна запись диагностики связей и времени без пользовательской нагрузки события.",
+          "A diagnostic record of relationships and timing, excluding event payloads."
+        ],
+        "members": {
+          "id": [
+            "Номер записи внутри сессии наблюдения.",
+            "Record sequence number within the trace session."
+          ],
+          "parent": [
+            "Номер записи-причины. Ноль означает отсутствие известной причины в этой сессии.",
+            "ID of the causal record. Zero means no known cause in this session."
+          ],
+          "unit": [
+            "Идентификатор реактивного узла. Один узел может породить несколько записей.",
+            "Reactive unit ID. One unit can produce several records."
+          ],
+          "name": [
+            "Подпись, установленная через `named` или `asView`. Не добавляйте в неё данные пользователей.",
+            "Label assigned through `named` or `asView`. Keep user data out of it."
+          ],
+          "kind": [
+            "Вид операции для фильтрации записей.",
+            "Operation kind used when filtering records."
+          ],
+          "sources": [
+            "Идентификаторы источников, от которых зависит наблюдаемый узел.",
+            "IDs of the sources on which this unit depends."
+          ],
+          "timeNanos": [
+            "Наносекунды с момента запуска сессии, измеренные монотонными часами.",
+            "Nanoseconds since recording started, measured with a monotonic clock."
+          ]
+        }
+      },
+      "ReactiveInspector": {
+        "description": [
+          "Ограниченная кольцевая история событий и вычислений одной области. Читайте `records()` для анализа и `dropped()` для контроля переполнения.",
+          "Bounded circular history of events and computations in one scope. Inspect `records()` for diagnostics and `dropped()` for overflow."
+        ]
+      },
+      "ScopedLocal": {
+        "description": [
+          "Отложенный ресурс с отдельной копией в каждой области для каждого конкретного типа. Подходит для моделей редактора и адаптеров интерфейса.",
+          "A lazily created resource stored per scope and concrete type. Useful for editor models and UI adapters."
         ]
       }
     }
