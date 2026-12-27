@@ -1,7 +1,8 @@
 
 [std/query]
 query | Создаёт модель чтения данных с состояниями загрузки, результата и ошибки. Задайте обработчик и стратегию конкурентных запросов в параметрах. | Builds a read model with loading, data and error state. Supply a handler and a concurrency policy in the options.
-Query.call | Запускает запрос с указанными параметрами и выбранной политикой конкуренции. `immediate` позволяет пропустить задержку перед запуском. | Submits parameters under the query’s concurrency policy. Set `immediate` to bypass the scheduling delay.
+Query.call(params) | Передаёт параметры запроса с учётом политики конкуренции. Если задана задержка `debounceMs`, она действует перед первой попыткой. | Submit a query under its concurrency policy. A configured `debounceMs` delay applies before the first attempt.
+Query.call(params,immediate) | При `immediate = true` пропускает задержку `debounceMs`. Правила очереди, таймаут запроса и задержки повторов сохраняются. | Set `immediate` to `true` to skip `debounceMs`. Queue rules, request timeouts and retry delays still apply.
 Query.run | Вызывает `call(params)` с обычной задержкой из настроек. | Delegates to `call(params)` with the configured delay.
 Query.refresh | Повторяет запрос с последними параметрами. До первого запуска возвращает ошибку недоступности. | Repeats the last set of parameters. Before the first call it returns an unavailable outcome.
 Query.abort | Отменяет незавершённые вызовы эффекта запроса в активной области и считает принятые отмены. | Cancels outstanding query effects in the active scope and counts accepted cancellations.
@@ -13,7 +14,8 @@ Mutation.call | Применяет изменение с заданными па
 Mutation.abort | Запрашивает отмену активных изменений в текущей области и возвращает число отмен. | Requests cancellation of active mutations in the current scope and reports the count.
 jsonQueryHandler | Декодирует текстовый ответ в тип `T` и различает сбой обработчика и ошибку JSON. Повторы задаются у запроса. | Decodes a text response as `T` while keeping handler failures distinct from JSON errors. Configure retries on the query.
 infiniteQuery | Создаёт модель списка с курсором. Первый запрос получает пустой курсор, а `null` из `nextCursor` завершает список. | Creates a cursor-paginated list. The first call receives an empty cursor and `null` from `nextCursor` marks the end.
-InfiniteQuery.call | Открывает новое окно данных с первой страницы, например при изменении поискового текста. | Opens a fresh page window from the beginning, for example when a search term changes.
+InfiniteQuery.call(params,immediate) | Сбрасывает текущие страницы и запрашивает первую с пустым курсором. При `immediate = true` пропускает задержку ввода. | Reset the current pages and request the first one with an empty cursor. Set `immediate` to `true` to skip the input delay.
+InfiniteQuery.call(params) | Запускает поиск заново с первой страницы, учитывая задержку ввода. Для продолжения текущего списка вызовите `next()`. | Restart at the first page with the configured input delay. Call `next()` to extend the current list.
 InfiniteQuery.next | Загружает следующую страницу. Повторный вызов делит ожидающий запрос, а ошибка оставляет предыдущие строки и курсор для повтора. | Fetches the next page. Repeated calls share the pending request and a failure preserves previous rows and the retry cursor.
 InfiniteQuery.abort | Отменяет активную загрузку страниц и возвращает число принятых отмен. | Aborts active page requests and returns the number of accepted cancellations.
 InfiniteQuery.reset | Сбрасывает окно страниц вместе с накопленными строками и курсором. | Clears the page window, accumulated rows and cursor.

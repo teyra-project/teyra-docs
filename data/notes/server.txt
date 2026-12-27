@@ -68,7 +68,8 @@ App.listenOn | Использует уже привязанный слушающ
 App.listenWithShutdown | Запускает сервер с управляемой остановкой и возвращает отчёт о завершении запросов. | Serve an address with graceful shutdown settings and return a drain report.
 App.listenOnWithShutdown | Управляет завершением запросов на заранее созданном слушающем сокете. | Serve a pre-bound listener with a tracked graceful shutdown.
 App.localPort | Читает порт действующего сервера или 0 при отсутствии слушающего сокета. | Get the active listener port or zero when no listener is attached.
-App.shutdown | Останавливает приём подключений. Вариант со сроком ограничивает ожидание запросов в миллисекундах. | Stop accepting connections. The deadline overload bounds draining in milliseconds.
+App.shutdown(deadlineMillis) | Запускает остановку `listenWithShutdown` или `listenOnWithShutdown` с ожиданием активных запросов. Допустимый срок от 0 до 86 400 000 мс. Повторный вызов возвращает `false`. Синхронный обработчик не прерывается. | Drain active requests on a `listenWithShutdown` or `listenOnWithShutdown` server. The deadline must be 0–86,400,000 ms. Repeated calls return `false`. A synchronous handler cannot be preempted.
+App.shutdown() | Прекращает приём новых подключений. Текущий ответ может завершиться. Если активного слушателя нет, возвращает `false`. | Stop accepting new connections and allow an in-progress response to finish. Return `false` if no listener is active.
 App.drainStatus | Возвращает снимок состояния завершения активных запросов. | Take a snapshot of graceful shutdown progress.
 App.draining | Проверяет, находится ли сервер в режиме ожидания завершения запросов. | Check whether the server is draining active requests.
 App.inFlight | Возвращает текущее число учитываемых незавершённых запросов. | Get the number of tracked requests still in progress.

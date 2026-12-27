@@ -100,7 +100,8 @@ H2TlsConnection.onClosed | Подписывает функцию на завер
 [std/openapi/client]
 generateTeyraOpenApiClient | Генерирует исходный код клиента Teyra из модели документа OpenAPI. | Generate Teyra client source from an OpenAPI document model.
 [std/openapi/swagger]
-withSwaggerUi | Подключает к роутеру страницу Swagger UI с переданными ресурсами и описанием API. | Mount Swagger UI with supplied assets and the API specification on a router.
+withSwaggerUi(router,mount,title,version,bundle,stylesheet) | Возвращает копию маршрутизатора со Swagger UI и снимком `openapi.json`. Передайте локальные файлы JS и CSS, а в `mount` укажите путь без завершающего `/`. | Return a copy of the router with Swagger UI and a snapshot of `openapi.json`. Supply local JS and CSS and a `mount` path without a trailing slash.
+withSwaggerUi(router,mount,title,version,bundle,stylesheet,profile,schemes,requirements) | Готовит для Swagger UI документ выбранного профиля OpenAPI со схемами и требованиями безопасности. Эти описания сами по себе не ограничивают доступ к маршрутам. | Serve Swagger UI with the selected OpenAPI profile, security schemes and requirements. Declaring these requirements does not enforce access control on the routes.
 [std/server/socket]
 prepareAcceptedSocket | Настраивает принятый системный сокет для ввода-вывода сервера. | Configure an accepted native socket for server I/O.
 waitAcceptedSocket | Ожидает готовности сокета к чтению или записи через указанный цикл событий. | Await read or write readiness on the supplied event loop.
@@ -118,5 +119,6 @@ newTlsServerContext | Создаёт серверный контекст TLS с 
 TlsServerContext.close | Запрашивает освобождение ресурсов серверного контекста TLS. | Request release of the server TLS context.
 TlsServerContext.closed | Проверяет состояние закрытия серверного контекста TLS. | Check the close state of the server TLS context.
 TlsServerContext.onClosed | Регистрирует обработчик завершения закрытия контекста и возвращает отписку. | Register a context shutdown callback and get its unsubscribe function.
-acceptTlsByteStream | Выполняет серверное согласование TLS над принятым сокетом в пределах срока. | Perform the server TLS handshake on an accepted socket by a deadline.
+acceptTlsByteStream(context,fd,loop,deadlineNanos) | На macOS и Linux принимает во владение `fd` и согласует TLS через `loop` до `deadlineNanos`. Дескриптор закрывается и при отмене до запуска задачи. | On macOS and Linux, take ownership of `fd` and negotiate TLS using `loop` by `deadlineNanos`. Cancellation before the task starts also closes the descriptor.
+acceptTlsByteStream(context,socket,deadlineNanos) | Принимает во владение `WindowsAcceptedSocket` и согласует TLS в пределах срока. В main на Windows ARM64 закрывает сокет и возвращает ошибку о недоступном провайдере. | Take ownership of a `WindowsAcceptedSocket` and negotiate TLS within the deadline. On Windows ARM64, main closes the socket and reports an unavailable provider.
 vserver_alpn_v1 | Выбирает прикладной протокол из предложения клиента в нативном обработчике ALPN. | Select the application protocol from the client's offer in the native ALPN callback.

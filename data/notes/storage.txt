@@ -84,9 +84,15 @@ EncryptedFileCache.hasEntries | Проверяет наличие файлов. 
 fileCacheAvailable | Сообщает, реализован ли файловый кэш на текущей платформе. | Check whether this target implements a file cache.
 openFileCache | Открывает выделенный каталог для восстанавливаемых данных с ограничением объёма и срока хранения. | Open a dedicated directory for regenerable data with size and age limits.
 openApplicationFileCache | Находит каталог кэша по ID приложения и применяет заданные ограничения. | Resolve a cache directory by application ID and apply the requested policy.
-FileCache.load | Читает байты по ключу. Отсутствие или истечение срока даёт `null`. | Load bytes by key. Missing or expired files yield `null`.
-FileCache.put | Атомарно публикует содержимое файла, применяет ограничения кэша и возвращает статистику. | Publish file contents atomically, enforce cache bounds and return updated statistics.
-FileCache.remove | Удаляет файл кэша для выбранного ключа. | Remove the file associated with one cache key.
+FileCache.load(key,scope) | Читает ключ из заданной области с её сроком хранения. При отсутствии файла или истечении срока возвращает `Ok(null)`. | Look up a key under the scope’s retention policy. A missing or expired entry returns `Ok(null)`.
+FileCache.load(_key,_scope) | На целях без файлового кэша чтение возвращает `Err`. Доступность можно проверить через `fileCacheAvailable()`. | Reading on a target without file cache support returns `Err`. Check `fileCacheAvailable()` before opening the cache.
+FileCache.load(key) | Ищет ключ в области `""` с общим сроком хранения. Отсутствующая или просроченная запись даёт `Ok(null)`. | Read from the default scope `""` using the cache-wide retention period. Missing or expired entries yield `Ok(null)`.
+FileCache.put(key,bytes,scope) | Атомарно заменяет файл в заданной области, затем применяет общие лимиты кэша. Имя области допускает до 16 символов из `a–z`, `0–9` и `_`. | Replace a file atomically in the chosen scope, then enforce cache-wide limits. A scope name accepts up to 16 characters from `a–z`, `0–9` and `_`.
+FileCache.put(_key,_bytes,_scope) | На цели без поддержки файлового кэша возвращает `Err`, данные на диск не записываются. | On a target without file cache support, return `Err` without writing any bytes to disk.
+FileCache.put(key,bytes) | Записывает байты в область `""` и возвращает статистику после применения лимитов кэша. Если размер превышает `maxFileBytes`, запись отклоняется. | Write to the default scope `""` and return statistics after trimming the cache. Reject data larger than `maxFileBytes`.
+FileCache.remove(key,scope) | Удаляет файл только из указанной области. Одноимённые ключи в других областях сохраняются. | Remove the file only from the chosen scope. Entries with the same key in other scopes remain intact.
+FileCache.remove(_key,_scope) | На цели без поддержки файлового кэша возвращает `Err`, даже если удалять нечего. | Return `Err` on a target without file cache support, even if there is nothing to remove.
+FileCache.remove(key) | Удаляет ключ из области `""`. Если файла уже нет, возвращает `Ok(null)`. | Remove the key from the default scope `""`. If the file is already absent, return `Ok(null)`.
 FileCache.clear | Удаляет файлы, которыми управляет этот экземпляр кэша. | Clear the files managed by this cache.
 FileCache.stats | Возвращает количество файлов и занимаемый ими объём в байтах. | Inspect file count and total cached bytes.
 [std/storage/migration]

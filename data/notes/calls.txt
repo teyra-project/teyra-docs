@@ -229,7 +229,8 @@ desktopCallFrame | Забирает декодированный удалённ�
 callMediaCapabilities | Проверяет дуплексный звук, декодированные кадры и выбор выхода в установленном провайдере. Доступ к устройству проверяется при открытии. | Probe duplex audio, decoded frames and output selection in the installed provider. Device access is checked when opening.
 
 [std/calls/mobile_media]
-openMobileCallMedia | Открывает соединение с ICE-серверами после получения доступа к микрофону. Для системного вызова iOS передайте принятое действие CallKit. | Open a connection with ICE servers after microphone permission. For an iOS system call supply the accepted CallKit action.
+openMobileCallMedia(servers,caller) | Открывает медиасеанс с заданными ICE-серверами без привязки к системному звонку. Сначала получите доступ к микрофону. | Open a media session with the supplied ICE servers and no system call ID. Obtain microphone access first.
+openMobileCallMedia(servers,caller,systemCall) | Связывает медиасеанс на iOS с принятым вызовом CallKit. Непустой `systemCall` должен содержать 36 символов, иначе вернётся `CALL_MEDIA_SYSTEM`. | Associate the iOS media session with an accepted CallKit action. A nonempty `systemCall` must be 36 characters long or the call returns `CALL_MEDIA_SYSTEM`.
 mobileCallAudioRouteAvailable | Проверяет по маске из статуса наличие конкретного маршрута, например Bluetooth. | Test the status bitmask for an audio route such as Bluetooth.
 MobileCallMedia.apply | Передаёт предложение, ответ или ICE-кандидата от удалённого участника в медиасеанс. | Feed a remote offer, answer or ICE candidate to the media session.
 MobileCallMedia.poll | Читает одно событие переговоров или изменения состояния. Пустой опрос возвращает `Ok(null)`. | Read a signaling or state change event. An empty poll returns `Ok(null)`.

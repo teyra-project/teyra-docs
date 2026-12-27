@@ -11,11 +11,13 @@ planCheckedOneToOneBatch | Планирует загрузку не более �
 compileCheckedPostgresMutation | Готовит изменение данных с проверкой полей, предикатов и параметров диалекта PostgreSQL. | Compile a mutation after checking mapped fields, predicates and PostgreSQL-specific options.
 compileCheckedPostgresExpressionSelect | Собирает параметризованный SELECT для PostgreSQL из проверяемых выражений над целевой сущностью. | Build a parameterized PostgreSQL SELECT from checked expressions over the target entity.
 compileCheckedPostgresExpressionMutation | Использует выражения PostgreSQL в присваиваниях и условиях изменения данных. | Compile a PostgreSQL mutation using expressions for assignments and conditions.
-OrmPostgresExpression.call | Описывает вызов поддерживаемой функции PostgreSQL с выражениями в качестве аргументов. | Build a supported PostgreSQL function call with expression arguments.
+OrmPostgresExpression.call(function) | Создаёт выражение вызова без аргументов, например для `Now` или `RandomUuid`. Число аргументов проверяется при компиляции SQL. | Build a zero-argument call such as `Now` or `RandomUuid`. SQL compilation checks the argument count.
+OrmPostgresExpression.call(function,arguments) | Передаёт функции список выражений. При компиляции SQL `Lower` требует один аргумент, `NullIf` — два, `Coalesce` — от 2 до 16. | Build a call from expression arguments. SQL compilation requires one argument for `Lower`, two for `NullIf` and 2–16 for `Coalesce`.
 OrmPostgresExpression.cast | Описывает приведение SQL-выражения к выбранному типу PostgreSQL. | Build a cast of a SQL expression to a PostgreSQL target type.
 OrmPostgresExpression.interval | Создаёт выражение интервала из количества и единицы времени для расчётов с датами. | Build an interval from an amount and time unit for date arithmetic.
 OrmPostgresCondition.compare | Соединяет два SQL-выражения оператором сравнения для условия запроса. | Compare two SQL expressions with the selected predicate operator.
-OrmPostgresCondition.membership | Описывает условие IN или NOT IN для выражения и списка значений. | Form an IN or NOT IN predicate over an expression and a list of values.
+OrmPostgresCondition.membership(operand,values) | Строит условие `IN`. Компиляция SQL отклонит пустой список и список длиннее `maxParameters`. | Build an `IN` predicate. SQL compilation rejects an empty list or one longer than `maxParameters`.
+OrmPostgresCondition.membership(operand,values,negate) | Выбирает `NOT IN` при `negate = true` и `IN` при `false`. В обоих случаях передайте непустой список выражений. | Use `NOT IN` when `negate` is `true` and `IN` when it is `false`. Both forms require a nonempty list of expressions.
 OrmPostgresExpressionAssignment.make | Связывает целевое поле с выражением, которое вычислит сервер при записи. | Assign a server-evaluated expression to a target field for a write.
 OrmPostgresExpressionOrder.make | Задаёт сортировку по результату выражения и её направление. | Choose an expression and direction for ordering rows.
 [std/orm/checked_metadata]
