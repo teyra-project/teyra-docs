@@ -118,6 +118,58 @@ export function scenarioImports(record) {
   return result;
 }
 
+// A facade and the module that implements it can export the same declaration.
+// Names alone are not unique (many modules declare "open" or "Response").
+// Match the compiler's defining source, location and signature, then require
+// overlapping targets. A Preview-only item can have a different implementation.
+function origin(name, variant) {
+  const { source, line, kind, signature, versions } = variant;
+  if (!(versions & 2) || !source || !line || !signature) return;
+  return [source, line, kind, name, signature].join('\0');
+}
+
+function contractOf(entry, item, variant) {
+  if (!entry) return;
+  if (!isFunction(variant)) return entry.types?.[item.name];
+  const base = entry.calls?.[item.name];
+  const overload = entry.calls?.[callSelector(item, variant)];
+  if (base && overload) return { ...base, ...overload, params: { ...base.params, ...overload.params } };
+  return overload ?? base;
+}
+
+function indexOrigins(modules, contracts, byModule, targets) {
+  const index = new Map();
+  for (const path of new Set([...contracts.keys(), ...byModule.keys()])) {
+    const records = byModule.get(path) ?? [];
+    for (const item of modules.get(path).api) {
+      const cases = records.filter(r => r.symbols.includes(item.name));
+      for (const v of item.variants) {
+        const key = origin(item.name, v);
+        if (!key) continue;
+        const details = contractOf(contracts.get(path), item, v);
+        if (!cases.length && !details) continue;
+        if (!index.has(key)) index.set(key, { cases: [], contracts: [] });
+        const data = index.get(key);
+        if (details) data.contracts.push({ path, mask: v.mask, details });
+        for (const record of cases) {
+          const mask = record.platforms
+            ? targets.reduce((mask, [os], i) => record.platforms.includes(os) ? mask | (1 << i) : mask, 0)
+            : v.mask;
+          if (mask & v.mask) data.cases.push({ record, mask: mask & v.mask });
+        }
+      }
+    }
+  }
+  return index;
+}
+
+export function memberContract(scenarios, module, item, variant) {
+  const local = contractOf(scenarios?.contracts?.get(module.path), item, variant);
+  if (local) return local;
+  const matches = scenarios?.origins?.get(origin(item.name, variant))?.contracts.filter(c => c.mask & variant.mask);
+  return (matches?.find(c => c.path === variant.definingModule) ?? matches?.[0])?.details;
+}
+
 export function readScenarios(catalog, root = defaultRoot) {
   const modules = new Map(catalog.modules.map(m => [m.path, m]));
   const contracts = new Map(), byModule = new Map(), byGuide = new Map(), byImport = new Map(), all = [];
@@ -158,7 +210,8 @@ export function readScenarios(catalog, root = defaultRoot) {
     }
     all.push(example);
   }
-  return { contracts, byModule, byGuide, byImport, all };
+  const origins = indexOrigins(modules, contracts, byModule, catalog.targets);
+  return { contracts, byModule, byGuide, byImport, all, origins };
 }
 
 export function taskIndex(scenarios) {
@@ -178,10 +231,23 @@ export function moduleCases(scenarios, module) {
     const symbols = [...record.imports.get(module.path)].filter(name => names.has(name));
     if (!symbols.length) continue;
     linked.push({ ...record, symbols });
+    ids.add(record.id);
+  }
+  const reexports = new Map();
+  if (scenarios?.origins) for (const item of module.api) for (const v of item.variants) {
+    const data = scenarios.origins.get(origin(item.name, v));
+    for (const { record, mask } of data?.cases ?? []) {
+      if (!(v.mask & mask) || ids.has(record.id)) continue;
+      if (!reexports.has(record)) reexports.set(record, new Set());
+      reexports.get(record).add(item.name);
+    }
+  }
+  for (const [record, symbols] of reexports) {
+    linked.push({ ...record, symbols: [...symbols], shared: true });
   }
   // Prefer examples that use more than a single incidental import and run
   // on both compilers. The original page keeps its authored reading order.
-  linked.sort((a, b) => Number(a.main) - Number(b.main) || b.symbols.length - a.symbols.length ||
+  linked.sort((a, b) => Number(!!a.shared) - Number(!!b.shared) || Number(a.main) - Number(b.main) || b.symbols.length - a.symbols.length ||
     a.imports.size - b.imports.size || a.code.length - b.code.length);
   const primary = direct.length ? direct : linked.slice(0, 1);
   return { primary, related: linked.slice(direct.length ? 0 : 1) };

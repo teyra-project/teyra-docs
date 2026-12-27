@@ -10,7 +10,7 @@ import { groupFor, guideFor } from './groups.mjs';
 
 import { prepare, renderCall, escape, id, codeBlock, sourceLocation, inline } from './render-calls.mjs';
 import { explainIssue } from './preview-issues.mjs';
-import { readScenarios, language, taskIndex, moduleCases } from './recipes.mjs';
+import { readScenarios, language, taskIndex, moduleCases, memberContract } from './recipes.mjs';
 import { kindOf, membersOf, memberId, renderType } from './render-types.mjs';
 import { scenario, scenarioIndex, relatedCases, targetTags } from './render-scenarios.mjs';
 import { importFor, isFunction, callKey, parameterNames } from './call-examples.mjs';
@@ -161,7 +161,7 @@ function renderVariant(locale, item, variant, module, catalog, context, index, l
   if (isFunction(variant)) {
     chunks.push(renderCall(locale, module, item, variant, catalog, context, link));
   } else {
-    const details = context.scenarios?.contracts.get(module.path)?.types?.[item.name];
+    const details = memberContract(context.scenarios, module, item, variant);
     chunks.push(renderType(locale, item, variant, key, details, context.lookup(locale, module, variant), link));
   }
 
@@ -284,13 +284,13 @@ function linkedPrograms(locale, related) {
   if (!related.length) return '';
   const ru = locale === 'ru';
   const links = related.map(r => '<li><a href="' + apiHref(locale, ...r.module.split('/')) + '#' + r.id + '">' +
-    inline(language(r.question, locale)) + '</a><small>' + r.symbols.map(escape).join(', ') + '</small></li>');
+    inline(language(r.question, locale)) + '</a><small>' + (r.shared ? escape(r.module) + ' · ' : '') + r.symbols.map(escape).join(', ') + '</small></li>');
   const filter = links.length > 8 ? '<label hidden class="local-search"><input type="search" data-program-search placeholder="' +
     (ru ? 'Название примера или импорт' : 'Example title or import') + '" aria-label="' +
     (ru ? 'Поиск в других примерах' : 'Search other examples') + '"></label>' +
     '<p class="muted" data-no-programs hidden>' + (ru ? 'Нет совпадений' : 'No matches') + '</p>' : '';
   return '<details class="library-examples more-programs"><summary>' +
-    (ru ? 'Другие примеры с этой библиотекой' : 'More examples using this library') + ' <span>' +
+    (ru ? 'Другие примеры' : 'More examples') + ' <span>' +
     links.length + '</span></summary>' + filter + '<ul>' + links.join('') + '</ul></details>';
 }
 
@@ -365,7 +365,8 @@ ${cases.length ? '<a href="#usage">' + usage + '</a>' : ''}
 <a href="#api">API</a><a class="guide-link" href="${guide}">${escape(chapter)}</a>
 </div>
 ${children}${otherGuides(locale, module.path, context, route.join('/'))}
-${cases.length ? '<div data-scenarios><h2 id="usage">' + usage + '</h2>' + cases.map(r => scenario(locale, r, link)).join('') + '</div>' : ''}
+${cases.length ? '<div data-scenarios><h2 id="usage">' + usage + '</h2>' + cases.map(r => scenario(locale, r, link, '',
+    r.shared ? apiHref(locale, ...r.module.split('/')) + '#' + r.id : '')).join('') + '</div>' : ''}
 ${relatedPrograms}
 <div data-declarations>
 <h2 id="api">API</h2>

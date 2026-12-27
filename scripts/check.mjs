@@ -54,6 +54,32 @@ const checks = prepare(catalog, apiHref);
 const scenarios = readScenarios(catalog);
 const failedPreview = v => checks.data.get(v)?.readers?.preview?.passed === false;
 const tree = libraries(catalog);
+// Every std section must lead to working usage, including namespaces that
+// cannot be imported directly. Verify guide sources in both languages so a
+// new walkthrough cannot silently vanish from the library pages or search.
+const usage = new Map(catalog.modules.map(m => [m.path, moduleCases(scenarios, m)]));
+const rootsWithUsage = new Set([...usage].filter(([, cases]) => cases.primary.length)
+  .map(([path]) => path.split('/').slice(0, 2).join('/')));
+for (const path of tree.roots.std) {
+  assert(rootsWithUsage.has(path), 'Missing usage under ' + path);
+}
+const exampleNames = new Set();
+const recipeFiles = records => new Set(records.flatMap(r => [r.file, ...r.companions.map(c => c.name)]));
+const allFiles = recipeFiles(scenarios.all);
+const guides = sdk.flatMap(([section, , , topics]) => topics.map(([slug]) => section + '/' + slug));
+for (const guide of ['', ...guides]) {
+  const files = guide ? recipeFiles(scenarios.byGuide.get(guide) ?? []) : allFiles;
+  assert(files.size, 'No library examples for guide ' + guide);
+  for (const locale of ['', 'en']) {
+    const path = resolve(import.meta.dirname, '../docs', locale, 'sdk', guide, 'index.md');
+    const source = await readFile(path, 'utf8');
+    for (const [, file] of source.matchAll(/^<<<\s+@\/\.\.\/examples\/([\w./-]+\.te)/gm)) {
+      assert(files.has(file), 'Missing SDK scenario for ' + file + ' in ' + path);
+      exampleNames.add(file);
+    }
+  }
+}
+
 const apiPaths = referenceRoutes(catalog).map(route => route.url);
 const searchIndex = JSON.parse(await readFile(resolve(dist, 'assets/sdk/search.json'), 'utf8'));
 const details = new Map(await Promise.all(['ru', 'en'].map(async locale => [
@@ -161,13 +187,17 @@ for (const canonical of expected) {
     fragments.set(resolve(dist, path, 'index.html'), anchors);
     assert(anchors.size === ids.length, 'Duplicate API anchor in ' + canonical);
     assert(search.every(([, , anchor]) => anchors.has(anchor)), 'Missing API anchor in ' + canonical);
-    const cases = moduleCases(scenarios, module);
+    const cases = usage.get(module.path);
     for (const task of cases.related) {
       const url = apiHref(locale, ...task.module.split('/')) + '#' + task.id;
       assert(body.includes('href="' + url + '"'), 'Missing example link ' + url + ' from ' + path);
     }
     for (const task of cases.primary) {
       assert(anchors.has(task.id), 'Missing scenario in ' + canonical + '#' + task.id);
+      if (task.shared) {
+        const original = apiHref(locale, ...task.module.split('/')) + '#' + task.id;
+        assert(body.includes('href="' + original + '"'), 'Missing shared declaration source ' + original);
+      }
       assert(body.indexOf('id="' + task.id + '"') < body.indexOf('id="api"'), 'Usage must precede API in ' + canonical);
     }
     assert(body.split('class="declaration"').length - 1 === module.api.length, 'Missing cards in ' + canonical);
@@ -253,4 +283,6 @@ for (const [, alt] of sitemap.matchAll(/href="([^"]+)"/g)) {
 const docsAssets = await readdir(resolve(dist, 'assets/chunks'));
 assert(['root', 'en'].every(lang => docsAssets.some(name => name.includes('@localSearchIndex' + lang + '.'))), 'Search index missing');
 
+console.log('Checked ' + tree.roots.std.length + ' std sections, ' + scenarios.all.length +
+  ' workflows and ' + exampleNames.size + ' guide files in both languages.');
 console.log('Checked ' + expected.length + ' pages, ' + links + ' links and assets, search index and sitemap.');

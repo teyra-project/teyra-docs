@@ -102,6 +102,8 @@ try {
     total++;
     if (hasTests) tests++;
     const args = hasTests ? ['test', source, '--memory-check', '--jobs', '1'] : ['check', source];
+    // The host branch alone only exercises the color mapping with known inputs.
+    if (name === 'recipe-core-random.te') args.push('--target', 'wasm32-wasip1');
     if (name === 'main/interop-winrt.te') args.push('--target', 'x86_64-pc-windows10.0-msvc');
     if (name === 'main/providers/interop-apple.te' && process.platform !== 'darwin') {
       args.push('--target', 'aarch64-apple-macosx14.0');

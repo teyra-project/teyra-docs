@@ -5,7 +5,7 @@ import { loadTestExamples } from './test-examples.mjs';
 import { loadChecks } from './check-calls.mjs';
 import { loadReaders, readerCommand, readerProgram } from './reader-report.mjs';
 import { explainIssue } from './preview-issues.mjs';
-import { callSelector, language } from './recipes.mjs';
+import { memberContract, language } from './recipes.mjs';
 
 export const escape = value => String(value)
   .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
@@ -246,10 +246,8 @@ export function renderCall(locale, m, item, v, catalog, context, link) {
   const { plan: p, probe, note, sample, checked, readers } = context.data.get(v);
   const call = v.call;
   const lookup = context.lookup(locale, m, v);
-  const all = context.scenarios?.contracts.get(m.path)?.calls;
-  const common = all?.[item.name] ?? {};
-  const overload = all?.[callSelector(item, v)] ?? {};
-  const pick = key => language(overload[key] ?? common[key], locale);
+  const detailsForCall = memberContract(context.scenarios, m, item, v);
+  const pick = key => language(detailsForCall?.[key], locale);
   const explain = s => s ? '<span class="type-hint">' + inline(s, link) + '</span>' : '';
   const type = text => '<code>' + highlight(text, lookup) + '</code>';
   const row = (key, detail, css = '') => '<div' + (css ? ' class="' + css + '"' : '') + '><dt>' + key + '</dt><dd>' + detail + '</dd></div>';
@@ -267,7 +265,7 @@ export function renderCall(locale, m, item, v, catalog, context, link) {
     const param = type(prefix + (input.receiver && call.contract ? 'dyn ' : '') + input.type);
     const fallback = input.default === undefined ? '' : ' · ' + t.optional + ' <code>' + highlight(input.default) + '</code>';
     const mode = input.receiver ? t.receiver + ', ' + t[input.mode] : t[input.mode];
-    const description = language(overload.params?.[input.param] ?? common.params?.[input.param], locale);
+    const description = language(detailsForCall?.params?.[input.param], locale);
     details.push(row(name, param + ' <span class="muted">' + mode + fallback + '</span>' + explain(description)));
   }
   const out = p.property && !p.property.read ? 'void' : p.result;

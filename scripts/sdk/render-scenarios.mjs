@@ -26,7 +26,7 @@ export function targetTags(locale, mask, catalog) {
     targets.every(t => t.on) ? [[os]] : targets.filter(t => t.on).map(t => [os, t.label])));
 }
 
-export function scenario(locale, record, link, moduleUrl = '') {
+export function scenario(locale, record, link, moduleUrl = '', original = '') {
   const ru = locale === 'ru';
   const { file, code, companions, symbols, platforms, main, id: anchor } = record;
   const tags = (main ? '<span class="api-tag">main</span>' : '') +
@@ -44,13 +44,16 @@ export function scenario(locale, record, link, moduleUrl = '') {
   const layout = nested ? '<p>' + (ru ? 'Сохраните файлы по указанным путям относительно одной папки.' :
     'Save the files under the paths shown, relative to a single folder.') + '</p>' : '';
   const related = symbols.map(s => '<a href="' + escape(moduleUrl) + '#' + id(s) + '"><code>' + escape(s) + '</code></a>').join('');
+  const shared = original ? '<p class="api-origin">' +
+    (ru ? 'В примере те же объявления доступны через ' : 'This example uses the same declarations through ') +
+    '<a href="' + escape(original) + '"><code>' + escape(record.module) + '</code></a>.</p>' : '';
   const extra = companions?.map(({ name, code: other }) =>
     '<details class="companion"><summary>' + (ru ? 'Связанный файл' : 'Required file') + ' · ' + escape(filename(name)) + '</summary>' +
     codeBlock(other, locale, filename(name), '', undefined, { file: basename(name) }) + '</details>').join('') ?? '';
   return `<section id="${escape(anchor)}" class="scenario">
     <div class="scenario-heading"><h3><a href="#${escape(anchor)}">${inline(language(record.question, locale))}</a></h3>${tags && '<div class="api-tags">' + tags + '</div>'}</div>
     <p>${inline(language(record.answer, locale), link)}</p>
-    ${assets}${layout}
+    ${shared}${assets}${layout}
     ${codeBlock(code, locale, filename(file), '', undefined, { fold: true, file: basename(file) })}
     ${extra}
     <div class="outcome"><span>${ru ? 'Что получится' : 'What to expect'}</span>${usage}</div>
