@@ -1,0 +1,23 @@
+import { HttpRequest, RequestParser } from "std/http1_request";
+import { expect } from "std/testing";
+import { fromUtf8, utf8 } from "std/text";
+
+test "decode one POST split across two reads" {
+    let parser = RequestParser.default();
+    const head = "POST /notes HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 4\r\n\r\n";
+    parser.feed(utf8(head + "no")?)?;
+    expect(parser.next()? == null).toBeTrue();
+    parser.feed(utf8("te")?)?;
+    const request = match parser.next()? {
+        ready: HttpRequest => ready,
+        null => panic("expected a full request")
+    };
+
+    expect(request.method).toBe("POST");
+    expect(request.target).toBe("/notes");
+    expect(fromUtf8(&request.body)?).toBe("note");
+    parser.finish()?;
+    let interrupted = RequestParser.default();
+    interrupted.feed(utf8(head + "no")?)?;
+    expect(interrupted.finish()).toBeErr();
+}

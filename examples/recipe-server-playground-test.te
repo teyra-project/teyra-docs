@@ -1,0 +1,33 @@
+import { RouteFact } from "std/app_docs";
+import { playgroundPageCss, playgroundPageJs } from "std/app_docs_assets";
+import {
+    PlaygroundOptions,
+    buildPlaygroundPage,
+    matchesRoute,
+    parsePlaygroundCall
+} from "std/app_playground";
+import { expect } from "std/testing";
+
+test "preview a local request without dispatching it" {
+    const routes = [new RouteFact {
+        method: "GET",
+        path: "/notes/{id}"
+    }];
+    const options = new PlaygroundOptions {
+        enabled: true
+    };
+
+    const page = buildPlaygroundPage(&routes, &options, true, false)?;
+    expect(page.includes(playgroundPageCss())).toBeTrue();
+    expect(page.includes(playgroundPageJs())).toBeTrue();
+    const input = "{\"method\":\"get\",\"path\":\"/notes/8?lines=3\"}";
+    const call = match parsePlaygroundCall(&input, options.maxBodyBytes, options.maxHeaders) {
+        Ok(value) => value,
+        Err(error) => panic(error.message)
+    };
+
+    expect(call.method).toBe("GET");
+    expect(call.query).toBe("lines=3");
+    expect(matchesRoute(&routes, &call.method, &call.path)).toBeTrue();
+    expect(matchesRoute(&routes, "POST", &call.path)).toBeFalse();
+}

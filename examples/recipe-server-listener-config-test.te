@@ -1,0 +1,15 @@
+import { ClientCertificatePolicy, TlsServerProtocol, newTlsServerContext } from "std/server/tls";
+import { TcpListener } from "std/tcp_server";
+import { expect } from "std/testing";
+
+test "reject an invalid port and incomplete client certificate settings" {
+    expect(TcpListener.bindIpv4("127.0.0.1", 65536)).toBeErr();
+    const context = newTlsServerContext(
+        "server.pem",
+        "server-key.pem",
+        TlsServerProtocol.Http2,
+        ClientCertificatePolicy.Required,
+        null
+    );
+    expect(context).toBeErr();
+}

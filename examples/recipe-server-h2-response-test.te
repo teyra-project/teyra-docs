@@ -1,0 +1,60 @@
+import {
+    H2Frame,
+    defaultH2Limits,
+    encodeH2ClientPreface,
+    encodeH2Frame,
+    feedH2FrameParser,
+    newH2FrameParser
+} from "std/http2/frame";
+import { createHpackDecoder } from "std/http2/hpack";
+import {
+    H2Request,
+    H2Response,
+    H2SessionLimits,
+    feedH2ServerSession,
+    newH2ServerSession,
+    respondH2ServerSession
+} from "std/http2/session";
+import { expect } from "std/testing";
+import { fromUtf8, utf8 } from "std/text";
+
+test "serve a GET and decode the HTTP/2 status" {
+    const limits = defaultH2Limits();
+    let server = newH2ServerSession(new H2SessionLimits {})?;
+    const preface = encodeH2ClientPreface(&limits)?;
+    const initial = feedH2ServerSession(&mut server, &preface)?;
+    expect(initial.outbound.length).toBe(1);
+
+    // HPACK static entries for GET, http and the root path.
+    const headers = new H2Frame {
+        typeId: 1,
+        flags: u8(5),
+        streamId: 1,
+        payload: [130, 134, 132]
+    };
+
+    const wire = encodeH2Frame(&headers, &limits)?;
+    const batch = feedH2ServerSession(&mut server, &wire)?;
+    const path = match &batch.request {
+        ready: H2Request => fromUtf8(&ready.path)?,
+        null => panic("missing GET")
+    };
+
+    expect(path).toBe("/");
+    const response = new H2Response {
+        status: 200,
+        contentType: null,
+        headers: [],
+        body: utf8("ok")?,
+        trailers: []
+    };
+
+    const bytes = respondH2ServerSession(&mut server, &response)?;
+    let parser = newH2FrameParser(&limits)?;
+    const frames = feedH2FrameParser(&mut parser, &bytes)?;
+    let decoder = createHpackDecoder(4096)?;
+    const fields = decoder.decodeHeaderBlock(&frames.values[0].payload)?;
+    expect(fromUtf8(&fields[0].name)?).toBe(":status");
+    expect(fromUtf8(&fields[0].value)?).toBe("200");
+    expect(fromUtf8(&frames.values[1].payload)?).toBe("ok");
+}

@@ -1,0 +1,25 @@
+import { RequestLimits } from "std/http1_request";
+import { Router, ServiceHealth } from "std/server";
+import { HttpTestClient } from "std/server/test";
+import { expect } from "std/testing";
+import { utf8 } from "std/text";
+
+test "stay live while waiting for dependencies" {
+    let router = Router.make();
+    router.mountHealth(
+        "/live",
+        "/ready",
+        () => {
+            return Ok(new ServiceHealth {
+                live: true,
+                ready: false
+            });
+        }
+    )?;
+    const client = HttpTestClient.make(router, RequestLimits.defaults());
+    const live = utf8("GET /live HTTP/1.1\r\nHost: example.invalid\r\n\r\n")?;
+    const ready = utf8("GET /ready HTTP/1.1\r\nHost: example.invalid\r\n\r\n")?;
+    expect(client.send(&live)?.status).toBe(200);
+    expect(client.send(&ready)?.status).toBe(503);
+    expect(client.send(utf8("GET /ready HTTP/1.1\r\n")?)).toBeErr();
+}

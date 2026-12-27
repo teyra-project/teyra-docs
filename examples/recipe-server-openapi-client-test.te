@@ -1,0 +1,43 @@
+import {
+    OpenApiAuthKind,
+    OpenApiProfile,
+    OpenApiSecurityRequirement,
+    OpenApiSecurityScheme,
+    generateOpenApiProfile
+} from "std/openapi";
+import { generateTeyraOpenApiClient } from "std/openapi/client";
+import { OpenApiDocument, OpenApiOperation } from "std/server";
+import { expect } from "std/testing";
+
+test "derive the API document and client entry point from one route" {
+    const api = new OpenApiDocument {
+        title: "Notes",
+        version: "1",
+        models: [],
+        operations: [
+            new OpenApiOperation {
+                method: "get",
+                path: "/notes",
+                operationId: "listNotes",
+                summary: "List notes"
+            }
+        ]
+    };
+
+    const schemes = [new OpenApiSecurityScheme {
+        name: "Session",
+        kind: OpenApiAuthKind.Bearer
+    }];
+    const access = [
+        new OpenApiSecurityRequirement {
+            operationId: "listNotes",
+            schemes: ["Session"]
+        }
+    ];
+    const json = generateOpenApiProfile(&api, OpenApiProfile.Version3_2_1, &schemes, &access)?;
+    expect(json.includes("3.2.1")).toBeTrue();
+    expect(json.includes("Session")).toBeTrue();
+    const source = generateTeyraOpenApiClient(&api)?;
+    expect(source.includes("export fn call_listNotes")).toBeTrue();
+    expect(source.includes("/notes")).toBeTrue();
+}

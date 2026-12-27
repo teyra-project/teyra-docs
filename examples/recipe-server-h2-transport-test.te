@@ -1,0 +1,54 @@
+import { Pointer, fromAddress } from "std/ffi";
+import { H2ServerConnection, H2ServerLimits, newH2ServerConnection } from "std/http2/server";
+import { newH2TlsConnection } from "std/http2/tls";
+import { IoLoop } from "std/io_loop";
+import { OwnedByteStream, StreamRole } from "std/net/stream";
+import { allocate, loadI32, release } from "std/raw";
+import { ownAcceptedSocket } from "std/server/socket";
+import { expect } from "std/testing";
+
+fn openServer(stream: OwnedByteStream): Result<H2ServerConnection, string> {
+    const limits = new H2ServerLimits {};
+
+    const tls = newH2TlsConnection(
+        stream,
+        StreamRole.Server,
+        limits.maxStreams,
+        limits.maxBufferedBytes
+    )?;
+    return newH2ServerConnection(tls, limits);
+}
+
+// The test uses an anonymous local pair with no network listener or TLS.
+import native fn pair(af: int, kind: int, proto: int, fds: Pointer): int from "c" as "socketpair";
+
+import native fn closePeer(fd: int): int from "c" as "close";
+
+test "a plain byte stream cannot become a TLS HTTP/2 connection" {
+    const loop = IoLoop.make();
+    defer {
+        loop.close();
+    }
+
+    const address = unsafe allocate(8).address();
+    defer {
+        unsafe release(unsafe fromAddress(address));
+    }
+
+    const localFamily = 1;
+    const streamSocket = 1;
+    if unsafe pair(localFamily, streamSocket, 0, unsafe fromAddress(address)) != 0 {
+        panic("local socket pair failed");
+    }
+
+    const fd = unsafe loadI32(unsafe fromAddress(address));
+    const peer = unsafe loadI32(unsafe fromAddress(address + u64(4)));
+    defer {
+        const _ = unsafe closePeer(peer);
+    }
+
+    const plain = unsafe ownAcceptedSocket(fd, loop)?;
+    const observed = plain.stream();
+    expect(openServer(plain)).toBeErr();
+    expect(observed.closed()).toBeTrue();
+}

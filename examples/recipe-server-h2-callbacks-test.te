@@ -1,0 +1,10 @@
+import { newH2NativeEventQueue } from "std/http2/nghttp2_callbacks";
+import { expect } from "std/testing";
+
+test "distinguish an empty HTTP/2 callback queue from a closed one" {
+    expect(newH2NativeEventQueue(4095)).toBeErr();
+    const queue = newH2NativeEventQueue(4096)?;
+    expect(queue.poll()? == null).toBeTrue();
+    queue.close();
+    expect(queue.poll()).toBeErr();
+}

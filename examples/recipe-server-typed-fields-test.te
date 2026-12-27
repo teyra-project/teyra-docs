@@ -1,0 +1,40 @@
+import {
+    decodeParams,
+    decodeQuery,
+    pathParameters,
+    queryParameters
+} from "std/app_typed";
+import { Params } from "std/routing";
+import { Schema } from "std/schema";
+import { expect } from "std/testing";
+
+@derive(Schema) struct NoteKey {
+    id: int;
+}
+
+@derive(Schema) struct Display {
+    lines: int = 3;
+}
+
+test "decode route inputs before invoking the handler" {
+    const path = "/notes/{id}";
+    expect(pathParameters<NoteKey>(&path)?.length).toBe(1);
+    expect(queryParameters<Display>()?.length).toBe(1);
+    let params = Params.make();
+    params.set("id", "42");
+    const key = match decodeParams<NoteKey>(&params, &path) {
+        Ok(value) => value,
+        Err(error) => panic(error.path)
+    };
+
+    expect(key.id).toBe(42);
+    let query = Params.make();
+    const display = match decodeQuery<Display>(&query) {
+        Ok(value) => value,
+        Err(error) => panic(error.path)
+    };
+
+    expect(display.lines).toBe(3);
+    query.set("lines", "many");
+    expect(decodeQuery<Display>(&query)).toBeErr();
+}

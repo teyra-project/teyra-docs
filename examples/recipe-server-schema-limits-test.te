@@ -1,0 +1,23 @@
+import { SchemaError } from "std/schema";
+import { SchemaValue, validateText } from "std/schema_value";
+import { expect, fail } from "std/testing";
+
+fn checkPageSize(limit: int): Result<null, SchemaError> {
+    const size = SchemaValue.integer().min(1)?.max(limit)?;
+    const request = SchemaValue.object().field("size", size)?.denyAdditionalProperties()?;
+    const accepted = validateText("{\"size\":25}", &request)?;
+    expect(accepted.getOrNull("size") != null).toBeTrue();
+    expect(validateText("{\"size\":0}", &request)).toBeErr();
+    expect(validateText("{\"size\":26}", &request)).toBeErr();
+    expect(validateText("{\"size\":5,\"typo\":true}", &request)).toBeErr();
+    return Ok(null);
+}
+
+test "validate a page size against a runtime limit" {
+    match checkPageSize(25) {
+        Ok(_) => {},
+        Err(error) => {
+            fail(error.message);
+        }
+    }
+}

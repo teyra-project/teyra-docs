@@ -1,0 +1,69 @@
+import {
+    H2NativeEvent,
+    H2NativeHeader,
+    H2NativeSession,
+    newH2NativeEventSession
+} from "std/http2/nghttp2";
+import { expect } from "std/testing";
+import { utf8Lossy } from "std/text";
+
+fn header(name: &string, value: &string): H2NativeHeader => new H2NativeHeader {
+    name: utf8Lossy(name),
+    value: utf8Lossy(value)
+};
+
+fn transfer(fromSession: &H2NativeSession, toSession: &H2NativeSession): Result<null, string> {
+    for (let i = 0; i < 32; i += 1) {
+        const bytes = fromSession.nextOutput()?;
+        if bytes.length == 0 {
+            return Ok(null);
+        }
+
+        expect(toSession.receive(&bytes)?).toBe(bytes.length);
+    }
+
+    return Err("unexpected frame count");
+}
+
+test "multiplex two requests entirely in memory" {
+    const client = newH2NativeEventSession(true, 2, 65536)?;
+    defer {
+        client.close();
+    }
+
+    const server = newH2NativeEventSession(false, 2, 65536)?;
+    defer {
+        server.close();
+    }
+
+    transfer(&client, &server)?;
+    transfer(&server, &client)?;
+    transfer(&client, &server)?;
+    const headers = [
+        header(":method", "GET"),
+        header(":scheme", "https"),
+        header(":path", "/notes"),
+        header(":authority", "example.invalid")
+    ];
+    expect(client.requestHeaders(&headers)?).toBe(1);
+    expect(client.requestHeaders(&headers)?).toBe(3);
+    transfer(&client, &server)?;
+    let ids: int[] = [];
+    while true {
+        match server.pollEvent()? {
+            event: H2NativeEvent => {
+                match event {
+                    H2NativeEvent.HeadersComplete(done) => {
+                        ids.push(done.streamId);
+                    },
+                    _ => {}
+                }
+            },
+            null => {
+                break;
+            }
+        }
+    }
+
+    expect(ids).toEqual([1, 3]);
+}

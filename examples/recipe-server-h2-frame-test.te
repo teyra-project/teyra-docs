@@ -1,0 +1,27 @@
+import {
+    H2Frame,
+    defaultH2Limits,
+    encodeH2Frame,
+    feedH2FrameParser,
+    newH2FrameParser
+} from "std/http2/frame";
+import { expect } from "std/testing";
+
+test "read an HTTP/2 data frame split inside its header" {
+    const limits = defaultH2Limits();
+    const data = new H2Frame {
+        typeId: 0,
+        flags: u8(1),
+        streamId: 3,
+        payload: [65, 0, 66]
+    };
+
+    const wire = encodeH2Frame(&data, &limits)?;
+    let parser = newH2FrameParser(&limits)?;
+    const pending = feedH2FrameParser(&mut parser, wire.slice(0, 5))?;
+    expect(pending.values.length).toBe(0);
+    const batch = feedH2FrameParser(&mut parser, wire.slice(5, wire.length))?;
+    expect(batch.values.length).toBe(1);
+    expect(batch.values[0].streamId).toBe(3);
+    expect(batch.values[0].payload).toEqual(data.payload);
+}

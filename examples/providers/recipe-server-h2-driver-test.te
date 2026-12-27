@@ -1,0 +1,19 @@
+import { newH2SessionDriver } from "std/http2/driver";
+import { newH2NativeSession } from "std/http2/nghttp2";
+import { Future } from "std/tasks";
+import { expect } from "std/testing";
+
+test "retire the session and reject work after driver shutdown" {
+    const session = newH2NativeSession(false, 4)?;
+    const driver = newH2SessionDriver(
+        session,
+        (_size, _deadline) => Future<Result<u8[], string>>.ready(Ok([])),
+        (_bytes, _deadline) => Future<Result<null, string>>.ready(Ok(null)),
+        () => true
+    )?;
+    const last = driver.withSession<int>(active => active.lastProcessedStream())?;
+    expect(last).toBe(0);
+    expect(driver.close()).toBeTrue();
+    expect(driver.close()).toBeFalse();
+    expect(driver.withSession<int>(active => active.lastProcessedStream())).toBeErr();
+}

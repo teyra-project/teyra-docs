@@ -1,0 +1,26 @@
+import { HtmlEntityContext, decode, encode } from "std/html/entities";
+import { sanitize } from "std/html/sanitize";
+import { expect } from "std/testing";
+
+test "distinguish a plain title from a formatted excerpt" {
+    const title = "Tea & \"Milk\"";
+    const attribute = match encode(&title, HtmlEntityContext.Attribute) {
+        Ok(value) => value,
+        Err(error) => panic(error.message)
+    };
+
+    expect(attribute).toBe("Tea &amp; &quot;Milk&quot;");
+    const plain = match decode(&attribute) {
+        Ok(value) => value,
+        Err(error) => panic(error.message)
+    };
+
+    expect(plain).toBe(title);
+    const excerpt = "<p style=\"color:red\"><strong>Tea</strong><!-- draft --></p>";
+    const html = match sanitize(&excerpt) {
+        Ok(value) => value,
+        Err(error) => panic(error.message)
+    };
+
+    expect(html).toBe("<p><strong>Tea</strong></p>");
+}

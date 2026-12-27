@@ -1,0 +1,29 @@
+import { RequestLimits } from "std/http1_request";
+import { Router } from "std/server";
+import { HttpTestClient } from "std/server/test";
+import { HttpResponse, HttpResponseHeader } from "std/tcp_server";
+import { expect } from "std/testing";
+import { fromUtf8, utf8 } from "std/text";
+
+test "return the URL of a newly created document" {
+    let router = Router.make();
+    router.add(
+        "POST",
+        "/notes",
+        _request => Ok(new HttpResponse {
+            status: 201,
+            headers: [new HttpResponseHeader {
+                name: "Location",
+                value: "/notes/42"
+            }],
+            body: utf8("created")?
+        })
+    )?;
+    const client = HttpTestClient.make(router, RequestLimits.defaults());
+    const input = "POST /notes HTTP/1.1\r\nHost: example.invalid\r\nContent-Length: 0\r\n\r\n";
+    const response = client.send(utf8(&input)?)?;
+    expect(response.status).toBe(201);
+    expect(response.headers[0].name).toBe("Location");
+    expect(response.headers[0].value).toBe("/notes/42");
+    expect(fromUtf8(&response.body)?).toBe("created");
+}

@@ -1,0 +1,22 @@
+import { RequestLimits } from "std/http1_request";
+import { withSwaggerUi } from "std/openapi/swagger";
+import { Router } from "std/server";
+import { HttpTestClient } from "std/server/test";
+import { expect } from "std/testing";
+import { fromUtf8, utf8 } from "std/text";
+
+test "serve a local OpenAPI document and verify its asset routes" {
+    const router = Router.make();
+    const bundle = utf8("/* test bundle */")?;
+    const css = utf8("body { color: black }")?;
+    const docs = withSwaggerUi(&router, "/api", "Notes", "1", bundle, css)?;
+    const client = HttpTestClient.make(docs, RequestLimits.defaults());
+    const specRequest = utf8("GET /api/openapi.json HTTP/1.1\r\nHost: example.invalid\r\n\r\n")?;
+    const spec = client.send(&specRequest)?;
+    expect(spec.status).toBe(200);
+    expect(fromUtf8(&spec.body)?.includes("Notes")).toBeTrue();
+    const styleRequest = utf8("GET /api/swagger-ui.css HTTP/1.1\r\nHost: example.invalid\r\n\r\n")?;
+    const style = client.send(&styleRequest)?;
+    expect(style.status).toBe(200);
+    expect(fromUtf8(&style.body)?).toBe("body { color: black }");
+}

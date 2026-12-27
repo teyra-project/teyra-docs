@@ -1,0 +1,483 @@
+[
+  {
+    "file": "recipe-server-api-docs-test.te",
+    "module": "std/app_docs",
+    "symbols": [
+      "DocsTheme.default",
+      "buildDocs"
+    ],
+    "question": [
+      "Как собрать справочник API и OpenAPI из одного списка маршрутов без запуска сервера?",
+      "How do I generate an API reference and OpenAPI document from one route list without a running server?"
+    ],
+    "answer": [
+      "Создайте два `RouteFact` для коллекции заметок и передайте их в `buildDocs` с темой из `DocsTheme.default()`. Проверьте `openApiJson` для инструментов и `html` для читателей. Тест дополнительно проверяет, что страница содержит CSS и JavaScript из `std/app_docs_assets`.",
+      "Create two `RouteFact` entries for the notes collection and pass them to `buildDocs` with `DocsTheme.default()`. Inspect `openApiJson` for tools and `html` for readers. The test also checks that the page embeds CSS and JavaScript from `std/app_docs_assets`."
+    ],
+    "expect": [
+      "В документе две операции для `/notes`. В HTML присутствуют заголовок `Notes`, стили темы и скрипт страницы.",
+      "The document contains two operations for `/notes`. The HTML includes the `Notes` title, theme styles and page script."
+    ],
+    "platforms": [
+      "macos",
+      "linux",
+      "windows"
+    ]
+  },
+  {
+    "file": "recipe-server-playground-test.te",
+    "module": "std/app_playground",
+    "symbols": [
+      "buildPlaygroundPage",
+      "parsePlaygroundCall",
+      "matchesRoute"
+    ],
+    "question": [
+      "Как проверить запрос из интерактивной документации до вызова обработчика?",
+      "How do I check an API playground request before dispatch?"
+    ],
+    "answer": [
+      "Соберите локальную страницу в режиме разработки для `GET /notes/{id}`. Разберите JSON с методом и адресом запроса, передав лимиты из `PlaygroundOptions`. Сопоставьте метод и путь со списком разрешённых маршрутов. В тесте запрос не отправляется.",
+      "Build a local development page for `GET /notes/{id}`. Parse the request JSON using the limits in `PlaygroundOptions`, then match the method and path against the available routes. The test never sends the request."
+    ],
+    "expect": [
+      "Метод `get` становится `GET`, путь `/notes/8` отделяется от `lines=3`. Проверка `GET` проходит, проверка `POST` для того же пути возвращает `false`.",
+      "The method `get` becomes `GET` and the path `/notes/8` is separated from `lines=3`. The `GET` matches and a `POST` to the same path returns `false`."
+    ],
+    "platforms": [
+      "macos",
+      "linux",
+      "windows"
+    ]
+  },
+  {
+    "file": "recipe-server-trace-forward-test.te",
+    "module": "std/app_otel_client",
+    "symbols": [
+      "OtelClient.make",
+      "OtelClient.inject"
+    ],
+    "question": [
+      "Как передать текущую трассу в исходящий запрос и избежать повторных заголовков?",
+      "How do I propagate a trace to an outgoing request without duplicate headers?"
+    ],
+    "answer": [
+      "Создайте `OtelClient` с фиксированными данными телеметрии и подготовьте `CurlRequest`. Передайте запрос и `TraceContext` в `inject`. Повторите вызов для уже дополненного запроса. Для проверки достаточно объектов в памяти.",
+      "Create an `OtelClient` with deterministic telemetry dependencies and prepare a `CurlRequest`. Pass it and the `TraceContext` to `inject`. Apply it once more to the resulting request. In-memory values are sufficient for verification."
+    ],
+    "expect": [
+      "В исходном запросе нет заголовков. В копии один `traceparent` с идентификаторами трассы и операции. Повторный вызов сохраняет один заголовок.",
+      "The original request has no headers. Its copy contains one `traceparent` with the trace and span IDs. A second call keeps the header count at one."
+    ],
+    "platforms": [
+      "macos",
+      "linux",
+      "windows"
+    ]
+  },
+  {
+    "file": "recipe-server-typed-fields-test.te",
+    "module": "std/app_typed",
+    "symbols": [
+      "decodeParams",
+      "decodeQuery",
+      "pathParameters",
+      "queryParameters"
+    ],
+    "question": [
+      "Как получить типы пути и строки запроса из тех же схем, что используются для OpenAPI?",
+      "How do I decode paths and queries with the same schemas used for OpenAPI?"
+    ],
+    "answer": [
+      "Опишите ключ заметки и настройки отображения через `@derive(Schema)`. Получите описания параметров для документации. Затем декодируйте значения `Params` отдельно для пути и строки запроса. Значение по умолчанию хранится прямо в `Display`.",
+      "Define the note key and display options with `@derive(Schema)`. Derive parameter descriptions for the API document. Decode each `Params` map separately for the path and query. Keep the default in `Display` itself."
+    ],
+    "expect": [
+      "В каждой схеме по одному параметру. Из строки `42` получается целое `42`, при отсутствии `lines` подставляется `3`. Значение `many` отклоняется.",
+      "Each schema contributes one parameter. The string `42` becomes integer `42`, an omitted `lines` defaults to `3`, and `many` is rejected."
+    ],
+    "platforms": [
+      "macos",
+      "linux",
+      "windows"
+    ]
+  },
+  {
+    "file": "recipe-server-html-test.te",
+    "module": "std/html/sanitize",
+    "symbols": [
+      "sanitize"
+    ],
+    "question": [
+      "Как вывести текст в атрибуте и сохранить разрешённое форматирование описания?",
+      "How do I render plain attribute text while keeping permitted formatting in a description?"
+    ],
+    "answer": [
+      "Для заголовка используйте `encode` в контексте `Attribute` и проверьте обратное преобразование через `decode`. Для описания вызовите `sanitize` на HTML-фрагменте. Это позволяет сохранить размеченный абзац и выделение текста.",
+      "Use `encode` with the `Attribute` context for the title and check its round trip with `decode`. Pass the description fragment to `sanitize` to retain paragraph markup and emphasis."
+    ],
+    "expect": [
+      "В атрибуте амперсанд и кавычки экранируются. В описании остаётся `<p><strong>Tea</strong></p>` без атрибута `style` и комментария.",
+      "The ampersand and quotes are escaped in the attribute. The description becomes `<p><strong>Tea</strong></p>` with the `style` attribute and comment removed."
+    ]
+  },
+  {
+    "file": "recipe-server-http1-request-test.te",
+    "module": "std/http1_request",
+    "symbols": [
+      "RequestParser.default",
+      "RequestParser.feed",
+      "RequestParser.next",
+      "RequestParser.finish"
+    ],
+    "question": [
+      "Что делать, если тело HTTP-запроса пришло в двух порциях?",
+      "How do I handle an HTTP request body arriving in two reads?"
+    ],
+    "answer": [
+      "Используйте один `RequestParser` для обеих порций. После каждого `feed` вызывайте `next`. Значение `null` при неполном теле означает, что нужны ещё байты. В конце ввода вызовите `finish`, чтобы обнаружить обрыв.",
+      "Use a single `RequestParser` across both reads. Call `next` after each `feed`. A `null` result for a partial body means more bytes are needed. At end of input, call `finish` to catch a truncated request."
+    ],
+    "expect": [
+      "После `no` запрос ещё не готов. Порция `te` завершает `POST /notes` с телом `note`. Если завершить ввод после `no`, `finish` вернёт ошибку.",
+      "After `no`, the request is incomplete. Adding `te` completes a `POST /notes` with body `note`. Ending input after `no` makes `finish` return an error."
+    ]
+  },
+  {
+    "file": "recipe-server-http1-stream-test.te",
+    "module": "std/http1/stream",
+    "symbols": [
+      "encodeHttp1ResponseHeaders",
+      "Http1StreamBudget.make",
+      "Http1StreamBudget.beginPull",
+      "Http1StreamBudget.account",
+      "encodeHttp1ChunkPrefix"
+    ],
+    "question": [
+      "Как правильно указать размер фрагмента HTTP/1.1 для текста в UTF-8?",
+      "How do I size a chunked HTTP/1.1 response containing UTF-8 text?"
+    ],
+    "answer": [
+      "Сериализуйте заголовки приложения и создайте `Http1StreamBudget`. Перед получением каждой порции вызовите `beginPull`, затем передайте в `account` и `encodeHttp1ChunkPrefix` длину массива байтов UTF-8. Последняя пустая порция завершает данные.",
+      "Serialize application headers and create an `Http1StreamBudget`. Call `beginPull` before each chunk, then pass its UTF-8 byte length to `account` and `encodeHttp1ChunkPrefix`. A final empty chunk ends the data."
+    ],
+    "expect": [
+      "Слово `привет` занимает 12 байтов и даёт шестнадцатеричный префикс `c` с окончанием CRLF. У последней порции префикс `0`. Размер `65537` отклоняется.",
+      "The word `привет` occupies 12 bytes and yields the hexadecimal prefix `c` followed by CRLF. The final chunk uses `0`. Size `65537` is rejected."
+    ],
+    "platforms": [
+      "macos",
+      "linux",
+      "windows"
+    ]
+  },
+  {
+    "file": "recipe-server-openapi-client-test.te",
+    "module": "std/openapi",
+    "symbols": [
+      "generateOpenApiProfile"
+    ],
+    "question": [
+      "Как получить клиент Teyra и документ OpenAPI для одного и того же списка операций?",
+      "How do I generate a Teyra client and OpenAPI document for the same operations?"
+    ],
+    "answer": [
+      "Объявите `listNotes` в `OpenApiDocument`. Передайте документ, профиль, схему и требования доступа в `generateOpenApiProfile`. Затем передайте исходный документ в `generateTeyraOpenApiClient`. Сгенерированный текст можно сохранить отдельным модулем. Проверку доступа выполняет сервер.",
+      "Declare `listNotes` in an `OpenApiDocument`. Pass the document, profile, authentication scheme and requirements to `generateOpenApiProfile`. Then give the original document to `generateTeyraOpenApiClient`. Save the resulting source as a module. The server enforces access checks."
+    ],
+    "expect": [
+      "JSON содержит версию `3.2.1` и схему `Session`. В исходном коде клиента появляется функция `call_listNotes` для `/notes`.",
+      "The JSON contains version `3.2.1` and the `Session` scheme. The client source provides `call_listNotes` for `/notes`."
+    ],
+    "platforms": [
+      "macos",
+      "linux"
+    ]
+  },
+  {
+    "file": "recipe-server-local-docs-test.te",
+    "module": "std/openapi/swagger",
+    "symbols": [
+      "withSwaggerUi"
+    ],
+    "question": [
+      "Как проверить, что сервер отдаёт локальную документацию и её стили?",
+      "How do I verify that the server serves local API documentation and its stylesheet?"
+    ],
+    "answer": [
+      "Подключите `withSwaggerUi` к `Router` с префиксом `/api`. Для проверки маршрутов тест передаёт маленькие файлы-заглушки. Для рабочей страницы передайте полные байты локальных JS и CSS Swagger UI. Проверьте маршруты через `HttpTestClient` без открытия порта.",
+      "Mount `withSwaggerUi` on a `Router` under `/api`. The route test passes tiny placeholder assets. For a working page, supply the actual local Swagger UI JavaScript and CSS bytes. Use `HttpTestClient` to check the routes without binding a port."
+    ],
+    "expect": [
+      "Запросы к `/api/openapi.json` и `/api/swagger-ui.css` получают `200`. В спецификации есть `Notes`, стили возвращаются без изменений.",
+      "Both `/api/openapi.json` and `/api/swagger-ui.css` return `200`. The spec includes `Notes` and the stylesheet is served unchanged."
+    ],
+    "platforms": [
+      "macos",
+      "linux"
+    ]
+  },
+  {
+    "file": "recipe-server-health-test.te",
+    "module": "std/server",
+    "symbols": [
+      "Router.make",
+      "Router.mountHealth"
+    ],
+    "question": [
+      "Как отличить работающий процесс от готового к трафику сервиса?",
+      "How do I distinguish a live process from a service ready for traffic?"
+    ],
+    "answer": [
+      "Подключите `mountHealth` с двумя разными путями. В тестовом состоянии процесс жив, а зависимости ещё загружаются. Проверьте каждый путь через `HttpTestClient` и отдельно передайте неполный запрос.",
+      "Use `mountHealth` with two distinct paths. Simulate a live process whose dependencies are still starting. Exercise both paths with `HttpTestClient` and separately send an incomplete request."
+    ],
+    "expect": [
+      "`GET /live` возвращает `200`, а `GET /ready` возвращает `503`. Незавершённое сообщение отвергается до маршрутизации.",
+      "`GET /live` returns `200` and `GET /ready` returns `503`. An incomplete message is rejected before dispatch."
+    ],
+    "platforms": [
+      "macos",
+      "linux",
+      "windows"
+    ]
+  },
+  {
+    "file": "recipe-server-custom-response-test.te",
+    "module": "std/tcp_server",
+    "symbols": [
+      "HttpResponse",
+      "HttpResponseHeader"
+    ],
+    "question": [
+      "Как после создания записи вернуть её адрес в заголовке `Location`?",
+      "How do I return a new record’s URL in the `Location` header?"
+    ],
+    "answer": [
+      "Создайте `HttpResponse` с кодом `201`, заголовком `Location` и телом в UTF-8. Подключите ответ к `POST /notes` через `Router.add`. Для теста отправьте в `HttpTestClient` байты HTTP-запроса. Адрес созданной записи в примере фиксирован.",
+      "Create an `HttpResponse` with status `201`, a `Location` header and a UTF-8 body. Register it for `POST /notes` using `Router.add`. Send HTTP request bytes to `HttpTestClient` in the test. This example uses a fixed URL for the created record."
+    ],
+    "expect": [
+      "Ответ имеет статус `201`, заголовок `Location` равен `/notes/42`, а после декодирования тела получается `created`.",
+      "The response status is `201`, `Location` is `/notes/42`, and the body decodes to `created`."
+    ],
+    "platforms": [
+      "macos",
+      "linux",
+      "windows"
+    ]
+  },
+  {
+    "file": "recipe-server-route-values-test.te",
+    "module": "std/routing",
+    "symbols": [
+      "parseTypedEntries",
+      "TypedParams.int",
+      "TypedParams.bool"
+    ],
+    "question": [
+      "Как проверить номер страницы и переключатель архивных записей до загрузки списка?",
+      "How do I validate a page number and an archive switch before loading a list?"
+    ],
+    "answer": [
+      "Задайте `ParamSpec` для целого `page` и логического `archived`. Передайте полученные пары имени и значения в `parseTypedEntries`, а затем прочитайте поля через `int` и `bool`.",
+      "Declare `ParamSpec` entries for integer `page` and boolean `archived`. Pass name–value pairs to `parseTypedEntries`, then read the fields with `int` and `bool`."
+    ],
+    "expect": [
+      "Текстовые значения превращаются в `2` и `false`. Если обязательный параметр `archived` пропущен, разбор возвращает ошибку.",
+      "The text values become `2` and `false`. Omitting the required `archived` parameter causes a parse error."
+    ]
+  },
+  {
+    "file": "recipe-server-schema-limits-test.te",
+    "module": "std/schema_value",
+    "symbols": [
+      "SchemaValue.integer",
+      "SchemaValue.min",
+      "SchemaValue.max",
+      "SchemaValue.object",
+      "SchemaValue.field",
+      "SchemaValue.denyAdditionalProperties",
+      "validateText"
+    ],
+    "question": [
+      "Как ограничить размер страницы значением из настроек сервиса?",
+      "How do I enforce a page size limit from service settings?"
+    ],
+    "answer": [
+      "Постройте схему во время выполнения. Укажите диапазон `1…limit` для обязательного целого `size`. Закройте объект для дополнительных полей и вызовите `validateText` на входящем JSON.",
+      "Build the schema at runtime. Set a `1…limit` range for the required integer `size`. Disallow additional fields and run `validateText` on the incoming JSON."
+    ],
+    "expect": [
+      "При лимите `25` верхняя граница принимается. Ноль, `26` и объект с неизвестным полем `typo` отклоняются.",
+      "With a limit of `25`, the upper bound is accepted. Zero, `26` and an object containing the unexpected `typo` field are rejected."
+    ]
+  },
+  {
+    "file": "recipe-server-h2-frame-test.te",
+    "module": "std/http2/frame",
+    "symbols": [
+      "defaultH2Limits",
+      "newH2FrameParser",
+      "encodeH2Frame",
+      "feedH2FrameParser"
+    ],
+    "question": [
+      "Как собрать кадр HTTP/2, если чтение оборвалось в середине заголовка?",
+      "How do I reconstruct an HTTP/2 frame split partway through its header?"
+    ],
+    "answer": [
+      "Закодируйте кадр `DATA` для потока `3` с нулевым байтом между двумя буквами. Передайте в один `H2FrameParser` сначала пять байтов, а затем остаток. Парсер сохраняет неполный кадр между вызовами.",
+      "Encode a `DATA` frame for stream `3` with a zero byte between two letters. Feed the first five bytes and the remainder to the same `H2FrameParser`. The parser retains partial frames between calls."
+    ],
+    "expect": [
+      "Первый вызов возвращает пустой список. Второй выдаёт ровно один кадр потока `3` с исходными данными `[65, 0, 66]`.",
+      "The first call returns an empty list. The second emits exactly one frame on stream `3` with the original payload `[65, 0, 66]`."
+    ]
+  },
+  {
+    "file": "recipe-server-h2-response-test.te",
+    "module": "std/http2/session",
+    "symbols": [
+      "newH2ServerSession",
+      "feedH2ServerSession",
+      "respondH2ServerSession"
+    ],
+    "question": [
+      "Как обработать один HTTP/2-запрос и прочитать статус из блока HPACK?",
+      "How do I handle one HTTP/2 request and decode its HPACK status?"
+    ],
+    "answer": [
+      "Передайте серверному сеансу вступление клиента и `HEADERS` с флагами окончания заголовков и потока. Статические записи HPACK описывают `GET /`. Сформируйте ответ и разберите его кадры. Для заголовков вызовите `decodeHeaderBlock`, для тела прочитайте данные следующего кадра.",
+      "Feed a server session the client preface and a `HEADERS` frame with both end-of-headers and end-of-stream flags. Static HPACK entries describe `GET /`. Encode the response and parse its frames. Use `decodeHeaderBlock` on the headers and read the next frame’s payload for the body."
+    ],
+    "expect": [
+      "На вступление сервер выдаёт один ответный блок. Разобранный запрос имеет путь `/`, ответ содержит `:status` со значением `200` и тело `ok`.",
+      "The preface produces one outbound block. The parsed request targets `/` and the response contains `:status` with value `200` and body `ok`."
+    ]
+  },
+  {
+    "file": "providers/recipe-server-h2-native-test.te",
+    "module": "std/http2/nghttp2",
+    "symbols": [
+      "newH2NativeEventSession",
+      "H2NativeSession.requestHeaders",
+      "H2NativeSession.nextOutput",
+      "H2NativeSession.receive",
+      "H2NativeSession.pollEvent",
+      "H2NativeSession.close"
+    ],
+    "question": [
+      "Как проверить два потока HTTP/2 на одном соединении без сети?",
+      "How do I test two HTTP/2 streams on one connection without a network?"
+    ],
+    "answer": [
+      "Нужна доступная загрузчику `libnghttp2`. Создайте клиентский и серверный сеансы. Передавайте байты из `nextOutput` одной стороны прямо в `receive` другой. После обмена настройками поставьте в очередь два запроса и прочитайте события `HeadersComplete`.",
+      "Make `libnghttp2` available to the dynamic loader. Create client and server sessions. Pass bytes from one side’s `nextOutput` directly to the other’s `receive`. After exchanging settings, enqueue two requests and collect `HeadersComplete` events."
+    ],
+    "expect": [
+      "Клиент выделяет номера `1` и `3`. Сервер получает отдельный завершённый блок заголовков для каждого потока в том же порядке.",
+      "The client assigns IDs `1` and `3`. The server receives a separate complete header block for each stream in the same order."
+    ],
+    "platforms": [
+      "macos",
+      "linux"
+    ]
+  },
+  {
+    "file": "providers/recipe-server-h2-driver-test.te",
+    "module": "std/http2/driver",
+    "symbols": [
+      "newH2SessionDriver",
+      "H2SessionDriver.withSession",
+      "H2SessionDriver.close"
+    ],
+    "question": [
+      "Как проверить, что после закрытия драйвера HTTP/2 никакая работа не принимается?",
+      "How do I check that an HTTP/2 driver rejects work after shutdown?"
+    ],
+    "answer": [
+      "Нужна установленная `libnghttp2`, доступная загрузчику. Создайте серверный сеанс и драйвер с тестовыми операциями ввода-вывода. Прочитайте номер последнего потока через `withSession`, дважды вызовите `close` и повторите запрос к сеансу.",
+      "Install `libnghttp2` and make it available to the dynamic loader. Create a server session and a driver with test I/O callbacks. Read the last stream through `withSession`, call `close` twice, then try to access the session again."
+    ],
+    "expect": [
+      "До обработки запросов номер равен `0`. Первое закрытие даёт `true`, второе `false`. Последующий `withSession` возвращает `Err`.",
+      "The initial stream ID is `0`. The first close returns `true`, the second `false`. A subsequent `withSession` returns `Err`."
+    ],
+    "platforms": [
+      "macos",
+      "linux"
+    ]
+  },
+  {
+    "file": "recipe-server-h2-callbacks-test.te",
+    "module": "std/http2/nghttp2_callbacks",
+    "symbols": [
+      "newH2NativeEventQueue",
+      "H2NativeEventQueue.poll",
+      "H2NativeEventQueue.close"
+    ],
+    "question": [
+      "Как отличить пустую очередь событий HTTP/2 от уже закрытой?",
+      "How do I distinguish an empty HTTP/2 callback queue from a closed one?"
+    ],
+    "answer": [
+      "При разработке нативного адаптера задайте бюджет очереди в байтах. Проверьте нижнюю границу, затем опросите новую очередь до и после освобождения. Обычная сессия `newH2NativeEventSession` сама управляет такой очередью.",
+      "For a native adapter, configure the queue size in bytes. Test its lower bound, then poll a fresh queue before and after releasing it. A regular `newH2NativeEventSession` manages this queue internally."
+    ],
+    "expect": [
+      "Бюджет `4095` отклоняется, `4096` принимается. Для пустой очереди `poll()` даёт `Ok(null)`, после закрытия возвращает `Err`.",
+      "A budget of `4095` is rejected and `4096` is accepted. Polling an empty queue returns `Ok(null)`. After closure it returns `Err`."
+    ],
+    "platforms": [
+      "macos",
+      "linux"
+    ]
+  },
+  {
+    "file": "recipe-server-h2-transport-test.te",
+    "module": "std/http2/tls",
+    "symbols": [
+      "newH2TlsConnection"
+    ],
+    "question": [
+      "Почему обычный байтовый поток нельзя передать серверу HTTP/2 поверх TLS?",
+      "Why does an HTTP/2 TLS server reject a plain byte stream?"
+    ],
+    "answer": [
+      "Для рабочего сервера передайте в `openServer` поток после согласования `h2` по ALPN. Отрицательный тест на macOS и Linux создаёт анонимную пару локальных сокетов и передаёт один дескриптор в `ownAcceptedSocket`. Это отдельный сценарий низкоуровневого адаптера. Сетевой порт не открывается.",
+      "For a live server, pass `openServer` a stream after ALPN has negotiated `h2`. The negative test on macOS and Linux uses an anonymous local socket pair and transfers one descriptor to `ownAcceptedSocket`. This is a low-level adapter example. It opens no network port."
+    ],
+    "expect": [
+      "Поток без метаданных TLS отклоняется и закрывается до вызова `newH2ServerConnection`. Этот тест проверяет отказ при отсутствии согласования.",
+      "The stream without TLS metadata is rejected and closed before `newH2ServerConnection` runs. This test does not perform a successful handshake."
+    ],
+    "platforms": [
+      "macos",
+      "linux"
+    ]
+  },
+  {
+    "file": "recipe-server-listener-config-test.te",
+    "module": "std/server/tls",
+    "symbols": [
+      "newTlsServerContext"
+    ],
+    "question": [
+      "Какие ошибки конфигурации сервера можно выявить до запуска?",
+      "Which server configuration mistakes can I catch before startup?"
+    ],
+    "answer": [
+      "Проверьте две ошибочные настройки. Передайте порт `65536` в `TcpListener.bindIpv4` и запросите обязательные клиентские сертификаты без файла доверенных центров для `newTlsServerContext`. Оба случая отклоняются до открытия порта и чтения файлов.",
+      "Test two invalid configurations. Pass port `65536` to `TcpListener.bindIpv4`, then require client certificates without supplying a CA file to `newTlsServerContext`. Both cases are rejected before opening a port or reading files."
+    ],
+    "expect": [
+      "Оба вызова возвращают `Err`. Для прослушивания выберите порт в диапазоне `0…65535`, а для `Required` задайте `clientCaFile`.",
+      "Both calls return `Err`. Choose a port from `0…65535` for listening and supply `clientCaFile` for `Required`."
+    ],
+    "platforms": [
+      "macos",
+      "linux"
+    ]
+  }
+]

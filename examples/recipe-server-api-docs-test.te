@@ -1,0 +1,42 @@
+import {
+    DocsOptions,
+    DocsTheme,
+    RouteFact,
+    buildDocs
+} from "std/app_docs";
+import { designCss, docsPageCss, docsPageJs } from "std/app_docs_assets";
+import { expect } from "std/testing";
+
+test "build a self-contained API page and its machine-readable document" {
+    const facts = [
+        new RouteFact {
+            method: "GET",
+            path: "/notes"
+        },
+        new RouteFact {
+            method: "POST",
+            path: "/notes"
+        }
+    ];
+    const theme = DocsTheme.default();
+    const options = new DocsOptions {
+        enabled: true,
+        title: "Notes",
+        theme
+    };
+
+    const bundle = buildDocs(&facts, &options)?;
+    expect(bundle.operationCount).toBe(2);
+    expect(bundle.openApiJson.includes("/notes")).toBeTrue();
+    expect(bundle.html.includes("Notes")).toBeTrue();
+    const css = designCss(
+        &options.theme.accent,
+        &options.theme.accentText,
+        options.theme.radius,
+        options.theme.fontScale,
+        false
+    );
+    expect(bundle.html.includes(css)).toBeTrue();
+    expect(bundle.html.includes(docsPageCss())).toBeTrue();
+    expect(bundle.html.includes(docsPageJs())).toBeTrue();
+}

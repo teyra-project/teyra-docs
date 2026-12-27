@@ -1,0 +1,32 @@
+import { OtelDeps, OtelHttp, OtelHttpConfig } from "std/app_otel";
+import { OtelClient, OtelClientConfig } from "std/app_otel_client";
+import { CurlMethod, CurlRequest } from "std/net/libcurl";
+import { TraceContext } from "std/observability/propagation";
+import { expect } from "std/testing";
+
+test "add one traceparent header and preserve the original request" {
+    const telemetry = match OtelHttp.make(new OtelHttpConfig {}, OtelDeps.fixed(u64(1), "notes")) {
+        Ok(value) => value,
+        Err(error) => panic(error.message)
+    };
+
+    const client = match OtelClient.make(telemetry, new OtelClientConfig {}) {
+        Ok(value) => value,
+        Err(error) => panic(error.message)
+    };
+
+    const trace = new TraceContext {
+        traceId: "4bf92f3577b34da6a3ce929d0e0e4736",
+        spanId: "00f067aa0ba902b7",
+        traceFlags: u8(1)
+    };
+
+    const original = CurlRequest.make(CurlMethod.Get, "https://example.invalid/notes");
+    const outgoing = client.inject(&original, &trace);
+    expect(original.headers.length).toBe(0);
+    expect(outgoing.headers.length).toBe(1);
+    expect(outgoing.headers[0].name).toBe("traceparent");
+    const expected = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01";
+    expect(outgoing.headers[0].value).toBe(expected);
+    expect(client.inject(&outgoing, &trace).headers.length).toBe(1);
+}

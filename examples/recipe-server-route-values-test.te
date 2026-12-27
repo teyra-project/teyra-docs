@@ -1,0 +1,44 @@
+import {
+    ParamEntry,
+    ParamError,
+    ParamSpec,
+    ParamType,
+    parseTypedEntries
+} from "std/routing";
+import { expect } from "std/testing";
+
+fn checked<T>(result: Result<T, ParamError>): T => match result {
+    Ok(value) => value,
+    Err(_) => panic("invalid list filter")
+};
+
+test "check a page number and a switch before querying a list" {
+    const fields = [
+        new ParamSpec {
+            name: "page",
+            kind: ParamType.Int
+        },
+        new ParamSpec {
+            name: "archived",
+            kind: ParamType.Bool
+        }
+    ];
+    const query = [
+        new ParamEntry {
+            name: "page",
+            value: "2"
+        },
+        new ParamEntry {
+            name: "archived",
+            value: "false"
+        }
+    ];
+    const values = checked(parseTypedEntries(&query, &fields));
+    expect(checked(values.int("page"))).toBe(2);
+    expect(checked(values.bool("archived"))).toBeFalse();
+    const missing = [new ParamEntry {
+        name: "page",
+        value: "2"
+    }];
+    expect(parseTypedEntries(&missing, &fields)).toBeErr();
+}

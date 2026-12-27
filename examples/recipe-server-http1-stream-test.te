@@ -1,0 +1,25 @@
+import {
+    Http1StreamBudget,
+    encodeHttp1ChunkPrefix,
+    encodeHttp1ResponseHeaders
+} from "std/http1/stream";
+import { HttpHeader } from "std/http1_request";
+import { expect } from "std/testing";
+import { utf8 } from "std/text";
+
+test "count UTF-8 bytes for a chunked response" {
+    const headers = [new HttpHeader {
+        name: "Content-Type",
+        value: "text/plain"
+    }];
+    expect(encodeHttp1ResponseHeaders(&headers)?).toBe("Content-Type: text/plain\r\n");
+    let budget = Http1StreamBudget.make();
+    const chunk = utf8("привет")?;
+    budget.beginPull()?;
+    budget.account(chunk.length, false)?;
+    expect(encodeHttp1ChunkPrefix(chunk.length)?).toBe("c\r\n");
+    budget.beginPull()?;
+    budget.account(0, true)?;
+    expect(encodeHttp1ChunkPrefix(0)?).toBe("0\r\n");
+    expect(encodeHttp1ChunkPrefix(65537)).toBeErr();
+}
