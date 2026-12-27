@@ -1,0 +1,591 @@
+[
+  {
+    "module": "std/math/stats",
+    "symbols": [
+      "mean",
+      "median",
+      "quantile",
+      "varianceSample"
+    ],
+    "question": [
+      "Как понять, насколько один медленный запрос искажает среднюю задержку?",
+      "How much can a single slow request skew average latency?"
+    ],
+    "answer": [
+      "На одних и тех же четырёх замерах сравните среднее, медиану и квантиль `0.75`. Для дисперсии выборки проверьте отдельно случай, когда есть всего один замер.",
+      "Compare the mean, median and `0.75` quantile of the same four timings. Check sample variance separately for the case of just one observation."
+    ],
+    "file": "statistics-test.te",
+    "expect": [
+      "Для `[8, 10, 10, 100]` мс среднее равно `32` мс, медиана `10` мс, а 75-й процентиль `32.5` мс. `varianceSample([8.0])` возвращает ошибку.",
+      "For `[8, 10, 10, 100]` ms, the mean is `32` ms, the median is `10` ms and the 75th percentile is `32.5` ms. `varianceSample([8.0])` returns an error."
+    ],
+    "guide": "compute/analysis"
+  },
+  {
+    "module": "std/math/linalg",
+    "symbols": [
+      "Matrix.fromRows",
+      "Vector.fromArray",
+      "Matrix.solve",
+      "Matrix.mulVector",
+      "Vector.toArray"
+    ],
+    "question": [
+      "Как решить систему уравнений и проверить ответ подстановкой?",
+      "How do I solve a linear system and check the answer by substitution?"
+    ],
+    "answer": [
+      "Запишите коэффициенты уравнений `x + y = 7` и `x - y = 1` по строкам. Создайте вектор из правых частей и передайте его в `solve`. Умножьте матрицу на найденный вектор через `mulVector`.",
+      "Store the coefficients of `x + y = 7` and `x - y = 1` row by row. Pass the right-hand side vector to `solve`. Multiply the matrix by the resulting vector with `mulVector`."
+    ],
+    "file": "matrix-system-test.te",
+    "expect": [
+      "Решение `[4.0, 3.0]` даёт исходный вектор `[7.0, 1.0]`.",
+      "The solution `[4.0, 3.0]` reproduces the original vector `[7.0, 1.0]`."
+    ],
+    "guide": "compute/analysis"
+  },
+  {
+    "module": "std/math/fft",
+    "symbols": [
+      "rfft",
+      "magnitude",
+      "irfft"
+    ],
+    "question": [
+      "Как получить амплитудный спектр сигнала и восстановить исходные отсчёты?",
+      "How do I inspect a signal’s magnitude spectrum and recover the samples?"
+    ],
+    "answer": [
+      "Передайте в `rfft` четыре отсчёта единичного импульса. Для отображения вычислите `magnitude`. Для обратного преобразования сохраните комплексные коэффициенты и исходную длину сигнала.",
+      "Pass a four-sample unit impulse to `rfft`. Compute `magnitude` for display. Keep the complex coefficients and original sample count for the inverse transform."
+    ],
+    "file": "spectrum-test.te",
+    "expect": [
+      "Амплитуды трёх частотных отсчётов равны `[1.0, 1.0, 1.0]`. Вызов `irfft` восстанавливает `[1.0, 0.0, 0.0, 0.0]`.",
+      "The three frequency magnitudes are `[1.0, 1.0, 1.0]`. `irfft` restores `[1.0, 0.0, 0.0, 0.0]`."
+    ],
+    "guide": "compute/analysis"
+  },
+  {
+    "module": "std/geo",
+    "symbols": [
+      "parseGeometry",
+      "GeoGeometry.bounds",
+      "GeoBounds.contains",
+      "position",
+      "pointInGeometry",
+      "simplifyLineString",
+      "GeoPosition.distanceTo"
+    ],
+    "question": [
+      "Как исключить двор из зоны доставки и сократить число точек маршрута?",
+      "How do I exclude a courtyard from a delivery zone and simplify a route?"
+    ],
+    "answer": [
+      "Опишите внешний контур и внутреннее кольцо в полигоне GeoJSON. Передавайте координаты в порядке долгота, широта. После быстрой проверки границ вызовите `pointInGeometry`. Сократите почти прямой участок маршрута через `simplifyLineString` и измерьте расстояние между концами.",
+      "Put the outer boundary and a hole in a GeoJSON polygon. Supply longitude before latitude. After a quick bounds check, call `pointInGeometry`. Simplify a nearly straight route with `simplifyLineString` and measure the distance between its ends."
+    ],
+    "file": "geo-fence-test.te",
+    "expect": [
+      "Прямоугольник содержит двор, а полигон исключает его. Точка на границе проходит проверку. У маршрута остаются две точки на расстоянии от `1500` до `1600` м.",
+      "The bounding box contains the courtyard and the polygon excludes it. A point on its boundary is included. The simplified route has two endpoints between `1500` and `1600` m apart."
+    ],
+    "guide": "compute/geography"
+  },
+  {
+    "module": "std/gpu",
+    "symbols": [
+      "Gpu.open",
+      "Gpu.createTexture",
+      "Gpu.createRenderPass",
+      "Gpu.beginCommandBuffer",
+      "GpuCommandBuffer.beginRenderPass",
+      "GpuCommandBuffer.endRenderPass",
+      "GpuCommandBuffer.finish",
+      "GpuFence.wait",
+      "GpuTexture.read"
+    ],
+    "question": [
+      "Как проверить очистку текстуры без окна и физического GPU?",
+      "How do I test a texture clear without a window or a physical GPU?"
+    ],
+    "answer": [
+      "В изолированном тесте временно установите провайдер `Null` и восстановите реестр через `defer`. Создайте текстуру `8 × 4` с `ColorAttachment` и `CopySource`, очистите её красным, завершите команды и дождитесь сигнала `fence` перед чтением.",
+      "In an isolated test, temporarily install the `Null` provider and restore the registry with `defer`. Create an `8 × 4` texture with `ColorAttachment` and `CopySource`, clear it to red, finish the commands and wait on the fence before reading."
+    ],
+    "file": "gpu-clear-test.te",
+    "expect": [
+      "В буфере `128` байтов. Первый пиксель RGBA имеет значение `[255, 0, 0, 255]`.",
+      "The buffer holds `128` bytes. The first RGBA pixel is `[255, 0, 0, 255]`."
+    ],
+    "guide": "compute/gpu"
+  },
+  {
+    "module": "std/gpu",
+    "symbols": [
+      "Gpu.createShader",
+      "Gpu.createPipeline",
+      "Gpu.createBuffer",
+      "GpuBuffer.write",
+      "Gpu.createBindGroup",
+      "GpuCommandBuffer.dispatch",
+      "GpuFence.wait",
+      "GpuBuffer.read"
+    ],
+    "question": [
+      "Как запустить вычислительное ядро Metal и прочитать изменённый буфер?",
+      "How do I run a Metal compute kernel and read back the modified buffer?"
+    ],
+    "answer": [
+      "Для запуска нужен Mac с Metal и `TEYRA_METAL_LIBRARY`, указывающая на собранную библиотеку. Вызовите `makeKernel` и передайте полученный пакет в `addThree`. Используйте слот `0` во всех привязках, запустите одну группу и дождитесь `fence` перед чтением.",
+      "Run on a Mac with Metal and set `TEYRA_METAL_LIBRARY` to the built library. Call `makeKernel` and pass the bundle to `addThree`. Use slot `0` across bindings, dispatch one group and wait on the fence before reading."
+    ],
+    "file": "gpu-metal.te",
+    "expect": [
+      "Каждый элемент `[1, 2, 3, 4]` увеличивается на три. При успешном запуске `addThree` возвращает `[4, 5, 6, 7]`.",
+      "Each element of `[1, 2, 3, 4]` increases by three. A successful `addThree` returns `[4, 5, 6, 7]`."
+    ],
+    "guide": "compute/kernels",
+    "platforms": [
+      "macos"
+    ]
+  },
+  {
+    "module": "std/math/decimal",
+    "symbols": [
+      "Decimal.money",
+      "Decimal.divInt",
+      "Decimal.mulInt",
+      "Decimal.allocate",
+      "Decimal.add",
+      "Decimal.equals",
+      "Decimal.toString"
+    ],
+    "question": [
+      "Как разделить сумму на три части и сохранить каждую копейку?",
+      "How do I split an amount three ways without losing a cent?"
+    ],
+    "answer": [
+      "Создайте сумму из ста минимальных денежных единиц. Сравните деление с округлением до двух знаков и распределение через `allocate([1, 1, 1])`. Сложите полученные части и сравните итог с исходной суммой.",
+      "Start with a hundred minor currency units. Compare division rounded to two places with `allocate([1, 1, 1])`. Add the allocated shares and compare the total with the original."
+    ],
+    "file": "decimal-rounding-test.te",
+    "expect": [
+      "Три одинаковые округлённые доли по `0.33` дают `0.99`. После распределения сумма всех долей равна `1.00`.",
+      "Three rounded shares of `0.33` add up to `0.99`. Allocated shares total `1.00`."
+    ],
+    "guide": "compute/numbers"
+  },
+  {
+    "module": "std/search",
+    "symbols": [
+      "defaultLimits",
+      "FullTextIndex.make",
+      "FullTextIndex.insert",
+      "FullTextIndex.search",
+      "levenshtein"
+    ],
+    "question": [
+      "Как искать заметки по точной фразе и предлагать варианты при опечатке?",
+      "How do I search notes by exact phrase and suggest matches for a typo?"
+    ],
+    "answer": [
+      "Добавьте в индекс две заметки с разным порядком слов. Для точного поиска передайте `phrase`. Для исправления `nigth` задайте `terms` и разрешите две правки через `fuzzy`. Исходную заметку найдите по полю `document`.",
+      "Index two notes with different word order. Use `phrase` for an exact match. For the misspelling `nigth`, supply `terms` and allow two edits with `fuzzy`. Retrieve the note by its `document` ID."
+    ],
+    "file": "search-index-test.te",
+    "expect": [
+      "Запрос `night sky` находит только документ `12`. Для `nigth` подходят оба документа, первым идёт `7`. Расстояние до `night` равно `2`.",
+      "The phrase `night sky` matches only document `12`. Both documents match `nigth`, with `7` first. The edit distance to `night` is `2`."
+    ],
+    "guide": "compute/search"
+  },
+  {
+    "module": "std/ml/safetensors",
+    "symbols": [
+      "encodeSafetensors",
+      "parseSafetensors",
+      "SafetensorsFile.tensor",
+      "SafetensorsFile.dataStart",
+      "SafetensorsFile.headerBytes",
+      "SafetensorsTensorInfo.elementCount",
+      "SafetensorsFile.copyTensorBytes"
+    ],
+    "question": [
+      "Как достать один тензор по имени и ограничить объём копии?",
+      "How do I load one tensor by name and bound its copy size?"
+    ],
+    "answer": [
+      "Соберите файл в памяти с маской `U8` формы `[2, 2]`. Разберите заголовок, найдите `mask` и проверьте число элементов до `copyTensorBytes`. Последний аргумент ограничивает объём одной копии в байтах.",
+      "Build an in-memory file with a `[2, 2]` mask of type `U8`. Parse the header, look up `mask` and check its element count before calling `copyTensorBytes`. The last argument caps one copy in bytes."
+    ],
+    "file": "safetensors-test.te",
+    "expect": [
+      "За заголовком лежат четыре байта `[1, 0, 0, 1]`. Лимита `4` хватает, при лимите `3` возвращается ошибка с заполненным полем `rule`.",
+      "The header is followed by four bytes `[1, 0, 0, 1]`. A limit of `4` succeeds. A limit of `3` returns an error with a nonempty `rule` field."
+    ],
+    "guide": "compute/models"
+  },
+  {
+    "module": "std/ml/tokenizers",
+    "symbols": [
+      "parseTokenizerJson",
+      "Tokenizer.encodeWithOptions",
+      "Tokenizer.decode"
+    ],
+    "question": [
+      "Как объединить пару букв в токен и дополнить вход до пяти позиций?",
+      "How do I merge a character pair into a token and pad the input to five positions?"
+    ],
+    "answer": [
+      "Задайте словарь с токеном `ab` и правилом слияния `a b`. Для строки `aba` включите начальный и конечный маркеры и укажите `padTo = 5`. Декодируйте идентификаторы, чтобы проверить обратное преобразование.",
+      "Supply a vocabulary containing `ab` and a merge rule `a b`. For `aba`, enable the start and end markers and set `padTo = 5`. Decode the IDs to check the round trip."
+    ],
+    "file": "tokenizer-test.te",
+    "expect": [
+      "Получаются идентификаторы `[0, 6, 4, 1, 2]`. После удаления служебных маркеров `decode` возвращает `aba`.",
+      "The resulting IDs are `[0, 6, 4, 1, 2]`. With the special markers removed, `decode` returns `aba`."
+    ],
+    "guide": "compute/models"
+  },
+  {
+    "module": "std/ml/llama",
+    "symbols": [
+      "validateGenerateOptions",
+      "llamaCancellation",
+      "LlamaCancellation.cancelled",
+      "LlamaCancellation.cancel"
+    ],
+    "question": [
+      "Как проверить лимит генерации и отмену запроса до загрузки модели?",
+      "How do I test a generation limit and request cancellation before loading a model?"
+    ],
+    "answer": [
+      "Вызовите `validateGenerateOptions` с `maxTokens = 32`. Создайте маркер отмены через `llamaCancellation`, прочитайте состояние до и после `cancel`. Для каждого нового запроса создавайте отдельный маркер. Тесту не нужны веса и нативная библиотека.",
+      "Call `validateGenerateOptions` with `maxTokens = 32`. Create a cancellation handle with `llamaCancellation` and read its state before and after `cancel`. Use a fresh handle per request. The test needs no model weights or native library."
+    ],
+    "file": "llama-budget-test.te",
+    "expect": [
+      "Проверка настроек даёт `Ok(true)`. Маркер сначала возвращает `false`, после отмены возвращает `true`.",
+      "Option validation returns `Ok(true)`. The handle reports `false` initially and `true` after cancellation."
+    ],
+    "guide": "compute/models"
+  },
+  {
+    "module": "std/ml/llama",
+    "symbols": [
+      "LlamaModel.load",
+      "LlamaModel.tokenize",
+      "LlamaModel.createContext",
+      "LlamaContext.beginGeneration",
+      "LlamaGeneration.generate",
+      "LlamaGeneration.close",
+      "LlamaContext.close",
+      "LlamaModel.close"
+    ],
+    "question": [
+      "Как ограничить ответ локальной модели и освободить ресурсы после генерации?",
+      "How do I bound a local model’s completion and release resources afterwards?"
+    ],
+    "answer": [
+      "Нужны совместимая библиотека `llama.cpp` и путь к модели с декодировщиком. Передайте подсказку и маркер отмены в `complete`. Функция кодирует текст, создаёт контекст и задаёт `maxTokens = 32`. Ставьте `defer` сразу после открытия каждого ресурса.",
+      "Use a compatible `llama.cpp` library and a path to a decoder model. Pass a prompt and cancellation handle to `complete`. It tokenizes the prompt, creates a context and sets `maxTokens = 32`. Register `defer` as each resource opens."
+    ],
+    "file": "llama-inference.te",
+    "expect": [
+      "При успехе возвращается `LlamaGenerateResult` с ответом до `32` токенов. Генерация, контекст и модель закрываются в обратном порядке даже при выходе с ошибкой.",
+      "Success returns a `LlamaGenerateResult` with up to `32` generated tokens. The generation, context and model close in reverse order even on an error return."
+    ],
+    "guide": "compute/models",
+    "platforms": [
+      "macos",
+      "linux",
+      "windows"
+    ]
+  },
+  {
+    "module": "std/ml/onnx",
+    "symbols": [
+      "openOnnxCpuSession",
+      "OnnxCpuSession.runF32",
+      "OnnxCpuSession.close"
+    ],
+    "question": [
+      "Как передать в ONNX одну строку с двумя признаками?",
+      "How do I pass one row with two features to ONNX?"
+    ],
+    "answer": [
+      "Нужны macOS на ARM64, ONNX Runtime и совместимая библиотека таблицы C API. Передайте в `predict` байты модели и два числа `f32`. Откройте сеанс `CpuOnly`, задайте имя входа `X`, форму `[1, 2]` и имя выхода `Y`.",
+      "Use macOS on ARM64 with ONNX Runtime and a compatible C API table library. Pass model bytes and two `f32` values to `predict`. Open a `CpuOnly` session and specify input `X`, shape `[1, 2]` and output `Y`."
+    ],
+    "file": "onnx-inference.te",
+    "expect": [
+      "Совместимая модель возвращает `OnnxF32Output` для `Y`. Любую строку другой длины `predict` отклоняет с `expected two features` до открытия сеанса.",
+      "A compatible model returns the `OnnxF32Output` for `Y`. For any other row length, `predict` returns `expected two features` before opening a session."
+    ],
+    "guide": "compute/providers",
+    "platforms": [
+      "macos"
+    ]
+  },
+  {
+    "module": "std/ml/libtorch",
+    "symbols": [
+      "tensorFromF32",
+      "Tensor.requiresGradient",
+      "Tensor.square",
+      "Tensor.backward",
+      "Tensor.sgdStep",
+      "Tensor.copyF32Values",
+      "Tensor.close"
+    ],
+    "question": [
+      "Как проверить один шаг градиентного спуска на известной производной?",
+      "How do I check one gradient descent step against a known derivative?"
+    ],
+    "answer": [
+      "На macOS ARM64 с LibTorch и адаптером SDK создайте тензор с весом `3`. Включите вычисление градиента, возведите значение в квадрат и вызовите `backward`. Примените `sgdStep(0.25)` и скопируйте обновлённое значение до закрытия тензора.",
+      "On macOS ARM64 with LibTorch and the SDK adapter, create a tensor containing the weight `3`. Enable gradients, square it and call `backward`. Apply `sgdStep(0.25)` and copy the updated value before closing the tensor."
+    ],
+    "file": "libtorch-step.te",
+    "expect": [
+      "Для `w²` при `w = 3` градиент равен `6`. Вызов `updateWeight(3)` возвращает `1.5` по формуле `3 - 0.25 × 6`.",
+      "For `w²` at `w = 3` the gradient is `6`. `updateWeight(3)` returns `1.5` from `3 - 0.25 × 6`."
+    ],
+    "guide": "compute/providers",
+    "platforms": [
+      "macos"
+    ]
+  },
+  {
+    "module": "std/ml/cuda/order",
+    "symbols": [
+      "cudaOrdering",
+      "CudaOrdering.createStream",
+      "CudaOrdering.record",
+      "CudaOrdering.canUse",
+      "CudaOrdering.handoff",
+      "CudaOrdering.complete",
+      "CudaOrdering.isComplete"
+    ],
+    "question": [
+      "Как запретить чтение буфера до окончания записи в другом потоке команд?",
+      "How do I keep a command stream from reading an unfinished write on another stream?"
+    ],
+    "answer": [
+      "Моделируйте порядок на CPU через `cudaOrdering`. Зарегистрируйте запись в буфер `0`, проверьте доступ читателя к буферам `0` и `1`. Свяжите читателя с событием записи через `handoff`, затем зарегистрируйте чтение и завершите его.",
+      "Model ordering on the CPU with `cudaOrdering`. Record a write to buffer `0` and check reader access to buffers `0` and `1`. Use `handoff` to make the reader depend on the write event, then record and complete the read."
+    ],
+    "file": "cuda-order-test.te",
+    "expect": [
+      "До передачи зависимостей доступен только буфер `1`. Завершение чтения отмечает завершёнными две операции, повторный `complete` возвращает `[]`.",
+      "Only buffer `1` is available before the handoff. Completing the read retires two operations. A repeated `complete` returns `[]`."
+    ],
+    "guide": "compute/streams"
+  },
+  {
+    "module": "std/ml/distributed",
+    "symbols": [
+      "agreeDistributedCheckpoint",
+      "nextDistributedEpoch"
+    ],
+    "question": [
+      "Как проверить согласованность весов у всех участников перед изменением размера группы?",
+      "How do I verify that all workers agree on the weights before resizing the group?"
+    ],
+    "answer": [
+      "Соберите подтверждения для `rank` 0 и 1 с одной эпохой, шагом и отпечатком состояния. Передайте их в `agreeDistributedCheckpoint`. Только после согласования вычислите следующую эпоху для трёх участников. В тесте отпечатки условные, кластер не нужен.",
+      "Collect acknowledgements for ranks 0 and 1 with a shared epoch, step and state digest. Pass them to `agreeDistributedCheckpoint`. Once they agree, compute the next epoch for three workers. The test uses synthetic digests and needs no cluster."
+    ],
+    "file": "rank-checkpoint-test.te",
+    "expect": [
+      "Отсутствие одного подтверждения или расхождение отпечатков даёт ошибку. При согласии сохраняется шаг `48`, следующая эпоха равна `8`.",
+      "A missing acknowledgement or a digest mismatch returns an error. With agreement, the checkpoint keeps step `48` and the next epoch is `8`."
+    ],
+    "guide": "compute/streams"
+  },
+  {
+    "module": "std/data/csv",
+    "symbols": [
+      "writeRows",
+      "reader",
+      "CsvReader.headerIndex",
+      "CsvReader.next",
+      "CsvRow.at",
+      "CsvReader.rowsRead"
+    ],
+    "question": [
+      "Как читать CSV по названиям столбцов, если внутри значений есть запятые и переносы строк?",
+      "How do I read CSV columns by name when fields contain commas or line breaks?"
+    ],
+    "answer": [
+      "Запишите строки через `writeRows` и откройте `reader` с `hasHeader = true`. Получите индекс `label`, затем читайте по одной логической записи через `next`. Проверяйте индекс на `-1`, если название может отсутствовать.",
+      "Write rows with `writeRows` and open a `reader` with `hasHeader = true`. Resolve the `label` index, then read one logical record at a time with `next`. Check for `-1` when a column might be missing."
+    ],
+    "file": "csv-rows-test.te",
+    "expect": [
+      "В первом поле `label` сохраняется `tea, milk`, во втором сохраняется перенос строки. После двух строк данных `next` возвращает `null`. С учётом заголовка `rowsRead()` равно `3`.",
+      "The first `label` keeps `tea, milk`, and the second preserves its line break. After two data rows `next` returns `null`. Including the header, `rowsRead()` is `3`."
+    ],
+    "guide": "compute/tables"
+  },
+  {
+    "module": "std/data/dataframe",
+    "symbols": [
+      "fromColumns",
+      "stringColumn",
+      "intColumn",
+      "DataFrame.filterInt",
+      "aggregation",
+      "DataFrame.groupBy",
+      "DataFrame.sortBy",
+      "DataFrame.rowCount",
+      "DataFrame.stringAt",
+      "DataFrame.intAt"
+    ],
+    "question": [
+      "Как составить рейтинг магазинов и оставить исходную таблицу без изменений?",
+      "How do I rank shops while preserving the original sales table?"
+    ],
+    "answer": [
+      "Отберите заказы с `units > 0` и сгруппируйте по `shop`. Для каждой группы посчитайте сумму проданных единиц и количество заказов. Вызов `sortBy(\"total\", false)` расположит магазины по убыванию продаж.",
+      "Filter orders by `units > 0` and group by `shop`. For each group, compute units sold and count orders. Use `sortBy(\"total\", false)` to rank shops by descending sales."
+    ],
+    "file": "sales-table-test.te",
+    "expect": [
+      "В рейтинге два магазина. `East` лидирует с семью единицами, у `North` пять единиц в двух заказах. В исходной таблице по-прежнему четыре строки.",
+      "Two shops remain. `East` leads with seven units and `North` has five units in two orders. The original table still contains four rows."
+    ],
+    "guide": "compute/tables"
+  },
+  {
+    "module": "std/data/arrow",
+    "symbols": [
+      "ArrowArrayBuilder.make",
+      "ArrowArrayBuilder.appendInt",
+      "ArrowArrayBuilder.appendNull",
+      "ArrowArrayBuilder.build",
+      "sliceArray",
+      "ArrowArray.isNull",
+      "ArrowArray.intAt",
+      "recordBatch",
+      "batchToJson",
+      "batchFromJson",
+      "ArrowSchema.sameAs"
+    ],
+    "question": [
+      "Как сохранить пропуск измерения при срезе столбца Arrow?",
+      "How do I keep a missing measurement when slicing an Arrow column?"
+    ],
+    "answer": [
+      "Добавьте `18`, пропуск через `appendNull` и `23` в столбец `Int16`. Возьмите два значения с позиции `1`. Проверьте `isNull` перед чтением. Соберите пакет и передайте описание его структуры через JSON.",
+      "Append `18`, a missing value via `appendNull` and `23` to an `Int16` column. Take two values starting at index `1`. Check `isNull` before reading. Build a batch and round-trip its layout through JSON."
+    ],
+    "file": "arrow-batch-test.te",
+    "expect": [
+      "Срез содержит `[null, 23]`. В описании пакета две строки, один пропуск и исходная схема с полем `temperature`.",
+      "The slice contains `[null, 23]`. The batch description reports two rows, one null and the original schema with the `temperature` field."
+    ],
+    "guide": "compute/tables"
+  },
+  {
+    "module": "std/data/parquet",
+    "symbols": [
+      "providerAvailable",
+      "ParquetWriter.create",
+      "ParquetWriter.writeBatch",
+      "ParquetWriter.finish",
+      "ParquetWriter.close",
+      "ParquetWriter.isFinished",
+      "ParquetReader.open",
+      "ParquetReader.remaining",
+      "ParquetReader.readBatch",
+      "ParquetReader.close"
+    ],
+    "question": [
+      "Как записать показания с пропусками в Parquet и проверить их после чтения?",
+      "How do I write readings with missing values to Parquet and verify them on readback?"
+    ],
+    "answer": [
+      "Нужна совместимая динамическая библиотека DuckDB. Проверьте `providerAvailable()`, создайте во временной папке файл с колонкой `degrees` и запишите пакет из двух строк. Перед чтением вызовите `finish` и `close`. После проверки удалите временную папку.",
+      "Use a compatible DuckDB shared library. Check `providerAvailable()`, create a file in a temporary directory with a `degrees` column and write a two-row batch. Call `finish` and `close` before reopening the file. Clean up the directory after verification."
+    ],
+    "file": "providers/parquet-roundtrip-test.te",
+    "expect": [
+      "Вызов `readBatch(10)` возвращает две строки с `Int32(18)` и `Null`. Число непрочитанных строк уменьшается с `2` до `0`.",
+      "`readBatch(10)` returns two rows containing `Int32(18)` and `Null`. The number of unread rows falls from `2` to `0`."
+    ],
+    "guide": "compute/tables"
+  },
+  {
+    "module": "std/ml/tensor",
+    "symbols": [
+      "cpuTensorFromF32",
+      "CpuF32Tensor.transpose",
+      "CpuF32Tensor.sharesStorage",
+      "CpuF32Tensor.at",
+      "CpuF32Tensor.reshape",
+      "CpuF32Tensor.contiguous",
+      "CpuF32Tensor.copyF32Values"
+    ],
+    "question": [
+      "Когда после транспонирования тензора нужна копия?",
+      "When does a transposed tensor need a copy?"
+    ],
+    "answer": [
+      "Поменяйте оси массива `2 × 3` через `transpose` и сравните хранилище с исходным. Чтобы развернуть столбцы в один ряд в новом порядке, вызовите `contiguous()` перед `reshape([6])`. Ограничение `copyF32Values` задаёт число элементов.",
+      "Swap the axes of a `2 × 3` tensor using `transpose` and compare its storage to the original. To flatten the columns into one row in their new order, call `contiguous()` before `reshape([6])`. `copyF32Values` takes a limit in elements."
+    ],
+    "file": "tensor-view-test.te",
+    "expect": [
+      "Транспонированное представление делит память с исходным. Прямой `reshape` даёт ошибку. Упакованный ряд хранится отдельно, второй элемент равен `4`, лимита `5` для копии ряда недостаточно.",
+      "The transposed view shares the original storage. A direct `reshape` fails. The packed row has its own storage, the second value is `4` and a limit of `5` cannot cover the copy."
+    ],
+    "guide": "compute/tensors"
+  },
+  {
+    "module": "std/ml/sequential",
+    "symbols": [
+      "sequential",
+      "Sequential.forward"
+    ],
+    "question": [
+      "Как получить отдельное распределение вероятностей для каждого объекта в пакете?",
+      "How do I get a separate probability distribution for each sample in a batch?"
+    ],
+    "answer": [
+      "Объявите `Linear` и `Softmax` по последней оси через `model`. Свяжите единичную матрицу с именем слоя `scores` в `sequential`. Передайте в `forward` две строки признаков, `[0, 0]` и `[3, 1]`. Тест выполняется на CPU.",
+      "Declare `Linear` and last-axis `Softmax` layers with `model`. Use `sequential` to bind an identity matrix to the `scores` layer. Pass the feature rows `[0, 0]` and `[3, 1]` to `forward`. This test runs on the CPU."
+    ],
+    "file": "main/score-model-test.te",
+    "expect": [
+      "В первой строке оба класса получают по `0.5`. Во второй вероятность первого класса выше `0.88`, второго ниже `0.12`.",
+      "Both classes in the first row receive `0.5`. In the second row the first class exceeds `0.88` and the second is below `0.12`."
+    ],
+    "guide": "compute/tensors"
+  },
+  {
+    "module": "std/ml/workflow",
+    "symbols": [
+      "scaledSgdStep",
+      "encodeTrainingCheckpoint",
+      "decodeTrainingCheckpoint"
+    ],
+    "question": [
+      "Как возобновить обучение со следующего пакета и сохранить состояние оптимизатора?",
+      "How do I resume training at the next batch and retain optimizer state?"
+    ],
+    "answer": [
+      "Прочитайте первую пару из пяти объектов. Выполните `scaledSgdStep` с заранее рассчитанным градиентом `16` и масштабом `8`. Сохраните веса, конфигурацию, состояние SGD, курсор и масштаб. Для восстановления используйте ту же конфигурацию разбиения на пакеты.",
+      "Read the first pair out of five samples. Run `scaledSgdStep` with a precomputed gradient of `16` and scale of `8`. Save the weights, configuration, SGD state, cursor and loss scale. Restore with the same batch configuration."
+    ],
+    "file": "main/batch-checkpoint-test.te",
+    "expect": [
+      "Восстановленный вес равен `2.5`, счётчик шагов равен `1`. Дальше курсор выдаёт `[2, 3]` и `[4]`, пропуская уже обработанную пару.",
+      "The restored weight is `2.5` and the step count is `1`. The cursor yields `[2, 3]` and `[4]`, skipping the pair already processed."
+    ],
+    "guide": "compute/training"
+  }
+]
