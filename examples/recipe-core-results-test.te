@@ -1,0 +1,28 @@
+import {
+    andThen,
+    map,
+    mapErr,
+    unwrapOrElse
+} from "std/results";
+import { expect } from "std/testing";
+
+fn requireStock(count: int): Result<int, string> {
+    if count <= 0 {
+        return Err("sold out");
+    }
+
+    return Ok(count);
+}
+
+fn caption(reply: Result<int, string>): string {
+    const stock = andThen(reply, requireStock);
+    const label = map(stock, (count: int) => `Available: ${count}`);
+    const display = mapErr(label, (error: string) => `Unavailable: ${error}`);
+    return unwrapOrElse(display, (reason: string) => reason);
+}
+
+test "report a stock count or the reason it is unavailable" {
+    expect(caption(Ok(5))).toBe("Available: 5");
+    expect(caption(Ok(0))).toBe("Unavailable: sold out");
+    expect(caption(Err("offline"))).toBe("Unavailable: offline");
+}

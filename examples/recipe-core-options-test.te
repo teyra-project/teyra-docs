@@ -1,0 +1,23 @@
+import { andThen, okOr, unwrapOrElse } from "std/options";
+import { expect } from "std/testing";
+
+fn validDelay(seconds: int): int | null {
+    if seconds < 0 {
+        return null;
+    }
+
+    return seconds;
+}
+
+fn retryDelay(saved: int | null): int {
+    return unwrapOrElse(andThen(saved, validDelay), () => 30);
+}
+
+test "a zero delay is different from a missing setting" {
+    expect(retryDelay(0)).toBe(0);
+    expect(retryDelay(5)).toBe(5);
+    expect(retryDelay(null)).toBe(30);
+    expect(retryDelay(-1)).toBe(30);
+    const missing: int | null = null;
+    expect(okOr(missing, () => "delay required")).toBeErr();
+}

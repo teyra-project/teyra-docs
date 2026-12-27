@@ -1,0 +1,19 @@
+import { CheckedRegion, CheckError, Provenance } from "std/mem/checked";
+import { mapErr } from "std/results";
+import { expect } from "std/testing";
+
+fn inspectHeader(): Result<null, CheckError> {
+    const region = CheckedRegion.make(16, Provenance.make(u64(1)))?;
+    const header = region.slice(0, 4, 1)?;
+    header.fill(u8(0))?;
+    header.store(3, u8(42))?;
+    expect(header.at(3)?).toBe(u8(42));
+    expect(header.store(4, u8(1))).toBeErr();
+    region.invalidate();
+    expect(header.at(3)).toBeErr();
+    return Ok(null);
+}
+
+test "a four-byte header expires with the buffer" {
+    expect(mapErr(inspectHeader(), error => error.rule)).toBeOk();
+}

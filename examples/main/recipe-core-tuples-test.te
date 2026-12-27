@@ -1,0 +1,10 @@
+import { expect } from "std/testing";
+import { get, set } from "std/tuples";
+
+test "change a price without rewriting its currency" {
+    let price = (1200, "EUR");
+    const cents = get<auto, 0>(price);
+    set<auto, 0>(price, cents - 200);
+    expect(get<auto, 0>(price)).toBe(1000);
+    expect(get<auto, 1>(price)).toBe("EUR");
+}

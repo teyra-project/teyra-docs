@@ -1,0 +1,16 @@
+import {
+    collect,
+    filter,
+    map,
+    take
+} from "std/iterators";
+import { expect } from "std/testing";
+
+test "take the first two readings above the alert threshold" {
+    const samples = [17, 23, 19, 26, 41];
+    const alerts = filter(samples.values(), (value: int) => value > 20);
+    const first = take(alerts, 2);
+    const excess = map(first, (value: int) => value - 20);
+    expect(collect(excess)).toEqual([3, 6]);
+    expect(collect(take(samples.values(), 0))).toEqual([]);
+}

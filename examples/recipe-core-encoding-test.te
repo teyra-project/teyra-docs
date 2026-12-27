@@ -1,0 +1,21 @@
+import {
+    decodeBase64,
+    decodeBase64Url,
+    decodeHex,
+    encodeBase64,
+    encodeBase64Url,
+    encodeHex
+} from "std/encoding";
+import { expect } from "std/testing";
+
+test "carry the same bytes in a URL and in a file" {
+    const payload = decodeHex("FBFF")?;
+    const file = encodeBase64(payload);
+    const query = encodeBase64Url(payload);
+    expect(file).toBe("+/8=");
+    expect(query).toBe("-_8");
+    expect(decodeBase64(file)?).toEqual(payload);
+    expect(encodeHex(decodeBase64Url(query)?)).toBe("fbff");
+    expect(decodeBase64(query)).toBeErr();
+    expect(decodeHex("fbf")).toBeErr();
+}

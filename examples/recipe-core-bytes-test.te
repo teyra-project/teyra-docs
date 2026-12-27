@@ -1,0 +1,26 @@
+import {
+    byteAt,
+    byteLength,
+    byteParts,
+    sameBytes,
+    toArray
+} from "std/bytes";
+import { expect } from "std/testing";
+
+test "a byte budget can split a character across parts" {
+    const title = "A🚲";
+    const payload = toArray(title);
+    expect(title.length).toBe(3);
+    expect(byteLength(title)).toBe(5);
+    expect(sameBytes(title, payload)).toBeTrue();
+    expect(byteAt(title, 5)).toBeNull();
+    const parts = byteParts(payload.length, 3)?;
+    const tail = parts.at(1)?;
+    expect(parts.count()).toBe(2);
+    expect(tail.offset).toBe(3);
+    expect(tail.length).toBe(2);
+    let restored = parts.copy(payload, 0)?;
+    restored.pushAll(parts.copy(payload, 1)?);
+    expect(sameBytes(title, restored)).toBeTrue();
+    expect(parts.at(2)).toBeErr();
+}

@@ -1,0 +1,350 @@
+[
+  {
+    "module": "std/bytes",
+    "symbols": [
+      "byteLength",
+      "byteAt",
+      "toArray",
+      "sameBytes",
+      "byteParts",
+      "ByteParts.count",
+      "ByteParts.at",
+      "ByteParts.copy"
+    ],
+    "question": [
+      "Как разделить текст по лимиту байтов и сохранить эмодзи?",
+      "How do I split text by a byte limit without losing an emoji?"
+    ],
+    "answer": [
+      "Преобразуйте строку в UTF-8 через `toArray`, рассчитайте части через `byteParts` и соберите их в том же порядке. Граница блока может пройти внутри эмодзи, поэтому декодируйте только собранную последовательность.",
+      "Convert the string to UTF-8 with `toArray`, plan the parts using `byteParts` and reassemble them in order. A part boundary can fall inside an emoji, so decode the reassembled bytes."
+    ],
+    "expect": [
+      "У `A🚲` длина строки равна 3, а размер в UTF-8 равен 5 байтам. При лимите 3 последняя часть начинается со смещения 3 и занимает 2 байта. `sameBytes` подтверждает совпадение с исходным текстом.",
+      "`A🚲` has string length 3 and occupies 5 UTF-8 bytes. With a limit of 3, the final part starts at offset 3 and contains 2 bytes. `sameBytes` confirms the original text matches."
+    ],
+    "file": "recipe-core-bytes-test.te"
+  },
+  {
+    "module": "std/encoding",
+    "symbols": [
+      "decodeHex",
+      "encodeBase64",
+      "encodeBase64Url",
+      "decodeBase64",
+      "decodeBase64Url",
+      "encodeHex"
+    ],
+    "question": [
+      "Как передать одни байты в обычном Base64 и в параметре URL?",
+      "How do I represent the same bytes in standard Base64 and a URL parameter?"
+    ],
+    "answer": [
+      "Разберите шестнадцатеричную строку один раз. Для обычного Base64 выберите `encodeBase64`, для параметра URL используйте `encodeBase64Url`. При чтении выбирайте декодер из той же пары.",
+      "Decode the hexadecimal string once. Use `encodeBase64` for standard Base64 and `encodeBase64Url` for a URL parameter. Read each format with its matching decoder."
+    ],
+    "expect": [
+      "Байты `FBFF` дают `+/8=` и `-_8`. Оба варианта восстанавливают `fbff`. Обычный декодер отклоняет URL-вариант, а `decodeHex` отклоняет нечётное число цифр.",
+      "Bytes `FBFF` produce `+/8=` and `-_8`. Both round-trip to `fbff`. The standard decoder rejects the URL form and `decodeHex` rejects an odd number of digits."
+    ],
+    "file": "recipe-core-encoding-test.te"
+  },
+  {
+    "module": "std/iterators",
+    "symbols": [
+      "filter",
+      "take",
+      "map",
+      "collect"
+    ],
+    "question": [
+      "Как остановить перебор после первых двух превышений порога?",
+      "How do I stop iterating after the first two readings above a threshold?"
+    ],
+    "answer": [
+      "Начните с `values()`. Отберите измерения выше 20, ограничьте поток через `take` и вычислите величину превышения. Соберите только нужные значения через `collect`.",
+      "Start from `values()`. Keep readings above 20, limit the stream with `take` and map each reading to the amount above the threshold. Materialize the result with `collect`."
+    ],
+    "expect": [
+      "Из `[17, 23, 19, 26, 41]` получаются `[3, 6]`. Третье превышение остаётся за пределами выборки. С лимитом `0` массив пуст.",
+      "The input `[17, 23, 19, 26, 41]` gives `[3, 6]`. The third high reading is outside the selection. A limit of `0` produces an empty array."
+    ],
+    "file": "recipe-core-iterators-test.te"
+  },
+  {
+    "module": "std/math",
+    "symbols": [
+      "gcd",
+      "isFinite",
+      "clamp",
+      "round",
+      "ceil"
+    ],
+    "question": [
+      "Как вычислить соотношение сторон и ограничить масштаб миниатюры?",
+      "How do I compute an aspect ratio and cap thumbnail scale?"
+    ],
+    "answer": [
+      "Разделите размеры на `gcd` для краткой записи пропорции. Проверьте конечность коэффициента и ограничьте его через `clamp`. Здесь ширина округляется до ближайшего пикселя, а под высоту резервируется целое число пикселей с округлением вверх.",
+      "Divide both dimensions by their `gcd` for the reduced ratio. Check that the scale is finite and cap it with `clamp`. Here the width rounds to the nearest pixel while height reserves enough whole pixels by rounding up."
+    ],
+    "expect": [
+      "Для `1920 × 1080` отношение равно `16:9`. При масштабе `0.333` получаются 639 и 360 пикселей. Коэффициент `1.5` ограничивается единицей, перепутанные границы дают ошибку.",
+      "The ratio for `1920 × 1080` is `16:9`. A scale of `0.333` yields 639 and 360 pixels. A value of `1.5` is capped at one and reversed bounds return an error."
+    ],
+    "file": "recipe-core-math-test.te"
+  },
+  {
+    "module": "std/path",
+    "symbols": [
+      "PathStyle",
+      "joinFor",
+      "normalizeFor",
+      "fileNameFor",
+      "extensionFor"
+    ],
+    "question": [
+      "Как разобрать путь Windows на другой операционной системе?",
+      "How do I parse a Windows path on another operating system?"
+    ],
+    "answer": [
+      "Передайте `PathStyle.Windows` во все операции над строкой пути. Соедините части через `joinFor` и отдельно вызовите `normalizeFor`, чтобы свернуть переход к родительскому каталогу.",
+      "Pass `PathStyle.Windows` to every string-path operation. Combine segments with `joinFor` and call `normalizeFor` separately to simplify the parent traversal."
+    ],
+    "expect": [
+      "Каталог `drafts` и переход `..` сокращаются. Имя файла равно `report.csv`, расширение включает точку `.csv`. Отдельная проверка `.env` в стиле POSIX возвращает `null`.",
+      "The `drafts` directory and `..` cancel out. The file name is `report.csv` and its extension includes the dot in `.csv`. A separate POSIX check for `.env` returns `null`."
+    ],
+    "file": "recipe-core-path-test.te"
+  },
+  {
+    "module": "std/pathlib",
+    "symbols": [
+      "Path.makeFor",
+      "Path.join",
+      "Path.withSuffix",
+      "Path.relativeTo",
+      "Path.text"
+    ],
+    "question": [
+      "Как построить относительный путь к JSON с описанием фотографии?",
+      "How do I build a relative path to a photo’s JSON sidecar?"
+    ],
+    "answer": [
+      "Сохраните каталог альбома в `Path`. Добавьте путь фотографии, замените расширение на `.json` и получите относительный путь через `relativeTo`. Все операции работают с именами без чтения диска.",
+      "Keep the album directory as a `Path`. Join the photo path, replace its suffix with `.json` and call `relativeTo`. These operations work on names without reading the disk."
+    ],
+    "expect": [
+      "В каталоге альбома результат равен `raw/sunset.json`. Исходный путь сохраняет `.jpg`. Суффикс без точки и попытка получить относительный путь к соседнему альбому дают ошибки.",
+      "Within the album the result is `raw/sunset.json`. The original photo retains `.jpg`. A suffix missing its dot and a path in a sibling album both fail."
+    ],
+    "file": "recipe-core-pathlib-test.te"
+  },
+  {
+    "module": "std/tuples",
+    "symbols": [
+      "get",
+      "set"
+    ],
+    "question": [
+      "Как изменить сумму в паре, сохранив валюту?",
+      "How do I change an amount in a pair while preserving its currency?"
+    ],
+    "answer": [
+      "В `main` передайте `auto` для вывода типов кортежа и константный индекс для выбора элемента. Прочитайте сумму через `get<auto, 0>`, примените скидку и запишите результат через `set<auto, 0>`.",
+      "On `main` pass `auto` to infer the tuple types and a constant index to select an element. Read the amount with `get<auto, 0>`, apply the discount and write it with `set<auto, 0>`."
+    ],
+    "expect": [
+      "Сумма меняется с `1200` на `1000`, валютой остаётся `EUR`. В Preview 6 обе функции дают ошибку при специализации. В обычной функции распакуйте `const [cents, currency] = price` и верните `(cents - 200, currency)`.",
+      "The amount changes from `1200` to `1000` and the currency stays `EUR`. Both functions fail specialization in Preview 6. In a regular function destructure `const [cents, currency] = price` and return `(cents - 200, currency)`."
+    ],
+    "file": "main/recipe-core-tuples-test.te"
+  },
+  {
+    "module": "std/records",
+    "symbols": [
+      "record"
+    ],
+    "question": [
+      "Как подготовить несколько вариантов настроек экспорта без ручного копирования полей?",
+      "How do I derive export presets without copying fields by hand?"
+    ],
+    "answer": [
+      "В `record!` задайте для каждого поля имя, метод изменения и начальное значение. Создайте исходную запись один раз и постройте независимые варианты через `withWidth` и `withFormat`.",
+      "In `record!` give each field a name, update method and default. Create the base record once and derive independent variants with `withWidth` and `withFormat`."
+    ],
+    "expect": [
+      "Миниатюра сохраняет PNG и получает ширину 320, баннер меняет формат на WebP при ширине 1200. У исходной записи остаются PNG и ширина 1200.",
+      "The thumbnail keeps PNG at width 320. The banner switches to WebP at width 1,200. The original remains PNG at width 1,200."
+    ],
+    "file": "recipe-core-records-test.te"
+  },
+  {
+    "module": "std/options",
+    "symbols": [
+      "andThen",
+      "unwrapOrElse",
+      "okOr"
+    ],
+    "question": [
+      "Как сохранить нулевую задержку и подставить значение по умолчанию только при необходимости?",
+      "How do I preserve a zero delay and apply a default only when needed?"
+    ],
+    "answer": [
+      "Свяжите отсутствующую настройку с проверкой через `andThen`. Для отрицательных чисел проверка возвращает `null`. Задайте ленивую замену через `unwrapOrElse`. Если значение обязательно, используйте `okOr`.",
+      "Feed the optional setting through `andThen`. Validation returns `null` for negative numbers. Supply a lazy default through `unwrapOrElse`, or use `okOr` when the setting is required."
+    ],
+    "expect": [
+      "Задержки `0` и `5` остаются без изменений. Отсутствующее или отрицательное значение заменяется на 30 секунд. Для обязательной настройки отсутствие даёт `Err`.",
+      "Delays of `0` and `5` remain unchanged. Missing and negative values fall back to 30 seconds. A missing required setting yields `Err`."
+    ],
+    "file": "recipe-core-options-test.te"
+  },
+  {
+    "module": "std/results",
+    "symbols": [
+      "andThen",
+      "map",
+      "mapErr",
+      "unwrapOrElse"
+    ],
+    "question": [
+      "Как показать причину отсутствия товара, сохранив ошибку загрузки?",
+      "How do I explain unavailable stock while preserving a lookup error?"
+    ],
+    "answer": [
+      "Передайте успешный ответ в `requireStock` через `andThen`. Сформируйте подписи для количества и ошибки через `map` и `mapErr`. В последней строке получите текст для показа.",
+      "Use `andThen` to pass a successful lookup to `requireStock`. Format the amount and the failure through `map` and `mapErr`. The last step produces the text to display."
+    ],
+    "expect": [
+      "Для пяти единиц получается `Available: 5`. Нулевой остаток даёт `Unavailable: sold out`, а сбой загрузки сохраняет причину `Unavailable: offline`.",
+      "Five units produce `Available: 5`. Zero stock yields `Unavailable: sold out` and a failed lookup retains the reason `Unavailable: offline`."
+    ],
+    "file": "recipe-core-results-test.te"
+  },
+  {
+    "module": "std/semver",
+    "symbols": [
+      "Version",
+      "maxSatisfyingText",
+      "formatVersion"
+    ],
+    "question": [
+      "Как выбрать самый свежий совместимый выпуск из несортированного списка?",
+      "How do I select the latest compatible release from an unsorted list?"
+    ],
+    "answer": [
+      "Передайте список версий и диапазон в `maxSatisfyingText`. Сначала обработайте ошибку разбора, затем различите найденный `Version` и `null`. Представление найденной версии получите через `formatVersion`.",
+      "Pass version strings and a range to `maxSatisfyingText`. Handle parse errors first, then distinguish a selected `Version` from `null`. Display the selection with `formatVersion`."
+    ],
+    "expect": [
+      "Для `>=1.8.0 <2.0.0` выбрана `1.10.0`. Выпуск `2.0.0` вне диапазона, а предварительная `1.11.0-beta.1` не подходит под это правило. Пустая выборка даёт `no match`, неверный диапазон даёт ошибку.",
+      "The range `>=1.8.0 <2.0.0` selects `1.10.0`. Release `2.0.0` is out of range and the rule excludes `1.11.0-beta.1`. No compatible version gives `no match`, while a malformed range returns an error."
+    ],
+    "file": "recipe-core-semver-test.te"
+  },
+  {
+    "module": "std/mem/shared",
+    "symbols": [
+      "share",
+      "alias",
+      "weakOf",
+      "sameIdentity",
+      "write",
+      "observe",
+      "isAlive"
+    ],
+    "question": [
+      "Как наблюдать за счётчиком, не продлевая время его жизни?",
+      "How do I observe a counter without keeping it alive?"
+    ],
+    "answer": [
+      "Создайте сильный дескриптор через `share` и второй для редактора через `alias`. Наблюдателю верните только `weakOf`. Перед чтением через `observe` предусмотрите случай, когда владельцев уже нет.",
+      "Use `share` for the owner and `alias` for the editor. Return only `weakOf` to the observer. When reading through `observe`, account for the last owner going away."
+    ],
+    "expect": [
+      "Изменение через редактор видно наблюдателю как `5`. После выхода из функции `isAlive` возвращает `false`, а `observe` даёт `null`.",
+      "After the edit, the observer sees `5`. Once the function returns, `isAlive` is `false` and `observe` yields `null`."
+    ],
+    "file": "recipe-core-mem-shared-test.te"
+  },
+  {
+    "module": "std/mem/pin",
+    "symbols": [
+      "Pin.make",
+      "PinPolicy",
+      "Pin.alias",
+      "Pin.write",
+      "Pin.samePin",
+      "Pin.aliases",
+      "Pin.unpin",
+      "Pin.read"
+    ],
+    "question": [
+      "Почему нельзя снять закрепление при наличии второго дескриптора?",
+      "Why does unpinning fail with a second handle?"
+    ],
+    "answer": [
+      "Создайте `Pin` с политикой `AllowUnpin` и передайте представлению явный `alias`. Обновите данные через основной дескриптор. Сравните попытку `unpin` с отдельным случаем, где дескриптор один.",
+      "Create a `Pin` with `AllowUnpin` and give the view an explicit `alias`. Update the value through the original handle. Compare `unpin` with a separate single-handle case."
+    ],
+    "expect": [
+      "Два дескриптора указывают на один объект. `unpin` потребляет основной дескриптор и возвращает ошибку, второй по-прежнему читает `15`. Для отдельного объекта с одним дескриптором снятие закрепления успешно.",
+      "Both handles refer to the same object. `unpin` consumes the original handle and returns an error. The second handle still reads `15`. A separate single-handle object unpins successfully."
+    ],
+    "file": "recipe-core-mem-pin-test.te"
+  },
+  {
+    "module": "std/mem/checked",
+    "symbols": [
+      "Provenance.make",
+      "CheckedRegion.make",
+      "CheckedRegion.slice",
+      "CheckedSlice.fill",
+      "CheckedSlice.store",
+      "CheckedSlice.at",
+      "CheckedRegion.invalidate"
+    ],
+    "question": [
+      "Как ограничить запись четырьмя байтами заголовка в общем буфере?",
+      "How do I restrict writes to a four-byte header in a larger buffer?"
+    ],
+    "answer": [
+      "Создайте область из 16 байтов и выделите для заголовка проверяемый срез длиной 4. Заполняйте его через `fill` и `store`. После окончания работы отзовите старые представления через `invalidate`.",
+      "Create a 16-byte region and take a checked four-byte slice for its header. Write through `fill` and `store`. Call `invalidate` to retire the old views when finished."
+    ],
+    "expect": [
+      "Байт с индексом `3` хранит `42`. Запись по индексу `4` отвергается, хотя в самой области место есть. После `invalidate` даже чтение индекса `3` даёт ошибку.",
+      "Byte `3` holds `42`. A write at index `4` fails despite space in the region. After `invalidate` even reading index `3` fails."
+    ],
+    "file": "recipe-core-mem-checked-test.te"
+  },
+  {
+    "module": "std/mem/alloc",
+    "symbols": [
+      "DomainId.of",
+      "AllocatorCapability.issue",
+      "AllocatorLimits.make",
+      "FixedAllocator.open",
+      "FixedAllocator.allocate",
+      "FixedAllocator.writeByte",
+      "FixedAllocator.readByte",
+      "FixedAllocator.used",
+      "FixedAllocator.release",
+      "FixedAllocator.isEmpty"
+    ],
+    "question": [
+      "Как ограничить число одновременно используемых временных буферов?",
+      "How do I limit the number of live scratch buffers?"
+    ],
+    "answer": [
+      "При открытии `FixedAllocator` укажите 64 байта общей ёмкости, 32 байта на блок, выравнивание до 8 и один активный блок. Запишите и прочтите байт, проверьте вторую выдачу и освободите первый блок.",
+      "Open a `FixedAllocator` with 64 bytes of capacity, a 32-byte block limit, alignment up to 8 and one live block. Write and read a byte, attempt a second allocation and release the original block."
+    ],
+    "expect": [
+      "После выделения 16 байтов чтение возвращает `42`. Ещё один блок на 8 байтов отклоняется из-за ограничения на число блоков. После `release` проверка `isEmpty` успешна.",
+      "After allocating 16 bytes, the read returns `42`. The live-block limit rejects another 8-byte allocation. After `release` the `isEmpty` check succeeds."
+    ],
+    "file": "recipe-core-mem-alloc-test.te"
+  }
+]

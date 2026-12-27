@@ -1,0 +1,18 @@
+import {
+    PathStyle,
+    extensionFor,
+    fileNameFor,
+    joinFor,
+    normalizeFor
+} from "std/path";
+import { expect } from "std/testing";
+
+test "read a Windows export path on any host" {
+    const style = PathStyle.Windows;
+    const target = joinFor("D:\\exports", "drafts\\..\\report.csv", style)?;
+    const clean = normalizeFor(target, style)?;
+    expect(clean).toBe("D:\\exports\\report.csv");
+    expect(fileNameFor(clean, style)? ?? "").toBe("report.csv");
+    expect(extensionFor(clean, style)? ?? "").toBe(".csv");
+    expect(extensionFor(".env", PathStyle.Posix)?).toBeNull();
+}

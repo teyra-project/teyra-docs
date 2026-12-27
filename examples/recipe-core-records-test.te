@@ -1,0 +1,19 @@
+import { record } from "std/records";
+import { expect } from "std/testing";
+
+record!{ record ExportOptions {
+    (format, withFormat): string = "png",
+    (width, withWidth): int = 1200
+} }
+
+test "derive two export presets from one default record" {
+    const original = new ExportOptions {};
+
+    const thumbnail = original.withWidth(320);
+    const banner = original.withFormat("webp");
+    expect(thumbnail.equals(ExportOptions.make("png", 320))).toBeTrue();
+    expect(banner.width).toBe(1200);
+    expect(banner.format).toBe("webp");
+    expect(original.copy() == original).toBeTrue();
+    expect(original.format).toBe("png");
+}

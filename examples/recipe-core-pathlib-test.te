@@ -1,0 +1,15 @@
+import { PathStyle } from "std/path";
+import { Path } from "std/pathlib";
+import { expect } from "std/testing";
+
+test "build a sidecar name relative to the album" {
+    const album = Path.makeFor("albums/june", PathStyle.Posix)?;
+    const photo = album.join("raw/sunset.jpg")?;
+    const sidecar = photo.withSuffix(".json")?;
+    const relative = sidecar.relativeTo(album)?;
+    expect(relative.text()).toBe("raw/sunset.json");
+    expect(photo.text()).toBe("albums/june/raw/sunset.jpg");
+    expect(photo.withSuffix("json")).toBeErr();
+    const other = album.join("../may/notes.json")?;
+    expect(other.relativeTo(album)).toBeErr();
+}

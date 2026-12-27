@@ -1,0 +1,23 @@
+import {
+    ceil,
+    clamp,
+    gcd,
+    isFinite,
+    round
+} from "std/math";
+import { expect } from "std/testing";
+
+test "find the original ratio and cap preview dimensions" {
+    const width = 1920;
+    const height = 1080;
+    const divisor = gcd(width, height)?;
+    expect(width / divisor).toBe(16);
+    expect(height / divisor).toBe(9);
+    const requested = 0.333;
+    expect(isFinite(requested)).toBeTrue();
+    const scale = clamp(requested, 0.1, 1.0)?;
+    expect(round(float(width) * scale)).toBe(639.0);
+    expect(ceil(float(height) * scale)).toBe(360.0);
+    expect(clamp(1.5, 0.1, 1.0)?).toBe(1.0);
+    expect(clamp(requested, 1.0, 0.1)).toBeErr();
+}

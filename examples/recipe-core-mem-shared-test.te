@@ -1,0 +1,28 @@
+import {
+    alias,
+    isAlive,
+    observe,
+    sameIdentity,
+    share,
+    weakOf,
+    write
+} from "std/mem/shared";
+import { expect } from "std/testing";
+
+fn watchCounter(): Weak<int> {
+    const owner = share(4);
+    const editor = alias(owner);
+    const observer = weakOf(owner);
+    expect(sameIdentity(owner, editor)).toBeTrue();
+    write(editor, count => {
+        count += 1;
+    });
+    expect(observe(observer, count => count) ?? -1).toBe(5);
+    return observer;
+}
+
+test "a weak observer does not keep a counter alive" {
+    const observer = watchCounter();
+    expect(isAlive(observer)).toBeFalse();
+    expect(observe(observer, count => count)).toBeNull();
+}

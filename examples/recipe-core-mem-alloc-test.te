@@ -1,0 +1,28 @@
+import {
+    AllocError,
+    AllocatorCapability,
+    AllocatorLimits,
+    DomainId,
+    FixedAllocator
+} from "std/mem/alloc";
+import { mapErr } from "std/results";
+import { expect } from "std/testing";
+
+fn useScratchBuffer(): Result<null, AllocError> {
+    const domain = DomainId.of (u64(1));
+    const permit = AllocatorCapability.issue(domain, u64(7));
+    const limits = AllocatorLimits.make(64, 32, 8, 1)?;
+    const pool = FixedAllocator.open(permit, limits)?;
+    const block = pool.allocate(16, 8)?;
+    pool.writeByte(block, 0, u8(42))?;
+    expect(pool.readByte(block, 0)?).toBe(u8(42));
+    expect(pool.used()).toBe(16);
+    expect(pool.allocate(8, 8)).toBeErr();
+    pool.release(block)?;
+    expect(pool.isEmpty()).toBeTrue();
+    return Ok(null);
+}
+
+test "a scratch buffer has a separate limit on live blocks" {
+    expect(mapErr(useScratchBuffer(), error => error.rule)).toBeOk();
+}

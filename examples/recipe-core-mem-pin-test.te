@@ -1,0 +1,17 @@
+import { Pin, PinPolicy } from "std/mem/pin";
+import { mapErr } from "std/results";
+import { expect } from "std/testing";
+
+test "a second handle blocks unpinning" {
+    const progress = Pin<int>.make(10, PinPolicy.AllowUnpin);
+    const view = progress.alias();
+    progress.write(value => {
+        value += 5;
+    });
+    expect(progress.samePin(view)).toBeTrue();
+    expect(progress.aliases()).toBe(2);
+    expect(progress.unpin()).toBeErr();
+    expect(view.read(value => value)).toBe(15);
+    const single = Pin<int>.make(20, PinPolicy.AllowUnpin);
+    expect(mapErr(single.unpin(), error => error.rule)).toBeOk();
+}
