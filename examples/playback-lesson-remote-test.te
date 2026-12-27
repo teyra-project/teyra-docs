@@ -1,0 +1,56 @@
+import { clone, read, share, write } from "std/memory";
+import { createScope, scoped } from "std/reactivity";
+import {
+    MediaCommand, MediaMetadata, MediaSessionBackend, MediaSessionPlatform,
+    mediaSessionController
+} from "std/system/media_session";
+import {
+    MediaRemoteBackend, MediaRemoteCommandEvent, MediaRemoteSource, mediaRemoteSurface
+} from "std/system/media_session/platform";
+import { expect } from "std/testing";
+
+fn button(command: MediaCommand, time: i64, target: i64): MediaRemoteCommandEvent {
+    return new MediaRemoteCommandEvent {
+        source: MediaRemoteSource.MPRIS, command: command,
+        receivedAtMillis: time, seekMillis: target, enabled: true
+    };
+}
+
+test "routing a button and accepting its command are separate outcomes" {
+    const track = new MediaMetadata {
+        title: "Walk", artist: "Recorder", album: null,
+        durationMillis: i64(90000), artworkUri: null
+    };
+    const publisher = new MediaSessionBackend {
+        publish: snapshot => Ok(null), clear: () => Ok(null)
+    };
+    const session = mediaSessionController(publisher, &track, i64(0))?;
+    const buttons = new MediaRemoteBackend {
+        install: (commands, sink) => Ok(u64(1)), remove: token => Ok(null)
+    };
+    const surface = mediaRemoteSurface(MediaSessionPlatform.Linux, clone(session),
+        buttons, [MediaCommand.Seek, MediaCommand.Next])?;
+
+    const accepted = share<bool[]>([]);
+    const scope = createScope();
+    scoped(&scope, () => {
+        surface.events().subscribe((outcome, context) => {
+            write(accepted, flags => { flags.push(outcome.accepted); });
+        });
+    });
+
+    surface.route(button(MediaCommand.Seek, 10, 45000))?;
+    surface.route(button(MediaCommand.Seek, 9, 1000))?;
+    surface.route(button(MediaCommand.Pause, 11, 0))?;
+    surface.route(button(MediaCommand.Seek, 12, 91000))?;
+    expect(surface.lastError() ?? "").toBe("media position exceeds its duration");
+    expect(session.snapshot().positionMillis).toBe(i64(45000));
+
+    surface.route(button(MediaCommand.Next, 13, 0))?;
+    expect(read(accepted, flags => clone(flags))).toEqual([true, false, false, false, true]);
+    expect(session.snapshot().metadata.title).toBe("Walk");
+    scope.dispose()?;
+    expect(surface.close()?).toBeTrue();
+    expect(surface.route(button(MediaCommand.Next, 14, 0))).toBeErr();
+    expect(session.close()?).toBe(1);
+}

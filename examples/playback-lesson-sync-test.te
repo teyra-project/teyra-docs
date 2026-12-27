@@ -1,0 +1,25 @@
+import { AudioPlaybackSnapshot, AudioPlaybackState } from "std/media/audio/player";
+import { videoClock, VideoFrameAction } from "std/media/video/clock";
+import { expect } from "std/testing";
+
+test "an audio anchor maps a video frame to host time" {
+    const heard = new AudioPlaybackSnapshot {
+        state: AudioPlaybackState.Playing, positionMillis: 1250, durationMillis: 90000
+    };
+    const hostMicros = i64(8000000);
+    const mediaMicros = i64(heard.positionMillis) * i64(1000);
+    let clock = videoClock(i64(0), hostMicros)?;
+    clock.setPaused(false, hostMicros)?;
+    const before = clock.generation();
+    clock.anchorAudio(before, mediaMicros, hostMicros)?;
+
+    const later = hostMicros + i64(50000);
+    const frame = clock.schedule(before, i64(1300000), later, i64(5000))?;
+    expect(frame.action).toBe(VideoFrameAction.Present);
+    expect(clock.position(later)? / i64(1000)).toBe(i64(1300));
+
+    const targetMillis = i64(45000);
+    clock.seek(targetMillis * i64(1000), later)?;
+    expect(clock.anchorAudio(before, mediaMicros, later)).toBeErr();
+    expect(clock.position(later)? / i64(1000)).toBe(targetMillis);
+}

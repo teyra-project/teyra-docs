@@ -1,0 +1,70 @@
+import { eprint, print } from "std/io";
+import { args } from "std/process";
+
+@cfg(os == "linux") {
+    import { clone } from "std/memory";
+    import {
+        MediaCommand, MediaMetadata, MediaSessionController, MediaSessionPlatform,
+        mediaSessionController
+    } from "std/system/media_session";
+    import {
+        linuxMediaClose, linuxMediaPublisher, linuxMediaPump, linuxMediaRemoteBackend,
+        linuxMediaRemoteLastError
+    } from "std/system/media_session/linux";
+    import { mediaRemoteSurface } from "std/system/media_session/platform";
+    import { sleep } from "std/tasks";
+
+    async fn poll(session: MediaSessionController): Result<null, string> {
+        session.pause()?;
+        for (let tick = 0; tick < 200; tick += 1) {
+            const count = linuxMediaPump()?;
+            match linuxMediaRemoteLastError() {
+                error: string => { return Err(error); },
+                null => {}
+            }
+            if count > 0 { print(session.snapshot().positionMillis); }
+            await sleep(50);
+        }
+        return Ok(null);
+    }
+
+    async fn serve(): Result<null, string> {
+        const name = "TeyraLesson";
+        const track = new MediaMetadata {
+            title: "MPRIS demo", artist: "Teyra", album: null,
+            durationMillis: i64(90000), artworkUri: null
+        };
+        const publisher = linuxMediaPublisher(&name)?;
+        defer { const _ = linuxMediaClose(); }
+        const buttons = linuxMediaRemoteBackend(&name)?;
+        const session = mediaSessionController(publisher, &track, i64(45000))?;
+        const surface = mediaRemoteSurface(MediaSessionPlatform.Linux, clone(session),
+            buttons, [MediaCommand.Play, MediaCommand.Pause, MediaCommand.Seek])?;
+
+        const result = await poll(clone(session));
+        const removed = surface.close();
+        const cleared = session.close();
+        result?;
+        removed?;
+        cleared?;
+        return Ok(null);
+    }
+} else {
+    async fn serve(): Result<null, string> => Err("Linux session bus required");
+}
+
+async fn run(): Result<null, string> {
+    const flags = args()?;
+    if flags.length != 1 || flags[0] != "--serve" {
+        print("Pass --serve on Linux to publish a temporary MPRIS session");
+        return Ok(null);
+    }
+    return await serve();
+}
+
+async fn main(): int {
+    match await run() {
+        Ok(_) => { return 0; },
+        Err(message) => { eprint(message); return 1; }
+    }
+}

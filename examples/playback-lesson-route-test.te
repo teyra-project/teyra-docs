@@ -1,0 +1,26 @@
+import { clone } from "std/memory";
+import {
+    AudioRoute, AudioRouteKind, PlaybackState, applyAudioRouteChange, audioRouteSnapshot
+} from "std/system/media_session";
+import { expect } from "std/testing";
+
+fn output(id: string, kind: AudioRouteKind): AudioRoute {
+    return new AudioRoute {
+        identifier: id, name: id, kind: kind,
+        output: true, input: false, available: true
+    };
+}
+
+test "unplugging headphones only interrupts active playback" {
+    const phones = audioRouteSnapshot(
+        [output("phones", AudioRouteKind.Headphones)], "phones", null)?;
+    const speaker = audioRouteSnapshot(
+        [output("built-in", AudioRouteKind.Speaker)], "built-in", null)?;
+
+    const change = applyAudioRouteChange(&phones, clone(speaker), PlaybackState.Playing)?;
+    expect(change.defaultOutputChanged).toBeTrue();
+    expect(change.interrupted).toBeTrue();
+    const paused = applyAudioRouteChange(&phones, speaker, PlaybackState.Paused)?;
+    expect(paused.defaultOutputChanged).toBeTrue();
+    expect(paused.interrupted).toBeFalse();
+}
