@@ -1,28 +1,52 @@
 # Teyra Docs
 
-The bilingual website at [movpushmov.dev/teyra-language](https://movpushmov.dev/teyra-language/). The landing is in `landing/`, the book and SDK recipes are in `docs/`, and their shared Teyra samples are in `examples/`.
+The [bilingual site](https://movpushmov.dev/teyra-language/) combines the landing page in `landing/`, the book and SDK guides in `docs/`, and shared Teyra programs in `examples/`.
+
+## Build and check the site
+
+Use Node.js 20.11 or newer and pnpm. Run these commands at the repository root.
 
 ~~~sh
 pnpm install --frozen-lockfile
 pnpm run build
 pnpm run check
-TEYRA=/path/to/teyra pnpm run check:examples
 ~~~
 
-Use `pnpm run dev` to work on the documentation and `pnpm run preview` to serve the built site. Deploy `dist/` under `/teyra-language/`. The release server provides `install.sh`, `install.ps1`, and `releases/` separately.
+After installation the site builds offline from the saved SDK data in `data/`. The check runs reference tests, checks API coverage and inspects the generated site in `dist/`. Rebuild after editing the source. Use `pnpm run dev` while writing and `pnpm run preview` to serve the build under `/teyra-language/`. The release server supplies `install.sh`, `install.ps1` and `releases/` separately.
+
+## Verify the book
+
+Use a desktop Teyra compiler with its matching standard library and native toolchain. These shell examples assume sibling directories for a built `main` checkout and an unpacked `v0.106.0-preview.6` release. Adjust the paths for your machine.
+
+~~~sh
+MAIN=../teyra/bin/teyra
+PREVIEW=../teyra-preview/bin/teyra
+
+TEYRA="$MAIN" pnpm run run:examples
+TEYRA="$MAIN" pnpm run check:book-tools --suite-coverage
+TEYRA="$MAIN" pnpm run check:examples workshop-
+
+TEYRA="$PREVIEW" pnpm run run:examples --preview
+TEYRA="$PREVIEW" pnpm run check:book-tools
+TEYRA="$PREVIEW" pnpm run check:examples --preview workshop-
+~~~
+
+- `run:examples` builds and runs an explicit list of local programs. It checks stdout, stderr and exit status. To run one exercise, append a name such as `workshop-await`.
+- `check:book-tools` runs the project, diagnostics, formatting, test, coverage, graph, index and IR exercises in a temporary directory. It checks the LSP handshake when `teyra-lsp` is installed. Preview 6 needs separate coverage reports. Add `--suite-coverage` on `main` to check the merged report too.
+- `check:examples` type-checks programs and runs files containing tests with `--memory-check`. Remove `workshop-` for the full collection. Use `--skip-providers` to omit provider examples.
+
+`TEYRA` selects the executable and defaults to `teyra` on `PATH`. The `--preview` flag on the example scripts skips `examples/main/`. Each script works on temporary copies.
 
 ## Refresh the SDK reference
 
-The site builds offline from `data/sdk-api.json.gz`. To update it, verify and unpack the published Preview for your host and use a compiler checkout containing that release tag and the local `main` branch.
+Only run this when updating the saved data. The compiler repository must contain the local `main` branch and the Preview tag. Verify the unpacked release first. Use a compiler built from the same `main` revision for all three steps.
 
 ~~~sh
-node scripts/sdk/refresh.mjs /path/to/teyra /path/to/preview/bin v0.106.0-preview.6
+TEYRA="$MAIN" pnpm run refresh:api ../teyra ../teyra-preview/bin v0.106.0-preview.6
+TEYRA="$MAIN" pnpm run check:calls --write
+TEYRA="$MAIN" pnpm run refresh:examples ../teyra
 pnpm run build
 pnpm run check
 ~~~
 
-Append `--working-tree` to the refresh command to preview uncommitted SDK changes. It reads the local standard library, native packages and export catalog, and still builds the parser from `main` in a temporary directory. Unpublished declarations are marked as local and have no source link.
-
-The standard library reference lists the current modules and exports. It uses the selected Preview to mark declarations that are available only in newer sources. Removed names do not reappear in search when an older Preview is used.
-
-The refresh verifies every bundled standard module against its manifest, parses both versions with Teyra's own parser, and reports the modules whose source or availability differs. It also includes native packages from each version's manifest. Review any missing declarations reported by the refresh before updating the saved reference.
+These commands regenerate the export catalog, call checks and examples from SDK tests. Review the changed declarations and update the bilingual descriptions in `data/notes/`. For a temporary comparison of uncommitted SDK edits, `refresh:api` accepts `--working-tree`. Repeat the committed refresh before tracing examples, which require a Git revision.

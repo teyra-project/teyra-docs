@@ -21,9 +21,9 @@ const price = 'tests/prices-test.te';
 const calendar = 'tests/calendar-property-test.te';
 let commands = 0;
 
-function run(argv, { status = 0, input, optionalLsp = false } = {}) {
+function run(argv, { cwd = work, status = 0, input, optionalLsp = false } = {}) {
   const result = spawnSync(compiler, argv, {
-    cwd: work, input, encoding: 'utf8', timeout: 180000, maxBuffer: 8 * 1024 * 1024,
+    cwd, input, encoding: 'utf8', timeout: 180000, maxBuffer: 8 * 1024 * 1024,
     env: { ...process.env, TEYRA_BUILD_WORKER: 'off', TMPDIR: work, TEMP: work, TMP: work, NO_COLOR: '1' },
   });
   if (result.error) throw result.error;
@@ -34,13 +34,13 @@ function run(argv, { status = 0, input, optionalLsp = false } = {}) {
   }
   assert.equal(result.status, status, 'teyra ' + argv.join(' ') + '\n' + output);
   commands++;
-  return optionalLsp ? result.stdout : output;
+  return optionalLsp || argv[0] === 'run' ? result.stdout : output;
 }
 
 function checkSource() {
   assert.match(run(['check', entry]), /checked .*main\.te/);
   run(['check', entry, '--target', 'x86_64-unknown-linux-gnu']);
-  assert.match(run(['run', entry, '--memory-check']), /^Inbox\r?\nReady\r?$/m);
+  assert.equal(run(['run', entry, '--memory-check']).replaceAll('\r\n', '\n'), 'Inbox\nReady\n');
   const original = text(entry);
   assert.match(run(['fmt', entry, '--check'], { status: 1 }), /would reformat/);
   assert.equal(text(entry), original);
@@ -50,6 +50,52 @@ function checkSource() {
   assert.match(run(['lint', entry, '--max-line-length', '30'], { status: 1 }),
     /main\.te:1:31: \[max-line-length\] line has 31 columns \(maximum 30\)/);
   console.log('Checked types, formatting and the line-length diagnostic.');
+}
+
+function checkExercises() {
+  // Start each deliberate mistake from the published source, including the
+  // two independent edits to the same macro invocation file.
+  const exercises = [
+    ['const-generics.te', 'first<int, 2>', 'first<int, 3>', /fixed array expects 3 elements, found 2/],
+    ['workshop-await.te', '(await pending)?', 'await pending', /expected int, found Result<int, string>/],
+    ['checked-macros.te', 'then "yes" otherwise', 'then "yes" else', /token rule does not match this input/],
+    ['checked-macros.te', 'increment, 41', 'increment, "41"', /expected int, found string/],
+  ];
+  for (const [name, before, after, diagnostic] of exercises) {
+    const original = readFileSync(join(examples, name), 'utf8');
+    assert.equal(original.split(before).length, 2, 'Expected one ' + before + ' in ' + name);
+    writeFileSync(file(name), original.replace(before, after));
+    assert.match(run(['check', name], { status: 1 }), diagnostic);
+  }
+  console.log('Checked the fixed array, await and macro diagnostics.');
+}
+
+function checkProject() {
+  run(['create', 'parcel', '--type', 'cli']);
+  const cwd = file('parcel');
+  const manifest = json('parcel/project.json');
+  assert.equal(manifest.entry, 'src/main.te');
+  assert.equal(manifest.targets.local, 'host');
+  manifest.entry = 'src/target.te';
+  manifest.targets.linux = 'x86_64-unknown-linux-gnu';
+  writeFileSync(file('parcel/project.json'), JSON.stringify(manifest));
+
+  const target = join(cwd, manifest.entry);
+  const source = readFileSync(join(examples, 'workshop-target.te'), 'utf8');
+  writeFileSync(target, source);
+  const report = run(['check', '--all-targets'], { cwd });
+  for (const profile of ['local', 'linux']) {
+    assert(report.includes('target.te [' + profile + ']'), report);
+  }
+  assert.match(run(['run', 'src/main.te'], { cwd }), /^Hello from parcel!\r?\n$/);
+  assert.equal(json('parcel/project.json').entry, manifest.entry);
+
+  const wrong = source.replace('=> "linux"', '=> 123');
+  assert.notEqual(wrong, source);
+  writeFileSync(target, wrong);
+  const failure = run(['check', '--all-targets'], { cwd, status: 1 });
+  assert.match(failure, /target\.te:\d+:\d+: return value has an incompatible type/);
+  console.log('Checked the project entry, explicit file override and a Linux-only type error.');
 }
 
 function checkTests() {
@@ -166,6 +212,8 @@ try {
   copyFileSync(join(examples, 'owned-fields.te'), file(entry));
   for (const path of [price, calendar]) copyFileSync(join(examples, basename(path)), file(path));
   checkSource();
+  checkExercises();
+  checkProject();
   checkTests();
   checkCoverage();
   checkArtifacts();
