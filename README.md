@@ -14,6 +14,8 @@ pnpm run check
 
 After installation the site builds offline from the saved SDK data in `data/`. The check runs reference tests, checks API coverage and inspects the generated site in `dist/`. Rebuild after editing the source. Use `pnpm run dev` while writing and `pnpm run preview` to serve the build under `/teyra-language/`. The release server supplies `install.sh`, `install.ps1` and `releases/` separately.
 
+Local builds and Git commits do not update the public site. After deploying the validated static files, keep the same `dist/` and run `pnpm run check:public`. This command makes read-only HTTPS requests for both languages, the API search data and the sitemap. It compares the response bytes with the local build and reports stale pages even if the server returns HTTP 200. Append any changed routes, for example `pnpm run check:public sdk/system/sensors/ en/sdk/system/sensors/`. The release server has its own checks for the installer and binaries.
+
 ## Look up an SDK declaration offline
 
 Search the saved SDK data without building the site or running Teyra. Use `module#name` for an exact export, a module path for its declarations, or a free query for names, signatures and descriptions. Preserve case when names differ only in capitalization. For example, `std/bytes#byteParts` selects the function and `std/bytes#ByteParts` selects the struct. Quote queries that contain spaces or parentheses.
