@@ -17,6 +17,7 @@
     "lookup:api": "node scripts/sdk/lookup.mjs",
     "test:api": "node --test scripts/sdk/tests/*.test.mjs",
     "check:calls": "node scripts/sdk/check-calls.mjs",
+    "check:typed": "node scripts/sdk/check-typed.mjs",
     "refresh:api": "node scripts/sdk/refresh.mjs",
     "refresh:examples": "node scripts/sdk/trace-tests.mjs",
     "activate:api": "node scripts/sdk/activate-snapshot.mjs"

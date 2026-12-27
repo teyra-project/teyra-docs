@@ -123,7 +123,10 @@ for (const canonical of expected) {
     fragments.set(resolve(dist, path, 'index.html'), anchors);
     assert(anchors.size === ids.length, 'Duplicate API anchor in ' + canonical);
     assert(search.every(([, , anchor]) => anchors.has(anchor)), 'Missing API anchor in ' + canonical);
-    const calls = module.api.flatMap(it => it.variants.filter(isFunction)).length;
+    const signatures = module.api.flatMap(it => it.variants.filter(isFunction));
+    const calls = signatures.length;
+    const typed = signatures.filter(v => !v.call.native).length;
+    assert(body.split('class="typed"').length - 1 === typed, 'Incomplete typed examples in ' + canonical);
     for (const item of module.api) for (const v of item.variants) {
       assert(anchors.has(variantId(module, item, v)), 'Missing overload in ' + canonical + '#' + item.name);
     }

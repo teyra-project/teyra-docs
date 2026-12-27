@@ -72,7 +72,10 @@ test('specialized type probes and imports follow the public API', () => {
   const entry = call('std/text', 'graphemeCount');
   assert.match(probeSource([entry.probe]), /import \{ graphemeCount \} from "std\/text";/);
   assert.match(probeSource([entry.probe]), /fn main\(\) \{\}/);
-  assert.equal(typedSample(call('std/types', 'mapRecord').probe), undefined);
+  const mapper = typedSample(call('std/types', 'mapRecord').probe);
+  assert.match(mapper, /struct ItemRecord/);
+  assert.match(mapper, /fn IdentityMapper\.map/);
+  assert.match(mapper, /mapRecord<ItemRecord, ItemRecord, IdentityMapper>/);
   assert.equal(typeOf(entry.m, entry.v, 'TextBuilder')[0], 'std/text');
   assert.equal(typeOf(entry.m, entry.v, 'NotAnExport'), null);
 });
@@ -277,4 +280,17 @@ test('search supports every dotted module and every case collision in the real c
       assert.equal(hit?.[1], name, query);
     }
   }
+});
+
+test('typed examples define their record shapes and require real transport contracts', () => {
+  const field = typedSample(call('std/forms', 'RecordForm.setValues').probe);
+  assert.match(field, /struct ProfileFields \{\n    id: Field<string>;/);
+  assert.match(field, /struct ProfileValues \{\n    id: string;/);
+  const transport = typedSample(call('std/mail', 'smtpSend').probe);
+  assert.match(transport, /import \{.*SmtpTransport.*\} from "std\/mail";/);
+  assert.match(transport, /fn example<T: SmtpTransport>\(/);
+  assert.match(transport, /smtpSend<T>\(transport, clientName, envelope\)/);
+  for (const source of [field, transport]) assert.doesNotMatch(source, /Demo[A-Z]|panic\(|type check only/);
+  assert.throws(() => typedSample({ name: 'x', source: 'fn checkx(s: DemoFutureFixture) {}', imports: [] }),
+    /No reader example/);
 });

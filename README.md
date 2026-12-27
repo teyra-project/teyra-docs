@@ -65,12 +65,15 @@ Only run this when updating the saved data. The compiler repository must contain
 TEYRA="$MAIN" pnpm run refresh:api ../teyra ../teyra-preview/bin v0.106.0-preview.6
 TEYRA="$MAIN" pnpm run check:calls --write
 TEYRA="$MAIN" pnpm run refresh:examples ../teyra
+TEYRA_DOC_DATA="$PWD/data/next" TEYRA="$MAIN" pnpm run check:typed
 pnpm run activate:api
 pnpm run build
 pnpm run check
 ~~~
 
 The first three commands write to `data/next/`. You can run the call checks and test tracing in parallel after the catalog finishes. Use a separate absolute `TEYRA_DOC_DATA` path per candidate to run two updates at once. Use the same path for all three commands and for `activate:api`. Leave that variable unset in a reader's shell.
+
+`check:calls` instantiates the public API using concrete types, including test implementations of transport interfaces. `check:typed` separately compiles the exact expanded snippets shown to readers, one file per example with an empty `main`. By default it covers the cases where the two sources differ because the page defines a record or takes a transport as a generic parameter. Append `std/forms std/mail` to select modules or `--all` to check every expanded snippet. Set `JOBS=4` to limit parallelism. Native callbacks require a host and only have an argument-order example.
 
 Review the changed declarations and update the bilingual descriptions in `data/notes/`. To inspect one candidate before activation, run `TEYRA_DOC_DATA="$PWD/data/next" node scripts/sdk/check-reference.mjs`. The same override works for the offline lookup and site build. For an uncommitted comparison, `refresh:api` accepts `--working-tree`. Repeat the committed refresh before collecting test examples.
 

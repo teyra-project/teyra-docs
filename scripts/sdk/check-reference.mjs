@@ -8,7 +8,7 @@ const catalog = await readCatalog();
 const rules = readNotes();
 const { calls, described, signatures, missing, unused, origins } = coverage(catalog, rules);
 const counts = { modules: catalog.modules.length, declarations: 0, names: 0, origins, calls, described,
-  signatures, overloads: 0, concrete: 0, fromTests: 0, linkedTypes: 0 };
+  signatures, overloads: 0, concrete: 0, hostCallbacks: 0, fromTests: 0, linkedTypes: 0 };
 for (const { key, ru, en, at } of rules.values()) {
   for (const [locale, text] of Object.entries({ ru, en })) {
     assert.equal(text.split('`').length % 2, 1, 'Unpaired inline code at ' + at);
@@ -44,7 +44,14 @@ for (const m of catalog.modules) {
       assert(note.ru && note.en && !/\{(?:module|owner)\}/.test(note.ru + note.en), key);
       assert(plan.inputs.every(p => p.type && p.name && modes.has(p.mode)), key);
       if (sample) counts.fromTests++;
-      if (!v.call.native && typedSample(probe)) counts.concrete++;
+      if (v.call.native) {
+        counts.hostCallbacks++;
+      } else {
+        const source = typedSample(probe);
+        assert(source && /\bfn example[<(]/.test(source), 'Missing complete example for ' + key);
+        assert(!/\bDemo[A-Z]|type check only/.test(source), 'Internal fixture in ' + key);
+        counts.concrete++;
+      }
       const find = context.lookup('en', m, v);
       for (const token of new Set(v.signature.match(/\b[A-Z]\w*\b/g))) {
         if (find(token)) counts.linkedTypes++;
@@ -52,6 +59,7 @@ for (const m of catalog.modules) {
     }
   }
 }
+assert.equal(counts.concrete + counts.hostCallbacks, counts.calls);
 console.log('Verified SDK ' + catalog.revision.slice(0, 12) + ' against ' + catalog.version, counts);
 console.log('teyra check accepted ' + context.checks.checked + ' calls. Test snippets came from ' +
   context.programs.checked + ' successfully checked files.');

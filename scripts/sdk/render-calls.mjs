@@ -116,17 +116,56 @@ export function prepare(catalog, link) {
   return { data, programs, info, checks, lookup, byPath: new Map(catalog.modules.map(m => [m.path, m])) };
 }
 
+// Provide the declarations needed by the reader. The compiler's structural
+// test fixtures can contain artificial transports and must stay out of docs.
+const recordExamples = {
+  DemoForm: ['ProfileValues', 'struct ProfileValues {\n    id: string;\n}'],
+  DemoFields: ['ProfileFields', 'struct ProfileFields {\n    id: Field<string>;\n}'],
+  DemoErrors: ['ProfileErrors', 'struct ProfileErrors {\n    id: string[];\n}'],
+  DemoEditors: ['ProfileEditors', 'struct ProfileEditors {\n    id: Editor;\n}'],
+  DemoRecord: ['ItemRecord', '@derive(Schema)\nstruct ItemRecord {\n    id: int;\n}'],
+  DemoRow: ['ProductRow', 'entity ProductRow {\n    id: int;\n    label: string;\n}'],
+  DemoView: ['Identifiable', 'interface Identifiable {\n    identity(self: &Self): int;\n}\n\n' +
+    'export fn ItemRecord.identity(self: &Self): int => self.id;'],
+  DemoMapper: ['IdentityMapper', 'struct IdentityMapper {}\n\n' +
+    'export fn IdentityMapper.map(self: &Self, value: &int): int => value;'],
+  DemoZipper: ['SumMapper', 'struct SumMapper {}\n\n' +
+    'export fn SumMapper.map(self: &Self, a: &int, b: &int): int => a + b;'],
+};
+const transports = new Set(['Smtp', 'Pop3', 'Imap', 'Mysql', 'FtpControl', 'FtpData']);
+
 export function typedSample(probe) {
-  // This view only uses real types. Compiler-only structural witnesses and
-  // fixtures never appear in the reader's example.
-  if (/\bDemo[A-Z]/.test(probe.source)) return;
   const imports = new Map();
+  const include = (path, name) => {
+    if (!imports.has(path)) imports.set(path, new Set());
+    imports.get(path).add(name);
+  };
   for (const [local, [path, name]] of probe.imports) {
-    if (!imports.has(path)) imports.set(path, []);
-    imports.get(path).push(name === local ? local : name + ' as ' + local);
+    if (name === 'MysqlTransportFailure' && !probe.source.includes(name)) continue;
+    include(path, name === local ? local : name + ' as ' + local);
   }
-  const lines = [...imports].map(([path, names]) => 'import { ' + names.join(', ') + ' } from "' + path + '";');
-  let signature = probe.source.replace('check' + probe.name, 'example');
+  const declarations = [], generics = [];
+  let source = probe.source;
+  for (const token of new Set(source.match(/\bDemo[A-Z]\w*/g))) {
+    const record = recordExamples[token];
+    if (record) {
+      declarations.push(record[1]);
+      source = source.replaceAll(token, record[0]);
+      continue;
+    }
+    const contract = token.match(/^Demo(\w+)Transport$/)?.[1];
+    if (!transports.has(contract)) throw new Error('No reader example for ' + token);
+    const type = contract === 'FtpControl' ? 'Control' : contract === 'FtpData' ? 'Data' : 'T';
+    const name = contract + 'Transport';
+    include(contract === 'Mysql' ? 'std/db/mysql' : probe.module, name);
+    generics.push(type + ': ' + name);
+    source = source.replaceAll(token, type);
+  }
+  const lines = [...imports].map(([path, names]) => 'import { ' + [...names].join(', ') + ' } from "' + path + '";');
+  for (const declaration of declarations) lines.push('', declaration);
+  const inputs = generics.length ? '<' + generics.join(', ') + '>' : '';
+  let signature = source.replace('check' + probe.name, 'example' + inputs);
+
   if (/^.{96}/.test(signature)) {
     const start = signature.indexOf('(');
     const end = signature.indexOf(' {\n');
@@ -195,7 +234,7 @@ export function renderCall(locale, m, item, v, catalog, context) {
   if (hints.length) parts.push('<p class="api-origin">' + hints.join(' ') + '</p>');
   if (!checked) parts.push('<p class="warning">' + t.retry + '</p>');
   const full = checked && !call.native && typedSample(probe);
-  if (full && (p.inputs.length || p.wait || p.error || parameters.length)) {
+  if (full) {
     parts.push('<details class="typed"><summary>' + t.full + '</summary>' + codeBlock(full, locale, t.full) + '</details>');
   }
   if (sample) {
