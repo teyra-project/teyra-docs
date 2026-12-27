@@ -1,0 +1,28 @@
+import { Map } from "std/maps";
+import { expect } from "std/testing";
+
+type Rate = int | string;
+
+fn isAmount(rate: &Rate): rate is exactly int => rate is int;
+
+fn delivery(rate: Rate, prices: &Map<string, int>, fallback: int): int {
+    if isAmount(rate) {
+        return rate;
+    }
+
+    if rate in prices {
+        return prices.get(rate);
+    }
+
+    return fallback;
+}
+
+test "a free pickup and an unknown service have different prices" {
+    let prices = Map<string, int>.make();
+    prices.set("pickup", 0);
+    prices.set("courier", 350);
+    expect(delivery(150, prices, 500)).toBe(150);
+    expect(delivery("pickup", prices, 500)).toBe(0);
+    expect(delivery("courier", prices, 500)).toBe(350);
+    expect(delivery("express", prices, 500)).toBe(500);
+}

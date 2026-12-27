@@ -64,8 +64,22 @@ Here `samples: int[]` is passed by value. The structural pattern for a dynamic a
 | `samples.at(-1)` in `last` | `Result<int, BoundsError>` | You can handle `Err` |
 | `samples.at(-1)` in `lastOr` | `int` | An empty array has already returned the fallback |
 
-With `at`, index `-1` counts from the end. After the early return in `lastOr`, the length is at least one. The compiler uses that guarantee to produce an `int` directly. Remove the length check and the result no longer matches the declared type. Zero at the end of the array is a real reading. Only missing data selects the fallback `-1`.
+With `at`, index `-1` counts from the end. The [`toBeErr()`](/en/sdk/api/std/testing/#item-Expectation.toBeErr) assertion verifies that `last(empty)` returns an error. After the early return in `lastOr`, the length is at least one. The compiler uses that guarantee to produce an `int` directly. Remove the length check and the result no longer matches the declared type. Zero at the end of the array is a real reading. Only missing data selects the fallback `-1`.
 
-A similar rule applies to maps. Inside `if key in values`, calling [`values.get(key)`](/en/sdk/api/std/maps/#item-Map.get) on a `Map<string, int>` produces an `int`. Changing the collection or key can invalidate an earlier check. Repeat it before reading.
+## 6. Look up a rate by amount or name
+
+Return to [order totals](/en/book/basics/). Delivery is now specified either as an amount or as a service name. Give the union `int | string` the name `Rate`. Free pickup must cost zero. The shop has set a fallback price of 500 for an unknown service.
+
+<<< @/../examples/learn-lookup-test.te{te}
+
+Run `teyra test learn-lookup-test.te`. The [`Map.make`](/en/sdk/api/std/maps/#item-Map.make) method creates an empty map and [`set`](/en/sdk/api/std/maps/#item-Map.set) associates a string key with an integer price.
+
+The function `isAmount` is a named predicate. In the signature `rate is exactly int`, the word `exactly` means the check succeeds for every integer and only for integers. The compiler checks that promise against the function body.
+
+- Inside `if isAmount(rate)`, the type of `rate` is `int`. The function returns the price immediately.
+- After that branch only `string` remains. Try removing `exactly` from the signature. The negative answer now leaves the type open and the compiler rejects the lookup by string key.
+- Testing `rate in prices` confirms that the key exists in the `Map<string, int>`. Inside the branch [`prices.get(rate)`](/en/sdk/api/std/maps/#item-Map.get) therefore produces an `int`. Without the check it could also return `null`. Check again after changing the map or key.
+
+**Practice.** Restore `exactly` and add [`prices.delete("courier");`](/en/sdk/api/std/maps/#item-Map.delete) at the end of the test. Check that `delivery("courier", prices, 500)` now returns 500 and pickup remains free.
 
 [BoundsError fields](/en/sdk/api/std/collections/#item-BoundsError) · [Ownership and references](/en/book/ownership/) · [Handling Result](/en/book/errors/)
