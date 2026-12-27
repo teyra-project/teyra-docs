@@ -7,6 +7,7 @@ import { basename, join, resolve } from 'node:path';
 // window, contact a service, request device access or expect an application host.
 const programs = {
   hello: 'Hello, Teyra!',
+  'read-api': '3\nwinter.jpg\n2\n2026',
   events: '42',
   basics: 'Notebook\n1000',
   'modules/main': 'Hello, Teyra!',

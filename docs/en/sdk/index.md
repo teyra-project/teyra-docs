@@ -13,9 +13,23 @@ This reference describes `main` <code>{{ data.revision || 'local' }}</code> and 
 
 - **Signature** shows which inputs the function owns, what it borrows and what it returns. The [references chapter](/en/book/references/) explains `&` and `&mut`.
 - **Call** shows how to write an expression. Supply variables such as `request` and `session` from your program. Expand the full example for types and imports.
-- **Test** shows a usage scenario. Run standalone `test` blocks with `teyra test file.te`. Run examples containing `fn main` with `teyra run file.te`.
+- **Example with typed inputs** gives the imports and a function called `example`. You can copy it into your project and call it with your own data. For native callbacks, the reference only shows argument order because the host supplies the context.
+- **From the SDK tests** shows an excerpt with a file name and line number. Some variables belong to the surrounding test. Run standalone `test` blocks from the guides with `teyra test file.te`.
 
 Type checking does not grant device access or install system libraries. The guides point out when you need a driver, service, model or hardware permission.
+
+::: details Choose an overload and run an example
+
+[Search for `std/text#split`](/en/sdk/api/?q=std%2Ftext%23split) to find the function that splits a string into parts. Both [overloads of `split`](/en/sdk/api/std/text/#item-split) return `string[]`. Use the third parameter, `limit`, when you only need the first few parts.
+
+Save this code in `read-api.te` and run `teyra run read-api.te`.
+
+<<< @/../examples/read-api.te{te}
+
+The first call returns three parts, ending with `winter.jpg`. The second stops after two parts, ending with `2026`. Change `2` to `3` and read `prefix[2]`. Array indices start at zero.
+
+For an exact match, search for [`std/text#split(text,separator,limit)`](/en/sdk/api/?q=std%2Ftext%23split%28text%2Cseparator%2Climit%29). Parameter names let you jump straight to the overload you need.
+:::
 
 ## Guides
 

@@ -235,7 +235,7 @@ export function renderCall(locale, m, item, v, catalog, context) {
   if (!checked) parts.push('<p class="warning">' + t.retry + '</p>');
   const full = checked && !call.native && typedSample(probe);
   if (full) {
-    parts.push('<details class="typed"><summary>' + t.full + '</summary>' + codeBlock(full, locale, t.full) + '</details>');
+    parts.push('<details class="typed"><summary>' + t.full + '</summary>' + codeBlock(full, locale, t.full, '<span class="sample-source">' + escape(probe.target) + '</span>') + '</details>');
   }
   if (sample) {
     const location = sourceLocation(sample.file, sample.line);

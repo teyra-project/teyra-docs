@@ -1,0 +1,13 @@
+import { print } from "std/io";
+import { split } from "std/text";
+
+fn main() {
+    const path = "photos/2026/winter.jpg";
+    const parts = split(&path, "/");
+    const prefix = split(&path, "/", 2);
+
+    print(parts.length);
+    print(parts[2]);
+    print(prefix.length);
+    print(prefix[1]);
+}

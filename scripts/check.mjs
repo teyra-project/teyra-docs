@@ -88,6 +88,10 @@ for (const [mi, module] of catalog.modules.entries()) {
 }
 for (const [language, entries] of details) {
   const first = query => find(searchIndex, entries, { query })[0];
+  const split = first('std/text#split(text,separator)');
+  const limited = first('std/text#split(text,separator,limit)');
+  assert(split?.[0] === 'std/text' && limited?.[0] === 'std/text' && split[2] !== limited[2],
+    'Wrong ' + language + ' overload in the SDK walkthrough');
   const bind = first('std/forms#Field.bind()');
   const connect = first('Field.bind(connect)');
   assert(bind?.[0] === 'std/forms' && connect?.[0] === 'std/forms' && bind[2] !== connect[2],
