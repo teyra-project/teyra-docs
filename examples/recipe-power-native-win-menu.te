@@ -1,0 +1,33 @@
+@cfg(os == "windows") {
+    import {
+        MenuCommand,
+        MenuEntryKind,
+        MenuModel,
+        MenuRole
+    } from "std/system/windows";
+    import { win32MenuInstall, win32MenuRemove } from "std/system/windows/native";
+
+    export unsafe fn withEditorMenu(
+        window: u64,
+        run: &fn(): Result<int, string>
+    ): Result<int, string> {
+        const menu = new MenuModel {
+            commands: [
+                new MenuCommand {
+                    identifier: "file.open",
+                    title: "Open",
+                    role: MenuRole.File,
+                    kind: MenuEntryKind.Action,
+                    accelerator: null,
+                    enabled: true,
+                    checked: false
+                }
+            ]
+        };
+
+        (unsafe win32MenuInstall(window, &menu))?;
+        const result = run();
+        (unsafe win32MenuRemove(window))?;
+        return result;
+    }
+}

@@ -2504,5 +2504,635 @@
         }
       }
     }
+  },
+  "std/system/windows/native": {
+    "intro": [
+      "Этот слой подключает настольный хост к AppKit, Win32 или D-Bus. Сначала проверьте поддержку и доступность графического сеанса. На macOS используйте главный поток, на Windows передавайте действующие окна хоста. Точки входа для системных уведомлений вызывает сама ОС.",
+      "This layer connects a desktop host to AppKit, Win32 or D-Bus. Check support and desktop availability first. Use the main thread on macOS and live host window handles on Windows. The OS invokes the exported notification callbacks."
+    ],
+    "calls": {
+      "nativeWindowSupport": {
+        "returns": [
+          "Профиль встроенного адаптера без обращения к ОС. Возможности могут требовать отдельного подключения хоста. Например, меню Windows требует `HWND`.",
+          "The built-in adapter profile without an OS query. Capabilities may require additional host integration. A Windows menu, for instance, needs an `HWND`."
+        ]
+      },
+      "nativeWindowProbe": {
+        "returns": [
+          "Имя фактически проверенной системной библиотеки и результат проверки. На macOS инициализирует AppKit, на Windows проверяет модуль процесса, на Linux пробует подключение к шине сеанса.",
+          "The library checked and the probe result. Initializes AppKit on macOS, checks the process module on Windows and attempts a session bus connection on Linux."
+        ],
+        "errors": [
+          "Если целевой адаптер, библиотека или системный сеанс недоступны, возвращает сообщение об ошибке.",
+          "Returns an error message if the target adapter, library or desktop session is unavailable."
+        ]
+      },
+      "nativeWindowPump": {
+        "returns": [
+          "На macOS обслуживает текущий цикл событий, на Windows разбирает накопленные сообщения. В Linux проверяет аргумент и сразу возвращается. Не используйте для задержки между обновлениями.",
+          "Services the current run loop on macOS and drains pending messages on Windows. Linux checks the argument and returns immediately. Use a separate scheduler for pacing."
+        ],
+        "params": {
+          "milliseconds": [
+            "Интервал от `0` до `60000` мс. Учитывается при работе с циклом macOS.",
+            "Interval from `0` through `60000` ms. Applied by the macOS run loop."
+          ]
+        },
+        "errors": [
+          "За пределами диапазона, на неподдерживаемой цели или при сбое системного вызова возвращает `Err`.",
+          "Out-of-range intervals, unsupported targets or failed system calls return `Err`."
+        ]
+      },
+      "nativeMenuInstall": {
+        "returns": [
+          "На macOS устанавливает главное меню приложения и запоминает предыдущее. `itemCount` считает пункты действий без разделителей.",
+          "On macOS installs the application’s main menu and saves the previous one. `itemCount` counts actions, excluding separators."
+        ],
+        "params": {
+          "model": [
+            "Модель до 256 пунктов с уникальными идентификаторами.",
+            "A model with up to 256 entries and distinct IDs."
+          ]
+        },
+        "errors": [
+          "Проверка модели или вызов AppKit могут завершиться ошибкой. На Windows используйте `win32MenuInstall()`, а на Linux передайте модель графическому хосту.",
+          "Model validation and AppKit calls can fail. On Windows use `win32MenuInstall()`. On Linux pass the model to the graphical host."
+        ]
+      },
+      "nativeMenuRemove": {
+        "returns": [
+          "Очищает маршруты команд. Возвращает `true`, если удалось вернуть предыдущее меню AppKit. Если до установки меню отсутствовало, возвращает `false`.",
+          "Clears action routes. Returns `true` when a previous AppKit menu was restored, or `false` when no previous menu existed."
+        ],
+        "errors": [
+          "Операция доступна в главном потоке macOS. На остальных целях возвращает `Err`.",
+          "Available on the macOS main thread. Other targets return `Err`."
+        ]
+      },
+      "nativeMenuActions": {
+        "returns": [
+          "Выдаёт и удаляет ожидающие ID пунктов AppKit. Повторный выбор того же пункта до чтения может объединиться в одно событие. Не полагайтесь на порядок нажатий.",
+          "Retrieves and removes pending AppKit action IDs. Repeated selections of the same entry before reading can coalesce. Do not rely on click order."
+        ],
+        "params": {
+          "maximum": [
+            "Максимум ID за вызов от `0` до `256`.",
+            "Maximum IDs per call, from `0` through `256`."
+          ]
+        },
+        "errors": [
+          "Недопустимый лимит даёт `Err`. Функция объявлена только на macOS.",
+          "An invalid limit yields `Err`. The function is declared only on macOS."
+        ]
+      },
+      "nativeInstanceClaim": {
+        "returns": [
+          "Сведения о роли текущего процесса. При `Primary` обслуживайте входящие запросы. При `Forwarding` передайте запрос действующему экземпляру. Используйте один канал приложения на процесс.",
+          "The current process role. Handle requests as `Primary` or forward a launch as `Forwarding`. Use one app endpoint per process."
+        ],
+        "params": {
+          "applicationId": [
+            "Постоянное имя приложения из 1–128 ASCII-букв, цифр и знаков `-`, `.`, `_`, `:`. Для D-Bus подходит, например, `dev.example.notes`.",
+            "A stable app name of 1–128 ASCII letters, digits, `-`, `.`, `_` or `:`. A D-Bus friendly example is `dev.example.notes`."
+          ]
+        },
+        "errors": [
+          "Неверный идентификатор, сбой открытия системного канала или неподдерживаемая цель дают `Err`.",
+          "Invalid IDs, host channel failures or unsupported targets yield `Err`."
+        ]
+      },
+      "nativeInstanceForward": {
+        "returns": [
+          "Отправляет запуск через уведомление macOS, сообщение Win32 или шину сеанса Linux. Успех отправки не подтверждает, что получатель открыл документ.",
+          "Sends a launch using a macOS notification, Win32 message or Linux session bus. A successful send does not confirm that the receiver opened the document."
+        ],
+        "params": {
+          "receipt": [
+            "Результат получения роли `Forwarding` для этого запуска.",
+            "The `Forwarding` receipt for this launch."
+          ],
+          "request": [
+            "Запуск с рабочим каталогом и аргументами. Для переносимости не используйте переводы строк в именах файлов.",
+            "A launch with a working directory and arguments. Avoid line breaks in file names for portability."
+          ]
+        },
+        "errors": [
+          "Проверка аргументов и доступность основного канала могут завершиться ошибкой.",
+          "Argument validation or reaching the primary endpoint can fail."
+        ]
+      },
+      "nativeInstanceReceive": {
+        "returns": [
+          "Снимает доступную партию входящих запусков основного процесса. При отсутствии сообщений возвращает пустой массив. Проверяйте полученные документы перед обработкой.",
+          "Drains a batch of pending launches on the primary process. Returns an empty array when idle. Validate incoming documents before acting on them."
+        ],
+        "params": {
+          "receipt": [
+            "Дескриптор с ролью `Primary`.",
+            "A receipt with the `Primary` role."
+          ],
+          "maximum": [
+            "От `1` до `64` запросов за один вызов.",
+            "From `1` through `64` requests per read."
+          ]
+        },
+        "errors": [
+          "Возвращает ошибку при неверной роли, лимите вне диапазона или сбое системного источника.",
+          "Fails for an incorrect role, out-of-range bound or unavailable host source."
+        ]
+      },
+      "nativeInstanceRelease": {
+        "returns": [
+          "Освобождает ресурсы основного канала. Дескриптор другой роли принимается без действия. После освобождения прекратите чтение через этот дескриптор.",
+          "Releases resources for a primary endpoint. Other roles are accepted without action. Stop reading through this receipt after release."
+        ],
+        "params": {
+          "receipt": [
+            "Объект, полученный из `nativeInstanceClaim()` для текущего приложения.",
+            "The receipt returned by `nativeInstanceClaim()` for this application."
+          ]
+        },
+        "errors": [
+          "Сбой снятия наблюдателя или освобождения системного канала передаётся вызывающему коду.",
+          "Observer removal and endpoint release errors propagate."
+        ]
+      },
+      "nativeSessionEvents": {
+        "returns": [
+          "Забирает накопленные события завершения сеанса. На macOS первое чтение подключает наблюдателей, поэтому вызовите метод при запуске. На Windows нужен работающий обработчик сообщений, на Linux используется сигнал `PrepareForShutdown`.",
+          "Drains pending shutdown events. On macOS the first read installs observers, so call it at startup. Windows needs an active message handler. Linux watches `PrepareForShutdown`."
+        ],
+        "params": {
+          "maximum": [
+            "Лимит от `1` до `32` событий.",
+            "A limit of `1` through `32` events."
+          ]
+        },
+        "errors": [
+          "Некорректный лимит или недоступный системный источник дают `Err`.",
+          "Invalid limits or an unavailable system source yield `Err`."
+        ]
+      },
+      "nativeRestoreWindows": {
+        "returns": [
+          "Создаёт объекты `NSWindow` на Mac и возвращает токены зарегистрированных описаний. Текущая реализация не выводит окна на экран и не возвращает приложению указатели AppKit. Для видимого интерфейса нужен отдельный хост.",
+          "Creates `NSWindow` objects on a Mac and returns tokens for registered descriptors. The current implementation does not show windows or expose AppKit pointers. A separate host is needed for a visible interface."
+        ],
+        "params": {
+          "snapshot": [
+            "До 32 окон с уникальными ID, положительными размерами и масштабом от `1` до `4`. Фокус должен указывать на существующее окно или быть `null`.",
+            "Up to 32 windows with unique IDs, positive sizes and scale from `1` to `4`. Focus must name an existing window or be `null`."
+          ]
+        },
+        "errors": [
+          "Проверка снимка или создание окна могут завершиться ошибкой. Windows требует `win32RestoreWindow()`, Linux требует оконного хоста.",
+          "Snapshot validation or window creation can fail. Windows requires `win32RestoreWindow()` and Linux requires a window host."
+        ]
+      },
+      "nativeCaptureWindows": {
+        "returns": [
+          "Возвращает зарегистрированные описания. В текущем адаптере macOS фокус получает первое окно. Реальные изменения положения после создания не считываются, поэтому храните актуальную геометрию в приложении.",
+          "Returns registered descriptors. The current macOS adapter marks the first window focused. It does not reread live frame changes, so retain current geometry in the app."
+        ],
+        "params": {
+          "setValue": [
+            "Набор токенов из `nativeRestoreWindows()`, действующий в этом процессе.",
+            "The token set from `nativeRestoreWindows()` in this process."
+          ]
+        },
+        "errors": [
+          "Неизвестный или уже удалённый токен даёт `Err`. На Windows используйте `win32CaptureWindow()`.",
+          "Unknown or already removed tokens yield `Err`. Use `win32CaptureWindow()` on Windows."
+        ]
+      },
+      "nativeCloseWindows": {
+        "returns": [
+          "Число записей, удалённых из реестра macOS. Сейчас метод снимает токены, без вызова `close` и `release` у объектов `NSWindow`. Избегайте повторного создания таких наборов в цикле.",
+          "The number of entries removed from the macOS registry. The method currently unregisters tokens without calling `close` or `release` on `NSWindow` objects. Avoid repeatedly creating these sets in a loop."
+        ],
+        "params": {
+          "setValue": [
+            "Набор токенов из `nativeRestoreWindows()`, действующий в этом процессе.",
+            "The token set from `nativeRestoreWindows()` in this process."
+          ]
+        },
+        "errors": [
+          "Операция доступна в главном потоке macOS. На остальных целях возвращает `Err`.",
+          "Available on the macOS main thread. Other targets return `Err`."
+        ],
+        "purpose": [
+          "Завершает работу с токенами восстановленного набора окон.",
+          "Retires tokens for a restored window set."
+        ]
+      },
+      "nativeSaveRestoration": {
+        "returns": [
+          "После проверки сохраняет JSON в настройках приложения на macOS. Последующая запись заменяет сохранённый снимок.",
+          "Validates the layout and stores JSON in macOS app preferences. A later write replaces the previous snapshot."
+        ],
+        "params": {
+          "snapshot": [
+            "Свежий снимок из модели приложения. Поля `quitRequested` и `restoredGeometry` в JSON не входят.",
+            "A fresh snapshot from the app model. The JSON omits `quitRequested` and `restoredGeometry`."
+          ]
+        },
+        "errors": [
+          "Возвращает ошибку при некорректных данных, сбое кодирования или системного API. На Windows и Linux выберите хранилище приложения.",
+          "Invalid data, encoding errors or OS failures return an error. Choose app storage on Windows and Linux."
+        ]
+      },
+      "nativeLoadRestoration": {
+        "returns": [
+          "На macOS возвращает сохранённый снимок приложения или `Ok(null)` при первом запуске.",
+          "On macOS returns the app’s saved snapshot or `Ok(null)` on first launch."
+        ],
+        "errors": [
+          "Ошибки чтения и разбора JSON передаются через `Err`. На других платформах встроенного чтения нет.",
+          "Read errors and invalid JSON propagate as `Err`. Other targets have no built-in reader."
+        ]
+      },
+      "teyraWindowMenuAction": {
+        "returns": [
+          "Обработчик не возвращает данные. Получите ID выбранных пунктов через `nativeMenuActions()`.",
+          "The callback has no return value. Read selected IDs through `nativeMenuActions()`."
+        ],
+        "params": {
+          "receiver": [
+            "Объект-получатель AppKit.",
+            "AppKit receiver."
+          ],
+          "operation": [
+            "Селектор действия в сообщении Objective-C.",
+            "Action selector in the Objective-C message."
+          ],
+          "sender": [
+            "Пункт меню, по метке которого определяется команда.",
+            "Menu item whose tag identifies the action."
+          ]
+        },
+        "purpose": [
+          "Служебный обработчик AppKit. Его подключает `nativeMenuInstall()`. Вручную вызывать не требуется.",
+          "An AppKit callback wired by `nativeMenuInstall()`. Leave invocation to the OS."
+        ]
+      },
+      "vsdk_window_activation": {
+        "returns": [
+          "Помещает распознанный запрос в очередь приложения. Для получения используйте `nativeInstanceReceive()`.",
+          "Queues a recognized activation for the app. Read it with `nativeInstanceReceive()`."
+        ],
+        "params": {
+          "block": [
+            "Системный блок обработчика. Значение предоставляет AppKit.",
+            "The native callback block supplied by AppKit."
+          ],
+          "notification": [
+            "Уведомление ОС, действующее в течение обратного вызова.",
+            "An OS notification valid for the duration of the callback."
+          ]
+        },
+        "purpose": [
+          "Служебная точка входа macOS. Регистрацию выполняет `nativeInstanceClaim()` для основной роли.",
+          "An internal macOS entry point registered by `nativeInstanceClaim()` for the primary role."
+        ]
+      },
+      "vsdk_window_session": {
+        "returns": [
+          "Передаёт сигнал о завершении приложения или выключении системы в очередь `nativeSessionEvents()`.",
+          "Queues a termination or power-off signal for `nativeSessionEvents()`."
+        ],
+        "params": {
+          "block": [
+            "Системный блок обработчика. Значение предоставляет AppKit.",
+            "The native callback block supplied by AppKit."
+          ],
+          "notification": [
+            "Уведомление ОС, действующее в течение обратного вызова.",
+            "An OS notification valid for the duration of the callback."
+          ]
+        },
+        "purpose": [
+          "Обработчик уведомлений macOS, который вызывает система после регистрации наблюдения.",
+          "A macOS notification callback invoked by the OS after registration."
+        ]
+      },
+      "teyraWin32InstanceWndProc": {
+        "returns": [
+          "Код обработки для Win32. Прикладной код читает запросы через `nativeInstanceReceive()` и события завершения через `nativeSessionEvents()`.",
+          "The Win32 message result. Application code uses `nativeInstanceReceive()` for launches and `nativeSessionEvents()` for shutdown signals."
+        ],
+        "params": {
+          "window": [
+            "Служебное окно основного процесса.",
+            "The primary’s internal message window."
+          ],
+          "message": [
+            "Код сообщения Windows.",
+            "Windows message code."
+          ],
+          "wparam": [
+            "Первый системный параметр сообщения.",
+            "The first OS message parameter."
+          ],
+          "lparam": [
+            "Второй параметр, смысл которого задаёт тип сообщения.",
+            "The second parameter, interpreted by message type."
+          ]
+        },
+        "purpose": [
+          "Оконная процедура Win32. Её регистрирует адаптер основного экземпляра, а вызывает диспетчер сообщений.",
+          "A Win32 window procedure registered by the primary adapter and invoked by the message dispatcher."
+        ]
+      },
+      "win32MenuInstall": {
+        "returns": [
+          "Устанавливает меню на существующее окно. Позиции получают числовые ID начиная с `1000`. Для обработки выбора используйте сообщения `WM_COMMAND` своего хоста.",
+          "Attaches a menu to an existing window. Positions receive numeric IDs starting at `1000`. Handle selections through the host’s `WM_COMMAND` messages."
+        ],
+        "params": {
+          "window": [
+            "Ненулевой `HWND`, которым владеет хост приложения. Сохраняйте окно действующим до завершения операции.",
+            "A nonzero `HWND` owned by the app host. Keep the window alive until the operation completes."
+          ],
+          "model": [
+            "Проверяемая модель меню. Удалите старую установку перед повторной.",
+            "Menu model to validate. Remove a previous installation before reinstalling."
+          ]
+        },
+        "errors": [
+          "Если модель недопустима, `HWND` равен нулю или создать меню не удалось, возвращает `Err`.",
+          "Invalid models, a zero `HWND` or menu allocation failure yield `Err`."
+        ]
+      },
+      "win32MenuRemove": {
+        "returns": [
+          "Снимает ранее установленное меню и освобождает его дескриптор. Возвращает `false`, если для этого окна установки нет.",
+          "Detaches a previously installed menu and frees its handle. Returns `false` if no installation exists for this window."
+        ],
+        "params": {
+          "window": [
+            "Ненулевой `HWND`, которым владеет хост приложения. Сохраняйте окно действующим до завершения операции.",
+            "A nonzero `HWND` owned by the app host. Keep the window alive until the operation completes."
+          ]
+        }
+      },
+      "win32RestoreWindow": {
+        "returns": [
+          "Применяет положение и размер через `SetWindowPos`. Координаты приводятся к целым. Заголовок, состояние развёртывания и фокус остаются без изменений.",
+          "Applies integer position and size through `SetWindowPos`. Title, maximized state and focus remain unchanged."
+        ],
+        "params": {
+          "window": [
+            "Ненулевой `HWND`, которым владеет хост приложения. Сохраняйте окно действующим до завершения операции.",
+            "A nonzero `HWND` owned by the app host. Keep the window alive until the operation completes."
+          ],
+          "descriptor": [
+            "Описание с допустимым ID, положительными размерами и масштабом от `1` до `4`.",
+            "A descriptor with a valid ID, positive dimensions and scale from `1` through `4`."
+          ]
+        },
+        "errors": [
+          "Проверка описания, нулевой дескриптор или сбой `SetWindowPos` дают `Err`.",
+          "An invalid descriptor, null handle or failed `SetWindowPos` yields `Err`."
+        ]
+      },
+      "win32CaptureWindow": {
+        "returns": [
+          "Получает рамку, заголовок и состояние `Normal`, `Minimized` или `Maximized`. Масштаб в описании равен `1.0`. На мониторах с отрицательными координатами проверяйте границы перед восстановлением.",
+          "Reads the frame, title and `Normal`, `Minimized` or `Maximized` state. Scale is reported as `1.0`. Check bounds before restoring on monitors with negative coordinates."
+        ],
+        "params": {
+          "window": [
+            "Ненулевой `HWND`, которым владеет хост приложения. Сохраняйте окно действующим до завершения операции.",
+            "A nonzero `HWND` owned by the app host. Keep the window alive until the operation completes."
+          ],
+          "identifier": [
+            "Стабильный ID, который вы назначили окну в приложении.",
+            "A persistent ID assigned by your app."
+          ]
+        },
+        "errors": [
+          "Нулевой дескриптор или сбой `GetWindowRect` возвращают `Err`.",
+          "A zero handle or failed `GetWindowRect` yields `Err`."
+        ]
+      }
+    },
+    "types": {
+      "MAX_NATIVE_WINDOW_MESSAGE": {
+        "description": [
+          "Предельный размер сообщения адаптера, `16384`. Дополнительно соблюдайте ограничения `validateActivationRequest()`.",
+          "Adapter message bound of `16384`. Also observe the limits in `validateActivationRequest()`."
+        ]
+      },
+      "MAX_NATIVE_WINDOW_TITLE": {
+        "description": [
+          "Заголовок в описании окна ограничен 512 единицами UTF-16.",
+          "A descriptor title is limited to 512 UTF-16 units."
+        ]
+      },
+      "MAX_NATIVE_WINDOW_MENU": {
+        "description": [
+          "В модели системного меню допускается до 256 пунктов.",
+          "A native menu model accepts up to 256 entries."
+        ]
+      },
+      "MAX_NATIVE_WINDOW_RESTORE": {
+        "description": [
+          "В одном наборе восстановления допускается до 32 окон.",
+          "A restoration set contains up to 32 windows."
+        ]
+      },
+      "NativeWindowBackend": {
+        "description": [
+          "Механизм интеграции с настольной ОС.",
+          "Desktop OS integration mechanism."
+        ],
+        "members": {
+          "AppKit": [
+            "Меню, окна и уведомления macOS.",
+            "macOS menus, windows and notifications."
+          ],
+          "Win32": [
+            "Сообщения и дескрипторы окон Windows.",
+            "Windows messages and window handles."
+          ],
+          "LinuxDbus": [
+            "Активация через шину D-Bus в Linux.",
+            "Linux activation through D-Bus."
+          ],
+          "Unsupported": [
+            "Нет встроенного адаптера для цели.",
+            "No built-in adapter for the target."
+          ]
+        }
+      },
+      "NativeWindowSupport": {
+        "description": [
+          "Возможности реализации для текущей цели. Для проверки самого сеанса вызовите `nativeWindowProbe()`.",
+          "Implementation capabilities for the current target. Use `nativeWindowProbe()` to inspect the live session."
+        ],
+        "members": {
+          "platform": [
+            "Имя цели.",
+            "Target name."
+          ],
+          "backend": [
+            "Системный механизм интеграции.",
+            "OS integration mechanism."
+          ],
+          "adapterSource": [
+            "Включён ли код адаптера в эту сборку.",
+            "Whether the build includes adapter code."
+          ],
+          "singleInstance": [
+            "Предусмотрен механизм пересылки запусков.",
+            "A launch forwarding mechanism exists."
+          ],
+          "nativeMenus": [
+            "Поддерживается установка меню. На Windows нужен `HWND`.",
+            "Menus can be attached. Windows requires an `HWND`."
+          ],
+          "sessionShutdown": [
+            "Есть источник событий завершения сеанса.",
+            "A shutdown event source is available."
+          ],
+          "restoration": [
+            "Предусмотрена интеграция восстановления. Некоторые цели требуют собственного хоста или хранилища.",
+            "Restoration integration exists. Some targets require host windows or app storage."
+          ],
+          "deviceVerified": [
+            "Зафиксирована ли проверка на устройстве. В текущей версии значение равно `false`.",
+            "Whether device verification is recorded. Currently `false`."
+          ],
+          "reason": [
+            "Уточнение о доступной реализации и её ограничениях.",
+            "Provider details and limitations."
+          ]
+        }
+      },
+      "NativeWindowProbe": {
+        "description": [
+          "Результат успешной проверки окружения.",
+          "A successful environment probe."
+        ],
+        "members": {
+          "backend": [
+            "Проверенный механизм.",
+            "The tested backend."
+          ],
+          "framework": [
+            "Имя библиотеки или системного компонента.",
+            "Library or system component name."
+          ],
+          "detail": [
+            "Что удалось инициализировать.",
+            "What was initialized."
+          ]
+        }
+      },
+      "NativeMenuReceipt": {
+        "description": [
+          "Результат установки меню в хосте.",
+          "The result of attaching a menu to the host."
+        ],
+        "members": {
+          "backend": [
+            "Источник установки.",
+            "Installing adapter."
+          ],
+          "itemCount": [
+            "Количество команд без разделителей.",
+            "Number of actions excluding separators."
+          ],
+          "installed": [
+            "Флаг установки, сообщённый адаптером.",
+            "Installation flag reported by the adapter."
+          ]
+        }
+      },
+      "NativeInstanceRole": {
+        "description": [
+          "Роль экземпляра приложения.",
+          "Application instance role."
+        ],
+        "members": {
+          "Primary": [
+            "Основной процесс, который принимает запросы.",
+            "Primary process accepting activations."
+          ],
+          "Forwarding": [
+            "Процесс, пересылающий запуск.",
+            "Process forwarding a launch."
+          ],
+          "Closed": [
+            "Закрытая роль. Переданный по ссылке дескриптор после освобождения сам не изменится.",
+            "A closed role. Releasing a borrowed receipt does not mutate the stored value."
+          ]
+        }
+      },
+      "NativeInstanceReceipt": {
+        "description": [
+          "Данные текущего подключения к каналу активаций.",
+          "The current activation endpoint claim."
+        ],
+        "members": {
+          "backend": [
+            "Адаптер, выдавший дескриптор.",
+            "Issuing adapter."
+          ],
+          "role": [
+            "Роль на момент открытия.",
+            "Role at claim time."
+          ],
+          "token": [
+            "Непрозрачное значение от хоста. Передавайте вместе с остальными полями без изменений.",
+            "Opaque host value. Pass the original receipt unchanged."
+          ]
+        }
+      },
+      "NativeWindowSet": {
+        "description": [
+          "Токены зарегистрированных окон одного процесса.",
+          "Window registration tokens scoped to one process."
+        ],
+        "members": {
+          "backend": [
+            "Выдавший набор адаптер.",
+            "Adapter that issued the set."
+          ],
+          "tokens": [
+            "Ключи реестра. Сохраняйте снимок, а сами токены используйте только в текущем процессе.",
+            "Registry keys. Persist a snapshot and keep these tokens local to the current process."
+          ]
+        }
+      },
+      "ApplicationSessionEvent": {
+        "description": [
+          "Событие очереди `nativeSessionEvents()`. Набор фактически выдаваемых сигналов зависит от платформы.",
+          "An event in the `nativeSessionEvents()` queue. Actual signals vary by platform."
+        ],
+        "members": {
+          "WillTerminate": [
+            "Приложение завершает работу.",
+            "The app is exiting."
+          ],
+          "WillPowerOff": [
+            "ОС готовится к выключению.",
+            "The system is powering off."
+          ],
+          "DidResignActive": [
+            "Потеря активности приложения.",
+            "The app became inactive."
+          ],
+          "DidBecomeActive": [
+            "Возврат активности приложения.",
+            "The app regained focus."
+          ],
+          "RestoreRequested": [
+            "Запрошено восстановление состояния.",
+            "State restoration was requested."
+          ]
+        }
+      }
+    }
   }
 }

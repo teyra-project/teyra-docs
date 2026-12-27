@@ -1,0 +1,39 @@
+import { ActivationRequest } from "std/system/windows";
+import { validateActivationRequest } from "std/system/windows/platform";
+import {
+    NativeInstanceReceipt,
+    NativeInstanceRole,
+    nativeInstanceClaim,
+    nativeInstanceForward,
+    nativeInstanceReceive,
+    nativeInstanceRelease
+} from "std/system/windows/native";
+
+export fn startEditor(
+    launch: &ActivationRequest,
+    runEditor: &fn(&NativeInstanceReceipt, &ActivationRequest): Result<null, string>
+): Result<null, string> {
+    validateActivationRequest(launch)?;
+    const receipt = nativeInstanceClaim("dev.example.notes")?;
+    if receipt.role == NativeInstanceRole.Forwarding {
+        return nativeInstanceForward(&receipt, launch);
+    }
+
+    const result = runEditor(&receipt, launch);
+    nativeInstanceRelease(&receipt)?;
+    return result;
+}
+
+// The host receives activations via vsdk_window_activation or teyraWin32InstanceWndProc.
+export fn openPending(
+    primary: &NativeInstanceReceipt,
+    open: fn(&ActivationRequest): void
+): Result<null, string> {
+    const requests = nativeInstanceReceive(primary, 8)?;
+    for (let index = 0; index < requests.length; index += 1) {
+        validateActivationRequest(&requests[index])?;
+        open(&requests[index]);
+    }
+
+    return Ok(null);
+}

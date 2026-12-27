@@ -1,0 +1,46 @@
+@cfg(os == "macos") {
+    import {
+        MenuCommand,
+        MenuEntryKind,
+        MenuModel,
+        MenuRole
+    } from "std/system/windows";
+    import {
+        nativeMenuActions,
+        nativeMenuInstall,
+        nativeMenuRemove
+    } from "std/system/windows/native";
+
+    export fn withHelpMenu(run: &fn(): Result<int, string>): Result<int, string> {
+        const menu = new MenuModel {
+            commands: [
+                new MenuCommand {
+                    identifier: "help.open",
+                    title: "User Guide",
+                    role: MenuRole.Help,
+                    kind: MenuEntryKind.Action,
+                    accelerator: null,
+                    enabled: true,
+                    checked: false
+                }
+            ]
+        };
+
+        nativeMenuInstall(&menu)?;
+        const result = run();
+        nativeMenuRemove()?;
+        return result;
+    }
+
+    // AppKit calls teyraWindowMenuAction and the host drains the queued IDs here.
+    export fn handleMenu(showGuide: fn(): void): Result<null, string> {
+        const actions = nativeMenuActions(16)?;
+        for (let index = 0; index < actions.length; index += 1) {
+            if actions[index] == "help.open" {
+                showGuide();
+            }
+        }
+
+        return Ok(null);
+    }
+}

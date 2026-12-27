@@ -1,0 +1,12 @@
+@cfg(os == "windows") {
+    import { win32CaptureWindow, win32RestoreWindow } from "std/system/windows/native";
+
+    export unsafe fn alignInspector(editor: u64, inspector: u64): Result<null, string> {
+        const main = (unsafe win32CaptureWindow(editor, "editor"))?;
+        let side = (unsafe win32CaptureWindow(inspector, "inspector"))?;
+        side.geometry.x = main.geometry.x + main.geometry.width + 12.0;
+        side.geometry.y = main.geometry.y;
+        side.geometry.height = main.geometry.height;
+        return unsafe win32RestoreWindow(inspector, &side);
+    }
+}

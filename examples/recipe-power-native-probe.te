@@ -1,0 +1,20 @@
+import { print } from "std/io";
+import { nativeWindowProbe, nativeWindowSupport } from "std/system/windows/native";
+
+fn main() {
+    const support = nativeWindowSupport();
+    if !support.adapterSource {
+        print(support.reason);
+        return;
+    }
+
+    match nativeWindowProbe() {
+        Ok(probe) => {
+            print(probe.framework);
+            print(probe.detail);
+        },
+        Err(message) => {
+            print(message);
+        }
+    }
+}

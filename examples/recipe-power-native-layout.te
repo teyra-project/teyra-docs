@@ -1,0 +1,33 @@
+import { WindowSnapshot } from "std/system/windows";
+import {
+    NativeWindowSet,
+    nativeCaptureWindows,
+    nativeCloseWindows,
+    nativeLoadRestoration,
+    nativeRestoreWindows,
+    nativeSaveRestoration
+} from "std/system/windows/native";
+
+export fn loadWorkspace(): Result<NativeWindowSet | null, string> {
+    const saved = nativeLoadRestoration()?;
+    return match saved {
+        snapshot: WindowSnapshot => {
+            const windows = nativeRestoreWindows(&snapshot)?;
+            Ok(windows)
+        },
+        null => Ok(null)
+    };
+}
+
+export fn finishWorkspace(
+    windows: &NativeWindowSet,
+    latest: WindowSnapshot | null
+): Result<int, string> {
+    const snapshot = match latest {
+        current: WindowSnapshot => current,
+        null => nativeCaptureWindows(windows)?
+    };
+
+    nativeSaveRestoration(&snapshot)?;
+    return nativeCloseWindows(windows);
+}

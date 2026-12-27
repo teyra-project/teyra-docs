@@ -1,0 +1,20 @@
+import {
+    ApplicationSessionEvent,
+    nativeSessionEvents,
+    nativeWindowPump
+} from "std/system/windows/native";
+
+// On macOS, AppKit invokes vsdk_window_session for the registered observers.
+export fn shouldFlush(): Result<bool, string> {
+    nativeWindowPump(0)?;
+    const events = nativeSessionEvents(16)?;
+    for (let index = 0; index < events.length; index += 1) {
+        const event = events[index];
+        if event == ApplicationSessionEvent.WillPowerOff
+            || event == ApplicationSessionEvent.WillTerminate {
+            return Ok(true);
+        }
+    }
+
+    return Ok(false);
+}

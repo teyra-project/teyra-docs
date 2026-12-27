@@ -746,5 +746,189 @@
       "The invalid focus is rejected. The first valid plan retains `editor` focus even after the session closes."
     ],
     "guide": "system/desktop"
+  },
+  {
+    "module": "std/system/windows/native",
+    "symbols": [
+      "nativeWindowSupport",
+      "nativeWindowProbe"
+    ],
+    "question": [
+      "Есть ли у приложения доступ к системному оконному адаптеру?",
+      "Can my app use the desktop host adapter?"
+    ],
+    "answer": [
+      "Сначала проверьте встроенный профиль. Затем запросите фактическую библиотеку в графическом сеансе. На Mac выполняйте проверку в главном потоке.",
+      "Check the built-in profile before probing the actual library in a desktop session. Run the probe on the main thread on a Mac."
+    ],
+    "file": "recipe-power-native-probe.te",
+    "expect": [
+      "При успехе появятся имя библиотеки и сведения о проверке. При отсутствии поддержки или недоступном сеансе появится пояснение.",
+      "A successful probe prints the library name and diagnostic details. Missing support or an unavailable session produces an explanation."
+    ],
+    "guide": "system/desktop",
+    "platforms": [
+      "macos",
+      "windows",
+      "linux"
+    ]
+  },
+  {
+    "module": "std/system/windows/native",
+    "symbols": [
+      "nativeInstanceClaim",
+      "nativeInstanceForward",
+      "nativeInstanceReceive",
+      "nativeInstanceRelease",
+      "vsdk_window_activation",
+      "teyraWin32InstanceWndProc"
+    ],
+    "question": [
+      "Как передать открытие документа другому процессу через ОС?",
+      "How can the OS forward a document launch to another process?"
+    ],
+    "answer": [
+      "На старте передайте в `startEditor` первый запрос и цикл редактора. Цикл основного процесса периодически вызывает `openPending` с полученным дескриптором. Системные обработчики подключаются автоматически.",
+      "At startup pass the initial request and editor loop to `startEditor`. The primary loop calls `openPending` periodically with the receipt. Native callbacks are wired automatically."
+    ],
+    "file": "recipe-power-native-activation.te",
+    "expect": [
+      "Первый процесс работает до завершения `runEditor`. Повторный запуск пересылает запрос, не открывая второй редактор. Для проверки нужны два запуска в одном рабочем сеансе.",
+      "The first process stays active until `runEditor` returns. A second launch forwards its request without opening another editor. Testing requires two launches in the same desktop session."
+    ],
+    "guide": "system/desktop",
+    "platforms": [
+      "macos",
+      "windows",
+      "linux"
+    ]
+  },
+  {
+    "module": "std/system/windows/native",
+    "symbols": [
+      "nativeSessionEvents",
+      "nativeWindowPump",
+      "vsdk_window_session"
+    ],
+    "question": [
+      "Как узнать, что пора записать черновики перед выключением?",
+      "When should I save drafts before shutdown?"
+    ],
+    "answer": [
+      "Вызовите `shouldFlush()` при запуске и на следующих шагах цикла настольного хоста. Это даёт macOS возможность зарегистрировать наблюдателей заранее. На Windows основной экземпляр принимает системные сообщения через своё служебное окно.",
+      "Call `shouldFlush()` at startup and on later ticks of the desktop host loop. This gives macOS an opportunity to register observers early. On Windows the primary instance receives messages through its internal window."
+    ],
+    "file": "recipe-power-native-shutdown.te",
+    "expect": [
+      "Когда среди прочитанных событий есть завершение приложения или выключение, функция возвращает `true`. В остальное время она возвращает `false`. Не откладывайте все сохранения до этого сигнала.",
+      "If a termination or power-off event is present, the function returns `true`. Otherwise it returns `false`. Keep saving regularly as well."
+    ],
+    "guide": "system/desktop",
+    "platforms": [
+      "macos",
+      "windows",
+      "linux"
+    ]
+  },
+  {
+    "module": "std/system/windows/native",
+    "symbols": [
+      "nativeMenuInstall",
+      "nativeMenuActions",
+      "nativeMenuRemove",
+      "teyraWindowMenuAction"
+    ],
+    "question": [
+      "Как добавить справку в системное меню Mac?",
+      "How do I add a guide to the macOS menu bar?"
+    ],
+    "answer": [
+      "Оберните основной цикл в `withHelpMenu`. Внутри цикла вызывайте `handleMenu` с функцией показа справки. Запускайте из главного потока AppKit.",
+      "Wrap the main loop in `withHelpMenu`. Call `handleMenu` inside the loop with the function that shows the guide. Run on the AppKit main thread."
+    ],
+    "file": "recipe-power-native-mac-menu.te",
+    "expect": [
+      "Пункт `User Guide` передаёт ID `help.open` обработчику приложения. При завершении цикла адаптер пробует вернуть предыдущее меню.",
+      "The `User Guide` item delivers `help.open` to the app handler. On exit the adapter attempts to restore the previous menu."
+    ],
+    "guide": "system/desktop",
+    "platforms": [
+      "macos"
+    ]
+  },
+  {
+    "module": "std/system/windows/native",
+    "symbols": [
+      "nativeRestoreWindows",
+      "nativeCaptureWindows",
+      "nativeCloseWindows",
+      "nativeSaveRestoration",
+      "nativeLoadRestoration"
+    ],
+    "question": [
+      "Как сохранить расположение окон между запусками на Mac?",
+      "How do I persist window layout across launches on a Mac?"
+    ],
+    "answer": [
+      "При старте прочитайте настройки приложения. Перед завершением передайте в `finishWorkspace` свежий снимок модели. При `null` берутся описания на момент восстановления, поэтому последние перемещения в них не попадут.",
+      "Load app preferences at startup. Pass a fresh app snapshot to `finishWorkspace` before exiting. Passing `null` uses descriptors from restoration time, so later window moves are absent."
+    ],
+    "file": "recipe-power-native-layout.te",
+    "expect": [
+      "При первом запуске `loadWorkspace()` может вернуть `Ok(null)`. В остальных случаях доступны токены. Показ и фактическое закрытие видимых окон остаются за хостом.",
+      "On first launch `loadWorkspace()` may return `Ok(null)`. Otherwise the host receives tokens. The host still controls displaying and closing visible windows."
+    ],
+    "guide": "system/desktop",
+    "platforms": [
+      "macos"
+    ]
+  },
+  {
+    "module": "std/system/windows/native",
+    "symbols": [
+      "win32CaptureWindow",
+      "win32RestoreWindow"
+    ],
+    "question": [
+      "Как поставить инспектор справа от редактора на Windows?",
+      "How do I align an inspector beside a Windows editor?"
+    ],
+    "answer": [
+      "Вызовите из хоста для двух существующих окон, у которых есть действующие `HWND`. Пример берёт рамку редактора и меняет только положение и высоту инспектора. Предполагаются неотрицательные координаты и достаточное место справа.",
+      "Call from the host with two live `HWND` values. Read the editor frame and adjust only the inspector position and height. This assumes nonnegative coordinates and room to the right."
+    ],
+    "file": "recipe-power-native-win-layout.te",
+    "expect": [
+      "Инспектор выравнивается по верхнему краю редактора с зазором 12 единиц и сохраняет свою ширину. Пример требует окон Win32.",
+      "The inspector aligns with the editor’s top edge with a 12-unit gap and keeps its width. This requires Win32 windows."
+    ],
+    "guide": "system/desktop",
+    "platforms": [
+      "windows"
+    ]
+  },
+  {
+    "module": "std/system/windows/native",
+    "symbols": [
+      "win32MenuInstall",
+      "win32MenuRemove"
+    ],
+    "question": [
+      "Как установить меню на уже открытое окно Win32?",
+      "How do I attach a menu to an existing Win32 window?"
+    ],
+    "answer": [
+      "Передайте `withEditorMenu` действующий `HWND` и обработчик цикла окна. Завершите цикл до уничтожения окна, чтобы адаптер успел снять меню. Выбор первого пункта обрабатывайте в хосте как `WM_COMMAND` с ID `1000`.",
+      "Pass a live `HWND` and a window loop to `withEditorMenu`. Return from the loop before destroying the window so the adapter can remove the menu. Handle its first item in the host as `WM_COMMAND` with ID `1000`."
+    ],
+    "file": "recipe-power-native-win-menu.te",
+    "expect": [
+      "Пока работает цикл хоста, у окна доступен пункт `Open`. После возврата из цикла меню снимается, в том числе при ошибке функции `run`.",
+      "The `Open` item is available while the host loop runs. The menu is removed when the loop returns, including when `run` reports an error."
+    ],
+    "guide": "system/desktop",
+    "platforms": [
+      "windows"
+    ]
   }
 ]
