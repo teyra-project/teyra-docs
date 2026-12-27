@@ -1,0 +1,997 @@
+[
+  {
+    "module": "std/reactivity",
+    "symbols": [
+      "store",
+      "Store.get",
+      "Store.update"
+    ],
+    "question": [
+      "Как вынести счётчик из компонента и оставить изменение внутри модели?",
+      "How do I move a counter out of a component and keep writes inside the model?"
+    ],
+    "answer": [
+      "В `src/model.te` оставьте `store(0)` закрытым. Экспортируйте функцию чтения и действие, которое меняет число через `update` и возвращает результат вызова.",
+      "Keep `store(0)` private in `src/model.te`. Export a reader and an action that updates the number through `update` and returns the result."
+    ],
+    "expect": [
+      "В новой области `currentCount()` даёт `0`. После успешного `increment()` следующее чтение даёт `1`. Ошибку действия может обработать вызывающий экран.",
+      "In a fresh scope `currentCount()` returns `0`. After a successful `increment()` the next read returns `1`. The calling screen can handle an update error."
+    ],
+    "file": "workshop-counter/src/model.te"
+  },
+  {
+    "module": "std/ui/application",
+    "symbols": [
+      "UIApplication",
+      "UIApplication.on",
+      "UIApplicationEvent"
+    ],
+    "question": [
+      "Как открыть окно со счётчиком и выполнить действие при запуске?",
+      "How do I open a counter window and handle startup?"
+    ],
+    "answer": [
+      "Создайте проект командой `teyra create counter --type ui --platforms macos,linux,windows`. Сохраните этот файл и `model.te` в `src`. Оставьте `main.te` из шаблона. Передайте `counterView` в `view` и подпишитесь на `Started` при создании приложения.",
+      "Run `teyra create counter --type ui --platforms macos,linux,windows`. Put this file and `model.te` in `src` and keep the generated `main.te`. Pass `counterView` as `view` and subscribe to `Started` while creating the app."
+    ],
+    "expect": [
+      "При запуске `teyra run --dev` из каталога проекта в консоли появится `Counter started`. Нажатие `+1` меняет подпись с `Count: 0` на `Count: 1`.",
+      "Run `teyra run --dev` in the project directory to see `Counter started` in the console. Pressing `+1` changes the label from `Count: 0` to `Count: 1`."
+    ],
+    "file": "workshop-counter/src/application.te",
+    "platforms": [
+      "macos",
+      "windows",
+      "linux"
+    ]
+  },
+  {
+    "module": "std/ui",
+    "symbols": [
+      "dispatch",
+      "Node",
+      "Button",
+      "Text",
+      "Column"
+    ],
+    "question": [
+      "Как проверить нажатие кнопки без окна и мыши?",
+      "How do I test a button press without opening a window?"
+    ],
+    "answer": [
+      "Сохраните тест в `tests`, а представление и модель в соседнем каталоге `src`. Создайте изолированную область состояния, соберите дерево, передайте в `dispatch` ключ кнопки и прочитайте надпись из заново собранного дерева.",
+      "Put the test under `tests` and the view and model in the sibling `src` directory. Build a tree in an isolated scope, pass the button key to `dispatch` and read the caption from a freshly built tree."
+    ],
+    "expect": [
+      "Ключ `1` обрабатывается, подпись меняется с `Count: 0` на `Count: 1`. Завершение области освобождает состояние теста.",
+      "Key `1` is handled and the caption changes from `Count: 0` to `Count: 1`. Disposing the scope releases the test state."
+    ],
+    "file": "workshop-counter/tests/counter-test.te"
+  },
+  {
+    "module": "std/time",
+    "symbols": [
+      "sleep"
+    ],
+    "question": [
+      "Как отложить действие на 25 миллисекунд и дождаться его в консольной программе?",
+      "How do I delay an action by 25 milliseconds and wait for it in a console program?"
+    ],
+    "answer": [
+      "Вызовите `await sleep(25)` внутри асинхронной функции. В `main` дождитесь самой функции, чтобы процесс оставался активным до печати.",
+      "Use `await sleep(25)` inside an async function. Await that function from `main` so the process stays alive through the print call."
+    ],
+    "expect": [
+      "Программа печатает `Ready` и выходит с кодом `0`. Возобновление задачи может произойти позже заданного интервала при высокой нагрузке.",
+      "The program prints `Ready` and exits with code `0`. Under load the task may resume later than the requested delay."
+    ],
+    "file": "timer.te"
+  },
+  {
+    "module": "std/tasks",
+    "symbols": [
+      "Future"
+    ],
+    "question": [
+      "Как разделить ошибку асинхронного запроса и пустой остаток товара?",
+      "How do I distinguish a failed async lookup from an item that is out of stock?"
+    ],
+    "answer": [
+      "Сохраните `Future<Result<int, string>>`, дождитесь его и примените `?` к полученному результату. Нулевой остаток проверяйте после успешного ответа.",
+      "Keep the `Future<Result<int, string>>`, await it and apply `?` to the resolved result. Check for zero stock after a successful lookup."
+    ],
+    "expect": [
+      "Для товара `7` расчёт даёт остаток `2`, для `8` печатается `sold out`, а для `9` доходит исходное сообщение `unknown item`.",
+      "Item `7` would have `2` units left. Item `8` prints `sold out`. Item `9` preserves the original `unknown item` message."
+    ],
+    "file": "workshop-await.te"
+  },
+  {
+    "module": "std/tasks",
+    "symbols": [
+      "deferred",
+      "Deferred.future",
+      "Deferred.resolve",
+      "Future"
+    ],
+    "question": [
+      "Как проверить, что второй ответ может прийти раньше первого?",
+      "How do I test a second request that finishes before the first?"
+    ],
+    "answer": [
+      "Создайте два `deferred<int>()` и передайте оба будущих результата обработчику до первого `await`. В тесте сначала разрешите второй запрос, затем первый.",
+      "Create two `deferred<int>()` values and pass both futures to the handler before the first `await`. Resolve the second request first, then the first."
+    ],
+    "expect": [
+      "Удвоенное значение `10` доступно, пока первый ответ ещё ожидается. После `resolve(3)` первый запрос даёт `6`. Таймеры тесту не нужны.",
+      "The doubled value `10` arrives while the first reply is still pending. After `resolve(3)` the first request yields `6`. This test needs no timers."
+    ],
+    "file": "workshop-order-test.te"
+  },
+  {
+    "module": "std/tasks",
+    "symbols": [
+      "deferred",
+      "Deferred.future",
+      "Deferred.resolve",
+      "ownFuture",
+      "Future.cancel",
+      "Future.isCancelled"
+    ],
+    "question": [
+      "Как запретить запоздалому ответу менять закрытый экран?",
+      "How do I prevent a late reply from updating a closed screen?"
+    ],
+    "answer": [
+      "Для явной отмены вызовите `cancel`. Если запрос принадлежит родительской задаче, зарегистрируйте его через `ownFuture`. Тест завершает родителя до прихода ответа.",
+      "Call `cancel` for explicit cancellation. If a request belongs to a parent task, register it with `ownFuture`. The test lets the parent finish before the reply arrives."
+    ],
+    "expect": [
+      "Первый вызов `cancel` возвращает `true`, повторный `false`. Родитель возвращает `7`. В обоих вариантах запоздалый `resolve(42)` даёт `false`.",
+      "The first `cancel` returns `true` and a repeat returns `false`. The parent returns `7`. In both cases a late `resolve(42)` returns `false`."
+    ],
+    "file": "workshop-cancel-test.te"
+  },
+  {
+    "module": "std/collections",
+    "symbols": [
+      "entries"
+    ],
+    "question": [
+      "Как найти номер первой строки с отрицательной ценой?",
+      "How do I find the first line with a negative price?"
+    ],
+    "answer": [
+      "Переберите `prices.entries()`, распаковывая индекс и цену. Верните `index + 1` при первом совпадении. Значение `0` оставьте для успешной проверки.",
+      "Iterate over `prices.entries()` and unpack each index and price. Return `index + 1` at the first match. Reserve `0` for successful validation."
+    ],
+    "expect": [
+      "Для `[4500, -10, -20]` тест получает `2`. Пустая корзина и массив с нулевой ценой проходят проверку.",
+      "For `[4500, -10, -20]` the test gets `2`. An empty basket and one containing a zero price both pass."
+    ],
+    "file": "main/learn-indexed-test.te"
+  },
+  {
+    "module": "std/schema/cli",
+    "symbols": [
+      "declaration",
+      "field",
+      "FieldKind",
+      "Field.short",
+      "Field.help",
+      "Field.defaultValue",
+      "Decl.option",
+      "Decl.denyUnknownFields"
+    ],
+    "question": [
+      "Как описать порт, короткий флаг и значение по умолчанию в одном месте?",
+      "How do I define a port, a short flag and a default value in one place?"
+    ],
+    "answer": [
+      "Сохраните объявление в `settings.te`. Опишите поле `port` как `FieldKind.Integer()`, добавьте короткое имя `p`, подсказку и строку `\"8080\"`. Подключите поле к декларации команды `serve`.",
+      "Save the declaration as `settings.te`. Give `port` the type `FieldKind.Integer()`, then add the short name `p`, help text and the string `\"8080\"`. Register the field with the `serve` command."
+    ],
+    "expect": [
+      "При разборе без флага `Settings.port` получает целое `8080`. Доступны `-p` и `--port`. Неизвестные поля отклоняются.",
+      "Parsing without a flag sets `Settings.port` to integer `8080`. Both `-p` and `--port` are available. Unknown fields are rejected."
+    ],
+    "file": "cli/settings.te"
+  },
+  {
+    "module": "std/schema/cli",
+    "symbols": [
+      "Decl.parseArgs",
+      "TypedCliOutcome"
+    ],
+    "question": [
+      "Как вернуть справку, версию или код ошибки из команды?",
+      "How do I return help, a version or an error status from a command?"
+    ],
+    "answer": [
+      "Положите `settings.te` рядом с `main.te`. Передайте `args()` в `parseArgs<Settings>`. Проверяйте диапазон порта только для `Parsed`. Сообщения об ошибках пишите в stderr через `eprint`.",
+      "Keep `settings.te` next to `main.te`. Pass `args()` to `parseArgs<Settings>`. Check the port range only for `Parsed`. Use `eprint` for diagnostics on stderr."
+    ],
+    "expect": [
+      "Без аргументов программа печатает `8080`, с `--version` выдаёт `serve 1.0`. При `-p 0` stdout пуст, ошибка попадает в stderr, код выхода равен `2`.",
+      "With no arguments the program prints `8080`. With `--version` it prints `serve 1.0`. Passing `-p 0` leaves stdout empty, writes to stderr and exits with status `2`."
+    ],
+    "file": "cli/main.te"
+  },
+  {
+    "module": "std/schema/cli",
+    "symbols": [
+      "Decl.parseJson",
+      "Decl.parseArgs",
+      "TypedCliOutcome",
+      "SchemaCliError"
+    ],
+    "question": [
+      "Как тестировать одну схему для JSON и аргументов командной строки?",
+      "How do I test one schema for JSON and command-line arguments?"
+    ],
+    "answer": [
+      "Сохраните тест рядом с `settings.te`. Используйте одно объявление для `parseJson` и `parseArgs`. Передавайте массивы аргументов прямо из теста, включая `--help`.",
+      "Put the test beside `settings.te`. Use the same declaration for `parseJson` and `parseArgs`. Pass argument arrays directly from the test, including `--help`."
+    ],
+    "expect": [
+      "`{}` даёт порт `8080`, лишнее поле вызывает ошибку, `-p 9000` переопределяет порт, а `--help` возвращает непустую справку.",
+      "`{}` yields port `8080`. An extra field fails. `-p 9000` overrides the port and `--help` returns nonempty help text."
+    ],
+    "file": "cli/settings-test.te"
+  },
+  {
+    "module": "std/io",
+    "symbols": [
+      "print"
+    ],
+    "question": [
+      "Как вывести первую строку в терминал?",
+      "How do I print my first line in the terminal?"
+    ],
+    "answer": [
+      "Сохраните программу в `hello.te`. Импортируйте `print` из `std/io` и вызовите его в `main`.",
+      "Save the program as `hello.te`. Import `print` from `std/io` and call it from `main`."
+    ],
+    "expect": [
+      "Команда `teyra run hello.te` печатает `Hello, Teyra!` в стандартный поток вывода и завершает программу.",
+      "Running `teyra run hello.te` prints `Hello, Teyra!` to standard output and exits."
+    ],
+    "file": "hello.te"
+  },
+  {
+    "module": "std/types",
+    "symbols": [
+      "isType",
+      "tryView"
+    ],
+    "question": [
+      "Как проверить, какая реализация интерфейса сейчас хранится в переменной?",
+      "How do I check which concrete implementation an interface currently holds?"
+    ],
+    "answer": [
+      "Передайте `dyn Counter` в общий обработчик, замените реализацию и проверьте её тип через `isType`. Обращение к прежнему типу через `tryView` позволяет проверить ветку отказа.",
+      "Pass a `dyn Counter` to a common handler, replace the implementation and check its type with `isType`. Use `tryView` with the previous type to exercise the mismatch branch."
+    ],
+    "expect": [
+      "При начальном значении `9` шаг для `Single` даёт `10`, для `Pair` даёт `11`. После замены `isType<Pair>` истинен, `tryView<Single>` возвращает ошибку.",
+      "Starting at `9`, a step produces `10` for `Single` and `11` for `Pair`. After replacement `isType<Pair>` is true and `tryView<Single>` returns an error."
+    ],
+    "file": "learn-interface-test.te"
+  },
+  {
+    "module": "std/types",
+    "symbols": [
+      "isType",
+      "tryView"
+    ],
+    "question": [
+      "Как прочитать поле сообщения, отсутствующее в интерфейсе?",
+      "How do I read a message field that the interface omits?"
+    ],
+    "answer": [
+      "Проверьте конкретный тип значения `dyn Message`. Получите заимствованное представление через `tryView<Notice>` и читайте `text` в ветке `Ok`.",
+      "Check the concrete type of the `dyn Message` value. Obtain a borrowed view with `tryView<Notice>` and read `text` in the `Ok` branch."
+    ],
+    "expect": [
+      "Для `Notice` программа печатает `true` и `Ready`. Если придёт другое сообщение, `tryView` вернёт ошибку и чтения поля не будет.",
+      "For a `Notice` the program prints `true` and `Ready`. A different message makes `tryView` return an error and skips field access."
+    ],
+    "file": "native-type-query.te"
+  },
+  {
+    "module": "std/schema",
+    "symbols": [
+      "schemaOf",
+      "Schema.parse",
+      "SchemaErrorKind"
+    ],
+    "question": [
+      "Как принять JSON с переименованным полем и показать путь к пропущенному ключу?",
+      "How do I parse a renamed JSON field and report the path to a missing key?"
+    ],
+    "answer": [
+      "Укажите внешнее имя через `@rename`. Для отсутствующего комментария задайте `@optional` и nullable-тип, для счётчика задайте начальное значение. Проверьте успех и ошибку одной схемы.",
+      "Use `@rename` for the wire name. Give the optional note a nullable type and `@optional`, then give the counter a default. Test both success and failure with the same schema."
+    ],
+    "expect": [
+      "При одном ключе `display_name` имя равно `Ada`, комментарий равен `null`, число визитов равно `0`. Для `{}` ошибка `MissingField` содержит путь `/display_name`.",
+      "With only `display_name` supplied, the name is `Ada`, the note is `null` and visits are `0`. For `{}` the `MissingField` error points to `/display_name`."
+    ],
+    "file": "workshop-schema-test.te"
+  },
+  {
+    "module": "std/memory",
+    "symbols": [
+      "owned",
+      "replace",
+      "into",
+      "share",
+      "clone",
+      "downgrade",
+      "upgrade",
+      "read",
+      "write"
+    ],
+    "question": [
+      "Как забрать прежнее значение и дать нескольким читателям доступ к общему счётчику?",
+      "How do I retrieve a replaced value and let several readers share a counter?"
+    ],
+    "answer": [
+      "Вызовите `replace` и извлеките старую заметку через `into`. Для общего счётчика скопируйте сильный дескриптор, а наблюдателю передайте слабый через `downgrade`. Перед чтением проверьте результат `upgrade`.",
+      "Use `replace` and extract the old note with `into`. Clone the strong counter handle and give the observer a weak one with `downgrade`. Check `upgrade` before reading."
+    ],
+    "expect": [
+      "Первая строка содержит прежний заголовок `Ready`. Оба читателя видят `3`. После освобождения последнего сильного владельца `upgrade` даст `null`.",
+      "The first line contains the old title `Ready`. Both readers see `3`. Once the last strong owner is gone, `upgrade` yields `null`."
+    ],
+    "file": "memory-handles.te"
+  },
+  {
+    "module": "std/memory",
+    "symbols": [
+      "owned"
+    ],
+    "question": [
+      "Как владеть заметкой и одновременно ссылаться на общую подпись?",
+      "How do I own a note while borrowing a shared label?"
+    ],
+    "answer": [
+      "Создайте `Owned<Note>` через `owned` и поместите его в поле `owns`. Для `borrows label` передайте ссылку на строку, которая останется доступной до последнего чтения.",
+      "Create an `Owned<Note>` with `owned` and place it in an `owns` field. For `borrows label` pass a reference to a string that stays available through the last read."
+    ],
+    "expect": [
+      "Изменение `entry.note.title` обновляет заметку. Программа печатает заимствованный текст `Inbox`, затем новый заголовок `Ready`.",
+      "Assigning `entry.note.title` updates the note. The program prints the borrowed label `Inbox` followed by the new title `Ready`."
+    ],
+    "file": "owned-fields.te"
+  },
+  {
+    "module": "std/memory",
+    "symbols": [
+      "take",
+      "owned"
+    ],
+    "question": [
+      "Как извлечь узел списка из поля с владельцем и очистить ссылку на него?",
+      "How do I remove a list node from an owning field and clear that link?"
+    ],
+    "answer": [
+      "В `main` передайте изменяемое поле `Owned<Entry> | null` в `take`. В первой ветке получите сам `Entry`. Вторым `match` заимствуйте поле и проверьте его после извлечения.",
+      "On `main` pass a mutable `Owned<Entry> | null` field to `take`. Match the extracted `Entry` directly, then borrow the field in a second `match` to verify the removal."
+    ],
+    "expect": [
+      "Вывод содержит `42` и `cleared`. В Preview 6 повторный заимствующий `match` после такого `take` вызывает сбой. Для этой версии используйте пример с `replace`.",
+      "The output is `42` and `cleared`. Preview 6 crashes on the subsequent borrowing `match` after this form of `take`. Use the `replace` example on that release."
+    ],
+    "file": "main/take-owned-field.te"
+  },
+  {
+    "module": "std/memory",
+    "symbols": [
+      "replace",
+      "owned"
+    ],
+    "question": [
+      "Как вынуть узел, сохранив сам дескриптор `Owned`?",
+      "How do I detach a node while keeping its `Owned` handle?"
+    ],
+    "answer": [
+      "Замените поле значением `null` через `replace<Owned<Entry> | null>`. Обработайте прежнее значение как `Owned<Entry>` и проверьте очищенное поле заимствующим `match`.",
+      "Replace the field with `null` using `replace<Owned<Entry> | null>`. Handle the old value as `Owned<Entry>` and check the cleared field with a borrowing `match`."
+    ],
+    "expect": [
+      "И в Preview 6, и в `main` программа печатает `42` и `cleared`. Если поле уже было пустым, прежнее значение равно `null`.",
+      "Both Preview 6 and `main` print `42` and `cleared`. An already empty field returns `null` as its previous value."
+    ],
+    "file": "replace-owned-field.te"
+  },
+  {
+    "module": "std/mem/atomic",
+    "symbols": [
+      "Atomic.make",
+      "Atomic.fetchAdd",
+      "Atomic.load",
+      "AtomicRmwOrder",
+      "AtomicLoadOrder"
+    ],
+    "question": [
+      "Как атомарно увеличить счётчик и получить его прежнее значение?",
+      "How do I increment a counter atomically and obtain its previous value?"
+    ],
+    "answer": [
+      "Создайте `Atomic<int>`, вызовите `fetchAdd` и отдельно прочитайте результат через `load`. Порядок `Relaxed` подходит здесь для независимого счётчика без публикации других данных.",
+      "Create an `Atomic<int>`, call `fetchAdd` and read the result separately with `load`. This independent counter uses `Relaxed` because it does not publish other data."
+    ],
+    "expect": [
+      "Без параллельных записей прибавление `3` к `4` возвращает `4`, а следующее чтение даёт `7`.",
+      "With no concurrent writers, adding `3` to `4` returns `4` and the next load reads `7`."
+    ],
+    "file": "atomic-counter.te"
+  },
+  {
+    "module": "std/resource",
+    "symbols": [
+      "ResourceScope.make",
+      "ResourceScope.onClose",
+      "ResourceScope.onCloseResult",
+      "ResourceScope.close"
+    ],
+    "question": [
+      "Как закрыть все ресурсы, даже если один обработчик вернул ошибку?",
+      "How do I clean up every resource if one close handler fails?"
+    ],
+    "answer": [
+      "Зарегистрируйте закрытие файла первым, затем добавьте освобождение потока через `onCloseResult`. Вместо реальных файлов тест пишет имена обработчиков в общую строку.",
+      "Register the file cleanup first and the stream flush with `onCloseResult` second. The test records handler names in a shared string instead of using real files."
+    ],
+    "expect": [
+      "Первый `close` возвращает ошибку сброса потока, но строка `stream file` подтверждает оба вызова в обратном порядке. Повторный `close` успешен и строка остаётся прежней.",
+      "The first `close` reports a flush error, yet `stream file` confirms both handlers ran in reverse order. Closing again succeeds and leaves the log unchanged."
+    ],
+    "file": "resource-scope-test.te"
+  },
+  {
+    "module": "std/mem/arena",
+    "symbols": [
+      "Arena.open",
+      "Arena.checkpoint",
+      "Arena.allocate",
+      "Arena.writeByte",
+      "Arena.readByte",
+      "Arena.reset",
+      "ArenaBlock.offset",
+      "ArenaBlock.sameAs",
+      "Arena.close"
+    ],
+    "question": [
+      "Как проверить, что после сброса арены старый блок стал недействительным?",
+      "How do I tell whether an old block is invalid after an arena reset?"
+    ],
+    "answer": [
+      "Сохраните контрольную точку, выделите восемь байтов с выравниванием 8 и запишите один байт. После `reset` выделите такой же блок и сравните `offset` и `sameAs`.",
+      "Take a checkpoint, allocate eight bytes with alignment 8 and write one byte. After `reset` allocate the same size again and compare `offset` with `sameAs`."
+    ],
+    "expect": [
+      "До сброса читается `42`. Смещения старого и нового блоков совпадают, но `sameAs` возвращает `false`. Чтение по старому дескриптору даёт ошибку.",
+      "The initial read gives `42`. Both offsets match, but `sameAs` returns `false`. Reading through the old handle fails."
+    ],
+    "file": "arena-epoch-test.te"
+  },
+  {
+    "module": "std/mem/pool",
+    "symbols": [
+      "Pool.make",
+      "Pool.acquire",
+      "Pool.release",
+      "Handle.slot",
+      "Pool.get",
+      "Pool.available"
+    ],
+    "question": [
+      "Как обнаружить обращение к объекту после повторного использования места в пуле?",
+      "How do I detect a stale object handle after a pool slot is reused?"
+    ],
+    "answer": [
+      "Создайте пул на одно место. Освободите первый элемент, сохранив копию дескриптора для проверки. Займите то же место другим объектом и вызовите `get` со старым дескриптором.",
+      "Create a single-slot pool. Release the first item, keeping a handle copy for the check. Acquire the same slot for a different object and call `get` with the old handle."
+    ],
+    "expect": [
+      "Пока место занято, повторный `acquire` завершается ошибкой. После замены старый дескриптор не читает `beta`. Освобождение второго элемента возвращает ёмкость `1`.",
+      "A second `acquire` fails while the slot is occupied. After replacement the old handle cannot read `beta`. Releasing the second entry restores one available slot."
+    ],
+    "file": "pool-slot-test.te"
+  },
+  {
+    "module": "std/retained_callback_registration",
+    "symbols": [
+      "RetainedCallbackGeneration.make",
+      "RetainedCallbackGeneration.admit",
+      "RetainedCallbackGeneration.live",
+      "RetainedCallbackGeneration.retire",
+      "RetainedCallbackAdmission.release",
+      "RetainedCallbackGeneration.retired"
+    ],
+    "question": [
+      "Как дождаться завершения старых нативных обработчиков перед выгрузкой кода?",
+      "How do I wait for existing native callbacks before unloading their code?"
+    ],
+    "answer": [
+      "Для каждого поколения кода создайте `RetainedCallbackGeneration`. Выдайте допуск через `admit` и начните вывод поколения из работы вызовом `retire`. После освобождения последнего допуска повторите `retire`.",
+      "Create a `RetainedCallbackGeneration` for each code generation. Admit a callback with `admit` and begin retirement with `retire`. Once the last ticket is released, call `retire` again."
+    ],
+    "expect": [
+      "Пока `live()` равно `1`, первая попытка завершить поколение даёт ошибку и блокирует новые допуски. Первый `release` истинен, повторный ложен. Следующая попытка `retire` успешна.",
+      "With `live()` at `1` the first retirement fails and blocks new admissions. The first `release` succeeds and the second returns false. The next `retire` succeeds."
+    ],
+    "file": "retained-generation-test.te"
+  },
+  {
+    "module": "std/text",
+    "symbols": [
+      "toString"
+    ],
+    "question": [
+      "Как включить числовой остаток товара в текстовый отчёт?",
+      "How do I include an integer stock count in a text report?"
+    ],
+    "answer": [
+      "Примените `toString` при сборке сообщения. Количество храните как `int` для проверки заказа и вычитания. После успешного резервирования передайте остаток в функцию форматирования.",
+      "Call `toString` while composing the message. Keep the quantity as an `int` for validation and subtraction. After a successful reservation pass the updated stock to the formatter."
+    ],
+    "expect": [
+      "Из 12 единиц резервируются 3. Программа печатает `Reserved: 3`, `Keyboard: 9 left` и имя товара. При нехватке товара функция вернёт ошибку до изменения остатка.",
+      "Reserving 3 of 12 units prints `Reserved: 3`, `Keyboard: 9 left` and the product name. Insufficient stock returns an error before the count changes."
+    ],
+    "file": "inventory.te"
+  },
+  {
+    "module": "std/collections",
+    "symbols": [
+      "BoundsError"
+    ],
+    "question": [
+      "Как узнать индекс пропущенного элемента при разборе массива?",
+      "How do I identify a missing element when destructuring an array?"
+    ],
+    "answer": [
+      "Используйте проверяемую распаковку `const [first, second, missing]? = data`. Каждую позицию передайте в обработчик `Result<int, BoundsError>` и прочитайте `error.index` для отсутствующей позиции.",
+      "Use checked destructuring with `const [first, second, missing]? = data`. Pass each position to a `Result<int, BoundsError>` handler and read `error.index` for a missing slot."
+    ],
+    "expect": [
+      "Первые две позиции дают `10` и `20`. Строка `2` означает индекс ошибки. В конце пример пропускает среднее поле кортежа и печатает `42` и `true`.",
+      "The first two positions yield `10` and `20`. The line `2` reports the missing index. The final tuple pattern skips its middle field and prints `42` and `true`."
+    ],
+    "file": "array-patterns.te"
+  },
+  {
+    "module": "std/collections",
+    "symbols": [
+      "at",
+      "BoundsError"
+    ],
+    "question": [
+      "Как получить последнее измерение и отличить ноль от пустого массива?",
+      "How do I read the last sample and distinguish zero from an empty array?"
+    ],
+    "answer": [
+      "Для последнего значения вызовите `samples.at(-1)`. Сохраните ошибку границ в `Result` либо проверьте длину и верните запасное значение для пустого ввода.",
+      "Call `samples.at(-1)` for the last value. Keep the bounds error in a `Result` or check the length and return a default for empty input."
+    ],
+    "expect": [
+      "Для `[9, 12, 0]` начальная пара даёт `9 -> 12`, последнее измерение равно `0`. Для `[]` строгий вариант возвращает ошибку, второй вариант даёт `-1`.",
+      "For `[9, 12, 0]` the first pair produces `9 -> 12` and the final sample is `0`. With `[]` the strict version fails and the fallback version returns `-1`."
+    ],
+    "file": "learn-measurements-test.te"
+  },
+  {
+    "module": "std/maps",
+    "symbols": [
+      "Map.make",
+      "Map.set",
+      "Map.get"
+    ],
+    "question": [
+      "Как отличить бесплатную доставку от неизвестного тарифа?",
+      "How do I distinguish free delivery from an unknown rate?"
+    ],
+    "answer": [
+      "Запишите цены в `Map<string, int>`. Когда тариф задан именем, проверьте `rate in prices` перед чтением через `get`. Явное число возвращайте сразу.",
+      "Put prices in a `Map<string, int>`. For a named rate, check `rate in prices` before reading with `get`. Return explicit amounts immediately."
+    ],
+    "expect": [
+      "`pickup` сохраняет цену `0`, `courier` даёт `350`. Запасная цена `500` применяется только к отсутствующему имени `express`.",
+      "`pickup` keeps its price of `0` and `courier` costs `350`. The fallback price `500` applies only to the missing name `express`."
+    ],
+    "file": "learn-lookup-test.te"
+  },
+  {
+    "module": "std/hardware",
+    "symbols": [
+      "parseCpuFeature",
+      "CpuFeatures.none",
+      "CpuFeatures.supports",
+      "cpuFeatures",
+      "CpuFeature"
+    ],
+    "question": [
+      "Как проверить поддержку AVX2 и протестировать путь без этих инструкций?",
+      "How do I check AVX2 support and test a path without those instructions?"
+    ],
+    "answer": [
+      "Разберите имя возможности через `parseCpuFeature`. Проверьте его на пустом наборе `CpuFeatures.none()` и отдельно на наборе текущего процесса из `cpuFeatures()`.",
+      "Parse the feature name with `parseCpuFeature`. Check it against `CpuFeatures.none()` and then against the process feature set returned by `cpuFeatures()`."
+    ],
+    "expect": [
+      "Пустой набор всегда даёт `false`. На текущем процессоре строка `AVX2` и `CpuFeature.Avx2` дают одинаковый ответ независимо от наличия инструкции.",
+      "The empty set always returns `false`. On the current processor the string `AVX2` and `CpuFeature.Avx2` return the same answer whether the instruction is available or not."
+    ],
+    "file": "cpu-features-test.te"
+  },
+  {
+    "module": "std/types",
+    "symbols": [
+      "TypeList",
+      "TypePush",
+      "TypeAt",
+      "TypeEquals"
+    ],
+    "question": [
+      "Как добавить тип в список и выбрать его по индексу при компиляции?",
+      "How do I append a type and select it by index at compile time?"
+    ],
+    "answer": [
+      "Добавьте `string` к `TypeList<int>` через `TypePush`. Укажите `TypeAt<Payloads, 1>` как тип имени. Результат `TypeEquals` передайте функции с константным параметром.",
+      "Append `string` to `TypeList<int>` with `TypePush`. Give the name the type `TypeAt<Payloads, 1>` and pass the result of `TypeEquals` to a function with a constant parameter."
+    ],
+    "expect": [
+      "Индекс `1` выбирает второй тип, поэтому имя принимает `\"Ada\"`. Программа печатает `42`, `Ada` и `true`.",
+      "Index `1` picks the second type, so the name accepts `\"Ada\"`. The program prints `42`, `Ada` and `true`."
+    ],
+    "file": "types-at-compile-time.te"
+  },
+  {
+    "module": "std/types",
+    "symbols": [
+      "Field",
+      "Pick",
+      "ReturnType",
+      "HasField",
+      "TypeEquals",
+      "ParameterMode"
+    ],
+    "question": [
+      "Как вывести тип адресной этикетки и исключить служебные заметки?",
+      "How do I derive a shipping label type that excludes internal notes?"
+    ],
+    "answer": [
+      "Укажите в `Pick` только `id` и `city`. Соберите значения этих полей в `toLabel`. Проверьте `HasField` для закрытого поля и `ParameterMode` для исходной посылки.",
+      "List only `id` and `city` in `Pick`. Build those fields in `toLabel`. Check the internal field with `HasField` and the input passing mode with `ParameterMode`."
+    ],
+    "expect": [
+      "Этикетка содержит `7` и `Oslo`. Тест подтверждает строковый тип города, отсутствие `internalNote` и режим чтения `read` для аргумента.",
+      "The label contains `7` and `Oslo`. The test verifies that the city is a string, `internalNote` is absent and the parameter mode is `read`."
+    ],
+    "file": "workshop-projection-test.te"
+  },
+  {
+    "module": "std/types",
+    "symbols": [
+      "FieldValues",
+      "mapFields"
+    ],
+    "question": [
+      "Как получить по одному флагу пополнения на каждое поле остатков?",
+      "How do I generate one restock flag for each inventory field?"
+    ],
+    "answer": [
+      "Задайте `FieldValues<Stock, bool>` и передайте функцию проверки нуля в `mapFields<Stock, int, bool>`. Имена исходных полей сохранятся в новом типе.",
+      "Declare `FieldValues<Stock, bool>` and pass a zero check to `mapFields<Stock, int, bool>`. The new type preserves the original field names."
+    ],
+    "expect": [
+      "Для `pens = 0` результат истинен, для `notebooks = 4` ложен. Исходное число блокнотов остаётся `4`. В Preview 6 эти два экспорта отсутствуют.",
+      "With `pens = 0` the flag is true and with `notebooks = 4` it is false. The original notebook count remains `4`. Preview 6 lacks both exports."
+    ],
+    "file": "main/workshop-map-fields-test.te"
+  },
+  {
+    "module": "std/platform",
+    "symbols": [
+      "architecture"
+    ],
+    "question": [
+      "Как вывести архитектуру исполняемого файла рядом с названием варианта сборки?",
+      "How do I print the executable architecture beside its build variant?"
+    ],
+    "answer": [
+      "Через `@cfg` выберите подпись для Linux или остальных систем. В общей функции `main` вызовите `architecture()` и добавьте результат к подписи.",
+      "Use `@cfg` to choose the Linux or other-platform label. Call `architecture()` in the shared `main` function and append its result."
+    ],
+    "expect": [
+      "В Linux строка начинается с `linux /`, на остальных системах с `other /`. После разделителя выводится архитектура целевой сборки.",
+      "The line starts with `linux /` on Linux or `other /` elsewhere. The target architecture follows the separator."
+    ],
+    "file": "workshop-target.te"
+  },
+  {
+    "module": "std/views",
+    "symbols": [
+      "span",
+      "Span.length",
+      "Span.at"
+    ],
+    "question": [
+      "Как прочитать часть массива без копирования всего диапазона?",
+      "How do I read part of an array without copying the whole range?"
+    ],
+    "answer": [
+      "Создайте `span(items, 1, 3)`. Правая граница исключается. Обращайтесь к `at` по индексу внутри окна и обработайте `null` для выхода за границы.",
+      "Create `span(items, 1, 3)` with an exclusive end. Pass a window-relative index to `at` and handle `null` for an invalid position."
+    ],
+    "expect": [
+      "Длина окна равна `2`. Под индексом `0` находится `20`, а запрос `at(2)` вернул бы `null`.",
+      "The window length is `2`. Index `0` reads `20`, while `at(2)` would yield `null`."
+    ],
+    "file": "array-slices.te"
+  },
+  {
+    "module": "std/views",
+    "symbols": [
+      "span",
+      "Span.at",
+      "Span.length",
+      "Span.isEmpty",
+      "mutSpan",
+      "MutSpan.set",
+      "MutSpan.toArray",
+      "memory",
+      "Memory.slice",
+      "Memory.toArray"
+    ],
+    "question": [
+      "Как изменить часть массива, сделать снимок и вернуть диапазон из функции?",
+      "How do I edit an array range, take a snapshot and return a range from a function?"
+    ],
+    "answer": [
+      "Выберите `mutSpan` для изменения исходного массива. Вызовите `toArray`, когда нужна отдельная копия. Для возврата части локального массива создайте `memory(data)` и верните `slice`.",
+      "Choose `mutSpan` to edit the original array. Call `toArray` when you need an independent copy. To return a range of a local array, create `memory(data)` and return a `slice`."
+    ],
+    "expect": [
+      "Запись за границей окна возвращает `false`. Владелец позже содержит `26`, снимок сохраняет `[25, 30]`, а диапазон из `middle()` остаётся читаемым после возврата.",
+      "Writing outside the window returns `false`. The owner later contains `26`, the snapshot retains `[25, 30]` and the range from `middle()` remains readable after return."
+    ],
+    "file": "borrow-window-test.te"
+  },
+  {
+    "module": "std/tasks",
+    "symbols": [
+      "sleep"
+    ],
+    "question": [
+      "Как обновить локальный счётчик через ссылку после await?",
+      "How do I update a local counter through a reference after await?"
+    ],
+    "answer": [
+      "Захватите единственную изменяемую ссылку в локальной асинхронной функции. Внутри дождитесь `sleep(0)`. Снаружи сразу дождитесь результата функции и только затем прочитайте исходное число.",
+      "Capture the only mutable reference in a local async function. Await `sleep(0)` inside it. Immediately await the function result outside and only then read the original count."
+    ],
+    "expect": [
+      "Функция возвращает `11`, и повторное чтение владельца даёт те же `11`. Задача завершается в пределах жизни заимствования.",
+      "The function returns `11` and reading the owner again produces the same `11`. The task finishes within the borrow’s lifetime."
+    ],
+    "file": "scoped-async-borrow.te"
+  },
+  {
+    "module": "std/tasks",
+    "symbols": [
+      "sleep"
+    ],
+    "question": [
+      "Как сохранить задачу и изменить исходную надпись, пока задача ждёт?",
+      "How do I keep a task pending while changing its original label?"
+    ],
+    "answer": [
+      "Сравните непосредственный `await` функции со ссылочным параметром и сохранённую задачу со строкой по значению. Обе функции читают длину после `sleep(0)`.",
+      "Compare an immediately awaited function taking a reference with a stored task taking a string by value. Both functions read the length after `sleep(0)`."
+    ],
+    "expect": [
+      "Первый замер даёт `5` для `Ready`. Сохранённая задача возвращает `6` для `Packed`, хотя исходная переменная уже содержит `Sent`.",
+      "The first measurement gives `5` for `Ready`. The stored task returns `6` for `Packed` even though the original variable now contains `Sent`."
+    ],
+    "file": "borrow-job-test.te"
+  },
+  {
+    "module": "std/tasks",
+    "symbols": [
+      "withTasks",
+      "TaskGroup",
+      "currentTaskGroup"
+    ],
+    "question": [
+      "Как дождаться дочерней задачи, если родитель уже вернул результат?",
+      "How do I wait for a child task after its parent has returned a result?"
+    ],
+    "answer": [
+      "Запустите работу внутри `withTasks`. Функция `work` создаёт дочернюю задачу и сразу возвращает `42`. Дождитесь всей группы и проверьте контекст до и после выхода.",
+      "Run the work inside `withTasks`. The `work` function starts a child and immediately returns `42`. Await the whole group and inspect the context inside and outside it."
+    ],
+    "expect": [
+      "Программа печатает `true`, затем `child finished` и только после этого `42`. Последнее `true` подтверждает восстановление прежнего контекста без группы.",
+      "The program prints `true`, then `child finished` and only then `42`. A final `true` confirms restoration of the outer context with no group."
+    ],
+    "file": "structured-tasks.te"
+  },
+  {
+    "module": "std/context",
+    "symbols": [
+      "Context.make",
+      "Context.has",
+      "Context.with",
+      "Context.require"
+    ],
+    "question": [
+      "Как передать метку запроса и автоматически убрать её после обработки?",
+      "How do I provide a request label and clear it automatically after processing?"
+    ],
+    "answer": [
+      "Создайте ключ `Context<string>`. Установите значение на время функции через `with` и прочитайте его через `require` внутри этой функции. Снаружи проверяйте наличие привязки методом `has`.",
+      "Create a `Context<string>` key. Bind a value for one function with `with` and use `require` inside that function. Check for a binding outside with `has`."
+    ],
+    "expect": [
+      "На входе `has()` даёт `false`, внутри доступно `request`, после выхода снова `false`.",
+      "Initially `has()` is `false`. Inside, the value is `request`. After the call `has()` is `false` again."
+    ],
+    "file": "typed-context.te"
+  },
+  {
+    "module": "std/channel",
+    "symbols": [
+      "Channel.make",
+      "Channel.trySend",
+      "Channel.queued",
+      "Channel.close",
+      "Channel.receive",
+      "ChannelRead"
+    ],
+    "question": [
+      "Как отличить заполненную очередь от закрытой и дочитать остаток?",
+      "How do I tell a full queue from a closed one and drain the remaining items?"
+    ],
+    "answer": [
+      "Создайте канал с буфером на одно сообщение и лимитом в четыре ожидающие операции. Проверьте `trySend` при наличии места, при заполнении и после `close`. Продолжайте чтение до `ChannelRead.Closed`.",
+      "Create a channel with one buffer slot and a limit of four waiting operations. Try `trySend` with space, when full and after `close`. Keep receiving until `ChannelRead.Closed`."
+    ],
+    "expect": [
+      "Первая отправка возвращает `Ok(true)`, вторая `Ok(false)`, после закрытия приходит `Err`. Первое чтение всё ещё даёт `first`, следующее сообщает о закрытии.",
+      "The first send yields `Ok(true)`, the second `Ok(false)` and a send after close yields `Err`. The first read still delivers `first`, then the channel reports closure."
+    ],
+    "file": "channel-lifecycle-test.te"
+  },
+  {
+    "module": "std/testing",
+    "symbols": [
+      "expect",
+      "Expectation.toBe"
+    ],
+    "question": [
+      "Как написать первый тест функции расчёта скидки?",
+      "How do I write a first test for a discount calculation?"
+    ],
+    "answer": [
+      "Передайте фактический результат функции в `expect`, а ожидаемую цену в `toBe`. Сохраните тест и проверяемую функцию в одном файле.",
+      "Pass the actual function result to `expect` and the expected price to `toBe`. Keep the test and the function in the same file."
+    ],
+    "expect": [
+      "Для цены `1200` и скидки `200` проверяется результат `1000`. Измените ожидаемую цену на `999`, чтобы увидеть сообщение о несовпадении.",
+      "A price of `1200` and discount of `200` should produce `1000`. Change the expected price to `999` to see a mismatch report."
+    ],
+    "file": "prices-test.te"
+  },
+  {
+    "module": "std/testing/property",
+    "symbols": [
+      "PropertyConfig",
+      "intGen",
+      "property",
+      "expectProperty"
+    ],
+    "question": [
+      "Как проверить обратимость календарного преобразования на воспроизводимых данных?",
+      "How do I test a calendar round trip with reproducible inputs?"
+    ],
+    "answer": [
+      "Задайте в `PropertyConfig` начальное значение генератора `47` и `128` итераций. Пусть `intGen` выбирает номера дней от `-50000` до `50000`. Свойство сравнивает исходный номер с номером после преобразования в дату и обратно.",
+      "Set seed `47` and `128` iterations in `PropertyConfig`. Generate day numbers from `-50000` to `50000` with `intGen`. The property compares each input with the result of converting it to a date and back."
+    ],
+    "expect": [
+      "Проверка проходит для выбранной последовательности, включая даты до начала эпохи. С теми же параметрами можно воспроизвести входные данные при отладке.",
+      "The check passes for the chosen sequence, including dates before the epoch. Reuse the settings to reproduce the inputs during debugging."
+    ],
+    "file": "calendar-property-test.te"
+  },
+  {
+    "module": "std/text",
+    "symbols": [
+      "graphemeCount"
+    ],
+    "question": [
+      "Почему эмодзи занимает две позиции в строке, хотя виден один символ?",
+      "Why does one emoji take two positions in a string?"
+    ],
+    "answer": [
+      "Для счётчика видимых символов используйте `graphemeCount`. Сравните его результат с `length`, где измеряются единицы UTF-16.",
+      "Use `graphemeCount` for a visible character counter. Compare its result with `length`, which counts UTF-16 code units."
+    ],
+    "expect": [
+      "Для `😺` программа печатает `Visible characters: 1`, затем длину `2`.",
+      "For `😺` the program prints `Visible characters: 1` followed by a length of `2`."
+    ],
+    "file": "unicode-text.te"
+  },
+  {
+    "module": "std/collections",
+    "symbols": [
+      "filter",
+      "toSorted",
+      "map",
+      "join"
+    ],
+    "question": [
+      "Как вывести невыполненные задачи по приоритету, сохранив исходный список?",
+      "How do I display unfinished tasks by priority while keeping the original list?"
+    ],
+    "answer": [
+      "Оставьте незавершённые элементы через `filter`. Отсортируйте результат по убыванию приоритета с `toSorted`, извлеките имена через `map` и объедините их через `join`.",
+      "Keep unfinished entries with `filter`. Order them by descending priority with `toSorted`, extract the names with `map` and combine them using `join`."
+    ],
+    "expect": [
+      "Получится `Runtime → Parser`. Завершённая задача `Docs` остаётся в исходном массиве, поэтому его длина равна `3`.",
+      "The result is `Runtime → Parser`. The completed `Docs` task remains in the original array, whose length is `3`."
+    ],
+    "file": "tasks.te"
+  },
+  {
+    "module": "std/text/unicode/grapheme",
+    "symbols": [
+      "boundaries",
+      "count"
+    ],
+    "question": [
+      "Как найти границы символов для удаления текста перед курсором?",
+      "How do I find character boundaries for deleting text before the cursor?"
+    ],
+    "answer": [
+      "Получите `boundaries` для исходной строки. При курсоре в конце используйте последние две границы как начало и конец удаляемого диапазона. После нормализации вычислите позиции заново.",
+      "Read `boundaries` for the original string. With the cursor at the end, use the last two boundaries to delimit the deletion. Recompute positions after normalization."
+    ],
+    "expect": [
+      "Буква с отдельным ударением и велосипед занимают четыре единицы UTF-16. Тест показывает две графемы и границы `[0, 2, 4]`. После `normalize` ударение входит в состав `é`.",
+      "A letter with a combining accent and the bicycle emoji occupy four UTF-16 units. The test finds two graphemes and boundaries `[0, 2, 4]`. After `normalize` the accent is part of `é`."
+    ],
+    "file": "text-boundaries-test.te"
+  },
+  {
+    "module": "std/regex",
+    "symbols": [
+      "compile",
+      "Regex.replace",
+      "Regex.replaceTemplate",
+      "defaultRegexLimits",
+      "compileBounded",
+      "BoundedRegex.test"
+    ],
+    "question": [
+      "Как переставить части даты в регулярном выражении и ограничить размер ввода?",
+      "How do I reorder date components with a regex and bound the input size?"
+    ],
+    "answer": [
+      "Захватите год, месяц и день тремя группами. Используйте `replaceTemplate` для подстановки номеров групп и `replace` для буквального текста. Для внешнего ввода задайте `maxInputUnits` перед `compileBounded`.",
+      "Capture year, month and day in three groups. Use `replaceTemplate` to expand group references and `replace` for literal text. Set `maxInputUnits` before `compileBounded` for external input."
+    ],
+    "expect": [
+      "Шаблон даёт `Date 03.05.2026`, обычная замена сохраняет `Date $3.$2.$1`. При лимите 4 проверка полной строки даты возвращает ошибку.",
+      "The template produces `Date 03.05.2026`. Literal replacement keeps `Date $3.$2.$1`. A limit of 4 makes the full date input fail."
+    ],
+    "file": "regex-groups-test.te"
+  }
+]
