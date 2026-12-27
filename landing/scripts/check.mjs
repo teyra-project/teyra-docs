@@ -38,7 +38,7 @@ let links = 0;
 for (const lang of ['ru', 'en']) {
   const current = pageUrl(lang);
   const html = await readFile(path.join(dist, lang === 'en' ? 'en/index.html' : 'index.html'), 'utf8');
-  requireValue(html.includes('RELEASE PREVIEW') && html.includes('id="install"'), `${lang}: missing release preview`);
+  requireValue(html.includes('RELEASE PREVIEW') && html.includes('id="install"') && html.includes('data-release-version'), `${lang}: missing release preview`);
   for (const command of ['install.sh | sh', 'install.ps1 | iex', 'teyra self-update', 'teyra fmt', 'teyra lint']) {
     requireValue(html.includes(command), `${lang}: missing ${command}`);
   }

@@ -166,11 +166,15 @@ for (const button of document.querySelectorAll('[data-copy]')) {
 
 const install = document.querySelector('[data-release-index]');
 if (install) {
-  fetch(install.dataset.releaseIndex)
+  fetch(install.dataset.releaseIndex, { cache: 'no-cache' })
     .then(async response => {
-      if (!response.ok || !(await response.text()).startsWith('teyra-preview-v1\n')) {
-        throw new Error('Release channel is unavailable');
+      if (!response.ok) throw new Error('Release channel is unavailable');
+      const [format, version, ...archives] = (await response.text()).trimEnd().split(/\r?\n/);
+      const match = /^version (v\d+\.\d+\.\d+-preview\.[1-9]\d*)$/.exec(version);
+      if (format !== 'teyra-preview-v1' || !match || !archives.length) {
+        throw new Error('Invalid preview manifest');
       }
+      install.querySelector('[data-release-version]').textContent = 'Teyra ' + match[1];
     })
     .catch(() => {
       install.querySelector('[data-release-assets]').hidden = true;

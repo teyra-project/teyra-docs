@@ -151,6 +151,7 @@ export function renderPage(c) {
       <section class="launch-section wrap" id="install" aria-labelledby="launch-title" data-release-index="${base}releases/preview.txt">
         <div class="launch-inner">
           <div class="launch-orbit" aria-hidden="true"></div>
+          <p class="eyebrow" data-release-version>Release Preview</p>
           <h2 id="launch-title">${esc(c.launchTitle)}</h2>
           <p class="launch-description">${esc(c.launchText)}</p>
           <p class="launch-description" data-release-status hidden>${esc(c.installPending)}</p>
