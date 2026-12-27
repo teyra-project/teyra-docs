@@ -1,8 +1,23 @@
 import { expect } from "std/testing";
+import { loginItemPlan, loginItemPlanEnabled } from "std/system/install/platform";
 import { LoginAtStartupStatus, loginStatusFromProbe } from "std/system/startup/macos";
 import {
     SettingsOpenReceipt, requestOpenLoginItemsSettingsWith
 } from "std/system/startup/actions/macos";
+
+test "preview launch at login without changing the user account" {
+    const id = "org.example.notes";
+    const mac = loginItemPlan("macos", id, "/Applications/Notes.app/Contents/MacOS/Notes")?;
+    const win = loginItemPlan("windows", id, "C:\\Apps\\Notes.exe")?;
+    const linux = loginItemPlan("linux", id, "/opt/notes/bin/notes")?;
+    expect(mac.kind).toBe("SMAppService");
+    expect(win.kind).toBe("RunKey");
+    expect(linux.kind).toBe("Autostart");
+
+    const disabled = loginItemPlanEnabled(&linux, false);
+    expect(disabled.enabled).toBeFalse();
+    expect(linux.enabled).toBeTrue();
+}
 
 test "decode the login service reply before offering to open settings" {
     expect(loginStatusFromProbe(true, i64(0))?).toBe(LoginAtStartupStatus.NotRegistered);

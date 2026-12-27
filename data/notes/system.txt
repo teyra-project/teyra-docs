@@ -1119,18 +1119,18 @@ linuxPasskeyCeremonyPort | Сообщает при запуске запроса
 
 [std/system/links]
 onApplicationLink | Устанавливает обработчик и сразу передаёт ему последнюю ожидающую ссылку. Значение `null` снимает обработчик и удаляет ожидающую ссылку. | Installs a handler and immediately delivers the latest pending link. Pass `null` to detach and discard the pending link.
-publishApplicationLink | Принимает ссылку от хоста в потоке интерфейса. После разбора передаёт её обработчику или запоминает до его установки. | Accepts a host link on the UI thread. After parsing, dispatches it or keeps it until a handler is installed.
+publishApplicationLink | Принимает ссылку от хоста в потоке интерфейса. При ошибке разбора возвращает `false`. Иначе передаёт ссылку обработчику или сохраняет только последнюю до его установки. | Accepts a link on the UI thread and returns `false` if parsing fails. Otherwise dispatches it to the handler or keeps only the latest link until a handler is installed.
 validateLinkRegistration | Проверяет имена, количество и уникальность схем и доменов перед регистрацией ссылок. | Checks scheme and host names, counts and uniqueness before link registration.
 openLinkRouter | Создаёт маршрутизатор входящих ссылок с двумя очередями. Для подключения хоста вызовите `register`. | Creates an inbound router with two queues. Call `register` to connect it to the host.
-LinkRouter.register | Передаёт схемы и привязки сайтов системному адаптеру. После регистрации ещё нужен результат проверки каждого веб-домена. | Submits schemes and site associations to the platform adapter. Each web host still needs a verification outcome.
-LinkRouter.verifyAssociation | Запоминает результат системной проверки связи приложения с доменом. Саму проверку проводит хост. | Records the system decision for an app and domain association. The host performs the verification.
+LinkRouter.register | Регистрирует схемы URL по очереди, затем передаёт домены адаптеру. При отказе запрашивает отмену уже выполненных регистраций в обратном порядке. | Registers URL schemes in order, then submits the hosts to the adapter. On failure, asks the adapter to undo successful registrations in reverse order.
+LinkRouter.verifyAssociation | Запоминает результат проверки конкретного домена хостом. Значение `false` блокирует ссылки с этого домена. Для собственной схемы URL вызов возвращает `Err`. | Records the host’s verification result for a specific domain. Passing `false` blocks links for that domain. A custom URL scheme returns `Err`.
 LinkRouter.associationState | Различает подтверждённый, отклонённый и ещё не проверенный домен для данного вида ссылок. | Distinguishes a verified, rejected or pending host for a given link kind.
-LinkRouter.receive | Проверяет ссылку по регистрации и помещает её в очередь запуска либо в очередь работающего приложения. Каждая вмещает до 64 записей. | Checks the link against the registration and queues it for startup or the running application. Each queue holds up to 64 entries.
+LinkRouter.receive | После `register()` проверяет ссылку и помещает её в одну из двух очередей по 64 записи. Для веб-ссылки без подтверждения домена возвращает `AssociationUnverified`. | After `register()`, validates the link and adds it to one of two queues of up to 64 entries each. A web link without a verification result fails with `AssociationUnverified`.
 LinkRouter.takeColdStart | Забирает ссылки запуска. После первой непустой выдачи новые ссылки запуска отклоняются. | Takes the startup links. After the first nonempty batch, the router rejects additional startup links.
 LinkRouter.drainWarm | Возвращает накопленные при работе приложения ссылки в порядке поступления и очищает эту очередь. | Returns links received while running in arrival order and clears that queue.
 LinkRouter.pendingColdStart | Считает ссылки запуска, оставляя их в очереди до готовности навигации. | Counts startup links while keeping them queued until navigation is ready.
 LinkRouter.pendingWarm | Показывает, сколько обычных ссылок ждут обработки в работающем приложении. | Reports how many links are pending for the running application.
-LinkRouter.close | Прекращает приём ссылок, очищает обе очереди и запрашивает снятие регистрации схем. | Stops accepting links, clears both queues and requests scheme deregistration.
+LinkRouter.close | Останавливает приём ссылок и очищает обе очереди. В `main` без регистрации не вызывает снятие схем. В Preview 6 вызывайте `close()` только после успешного `register()`. | Stops link delivery and clears both queues. On `main`, skips scheme removal if the router never registered. In Preview 6, call `close()` only after `register()` succeeds.
 openShortcutRegistry | Создаёт реестр действий приложения с необязательными сочетаниями клавиш и проверяет их на повторы. | Creates an application action registry with optional shortcuts and checks for duplicates.
 ShortcutRegistry.register | Устанавливает действия и сочетания клавиш через системный адаптер. | Installs application actions and shortcuts through the system adapter.
 ShortcutRegistry.dispatch | Находит действие по строковому ID и запоминает его как последнее выбранное. | Resolves an action by string ID and records it as the latest selection.
@@ -1143,31 +1143,31 @@ ShortcutRegistry.nativeIdFor | Находит системный номер за
 linkPlatformSupport | Описывает возможности входящих ссылок и сочетаний клавиш для текущей цели сборки. | Reports inbound link and shortcut capabilities for the current build target.
 
 [std/system/links/platform]
-platformLinkBackend | Создаёт системный адаптер для `openLinkRouter`. Объявите схемы и домены также в настройках пакета приложения. | Creates the system adapter for `openLinkRouter`. Declare schemes and domains in application packaging as well.
+platformLinkBackend | Выбирает системный адаптер для `openLinkRouter`. Для macOS объявите схему URL в пакете приложения. В Windows и Linux регистрация собственной схемы меняет настройки пользователя. | Selects the system adapter for `openLinkRouter`. Declare the URL scheme in the macOS app bundle. On Windows and Linux, registering a custom scheme changes the user’s settings.
 platformShortcutBackend | Подключает системные действия и сочетания клавиш к `openShortcutRegistry`. | Connects platform actions and keyboard shortcuts to `openShortcutRegistry`.
-nativeInboundURL | Забирает одну ссылку у системного хоста. Пустая очередь даёт `Ok(null)`. | Polls the host for one inbound link. An empty queue yields `Ok(null)`.
+nativeInboundURL | Забирает одну ссылку хоста или возвращает `Ok(null)`. При запуске в Windows и Linux `main` проверяет и первый пользовательский аргумент. Preview 6 его пропускает. | Takes one inbound URL or returns `Ok(null)`. On Windows and Linux, `main` checks the first user argument at launch. Preview 6 skips it.
 nativeHotkeyId | Читает идентификатор следующего системного сочетания клавиш. Ноль означает отсутствие события. | Reads the next native shortcut ID. Zero indicates that there is no event.
 disposeNativeLinks | Освобождает ресурсы адаптера входящих ссылок при завершении системного хоста. | Releases inbound link adapter resources as the platform host shuts down.
 pollShortcutAction | Забирает одно сочетание клавиш и передаёт его реестру. Для неизвестного системного ID возвращает ошибку. | Polls one shortcut and dispatches it through the registry. An unknown native ID returns an error.
-drainNativeInbound | Передаёт до 16 ссылок из системной очереди в `receive` как события работающего приложения. Останавливается на первой ошибке. | Passes up to 16 native links to `receive` as running-app events. Stops at the first error.
+drainNativeInbound | Передаёт до 16 ссылок хоста в `receive` с `coldStart = false` и возвращает принятые адреса. При первой ошибке останавливается. Уже принятые события можно забрать через `drainWarm()`. | Passes up to 16 host links to `receive` with `coldStart = false` and returns the accepted URLs. Stops at the first error. Use `drainWarm()` to collect events already queued.
 
 [std/system/open_url]
-openURLWithBackend | Проверяет адрес HTTP, HTTPS или mailto и передаёт адаптеру. Отказ адаптера даёт `Rejected`, неверный адрес даёт `Err`. | Validates an HTTP, HTTPS or mailto URL and sends it to the adapter. A refusal yields `Rejected` and malformed input yields `Err`.
-openExternalURL | Просит систему открыть веб-страницу или почтовую программу. `Requested` подтверждает передачу запроса. | Asks the system to open a web page or mail client. `Requested` confirms that the request was handed off.
+openURLWithBackend | Проверяет адрес HTTP, HTTPS или `mailto` до вызова обработчика. Ответы `true` и `false` дают `Requested` и `Rejected` соответственно. Ошибка проверки или обработчика даёт `Err`. | Validates an HTTP, HTTPS or `mailto` URL before calling the handler. Maps `true` to `Requested` and `false` to `Rejected`. Validation and handler errors propagate as `Err`.
+openExternalURL | Просит систему открыть ссылку HTTP или HTTPS в браузере либо передать `mailto` почтовой программе. Результат `Requested` подтверждает передачу запроса. | Asks the OS to open an HTTP or HTTPS link in a browser or pass a `mailto` link to the mail app. `Requested` confirms that the request was handed off.
 
 [std/system/open_url/macos]
 openExternalURL | Открывает проверенный адрес через NSWorkspace на macOS. Для общего кода используйте `std/system/open_url`. | Opens a validated URL through NSWorkspace on macOS. For shared code use `std/system/open_url`.
 
 [std/system/startup/actions/macos]
-requestOpenLoginItemsSettingsWith | Вызывает переданную операцию открытия параметров автозапуска и возвращает квитанцию запроса. | Runs the supplied login items settings opener and returns a request receipt.
-requestOpenLoginItemsSettings | Просит macOS показать список объектов входа, где пользователь может подтвердить автозапуск. | Asks macOS to show Login Items so the user can approve launch at sign-in.
+requestOpenLoginItemsSettingsWith | Выполняет переданную операцию. При успехе возвращает `RequestedOpen`. Для теста передайте обработчик без открытия системных настроек. | Runs the supplied operation and returns `RequestedOpen` on success. Pass a test callback to exercise the result without opening System Settings.
+requestOpenLoginItemsSettings | Просит macOS показать объекты входа. После `RequestedOpen` дождитесь возвращения пользователя и перечитайте `loginAtStartupStatus()`, чтобы узнать, разрешён ли запуск. | Asks macOS to show Login Items. After `RequestedOpen`, wait for the user to return and call `loginAtStartupStatus()` again to check for approval.
 
 [std/system/startup/macos]
-loginStatusFromRaw | Преобразует код SMAppService в состояние автозапуска. Неизвестный код считается ошибкой. | Converts an SMAppService code to a login item status. An unknown code is an error.
-loginStatusFromProbe | Сначала проверяет успешность системного запроса и только затем разбирает код состояния. | Checks that the native status probe succeeded before decoding its value.
-loginAtStartupStatus | Читает текущий статус запуска приложения при входе пользователя в macOS. | Reads the app’s current launch-at-login status on macOS.
+loginStatusFromRaw | Переводит коды `SMAppService` от 0 до 3 в `NotRegistered`, `Enabled`, `RequiresApproval` и `NotFound` соответственно. Любой другой код даёт `Err`. | Maps `SMAppService` codes 0, 1, 2 and 3 to `NotRegistered`, `Enabled`, `RequiresApproval` and `NotFound`, respectively. Other values return `Err`.
+loginStatusFromProbe | Проверяет результат запроса перед разбором статуса запуска при входе. При `succeeded = false` возвращает `Err`, даже если код равен 1. | Checks whether the login status query succeeded before decoding its reply. With `succeeded = false`, even a status code of 1 returns `Err`.
+loginAtStartupStatus | Проверяет, разрешён ли автозапуск при входе в macOS. Значение `RequiresApproval` означает, что нужно решение пользователя. Ошибка чтения даёт `Err`. | Checks whether the app can launch at login on macOS. `RequiresApproval` means the user must approve it. A failed query returns `Err`.
 loginItemRegistrationSupported | Проверяет доступность методов регистрации SMAppService без изменения настроек автозапуска. | Probes SMAppService registration methods without changing login settings.
-setLoginItemRegistration | Регистрирует или снимает главный сервис приложения для автозапуска. После запроса перечитайте статус. | Registers or unregisters the main application service at login. Read the status again after the request.
+setLoginItemRegistration | При `true` регистрирует приложение для запуска при входе в macOS, при `false` снимает регистрацию. Перечитайте статус после запроса. Может потребоваться подтверждение пользователя. | Pass `true` to register the app for launch at login on macOS or `false` to unregister it. Read the status again after the request. The user may still need to approve it.
 registerLoginItemWith | Выполняет переданный обработчик регистрации автозапуска и передаёт его ошибку вызывающему коду. | Runs an injected login item registration operation and propagates its error.
 unregisterLoginItemWith | Вызывает переданную операцию удаления из автозапуска, например в тесте системных настроек. | Runs a supplied login item removal operation, for example in a system settings test.
 
@@ -1194,7 +1194,7 @@ SystemUpdatePipeline.run | Один раз проводит пакет чере�
 SystemUpdatePipeline.rollback | Просит установщик восстановить предыдущую версию после успешного применения обновления. | Asks the installer to restore the previous build after a committed update.
 SystemUpdatePipeline.removeArtifact | Запрашивает удаление подготовленного пакета по маркеру установщика. Без маркера возвращает `false`. | Requests cleanup of a staged package by installer token. Returns `false` without a token.
 SystemUpdatePipeline.snapshot | Читает этап обновления и сохранённое описание сбоя, не запуская работу повторно. | Reads the pipeline stage and recorded failure without starting the update again.
-loginItemPlan | Выбирает способ автозапуска приложения по платформе, идентификатору и пути к программе. | Selects a login startup mechanism by platform, application identifier and executable path.
+loginItemPlan | Планирует автозапуск при входе без изменения настроек. Для macOS выбирает `SMAppService`, для Windows — `RunKey`, для Linux — `Autostart`. Поле `enabled` изначально равно `true`. | Plans launch at login without changing user settings. Selects `SMAppService` on macOS, `RunKey` on Windows and `Autostart` on Linux. The initial `enabled` value is `true`.
 loginItemPlanEnabled | Создаёт копию плана с новым флагом автозапуска, сохраняя способ регистрации и путь. | Copies a login plan with a new enabled flag while preserving its registration method and path.
 uninstallCleanupPlan | Составляет список путей удаления с учётом сохранения пользовательских данных. Допускается до 16 вспомогательных путей. | Plans removal paths according to the user data retention choice. Accepts up to 16 support paths.
 platformDistributionPlan | Формирует описание распространения конкретной версии приложения для выбранной платформы. | Describes distribution of a particular application version for the selected platform.
@@ -1208,9 +1208,9 @@ nativeUpdateSignatureVerifier | Создаёт проверку отделённ
 verifyNativeSignedPackage | Запускает подходящее для формата пакета средство проверки подписи и возвращает текст результата. | Runs the signature verification tool for a package format and returns its result text.
 verifyMacEntitlements | Проверяет наличие требуемых ключей прав в подписи приложения macOS. | Checks for the requested entitlement keys in a signed macOS application.
 nativeStagedUpdateInstaller | Создаёт установщик с путями для подготовки, применения и отката пакета. | Creates an installer configured with paths for staging, applying and rolling back a package.
-nativeLoginItem | Готовит управление автозапуском для конкретного приложения, исполняемого файла и платформы. | Prepares login item control for a particular application, executable and platform.
-NativeLoginItem.status | Читает состояние автозапуска приложения из выбранного системного адаптера. | Reads the application login status from the selected platform adapter.
-NativeLoginItem.setEnabled | Запрашивает включение или отключение запуска при входе пользователя. Для проверки перечитайте `status`. | Requests enabling or disabling launch at sign-in. Read `status` again to confirm.
+nativeLoginItem | Создаёт объект для управления автозапуском по ID приложения и абсолютному пути к программе. В Linux параметр `stateRoot` задаёт каталог, внутри которого адаптер ищет `autostart`. | Creates a login item from an app ID and an absolute executable path. On Linux, `stateRoot` selects the parent directory of the `autostart` folder.
+NativeLoginItem.status | Читает состояние запуска при входе. В Linux проверяет наличие файла `<applicationId>.desktop`, в Windows — значения в разделе `Run` текущего пользователя. В macOS статус `NotRegistered` соответствует `Disabled`. | Reads the current login item state. Checks for an `<applicationId>.desktop` file on Linux or a value in the current user’s `Run` key on Windows. On macOS, maps `NotRegistered` to `Disabled`.
+NativeLoginItem.setEnabled | Включает или отключает автозапуск при входе. Результат `true` возможен и при успешном удалении записи. Чтобы обновить переключатель, перечитайте `status()`. | Enables or disables launch at login. A successful removal can also return `true`. Read `status()` again before updating the toggle.
 windowsLoginItemStatus | Ищет запись приложения в настройках автозапуска текущего пользователя Windows. | Looks up an application’s login entry for the current Windows user.
 windowsSetLoginItem | Устанавливает или удаляет запись автозапуска Windows для указанного исполняемого файла. | Sets or removes the Windows startup entry for the supplied executable.
 nativeWindowsScheduledTaskXml | Формирует XML задания планировщика Windows из ID приложения, пути к программе и аргументов. | Builds Windows Task Scheduler XML from an application ID, executable and arguments.
@@ -1229,14 +1229,14 @@ validateTrayNativePresentation | Проверяет описание значк�
 validateTrayNativeMenu | Проверяет список из 1–128 пунктов с идентификаторами. Разделитель требует пустой подписи. | Checks 1 to 128 menu entries and their identifiers. A separator needs an empty label.
 validateTrayNativeConfig | Проверяет вместе оформление значка и пункты его меню перед установкой. | Validates the icon presentation and its menu entries together before installation.
 unsupportedTrayNativeBackend | Создаёт адаптер с явным сообщением о недоступности системного значка на выбранной платформе. | Creates a backend reporting that a tray icon is unavailable on the selected platform.
-trayNativeItem | Устанавливает значок и меню с обработчиками выбора действия и ошибки платформы. | Installs a tray icon and menu with handlers for action selection and platform errors.
-TrayNativeItem.nativeExecution | Читает заявленный адаптером признак нативного исполнения для диагностики подключения. | Reads the adapter’s native execution flag for integration diagnostics.
+trayNativeItem | Через переданный адаптер устанавливает значок в области уведомлений или строке меню. Подключает обработчики выбора команд и ошибок. | Uses the supplied adapter to install a tray icon in the notification area or menu bar. Connects callbacks for menu actions and errors.
+TrayNativeItem.nativeExecution | Показывает, создал ли адаптер значок. После успешного `dispose()` возвращает `false`. Видимость значка в оболочке отдельно не проверяется. | Reports whether the adapter created the tray item. Returns `false` after a successful `dispose()`. It does not probe the icon’s visibility in the shell.
 TrayNativeItem.platform | Определяет платформу адаптера установленного значка. | Identifies the platform of the installed icon adapter.
 TrayNativeItem.lastError | Читает последнюю сохранённую ошибку при работе с системным значком. | Reads the last error recorded for the system tray item.
 TrayNativeItem.appearance | Запрашивает у хоста тему и масштаб для отрисовки значка. | Asks the host for the appearance and scale used to draw the icon.
 TrayNativeItem.updatePresentation | Меняет оформление существующего значка с сохранением обработчика действий. | Updates the existing icon presentation while keeping its action handler.
-TrayNativeItem.recover | Восстанавливает значок через адаптер, например после перезапуска системной панели. | Recovers the icon through its adapter, for example after a system panel restart.
-TrayNativeItem.dispose | Снимает значок с панели и завершает обработку его событий. | Removes the icon from the tray and ends its event handling.
+TrayNativeItem.recover | После перезапуска оболочки передаёт адаптеру сохранённое оформление и меню. В случае успеха заменяет токен значка и очищает `lastError`. | Restores the saved presentation and menu through the adapter after a shell restart. Success replaces the icon token and clears `lastError`.
+TrayNativeItem.dispose | Просит адаптер убрать значок. После успеха повторный вызов ничего не делает. При ошибке токен сохраняется, и удаление можно повторить. | Asks the adapter to remove the tray icon. Subsequent calls do nothing after success. On failure the item retains its token so removal can be retried.
 
 [std/system/tray/platform]
 trayPlatformSupport | Перечисляет возможности системной панели и подходящий адаптер для платформы. | Lists tray capabilities and the adapter selected for a platform.
@@ -1245,8 +1245,8 @@ linuxStatusNotifierItem | Формирует описание StatusNotifierItem
 linuxTrayMenuLayout | Переводит пункты меню в упорядоченное представление для панели Linux. | Converts menu entries to an ordered layout for the Linux tray.
 trayMenuTracker | Создаёт состояние клавиатурной навигации по всплывающему меню значка. | Creates keyboard navigation state for the icon’s popup menu.
 TrayMenuTracker.open | Открывает меню с указанным набором действий и подготавливает выбор пункта. | Opens the menu with the supplied actions and prepares entry selection.
-TrayMenuTracker.move | Сдвигает выделение по доступным пунктам открытого меню и возвращает новый индекс. | Moves the highlight among enabled items in an open menu and returns its new index.
-TrayMenuTracker.activate | Подтверждает выделенный пункт и возвращает строковый ID выбранного действия. | Confirms the highlighted entry and returns its action ID.
+TrayMenuTracker.move | При первом перемещении выбирает первый доступный пункт. Затем перемещается по кругу на `delta` позиций, пропуская отключённые команды. Возвращает индекс с нуля. | The first move selects the first enabled item. Later moves wrap by `delta` steps, skipping disabled commands. Returns a zero-based index.
+TrayMenuTracker.activate | Возвращает ID выделенной команды, сохраняет его в `lastAction()` и закрывает меню. Повторная активация до нового выбора даёт `Err`. | Returns the highlighted command ID, records it in `lastAction()` and closes the menu. A second activation fails until the menu is reopened and a selection is made.
 TrayMenuTracker.close | Закрывает текущее меню и сообщает, было ли оно открыто. | Dismisses the current menu and reports whether it was open.
 TrayMenuTracker.state | Читает текущее состояние меню для обработки следующего события. | Reads the menu state to decide how to handle the next event.
 TrayMenuTracker.lastAction | Возвращает последнее подтверждённое действие или `null` до первого выбора. | Returns the most recently confirmed action or `null` before the first selection.
@@ -1254,16 +1254,16 @@ TrayMenuTracker.dispose | Освобождает состояние меню п�
 trayAppearance | Создаёт состояние темы с масштабом от 1 до 4 и начальной ревизией 1. | Creates appearance state with a scale from 1 to 4 and initial revision 1.
 TrayAppearanceState.changed | Возвращает новый снимок темы. Ревизия растёт только при смене темы или масштаба. | Returns an appearance snapshot. The revision increases only when theme or scale changes.
 unsupportedTrayWindowPort | Возвращает обработчики с явной ошибкой для хоста без управления окном из системной панели. | Provides explicit errors for a host with no tray window control.
-trayWindowCoordinator | Связывает поведение закрытия окна с доступностью значка и настройкой сворачивания в системную панель. | Coordinates window closing with tray availability and the close-to-tray preference.
+trayWindowCoordinator | Настраивает реакцию окна на закрытие. Чтобы свернуть окно в область уведомлений при доступном значке, передайте `closeToTray = true` и сообщайте о доступности значка через `trayAvailability`. | Sets the window’s close policy. To hide the window in the notification area while a tray icon is available, pass `closeToTray = true` and report changes through `trayAvailability`.
 TrayWindowCoordinator.closeRequested | Скрывает окно при включённом сворачивании и активном значке. В остальных случаях запрашивает выход. | Hides the window when close-to-tray is enabled and the icon is active. Otherwise requests quit.
-TrayWindowCoordinator.restore | Просит хост вернуть скрытое окно при выборе команды открытия. | Asks the host to restore the hidden window when the open action is selected.
-TrayWindowCoordinator.trayAvailability | Сообщает координатору о появлении или исчезновении значка для следующего запроса закрытия. | Tells the coordinator whether the tray is available for the next close request.
+TrayWindowCoordinator.restore | Если окно скрыто, просит хост вернуть его и сбрасывает флаг `hidden` после успеха. Для уже видимого и успешно восстановленного окна результат одинаковый — `Unchanged`. | Asks the host to restore a hidden window and clears `hidden` on success. Returns `Unchanged` both after a successful restore and when the window was already visible.
+TrayWindowCoordinator.trayAvailability | Обновляет доступность значка для следующего запроса закрытия. Если значок исчез, пока окно скрыто, вызовите `restore()` отдельно. | Updates icon availability for the next close request. If the icon disappears while the window is hidden, call `restore()` separately.
 TrayWindowCoordinator.hidden | Показывает, считает ли координатор окно скрытым в системной панели. | Reports whether the coordinator considers the window hidden to the tray.
 trayPlatformNativeBackend | Выбирает нативный адаптер системной панели для указанной платформы. | Selects a native tray adapter for the specified platform.
-trayPlatformNativeItem | Создаёт значок на выбранной платформе и подключает обработчики пунктов меню и ошибок. | Creates an icon for the selected platform and connects menu and error callbacks.
+trayPlatformNativeItem | Создаёт значок в области уведомлений или строке меню выбранной платформы. Перед скрытием окна проверьте результат создания, а при выходе вызовите `dispose()`. | Creates a tray icon in the selected platform’s notification area or menu bar. Check the result before hiding the window and call `dispose()` at exit.
 trayPlatformAppearance | Читает оформление системной панели через выбранный платформенный адаптер. | Reads tray appearance through the requested platform adapter.
 trayPlatformNativeReadiness | Проверяет, указан ли адаптер значка в профиле платформы. Доступность системной панели проверяйте при установке. | Checks whether the platform profile names a tray adapter. Verify actual panel availability at installation time.
-trayWindowPortForHost | Подключает команды скрытия и восстановления к окну текущего хоста по его номеру. | Binds hide and restore commands to a window number on the current host.
+trayWindowPortForHost | В главном потоке macOS связывает команды скрытия и восстановления с номером окна AppKit. В Windows и Linux возвращает `Err`. Для этих ОС передайте собственный `TrayWindowPort`. | On the macOS main thread, binds hide and restore actions to an AppKit window number. Returns `Err` on Windows and Linux. Supply a custom `TrayWindowPort` on those systems.
 trayPlatformNativeBackendForHost | Выбирает адаптер значка по целевой платформе запущенного приложения. | Chooses a tray backend for the running application’s target platform.
 
 [std/system/tray/macos]
@@ -1295,21 +1295,21 @@ windowsTrayAppearance | Получает параметры оформления
 windowsTrayNativeBackend | Создаёт адаптер области уведомлений оболочки Windows. | Creates a tray adapter for the Windows shell notification area.
 
 [std/system/windows]
-windowSession | Создаёт модель до 64 окон из начального снимка. Подходит для восстановления расположения после перезапуска. | Creates a model of up to 64 windows from an initial snapshot. Use it to restore layout across launches.
-WindowSession.open | Добавляет описание окна с уникальным ID в текущий сеанс. | Adds a window descriptor with a unique ID to the current session.
-WindowSession.close | Убирает окно по ID и сообщает, удалось ли найти его в сеансе. | Removes a window by ID and reports whether it existed in the session.
+windowSession | Создаёт модель до 64 окон с уникальными ID. Выбирает первое окно. Чтобы восстановить фокус по снимку, вызовите `focus(id)` с сохранённым ID. | Creates an in-memory session for up to 64 windows with unique IDs. Initially selects the first window. Call `focus(id)` with the saved ID to restore focus.
+WindowSession.open | Добавляет описание окна и передаёт ему фокус. Отклоняет повторный ID и попытку открыть окно после запроса завершения сеанса. | Adds a window descriptor and gives it focus. Rejects duplicate IDs and attempts to open a window after the session has requested shutdown.
+WindowSession.close | Удаляет окно из модели и возвращает `true`. Если ID отсутствует, возвращает `false`. При закрытии последнего окна устанавливает `quitRequested`. | Removes a window from the model and returns `true`, or `false` if the ID was absent. Closing the last window sets `quitRequested`.
 WindowSession.focus | Переносит логический фокус сеанса на окно по ID. | Moves the session’s logical focus to the identified window.
 WindowSession.updateGeometry | Сохраняет координаты, размеры и состояние окна при перемещении или разворачивании. | Records geometry and window state after a move, resize or maximize event.
 WindowSession.snapshot | Собирает описания окон и фокус, например для сохранения через `windowSnapshotJson`. | Collects window descriptors and focus, for example to persist through `windowSnapshotJson`.
 WindowSession.frameGeneration | Читает поколение состояния окон, чтобы обнаружить изменения с прошлого снимка. | Reads the window state generation to detect changes since a previous snapshot.
 WindowSession.shutdown | Очищает окна и фокус, запрашивает завершение сеанса и возвращает число закрытых окон модели. | Clears windows and focus, requests shutdown and returns the number of model windows removed.
-windowSnapshotJson | Кодирует снимок окон в JSON для хранения между запусками. | Encodes a window snapshot as JSON for storage between launches.
-parseWindowSnapshot | Разбирает сохранённый JSON и проверяет описание окон перед восстановлением. | Parses persisted JSON and validates window descriptors before restoration.
+windowSnapshotJson | Сохраняет в JSON фокус, ID, заголовок, текущую геометрию и состояние каждого окна. Для восстановления после перезапуска храните поколение и `restoredGeometry` отдельно. | Encodes focus and each window’s ID, title, current geometry and state as JSON. Save the generation and `restoredGeometry` separately if needed across restarts.
+parseWindowSnapshot | Разбирает JSON и проверяет описания окон. Устанавливает `quitRequested = false` и `restoredGeometry = null`. Для проверки уникальности ID и сохранённого фокуса вызовите `windowRestorationPlan`. | Parses the JSON and checks window descriptors. Sets `quitRequested = false` and `restoredGeometry = null`. Use `windowRestorationPlan` to check ID uniqueness and the saved focus.
 singleInstance | Создаёт модель основного экземпляра и очереди активаций в памяти. Для связи процессов используйте `singleInstanceBridge`. | Creates an in-memory primary instance and activation queue. Use `singleInstanceBridge` to connect processes.
 SingleInstance.activate | Назначает первый запуск основным, а последующие запросы ставит в очередь до 64 элементов. | Makes the first activation primary and queues up to 64 subsequent requests.
 SingleInstance.pending | Возвращает копию ожидающих активаций, сохраняя их в очереди. | Returns a copy of pending activations while leaving them queued.
 SingleInstance.consume | Забирает первые запросы в порядке поступления. Укажите предел от 1 до 64. | Takes queued requests in arrival order. Set a limit from 1 to 64.
-SingleInstance.release | Освобождает маркер основного экземпляра и учитывает ожидающие активации при выборе следующего. | Releases the primary token and considers queued activations when choosing a successor.
+SingleInstance.release | Снимает текущий токен основного экземпляра. Если очередь непуста, выбирает токен первого запроса, оставляя сам запрос в очереди. Без активного экземпляра возвращает `Err`. | Releases the current primary token. If the queue is nonempty, adopts the first request’s token and leaves the request queued. Returns `Err` if no primary is active.
 SingleInstance.primaryActive | Проверяет, назначен ли в модели основной экземпляр. | Checks whether the model has an active primary instance.
 validateMenuModel | Проверяет структуру меню и идентификаторы команд перед установкой в окно. | Validates the menu structure and command identifiers before window installation.
 dispatchMenu | Сопоставляет ID выбранного пункта с командой модели и возвращает исход обработки. | Matches the selected item ID to a model command and returns a dispatch result.
@@ -1329,13 +1329,13 @@ unsupportedSingleInstanceTransport | Возвращает транспорт с 
 singleInstanceBridge | Пытается занять канал приложения и определяет роль процесса при запуске. | Attempts to claim the application endpoint and determines the process role on startup.
 SingleInstanceBridge.role | Показывает, должен ли процесс принимать активации или пересылать их основному экземпляру. | Shows whether the process should receive activations or forward them to the primary.
 SingleInstanceBridge.forward | Пересылает проверенную активацию основному процессу из вторичного экземпляра. | Forwards a validated activation from a secondary instance to the primary process.
-SingleInstanceBridge.receive | В основном процессе получает до 64 ожидающих запросов активации через транспорт. | Receives up to 64 pending activation requests through the transport in the primary process.
+SingleInstanceBridge.receive | Запрашивает у транспорта от 0 до 64 активаций основного экземпляра и проверяет каждую. В `main` ответ длиннее `maximum` даёт `Err`. В Preview 6 проверяйте длину массива самостоятельно. | Requests 0 to 64 activations for the primary instance and validates each one. On `main`, a response longer than `maximum` returns `Err`. In Preview 6, check the array length yourself.
 SingleInstanceBridge.release | Освобождает канал основного экземпляра и сообщает о снятии регистрации. | Releases the primary endpoint and reports whether it was relinquished.
 SingleInstanceBridge.forwarded | Считает активации, успешно переданные другому экземпляру через этот канал. | Counts activations successfully forwarded to another instance through this bridge.
 SingleInstanceBridge.received | Считает запросы, полученные основным процессом через этот канал. | Counts requests received by the primary process through this bridge.
 nativeMenuPlan | Преобразует модель меню в описание команд для адаптера выбранной платформы. | Translates the menu model into a command plan for a target platform adapter.
 sessionActionPlan | Выбирает действия приложения в ответ на системное событие сеанса. | Selects application actions for a system session event.
-windowRestorationPlan | Подготавливает план восстановления окон из снимка с указанным поколением сеанса. | Prepares window restoration from a snapshot and the supplied session generation.
+windowRestorationPlan | Проверяет снимок до 32 окон и ненулевое поколение. Требует уникальных ID и масштаба от 1 до 4. Если задан `focused`, окно с этим ID должно быть в снимке. | Validates a snapshot of up to 32 windows and a nonzero generation. IDs must be unique and scale factors must be between 1 and 4. A saved `focused` ID must identify a window in the snapshot.
 
 [std/system/windows/native]
 nativeWindowSupport | Возвращает профиль возможностей встроенного адаптера окон для текущей цели сборки. | Returns the built-in window adapter capability profile for this build target.
