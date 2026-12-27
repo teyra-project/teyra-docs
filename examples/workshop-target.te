@@ -1,0 +1,12 @@
+import { print } from "std/io";
+import { architecture } from "std/platform";
+
+@cfg(os == "linux") {
+    fn edition(): string => "linux";
+} else {
+    fn edition(): string => "other";
+}
+
+fn main() {
+    print(`${edition()} / ${architecture()}`);
+}
