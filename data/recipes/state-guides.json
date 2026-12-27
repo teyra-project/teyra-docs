@@ -1,0 +1,218 @@
+[
+  {
+    "module": "std/cache",
+    "symbols": [
+      "Cache.make",
+      "CachePolicy",
+      "Cache.putWithTtl",
+      "Cache.contains",
+      "Cache.purgeExpired",
+      "Cache.size",
+      "Cache.close",
+      "Cache.isClosed"
+    ],
+    "question": [
+      "Когда запись кэша перестаёт быть доступной и как её удалить?",
+      "When does a cache entry expire and how do I remove it?"
+    ],
+    "answer": [
+      "Используйте одну шкалу миллисекунд. Запишите значение в момент 100 со сроком жизни 50. `contains` проверяет доступность ключа, а `purgeExpired` удаляет просроченные записи. В тесте время задаётся явно.",
+      "Use a single millisecond clock. Store a value at 100 with a lifetime of 50. `contains` checks whether the key is live and `purgeExpired` removes expired entries. The test supplies time directly."
+    ],
+    "file": "cache-clock-test.te",
+    "expect": [
+      "В 149 мс запись доступна, в 150 мс срок истёк. Очистка удаляет одну запись. `close()` возвращает `false`, потому что нет загрузок для отмены, а `isClosed()` уже равен `true`.",
+      "The entry is available at 149 ms and expires at 150 ms. Purging removes one entry. `close()` returns `false` because no loads needed cancellation, while `isClosed()` is `true`."
+    ],
+    "guide": "state/cache"
+  },
+  {
+    "module": "std/reactivity",
+    "symbols": [
+      "event",
+      "Event.subscribe",
+      "Event.emit"
+    ],
+    "question": [
+      "Как передать ID выбранной записи и отключить обработчик?",
+      "How do I send a selected record ID and disconnect the listener?"
+    ],
+    "answer": [
+      "Создайте `event<int>()`, подпишитесь до отправки и сохраните возвращённую функцию. Вызовите её после последнего интересующего события.",
+      "Create `event<int>()`, subscribe before sending and keep the returned function. Call it after the last event you want to handle."
+    ],
+    "file": "events.te",
+    "expect": [
+      "Обработчик выводит `42` и снимается с подписки.",
+      "The handler prints `42` and is then unsubscribed."
+    ],
+    "guide": "state/events"
+  },
+  {
+    "module": "std/forms",
+    "symbols": [
+      "createField",
+      "FieldOptions",
+      "Field.fill",
+      "Field.validate",
+      "Field.get_errors"
+    ],
+    "question": [
+      "Как проверить одно поле без формы и показать причину отказа?",
+      "How do I validate one standalone field and show why it failed?"
+    ],
+    "answer": [
+      "Задайте правило в `FieldOptions`. После `fill` дождитесь `validate`. Если получен `Ok(false)`, прочитайте сообщения из `errors`. Ветка `Err` нужна, когда сама проверка не смогла завершиться.",
+      "Set the rule in `FieldOptions`. Await `validate` after `fill`. On `Ok(false)` read messages from `errors`. Use the `Err` branch when the check itself could not finish."
+    ],
+    "file": "form-field.te",
+    "expect": [
+      "Для `A` выводится `Enter at least two characters`. Повторная проверка с `Ada` выводит `true`.",
+      "`A` prints `Enter at least two characters`. The next check with `Ada` prints `true`."
+    ],
+    "guide": "state/forms"
+  },
+  {
+    "module": "std/query",
+    "symbols": [
+      "query",
+      "QueryOptions",
+      "Concurrency",
+      "Query.call"
+    ],
+    "question": [
+      "Как загрузить один товар и показать его название?",
+      "How do I load an item and display its name?"
+    ],
+    "answer": [
+      "Подключите асинхронный обработчик к `QueryOptions` и дождитесь `item.call(id)`. При `Ok` прочитайте `data`. Здесь источник локальный, поэтому пример работает без сети.",
+      "Attach an async handler to `QueryOptions` and await `item.call(id)`. On `Ok`, read `data`. This example uses a local source and runs offline."
+    ],
+    "file": "query-state.te",
+    "expect": [
+      "Для ID 1 выводится `Notebook`. Если подставить неизвестный ID, обработчик вернёт ошибку и программа выведет `Request failed`.",
+      "ID 1 prints `Notebook`. Using an unknown ID makes the handler fail and prints `Request failed`."
+    ],
+    "guide": "state/query"
+  },
+  {
+    "module": "std/reactivity",
+    "symbols": [
+      "store",
+      "computed",
+      "Store.get",
+      "Store.update",
+      "Signal.get"
+    ],
+    "question": [
+      "Как пересчитать корзину и автоматически убрать плату за доставку?",
+      "How do I recalculate a cart and waive delivery automatically?"
+    ],
+    "answer": [
+      "В одном `computed` сложите стоимость товаров с учётом количества. В другом выберите стоимость доставки по порогу 5000. Итог зависит от обеих величин. При изменении количества достаточно обновить хранилище корзины.",
+      "Calculate the subtotal from prices and quantities in one `computed`. Use another to waive delivery at 5,000. The final total reads both. Edit only the cart store when the quantity changes."
+    ],
+    "file": "cart.te",
+    "expect": [
+      "Сначала товары стоят 4900 и доставка 350, итог 5250. При удвоении количества первого товара итог равен 9400 с бесплатной доставкой.",
+      "The initial subtotal of 4,900 plus 350 delivery gives 5,250. Doubling the first item’s quantity gives 9,400 with free delivery."
+    ],
+    "guide": "state/reactivity"
+  },
+  {
+    "module": "std/reactivity",
+    "symbols": [
+      "transactionResult",
+      "Store.subscribe",
+      "Store.set"
+    ],
+    "question": [
+      "Как откатить обе стороны перевода и не отправить ложное уведомление?",
+      "How do I roll back both sides of a transfer without a false notification?"
+    ],
+    "answer": [
+      "Поместите обе записи в один `transactionResult`. Если перенос отклонён, верните `Err` из тела. Счётчик вне хранилищ помогает проверить доставку уведомлений. Пример касается локального состояния приложения.",
+      "Put both writes in one `transactionResult`. Return `Err` from the body if the transfer is rejected. A separate counter checks for notifications. This example covers local application state."
+    ],
+    "file": "main/rollback-test.te",
+    "expect": [
+      "Вместо подготовленных 10 и 20 остаются исходные 30 и 0. Число уведомлений равно нулю.",
+      "The proposed 10 and 20 are discarded. The original 30 and 0 remain, with zero notifications."
+    ],
+    "guide": "state/reactivity"
+  },
+  {
+    "module": "std/reactivity",
+    "symbols": [
+      "createScope",
+      "Scope.onCleanup",
+      "Scope.dispose"
+    ],
+    "question": [
+      "Как отменить одну из двух очисток перед завершением сессии?",
+      "How do I unregister one cleanup callback before a session ends?"
+    ],
+    "answer": [
+      "Сохраните функцию, которую вернул `Scope.onCleanup`. Вызовите её до `dispose()`, если ресурс уже передан другому владельцу. Это снимает регистрацию без выполнения очистки.",
+      "Keep the function returned by `Scope.onCleanup`. Call it before `dispose()` if another owner took over the resource. This unregisters the callback without running it."
+    ],
+    "file": "scope-cleanup-test.te",
+    "expect": [
+      "После снятия регистрации счётчик равен 2. Завершение сессии уменьшает его до 1. Повторное завершение ничего не меняет.",
+      "The count stays at 2 after unregistering. Disposal lowers it to 1, and a second disposal has no effect."
+    ],
+    "guide": "state/scopes"
+  },
+  {
+    "module": "std/storage",
+    "symbols": [
+      "memory",
+      "Codec",
+      "PersistOptions",
+      "persist",
+      "Persistence.stop"
+    ],
+    "question": [
+      "Как загрузить сохранённый язык и синхронизировать последующие изменения?",
+      "How do I load a saved language and keep changes in sync?"
+    ],
+    "answer": [
+      "Свяжите хранилище и ключ `locale` через `persist`. Укажите реактивную область и кодек строки. Для воспроизводимости пример использует `memory()`, поэтому данные живут только в этой программе. При закрытии остановите связь.",
+      "Link the store to `locale` using `persist`. Supply the reactive scope and a string codec. This example uses `memory()` for repeatability, so data lives only in this process. Stop the link on close."
+    ],
+    "file": "store-persistence-test.te",
+    "expect": [
+      "Язык `ru` восстанавливается из хранилища. Изменение на `en` записывается обратно, внешняя правка на `de` обновляет модель. После `stop()` значение `fr` в модель не попадает.",
+      "The store restores `ru`, writes `en` back and observes an external edit to `de`. After `stop()`, writing `fr` no longer updates the model."
+    ],
+    "guide": "state/storage"
+  },
+  {
+    "module": "std/storage/kv",
+    "symbols": [
+      "defaultKvLimits",
+      "defaultKvPolicy",
+      "memoryKvBackend",
+      "openKv",
+      "KvStore.compareAndSwap",
+      "KvEntry.isExpired",
+      "KvStore.get",
+      "KvStore.close",
+      "KvErrorKind"
+    ],
+    "question": [
+      "Как защитить черновик от записи из старого редактора?",
+      "How do I keep a stale editor from overwriting a draft?"
+    ],
+    "answer": [
+      "Для нового ключа передайте ревизию 0 в `compareAndSwap`. Для правки используйте ревизию прочитанной версии. При `RevisionConflict` сначала перечитайте черновик. Здесь срок жизни и время заданы в наносекундах.",
+      "Use revision 0 with `compareAndSwap` for a new key. For edits, supply the revision you read. On `RevisionConflict` reload the draft before merging. Both the lifetime and clock are in nanoseconds."
+    ],
+    "file": "kv-revision-test.te",
+    "expect": [
+      "Старая ревизия отклонена. Запись в момент 110 с TTL 50 заканчивается в 160. Воссоздание ключа даёт ревизию выше предыдущей.",
+      "The stale revision is rejected. A write at 110 with TTL 50 expires at 160. Recreating the key gives a higher revision."
+    ],
+    "guide": "state/storage"
+  }
+]
