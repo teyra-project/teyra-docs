@@ -1,0 +1,29 @@
+import { ActivationKind, ActivationRequest, singleInstance } from "std/system/windows";
+import { expect } from "std/testing";
+
+fn launch(id: string, note: string, cold: bool): ActivationRequest => new ActivationRequest {
+    token: id,
+    arguments: [note],
+    workingDirectory: ".",
+    coldStart: cold
+};
+
+test "open later notes in the first instance in arrival order" {
+    const app = singleInstance();
+    const start = launch("first", "draft.md", true);
+    const first = app.activate(&start)?;
+    expect(first.kind == ActivationKind.StartedPrimary).toBeTrue();
+    const second = launch("second", "agenda.md", false);
+    const third = launch("third", "minutes.md", false);
+    const delivery = app.activate(&second)?;
+    expect(delivery.kind == ActivationKind.Forwarded).toBeTrue();
+    app.activate(&third)?;
+    expect(app.pending().length).toBe(2);
+    const next = app.consume(1)?;
+    expect(next[0].arguments[0]).toBe("agenda.md");
+    const rest = app.consume(8)?;
+    expect(rest[0].arguments[0]).toBe("minutes.md");
+    expect(app.pending().length).toBe(0);
+    app.release()?;
+    expect(app.primaryActive()).toBeFalse();
+}

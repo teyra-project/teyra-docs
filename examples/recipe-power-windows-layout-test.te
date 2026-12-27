@@ -1,0 +1,42 @@
+import { clone } from "std/memory";
+import {
+    WindowDescriptor,
+    WindowGeometry,
+    WindowState,
+    windowSession
+} from "std/system/windows";
+import { expect } from "std/testing";
+
+fn panel(id: string, left: float): WindowDescriptor => new WindowDescriptor {
+    identifier: id,
+    title: "Photo editor",
+    geometry: new WindowGeometry {
+        x: left,
+        y: 30.0,
+        width: 480.0,
+        height: 640.0,
+        scale: 1.0
+    },
+    state: WindowState.Normal,
+    restoredGeometry: null
+};
+
+test "open an inspector, resize it and return focus to the editor" {
+    const session = windowSession([panel("editor", 10.0)])?;
+    const inspector = panel("inspector", 500.0);
+    session.open(&inspector)?;
+    expect(session.snapshot().focused ?? "").toBe("inspector");
+    expect(session.open(&inspector)).toBeErr();
+    let frame = clone(inspector.geometry);
+    frame.width = 320.0;
+    const before = session.frameGeneration();
+    session.updateGeometry("inspector", &frame, WindowState.Normal)?;
+    const resized = session.snapshot();
+    expect(resized.windows[1].geometry.width).toBe(320.0);
+    expect(session.frameGeneration() > before).toBeTrue();
+    expect(session.close("inspector")?).toBeTrue();
+    expect(session.snapshot().focused ?? "").toBe("editor");
+    expect(session.close("inspector")?).toBeFalse();
+    expect(session.close("editor")?).toBeTrue();
+    expect(session.snapshot().quitRequested).toBeTrue();
+}

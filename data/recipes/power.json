@@ -549,5 +549,202 @@
     "platforms": [
       "macos"
     ]
+  },
+  {
+    "module": "std/system/windows",
+    "symbols": [
+      "windowSession",
+      "WindowSession.open",
+      "WindowSession.updateGeometry",
+      "WindowSession.snapshot",
+      "WindowSession.frameGeneration",
+      "WindowSession.close"
+    ],
+    "question": [
+      "Как открыть инспектор рядом с редактором и вернуть фокус при закрытии?",
+      "How do I open an inspector beside an editor and return focus when it closes?"
+    ],
+    "answer": [
+      "Создайте модель с окном редактора и добавьте инспектор с собственным ID. Скопируйте геометрию перед изменением ширины. Сверяйте поколение сессии, чтобы понять, когда сохранять новое расположение.",
+      "Start a session with the editor and open an inspector under its own ID. Copy the geometry before changing its width. Use the session generation to decide when to save a new layout."
+    ],
+    "file": "recipe-power-windows-layout-test.te",
+    "expect": [
+      "Модель отклоняет повторное открытие. После изменения ширины до `320` и закрытия инспектора фокус возвращается редактору. Закрытие редактора выставляет `quitRequested`. Тест не открывает окон ОС.",
+      "A duplicate open is rejected. After resizing to `320` and closing the inspector, focus returns to the editor. Closing the editor sets `quitRequested`. The test opens no OS windows."
+    ],
+    "guide": "system/desktop"
+  },
+  {
+    "module": "std/system/windows",
+    "symbols": [
+      "windowSession",
+      "WindowSession.focus",
+      "WindowSession.snapshot",
+      "WindowSession.frameGeneration",
+      "WindowSession.shutdown",
+      "windowSnapshotJson",
+      "parseWindowSnapshot",
+      "WindowSession.close"
+    ],
+    "question": [
+      "Как восстановить две заметки и вернуть фокус последней активной?",
+      "How do I restore two notes and focus the last active one?"
+    ],
+    "answer": [
+      "До завершения получите снимок, JSON и поколение. При следующем запуске проверьте план восстановления, откройте сессию с сохранённым списком и явно примените сохранённый фокус.",
+      "Before shutdown capture the snapshot, JSON and generation. At the next launch validate the restoration plan, start a session with the saved windows and explicitly reapply the saved focus."
+    ],
+    "file": "desktop-lesson-windows-test.te",
+    "expect": [
+      "У новой сессии активна `note-17`. Закрытие одной заметки оставляет другую открытой. Поколение `0` отклоняется.",
+      "The new session focuses `note-17`. Closing one note leaves the other open. Generation `0` is rejected."
+    ],
+    "guide": "system/desktop"
+  },
+  {
+    "module": "std/system/windows",
+    "symbols": [
+      "singleInstance",
+      "SingleInstance.activate",
+      "SingleInstance.pending",
+      "SingleInstance.consume",
+      "SingleInstance.release",
+      "SingleInstance.primaryActive"
+    ],
+    "question": [
+      "Как обработать несколько запусков редактора по порядку?",
+      "How do I process repeated editor launches in order?"
+    ],
+    "answer": [
+      "В одной модели первый запуск открывает основной документ. Два следующих запроса попадают в очередь. Перед завершением заберите их по частям. Тест проверяет порядок без запуска отдельных процессов.",
+      "In one model the first launch opens the primary document. Two later requests enter a queue. Drain them in batches before release. The test checks ordering without starting separate processes."
+    ],
+    "file": "recipe-power-windows-launch-test.te",
+    "expect": [
+      "Первым из очереди поступает `agenda.md`, затем `minutes.md`. После обработки и `release()` активного экземпляра нет.",
+      "The queue yields `agenda.md` followed by `minutes.md`. After the queue drains and `release()` runs there is no primary instance."
+    ],
+    "guide": "system/desktop"
+  },
+  {
+    "module": "std/system/windows",
+    "symbols": [
+      "validateMenuModel",
+      "dispatchMenu",
+      "menuController",
+      "MenuController.install",
+      "MenuController.update",
+      "MenuController.dispatch",
+      "MenuController.lastCommand",
+      "MenuController.failures",
+      "MenuController.close"
+    ],
+    "question": [
+      "Как разрешить сохранение только после правки документа?",
+      "How do I enable Save only after a document changes?"
+    ],
+    "answer": [
+      "Создайте команду `file.save` с доступностью по признаку несохранённых правок. После изменения документа обновите меню. Тестовый хост хранит видимость в памяти, поэтому проверка не меняет системное меню.",
+      "Use a `file.save` command enabled by the document’s dirty flag. Update the menu after an edit. A test host records visibility in memory so this check leaves the system menu untouched."
+    ],
+    "file": "recipe-power-windows-menu-test.te",
+    "expect": [
+      "До изменения команда отклоняется и попадает в журнал отказов. После правки `lastCommand()` возвращает `file.save`. Закрытие снимает меню.",
+      "Initially Save is rejected and a reason is recorded. After an edit `lastCommand()` returns `file.save`. Closing removes the menu."
+    ],
+    "guide": "system/desktop"
+  },
+  {
+    "module": "std/system/windows/platform",
+    "symbols": [
+      "singleInstanceIpc",
+      "singleInstanceBridge",
+      "SingleInstanceBridge.role",
+      "SingleInstanceBridge.forward",
+      "SingleInstanceBridge.receive",
+      "SingleInstanceBridge.forwarded",
+      "SingleInstanceBridge.received",
+      "SingleInstanceBridge.release"
+    ],
+    "question": [
+      "Как переслать документ уже запущенному редактору?",
+      "How do I forward a document to an editor that is already running?"
+    ],
+    "answer": [
+      "Создайте два моста с общим именем канала. В тесте две роли используют очередь в памяти. В приложении выбор роли и доставку между процессами обеспечивает реализация `SingleInstanceTransport`.",
+      "Create two bridges with the same channel name. The test connects both roles through an in-memory queue. In production a `SingleInstanceTransport` handles role selection and delivery across processes."
+    ],
+    "file": "recipe-power-windows-ipc-test.te",
+    "expect": [
+      "Второй экземпляр пересылает `report.md`. Редактор получает один запрос. Оба счётчика равны единице. Повторное освобождение редактора возвращает `false`.",
+      "The second instance forwards `report.md`. The editor receives one request and each counter reads one. Releasing the editor again returns `false`."
+    ],
+    "guide": "system/desktop"
+  },
+  {
+    "module": "std/system/windows/platform",
+    "symbols": [
+      "validateActivationRequest",
+      "singleInstanceIpc",
+      "unsupportedSingleInstanceTransport",
+      "singleInstanceBridge"
+    ],
+    "question": [
+      "Как отличить неправильный запрос запуска от отсутствия транспорта?",
+      "How do I distinguish an invalid launch request from a missing transport?"
+    ],
+    "answer": [
+      "Проверьте запрос до открытия канала. Затем подставьте явную реализацию для неподдерживаемой платформы, чтобы проверить обработку ошибки подключения отдельно.",
+      "Validate the request before opening a channel. Inject the explicit unsupported transport to test connection failure independently."
+    ],
+    "file": "recipe-power-windows-host-test.te",
+    "expect": [
+      "Токен `open:42` допустим, пробел в токене отклоняется. С корректным именем канала, но без транспорта мост не создаётся.",
+      "The `open:42` token passes and a space in the token fails. A valid endpoint name still cannot open a bridge without a transport."
+    ],
+    "guide": "system/desktop"
+  },
+  {
+    "module": "std/system/windows/platform",
+    "symbols": [
+      "windowPlatformSupport",
+      "nativeMenuPlan"
+    ],
+    "question": [
+      "Как передать хосту разделитель и свою команду диагностики?",
+      "How do I pass a separator and a custom diagnostics action to the host?"
+    ],
+    "answer": [
+      "Выберите настольную цель и создайте план из общей модели. Проверьте порядок пунктов и соответствующие команды до установки меню. В примере используется профиль Windows, тест выполняется на любом компьютере.",
+      "Select a desktop target and build a plan from the shared model. Check entry order and command mapping before installation. This test selects the Windows profile and runs on any desktop."
+    ],
+    "file": "recipe-power-windows-commands-test.te",
+    "expect": [
+      "План для `teyra-main-menu` содержит `helpMenu`, разделитель без команды и пользовательскую команду `diagnostics`. Хост может отрисовать их в том же порядке.",
+      "The `teyra-main-menu` plan contains `helpMenu`, a separator with no command and the custom `diagnostics` entry. The host can render them in that order."
+    ],
+    "guide": "system/desktop"
+  },
+  {
+    "module": "std/system/windows/platform",
+    "symbols": [
+      "sessionActionPlan",
+      "windowRestorationPlan"
+    ],
+    "question": [
+      "Когда сохранять окна и что делать с устаревшим фокусом?",
+      "When should I save windows, and how do I detect stale focus?"
+    ],
+    "answer": [
+      "При потере активности сохраните состояние, оставив окна открытыми. Перед выходом подготовьте и проверьте снимок до очистки сессии. Тест также передаёт фокус, указывающий на удалённое окно.",
+      "Flush state on deactivation while keeping windows open. Before exit prepare and validate the snapshot before clearing the session. The test also supplies a focus ID for a removed window."
+    ],
+    "file": "recipe-power-windows-restore-test.te",
+    "expect": [
+      "План с отсутствующим окном отклоняется. Первый корректный план сохраняет фокус `editor` даже после завершения сессии.",
+      "The invalid focus is rejected. The first valid plan retains `editor` focus even after the session closes."
+    ],
+    "guide": "system/desktop"
   }
 ]

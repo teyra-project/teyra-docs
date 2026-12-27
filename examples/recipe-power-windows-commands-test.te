@@ -1,0 +1,51 @@
+import {
+    MenuCommand,
+    MenuEntryKind,
+    MenuModel,
+    MenuRole
+} from "std/system/windows";
+import { nativeMenuPlan, windowPlatformSupport } from "std/system/windows/platform";
+import { expect } from "std/testing";
+
+test "keep a separator between Help and the diagnostics command" {
+    const menu = new MenuModel {
+        commands: [
+            new MenuCommand {
+                identifier: "help",
+                title: "Help",
+                role: MenuRole.Help,
+                kind: MenuEntryKind.Action,
+                accelerator: null,
+                enabled: true,
+                checked: false
+            },
+            new MenuCommand {
+                identifier: "-",
+                title: "",
+                role: MenuRole.Custom,
+                kind: MenuEntryKind.Separator,
+                accelerator: null,
+                enabled: false,
+                checked: false
+            },
+            new MenuCommand {
+                identifier: "diagnostics",
+                title: "Diagnostics",
+                role: MenuRole.Custom,
+                kind: MenuEntryKind.Action,
+                accelerator: null,
+                enabled: true,
+                checked: false
+            }
+        ]
+    };
+
+    const support = windowPlatformSupport("windows")?;
+    expect(support.nativeMenus).toBeTrue();
+    const plan = nativeMenuPlan(support.platform, &menu)?;
+    expect(plan.path).toBe("teyra-main-menu");
+    expect(plan.entries[0].selectorOrCommand).toBe("helpMenu");
+    expect(plan.entries[1].separator).toBeTrue();
+    expect(plan.entries[1].selectorOrCommand).toBe("");
+    expect(plan.entries[2].selectorOrCommand).toBe("diagnostics");
+}

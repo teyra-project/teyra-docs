@@ -1,0 +1,60 @@
+import { clone, share, write } from "std/memory";
+import { ActivationRequest } from "std/system/windows";
+import {
+    SingleInstanceClaim,
+    SingleInstanceRole,
+    SingleInstanceTransport,
+    singleInstanceBridge,
+    singleInstanceIpc
+} from "std/system/windows/platform";
+import { expect } from "std/testing";
+
+fn endpoint(primary: bool, inbox: Shared<ActivationRequest[]>): SingleInstanceTransport =>
+    new SingleInstanceTransport {
+        claim: ipc => Ok(new SingleInstanceClaim {
+            primary: primary,
+            token: primary ? u64(7) : u64(0)
+        }),
+        forward: (token, request) => {
+            write(inbox, queue => {
+                queue.push(clone(request));
+            });
+            return Ok(null);
+        },
+        receive: (token, maximum) => {
+            return Ok(write(
+                inbox,
+                queue => {
+                    const count = queue.length < maximum ? queue.length : maximum;
+                    const batch = queue.slice(0, count);
+                    queue.splice(0, count);
+                    return batch;
+                }
+            ));
+        },
+        release: token => Ok(null)
+    };
+
+test "forward a document to the running editor" {
+    const inbox = share<ActivationRequest[]>([]);
+    const ipc = singleInstanceIpc("dev.example.notes", "open-v1")?;
+    const editor = singleInstanceBridge(&ipc, endpoint(true, clone(inbox)))?;
+    const second = singleInstanceBridge(&ipc, endpoint(false, clone(inbox)))?;
+    expect(editor.role() == SingleInstanceRole.Primary).toBeTrue();
+    const open = new ActivationRequest {
+        token: "open:42",
+        arguments: ["report.md"],
+        workingDirectory: ".",
+        coldStart: false
+    };
+
+    second.forward(&open)?;
+    const requests = editor.receive(8)?;
+    expect(requests.length).toBe(1);
+    expect(requests[0].arguments[0]).toBe("report.md");
+    expect(second.forwarded()).toBe(1);
+    expect(editor.received()).toBe(1);
+    expect(editor.release()?).toBeTrue();
+    expect(editor.role() == SingleInstanceRole.Closed).toBeTrue();
+    expect(editor.release()?).toBeFalse();
+}

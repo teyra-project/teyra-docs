@@ -1,0 +1,46 @@
+import {
+    WindowDescriptor,
+    WindowGeometry,
+    WindowState,
+    windowSession
+} from "std/system/windows";
+import {
+    ApplicationSessionEvent,
+    sessionActionPlan,
+    windowRestorationPlan
+} from "std/system/windows/platform";
+import { expect } from "std/testing";
+
+test "validate the restore point before closing the editor" {
+    const editor = new WindowDescriptor {
+        identifier: "editor",
+        title: "Editor",
+        geometry: new WindowGeometry {
+            x: 10.0,
+            y: 30.0,
+            width: 800.0,
+            height: 600.0,
+            scale: 2.0
+        },
+        state: WindowState.Normal,
+        restoredGeometry: null
+    };
+
+    const session = windowSession([editor])?;
+    const inactive = sessionActionPlan(ApplicationSessionEvent.DidResignActive);
+    expect(inactive.flushState).toBeTrue();
+    expect(inactive.closeWindows).toBeFalse();
+    const exit = sessionActionPlan(ApplicationSessionEvent.WillTerminate);
+    expect(exit.rejectNewWork).toBeTrue();
+    expect(exit.preserveRestoration).toBeTrue();
+    const generation = session.frameGeneration();
+    let snapshot = session.snapshot();
+    const saved = windowRestorationPlan(&snapshot, generation)?;
+    snapshot.focused = "removed";
+    expect(windowRestorationPlan(&snapshot, generation)).toBeErr();
+    if exit.closeWindows {
+        session.shutdown();
+    }
+
+    expect(saved.snapshot.focused ?? "").toBe("editor");
+}

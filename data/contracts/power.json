@@ -1366,5 +1366,1143 @@
         }
       }
     }
+  },
+  "std/system/windows": {
+    "intro": [
+      "Управляйте рабочими окнами, очередью повторных запусков и командами меню отдельно от графической оболочки. `WindowSession` и `SingleInstance` хранят данные внутри процесса. Для видимых окон и связи между процессами нужен адаптер хоста, например из `std/system/windows/native`.",
+      "Track desktop windows, repeated launches and menu commands independently of a graphical shell. `WindowSession` and `SingleInstance` hold in-process state. Use a host adapter such as `std/system/windows/native` to display windows or communicate across processes."
+    ],
+    "calls": {
+      "windowSession": {
+        "returns": [
+          "Сессия начинается с поколения `1` и фокуса на первом окне. Пустой список оставляет `focused = null` и позволяет открыть окно позже.",
+          "A session at generation `1` with the first window focused. An empty list leaves `focused = null` and allows opening a window later."
+        ],
+        "params": {
+          "initial": [
+            "До `64` описаний с уникальными идентификаторами. Сессия сохраняет их копии.",
+            "Up to `64` descriptors with unique IDs. The session keeps copies."
+          ]
+        },
+        "errors": [
+          "Повтор идентификатора, превышение лимита или некорректное описание окна дают `Err`.",
+          "Duplicate IDs, too many windows or an invalid descriptor yield `Err`."
+        ]
+      },
+      "WindowSession.open": {
+        "returns": [
+          "Добавляет описание в конец списка, назначает фокус новому окну и увеличивает поколение.",
+          "Appends the descriptor, focuses the new window and advances the generation."
+        ],
+        "params": {
+          "value": [
+            "Описание окна с новым идентификатором, допустимой геометрией и заголовком до 512 единиц UTF-16.",
+            "A descriptor with a new ID, valid geometry and a title of at most 512 UTF-16 units."
+          ]
+        },
+        "errors": [
+          "При завершении сессии, дубликате, неверных данных или заполненном списке новое окно не добавляется.",
+          "A closing session, duplicate ID, invalid data or a full list prevents insertion."
+        ]
+      },
+      "WindowSession.close": {
+        "returns": [
+          "`Ok(true)` удаляет окно. Фокус переходит к следующему окну, а в конце списка к предыдущему. Закрытие последнего окна выставляет `quitRequested`. Отсутствующий ID даёт `Ok(false)`.",
+          "`Ok(true)` removes the window. If it had focus, focus moves to the next window or back to the previous one at the end. Closing the final window sets `quitRequested`. A missing ID gives `Ok(false)`."
+        ],
+        "params": {
+          "identifier": [
+            "Идентификатор окна длиной 1–128 символов. Разрешены латинские буквы ASCII, цифры, `-`, `.`, `_` и `:`.",
+            "Window ID of 1–128 ASCII letters, digits, `-`, `.`, `_` or `:`."
+          ]
+        },
+        "errors": [
+          "Некорректная запись идентификатора даёт `Err`.",
+          "Malformed IDs yield `Err`."
+        ]
+      },
+      "WindowSession.focus": {
+        "returns": [
+          "Назначает активное окно и увеличивает поколение сессии, даже если это окно уже было активно.",
+          "Selects the active window and increments the generation, even if that window already had focus."
+        ],
+        "params": {
+          "identifier": [
+            "Идентификатор окна длиной 1–128 символов. Разрешены латинские буквы ASCII, цифры, `-`, `.`, `_` и `:`.",
+            "Window ID of 1–128 ASCII letters, digits, `-`, `.`, `_` or `:`."
+          ]
+        },
+        "errors": [
+          "Требуется корректный идентификатор уже открытого окна.",
+          "The ID must be valid and refer to an open window."
+        ]
+      },
+      "WindowSession.updateGeometry": {
+        "returns": [
+          "Заменяет границы и состояние окна за одно обновление. `restoredGeometry` остаётся прежней.",
+          "Replaces the window bounds and state in one update. Leaves `restoredGeometry` untouched."
+        ],
+        "params": {
+          "identifier": [
+            "Идентификатор окна длиной 1–128 символов. Разрешены латинские буквы ASCII, цифры, `-`, `.`, `_` и `:`.",
+            "Window ID of 1–128 ASCII letters, digits, `-`, `.`, `_` or `:`."
+          ],
+          "geometry": [
+            "Новые координаты, размер и масштаб. Берите их из одного события хоста.",
+            "New position, size and scale. Use values from the same host event."
+          ],
+          "stateValue": [
+            "Состояние после обновления, например `Normal` после изменения ширины.",
+            "The resulting state, for example `Normal` after resizing."
+          ]
+        },
+        "errors": [
+          "Неизвестное окно, недопустимая геометрия или текущее состояние `Closing` дают `Err`.",
+          "Unknown windows, invalid geometry and a current state of `Closing` yield `Err`."
+        ]
+      },
+      "WindowSession.snapshot": {
+        "returns": [
+          "Независимая копия списка окон, фокуса и флага выхода. Получите её до `shutdown()` для восстановления при следующем запуске.",
+          "An independent copy of the windows, focus and exit flag. Capture it before `shutdown()` for restoration at the next launch."
+        ]
+      },
+      "WindowSession.frameGeneration": {
+        "returns": [
+          "Счётчик успешных операций сессии, начинающийся с `1`. Чтение снимка и попытка закрыть отсутствующее окно его не меняют.",
+          "A counter of successful session operations starting at `1`. Reading a snapshot or closing an absent window leaves it unchanged."
+        ]
+      },
+      "WindowSession.shutdown": {
+        "returns": [
+          "Число удалённых описаний. Очищает фокус, запрашивает выход, увеличивает поколение и запрещает открывать окна в той же сессии.",
+          "The number of descriptors removed. Clears focus, requests exit, advances the generation and prevents reopening windows in the session."
+        ]
+      },
+      "windowSnapshotJson": {
+        "returns": [
+          "JSON с полями `windows` и `focused`. У каждого окна сохраняются идентификатор, заголовок, текущая геометрия и состояние. Поля `restoredGeometry`, `quitRequested` и поколение в строку не входят.",
+          "JSON containing `windows` and `focused`. Each window stores its ID, title, current geometry and state. The text omits `restoredGeometry`, `quitRequested` and the generation."
+        ],
+        "params": {
+          "value": [
+            "Снимок открытой сессии до очистки списка окон.",
+            "A session snapshot captured before clearing the window list."
+          ]
+        },
+        "errors": [
+          "Проверяет описания и ограничивает результат 65 536 единицами строки. Ошибки сериализации передаются вызывающему коду.",
+          "Validates descriptors and limits the output to 65,536 string units. Serialization errors propagate."
+        ]
+      },
+      "parseWindowSnapshot": {
+        "returns": [
+          "Восстанавливает данные с `quitRequested = false` и `restoredGeometry = null`. Для проверки уникальности окон и наличия фокуса перед восстановлением вызовите `windowRestorationPlan()`.",
+          "Reconstructs the data with `quitRequested = false` and `restoredGeometry = null`. Call `windowRestorationPlan()` before restoration to check uniqueness and focus."
+        ],
+        "params": {
+          "text": [
+            "Непустая строка JSON из `windowSnapshotJson()` длиной до 65 536 единиц.",
+            "Nonempty JSON from `windowSnapshotJson()` with at most 65,536 string units."
+          ]
+        },
+        "errors": [
+          "Повреждённый JSON, неизвестное состояние, некорректные поля окна или превышение границ дают `Err`.",
+          "Malformed JSON, an unrecognized state, invalid window fields or exceeded limits yield `Err`."
+        ]
+      },
+      "singleInstance": {
+        "returns": [
+          "Модель без основного экземпляра и с пустой очередью. Для связи разных процессов используйте транспорт `std/system/windows/platform`.",
+          "A model without a primary instance and with an empty queue. Use a `std/system/windows/platform` transport to connect separate processes."
+        ]
+      },
+      "SingleInstance.activate": {
+        "returns": [
+          "При первом вызове `StartedPrimary` содержит исходный запрос. Следующие вызовы дают `Forwarded` и число ожидающих запросов. Заберите их через `consume()`.",
+          "The first `StartedPrimary` delivery carries the request. Later calls return `Forwarded` and a pending count. Retrieve those requests with `consume()`."
+        ],
+        "params": {
+          "request": [
+            "Запрос запуска с токеном длиной 1–128 символов и не более чем 64 аргументами. Каждый аргумент и рабочий каталог ограничены 4096 единицами строки.",
+            "A launch request with a 1–128 character token and up to 64 arguments. Each argument and the working directory are capped at 4,096 string units."
+          ]
+        },
+        "errors": [
+          "Неверный токен, недопустимый текст или очередь из 64 ожидающих запросов приводят к `Err`.",
+          "Invalid tokens, invalid text or a full 64-entry pending queue yield `Err`."
+        ]
+      },
+      "SingleInstance.pending": {
+        "returns": [
+          "Копия ожидающих запросов в порядке поступления. Просмотр не меняет очередь.",
+          "A copy of pending requests in arrival order. Reading it leaves the queue untouched."
+        ]
+      },
+      "SingleInstance.consume": {
+        "returns": [
+          "Удаляет и возвращает первые запросы в порядке поступления. Если их меньше лимита, возвращает все оставшиеся. Пустая очередь даёт `Ok([])`.",
+          "Removes and returns the earliest pending requests in order. Returns all remaining requests if fewer than the limit. An empty queue yields `Ok([])`."
+        ],
+        "params": {
+          "maximum": [
+            "Число запросов за один вызов от `1` до `64`.",
+            "Batch limit from `1` through `64`."
+          ]
+        },
+        "errors": [
+          "Лимит за пределами диапазона даёт `Err`.",
+          "An out-of-range limit yields `Err`."
+        ]
+      },
+      "SingleInstance.release": {
+        "returns": [
+          "При пустой очереди снимает роль основного экземпляра. Если запросы остались, назначает токен первого ожидающего запроса без удаления самого запроса. Для полного завершения сначала обработайте очередь.",
+          "Clears the primary role when the queue is empty. Otherwise promotes the first pending token without removing its request. Drain the queue before a complete shutdown."
+        ],
+        "errors": [
+          "Если основного экземпляра уже нет, возвращает `Err`.",
+          "Returns `Err` when there is no active primary."
+        ]
+      },
+      "SingleInstance.primaryActive": {
+        "returns": [
+          "`true`, пока модель хранит токен основного экземпляра. Состояние другого процесса не проверяется.",
+          "`true` while the model holds a primary token. It does not probe another process."
+        ]
+      },
+      "validateMenuModel": {
+        "returns": [
+          "`Ok(null)` после проверки всех пунктов. Комбинация клавиш состоит из 2–4 частей через `+`. Физическое наличие клавиш проверяет хост.",
+          "`Ok(null)` after checking every entry. Shortcuts use 2–4 parts separated by `+`. The host handles actual key availability."
+        ],
+        "params": {
+          "value": [
+            "Полная модель меню со всеми командами в нужном порядке.",
+            "A complete menu model with all commands in display order."
+          ]
+        },
+        "errors": [
+          "Отклоняет более 256 пунктов, повтор ID, неверную комбинацию или некорректный разделитель. Из-за единого ID `-` возможен только один разделитель.",
+          "Rejects more than 256 entries, duplicate IDs, invalid shortcuts and malformed separators. Since the only separator ID is `-`, at most one separator can pass validation."
+        ]
+      },
+      "dispatchMenu": {
+        "returns": [
+          "При доступной команде возвращает `accepted = true` и её копию. Для неизвестного ID, разделителя или отключённого пункта возвращает отказ с `reason`. Выполните действие приложения только после проверки `accepted`.",
+          "An enabled action yields `accepted = true` and a copy of the command. Unknown IDs, separators and disabled entries yield a rejection with a `reason`. Run the app action only after checking `accepted`."
+        ],
+        "params": {
+          "value": [
+            "Полная модель меню со всеми командами в нужном порядке.",
+            "A complete menu model with all commands in display order."
+          ],
+          "identifier": [
+            "Идентификатор команды из модели, например `file.save`.",
+            "A command ID from the model, such as `file.save`."
+          ]
+        }
+      },
+      "menuController": {
+        "returns": [
+          "Контроллер без установленного меню. Сначала передайте модель в `install()`.",
+          "A controller with no menu installed. Supply the model via `install()` first."
+        ],
+        "params": {
+          "backend": [
+            "Три операции хоста для установки, обновления и снятия меню. Для тестов подставьте обработчики в памяти.",
+            "Host operations for installing, updating and removing the menu. Supply in-memory handlers for tests."
+          ]
+        }
+      },
+      "MenuController.install": {
+        "returns": [
+          "Передаёт проверенную модель хосту и при успехе сохраняет её копию.",
+          "Hands a validated model to the host and caches a copy on success."
+        ],
+        "params": {
+          "value": [
+            "Полная модель меню со всеми командами в нужном порядке.",
+            "A complete menu model with all commands in display order."
+          ]
+        },
+        "errors": [
+          "Ошибка проверки или установки возвращается до замены модели.",
+          "Validation or installation errors propagate before replacing the model."
+        ]
+      },
+      "MenuController.update": {
+        "returns": [
+          "При успехе меняет модель целиком. Чтобы включить команду, передайте полное меню с изменённым `enabled`.",
+          "On success replaces the whole model. To enable a command, supply the complete menu with its `enabled` field updated."
+        ],
+        "params": {
+          "value": [
+            "Полная модель меню со всеми командами в нужном порядке.",
+            "A complete menu model with all commands in display order."
+          ]
+        },
+        "errors": [
+          "Требует установленного меню. Ошибка проверки или хоста оставляет прежнюю модель.",
+          "Requires an installed menu. Validation or host failures leave the previous model intact."
+        ]
+      },
+      "MenuController.dispatch": {
+        "returns": [
+          "Проверяет команду по кэшу и сохраняет ID успешного выбора или причину отказа. Передавайте только события действующего меню.",
+          "Checks a command against the cache and records the accepted ID or rejection reason. Route events only from the currently installed menu."
+        ],
+        "params": {
+          "identifier": [
+            "Идентификатор команды из модели, например `file.save`.",
+            "A command ID from the model, such as `file.save`."
+          ]
+        }
+      },
+      "MenuController.lastCommand": {
+        "returns": [
+          "ID последней принятой команды либо `null` до первого успешного выбора. Отказ не стирает последнее значение.",
+          "The most recent accepted command ID, or `null` before the first success. Rejections preserve the last accepted ID."
+        ]
+      },
+      "MenuController.failures": {
+        "returns": [
+          "До 64 последних причин отказа `dispatch()` от старых к новым. Ошибки установки и обновления читайте в результате соответствующего метода.",
+          "Up to 64 recent `dispatch()` rejection reasons, oldest first. Read installation and update errors from their own method results."
+        ]
+      },
+      "MenuController.close": {
+        "returns": [
+          "Снимает системное меню и помечает его неустановленным. Повторный вызов безопасен. Кэш команд сохраняется, поэтому при закрытии прекратите передачу событий в `dispatch()`.",
+          "Removes the host menu and marks it uninstalled. Repeated calls are safe. The command cache remains, so stop routing events to `dispatch()` on close."
+        ],
+        "errors": [
+          "Если хост не смог снять меню, оно остаётся помеченным как установленное.",
+          "If removal fails, the controller still marks the menu as installed."
+        ]
+      }
+    },
+    "types": {
+      "MAX_WINDOWS": {
+        "description": [
+          "Сессия и снимок поддерживают до `64` окон. План восстановления ограничен `32` окнами.",
+          "A session and snapshot accept up to `64` windows. A restoration plan accepts `32`."
+        ]
+      },
+      "MAX_PENDING_ACTIVATIONS": {
+        "description": [
+          "Лимит `64` ожидающих запросов локальной очереди запуска.",
+          "The local launch queue holds up to `64` pending requests."
+        ]
+      },
+      "MAX_MENU_COMMANDS": {
+        "description": [
+          "До `256` пунктов в меню, включая разделитель.",
+          "Up to `256` menu entries including the separator."
+        ]
+      },
+      "WindowState": {
+        "description": [
+          "Текущее состояние окна в модели.",
+          "The current window state in the model."
+        ],
+        "members": {
+          "Normal": [
+            "Обычный размер.",
+            "Normal bounds."
+          ],
+          "Minimized": [
+            "Окно свёрнуто.",
+            "The window is minimized."
+          ],
+          "Maximized": [
+            "Окно развёрнуто.",
+            "The window is maximized."
+          ],
+          "Fullscreen": [
+            "Полноэкранный режим.",
+            "Full-screen mode."
+          ],
+          "Closing": [
+            "Закрытие началось. Геометрию менять уже нельзя.",
+            "Closing has begun. Geometry changes are rejected."
+          ]
+        }
+      },
+      "ActivationKind": {
+        "description": [
+          "Результат запроса запуска.",
+          "How a launch request was handled."
+        ],
+        "members": {
+          "StartedPrimary": [
+            "Первый запрос назначил основной экземпляр.",
+            "The first request established a primary."
+          ],
+          "Forwarded": [
+            "Запрос поставлен в очередь основного экземпляра.",
+            "The request was queued for the primary."
+          ],
+          "Rejected": [
+            "Вариант отказа. Сейчас `activate()` сообщает ошибки через `Err`.",
+            "A rejection case. Currently `activate()` reports errors through `Err`."
+          ]
+        }
+      },
+      "MenuRole": {
+        "description": [
+          "Роль, по которой `nativeMenuPlan()` выбирает команду хоста.",
+          "Role used by `nativeMenuPlan()` to select a host command."
+        ],
+        "members": {
+          "Application": [
+            "Сведения о приложении.",
+            "Application information."
+          ],
+          "File": [
+            "Операции с файлами.",
+            "File operations."
+          ],
+          "Edit": [
+            "Правка содержимого.",
+            "Editing."
+          ],
+          "View": [
+            "Параметры отображения.",
+            "View options."
+          ],
+          "Window": [
+            "Управление окнами.",
+            "Window management."
+          ],
+          "Help": [
+            "Справка.",
+            "Help."
+          ],
+          "Custom": [
+            "Действие приложения по его ID.",
+            "An app-specific action addressed by ID."
+          ]
+        }
+      },
+      "MenuEntryKind": {
+        "description": [
+          "Назначение пункта меню.",
+          "The purpose of a menu item."
+        ],
+        "members": {
+          "Action": [
+            "Выбираемая команда.",
+            "A selectable action."
+          ],
+          "Separator": [
+            "Разделитель с ID `-` и пустым заголовком.",
+            "A separator with ID `-` and an empty title."
+          ]
+        }
+      },
+      "WindowGeometry": {
+        "description": [
+          "Положение, размеры и масштаб в координатах хоста.",
+          "Position, dimensions and scale in the host coordinate system."
+        ],
+        "members": {
+          "x": [
+            "Горизонтальная координата от `-1000000` до `1000000`.",
+            "Horizontal coordinate from `-1000000` to `1000000`."
+          ],
+          "y": [
+            "Вертикальная координата в тех же пределах, что `x`.",
+            "Vertical coordinate with the same bounds as `x`."
+          ],
+          "width": [
+            "Положительная ширина до `1000000`.",
+            "Positive width up to `1000000`."
+          ],
+          "height": [
+            "Положительная высота до `1000000`.",
+            "Positive height up to `1000000`."
+          ],
+          "scale": [
+            "Масштаб сессии больше нуля и не выше `8`. Для восстановления используйте диапазон от `1` до `4`.",
+            "Session scale above zero and at most `8`. For restoration use a value from `1` through `4`."
+          ]
+        }
+      },
+      "WindowDescriptor": {
+        "description": [
+          "Описание одного окна независимо от наличия системного дескриптора.",
+          "Describes a window independently of a native handle."
+        ],
+        "members": {
+          "identifier": [
+            "Стабильный уникальный ID длиной до 128 символов.",
+            "A stable unique ID up to 128 characters."
+          ],
+          "title": [
+            "Заголовок окна до 512 единиц UTF-16.",
+            "The window title, up to 512 UTF-16 units."
+          ],
+          "geometry": [
+            "Текущая рамка и масштаб.",
+            "Current bounds and scale."
+          ],
+          "state": [
+            "Обычный, свёрнутый, развёрнутый, полноэкранный или закрывающийся режим.",
+            "Normal, minimized, maximized, full-screen or closing state."
+          ],
+          "restoredGeometry": [
+            "Необязательные прежние границы. Сериализация `windowSnapshotJson()` их пропускает.",
+            "Optional prior bounds. `windowSnapshotJson()` omits this field."
+          ]
+        }
+      },
+      "WindowSnapshot": {
+        "description": [
+          "Копия состояния всех окон сессии.",
+          "A copy of session-wide window state."
+        ],
+        "members": {
+          "windows": [
+            "Описания в порядке модели.",
+            "Descriptors in model order."
+          ],
+          "focused": [
+            "Активный ID или `null`.",
+            "Focused ID or `null`."
+          ],
+          "quitRequested": [
+            "Запрошено ли завершение после закрытия последнего окна или `shutdown()`.",
+            "Whether closing the last window or calling `shutdown()` requested exit."
+          ]
+        }
+      },
+      "ActivationRequest": {
+        "description": [
+          "Параметры одного запуска или открытия документа.",
+          "Arguments for one launch or document activation."
+        ],
+        "members": {
+          "token": [
+            "Идентификатор запроса из ASCII-букв, цифр, `-`, `.`, `_` и `:`.",
+            "Request identifier made of ASCII letters, digits, `-`, `.`, `_` and `:`."
+          ],
+          "arguments": [
+            "Аргументы в исходном порядке, например имя документа.",
+            "Ordered arguments, for example a document name."
+          ],
+          "workingDirectory": [
+            "Рабочая папка отправителя для интерпретации относительных имён.",
+            "Sender working directory for resolving relative names."
+          ],
+          "coldStart": [
+            "Запрос поступил при первом запуске. Роль основного экземпляра назначается отдельно.",
+            "Indicates initial launch. The primary role is assigned independently."
+          ]
+        }
+      },
+      "ActivationDelivery": {
+        "description": [
+          "Результат `activate()` и состояние очереди после вызова.",
+          "The `activate()` outcome and queue state after the call."
+        ],
+        "members": {
+          "kind": [
+            "Как обработан запуск.",
+            "How the launch was handled."
+          ],
+          "request": [
+            "Исходный запрос при `StartedPrimary` и `null` при постановке в очередь.",
+            "Original request on `StartedPrimary` and `null` when queued."
+          ],
+          "pendingCount": [
+            "Число ожидающих запросов.",
+            "Pending request count."
+          ]
+        }
+      },
+      "MenuCommand": {
+        "description": [
+          "Описание действия или разделителя.",
+          "An action or separator descriptor."
+        ],
+        "members": {
+          "identifier": [
+            "Уникальный ID команды, до 128 символов.",
+            "Unique command ID up to 128 characters."
+          ],
+          "title": [
+            "Название до 256 единиц UTF-16. У разделителя пустое.",
+            "Title of up to 256 UTF-16 units. Empty for a separator."
+          ],
+          "role": [
+            "Роль для системного меню.",
+            "Role for the host menu."
+          ],
+          "kind": [
+            "Действие или разделитель.",
+            "Action or separator."
+          ],
+          "accelerator": [
+            "Комбинация клавиш, например `Ctrl+S`, или `null`.",
+            "A shortcut such as `Ctrl+S`, or `null`."
+          ],
+          "enabled": [
+            "Можно ли принять выбор.",
+            "Whether selection is allowed."
+          ],
+          "checked": [
+            "Отображать ли отметку рядом с пунктом.",
+            "Whether the item should display a check mark."
+          ]
+        }
+      },
+      "MenuModel": {
+        "description": [
+          "Упорядоченное описание меню.",
+          "An ordered menu description."
+        ],
+        "members": {
+          "commands": [
+            "Команды и разделитель с уникальными идентификаторами.",
+            "Actions and a separator, each with a unique ID."
+          ]
+        }
+      },
+      "MenuDispatch": {
+        "description": [
+          "Результат попытки выбрать пункт.",
+          "Outcome of an attempted selection."
+        ],
+        "members": {
+          "accepted": [
+            "Разрешено ли действие.",
+            "Whether the action is allowed."
+          ],
+          "command": [
+            "Копия принятой команды или `null`.",
+            "A copy of the accepted command or `null`."
+          ],
+          "reason": [
+            "Причина отказа или `null` при успехе.",
+            "Rejection reason or `null` on success."
+          ]
+        }
+      },
+      "WindowBackend": {
+        "description": [
+          "Операции хоста для системного меню.",
+          "Host operations for a system menu."
+        ],
+        "members": {
+          "installMenu": [
+            "Установить проверенную модель.",
+            "Install a validated model."
+          ],
+          "updateMenu": [
+            "Заменить действующую модель.",
+            "Replace the current model."
+          ],
+          "removeMenu": [
+            "Снять меню и освободить ресурсы.",
+            "Remove the menu and release its resources."
+          ]
+        }
+      },
+      "WindowSession": {
+        "description": [
+          "Управляет жизненным циклом описаний окон и активным ID внутри процесса.",
+          "Tracks window descriptors and the active ID within a process."
+        ]
+      },
+      "SingleInstance": {
+        "description": [
+          "Локальная очередь запусков. Для межпроцессной доставки нужен транспорт.",
+          "An in-process launch queue. Delivery across processes requires a transport."
+        ]
+      },
+      "MenuController": {
+        "description": [
+          "Соединяет модель с обработчиками хоста и записывает успешные и отклонённые команды.",
+          "Connects the model to host handlers and records accepted and rejected selections."
+        ]
+      }
+    }
+  },
+  "std/system/windows/platform": {
+    "intro": [
+      "Подготовьте план восстановления окон и меню, а повторные запуски направьте основному процессу через транспорт хоста. Планы можно проверить в тесте без рабочего стола. Для работы с реальными окнами и каналами ОС предусмотрен `std/system/windows/native`.",
+      "Prepare window restoration and menu plans, then forward subsequent launches through a host transport. Plans can be tested without a desktop session. Use `std/system/windows/native` for real OS windows and channels."
+    ],
+    "calls": {
+      "windowPlatformSupport": {
+        "returns": [
+          "Профиль выбранной платформы. Встроенные планы для меню, восстановления и завершения сессии доступны на трёх настольных целях. Флаг `nativeExecution` у этого модуля равен `false`.",
+          "The target profile. Menu, restoration and shutdown plans are available for all three desktop targets. This planning module sets `nativeExecution` to `false`."
+        ],
+        "params": {
+          "platform": [
+            "Настольная цель `macos`, `windows` или `linux` в нижнем регистре.",
+            "The lowercase desktop target `macos`, `windows` or `linux`."
+          ]
+        },
+        "errors": [
+          "Для неизвестной платформы возвращает `Err`.",
+          "Unknown platform names return `Err`."
+        ]
+      },
+      "validateActivationRequest": {
+        "returns": [
+          "`Ok(null)` для запроса, который можно отправить через мост. Аргументы и каталог могут содержать табуляцию и переводы строк.",
+          "`Ok(null)` for a request suitable for forwarding. Arguments and the working directory may include tabs and line breaks."
+        ],
+        "params": {
+          "request": [
+            "Токен длиной 1–128 символов, до 32 аргументов по 4096 единиц UTF-16 каждый и каталог до 4096 единиц. Суммарная длина аргументов не более 16 384.",
+            "A 1–128 character token, up to 32 arguments of at most 4,096 UTF-16 units each and a working directory of up to 4,096 units. Combined argument length is limited to 16,384."
+          ]
+        },
+        "errors": [
+          "Отклоняет некорректный токен, превышение границ и запрещённые управляющие символы.",
+          "Rejects malformed tokens, exceeded limits and disallowed control characters."
+        ]
+      },
+      "singleInstanceIpc": {
+        "returns": [
+          "Конфигурация канала с `maximumMessage = 16384`. Сам канал открывает транспорт при создании моста.",
+          "Channel configuration with `maximumMessage = 16384`. The transport claims the channel when creating a bridge."
+        ],
+        "params": {
+          "applicationId": [
+            "Стабильное имя канала приложения, например `dev.example.notes`.",
+            "Stable application endpoint such as `dev.example.notes`."
+          ],
+          "protocol": [
+            "Идентификатор протокола обмена, например `open-v1`.",
+            "A protocol identifier such as `open-v1`."
+          ]
+        },
+        "errors": [
+          "Оба значения должны содержать от 1 до 128 символов из ASCII-букв, цифр и `-`, `.`, `_`, `:`.",
+          "Both values require 1–128 ASCII letters, digits or `-`, `.`, `_`, `:`."
+        ]
+      },
+      "unsupportedSingleInstanceTransport": {
+        "returns": [
+          "Явная заглушка для цели без интеграции. Любое обращение к её операциям возвращает ошибку об отсутствии хоста. Подходит для проверки сценария отказа.",
+          "An explicit fallback for targets without integration. Every operation returns a missing-host error. Use it to test failure handling."
+        ]
+      },
+      "singleInstanceBridge": {
+        "returns": [
+          "Вызывает `transport.claim` и возвращает мост в роли `Primary` или `Forwarding`. Счётчики начинают с нуля.",
+          "Calls `transport.claim` and returns a bridge in the `Primary` or `Forwarding` role. Both counters start at zero."
+        ],
+        "params": {
+          "ipc": [
+            "Описание канала с пределом сообщения от 1 до 16 384.",
+            "Endpoint configuration with a message bound of 1–16,384."
+          ],
+          "transport": [
+            "Реализация операций получения роли, отправки, приёма и освобождения. Общая очередь в тесте позволяет проверить обе роли.",
+            "Host operations for claiming, forwarding, receiving and releasing. A shared queue can exercise both roles in a test."
+          ]
+        },
+        "errors": [
+          "Передаёт сбой `claim`. У основного экземпляра должен быть ненулевой токен, у пересылающего — нулевой.",
+          "Propagates `claim` errors. The primary must have a nonzero token and a forwarding instance must have zero."
+        ]
+      },
+      "SingleInstanceBridge.role": {
+        "returns": [
+          "`Primary` принимает сообщения, `Forwarding` отправляет, `Closed` означает завершение работы основного экземпляра.",
+          "`Primary` receives messages, `Forwarding` sends them and `Closed` indicates a released primary."
+        ]
+      },
+      "SingleInstanceBridge.forward": {
+        "returns": [
+          "Проверяет запрос, передаёт транспорту и увеличивает `forwarded()` после успеха.",
+          "Validates the request, hands it to the transport and increments `forwarded()` after success."
+        ],
+        "params": {
+          "request": [
+            "Один запрос запуска с параметрами открываемого документа. Проверяется по правилам `validateActivationRequest()`.",
+            "One launch request carrying document arguments. It must satisfy `validateActivationRequest()`."
+          ]
+        },
+        "errors": [
+          "Отправка доступна только роли `Forwarding`. Недопустимые данные и ошибки транспорта дают `Err`.",
+          "Only `Forwarding` can send. Invalid input and transport failures yield `Err`."
+        ]
+      },
+      "SingleInstanceBridge.receive": {
+        "returns": [
+          "Массив запросов, прошедших проверку. Пустой массив допустим. Счётчик `received()` увеличивается на число проверенных запросов.",
+          "An array of validated requests, possibly empty. The `received()` counter advances by the number of validated requests."
+        ],
+        "params": {
+          "maximum": [
+            "Размер одной партии от `0` до `64` включительно. В Preview 6 дополнительно проверьте, что длина ответа не превышает лимит.",
+            "A batch limit from `0` through `64` inclusive. On Preview 6 also verify that the returned count stays within this limit."
+          ]
+        },
+        "errors": [
+          "Требуется роль `Primary`. Сбой транспорта или недопустимый запрос дают `Err`. В `main` ответ длиннее `maximum` также отклоняется.",
+          "Requires `Primary`. A transport failure or invalid request yields `Err`. On `main` a response longer than `maximum` is also rejected."
+        ]
+      },
+      "SingleInstanceBridge.release": {
+        "returns": [
+          "`Ok(true)` после освобождения основного экземпляра. Для ролей `Forwarding` и `Closed` возвращает `Ok(false)` без обращения к транспорту.",
+          "`Ok(true)` after releasing the primary. `Forwarding` and `Closed` return `Ok(false)` without calling the transport."
+        ],
+        "errors": [
+          "Если освобождение завершилось ошибкой, мост уже перешёл в `Closed`. Повторный вызов не повторяет обращение к хосту.",
+          "On a release error the bridge is already `Closed`. Calling again does not retry the host operation."
+        ]
+      },
+      "SingleInstanceBridge.forwarded": {
+        "returns": [
+          "Число успешно переданных запросов за время жизни моста. Получение и обработка другой стороной не проверяются.",
+          "The lifetime count of successful sends. It does not confirm that the other side received or processed them."
+        ]
+      },
+      "SingleInstanceBridge.received": {
+        "returns": [
+          "Количество полученных и проверенных запросов, включая все успешные партии.",
+          "The number of received and validated requests across all successful batches."
+        ]
+      },
+      "nativeMenuPlan": {
+        "returns": [
+          "Порядок и доступность команд сохраняются. Стандартные роли получают имена хоста, `Custom` сохраняет ID действия, разделитель получает пустую строку команды.",
+          "Preserves ordering and enabled flags. Standard roles map to host names, `Custom` keeps the action ID and separators receive an empty command."
+        ],
+        "params": {
+          "platform": [
+            "Настольная цель `macos`, `windows` или `linux` в нижнем регистре.",
+            "The lowercase desktop target `macos`, `windows` or `linux`."
+          ],
+          "model": [
+            "Проверяемая модель `MenuModel` с командами приложения.",
+            "A `MenuModel` containing app commands to validate."
+          ]
+        },
+        "errors": [
+          "Ошибка `validateMenuModel()` или неподдерживаемая цель не позволяют построить план.",
+          "An invalid menu or an unsupported target prevents plan creation."
+        ]
+      },
+      "sessionActionPlan": {
+        "returns": [
+          "Набор действий, которые должен выполнить хост. При потере активности достаточно сохранить состояние. Перед завершением также запретите новые задачи, сохраните окна и освободите роль основного экземпляра.",
+          "Actions for the host to perform. On deactivation flush state. Before termination also reject new work, preserve windows and release the primary role."
+        ],
+        "params": {
+          "event": [
+            "Событие жизненного цикла от хоста приложения.",
+            "An application lifecycle event reported by the host."
+          ]
+        }
+      },
+      "windowRestorationPlan": {
+        "returns": [
+          "Независимая копия проверенного снимка и номера поколения. Примените их к хосту после успешной проверки.",
+          "An independent copy of the validated snapshot and generation. Apply them to the host after validation."
+        ],
+        "params": {
+          "snapshot": [
+            "Не более 32 окон с уникальными ID. Фокус должен быть `null` или указывать на одно из окон.",
+            "Up to 32 windows with distinct IDs. Focus must be `null` or refer to a window in the list."
+          ],
+          "generation": [
+            "Ненулевой счётчик, сохранённый рядом со снимком. Например, значение `WindowSession.frameGeneration()`.",
+            "A nonzero counter stored alongside the snapshot, such as `WindowSession.frameGeneration()`."
+          ]
+        },
+        "errors": [
+          "Отклоняет нулевое поколение, недопустимые поля, дубликаты и потерянный фокус. Укажите конечные координаты, положительные размеры и масштаб от `1` до `4`.",
+          "Rejects a zero generation, invalid fields, duplicates and missing focus targets. Supply finite coordinates, positive dimensions and scale from `1` to `4`."
+        ]
+      }
+    },
+    "types": {
+      "MAX_INSTANCE_ARGUMENTS": {
+        "description": [
+          "До `32` аргументов в одном межпроцессном запросе.",
+          "An interprocess request accepts at most `32` arguments."
+        ]
+      },
+      "MAX_INSTANCE_MESSAGE": {
+        "description": [
+          "Суммарная длина аргументов до `16384` единиц строки.",
+          "Combined argument length is at most `16384` string units."
+        ]
+      },
+      "MAX_RESTORED_WINDOWS": {
+        "description": [
+          "Одним планом можно восстановить до `32` окон.",
+          "One restoration plan holds up to `32` windows."
+        ]
+      },
+      "WindowPlatformSupport": {
+        "description": [
+          "Какие планы можно составить для выбранной настольной платформы.",
+          "Plans available for a desktop target."
+        ],
+        "members": {
+          "platform": [
+            "Цель, например `windows`.",
+            "Target such as `windows`."
+          ],
+          "singleInstance": [
+            "Поддерживается план доставки запусков.",
+            "Launch forwarding plans are available."
+          ],
+          "nativeMenus": [
+            "Поддерживается преобразование меню.",
+            "Menu mapping is available."
+          ],
+          "sessionShutdown": [
+            "Предусмотрены действия завершения сессии.",
+            "Shutdown actions are defined."
+          ],
+          "restoration": [
+            "Доступна проверка плана восстановления.",
+            "Restoration plans can be validated."
+          ],
+          "nativeExecution": [
+            "Выполняет ли этот слой нативные операции самостоятельно.",
+            "Whether this layer executes native operations on its own."
+          ],
+          "reason": [
+            "Пояснение о выбранном механизме и роли хоста.",
+            "Notes on the chosen mechanism and host responsibilities."
+          ]
+        }
+      },
+      "SingleInstanceIpc": {
+        "description": [
+          "Настройки общего канала запусков приложения.",
+          "Configuration shared by instances of an app."
+        ],
+        "members": {
+          "endpoint": [
+            "Имя точки связи приложения.",
+            "Application endpoint name."
+          ],
+          "protocol": [
+            "Согласованный идентификатор версии протокола.",
+            "Agreed protocol identifier."
+          ],
+          "maximumMessage": [
+            "Предел сообщения, согласуемый с транспортом.",
+            "Message size bound for the transport."
+          ]
+        }
+      },
+      "SingleInstanceClaim": {
+        "description": [
+          "Решение транспорта о роли процесса.",
+          "The role assigned by a transport."
+        ],
+        "members": {
+          "primary": [
+            "Получил ли процесс основную роль.",
+            "Whether this process acquired the primary role."
+          ],
+          "token": [
+            "Ненулевой дескриптор основной роли, для пересылки `0`.",
+            "A nonzero primary handle, or `0` for forwarding."
+          ]
+        }
+      },
+      "SingleInstanceTransport": {
+        "description": [
+          "Операции, которые хост реализует поверх системного канала связи.",
+          "Operations implemented by the host over its system channel."
+        ],
+        "members": {
+          "claim": [
+            "Занимает канал или обнаруживает уже работающий экземпляр.",
+            "Claim the endpoint or detect an existing instance."
+          ],
+          "forward": [
+            "Пересылает запрос основному процессу.",
+            "Forward an activation to the primary."
+          ],
+          "receive": [
+            "Возвращает до указанного числа ожидающих запросов.",
+            "Return up to the requested number of pending activations."
+          ],
+          "release": [
+            "Освобождает токен основной роли и связанные ресурсы.",
+            "Release the primary token and associated resources."
+          ]
+        }
+      },
+      "SingleInstanceRole": {
+        "description": [
+          "Текущая роль моста.",
+          "Current bridge role."
+        ],
+        "members": {
+          "Primary": [
+            "Получает запросы и владеет каналом.",
+            "Receives requests and owns the endpoint."
+          ],
+          "Forwarding": [
+            "Пересылает запросы владельцу канала.",
+            "Forwards requests to the endpoint owner."
+          ],
+          "Closed": [
+            "Основной канал закрыт.",
+            "The primary channel has closed."
+          ]
+        }
+      },
+      "SingleInstanceBridge": {
+        "description": [
+          "Проверяет запросы, следит за ролью процесса и считает сообщения.",
+          "Validates requests, tracks the process role and counts messages."
+        ]
+      },
+      "NativeMenuEntry": {
+        "description": [
+          "Пункт меню после преобразования для хоста.",
+          "A menu entry after host mapping."
+        ],
+        "members": {
+          "identifier": [
+            "Исходный ID пункта.",
+            "Original entry ID."
+          ],
+          "title": [
+            "Отображаемая подпись.",
+            "Display label."
+          ],
+          "role": [
+            "Роль команды в меню.",
+            "Menu role."
+          ],
+          "accelerator": [
+            "Комбинация клавиш или `null`.",
+            "Shortcut or `null`."
+          ],
+          "enabled": [
+            "Доступен ли пункт для выбора.",
+            "Whether selection is enabled."
+          ],
+          "checked": [
+            "Показывать ли отметку.",
+            "Whether to show a check mark."
+          ],
+          "separator": [
+            "Является ли пункт разделителем.",
+            "Whether this is a separator."
+          ],
+          "selectorOrCommand": [
+            "Имя системного действия, ID пользовательской команды или пустая строка разделителя.",
+            "Host action name, custom command ID or empty string for a separator."
+          ]
+        }
+      },
+      "NativeMenuPlan": {
+        "description": [
+          "Данные, подготовленные для системного меню.",
+          "Data prepared for a host menu."
+        ],
+        "members": {
+          "platform": [
+            "Выбранная настольная ОС.",
+            "Selected desktop OS."
+          ],
+          "path": [
+            "Имя размещения меню в хосте.",
+            "The menu location within its host."
+          ],
+          "entries": [
+            "Пункты в порядке исходной модели.",
+            "Entries in original model order."
+          ]
+        }
+      },
+      "ApplicationSessionEvent": {
+        "description": [
+          "Событие от хоста, по которому выбирается действие сессии.",
+          "A host event that selects a session policy."
+        ],
+        "members": {
+          "WillTerminate": [
+            "Приложение завершает работу.",
+            "The app is exiting."
+          ],
+          "WillPowerOff": [
+            "Система выключается.",
+            "The system is shutting down."
+          ],
+          "DidResignActive": [
+            "Приложение потеряло активность.",
+            "The app became inactive."
+          ],
+          "DidBecomeActive": [
+            "Приложение снова активно.",
+            "The app became active again."
+          ],
+          "RestoreRequested": [
+            "Запрошено восстановление окон.",
+            "Window restoration was requested."
+          ]
+        }
+      },
+      "SessionActionPlan": {
+        "description": [
+          "Набор действий. Каждый активный флаг обрабатывает приложение или хост.",
+          "A set of actions. The app or host carries out each enabled flag."
+        ],
+        "members": {
+          "event": [
+            "Исходное событие сессии.",
+            "The triggering session event."
+          ],
+          "flushState": [
+            "Записать накопленные изменения.",
+            "Flush pending changes."
+          ],
+          "releaseSingleInstance": [
+            "Освободить роль основного процесса.",
+            "Release the primary role."
+          ],
+          "closeWindows": [
+            "Закрыть окна после сохранения.",
+            "Close windows after saving."
+          ],
+          "preserveRestoration": [
+            "Сохранить данные восстановления.",
+            "Preserve restoration data."
+          ],
+          "rejectNewWork": [
+            "Прекратить приём новых задач.",
+            "Stop accepting new work."
+          ]
+        }
+      },
+      "WindowRestorationPlan": {
+        "description": [
+          "Снимок, прошедший проверку для восстановления.",
+          "A snapshot validated for restoration."
+        ],
+        "members": {
+          "snapshot": [
+            "Проверенные окна и активный ID.",
+            "Validated windows and focus ID."
+          ],
+          "generation": [
+            "Ненулевой номер поколения сессии.",
+            "Nonzero session generation."
+          ]
+        }
+      }
+    }
   }
 }

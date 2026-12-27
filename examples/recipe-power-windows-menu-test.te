@@ -1,0 +1,61 @@
+import { read, share, write } from "std/memory";
+import {
+    MenuCommand,
+    MenuEntryKind,
+    MenuModel,
+    MenuRole,
+    WindowBackend,
+    dispatchMenu,
+    menuController,
+    validateMenuModel
+} from "std/system/windows";
+import { expect } from "std/testing";
+
+fn fileMenu(dirty: bool): MenuModel => new MenuModel {
+    commands: [
+        new MenuCommand {
+            identifier: "file.save",
+            title: "Save",
+            role: MenuRole.Custom,
+            kind: MenuEntryKind.Action,
+            accelerator: "Ctrl+S",
+            enabled: dirty,
+            checked: false
+        }
+    ]
+};
+
+test "enable Save only after editing a document" {
+    const clean = fileMenu(false);
+    validateMenuModel(&clean)?;
+    expect(dispatchMenu(&clean, "file.save").accepted).toBeFalse();
+    const visible = share(false);
+    const menu = menuController(
+        new WindowBackend {
+            installMenu: model => {
+                write(visible, shown => {
+                    shown = true;
+                });
+                return Ok(null);
+            },
+            updateMenu: model => Ok(null),
+            removeMenu: () => {
+                write(visible, shown => {
+                    shown = false;
+                });
+                return Ok(null);
+            }
+        }
+    );
+    menu.install(&clean)?;
+    expect(read(visible, shown => shown)).toBeTrue();
+    expect(menu.dispatch("file.save").accepted).toBeFalse();
+    expect(menu.failures().length).toBe(1);
+    expect(menu.lastCommand()).toBeNull();
+    const edited = fileMenu(true);
+    menu.update(&edited)?;
+    expect(menu.dispatch("file.save").accepted).toBeTrue();
+    expect(menu.lastCommand() ?? "").toBe("file.save");
+    menu.close()?;
+    expect(read(visible, shown => shown)).toBeFalse();
+}

@@ -1,0 +1,24 @@
+import { ActivationRequest } from "std/system/windows";
+import {
+    singleInstanceBridge,
+    singleInstanceIpc,
+    unsupportedSingleInstanceTransport,
+    validateActivationRequest
+} from "std/system/windows/platform";
+import { expect } from "std/testing";
+
+test "reject invalid requests and detect a missing desktop transport" {
+    let request = new ActivationRequest {
+        token: "open:42",
+        arguments: ["report.md"],
+        workingDirectory: ".",
+        coldStart: false
+    };
+
+    validateActivationRequest(&request)?;
+    request.token = "contains a space";
+    expect(validateActivationRequest(&request)).toBeErr();
+    const ipc = singleInstanceIpc("dev.example.notes", "open-v1")?;
+    const absent = unsupportedSingleInstanceTransport();
+    expect(singleInstanceBridge(&ipc, absent)).toBeErr();
+}
