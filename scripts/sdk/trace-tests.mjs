@@ -78,7 +78,18 @@ export function targetFor(file, source) {
   return Object.hasOwn(targets, os) ? targets[os] : '';
 }
 
-async function trace(root, directory, file, digest, target) {
+// A large integration test can miss its deadline while other compiler
+// processes are busy. A timeout is never evidence of an invalid example.
+export async function runTrace(check, timeout = 160000) {
+  try {
+    return await check(timeout);
+  } catch (error) {
+    if (!error.killed || error.signal !== 'SIGTERM') throw error;
+    return check(Math.max(timeout * 2, 600000));
+  }
+}
+
+export async function trace(root, directory, file, digest, target) {
   const dest = join(directory, file.replaceAll('/', '--') + '.json');
 
   if (existsSync(dest)) {
@@ -86,9 +97,9 @@ async function trace(root, directory, file, digest, target) {
     if (previous.digest === digest && previous.target === target && previous.status === 0) return;
   }
   try {
-    const { stdout } = await run(join(root, 'bin', executable), ['check', file, ...(target ? ['--target', target] : [])], {
-      cwd: root, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 160000,
-    });
+    const { stdout } = await runTrace(timeout => run(join(root, 'bin', executable), [
+      'check', file, ...(target ? ['--target', target] : []),
+    ], { cwd: root, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout }));
     const calls = [];
     for (const row of new Set(stdout.split(/\r?\n/))) {
       if (!row.startsWith('SDKCALL\t')) continue;
@@ -98,7 +109,7 @@ async function trace(root, directory, file, digest, target) {
     }
     writeFileSync(dest, JSON.stringify({ file, status: 0, calls, digest, target }));
   } catch (err) {
-    if (err.code === 'ENOENT' || err.code === 'EACCES') throw err;
+    if (err.signal || err.killed || !err.stderr || typeof err.code !== 'number') throw err;
     if (process.env.TEYRA_DOC_DIAGNOSTICS === '1') {
       const reason = String(err.stderr || err.message).replaceAll(root + sep, '').split(/\r?\n/)[0];
       console.error('Skipped', file, target || 'host', reason.slice(0, 280));
