@@ -8,7 +8,7 @@ The stream starts idle. Subscribe to `samples` before calling `start`. Detach th
 
 <<< @/../examples/watch-motion.te{te}
 
-The accelerometer reports `sample.y` in units of `g`. Multiply it by `9.80665` to get acceleration along this axis in m/s². For example, `0.5` corresponds to about 4.90 m/s². In Preview 6, `unitFor(SensorKind.Accelerometer)` incorrectly reports m/s². Apply the conversion only to a standalone accelerometer stream. The `gravity`, `acceleration` and `accelerationIncludingGravity` vectors from `deviceMotion()` already use m/s².
+The accelerometer reports `sample.y` in units of `g`. Multiply it by `9.80665` to get acceleration along this axis in m/s². For example, `0.5` corresponds to about 4.90 m/s². In `main`, [`unitFor(SensorKind.Accelerometer)`](/en/sdk/api/std/ui/sensor_policy/#item-unitFor) returns `SensorUnit.StandardGravity`. In Preview 6 it incorrectly reports m/s². Apply the conversion only to a standalone accelerometer stream. The `gravity`, `acceleration` and `accelerationIncludingGravity` vectors from `deviceMotion()` already use m/s².
 
 Use the `data` signal to show the latest value and the `samples` event to process individual readings. A running source reports failures through `errors`. Failures while notifying subscribers are available separately through `notificationErrors`.
 
