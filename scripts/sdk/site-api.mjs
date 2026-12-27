@@ -1,6 +1,7 @@
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
+import { data as snapshot } from './snapshot.mjs';
 import { pageLink } from '../../docs/.vitepress/sections.mjs';
 import { site } from '../../landing/src/site.mjs';
 import { descriptions, groupFor, groups, guideFor } from './groups.mjs';
@@ -10,7 +11,6 @@ import { importFor, isFunction, callKey, parameterNames } from './call-examples.
 export { parameterNames };
 
 const base = new URL(site.url);
-const root = resolve(import.meta.dirname, '../..');
 const langs = ['ru', 'en'];
 const assetFolder = 'assets/sdk-reference';
 export const href = (locale, ...parts) => base.pathname + pageLink(locale, ...parts).slice(1);
@@ -59,7 +59,7 @@ const text = {
 };
 
 export async function readCatalog() {
-  return JSON.parse(gunzipSync(await readFile(join(root, 'data/sdk-api.json.gz'))));
+  return JSON.parse(gunzipSync(await readFile(join(snapshot, 'sdk-api.json.gz'))));
 }
 
 function versions(entry, locale, catalog) {

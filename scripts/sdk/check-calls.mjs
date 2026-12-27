@@ -6,8 +6,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { allProbes, probeSource } from './probes.mjs';
+import { data as dir, stagingData } from './snapshot.mjs';
 
-const dir = resolve(import.meta.dirname, '../../data');
 const run = promisify(execFile);
 const hash = text => createHash('sha256').update(text).digest('hex');
 const batchSize = 80;
@@ -102,12 +102,14 @@ if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
   const compiler = /[\\/]/.test(input) ? resolve(input) : input;
   const jobs = Number(process.env.JOBS || 2);
   if (!Number.isSafeInteger(jobs) || jobs < 1 || jobs > 16) throw new Error('JOBS must be between 1 and 16');
-  const catalog = JSON.parse(gunzipSync(readFileSync(join(dir, 'sdk-api.json.gz'))));
+  const write = process.argv.includes('--write');
+  const folder = write ? stagingData() : dir;
+  const catalog = JSON.parse(gunzipSync(readFileSync(join(folder, 'sdk-api.json.gz'))));
   const work = mkdtempSync(join(tmpdir(), 'teyra-check-calls-'));
   try {
     const report = await checkCalls({ catalog, compiler, directory: work, jobs });
-    if (process.argv.includes('--write')) {
-      writeFileSync(join(dir, 'sdk-checks.json.gz'), gzipSync(JSON.stringify(report), { level: 9 }));
+    if (write) {
+      writeFileSync(join(folder, 'sdk-checks.json.gz'), gzipSync(JSON.stringify(report), { level: 9 }));
     } else if (JSON.stringify(loadChecks(catalog)) !== JSON.stringify(report)) {
       throw new Error('Check results changed. Inspect the diagnostics before running with --write');
     }

@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { gunzipSync, gzipSync } from 'node:zlib';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { callKey, isFunction } from './call-examples.mjs';
+import { data } from './snapshot.mjs';
 
-const data = resolve(import.meta.dirname, '../../data');
 const fileName = /^(std|tests)\/(?:[\w.-]+\/)*[\w.-]+\.te$/;
 const safeFile = file => fileName.test(file) && !file.includes('..');
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -83,8 +83,7 @@ export function loadTestExamples(catalog, path = join(data, 'sdk-examples.json.g
   return record;
 }
 
-export function saveTestExamples(directory, sourceRoot, output = join(data, 'sdk-examples.json.gz')) {
-  const catalog = JSON.parse(gunzipSync(readFileSync(join(data, 'sdk-api.json.gz'))));
+export function saveTestExamples(directory, sourceRoot, catalog, output) {
   const result = selectExamples(catalog, directory, sourceRoot);
   const count = Object.keys(result.examples).length;
   if (!count) throw new Error('No checked calls found');

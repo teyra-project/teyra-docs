@@ -52,7 +52,7 @@ TEYRA="$PREVIEW" pnpm run check:examples --preview workshop-
 ~~~
 
 - `run:examples` builds and runs an explicit list of local programs. It checks stdout, stderr and exit status. To run one exercise, append a name such as `workshop-await`.
-- `check:book-tools` runs the project, diagnostics, formatting, test, coverage, graph, index and IR exercises in a temporary directory. It checks the LSP handshake when `teyra-lsp` is installed. Preview 6 needs separate coverage reports. Add `--suite-coverage` on `main` to check the merged report too.
+- `check:book-tools` runs the project, diagnostics, formatting, test, coverage, graph, index and IR exercises in a temporary directory. When `teyra-lsp` is installed, it checks hover, definition and completion on an open document. Preview 6 needs separate coverage reports. Add `--suite-coverage` on `main` to check the merged report too.
 - `check:examples` type-checks programs and runs files containing tests with `--memory-check`. Remove `workshop-` for the full collection. Use `--skip-providers` to omit provider examples.
 
 `TEYRA` selects the executable and defaults to `teyra` on `PATH`. The `--preview` flag on the example scripts skips `examples/main/`. Each script works on temporary copies.
@@ -65,11 +65,16 @@ Only run this when updating the saved data. The compiler repository must contain
 TEYRA="$MAIN" pnpm run refresh:api ../teyra ../teyra-preview/bin v0.106.0-preview.6
 TEYRA="$MAIN" pnpm run check:calls --write
 TEYRA="$MAIN" pnpm run refresh:examples ../teyra
+pnpm run activate:api
 pnpm run build
 pnpm run check
 ~~~
 
-These commands regenerate the export catalog, call checks and examples from SDK tests. Review the changed declarations and update the bilingual descriptions in `data/notes/`. For a temporary comparison of uncommitted SDK edits, `refresh:api` accepts `--working-tree`. Repeat the committed refresh before tracing examples, which require a Git revision.
+The first three commands write to `data/next/`. You can run the call checks and test tracing in parallel after the catalog finishes. Use a separate absolute `TEYRA_DOC_DATA` path per candidate to run two updates at once. Use the same path for all three commands and for `activate:api`. Leave that variable unset in a reader's shell.
+
+Review the changed declarations and update the bilingual descriptions in `data/notes/`. To inspect one candidate before activation, run `TEYRA_DOC_DATA="$PWD/data/next" node scripts/sdk/check-reference.mjs`. The same override works for the offline lookup and site build. For an uncommitted comparison, `refresh:api` accepts `--working-tree`. Repeat the committed refresh before collecting test examples.
+
+`activate:api` validates a private copy of all three files, then switches the local reference in one step. If validation fails, the previous snapshot stays active. Readers already using it can finish. A checkout without a marker reads the original `data/sdk-*.json.gz` set. The command leaves prior verified data intact and does not deploy a site.
 
 ### Writing API notes
 

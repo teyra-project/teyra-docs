@@ -18,7 +18,8 @@
     "test:api": "node --test scripts/sdk/tests/*.test.mjs",
     "check:calls": "node scripts/sdk/check-calls.mjs",
     "refresh:api": "node scripts/sdk/refresh.mjs",
-    "refresh:examples": "node scripts/sdk/trace-tests.mjs"
+    "refresh:examples": "node scripts/sdk/trace-tests.mjs",
+    "activate:api": "node scripts/sdk/activate-snapshot.mjs"
   },
   "engines": { "node": ">=20.11" },
   "devDependencies": { "vitepress": "1.6.4", "vue": "3.5.34" }

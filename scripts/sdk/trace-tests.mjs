@@ -8,9 +8,9 @@ import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { saveTestExamples } from './test-examples.mjs';
+import { stagingData } from './snapshot.mjs';
 
 const run = promisify(execFile);
-const catalog = JSON.parse(gunzipSync(readFileSync(resolve(import.meta.dirname, '../../data/sdk-api.json.gz'))));
 const env = { ...process.env, TEYRA_BUILD_WORKER: 'off', NO_COLOR: '1' };
 const executable = process.platform === 'win32' ? 'teyra.exe' : 'teyra';
 const jobs = Number(process.env.JOBS || 2);
@@ -21,8 +21,7 @@ function replaceOnce(text, before, after) {
   return text.replace(before, after);
 }
 
-function compilerSnapshot(repository, work) {
-  const { revision } = catalog;
+function compilerSnapshot(repository, work, revision) {
   if (!/^[a-f0-9]{40}$/.test(revision)) throw new Error('Expected a committed SDK revision');
   const root = join(work, 'source');
   const archive = join(work, 'source.tar');
@@ -110,7 +109,7 @@ async function trace(root, directory, file, digest, target) {
   }
 }
 
-export async function collect(root, directory) {
+export async function collect(root, directory, catalog, output) {
   mkdirSync(directory, { recursive: true });
   const queue = [];
   for (const base of ['std', 'tests']) for (const path of files(join(root, base))) {
@@ -131,15 +130,17 @@ export async function collect(root, directory) {
       if (++progress % 100 === 0) console.log('Checked ' + progress + '/' + total + ' input files');
     }
   }));
-  saveTestExamples(directory, root);
+  saveTestExamples(directory, root, catalog, output);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
   if (!process.argv[2]) throw new Error('Usage: node scripts/sdk/trace-tests.mjs <compiler-repo>');
   const work = mkdtempSync(join(tmpdir(), 'teyra-sdk-examples-'));
   try {
-    const checkout = compilerSnapshot(resolve(process.argv[2]), work);
-    await collect(checkout, join(work, 'traces'));
+    const data = stagingData();
+    const catalog = JSON.parse(gunzipSync(readFileSync(join(data, 'sdk-api.json.gz'))));
+    const checkout = compilerSnapshot(resolve(process.argv[2]), work, catalog.revision);
+    await collect(checkout, join(work, 'traces'), catalog, join(data, 'sdk-examples.json.gz'));
   } finally {
     rmSync(work, { recursive: true, force: true });
   }

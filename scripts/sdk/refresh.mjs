@@ -3,6 +3,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync 
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { generateCatalog } from './catalog.mjs';
+import { stagingData } from './snapshot.mjs';
 
 const args = process.argv.slice(2);
 const local = args.at(-1) === '--working-tree';
@@ -20,7 +21,7 @@ function run(command, args, cwd) {
   return result.stdout.trim();
 }
 
-const root = resolve(import.meta.dirname, '../..');
+const data = stagingData();
 const checkout = resolve(repository);
 const preview = resolve(distribution);
 // The parser itself uses main's syntax. The Preview is the comparison data
@@ -64,8 +65,8 @@ try {
   });
   console.log(JSON.stringify(report, null, 2));
   if (report.unresolved.length) throw new Error('The SDK contains declarations missing from the reference');
-  mkdirSync(join(root, 'data'), { recursive: true });
-  copyFileSync(output, join(root, 'data/sdk-api.json.gz'));
+  mkdirSync(data, { recursive: true });
+  copyFileSync(output, join(data, 'sdk-api.json.gz'));
 } finally {
   rmSync(work, { recursive: true, force: true });
 }

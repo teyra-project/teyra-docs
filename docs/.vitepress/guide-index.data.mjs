@@ -1,13 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { resolve } from 'node:path';
+import { selectedData } from '../../scripts/sdk/snapshot.mjs';
 import { groupFor, guideFor } from '../../scripts/sdk/groups.mjs';
 import { book, sdk } from './sections.mjs';
 
 export default {
-  watch: ['../../data/sdk-api.json.gz', '../../scripts/sdk/groups.mjs', './sections.mjs'],
+  watch: ['../../data/sdk-current.json.gz', '../../data/sdk-api.json.gz', '../../scripts/sdk/groups.mjs', './sections.mjs'],
   load() {
-    const catalog = JSON.parse(gunzipSync(readFileSync(resolve('data/sdk-api.json.gz'))));
+    const dir = selectedData(resolve('data'), process.env.TEYRA_DOC_DATA);
+    const catalog = JSON.parse(gunzipSync(readFileSync(resolve(dir, 'sdk-api.json.gz'))));
     const routes = new Set([
       ...book.map(([slug]) => 'book/' + slug),
       ...sdk.flatMap(([section, , , topics]) => topics.map(([slug]) => 'sdk/' + section + '/' + slug)),
