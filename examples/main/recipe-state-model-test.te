@@ -1,0 +1,29 @@
+import { clone } from "std/memory";
+import { collection, staticModel } from "std/reactivity";
+import { expect } from "std/testing";
+
+struct Note {
+    id: string;
+    title: string;
+}
+
+test "replace a draft id without recreating the row" {
+    const notes = staticModel<Note>(note => clone(note.id));
+    const rows = collection(notes);
+    const draft = rows.add(new Note { id: "temp", title: "Plan" });
+    const key = draft.key;
+
+    draft.rebind(new Note { id: "42", title: "Trip" })?;
+    expect(draft.key).toBe(key);
+    expect(rows.get("temp") == null).toBeTrue();
+    expect(rows.get("42") != null).toBeTrue();
+
+    const updated = notes.create(new Note { id: "42", title: "Summer trip" });
+    expect(updated.key).toBe(key);
+    expect(rows.size()).toBe(1);
+    expect(draft.get().title).toBe("Summer trip");
+
+    expect(rows.remove("42")).toBeTrue();
+    expect(draft.isAlive()).toBeFalse();
+    expect(draft.tryGet()).toBeErr();
+}

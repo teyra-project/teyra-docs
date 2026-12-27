@@ -395,5 +395,384 @@
       "An empty city keeps the user on the address step. Entering Lisbon unlocks both steps. `reset()` clears express delivery and the visit history."
     ],
     "guide": "state/forms"
+  },
+  {
+    "module": "std/reactivity",
+    "symbols": [
+      "store",
+      "Store.get_value",
+      "Store.set_value",
+      "computed",
+      "Signal.get_value",
+      "Signal.subscribe"
+    ],
+    "question": [
+      "Как обновить два поля профиля и показать полное имя одним изменением?",
+      "How can I change two profile fields and publish the full name once?"
+    ],
+    "answer": [
+      "Присвойте `profile.value.first` и `profile.value.last` в соседних строках. Вычисляйте имя через `computed` и сохраните функцию отписки. Для полной замены присвойте запись самому `profile.value`.",
+      "Assign `profile.value.first` and `profile.value.last` on adjacent lines. Derive the name with `computed` and keep the unsubscribe function. Assign directly to `profile.value` for a full replacement."
+    ],
+    "file": "main/recipe-state-profile-test.te",
+    "expect": [
+      "Подписчик видит только `Ada Lovelace`. Смена `online` не меняет имя. После отписки замена записи возвращает пропущенные поля к значениям по умолчанию.",
+      "The subscriber sees only `Ada Lovelace`. Changing `online` leaves the name untouched. After unsubscribe, replacing the whole record restores defaults for omitted fields."
+    ],
+    "guide": "state/reactivity"
+  },
+  {
+    "module": "std/reactivity",
+    "symbols": [
+      "store",
+      "computed",
+      "Store.set",
+      "Signal.subscribe",
+      "transactionResult"
+    ],
+    "question": [
+      "Как увидеть новую сумму внутри транзакции и отменить расчёт при ошибке?",
+      "How do I read the new total inside a transaction and reject a failed edit?"
+    ],
+    "answer": [
+      "В `transactionResult` меняйте количество и цену через `set` с `?`. `computed` видит каждое промежуточное значение. Подписчики получают итог после `Ok`. При отказе верните `Err` прямо из тела.",
+      "Inside `transactionResult` update quantity and price through `set` with `?`. `computed` sees intermediate values. Subscribers receive the result after `Ok`. To reject the edit, return `Err` from the callback."
+    ],
+    "file": "main/transaction-reads-test.te",
+    "expect": [
+      "Первый расчёт проходит через 6 к 12 и публикует 12 один раз. После отказа от цены 5 остаются цена 4 и сумма 12, нового уведомления нет.",
+      "The first calculation moves through 6 to 12 and publishes 12 once. Rejecting a price of 5 keeps the price at 4 and the total at 12, without another notification."
+    ],
+    "guide": "state/reactivity"
+  },
+  {
+    "module": "std/reactivity",
+    "symbols": [
+      "batchResult",
+      "transactionResult",
+      "Store.get",
+      "Store.set"
+    ],
+    "question": [
+      "Как при импорте выбрать между частичным сохранением и полным откатом?",
+      "How do I choose between keeping partial progress and rolling back a failed import?"
+    ],
+    "answer": [
+      "Для счётчика уже обработанных строк подходит `batchResult`. Если вся операция обязана пройти целиком, используйте `transactionResult`. Здесь обе функции возвращают одинаковую ошибку после записи.",
+      "Use `batchResult` for a count of rows already processed. Use `transactionResult` when the entire operation must succeed. Both examples return the same error after writing."
+    ],
+    "file": "main/recipe-state-budget-test.te",
+    "expect": [
+      "Первая ошибка оставляет счётчик 12. Во втором случае изменение до 24 откатывается, остаётся 12.",
+      "The first failure leaves the count at 12. The second rolls the edit to 24 back to 12."
+    ],
+    "guide": "state/reactivity"
+  },
+  {
+    "module": "std/reactivity",
+    "symbols": [
+      "computedLazy",
+      "reaction",
+      "batch",
+      "Store.set",
+      "Reaction.stop",
+      "Reaction.stopped"
+    ],
+    "question": [
+      "Как следить только за ценой выбранного тарифа?",
+      "How do I track only the fee for the active plan?"
+    ],
+    "answer": [
+      "Запишите выбор тарифа внутри `computedLazy`. Автоматическая `reaction` читает итог при подключении и при изменениях. Переключение и новую цену можно объединить через `batch`. Остановите наблюдение при закрытии.",
+      "Read the selected plan inside `computedLazy`. An automatic `reaction` reads the fee at setup and on changes. Use `batch` to switch plans and change the price together. Stop watching on close."
+    ],
+    "file": "main/recipe-state-totals-test.te",
+    "expect": [
+      "Месячная цена 12 сменяется годовой 120. Правки месячной цены игнорируются. После `stop()` новая годовая цена не меняет показанное значение.",
+      "The monthly fee of 12 switches to the annual fee of 120. Later monthly edits are ignored. After `stop()` a new annual fee leaves the displayed value unchanged."
+    ],
+    "guide": "state/reactivity"
+  },
+  {
+    "module": "std/reactivity",
+    "symbols": [
+      "computedResult",
+      "Signal.tryGet",
+      "Signal.get",
+      "Store.update"
+    ],
+    "question": [
+      "Как показать прогресс, когда общий размер ещё неизвестен?",
+      "How can I show progress before the total is known?"
+    ],
+    "answer": [
+      "Вычисляйте процент через `computedResult`. Перед делением проверьте знаменатель и верните `Err`, если его ещё нет. Читайте сигнал через `tryGet`, чтобы показать ожидание вместо сбоя.",
+      "Calculate the percentage with `computedResult`. Check the denominator and return `Err` if the total is unknown. Read with `tryGet` to display a waiting state safely."
+    ],
+    "file": "recipe-state-ratio-test.te",
+    "expect": [
+      "Сначала доступна ошибка. При 4 из 8 получается 50, при 6 из 8 — 75.",
+      "The first read reports an error. Four of eight gives 50, and six of eight gives 75."
+    ],
+    "guide": "state/reactivity"
+  },
+  {
+    "module": "std/reactivity",
+    "symbols": [
+      "event",
+      "Event.readonly",
+      "EventView.filter",
+      "Event.once",
+      "Event.emit",
+      "reactionSource",
+      "reaction",
+      "Reaction.dependencies",
+      "Reaction.stop"
+    ],
+    "question": [
+      "Как принять выбор из двух источников, а первый клик учесть только один раз?",
+      "How can I accept two selection sources but record only the first click?"
+    ],
+    "answer": [
+      "Отфильтруйте недопустимые клики, подпишитесь через `once` на первый подходящий и передайте оба источника в `reaction`. `reactionSource` позволяет объединять события с одинаковыми типами данных.",
+      "Filter invalid clicks, use `once` for the first accepted click and pass both sources to `reaction`. `reactionSource` combines sources with matching payload types."
+    ],
+    "file": "main/recipe-state-filters-test.te",
+    "expect": [
+      "Клик с номером −1 отброшен. Первый принятый номер равен 4, восстановленный выбор равен 9. После остановки 10 игнорируется.",
+      "Click −1 is ignored. The first accepted ID is 4 and the restored selection is 9. After stopping, 10 is ignored."
+    ],
+    "guide": "state/events"
+  },
+  {
+    "module": "std/reactivity",
+    "symbols": [
+      "event",
+      "effect",
+      "Effect.call",
+      "reaction",
+      "scope",
+      "Event.emit"
+    ],
+    "question": [
+      "Как запускать расчёт от события только пока открыта корзина?",
+      "How do I run an effect from an event only while a cart is open?"
+    ],
+    "answer": [
+      "Создайте обе реакции внутри `scope`. Первая запускает эффект по событию, вторая пишет `doneData` в хранилище. В тесте `runReady` даёт очереди задач выполнить расчёт до закрытия.",
+      "Create both reactions in `scope`. One starts the effect on an event and the other writes `doneData` to the store. In the test `runReady` lets scheduled work finish before the cart closes."
+    ],
+    "file": "main/event-reaction-test.te",
+    "expect": [
+      "Для трёх товаров результат 750. После выхода из `scope` новое событие уже не запускает расчёт.",
+      "Three items produce 750. Another event after leaving `scope` no longer starts the calculation."
+    ],
+    "guide": "state/events"
+  },
+  {
+    "module": "std/reactivity",
+    "symbols": [
+      "effect",
+      "Effect.call",
+      "EventView.subscribe",
+      "Store.set"
+    ],
+    "question": [
+      "Как оставить последнюю цену при отказе расчёта и показать причину?",
+      "How do I preserve the last price and show a calculation failure?"
+    ],
+    "answer": [
+      "Подпишитесь отдельно на `doneData` и `failData`. Обновляйте цену только на успехе. Из `EffectError.Failed` извлеките сообщение обработчика. Проверьте `pending`, чтобы отличить ожидание от ошибки.",
+      "Subscribe to `doneData` and `failData` separately. Update the price only on success. Read the handler message from `EffectError.Failed`. Check `pending` to distinguish waiting from failure."
+    ],
+    "file": "effect-call-test.te",
+    "expect": [
+      "Количество 3 даёт цену 750. Количество 0 даёт `quantity required`, а цена остаётся 750.",
+      "Quantity 3 yields 750. Quantity 0 yields `quantity required` and leaves 750 on screen."
+    ],
+    "guide": "state/events"
+  },
+  {
+    "module": "std/reactivity",
+    "symbols": [
+      "reaction",
+      "Effect.callWith",
+      "effect",
+      "event",
+      "Reaction.stop"
+    ],
+    "question": [
+      "Как не дать запоздалому ответу заменить уже открытый документ?",
+      "How can I stop a late response from overwriting the document I just opened?"
+    ],
+    "answer": [
+      "Свяжите вызов эффекта с `context.signal` асинхронной реакции через `callWith`. При новом выборе прежняя работа получает отмену. Два `deferred` имитируют ответы в обратном порядке без сети и таймеров.",
+      "Use `callWith` to link the effect to the async reaction’s `context.signal`. A new selection cancels the previous run. Two `deferred` values simulate out-of-order replies without network access or timers."
+    ],
+    "file": "main/recipe-state-cancel-test.te",
+    "expect": [
+      "Сначала приходит `New`, затем `Old`. Заголовок остаётся `New`, а `pending` становится ложным.",
+      "`New` arrives before `Old`. The title remains `New` and `pending` becomes false."
+    ],
+    "guide": "state/events"
+  },
+  {
+    "module": "std/reactivity",
+    "symbols": [
+      "owner",
+      "Owner.child",
+      "withOwner",
+      "onCleanup",
+      "Owner.dispose",
+      "Owner.disposed",
+      "Event.subscribe"
+    ],
+    "question": [
+      "Как закрыть панель и снять только её подписки?",
+      "How do I close a panel and detach only its listeners?"
+    ],
+    "answer": [
+      "Создайте дочернего владельца панели от владельца окна. Подключите подписки и очистку внутри `withOwner`. При закрытии освободите только дочернего владельца.",
+      "Create a panel owner as a child of the window owner. Register listeners and cleanup in `withOwner`. Dispose only the child when closing the panel."
+    ],
+    "file": "recipe-state-owner-test.te",
+    "expect": [
+      "Панель реагирует на выбор 4. После закрытия выбор 9 не попадает в неё. Окно остаётся открытым.",
+      "The panel reacts to selection 4. After closing, selection 9 no longer reaches it. The window stays open."
+    ],
+    "guide": "state/scopes"
+  },
+  {
+    "module": "std/reactivity",
+    "symbols": [
+      "store",
+      "createScope",
+      "scoped",
+      "Scope.dispose",
+      "Store.set",
+      "Store.get"
+    ],
+    "question": [
+      "Как открыть два окна с одной моделью и независимыми данными?",
+      "How do I open two windows using one model with separate data?"
+    ],
+    "answer": [
+      "Объявите хранилище один раз на уровне модуля. Создайте каждому окну свой `Scope`. Выполняйте операции через `scoped` с нужной областью и освобождайте её при закрытии.",
+      "Declare the store once at module level. Create a separate `Scope` for each window. Run operations with the right scope through `scoped` and release it on close."
+    ],
+    "file": "scopes.te",
+    "expect": [
+      "Первое окно хранит 4. Второе видит начальное значение 0.",
+      "The first window holds 4. The second still sees the initial value 0."
+    ],
+    "guide": "state/scopes"
+  },
+  {
+    "module": "std/reactivity",
+    "symbols": [
+      "createScope",
+      "Scope.requireEffectOverrides",
+      "Effect.use",
+      "Effect.call",
+      "scoped",
+      "Scope.dispose"
+    ],
+    "question": [
+      "Как в тесте подменить получение цены и запретить случайный вызов основного эффекта?",
+      "How can a test replace a price lookup and block accidental use of the original effect?"
+    ],
+    "answer": [
+      "Потребуйте явных обработчиков в тестовой области через `requireEffectOverrides`. Выполните `use` и тестовый вызов в этой области. Правило действует на эффекты, поэтому вызовы транспорта помещайте в их обработчики.",
+      "Call `requireEffectOverrides` in a test scope. Run `use` and the test call there. This rule applies to effects, so put transport calls inside their handlers."
+    ],
+    "file": "main/recipe-state-override-test.te",
+    "expect": [
+      "Без подмены запуск отклоняется. Для двух единиц тестовый обработчик возвращает 6. За пределами тестовой области остаётся обычная цена 40.",
+      "Startup fails before an override exists. The test handler returns 6 for two units. Outside the test scope the regular price is still 40."
+    ],
+    "guide": "state/scopes"
+  },
+  {
+    "module": "std/reactivity",
+    "symbols": [
+      "staticModel",
+      "collection",
+      "Collection.add",
+      "Model.create",
+      "Collection.get",
+      "Collection.size",
+      "ModelInstance.rebind",
+      "ModelInstance.get",
+      "Collection.remove",
+      "ModelInstance.isAlive",
+      "ModelInstance.tryGet"
+    ],
+    "question": [
+      "Как заменить временный ID после сохранения без пересоздания строки?",
+      "How do I replace a temporary ID after saving without recreating the row?"
+    ],
+    "answer": [
+      "Для списка заметок выберите `staticModel` со стабильным `keyBy`. Вставьте черновик, затем передайте подтверждённую сервером запись в `rebind`. Для отображения используйте постоянный `key`.",
+      "For a list of notes, choose `staticModel` with a stable `keyBy`. Add the draft and pass the confirmed record to `rebind`. Use the stable `key` when rendering."
+    ],
+    "file": "main/recipe-state-model-test.te",
+    "expect": [
+      "Идентификатор меняется с `temp` на `42`, ключ строки сохраняется. Повторное создание с `42` обновляет единственную запись. После удаления `tryGet()` возвращает ошибку.",
+      "The ID changes from `temp` to `42` while the row key stays stable. Creating `42` again updates the sole row. After removal `tryGet()` reports an error."
+    ],
+    "guide": "state/reactivity"
+  },
+  {
+    "module": "std/reactivity",
+    "symbols": [
+      "model",
+      "Model.create",
+      "ModelState.update",
+      "ModelInstance.update",
+      "ModelInstance.run",
+      "ModelInstance.get",
+      "ModelInstance.dispose",
+      "Event.emit"
+    ],
+    "question": [
+      "Как добавить отмену правки для одной строки в списке?",
+      "How can I undo an edit on just one row?"
+    ],
+    "answer": [
+      "В `model` запомните исходный заголовок каждой строки и верните событие `undo`. Через `instance.run` отправьте событие конкретной строки. При удалении освободите её ресурсы.",
+      "Use `model` to retain each row’s original title and return an `undo` event. Emit it for a specific row through `instance.run`. Release the row’s resources when deleting it."
+    ],
+    "file": "main/recipe-state-draft-test.te",
+    "expect": [
+      "Отмена в первой строке восстанавливает `Milk`. Изменение второй строки на `Coffee` сохраняется.",
+      "Undo restores `Milk` on the first row. The second row keeps its edit to `Coffee`."
+    ],
+    "guide": "state/reactivity"
+  },
+  {
+    "module": "std/reactivity",
+    "symbols": [
+      "inspectReactivity",
+      "Store.named",
+      "ReactiveInspector.records",
+      "ReactiveInspector.dropped",
+      "ReactiveInspector.clear",
+      "ReactiveInspector.stop",
+      "ReactiveInspector.active"
+    ],
+    "question": [
+      "Как собрать короткую историю изменений одного окна без записи самих данных?",
+      "How do I trace one window’s recent updates without recording its values?"
+    ],
+    "answer": [
+      "Дайте хранилищу постоянное имя без пользовательского ввода. Включите инспектор в области окна, задайте размер буфера, прочитайте записи и счётчик вытеснений. По окончании остановите наблюдение.",
+      "Give the store a stable label without user input. Start the inspector inside the window scope, choose a buffer size and read records and the eviction count. Stop recording when finished."
+    ],
+    "file": "main/recipe-state-trace-test.te",
+    "expect": [
+      "У трёх изменений с лимитом 2 остаются две записи и одно вытеснение. Правка в другой области в историю не попадает.",
+      "Three changes with capacity 2 leave two records and one eviction. An edit outside the window scope is absent from this trace."
+    ],
+    "guide": "state/scopes"
   }
 ]

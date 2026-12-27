@@ -1,0 +1,23 @@
+import { createScope, effect, scoped } from "std/reactivity";
+import { expect } from "std/testing";
+
+test "replace a price lookup for a test only" {
+    const price = effect<int, int, string>((units, context) => Ok(units * 20));
+    const sandbox = createScope();
+    sandbox.requireEffectOverrides();
+    expect(await scoped(sandbox, () => price.call(2))).toBeErr();
+
+    scoped(sandbox, () => price.use((units, context) => Ok(units * 3)))?;
+    const fixture = await scoped(sandbox, () => price.call(2));
+    expect(match fixture {
+        Ok(amount) => amount,
+        Err(_) => 0
+    }).toBe(6);
+    sandbox.dispose()?;
+
+    const regular = await price.call(2);
+    expect(match regular {
+        Ok(amount) => amount,
+        Err(_) => 0
+    }).toBe(40);
+}

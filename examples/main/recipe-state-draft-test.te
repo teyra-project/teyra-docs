@@ -1,0 +1,32 @@
+import { clone } from "std/memory";
+import { event, model, reaction } from "std/reactivity";
+import { expect } from "std/testing";
+
+struct Note {
+    id: string;
+    title: string;
+}
+
+fn key(note: &Note): string => clone(note.id);
+
+test "restore the original title of one row" {
+    const notes = model(key, (state, initial) => {
+        const original = clone(initial.title);
+        const undo = event<null>();
+        reaction(undo, () => state.update(row => {
+            row.title = clone(original);
+        }));
+        return undo;
+    });
+
+    const a = notes.create(new Note { id: "a", title: "Milk" });
+    const b = notes.create(new Note { id: "b", title: "Tea" });
+    a.update(row => { row.title = "Oats"; })?;
+    b.update(row => { row.title = "Coffee"; })?;
+    a.run(undo => undo.emit());
+
+    expect(a.get().title).toBe("Milk");
+    expect(b.get().title).toBe("Coffee");
+    expect(a.dispose()).toBeTrue();
+    expect(b.dispose()).toBeTrue();
+}

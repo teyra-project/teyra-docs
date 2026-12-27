@@ -2438,5 +2438,2003 @@
         ]
       }
     }
+  },
+  "std/reactivity": {
+    "intro": [
+      "Храните изменяемые данные в `store`, вычисляйте производные значения в `computed`. `event` передаёт факт действия, `reaction` связывает его с изменением данных или вызовом `effect`. Для независимых окон создавайте `Scope`, а для срока жизни подписок используйте `Owner`.",
+      "Keep mutable data in `store` and derive values with `computed`. An `event` announces an action, and `reaction` connects it to state changes or an `effect`. Use `Scope` for independent windows and `Owner` to manage subscription lifetimes."
+    ],
+    "calls": {
+      "state": {
+        "params": {
+          "key": [
+            "Строковое имя записи в таблице целочисленных значений среды выполнения.",
+            "String key in the runtime’s integer table."
+          ],
+          "initial": [
+            "Начальное число при первом обращении к отсутствующему ключу.",
+            "Initial number for the first lookup of a missing key."
+          ]
+        },
+        "returns": [
+          "Целое число под указанным ключом. Для отслеживаемых зависимостей и подписок используйте `store`.",
+          "Integer associated with the key. Use `store` for dependency tracking and subscriptions."
+        ]
+      },
+      "setState": {
+        "params": {
+          "key": [
+            "Строковое имя записи в таблице целочисленных значений среды выполнения.",
+            "String key in the runtime’s integer table."
+          ],
+          "value": [
+            "Целое число, заменяющее предыдущее значение.",
+            "Integer that replaces the previous value."
+          ]
+        },
+        "returns": [
+          "Запоминает число для последующего чтения через `state`. Для изоляции значений в разных окнах используйте `store` и `scoped`.",
+          "Stores the number for a later `state` lookup. Use `store` and `scoped` for isolated values in separate windows."
+        ]
+      },
+      "owner": {
+        "returns": [
+          "Владелец для ручного управления сроком жизни ресурсов. При наличии текущего владельца создаёт дочернего. Вызовите `dispose()` при закрытии панели или другого ресурса.",
+          "An owner for manually managed resources. It becomes a child of the current owner if one exists. Call `dispose()` when its panel or other resource closes."
+        ]
+      },
+      "getOwner": {
+        "returns": [
+          "Текущий владелец подписок и обработчиков освобождения или `null`, когда владелец не установлен.",
+          "Current owner for subscriptions and cleanup callbacks, or `null` when none is installed."
+        ]
+      },
+      "withOwner": {
+        "params": {
+          "current": [
+            "Владелец для новых подписок. `null` оставляет текущий контекст без изменений.",
+            "Owner for new subscriptions. Passing `null` preserves the current context."
+          ],
+          "body": [
+            "Синхронная функция подключения подписок и ресурсов.",
+            "Synchronous setup for subscriptions and resources."
+          ]
+        },
+        "returns": [
+          "Результат выполнения `body` в контексте указанного владельца. При выходе восстанавливается прежний контекст. Переданный владелец остаётся жить до `dispose()`.",
+          "Result of running `body` with the chosen owner. The previous context is restored on return. The supplied owner remains alive until `dispose()`."
+        ]
+      },
+      "scope": {
+        "params": {
+          "body": [
+            "Синхронная функция получает нового владельца. Регистрируйте в ней ресурсы, которые должны освободиться при возврате.",
+            "Synchronous callback receiving the new owner. Register resources here that should be released on return."
+          ]
+        },
+        "returns": [
+          "Результат `body`. Временный владелец освобождается на выходе вместе с дочерними ресурсами. Для изоляции значений выбирайте `createScope` и `scoped`.",
+          "Result of `body`. The temporary owner and its child resources are released on return. Use `createScope` and `scoped` to isolate values."
+        ],
+        "errors": [
+          "Ошибка освобождения вызывает `panic`. Для обработки ошибки применяйте `scopeResult`.",
+          "A cleanup error panics. Use `scopeResult` to handle it."
+        ]
+      },
+      "scopeResult": {
+        "params": {
+          "body": [
+            "Работа с временным владельцем. Верните `Result<T, E>`, чтобы сообщить об ошибке операции.",
+            "Work under a temporary owner. Return `Result<T, E>` to report an operation failure."
+          ]
+        },
+        "returns": [
+          "Возвращает результат тела после освобождения владельца. Если тело завершилось успешно, возможная ошибка освобождения становится `Err`.",
+          "Returns the body result after owner cleanup. If the body succeeds, a cleanup failure becomes `Err`."
+        ],
+        "errors": [
+          "Ошибка тела имеет приоритет над ошибкой освобождения. Результат учитывает оба типа ошибок `E | string`.",
+          "A body failure takes precedence over a cleanup failure. The result accounts for both error types through `E | string`."
+        ]
+      },
+      "onCleanup": {
+        "params": {
+          "body": [
+            "Действие при завершении, например отписка от внешнего источника. Вызывается один раз, если регистрация не отменена.",
+            "Cleanup action such as detaching an external listener. Runs once unless unregistered."
+          ]
+        },
+        "returns": [
+          "Подключает очистку к текущему владельцу. Возвращённая функция снимает регистрацию без выполнения действия. Если владельца нет, возвращает пустую функцию.",
+          "Attaches cleanup to the current owner. The returned function unregisters the callback without executing it. Without an owner it returns a no-op."
+        ]
+      },
+      "registerCleanup": {
+        "params": {
+          "body": [
+            "Действие при завершении, например отписка от внешнего источника. Вызывается один раз, если регистрация не отменена.",
+            "Cleanup action such as detaching an external listener. Runs once unless unregistered."
+          ]
+        },
+        "returns": [
+          "Подключает очистку к текущему владельцу. Возвращённая функция снимает регистрацию без выполнения действия. Если владельца нет, возвращает пустую функцию.",
+          "Attaches cleanup to the current owner. The returned function unregisters the callback without executing it. Without an owner it returns a no-op."
+        ]
+      },
+      "onCleanupResult": {
+        "params": {
+          "body": [
+            "Очистка с `Result`. Отложенная ошибка будет доступна через `dispose()` владельца.",
+            "Cleanup returning `Result`. A deferred failure is reported by the owner’s `dispose()`."
+          ]
+        },
+        "returns": [
+          "При `Ok` отдаёт функцию отмены регистрации. Если владельца нет, возвращает `Ok` с пустой функцией.",
+          "On `Ok` returns an unregister function. Without an owner it returns `Ok` with a no-op."
+        ],
+        "errors": [
+          "Уже завершённый владелец запускает действие сразу, поэтому ошибка возможна при регистрации.",
+          "A disposed owner runs the callback immediately, so registration itself can fail."
+        ]
+      },
+      "Owner.child": {
+        "returns": [
+          "Новый владелец для дочернего ресурса. Его можно закрыть отдельно. Закрытие родителя закроет всех оставшихся детей. Если родитель закрыт, ребёнок сразу завершён.",
+          "A child owner that can be closed independently. Closing the parent closes remaining children. A closed parent yields an already disposed child."
+        ]
+      },
+      "Owner.disposed": {
+        "returns": [
+          "`true` после начала освобождения владельца. Повторное освобождение не вызывает обработчики заново.",
+          "`true` once disposal starts. Repeated disposal never reruns the callbacks."
+        ]
+      },
+      "Owner.onCleanup": {
+        "params": {
+          "body": [
+            "Действие при завершении, например отписка от внешнего источника. Вызывается один раз, если регистрация не отменена.",
+            "Cleanup action such as detaching an external listener. Runs once unless unregistered."
+          ]
+        },
+        "returns": [
+          "Функция отмены регистрации. Обработчик выполняется при освобождении выбранного владельца или области. Если ресурс уже закрыт, обработчик сработает сразу.",
+          "An unregister function. The callback runs when the chosen owner or scope is released, or immediately if it is already closed."
+        ]
+      },
+      "Scope.onCleanup": {
+        "params": {
+          "body": [
+            "Действие при завершении, например отписка от внешнего источника. Вызывается один раз, если регистрация не отменена.",
+            "Cleanup action such as detaching an external listener. Runs once unless unregistered."
+          ]
+        },
+        "returns": [
+          "Функция отмены регистрации. Обработчик выполняется при освобождении выбранного владельца или области. Если ресурс уже закрыт, обработчик сработает сразу.",
+          "An unregister function. The callback runs when the chosen owner or scope is released, or immediately if it is already closed."
+        ]
+      },
+      "Owner.onCleanupResult": {
+        "params": {
+          "body": [
+            "Обработчик с `Result<null, string>`. На завершённом владельце он выполняется сразу.",
+            "Callback returning `Result<null, string>`. On a disposed owner it runs immediately."
+          ]
+        },
+        "returns": [
+          "Возвращает функцию отмены регистрации. При освобождении владелец запоминает первую ошибку, продолжая оставшуюся очистку.",
+          "Returns an unregister function. On disposal the owner remembers the first failure and continues the remaining cleanup."
+        ],
+        "errors": [
+          "При немедленном выполнении ошибка возвращается в момент регистрации.",
+          "If run immediately, a failure is reported at registration time."
+        ]
+      },
+      "Owner.dispose": {
+        "returns": [
+          "Выполняет очистку и освобождает дочерние ресурсы в обратном порядке регистрации. Повторный вызов безопасен.",
+          "Runs cleanup and disposes child resources in reverse registration order. Repeated calls are safe."
+        ],
+        "errors": [
+          "Возвращает первую ошибку после выполнения остальных действий освобождения.",
+          "Returns the first error after completing the remaining cleanup actions."
+        ]
+      },
+      "createScope": {
+        "returns": [
+          "Новая изолированная область значений и подписок. Используйте `scoped` для входа и `dispose` для завершения. Режим обязательной подмены эффектов наследуется от текущей области.",
+          "A fresh scope for isolated values and subscriptions. Enter with `scoped` and close with `dispose`. A parent’s requirement for effect overrides is inherited."
+        ]
+      },
+      "getCurrentScope": {
+        "returns": [
+          "Активная область выполнения или `null`, если контекст ещё не задан. Для получения области с созданием общей по необходимости используйте `captureScope()`.",
+          "The active scope, or `null` when the context is not set yet. Use `captureScope()` to initialize the default scope when necessary."
+        ]
+      },
+      "captureScope": {
+        "returns": [
+          "Текущая область, включая общую, если явная область не выбрана. Сохраните её, чтобы позже вернуть обработчик в тот же контекст через `scoped`.",
+          "Current scope, including the default when no explicit scope is selected. Keep it to re-enter the same context with `scoped` from a callback."
+        ],
+        "errors": [
+          "При обращении к освобождённой текущей области вызывает `panic`.",
+          "Panics if the current scope has already been disposed."
+        ]
+      },
+      "scoped": {
+        "params": {
+          "current": [
+            "Живая область от `createScope()` или `captureScope()`.",
+            "A live scope from `createScope()` or `captureScope()`."
+          ],
+          "body": [
+            "Операция, которую нужно выполнить в этой области. Чтобы запустить запрос, верните из неё `Future`, затем дождитесь его.",
+            "Operation to run in the scope. To start a request, return its `Future` and then await it."
+          ]
+        },
+        "returns": [
+          "Результат `body` с выбранными значениями и владельцем области. После возврата прежняя область снова активна. Переданная область остаётся доступна для повторного входа.",
+          "The result of `body` with the selected values and scope owner. The previous scope is restored on return. The supplied scope remains available for re-entry."
+        ],
+        "errors": [
+          "Повторный вход после `dispose()` вызывает `panic`.",
+          "Entering a scope after `dispose()` panics."
+        ]
+      },
+      "Scope.requireEffectOverrides": {
+        "returns": [
+          "Разрешает только эффекты с явным обработчиком `use` в данной области. Полезно для тестов. Прямые обращения к файлам или сети эта настройка не перехватывает.",
+          "Allows only effects with explicit `use` handlers in this scope. Useful in tests. This setting does not intercept direct file or network operations."
+        ]
+      },
+      "Scope.same": {
+        "params": {
+          "other": [
+            "Область для сравнения по идентичности.",
+            "Scope to compare by identity."
+          ]
+        },
+        "returns": [
+          "`true`, если оба объекта указывают на одно и то же состояние области. Полезно для фильтрации событий разных окон.",
+          "`true` when both handles point to the same scope. Useful for distinguishing events from different windows."
+        ]
+      },
+      "Scope.disposed": {
+        "returns": [
+          "Закрыта ли область. Проверяйте перед отложенным входом через `scoped`.",
+          "Whether the scope has been closed. Check before entering it from a delayed callback."
+        ]
+      },
+      "Scope.dispose": {
+        "returns": [
+          "Отменяет связанные операции, освобождает подписки и очищает значения этой области. Соседние независимые области сохраняются.",
+          "Cancels associated work, disposes subscriptions and clears this scope’s values. Independent sibling scopes are unaffected."
+        ],
+        "errors": [
+          "При ошибке очистки возвращается `Err`. Это не восстанавливает закрытую область.",
+          "Cleanup failure is reported as `Err`. The closed scope is not restored."
+        ]
+      },
+      "Scope.prune": {
+        "returns": [
+          "Количество удалённых узлов, у которых больше нет живого определения. Можно освободить их досрочно после удаления множества временных моделей.",
+          "Number of nodes removed because their definitions no longer exist. Useful for early reclamation after dropping many temporary models."
+        ]
+      },
+      "scopedLocal": {
+        "returns": [
+          "Контейнер ресурсов с отдельным экземпляром для каждой области и конкретного типа результата. Создайте контейнер один раз, затем вызывайте `get` в нужной области.",
+          "A resource container with a separate instance per scope and concrete result type. Create the container once and call `get` in the desired scope."
+        ]
+      },
+      "ScopedLocal.get": {
+        "params": {
+          "create": [
+            "Фабрика получает текущую область. В долгоживущих объектах используйте слабые ссылки на родителя.",
+            "Factory receiving the current scope. Use weak parent references in long-lived resources."
+          ]
+        },
+        "returns": [
+          "Возвращает ресурс этого типа из текущей области, при первом вызове создаёт его. Инициализация не добавляет зависимости к внешнему вычислению.",
+          "Returns this type’s resource from the current scope, creating it on first use. Initialization does not add dependencies to an outer computation."
+        ],
+        "errors": [
+          "Рекурсивная инициализация того же контейнера вызывает `panic`.",
+          "Recursive initialization of the same container panics."
+        ]
+      },
+      "store": {
+        "params": {
+          "initial": [
+            "Исходное значение для каждой новой области и для `reset()`.",
+            "Initial value for each new scope and the target for `reset()`."
+          ]
+        },
+        "returns": [
+          "Изменяемое состояние. Через `value` можно менять запись целиком или отдельное поле. Каждая область получает собственное значение из одного определения.",
+          "Mutable state. Use `value` to change the entire record or a single field. Each scope has independent data from the same definition."
+        ]
+      },
+      "storeBy": {
+        "params": {
+          "initial": [
+            "Исходное значение для каждой новой области и для `reset()`.",
+            "Initial value for each new scope and the target for `reset()`."
+          ],
+          "equal": [
+            "Сравнивает старое и новое значения по ссылке. Верните `true`, когда подписчикам достаточно прежнего значения. Не изменяйте состояние внутри сравнения.",
+            "Compares old and new values by reference. Return `true` when subscribers can keep the old value. Avoid writes inside the comparator."
+          ]
+        },
+        "returns": [
+          "Хранилище с собственным сравнением. Удобно, когда обновление метаданных не должно менять значимую часть значения для подписчиков.",
+          "A store with custom equality. Useful when changes to metadata need not update the value seen by subscribers."
+        ]
+      },
+      "storeByResult": {
+        "params": {
+          "initial": [
+            "Исходное значение для каждой новой области и для `reset()`.",
+            "Initial value for each new scope and the target for `reset()`."
+          ],
+          "equal": [
+            "Верните `Ok(true)`, чтобы считать значения одинаковыми, `Ok(false)` для изменения либо `Err` при невозможности сравнить.",
+            "Return `Ok(true)` for equivalent values, `Ok(false)` for a change or `Err` if the comparison cannot be made."
+          ]
+        },
+        "returns": [
+          "Хранилище с проверяемым сравнением. Записывайте через `set`, чтобы обработать ошибку сравнения.",
+          "A store whose comparison may fail. Write with `set` to handle comparison errors."
+        ],
+        "errors": [
+          "Ошибка сравнения отклоняет запись. У присваивания `value` отказ приводит к `panic`.",
+          "Comparison failure rejects the write. Assignment via `value` panics on rejection."
+        ]
+      },
+      "computed": {
+        "params": {
+          "body": [
+            "Синхронное вычисление без записи в хранилища. Чтения через `value` и `get()` задают зависимости. Для разового чтения без подписки используйте `peek()`.",
+            "Synchronous calculation without store writes. Reads using `value` and `get()` establish dependencies. Use `peek()` for a one-off untracked read."
+          ]
+        },
+        "returns": [
+          "Сигнал с вычисляемым значением. При смене ветки условия отслеживаются только зависимости последнего прохода. Повторное чтение при неизменных данных использует сохранённый результат.",
+          "A derived signal. Switching a conditional branch tracks only dependencies read on the latest run. Repeated reads reuse the result while inputs stay unchanged."
+        ]
+      },
+      "computedLazy": {
+        "params": {
+          "body": [
+            "Синхронное вычисление без записи в хранилища. Чтения через `value` и `get()` задают зависимости. Для разового чтения без подписки используйте `peek()`.",
+            "Synchronous calculation without store writes. Reads using `value` and `get()` establish dependencies. Use `peek()` for a one-off untracked read."
+          ]
+        },
+        "returns": [
+          "Сигнал, который пересчитывается по требованию. Изменения всё равно доходят до зависимых вычислений. Прямая подписка включает обычное обновление до отписки.",
+          "A signal evaluated on demand. Invalidation still reaches its dependents. A direct subscription enables eager delivery until it disconnects."
+        ]
+      },
+      "computedResult": {
+        "params": {
+          "body": [
+            "Выполните вычисление и верните `Ok(value)` либо `Err(message)`. Прочитанные зависимости позволяют пересчитать результат после исправления входных данных.",
+            "Compute and return `Ok(value)` or `Err(message)`. Dependencies read during evaluation allow a retry when the input changes."
+          ]
+        },
+        "returns": [
+          "Сигнал с возможной ошибкой вычисления. Читайте через `tryGet()`, чтобы обработать отсутствующие или пока некорректные данные.",
+          "A derived signal whose calculation may fail. Read with `tryGet()` to handle missing or temporarily invalid data."
+        ],
+        "errors": [
+          "При ошибке `tryGet` возвращает `Err`, а `get()` и `value` вызывают `panic`.",
+          "On failure `tryGet` returns `Err`, while `get()` and `value` panic."
+        ]
+      },
+      "computedBy": {
+        "params": {
+          "body": [
+            "Синхронное вычисление без записи в хранилища. Чтения через `value` и `get()` задают зависимости. Для разового чтения без подписки используйте `peek()`.",
+            "Synchronous calculation without store writes. Reads using `value` and `get()` establish dependencies. Use `peek()` for a one-off untracked read."
+          ],
+          "equal": [
+            "Сравнивает старое и новое значения по ссылке. Верните `true`, когда подписчикам достаточно прежнего значения. Не изменяйте состояние внутри сравнения.",
+            "Compares old and new values by reference. Return `true` when subscribers can keep the old value. Avoid writes inside the comparator."
+          ]
+        },
+        "returns": [
+          "Вычисляемый сигнал с собственным правилом равенства. Подписчик получает только существенные по этому правилу изменения.",
+          "A derived signal with custom equality. Subscribers receive only changes significant under that rule."
+        ]
+      },
+      "computedByResult": {
+        "params": {
+          "body": [
+            "Выполните вычисление и верните `Ok(value)` либо `Err(message)`. Прочитанные зависимости позволяют пересчитать результат после исправления входных данных.",
+            "Compute and return `Ok(value)` or `Err(message)`. Dependencies read during evaluation allow a retry when the input changes."
+          ],
+          "equal": [
+            "Верните `Ok(true)`, чтобы считать значения одинаковыми, `Ok(false)` для изменения либо `Err` при невозможности сравнить.",
+            "Return `Ok(true)` for equivalent values, `Ok(false)` for a change or `Err` if the comparison cannot be made."
+          ]
+        },
+        "returns": [
+          "Сигнал с проверяемым вычислением и сравнением. Применяйте `tryGet`, если любой из этих шагов может завершиться ошибкой.",
+          "A signal with fallible computation and comparison. Use `tryGet` when either step can fail."
+        ]
+      },
+      "Store.readonly": {
+        "returns": [
+          "Сигнал с теми же данными без методов записи. Передавайте его компонентам, которым достаточно наблюдать за состоянием.",
+          "A signal backed by the same data without a write API. Pass it to components that only observe state."
+        ]
+      },
+      "ModelState.readonly": {
+        "returns": [
+          "Сигнал с теми же данными без методов записи. Передавайте его компонентам, которым достаточно наблюдать за состоянием.",
+          "A signal backed by the same data without a write API. Pass it to components that only observe state."
+        ]
+      },
+      "Store.get": {
+        "returns": [
+          "Текущее значение с регистрацией зависимости при реактивном чтении. Возвращается самостоятельное значение. Для работы по ссылке используйте `read`.",
+          "Current value with dependency tracking inside a reactive read. Returns an independent value. Use `read` for borrowed access."
+        ],
+        "errors": [
+          "Ошибка чтения вызывает `panic`. У хранилища и сигнала доступен `tryGet`.",
+          "A failed read panics. Stores and signals also provide `tryGet`."
+        ]
+      },
+      "Signal.get": {
+        "returns": [
+          "Текущее значение с регистрацией зависимости при реактивном чтении. Возвращается самостоятельное значение. Для работы по ссылке используйте `read`.",
+          "Current value with dependency tracking inside a reactive read. Returns an independent value. Use `read` for borrowed access."
+        ],
+        "errors": [
+          "Ошибка чтения вызывает `panic`. У хранилища и сигнала доступен `tryGet`.",
+          "A failed read panics. Stores and signals also provide `tryGet`."
+        ]
+      },
+      "ModelState.get": {
+        "returns": [
+          "Текущее значение с регистрацией зависимости при реактивном чтении. Возвращается самостоятельное значение. Для работы по ссылке используйте `read`.",
+          "Current value with dependency tracking inside a reactive read. Returns an independent value. Use `read` for borrowed access."
+        ],
+        "errors": [
+          "Ошибка чтения вызывает `panic`. У хранилища и сигнала доступен `tryGet`.",
+          "A failed read panics. Stores and signals also provide `tryGet`."
+        ]
+      },
+      "Store.tryGet": {
+        "returns": [
+          "Текущее значение в `Ok`. Внутри вычисления чтение регистрируется как зависимость, в том числе при ошибке вычисления.",
+          "Current value wrapped in `Ok`. A computed read records a dependency even when the derived calculation fails."
+        ],
+        "errors": [
+          "`Err` сообщает об ошибке вычисления или о закрытой области. Вызов сам по себе не заменяет значение запасным.",
+          "`Err` reports a computation failure or disposed scope. The call does not substitute a fallback value."
+        ]
+      },
+      "Signal.tryGet": {
+        "returns": [
+          "Текущее значение в `Ok`. Внутри вычисления чтение регистрируется как зависимость, в том числе при ошибке вычисления.",
+          "Current value wrapped in `Ok`. A computed read records a dependency even when the derived calculation fails."
+        ],
+        "errors": [
+          "`Err` сообщает об ошибке вычисления или о закрытой области. Вызов сам по себе не заменяет значение запасным.",
+          "`Err` reports a computation failure or disposed scope. The call does not substitute a fallback value."
+        ]
+      },
+      "Store.peek": {
+        "returns": [
+          "Текущее значение без регистрации зависимости. Например, при обработке изменения цены можно один раз прочитать валюту, не подписываясь на её изменения.",
+          "Reads the latest value without tracking a dependency. For example, sample a currency when the price changes without subscribing to currency changes."
+        ]
+      },
+      "Signal.peek": {
+        "returns": [
+          "Текущее значение без регистрации зависимости. Например, при обработке изменения цены можно один раз прочитать валюту, не подписываясь на её изменения.",
+          "Reads the latest value without tracking a dependency. For example, sample a currency when the price changes without subscribing to currency changes."
+        ]
+      },
+      "ModelState.peek": {
+        "returns": [
+          "Текущее значение без регистрации зависимости. Например, при обработке изменения цены можно один раз прочитать валюту, не подписываясь на её изменения.",
+          "Reads the latest value without tracking a dependency. For example, sample a currency when the price changes without subscribing to currency changes."
+        ]
+      },
+      "Store.inspect": {
+        "params": {
+          "body": [
+            "Функция получает временную ссылку. Для возврата результата из обработчика используйте `read`.",
+            "Callback receiving a temporary reference. Use `read` to return a result from it."
+          ]
+        },
+        "returns": [
+          "Позволяет просмотреть значение без копирования целиком. `Ok` означает, что обработчик выполнился.",
+          "Inspects a value without copying the whole data structure. `Ok` means the callback ran."
+        ],
+        "errors": [
+          "Ошибка чтения возвращается как `Err`, обработчик не запускается.",
+          "A failed read returns `Err` without calling the callback."
+        ]
+      },
+      "Signal.inspect": {
+        "params": {
+          "body": [
+            "Функция получает временную ссылку. Для возврата результата из обработчика используйте `read`.",
+            "Callback receiving a temporary reference. Use `read` to return a result from it."
+          ]
+        },
+        "returns": [
+          "Позволяет просмотреть значение без копирования целиком. `Ok` означает, что обработчик выполнился.",
+          "Inspects a value without copying the whole data structure. `Ok` means the callback ran."
+        ],
+        "errors": [
+          "Ошибка чтения возвращается как `Err`, обработчик не запускается.",
+          "A failed read returns `Err` without calling the callback."
+        ]
+      },
+      "Store.read": {
+        "params": {
+          "body": [
+            "Функция работает с заимствованным значением. Верните нужную часть, например размер массива.",
+            "Works with a borrowed value. Return the piece you need, such as an array length."
+          ]
+        },
+        "returns": [
+          "Результат обработчика в `Ok`, без копирования исходного значения целиком. Чтение отслеживается как зависимость.",
+          "The callback result in `Ok` without copying the entire source. The read is tracked as a dependency."
+        ],
+        "errors": [
+          "При сбое чтения возвращается `Err` вместо вызова обработчика.",
+          "On read failure returns `Err` without running the callback."
+        ]
+      },
+      "Signal.read": {
+        "params": {
+          "body": [
+            "Функция работает с заимствованным значением. Верните нужную часть, например размер массива.",
+            "Works with a borrowed value. Return the piece you need, such as an array length."
+          ]
+        },
+        "returns": [
+          "Результат обработчика в `Ok`, без копирования исходного значения целиком. Чтение отслеживается как зависимость.",
+          "The callback result in `Ok` without copying the entire source. The read is tracked as a dependency."
+        ],
+        "errors": [
+          "При сбое чтения возвращается `Err` вместо вызова обработчика.",
+          "On read failure returns `Err` without running the callback."
+        ]
+      },
+      "ModelState.read": {
+        "params": {
+          "body": [
+            "Функция работает с заимствованным значением. Верните нужную часть, например размер массива.",
+            "Works with a borrowed value. Return the piece you need, such as an array length."
+          ]
+        },
+        "returns": [
+          "Результат функции над данными модели по ссылке, например длина списка. Сами данные целиком копировать не требуется.",
+          "Result of a function borrowing the model data, such as counting rows. No full copy is needed."
+        ],
+        "errors": [
+          "Ошибка чтения приводит к `panic`.",
+          "A read failure panics."
+        ]
+      },
+      "Store.readWith": {
+        "params": {
+          "input": [
+            "Вспомогательное значение, например искомый ключ.",
+            "Additional input such as a lookup key."
+          ],
+          "body": [
+            "Получает сначала текущее значение, затем `input`. Верните вычисленный результат.",
+            "Receives the current value followed by `input`. Return the calculated result."
+          ]
+        },
+        "returns": [
+          "Передаёт в обработчик данные и дополнительный аргумент по ссылке. В `Ok` возвращает итог, например результат поиска.",
+          "Passes the data and an extra argument by reference. Returns the result, such as a lookup, in `Ok`."
+        ]
+      },
+      "Signal.readWith": {
+        "params": {
+          "input": [
+            "Вспомогательное значение, например искомый ключ.",
+            "Additional input such as a lookup key."
+          ],
+          "body": [
+            "Получает сначала текущее значение, затем `input`. Верните вычисленный результат.",
+            "Receives the current value followed by `input`. Return the calculated result."
+          ]
+        },
+        "returns": [
+          "Передаёт в обработчик данные и дополнительный аргумент по ссылке. В `Ok` возвращает итог, например результат поиска.",
+          "Passes the data and an extra argument by reference. Returns the result, such as a lookup, in `Ok`."
+        ]
+      },
+      "Store.get_value": {
+        "params": {
+          "path": [
+            "Служебный путь из обращения к свойству. В прикладном коде используйте обычную точку, путь подставит компилятор.",
+            "Internal path derived from property access. Use dot syntax in application code. The compiler supplies this argument."
+          ]
+        },
+        "returns": [
+          "Реализует чтение `value` через точку. При чтении `profile.value.name` реактивное вычисление отслеживает выбранное поле, что помогает пропускать изменения других полей.",
+          "Implements dot access to `value`. Reading `profile.value.name` tracks the selected field, helping computations skip changes to unrelated fields."
+        ]
+      },
+      "Signal.get_value": {
+        "params": {
+          "path": [
+            "Служебный путь из обращения к свойству. В прикладном коде используйте обычную точку, путь подставит компилятор.",
+            "Internal path derived from property access. Use dot syntax in application code. The compiler supplies this argument."
+          ]
+        },
+        "returns": [
+          "Реализует чтение `value` через точку. При чтении `profile.value.name` реактивное вычисление отслеживает выбранное поле, что помогает пропускать изменения других полей.",
+          "Implements dot access to `value`. Reading `profile.value.name` tracks the selected field, helping computations skip changes to unrelated fields."
+        ]
+      },
+      "ModelState.get_value": {
+        "params": {
+          "path": [
+            "Служебный путь из обращения к свойству. В прикладном коде используйте обычную точку, путь подставит компилятор.",
+            "Internal path derived from property access. Use dot syntax in application code. The compiler supplies this argument."
+          ]
+        },
+        "returns": [
+          "Реализует чтение `value` через точку. При чтении `profile.value.name` реактивное вычисление отслеживает выбранное поле, что помогает пропускать изменения других полей.",
+          "Implements dot access to `value`. Reading `profile.value.name` tracks the selected field, helping computations skip changes to unrelated fields."
+        ]
+      },
+      "Store.set_value": {
+        "params": {
+          "next": [
+            "Новое значение, которое компилятор собирает из присваивания.",
+            "New value assembled by the compiler from the assignment."
+          ],
+          "path": [
+            "Служебный путь из обращения к свойству. В прикладном коде используйте обычную точку, путь подставит компилятор.",
+            "Internal path derived from property access. Use dot syntax in application code. The compiler supplies this argument."
+          ],
+          "first": [
+            "Начало серии соседних присваиваний. Устанавливает компилятор.",
+            "Marks the first of adjacent assignments. Supplied by the compiler."
+          ],
+          "last": [
+            "Конец серии. Изменения публикуются вместе по завершении записи.",
+            "Marks the last write. Observers receive the changes together when writing finishes."
+          ]
+        },
+        "returns": [
+          "При записи `profile.value.name = name` сохраняет остальные поля. Соседние присваивания публикуются вместе. `profile.value = record` заменяет запись целиком.",
+          "Writing `profile.value.name = name` keeps sibling fields. Adjacent writes publish together. `profile.value = record` replaces the entire record."
+        ],
+        "errors": [
+          "При отказе вызывает `panic`. Для явной обработки ошибок используйте `set` или `update`.",
+          "A failed assignment panics. Use `set` or `update` to handle errors explicitly."
+        ]
+      },
+      "Store.set": {
+        "params": {
+          "value": [
+            "Полное новое значение типа хранилища.",
+            "Complete replacement matching the store type."
+          ]
+        },
+        "returns": [
+          "Записывает всё значение в текущей области. Возвращает `Ok` и при эквивалентном значении, которое не требует нового уведомления.",
+          "Writes the whole value in the current scope. Equivalent values can return `Ok` without a new notification."
+        ],
+        "errors": [
+          "Ошибка сравнения, записи или уведомления возвращается как `Err`. Ошибка подписчика может прийти после публикации.",
+          "Comparison, write or notification failures return `Err`. A subscriber error may arrive after publication."
+        ]
+      },
+      "Store.setMove": {
+        "params": {
+          "value": [
+            "Перемещаемое значение. Не используйте его повторно после передачи.",
+            "Value consumed by the call. Do not reuse it after the transfer."
+          ]
+        },
+        "returns": [
+          "Передаёт значение во владение хранилища. Поведение публикации совпадает с `set`.",
+          "Transfers ownership to the store. Publication follows the same rules as `set`."
+        ]
+      },
+      "Store.update": {
+        "params": {
+          "body": [
+            "Измените переданное значение через `&mut T`. Для одной правки свойства обычно достаточно присваивания через точку.",
+            "Edit the supplied value through `&mut T`. A simple property change usually needs only a dot assignment."
+          ]
+        },
+        "returns": [
+          "Берёт текущую копию без регистрации зависимости, применяет правки и записывает результат один раз. Возвращает статус записи.",
+          "Reads an untracked copy, applies edits and writes it back once. Returns the write status."
+        ]
+      },
+      "Store.mutate": {
+        "params": {
+          "body": [
+            "Измените переданное значение через `&mut T`. Для одной правки свойства обычно достаточно присваивания через точку.",
+            "Edit the supplied value through `&mut T`. A simple property change usually needs only a dot assignment."
+          ]
+        },
+        "returns": [
+          "Выполняет единое чтение и запись с тем же поведением при сбое, что и присваивание `value`.",
+          "Performs one read and write with the same failure behavior as `value` assignment."
+        ],
+        "errors": [
+          "При сбое вызывает `panic`. Для обработки отказа выбирайте `update`.",
+          "Panics on failure. Use `update` for recoverable writes."
+        ]
+      },
+      "Store.tryPatch": {
+        "params": {
+          "fields": [
+            "Подмножество полей записи с проверяемыми именами и типами. Вложенные значения заменяются целиком.",
+            "Subset of fields with checked names and types. Nested values are replaced as a whole."
+          ]
+        },
+        "returns": [
+          "Объединяет текущую запись с перечисленными полями за одну запись и возвращает её `Result`. Промежуточные значения не публикуются.",
+          "Merges the current record with the listed fields in one write and returns its `Result`. No intermediate values are published."
+        ]
+      },
+      "Store.patch": {
+        "params": {
+          "fields": [
+            "Подмножество полей записи с проверяемыми именами и типами. Вложенные значения заменяются целиком.",
+            "Subset of fields with checked names and types. Nested values are replaced as a whole."
+          ]
+        },
+        "returns": [
+          "Обновляет поля на верхнем уровне одним действием. Для отдельных вложенных свойств удобнее `store.value.member = value`.",
+          "Updates top-level fields in one operation. For individual nested edits use `store.value.member = value`."
+        ],
+        "errors": [
+          "При отказе вызывает `panic`. Для проверки результата используйте `tryPatch`.",
+          "Panics on failure. Use `tryPatch` to inspect the result."
+        ]
+      },
+      "Store.tryReset": {
+        "returns": [
+          "Восстанавливает объявленное начальное значение только в текущей области. Возвращает результат записи.",
+          "Restores the declared initial value only in the current scope. Returns the write result."
+        ]
+      },
+      "Store.reset": {
+        "returns": [
+          "Возвращает начальное значение в этой области. Остальные области сохраняют свои данные.",
+          "Restores the initial value in this scope. Other scopes retain their values."
+        ],
+        "errors": [
+          "Отказ записи вызывает `panic`. Вызовите `tryReset`, чтобы получить ошибку.",
+          "A write failure panics. Use `tryReset` to get the error."
+        ]
+      },
+      "Store.map": {
+        "params": {
+          "mapper": [
+            "Вычислите новое значение по ссылке на исходное, например число строк в списке.",
+            "Derive a value from the borrowed source, such as the number of list entries."
+          ]
+        },
+        "returns": [
+          "Производный сигнал. Его значение пересчитывается при изменении наблюдаемых данных. Для объединения нескольких источников используйте `computed`.",
+          "A derived signal recalculated when observed data changes. Use `computed` to combine several inputs."
+        ]
+      },
+      "Signal.map": {
+        "params": {
+          "mapper": [
+            "Вычислите новое значение по ссылке на исходное, например число строк в списке.",
+            "Derive a value from the borrowed source, such as the number of list entries."
+          ]
+        },
+        "returns": [
+          "Производный сигнал. Его значение пересчитывается при изменении наблюдаемых данных. Для объединения нескольких источников используйте `computed`.",
+          "A derived signal recalculated when observed data changes. Use `computed` to combine several inputs."
+        ]
+      },
+      "ModelState.map": {
+        "params": {
+          "body": [
+            "Вычислите новое значение по ссылке на исходное, например число строк в списке.",
+            "Derive a value from the borrowed source, such as the number of list entries."
+          ]
+        },
+        "returns": [
+          "Сигнал, вычисляемый по текущим данным экземпляра модели.",
+          "A signal derived from the model instance’s current data."
+        ]
+      },
+      "Store.subscribe": {
+        "params": {
+          "body": [
+            "Получает новое значение по ссылке и область публикации.",
+            "Receives the new value by reference and the publishing scope."
+          ]
+        },
+        "returns": [
+          "Подключает наблюдателя будущих изменений и возвращает функцию отписки. Начальное значение читайте отдельно. При завершении владельца подписка снимается автоматически.",
+          "Observes future changes and returns an unsubscribe function. Read the initial value separately. Owner cleanup also removes the subscription."
+        ],
+        "errors": [
+          "Если подключение может завершиться ошибкой, выберите `subscribeResult`.",
+          "Use `subscribeResult` if registration may fail."
+        ]
+      },
+      "Signal.subscribe": {
+        "params": {
+          "body": [
+            "Получает новое значение по ссылке и область публикации.",
+            "Receives the new value by reference and the publishing scope."
+          ]
+        },
+        "returns": [
+          "Подключает наблюдателя будущих изменений и возвращает функцию отписки. Начальное значение читайте отдельно. При завершении владельца подписка снимается автоматически.",
+          "Observes future changes and returns an unsubscribe function. Read the initial value separately. Owner cleanup also removes the subscription."
+        ],
+        "errors": [
+          "Если подключение может завершиться ошибкой, выберите `subscribeResult`.",
+          "Use `subscribeResult` if registration may fail."
+        ]
+      },
+      "Store.subscribeResult": {
+        "params": {
+          "body": [
+            "Получает новое значение и область. Верните `Err` для сообщения о сбое обработки при публикации.",
+            "Receives the new value and scope. Return `Err` to report a handling failure during publication."
+          ]
+        },
+        "returns": [
+          "Возвращает функцию отписки в `Ok`. Начальное значение используется для подготовки подписки и само не отправляется.",
+          "Returns an unsubscribe function in `Ok`. The initial value prepares the subscription without being delivered."
+        ],
+        "errors": [
+          "Неудачное начальное чтение или закрытая область возвращает `Err`.",
+          "A failed initial read or disposed scope returns `Err`."
+        ]
+      },
+      "Signal.subscribeResult": {
+        "params": {
+          "body": [
+            "Получает новое значение и область. Верните `Err` для сообщения о сбое обработки при публикации.",
+            "Receives the new value and scope. Return `Err` to report a handling failure during publication."
+          ]
+        },
+        "returns": [
+          "Возвращает функцию отписки в `Ok`. Начальное значение используется для подготовки подписки и само не отправляется.",
+          "Returns an unsubscribe function in `Ok`. The initial value prepares the subscription without being delivered."
+        ],
+        "errors": [
+          "Неудачное начальное чтение или закрытая область возвращает `Err`.",
+          "A failed initial read or disposed scope returns `Err`."
+        ]
+      },
+      "Signal.same": {
+        "params": {
+          "other": [
+            "Сигнал для проверки идентичности.",
+            "Signal to compare by identity."
+          ]
+        },
+        "returns": [
+          "`true`, если сигналы ссылаются на одно определение. Два одинаковых значения могут принадлежать разным сигналам.",
+          "`true` when both signals refer to the same definition. Equal values can belong to different signals."
+        ]
+      },
+      "Signal.isOnlyChange": {
+        "returns": [
+          "`true` во время повторного вычисления, когда изменился только этот прямой источник. На первом проходе, в транзакции и при неопределённости возвращает `false`.",
+          "`true` during recomputation when only this direct dependency changed. Returns `false` initially, in a transaction or if uncertain."
+        ]
+      },
+      "ReadSnapshot.capture": {
+        "params": {
+          "body": [
+            "Часть вычисления, зависимости которой нужно сохранить.",
+            "Part of a computation whose dependencies should be recorded."
+          ]
+        },
+        "returns": [
+          "Возвращает результат фрагмента и записывает его зависимости для будущего `reuse()`. Храните сам результат отдельно.",
+          "Returns a segment’s result and records dependencies for `reuse()`. Cache the actual result separately."
+        ]
+      },
+      "ReadSnapshot.reuse": {
+        "returns": [
+          "Возвращает `true` и восстанавливает связи только в том же вычислении при неизменных зависимостях. При `false` вычислите фрагмент заново через `capture`.",
+          "Returns `true` and restores links only within the same computation with unchanged dependencies. On `false` rerun the segment with `capture`."
+        ]
+      },
+      "batch(body)": {
+        "params": {
+          "body": [
+            "Синхронная серия записей. Перенесите `await` за её пределы.",
+            "Synchronous sequence of writes. Keep `await` outside this block."
+          ]
+        },
+        "returns": [
+          "Откладывает уведомления до конца внешней группы. Записанные значения видны сразу. Для отката при ошибке выбирайте `transactionResult`.",
+          "Defers notifications until the outermost batch ends. Writes are immediately visible. Use `transactionResult` when failure must roll back changes."
+        ],
+        "errors": [
+          "Ошибка публикации возвращается как `Err`. Уже выполненные записи сохраняются.",
+          "A publication error returns `Err`. Writes already made remain."
+        ]
+      },
+      "batch(first,last,body)": {
+        "params": {
+          "first": [
+            "Начало серии соседних присваиваний. Устанавливает компилятор.",
+            "Marks the first of adjacent assignments. Supplied by the compiler."
+          ],
+          "last": [
+            "Конец серии. Изменения публикуются вместе по завершении записи.",
+            "Marks the last write. Observers receive the changes together when writing finishes."
+          ],
+          "body": [
+            "Синхронная серия записей. Перенесите `await` за её пределы.",
+            "Synchronous sequence of writes. Keep `await` outside this block."
+          ]
+        },
+        "returns": [
+          "Объединяет вызовы собственного сеттера по границам серии, переданным компилятором. В обычном коде используйте `batch(body)`.",
+          "Groups custom setter invocations using compiler-supplied boundaries. Use `batch(body)` in application code."
+        ],
+        "errors": [
+          "Продолжение без открытой серии возвращает `Err`.",
+          "Continuing without an open batch returns `Err`."
+        ]
+      },
+      "batchResult": {
+        "params": {
+          "body": [
+            "Синхронная операция с результатом `Result<T, string>`.",
+            "Synchronous operation returning `Result<T, string>`."
+          ]
+        },
+        "returns": [
+          "Возвращает результат тела после публикации отложенных изменений. При `Err` из тела уже выполненные записи всё равно публикуются.",
+          "Returns the body result after publishing deferred changes. Writes still publish if the callback returns `Err`."
+        ],
+        "errors": [
+          "Ошибка тела имеет приоритет над ошибкой публикации.",
+          "The callback’s failure takes precedence over a publication error."
+        ]
+      },
+      "transaction": {
+        "params": {
+          "body": [
+            "Синхронная серия записей. Перенесите `await` за её пределы.",
+            "Synchronous sequence of writes. Keep `await` outside this block."
+          ]
+        },
+        "returns": [
+          "Собирает записи в хранилища и проверяет их перед общей публикацией. Чтение внутри видит подготовленные значения. Для отмены из тела используйте `transactionResult`.",
+          "Stages and checks store writes before publishing them together. Reads inside see staged values. Use `transactionResult` for an explicit abort."
+        ],
+        "errors": [
+          "Ошибка подготовки откатывает записи. Ошибка наблюдателя может прийти уже после публикации.",
+          "Preparation failure rolls back the writes. An observer may report failure after publication."
+        ]
+      },
+      "transactionResult": {
+        "params": {
+          "body": [
+            "Синхронная операция. Пробрасывайте ошибки записи через `?`. Для бизнес-отказа верните `Err`. Эффекты запускайте после успешной фиксации.",
+            "Synchronous operation. Propagate write failures with `?`. Return `Err` for business rejection. Start effects after a successful commit."
+          ]
+        },
+        "returns": [
+          "При `Ok` принимает подготовленные записи. При `Err` из тела восстанавливает состояние и вычисленные зависимости без уведомления подписчиков. Вложенная транзакция передаёт изменения внешней только при успехе.",
+          "Accepts staged writes on `Ok`. A body `Err` restores state and computed dependencies without notifying subscribers. Nested writes join the parent only on success."
+        ],
+        "errors": [
+          "Ошибка тела или подготовки откатывает записи хранилищ. Внешние действия не откатываются. Ошибка подписчика после публикации не отменяет уже принятую запись.",
+          "Body or preparation failure rolls back store writes. External actions cannot be undone. A subscriber error after publication does not reverse the committed write."
+        ]
+      },
+      "event": {
+        "returns": [
+          "Источник типизированных событий без сохранённого последнего значения. Для действий без данных подходит `event<null>()`. Для текущего состояния используйте `store`.",
+          "A typed event source with no retained last value. Use `event<null>()` for actions without payloads. Keep current state in a `store`."
+        ]
+      },
+      "Event.readonly": {
+        "returns": [
+          "Представление для подписки и преобразования событий. Вызывать `emit` по-прежнему может владелец исходного события.",
+          "A view for subscriptions and transformations. The holder of the original event retains the ability to emit."
+        ]
+      },
+      "Event.subscribe": {
+        "params": {
+          "body": [
+            "Получает заимствованное значение события и область отправителя.",
+            "Receives the borrowed payload and the emitting scope."
+          ]
+        },
+        "returns": [
+          "Функция отписки от будущих событий. Прошлые события не воспроизводятся. Владелец снимает подписку при освобождении.",
+          "An unsubscribe function for future events. Earlier events are not replayed. Owner disposal detaches the listener."
+        ],
+        "errors": [
+          "Регистрация на закрытом событии вызывает `panic`. Для обработки отказа есть `subscribeResult`.",
+          "Subscribing to a closed event panics. Use `subscribeResult` to handle failure."
+        ]
+      },
+      "EventView.subscribe": {
+        "params": {
+          "body": [
+            "Получает заимствованное значение события и область отправителя.",
+            "Receives the borrowed payload and the emitting scope."
+          ]
+        },
+        "returns": [
+          "Функция отписки от будущих событий. Прошлые события не воспроизводятся. Владелец снимает подписку при освобождении.",
+          "An unsubscribe function for future events. Earlier events are not replayed. Owner disposal detaches the listener."
+        ],
+        "errors": [
+          "Регистрация на закрытом событии вызывает `panic`. Для обработки отказа есть `subscribeResult`.",
+          "Subscribing to a closed event panics. Use `subscribeResult` to handle failure."
+        ]
+      },
+      "Event.subscribeResult": {
+        "params": {
+          "body": [
+            "Получает значение события и область отправителя. Верните `Ok(null)` при успехе либо `Err(message)`.",
+            "Receives the payload and emitting scope. Return `Ok(null)` on success or `Err(message)`."
+          ]
+        },
+        "returns": [
+          "При `Ok` возвращает функцию отписки. Ошибку обработки можно вернуть отправителю через `emitResult`.",
+          "Returns an unsubscribe function in `Ok`. A handling failure can be reported to an `emitResult` caller."
+        ],
+        "errors": [
+          "Закрытое событие или недоступная область даёт `Err`.",
+          "A closed event or unavailable scope produces `Err`."
+        ]
+      },
+      "EventView.subscribeResult": {
+        "params": {
+          "body": [
+            "Получает значение события и область отправителя. Верните `Ok(null)` при успехе либо `Err(message)`.",
+            "Receives the payload and emitting scope. Return `Ok(null)` on success or `Err(message)`."
+          ]
+        },
+        "returns": [
+          "При `Ok` возвращает функцию отписки. Ошибку обработки можно вернуть отправителю через `emitResult`.",
+          "Returns an unsubscribe function in `Ok`. A handling failure can be reported to an `emitResult` caller."
+        ],
+        "errors": [
+          "Закрытое событие или недоступная область даёт `Err`.",
+          "A closed event or unavailable scope produces `Err`."
+        ]
+      },
+      "Event.once": {
+        "params": {
+          "body": [
+            "Получает заимствованное значение события и область отправителя.",
+            "Receives the borrowed payload and the emitting scope."
+          ]
+        },
+        "returns": [
+          "Подписка на ближайшее событие. Снимается перед выполнением обработчика, поэтому повторная отправка из него не вызовет обработчик снова. Возврат позволяет отменить ожидание заранее.",
+          "Listens for one event. Detaches before invoking the callback to prevent a nested emission from invoking it twice. The returned function cancels the wait early."
+        ]
+      },
+      "EventView.once": {
+        "params": {
+          "body": [
+            "Получает заимствованное значение события и область отправителя.",
+            "Receives the borrowed payload and the emitting scope."
+          ]
+        },
+        "returns": [
+          "Подписка на ближайшее событие. Снимается перед выполнением обработчика, поэтому повторная отправка из него не вызовет обработчик снова. Возврат позволяет отменить ожидание заранее.",
+          "Listens for one event. Detaches before invoking the callback to prevent a nested emission from invoking it twice. The returned function cancels the wait early."
+        ]
+      },
+      "Event.closed": {
+        "returns": [
+          "Закрыт ли источник. После закрытия `emitResult` отклоняет новые события.",
+          "Whether the source is closed. After closure `emitResult` rejects further emissions."
+        ]
+      },
+      "EventView.closed": {
+        "returns": [
+          "Закрыт ли источник. После закрытия `emitResult` отклоняет новые события.",
+          "Whether the source is closed. After closure `emitResult` rejects further emissions."
+        ]
+      },
+      "Event.dispose": {
+        "returns": [
+          "Закрывает источник и отключает его обработчики. Для удаления одной подписки достаточно вызвать её функцию отписки.",
+          "Closes the source and detaches its handlers. To remove just one listener, call its unsubscribe function."
+        ]
+      },
+      "Event.emit(value)": {
+        "params": {
+          "value": [
+            "Данные события типа `T`. Для действия без данных можно явно передать `null`.",
+            "An event payload of type `T`. An action without data can explicitly send `null`."
+          ]
+        },
+        "returns": [
+          "Отправляет событие из текущей области. Для проверки результата доставки используйте `emitResult`.",
+          "Emits from the active scope. Use `emitResult` to handle delivery failures."
+        ],
+        "errors": [
+          "Закрытый источник или ошибка обработчика приводит к `panic`.",
+          "A closed source or a listener failure panics."
+        ]
+      },
+      "Event.emit()": {
+        "returns": [
+          "Отправляет `null` для действия без полезной нагрузки. Подходит для использования в обработчике без параметров.",
+          "Emits `null` for an action without data. Suitable for a zero-argument callback."
+        ],
+        "errors": [
+          "Закрытый источник или ошибка обработчика приводит к `panic`.",
+          "A closed source or a listener failure panics."
+        ]
+      },
+      "Event.emitMove": {
+        "params": {
+          "value": [
+            "Передаваемое во владение значение события. После вызова оно недоступно отправителю.",
+            "Event payload whose ownership transfers to the call. It is no longer available to the sender."
+          ]
+        },
+        "returns": [
+          "Передаёт событие с перемещением значения. Для обработки ошибки отправки используйте `emitMoveResult`.",
+          "Transfers a payload into an event. Use `emitMoveResult` to handle delivery errors."
+        ],
+        "errors": [
+          "Закрытый источник или ошибка обработчика приводит к `panic`.",
+          "A closed source or a listener failure panics."
+        ]
+      },
+      "Event.emitResult": {
+        "params": {
+          "value": [
+            "Данные события типа `T`. Для действия без данных можно явно передать `null`.",
+            "An event payload of type `T`. An action without data can explicitly send `null`."
+          ]
+        },
+        "returns": [
+          "Результат отправки события. `Ok` не требует наличия слушателей.",
+          "Result of submitting the event. `Ok` does not require a listener."
+        ],
+        "errors": [
+          "`Err` сообщает о закрытом источнике или первой ошибке доставки. Уже выполненные обработчики не откатываются.",
+          "`Err` reports a closed source or the first delivery failure. Previously executed handlers are not rolled back."
+        ]
+      },
+      "Event.emitMoveResult": {
+        "params": {
+          "value": [
+            "Передаваемое во владение значение события. После вызова оно недоступно отправителю.",
+            "Event payload whose ownership transfers to the call. It is no longer available to the sender."
+          ]
+        },
+        "returns": [
+          "Результат отправки с передачей владения полезной нагрузкой.",
+          "Result of emitting a payload with ownership transfer."
+        ],
+        "errors": [
+          "`Err` сообщает о закрытом источнике или первой ошибке доставки. Уже выполненные обработчики не откатываются.",
+          "`Err` reports a closed source or the first delivery failure. Previously executed handlers are not rolled back."
+        ]
+      },
+      "Event.map": {
+        "params": {
+          "body": [
+            "Преобразует входные данные в новый тип, например заказ в его номер.",
+            "Transforms each input into a new value, such as an order into its number."
+          ]
+        },
+        "returns": [
+          "Новое событие, которое на каждое входное значение отправляет результат преобразования.",
+          "A new event emitting the transformed result for each incoming value."
+        ]
+      },
+      "EventView.map": {
+        "params": {
+          "body": [
+            "Преобразует входные данные в новый тип, например заказ в его номер.",
+            "Transforms each input into a new value, such as an order into its number."
+          ]
+        },
+        "returns": [
+          "Новое событие, которое на каждое входное значение отправляет результат преобразования.",
+          "A new event emitting the transformed result for each incoming value."
+        ]
+      },
+      "Event.filter": {
+        "params": {
+          "body": [
+            "Верните `true`, чтобы пропустить значение, `false`, чтобы его отбросить.",
+            "Return `true` to forward a value or `false` to discard it."
+          ]
+        },
+        "returns": [
+          "Событие с тем же типом данных, пропускающее только подходящие значения.",
+          "An event with the same payload type that forwards matching values only."
+        ]
+      },
+      "EventView.filter": {
+        "params": {
+          "body": [
+            "Верните `true`, чтобы пропустить значение, `false`, чтобы его отбросить.",
+            "Return `true` to forward a value or `false` to discard it."
+          ]
+        },
+        "returns": [
+          "Событие с тем же типом данных, пропускающее только подходящие значения.",
+          "An event with the same payload type that forwards matching values only."
+        ]
+      },
+      "Event.filterMap": {
+        "params": {
+          "body": [
+            "`Ok(next)` отправляет новое значение. `Err(null)` пропускает входное событие без сообщения об ошибке.",
+            "`Ok(next)` emits the transformed value. `Err(null)` skips the input without reporting a failure."
+          ]
+        },
+        "returns": [
+          "Событие, совмещающее отбор и преобразование. Подходит для выделения одного варианта сообщения из общего потока.",
+          "An event combining filtering and conversion. Useful for extracting one message variant from a shared stream."
+        ]
+      },
+      "EventView.filterMap": {
+        "params": {
+          "body": [
+            "`Ok(next)` отправляет новое значение. `Err(null)` пропускает входное событие без сообщения об ошибке.",
+            "`Ok(next)` emits the transformed value. `Err(null)` skips the input without reporting a failure."
+          ]
+        },
+        "returns": [
+          "Событие, совмещающее отбор и преобразование. Подходит для выделения одного варианта сообщения из общего потока.",
+          "An event combining filtering and conversion. Useful for extracting one message variant from a shared stream."
+        ]
+      },
+      "effect": {
+        "params": {
+          "handler": [
+            "Синхронная или асинхронная функция получает параметры и `EffectContext`. Верните `Ok(data)` или `Err(reason)`. Передайте `context.signal` в отменяемую операцию.",
+            "Sync or async handler receiving input and `EffectContext`. Return `Ok(data)` or `Err(reason)`. Forward `context.signal` to cancellable work."
+          ]
+        },
+        "returns": [
+          "Описание операции, которую запускает `call`. `pending` показывает занятость, `inFlight` считает вызовы. События `doneData`, `failData` и `aborted` позволяют разделить исходы.",
+          "An operation started with `call`. `pending` indicates activity and `inFlight` counts calls. Use `doneData`, `failData` and `aborted` to observe outcomes."
+        ]
+      },
+      "Effect.call": {
+        "params": {
+          "params": [
+            "Параметры одного вызова. Передаются в обработчик и в события жизненного цикла.",
+            "Input for one call. Forwarded to the handler and lifecycle events."
+          ]
+        },
+        "returns": [
+          "Запускает операцию в текущей области. Даже синхронный обработчик даёт ожидаемый результат через `await`. Для нескольких вызовов каждый результат независим.",
+          "Starts the operation in the current scope. Even a synchronous handler produces an awaitable result. Concurrent calls return independent results."
+        ],
+        "errors": [
+          "`EffectError.Failed` несёт ошибку обработчика, `Cancelled` — причину отмены, `Unavailable` — причину отказа запуска. Внутри `computed`, сравнения или синхронной транзакции старт запрещён.",
+          "`EffectError.Failed` carries a handler failure, `Cancelled` the cancellation reason and `Unavailable` a startup failure. Calls cannot start in a computation, comparator or synchronous transaction."
+        ]
+      },
+      "Effect.callMove": {
+        "params": {
+          "params": [
+            "Значение для перемещения в вызов. Не используйте его после передачи.",
+            "Input moved into this call. Do not reuse it after transfer."
+          ]
+        },
+        "returns": [
+          "Передаёт владение параметрами операции и возвращает отдельный `Future`.",
+          "Transfers ownership of the input into the operation and returns a distinct `Future`."
+        ],
+        "errors": [
+          "`EffectError.Failed` несёт ошибку обработчика, `Cancelled` — причину отмены, `Unavailable` — причину отказа запуска. Внутри `computed`, сравнения или синхронной транзакции старт запрещён.",
+          "`EffectError.Failed` carries a handler failure, `Cancelled` the cancellation reason and `Unavailable` a startup failure. Calls cannot start in a computation, comparator or synchronous transaction."
+        ]
+      },
+      "Effect.callWith": {
+        "params": {
+          "params": [
+            "Параметры одного вызова. Передаются в обработчик и в события жизненного цикла.",
+            "Input for one call. Forwarded to the handler and lifecycle events."
+          ],
+          "signal": [
+            "Токен отмены, например `clone(context.signal)` из `reaction`. Он действует на этот вызов.",
+            "Cancellation token, such as `clone(context.signal)` from a `reaction`. It affects this call."
+          ]
+        },
+        "returns": [
+          "Возвращает ожидаемый результат вызова, связанного с внешней отменой. Например, следующий выбор строки может отменить предыдущую загрузку.",
+          "Returns an awaitable result tied to external cancellation. Selecting another row can cancel the previous load."
+        ],
+        "errors": [
+          "`EffectError.Failed` несёт ошибку обработчика, `Cancelled` — причину отмены, `Unavailable` — причину отказа запуска. Внутри `computed`, сравнения или синхронной транзакции старт запрещён.",
+          "`EffectError.Failed` carries a handler failure, `Cancelled` the cancellation reason and `Unavailable` a startup failure. Calls cannot start in a computation, comparator or synchronous transaction."
+        ]
+      },
+      "Effect.use": {
+        "params": {
+          "handler": [
+            "Синхронная или асинхронная функция получает параметры и `EffectContext`. Верните `Ok(data)` или `Err(reason)`. Передайте `context.signal` в отменяемую операцию.",
+            "Sync or async handler receiving input and `EffectContext`. Return `Ok(data)` or `Err(reason)`. Forward `context.signal` to cancellable work."
+          ]
+        },
+        "returns": [
+          "Устанавливает обработчик для последующих вызовов в текущей области. Позволяет подменить сеть в тесте, сохранив основной обработчик для других областей.",
+          "Installs a handler for future calls in the current scope. Useful for replacing network access in tests while preserving the original handler elsewhere."
+        ],
+        "errors": [
+          "При ошибке записи обработчика возвращает `Err`.",
+          "Returns `Err` if the handler cannot be installed."
+        ]
+      },
+      "Effect.abort": {
+        "returns": [
+          "Количество активных вызовов этой области, принявших отмену с причиной `Requested`. Уже завершённые вызовы не учитываются.",
+          "Number of active calls in this scope that accepted cancellation with `Requested`. Completed calls do not count."
+        ]
+      },
+      "Effect.abortWith": {
+        "params": {
+          "reason": [
+            "Причина, которую увидят ожидающий код и обработчики отмены.",
+            "Reason exposed to awaiting code and cancellation observers."
+          ]
+        },
+        "returns": [
+          "Число активных вызовов текущей области, принявших запрос отмены.",
+          "Number of active calls in this scope that accepted cancellation."
+        ]
+      },
+      "Effect.dispose": {
+        "returns": [
+          "Закрывает эффект и возвращает число вызовов, принявших отмену во всех его областях. Повторный `call` получит `Unavailable`.",
+          "Closes the effect and counts calls accepting cancellation across its scopes. Future calls receive `Unavailable`."
+        ]
+      },
+      "Effect.variant": {
+        "params": {
+          "mapper": [
+            "Из нового входа `Q` соберите параметры `P` исходного эффекта.",
+            "Build the original parameters `P` from the new input `Q`."
+          ]
+        },
+        "returns": [
+          "Эффект с входом другого типа. После преобразования запускает исходный эффект, сохраняя типы ответа и ошибки.",
+          "An effect accepting a different input type. It calls the original after mapping the input and preserves result and error types."
+        ]
+      },
+      "reaction(run,name?,scope?)": {
+        "params": {
+          "run": [
+            "Синхронная функция с действиями над состоянием. Для значения, выводимого без побочных действий, используйте `computed`.",
+            "Synchronous action that may update state. Use `computed` for a value derived without side effects."
+          ],
+          "name": [
+            "Необязательная подпись в инспекторе. Используйте постоянное имя без пользовательских данных.",
+            "Optional inspector label. Use a stable name without personal data."
+          ],
+          "scope": [
+            "Одна область либо массив областей. Повторяющиеся и закрытые области пропускаются. Без аргумента используется текущий контекст.",
+            "One scope or a list of scopes. Duplicate and disposed scopes are skipped. Defaults to the current context."
+          ]
+        },
+        "returns": [
+          "Сразу выполняет функцию, отслеживает прочитанные зависимости и повторяет её при их изменении. Возвращает объект с `stop()` для остановки.",
+          "Runs immediately, tracks observed reads and reruns on dependency changes. Returns a handle with `stop()`."
+        ]
+      },
+      "reaction(on,run,name?,scope?)": {
+        "params": {
+          "on": [
+            "Событие, хранилище, сигнал, эффект или список совместимых источников. Для эффекта отслеживается старт с параметрами.",
+            "An event, store, signal, effect or list of compatible sources. Effects report start parameters."
+          ],
+          "run": [
+            "Обработчик без параметров, с входным значением либо с ним и `ReactionContext`. Для передачи отмены в эффект вызовите `callWith`.",
+            "Callback accepting no arguments, the payload, or the payload and `ReactionContext`. Use `callWith` to forward cancellation to an effect."
+          ],
+          "name": [
+            "Необязательная подпись в инспекторе. Используйте постоянное имя без пользовательских данных.",
+            "Optional inspector label. Use a stable name without personal data."
+          ],
+          "scope": [
+            "Одна область либо массив областей. Повторяющиеся и закрытые области пропускаются. Без аргумента используется текущий контекст.",
+            "One scope or a list of scopes. Duplicate and disposed scopes are skipped. Defaults to the current context."
+          ]
+        },
+        "returns": [
+          "Реагирует только на перечисленные источники. Обычные чтения внутри обработчика не добавляют триггеров. Новый асинхронный запуск отменяет предыдущий в той же области.",
+          "Listens only to the selected sources. Reads inside the callback do not add triggers. A new async run cancels the previous run in the same scope."
+        ]
+      },
+      "reactionSource": {
+        "params": {
+          "on": [
+            "Событие, доступное только для чтения представление, сигнал, хранилище, эффект или готовый источник с совпадающим типом данных.",
+            "An event, read-only view, signal, store, effect or prebuilt source matching the payload type."
+          ]
+        },
+        "returns": [
+          "Совместимый источник для списка `reaction`. Повторяющиеся источники в одном списке объединяются.",
+          "A common source for a `reaction` list. Repeated sources in one list are deduplicated."
+        ]
+      },
+      "Reaction.stop": {
+        "returns": [
+          "Снимает подписки, останавливает дочерние реакции и запрашивает отмену незавершённых запусков. Повторный вызов безопасен.",
+          "Detaches subscriptions, stops child reactions and requests cancellation of pending runs. Repeated calls are safe."
+        ]
+      },
+      "Reaction.stopped": {
+        "returns": [
+          "Завершена ли реакция вручную или при освобождении владельца.",
+          "Whether the reaction was stopped explicitly or by owner disposal."
+        ]
+      },
+      "Reaction.dependencies": {
+        "returns": [
+          "Идентификаторы активных источников. У автоматической реакции они меняются вместе с последней выполненной веткой. После остановки список пуст.",
+          "IDs of active sources. Automatic reactions reflect their last executed branch. The list is empty after stopping."
+        ]
+      },
+      "model": {
+        "params": {
+          "keyBy": [
+            "Возвращает стабильный непустой идентификатор из данных. Для смены ключа после ответа сервера вызывайте `rebind`.",
+            "Derives a stable, nonempty ID from the data. Use `rebind` to replace it after a server response."
+          ],
+          "setup": [
+            "Получает `ModelState` и исходные данные. Верните доступные извне события, сигналы или методы. Обращайтесь к ним через `run` и `select`.",
+            "Receives `ModelState` and the initial data. Return public events, signals or operations. Access them through `run` and `select`."
+          ]
+        },
+        "returns": [
+          "Описание модели с настройкой для каждого нового экземпляра. Выбирайте, когда для обработчиков нужно запомнить исходные данные конкретной строки.",
+          "A model whose setup runs per new instance. Use when handlers need to capture each row’s original data."
+        ]
+      },
+      "staticModel": {
+        "params": {
+          "keyBy": [
+            "Возвращает стабильный непустой идентификатор из данных. Для смены ключа после ответа сервера вызывайте `rebind`.",
+            "Derives a stable, nonempty ID from the data. Use `rebind` to replace it after a server response."
+          ],
+          "setup": [
+            "Объявите события, хранилища и вычисления, получающие данные при выполнении. При объявлении конкретной строки ещё нет. Без `setup` модель хранит только записи.",
+            "Declare stores, events and calculations that read data when invoked. No row exists at declaration time. Omitting `setup` creates a data-only model."
+          ]
+        },
+        "returns": [
+          "Единое описание полей и реакций для многих экземпляров. Настройка выполняется при объявлении. Хранилища и подписки привязываются к каждой строке отдельно.",
+          "One field and reaction blueprint for many instances. Setup runs at declaration. Each row gets its own stores and subscriptions."
+        ]
+      },
+      "collection": {
+        "params": {
+          "definition": [
+            "Общее описание от `model` или `staticModel`.",
+            "Definition returned by `model` or `staticModel`."
+          ]
+        },
+        "returns": [
+          "Коллекция экземпляров данной модели в текущей области. `items` отражает порядок строк. Повторное обращение к модели видит тот же набор.",
+          "The instances of this model in the active scope. `items` tracks row order. Looking up the same model again reveals the same members."
+        ]
+      },
+      "Collection.get": {
+        "params": {
+          "id": [
+            "Текущий идентификатор, полученный через `keyBy`. После `rebind` используйте новый идентификатор.",
+            "Current ID derived by `keyBy`. Use the new ID after `rebind`."
+          ]
+        },
+        "returns": [
+          "Экземпляр с указанным идентификатором либо `null`, если он отсутствует или коллекция недоступна в текущей области.",
+          "The matching instance, or `null` if missing or unavailable in this scope."
+        ]
+      },
+      "Collection.size": {
+        "returns": [
+          "Текущее число экземпляров. У закрытой коллекции и в другой области возвращает 0.",
+          "Current instance count. Returns zero in a different scope or for a disposed collection."
+        ]
+      },
+      "Collection.tryAdd": {
+        "params": {
+          "props": [
+            "Полные данные строки. Повторное добавление с тем же ключом заменяет данные, сохраняя экземпляр и его локальное состояние.",
+            "Full row data. Adding the same ID again replaces the data while retaining the instance and its local state."
+          ]
+        },
+        "returns": [
+          "Новый или обновлённый экземпляр в `Ok`. Используйте при загрузке данных с непроверенными идентификаторами.",
+          "A new or updated instance in `Ok`. Useful when loading data whose IDs may be invalid."
+        ],
+        "errors": [
+          "Пустой идентификатор или недоступная область даёт `Err`. Менять состав коллекции внутри вычисления, транзакции либо её собственного `setup` нельзя.",
+          "Empty IDs and unavailable scopes produce `Err`. Membership cannot change within a computation, staged transaction or the collection’s own setup."
+        ]
+      },
+      "Collection.add": {
+        "params": {
+          "props": [
+            "Полные данные строки. Повторное добавление с тем же ключом заменяет данные, сохраняя экземпляр и его локальное состояние.",
+            "Full row data. Adding the same ID again replaces the data while retaining the instance and its local state."
+          ]
+        },
+        "returns": [
+          "Находит или создаёт экземпляр по `keyBy`. `model.create(data)` использует коллекцию этой модели в текущей области.",
+          "Finds or creates an instance by `keyBy`. `model.create(data)` uses the model’s collection in the active scope."
+        ],
+        "errors": [
+          "При отказе вызывает `panic`. Для проверки результата используйте `collection(model).tryAdd(data)`.",
+          "Panics on rejection. Use `collection(model).tryAdd(data)` to check the result."
+        ]
+      },
+      "Model.create": {
+        "params": {
+          "props": [
+            "Полные данные строки. Повторное добавление с тем же ключом заменяет данные, сохраняя экземпляр и его локальное состояние.",
+            "Full row data. Adding the same ID again replaces the data while retaining the instance and its local state."
+          ]
+        },
+        "returns": [
+          "Находит или создаёт экземпляр по `keyBy`. `model.create(data)` использует коллекцию этой модели в текущей области.",
+          "Finds or creates an instance by `keyBy`. `model.create(data)` uses the model’s collection in the active scope."
+        ],
+        "errors": [
+          "При отказе вызывает `panic`. Для проверки результата используйте `collection(model).tryAdd(data)`.",
+          "Panics on rejection. Use `collection(model).tryAdd(data)` to check the result."
+        ]
+      },
+      "Collection.remove": {
+        "params": {
+          "id": [
+            "Текущий идентификатор, полученный через `keyBy`. После `rebind` используйте новый идентификатор.",
+            "Current ID derived by `keyBy`. Use the new ID after `rebind`."
+          ]
+        },
+        "returns": [
+          "Удаляет строку, освобождает её подписки и возвращает `true`. Для отсутствующего ключа возвращает `false`.",
+          "Removes the row, releases its subscriptions and returns `true`. A missing key returns `false`."
+        ],
+        "errors": [
+          "Попытка изменить состав из другой области или из вычисления вызывает `panic`.",
+          "Changing membership from another scope or a computation panics."
+        ]
+      },
+      "ModelState.id": {
+        "returns": [
+          "Текущая строковая идентичность модели. Меняется при успешном `rebind`. Для постоянного ключа интерфейса доступен `instance.key`.",
+          "Current string ID of the model. It changes after a successful `rebind`. Use `instance.key` for stable view identity."
+        ]
+      },
+      "ModelState.alive": {
+        "returns": [
+          "Остаётся ли экземпляр частью своей коллекции. После удаления возвращает `false`.",
+          "Whether the instance still belongs to its collection. Returns `false` after removal."
+        ]
+      },
+      "ModelState.set": {
+        "params": {
+          "data": [
+            "Полная запись, для которой `keyBy` возвращает прежнее имя.",
+            "Complete record that maps to the existing ID via `keyBy`."
+          ]
+        },
+        "returns": [
+          "Полностью заменяет данные экземпляра с проверкой идентификатора и возвращает результат записи.",
+          "Replaces the instance data after validating its ID and returns the write status."
+        ],
+        "errors": [
+          "При удалённом экземпляре или попытке изменить идентификатор возвращает `Err`. Для нового идентификатора используйте `rebind`.",
+          "Returns `Err` if removed or if the edit would change the ID. Use `rebind` for a new ID."
+        ]
+      },
+      "ModelState.set_value": {
+        "params": {
+          "next": [
+            "Обновлённые данные экземпляра.",
+            "Updated instance data."
+          ],
+          "path": [
+            "Служебный путь из обращения к свойству. В прикладном коде используйте обычную точку, путь подставит компилятор.",
+            "Internal path derived from property access. Use dot syntax in application code. The compiler supplies this argument."
+          ],
+          "first": [
+            "Начало серии соседних присваиваний. Устанавливает компилятор.",
+            "Marks the first of adjacent assignments. Supplied by the compiler."
+          ],
+          "last": [
+            "Конец серии. Изменения публикуются вместе по завершении записи.",
+            "Marks the last write. Observers receive the changes together when writing finishes."
+          ]
+        },
+        "returns": [
+          "Запись `state.value.field = next` меняет свойство модели с проверкой неизменности ключа. Соседние присваивания публикуются вместе.",
+          "Writing `state.value.field = next` updates a property while checking that the key is unchanged. Adjacent writes publish together."
+        ],
+        "errors": [
+          "При отказе вызывает `panic`. Для проверки результата используйте `set` или `update`.",
+          "Panics on rejection. Use `set` or `update` to handle a write failure."
+        ]
+      },
+      "ModelState.update": {
+        "params": {
+          "body": [
+            "Исправьте копию данных через `&mut T`, сохраняя идентификатор.",
+            "Edit a data copy through `&mut T`, keeping its ID."
+          ]
+        },
+        "returns": [
+          "Выполняет одно чтение без подписки и одну запись после проверки идентификатора.",
+          "Performs one untracked read and a single write after checking identity."
+        ],
+        "errors": [
+          "При удалённом экземпляре или попытке изменить идентификатор возвращает `Err`. Для нового идентификатора используйте `rebind`.",
+          "Returns `Err` if removed or if the edit would change the ID. Use `rebind` for a new ID."
+        ]
+      },
+      "ModelInstance.update": {
+        "params": {
+          "body": [
+            "Исправьте копию данных через `&mut T`, сохраняя идентификатор.",
+            "Edit a data copy through `&mut T`, keeping its ID."
+          ]
+        },
+        "returns": [
+          "Выполняет одно чтение без подписки и одну запись после проверки идентификатора.",
+          "Performs one untracked read and a single write after checking identity."
+        ],
+        "errors": [
+          "При удалённом экземпляре или попытке изменить идентификатор возвращает `Err`. Для нового идентификатора используйте `rebind`.",
+          "Returns `Err` if removed or if the edit would change the ID. Use `rebind` for a new ID."
+        ]
+      },
+      "ModelState.mutate": {
+        "params": {
+          "body": [
+            "Исправьте копию данных через `&mut T`, сохраняя идентификатор.",
+            "Edit a data copy through `&mut T`, keeping its ID."
+          ]
+        },
+        "returns": [
+          "Применяет правки за одну запись. Для недоверенных данных удобнее `update`, который возвращает статус.",
+          "Applies edits in one write. Use `update` for untrusted input to check the result."
+        ],
+        "errors": [
+          "При ошибке вызывает `panic`.",
+          "Panics on failure."
+        ]
+      },
+      "ModelInstance.mutate": {
+        "params": {
+          "body": [
+            "Исправьте копию данных через `&mut T`, сохраняя идентификатор.",
+            "Edit a data copy through `&mut T`, keeping its ID."
+          ]
+        },
+        "returns": [
+          "Применяет правки за одну запись. Для недоверенных данных удобнее `update`, который возвращает статус.",
+          "Applies edits in one write. Use `update` for untrusted input to check the result."
+        ],
+        "errors": [
+          "При ошибке вызывает `panic`.",
+          "Panics on failure."
+        ]
+      },
+      "ModelState.tryPatch": {
+        "params": {
+          "fields": [
+            "Перечислите изменяемые поля верхнего уровня, сохраняя результат `keyBy`.",
+            "Supply changed top-level fields while preserving the value of `keyBy`."
+          ]
+        },
+        "returns": [
+          "Объединяет указанные поля с текущей записью и проверяет, что модель существует и её ключ сохранён.",
+          "Merges selected fields into the record after checking that the model exists and its key is preserved."
+        ],
+        "errors": [
+          "При удалённом экземпляре или попытке изменить идентификатор возвращает `Err`. Для нового идентификатора используйте `rebind`.",
+          "Returns `Err` if removed or if the edit would change the ID. Use `rebind` for a new ID."
+        ]
+      },
+      "ModelInstance.tryPatch": {
+        "params": {
+          "fields": [
+            "Перечислите изменяемые поля верхнего уровня, сохраняя результат `keyBy`.",
+            "Supply changed top-level fields while preserving the value of `keyBy`."
+          ]
+        },
+        "returns": [
+          "Объединяет указанные поля с текущей записью и проверяет, что модель существует и её ключ сохранён.",
+          "Merges selected fields into the record after checking that the model exists and its key is preserved."
+        ],
+        "errors": [
+          "При удалённом экземпляре или попытке изменить идентификатор возвращает `Err`. Для нового идентификатора используйте `rebind`.",
+          "Returns `Err` if removed or if the edit would change the ID. Use `rebind` for a new ID."
+        ]
+      },
+      "ModelState.patch": {
+        "params": {
+          "fields": [
+            "Перечислите изменяемые поля верхнего уровня, сохраняя результат `keyBy`.",
+            "Supply changed top-level fields while preserving the value of `keyBy`."
+          ]
+        },
+        "returns": [
+          "За одну запись заменяет перечисленные поля верхнего уровня.",
+          "Replaces the selected top-level fields in a single write."
+        ],
+        "errors": [
+          "При отказе вызывает `panic`. Для обработки отказа есть `tryPatch`.",
+          "Panics on rejection. Use `tryPatch` to handle errors."
+        ]
+      },
+      "ModelInstance.patch": {
+        "params": {
+          "fields": [
+            "Перечислите изменяемые поля верхнего уровня, сохраняя результат `keyBy`.",
+            "Supply changed top-level fields while preserving the value of `keyBy`."
+          ]
+        },
+        "returns": [
+          "За одну запись заменяет перечисленные поля верхнего уровня.",
+          "Replaces the selected top-level fields in a single write."
+        ],
+        "errors": [
+          "При отказе вызывает `panic`. Для обработки отказа есть `tryPatch`.",
+          "Panics on rejection. Use `tryPatch` to handle errors."
+        ]
+      },
+      "ModelState.onCleanup": {
+        "params": {
+          "body": [
+            "Действие освобождения ресурсов этой строки, например отключение внешнего слушателя.",
+            "Releases resources for this row, such as an external listener."
+          ]
+        },
+        "returns": [
+          "Регистрирует освобождение при настройке модели, отдельно для каждого экземпляра. Возвращённая функция снимает регистрацию.",
+          "Registers cleanup during setup for each model instance. The returned function unregisters it."
+        ]
+      },
+      "ModelInstance.onCleanup": {
+        "params": {
+          "action": [
+            "Действие освобождения ресурсов этой строки, например отключение внешнего слушателя.",
+            "Releases resources for this row, such as an external listener."
+          ]
+        },
+        "returns": [
+          "Подключает действие к сроку жизни уже созданного экземпляра. Возвращает функцию отмены регистрации.",
+          "Attaches cleanup to an existing instance and returns an unregister function."
+        ]
+      },
+      "ModelInstance.isAlive": {
+        "returns": [
+          "`true`, если строка существует и доступна в текущей области. Проверяйте перед обращением из отложенного обработчика.",
+          "`true` if the row exists and is available in this scope. Check before use from a delayed callback."
+        ]
+      },
+      "ModelInstance.tryGet": {
+        "returns": [
+          "Текущие данные строки в `Ok`. Для устранения гонки с удалением используйте этот вызов вместо отдельной проверки наличия.",
+          "Current row data in `Ok`. Use this call instead of a separate existence check when removal is possible."
+        ],
+        "errors": [
+          "Удаление или другая область даёт `Err`.",
+          "Returns `Err` after removal or in another scope."
+        ]
+      },
+      "ModelInstance.get": {
+        "returns": [
+          "Текущая запись типа `T`. `json()` эквивалентен `get()` и возвращает саму запись. Для передачи по сети сериализуйте её отдельно.",
+          "Current record of type `T`. `json()` is equivalent to `get()` and returns the record itself. Serialize it separately before transmission."
+        ],
+        "errors": [
+          "При недоступной строке вызывает `panic`. В этом случае используйте `tryGet()`.",
+          "Panics when the row is unavailable. Use `tryGet()` for that case."
+        ]
+      },
+      "ModelInstance.json": {
+        "returns": [
+          "Текущая запись типа `T`. `json()` эквивалентен `get()` и возвращает саму запись. Для передачи по сети сериализуйте её отдельно.",
+          "Current record of type `T`. `json()` is equivalent to `get()` and returns the record itself. Serialize it separately before transmission."
+        ],
+        "errors": [
+          "При недоступной строке вызывает `panic`. В этом случае используйте `tryGet()`.",
+          "Panics when the row is unavailable. Use `tryGet()` for that case."
+        ]
+      },
+      "ModelInstance.run": {
+        "params": {
+          "body": [
+            "Получает объект, который вернул `setup`, например событие `undo`.",
+            "Receives the members returned by `setup`, such as an `undo` event."
+          ]
+        },
+        "returns": [
+          "Выполняет функцию в контексте конкретного экземпляра и возвращает её результат. Подходит для запуска события строки.",
+          "Runs a function in the instance context and returns its result. Useful for triggering a row-specific event."
+        ],
+        "errors": [
+          "При удалённой строке или другой области вызывает `panic`.",
+          "Panics if the row was removed or belongs to another scope."
+        ]
+      },
+      "ModelInstance.select": {
+        "params": {
+          "body": [
+            "Чистая функция чтения полей из результата `setup`.",
+            "A pure selector reading from the result of `setup`."
+          ]
+        },
+        "returns": [
+          "Вычисляемый сигнал с выбранными данными либо `null`, когда экземпляр недоступен. Позволяет перестать показывать удалённую строку.",
+          "A derived signal carrying the selection, or `null` when the instance becomes unavailable. Useful for hiding a removed row."
+        ]
+      },
+      "ModelInstance.dispose": {
+        "returns": [
+          "Удаляет экземпляр из коллекции по текущему ключу и освобождает ресурсы. Возвращает `false`, если экземпляр уже недоступен.",
+          "Removes the instance using its current key and releases resources. Returns `false` if it is already unavailable."
+        ]
+      },
+      "ModelInstance.rebind": {
+        "params": {
+          "value": [
+            "Полный ответ с подтверждённым идентификатором, который извлечёт `keyBy`.",
+            "Complete response containing the confirmed ID read by `keyBy`."
+          ]
+        },
+        "returns": [
+          "Заменяет временный идентификатор подтверждённым и обновляет данные. Позиция строки, постоянный `key` и локальные ресурсы сохраняются.",
+          "Replaces a temporary ID with the confirmed one and updates the data. Row order, stable `key` and local resources survive."
+        ],
+        "errors": [
+          "Пустой или занятый ключ отклоняется до изменения данных. Недоступный экземпляр также даёт `Err`.",
+          "An empty or conflicting key is rejected before changing data. An unavailable instance also returns `Err`."
+        ]
+      },
+      "Store.named": {
+        "params": {
+          "name": [
+            "Короткая подпись без персональных данных. Она видна в записях инспектора.",
+            "Short label without personal details. It is visible in inspector records."
+          ]
+        },
+        "returns": [
+          "Тот же реактивный объект с подписью для поиска в трассировке. Имя относится к общему определению.",
+          "The same reactive unit with a label for locating it in traces. The name belongs to the shared definition."
+        ]
+      },
+      "Signal.named": {
+        "params": {
+          "name": [
+            "Короткая подпись без персональных данных. Она видна в записях инспектора.",
+            "Short label without personal details. It is visible in inspector records."
+          ]
+        },
+        "returns": [
+          "Тот же реактивный объект с подписью для поиска в трассировке. Имя относится к общему определению.",
+          "The same reactive unit with a label for locating it in traces. The name belongs to the shared definition."
+        ]
+      },
+      "Event.named": {
+        "params": {
+          "name": [
+            "Короткая подпись без персональных данных. Она видна в записях инспектора.",
+            "Short label without personal details. It is visible in inspector records."
+          ]
+        },
+        "returns": [
+          "Тот же реактивный объект с подписью для поиска в трассировке. Имя относится к общему определению.",
+          "The same reactive unit with a label for locating it in traces. The name belongs to the shared definition."
+        ]
+      },
+      "EventView.named": {
+        "params": {
+          "name": [
+            "Короткая подпись без персональных данных. Она видна в записях инспектора.",
+            "Short label without personal details. It is visible in inspector records."
+          ]
+        },
+        "returns": [
+          "Тот же реактивный объект с подписью для поиска в трассировке. Имя относится к общему определению.",
+          "The same reactive unit with a label for locating it in traces. The name belongs to the shared definition."
+        ]
+      },
+      "Effect.named": {
+        "params": {
+          "name": [
+            "Короткая подпись без персональных данных. Она видна в записях инспектора.",
+            "Short label without personal details. It is visible in inspector records."
+          ]
+        },
+        "returns": [
+          "Эффект с именем для диагностики. По тому же имени с суффиксами можно найти `pending`, `done`, `failed` и остальные события.",
+          "A labeled effect for diagnostics. Related signals and events such as `pending`, `done` and `failed` receive matching suffixed names."
+        ]
+      },
+      "Signal.asView": {
+        "params": {
+          "name": [
+            "Короткая подпись без персональных данных. Она видна в записях инспектора.",
+            "Short label without personal details. It is visible in inspector records."
+          ]
+        },
+        "returns": [
+          "Помечает сигнал в трассировке как `TraceKind.View`. Помогает отличить вычисления интерфейса от обычных вычислений модели.",
+          "Marks this signal as `TraceKind.View` in traces, distinguishing view updates from ordinary model calculations."
+        ]
+      },
+      "inspectReactivity": {
+        "params": {
+          "capacity": [
+            "Максимум записей от 1 до 65 536, по умолчанию 512. При заполнении новая запись вытесняет самую старую.",
+            "Maximum number of entries from 1 to 65,536, default 512. New records replace the oldest when full."
+          ]
+        },
+        "returns": [
+          "Включает запись идентификаторов, подписей, зависимостей и времени в текущей области. Значения событий не сохраняются. Новая сессия останавливает прежнюю в этой области.",
+          "Records identifiers, labels, dependencies and timing in this scope. Event payloads are omitted. Starting a session stops the previous one in the same scope."
+        ],
+        "errors": [
+          "За пределами диапазона вызывает `panic`.",
+          "An out-of-range capacity panics."
+        ]
+      },
+      "ReactiveInspector.stop": {
+        "returns": [
+          "Останавливает текущую запись. Сохранённые события остаются доступны через `records()`.",
+          "Stops recording. Collected events remain available through `records()`."
+        ]
+      },
+      "ReactiveInspector.active": {
+        "returns": [
+          "Ведёт ли этот экземпляр запись. Замена инспектора или завершение области прекращает её.",
+          "Whether this inspector is still recording. Replacement or scope disposal ends the recording."
+        ]
+      },
+      "ReactiveInspector.dropped": {
+        "returns": [
+          "Число записей, вытесненных при переполнении буфера с момента запуска или последней очистки.",
+          "Number of records evicted by buffer overflow since startup or the latest clear."
+        ]
+      },
+      "ReactiveInspector.clear": {
+        "returns": [
+          "Удаляет накопленные записи и обнуляет счётчик вытесненных записей без остановки наблюдения.",
+          "Clears collected records and resets the dropped count without stopping observation."
+        ]
+      },
+      "ReactiveInspector.records": {
+        "returns": [
+          "Снимок доступных записей от старых к новым. Чтение не очищает буфер.",
+          "A snapshot of retained records in chronological order. Reading leaves the buffer intact."
+        ]
+      }
+    }
   }
 }

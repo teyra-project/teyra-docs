@@ -1,0 +1,34 @@
+import { clone } from "std/memory";
+import { effect, event, reaction, store } from "std/reactivity";
+import { deferred, Future, runReady } from "std/tasks";
+import { expect } from "std/testing";
+
+test "ignore an older response that arrives last" {
+    const slow = deferred<Result<string, string>>();
+    const fast = deferred<Result<string, string>>();
+    const opened = event<int>();
+    const title = store("");
+    const load = effect<int, string, string>(
+        (id, context): Future<Result<string, string>> => {
+            return id == 1 ? slow.future() : fast.future();
+        }
+    );
+    const display = reaction(load.doneData, name => title.set(clone(name)));
+    const request = reaction(
+        opened,
+        (id, context) => load.callWith(id, clone(context.signal))
+    );
+
+    opened.emit(1);
+    runReady(64)?;
+    opened.emit(2);
+    runReady(64)?;
+    fast.resolve(Ok("New"));
+    slow.resolve(Ok("Old"));
+    runReady(64)?;
+
+    expect(title.value).toBe("New");
+    expect(load.pending.value).toBeFalse();
+    request.stop();
+    display.stop();
+}

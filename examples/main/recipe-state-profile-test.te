@@ -1,0 +1,32 @@
+import { read, share, write } from "std/memory";
+import { computed, store } from "std/reactivity";
+import { expect } from "std/testing";
+
+struct Profile {
+    first: string = "";
+    last: string = "";
+    online: bool = false;
+}
+
+test "publish a complete display name once and unsubscribe" {
+    const profile = store(new Profile {});
+    const name = computed(() => profile.value.first + " " + profile.value.last);
+    const names = share<string[]>([]);
+    const stop = name.subscribe((text, _) => {
+        write(names, history => { history.push(text); });
+    });
+
+    profile.value.first = "Ada";
+    profile.value.last = "Lovelace";
+    expect(read(names, history => history.length)).toBe(1);
+    expect(name.value).toBe("Ada Lovelace");
+
+    profile.value.online = true;
+    expect(read(names, history => history.length)).toBe(1);
+
+    stop();
+    profile.value = { first: "Grace" };
+    expect(profile.value.last).toBe("");
+    expect(profile.value.online).toBeFalse();
+    expect(read(names, history => history.length)).toBe(1);
+}

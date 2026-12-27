@@ -1,0 +1,25 @@
+import { batch, computedLazy, reaction, store } from "std/reactivity";
+import { expect } from "std/testing";
+
+test "watch only the price selected by the current plan" {
+    const yearly = store(false);
+    const monthlyFee = store(12);
+    const yearlyFee = store(100);
+    const fee = computedLazy(() => yearly.value ? yearlyFee.value : monthlyFee.value);
+    const displayed = store(0);
+    const watch = reaction(() => displayed.set(fee.value));
+
+    expect(displayed.value).toBe(12);
+    batch(() => {
+        yearly.value = true;
+        yearlyFee.value = 120;
+    })?;
+    expect(displayed.value).toBe(120);
+
+    monthlyFee.value = 15;
+    expect(displayed.value).toBe(120);
+    watch.stop();
+    yearlyFee.value = 130;
+    expect(displayed.value).toBe(120);
+    expect(watch.stopped()).toBeTrue();
+}

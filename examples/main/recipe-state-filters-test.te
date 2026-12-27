@@ -1,0 +1,29 @@
+import { event, reaction, reactionSource, store } from "std/reactivity";
+import { expect } from "std/testing";
+
+test "combine two sources and log only the first accepted selection" {
+    const clicked = event<int>();
+    const restored = event<int>();
+    const selected = store(0);
+    const first = store(0);
+    const allowed = clicked.readonly().filter(id => id > 0);
+    const stop = allowed.once((id, _) => { first.value = id; });
+    const link = reaction(
+        [reactionSource(allowed), reactionSource(restored)],
+        id => selected.set(id)
+    );
+
+    clicked.emit(-1);
+    expect(selected.value).toBe(0);
+    clicked.emit(4);
+    clicked.emit(6);
+    restored.emit(9);
+    expect(first.value).toBe(4);
+    expect(selected.value).toBe(9);
+    expect(link.dependencies().length).toBe(2);
+
+    stop();
+    link.stop();
+    clicked.emit(10);
+    expect(selected.value).toBe(9);
+}

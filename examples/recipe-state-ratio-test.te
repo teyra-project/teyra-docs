@@ -1,0 +1,22 @@
+import { computedResult, store } from "std/reactivity";
+import { expect } from "std/testing";
+
+test "read progress before and after the total is known" {
+    const total = store(0);
+    const completed = store(4);
+    const percent = computedResult((): Result<int, string> => {
+        const count = total.get();
+        if count == 0 {
+            return Err("Unknown total");
+        }
+
+        return Ok(completed.get() * 100 / count);
+    });
+
+    expect(percent.tryGet()).toBeErr();
+    total.set(8)?;
+    expect(percent.tryGet()?).toBe(50);
+
+    completed.update(value => { value += 2; })?;
+    expect(percent.get()).toBe(75);
+}

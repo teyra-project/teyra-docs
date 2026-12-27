@@ -1,0 +1,24 @@
+import { createScope, inspectReactivity, scoped, store } from "std/reactivity";
+import { expect } from "std/testing";
+
+test "retain only the latest changes in one window" {
+    const window = createScope();
+    const page = store(0).named("page");
+    const trace = scoped(window, () => inspectReactivity(2));
+    scoped(window, () => {
+        for (let index = 1; index <= 3; index += 1) {
+            page.value = index;
+        }
+    });
+    page.value = 10;
+
+    const records = trace.records();
+    expect(records.length).toBe(2);
+    expect(records[0].name).toBe("page");
+    expect(trace.dropped()).toBe(1);
+    trace.clear();
+    expect(trace.records().length).toBe(0);
+    trace.stop();
+    expect(trace.active()).toBeFalse();
+    window.dispose()?;
+}

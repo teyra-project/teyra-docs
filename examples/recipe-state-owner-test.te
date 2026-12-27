@@ -1,0 +1,28 @@
+import { event, onCleanup, owner, store, withOwner } from "std/reactivity";
+import { expect } from "std/testing";
+
+test "close the panel without stopping the window" {
+    const window = owner();
+    const panel = window.child();
+    const opened = event<int>();
+    const selected = store(0);
+    const visible = store(true);
+
+    withOwner(panel, () => {
+        opened.subscribe((id, scope) => {
+            const _ = selected.set(id);
+        });
+        onCleanup(() => {
+            const _ = visible.set(false);
+        });
+    });
+
+    opened.emit(4);
+    expect(selected.get()).toBe(4);
+    panel.dispose()?;
+    expect(visible.get()).toBeFalse();
+    opened.emit(9);
+    expect(selected.get()).toBe(4);
+    expect(window.disposed()).toBeFalse();
+    window.dispose()?;
+}

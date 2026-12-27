@@ -1,0 +1,19 @@
+import { batchResult, store, transactionResult } from "std/reactivity";
+import { expect } from "std/testing";
+
+test "choose whether a failed import preserves earlier edits" {
+    const rows = store(0);
+    const partial = batchResult((): Result<null, string> => {
+        rows.set(12)?;
+        return Err("Broken row");
+    });
+    expect(partial).toBeErr();
+    expect(rows.get()).toBe(12);
+
+    const atomic = transactionResult((): Result<null, string> => {
+        rows.set(24)?;
+        return Err("Broken row");
+    });
+    expect(atomic).toBeErr();
+    expect(rows.get()).toBe(12);
+}
