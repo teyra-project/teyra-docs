@@ -1,3 +1,4 @@
+import { activateCards } from './cards.js';
 import { find, setup, setupIssues } from './search.js';
 
 const language = document.querySelector('.language');
@@ -60,6 +61,8 @@ if (input) {
       if (!link.hidden) visible++;
     }
 
+    const tasks = tree.querySelector('.case-group');
+    if (tasks) tasks.hidden = !!input.value.trim();
     for (const group of groups) group.hidden = !group.querySelector('[data-jump]:not([hidden])');
     empty.hidden = visible > 0;
   });
@@ -100,24 +103,10 @@ document.addEventListener('keydown', event => {
   search.select();
 });
 
-if (navigator.clipboard?.writeText) {
-  for (const button of document.querySelectorAll('[data-copy]')) button.hidden = false;
-  document.addEventListener('click', async event => {
-    const button = event.target.closest('[data-copy]');
-    if (!button || button.disabled) return;
-    const node = button.closest('.snippet').querySelector('pre code');
-    const label = button.textContent;
-    button.disabled = true;
-    try {
-      await navigator.clipboard.writeText(node.textContent);
-      button.textContent = button.dataset.done;
-    } catch {
-      const range = document.createRange();
-      range.selectNodeContents(node);
-      getSelection()?.removeAllRanges();
-      getSelection()?.addRange(range);
-    } finally {
-      setTimeout(() => { button.disabled = false; button.textContent = label; }, 1600);
-    }
-  });
-}
+activateCards(document);
+const appearance = document.querySelector('[data-theme]');
+appearance.hidden = false;
+appearance.addEventListener('click', () => {
+  const dark = document.documentElement.classList.toggle('dark');
+  try { localStorage.setItem('vitepress-theme-appearance', dark ? 'dark' : 'light'); } catch {}
+});

@@ -44,6 +44,23 @@ export function sourceFor(root, file) {
   return code;
 }
 
+export function companionFiles(root, file, code) {
+  const seen = new Set([file]), files = [];
+  function visit(source, content) {
+    for (const [, path] of content.matchAll(/\bfrom\s+["']((?:\.\.?\/)[\w./-]+)["']/g)) {
+      if (/\.\w+$/.test(path) && !path.endsWith('.te')) continue;
+      const name = join(dirname(source), path.endsWith('.te') ? path : path + '.te');
+      if (seen.has(name)) continue;
+      seen.add(name);
+      const text = sourceFor(root, name);
+      files.push({ name, code: text });
+      visit(name, text);
+    }
+  }
+  visit(file, code);
+  return files;
+}
+
 export function recipeId(file) {
   return 'use-' + file.replace(/\.te$/, '').replace(/^(?:main\/)?recipe-/, '').replaceAll('/', '-');
 }
@@ -114,7 +131,7 @@ export function readScenarios(catalog, root = defaultRoot) {
     if (record.platforms) requireValue(unique(record.platforms) && record.platforms.every(os =>
       catalog.targets.some(target => target[0] === os)), path, 'invalid platform');
     const code = sourceFor(root, record.file);
-    const example = { ...record, code, guide, id: recipeId(record.file), main: record.file.startsWith('main/') };
+    const example = { ...record, code, guide, companions: companionFiles(root, record.file, code), id: recipeId(record.file), main: record.file.startsWith('main/') };
     add(byModule, record.module, example);
     if (guide) add(byGuide, guide, example);
     all.push(example);

@@ -5,6 +5,7 @@ import { loadTestExamples } from './test-examples.mjs';
 import { loadChecks } from './check-calls.mjs';
 import { loadReaders, readerCommand, readerProgram } from './reader-report.mjs';
 import { explainIssue } from './preview-issues.mjs';
+import { callSelector, language } from './recipes.mjs';
 
 export const escape = value => String(value)
   .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
@@ -51,36 +52,47 @@ const labels = {
   },
 };
 
-export function inline(text) {
-  return text.split(/(`[^`\n]+`)/g).map((piece, index) =>
-    index % 2 ? '<code>' + escape(piece.slice(1, -1)) + '</code>' : escape(piece)).join('');
+export function inline(text, lookup) {
+  return text.split(/(`[^`\n]+`)/g).map((piece, index) => {
+    if (!(index % 2)) return escape(piece);
+    const value = piece.slice(1, -1);
+    const ref = lookup?.(value.replace(/\(\)$/, ''));
+    const code = '<code>' + escape(value) + '</code>';
+    return ref ? '<a href="' + escape(ref) + '">' + code + '</a>' : code;
+  }).join('');
 }
 
-const keywords = new Set('import export fn from let const as struct interface enum type alias async await native unsafe dyn move mut self if else for return new match true false null is never void'.split(' '));
+const keywords = new Set(('import export fn from let const as struct interface enum type alias async await native unsafe dyn move mut self ' +
+  'if else for return new match true false null is never void while in defer break continue test try catch entity pub').split(' '));
 const primitive = /^(?:int|float|bool|string|[iuf]\d+|[iu]size)$/;
 export function highlight(code, lookup) {
-  const tokens = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\/[^\n]*|\b[A-Za-z_]\w*\b|\b\d+(?:\.\d+)?\b/g;
+  const tokens = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\/[^\n]*|\/\*[\s\S]*?\*\/|\b[A-Za-z_]\w*\b|\b(?:0[xX][\da-fA-F_]+|[\d_]+(?:\.[\d_]+)?)\b|=>/g;
   let pointer = 0;
   const out = [];
   for (const { 0: token, index } of code.matchAll(tokens)) {
     out.push(escape(code.slice(pointer, index)));
     const text = escape(token);
     const ref = lookup && /^[A-Z]/.test(token) && lookup(token);
+    pointer = index + token.length;
     if (ref) out.push(`<a href="${escape(ref)}">${text}</a>`);
     else {
-      const color = /^['"]/.test(token) ? 'str' : keywords.has(token) ? 'kw'
-        : token.startsWith('//') ? 'comment' : /^[0-9]/.test(token) ? 'num'
-        : primitive.test(token) || /^[A-Z]/.test(token) ? 'type' : '';
+      const color = /^['"]/.test(token) ? 'str' : keywords.has(token) || token === '=>' ? 'kw'
+        : token.startsWith('/') ? 'comment' : /^[0-9]/.test(token) ? 'num'
+        : primitive.test(token) || /^[A-Z]/.test(token) ? 'type'
+        : code[pointer] === '(' ? 'fn' : code[index - 1] === '.' || code[pointer] === ':' ? 'prop' : '';
       out.push(color ? '<span class="te-' + color + '">' + text + '</span>' : text);
     }
-    pointer = index + token.length;
   }
   return out.join('') + escape(code.slice(pointer));
 }
 
-export function codeBlock(code, locale, title, extra = '', lookup) {
-  const t = labels[locale];
-  return `<div class="snippet"><div class="code-head"><span>${escape(title)}</span>${extra}<button type="button" data-copy data-done="${t.copied}" hidden>${t.copy}</button></div><pre class="signature" tabindex="0"><code>${highlight(code, lookup)}</code></pre></div>`;
+export function codeBlock(code, locale, title, extra = '', lookup, options = {}) {
+  const t = labels[locale], ru = locale === 'ru';
+  const fold = options.fold && code.split('\n').length > 13;
+  const download = options.file
+    ? `<button type="button" data-download="${escape(options.file)}" hidden title="${ru ? 'Скачать файл' : 'Download file'}" aria-label="${ru ? 'Скачать файл' : 'Download file'}"></button>` : '';
+  const expand = fold ? `<button hidden class="expand-code" type="button" aria-expanded="false" data-more-label="${ru ? 'Показать весь код' : 'Show more'}" data-less-label="${ru ? 'Свернуть код' : 'Show less'}">${ru ? 'Показать весь код' : 'Show more'}</button>` : '';
+  return `<div class="snippet"${fold ? ' data-fold' : ''}><div class="code-head"><span class="code-title">${escape(title)}</span>${extra}<button type="button" data-copy data-done="${t.copied}" hidden>${t.copy}</button>${download}</div><pre class="signature" tabindex="0"><code>${highlight(code, lookup)}</code></pre>${expand}</div>`;
 }
 
 export function prepare(catalog, link) {
@@ -229,61 +241,74 @@ export function previewWarning(locale, check) {
       check.target + '`' + place + '.' + reason + ' The same example passed on `main`.';
 }
 
-export function renderCall(locale, m, item, v, catalog, context) {
-  const t = labels[locale];
+export function renderCall(locale, m, item, v, catalog, context, link) {
+  const t = labels[locale], ru = locale === 'ru';
   const { plan: p, probe, note, sample, checked, readers } = context.data.get(v);
   const call = v.call;
   const lookup = context.lookup(locale, m, v);
+  const all = context.scenarios?.contracts.get(m.path)?.calls;
+  const common = all?.[item.name] ?? {};
+  const overload = all?.[callSelector(item, v)] ?? {};
+  const pick = key => language(overload[key] ?? common[key], locale);
+  const explain = s => s ? '<span class="type-hint">' + inline(s, link) + '</span>' : '';
   const type = text => '<code>' + highlight(text, lookup) + '</code>';
-  const row = (key, detail) => '<dt>' + key + '</dt><dd>' + detail + '</dd>';
+  const row = (key, detail, css = '') => '<div' + (css ? ' class="' + css + '"' : '') + '><dt>' + key + '</dt><dd>' + detail + '</dd></div>';
   const tags = [call.contract && t.contract, call.builtin && t.compiler, call.native && t.native,
     call.unsafe && t.unsafe, p.property && t.property].filter(Boolean);
   const parts = [];
   if (tags.length) parts.push('<div class="api-tags">' + tags.map(x => '<span class="api-tag">' + x + '</span>').join('') + '</div>');
-  parts.push('<p class="purpose">' + inline(note[locale]) + '</p>');
-  parts.push(codeBlock(v.signature, locale, t.signature, '', lookup));
+  parts.push('<p class="purpose">' + inline(pick('purpose') ?? note[locale], link) + '</p>');
   const details = [];
   const parameters = [...(call.ownerTypes ?? []), ...call.generics];
   if (parameters.length) details.push(row(t.generic, parameters.map(a => '<code>' + escape(a) + '</code>').join(', ')));
   for (const input of p.inputs) {
-    const name = '<code>' + escape(input.name) + '</code>';
+    const name = '<code>' + escape(input.param) + '</code>';
     const prefix = paramPrefix[input.mode];
     const param = type(prefix + (input.receiver && call.contract ? 'dyn ' : '') + input.type);
     const fallback = input.default === undefined ? '' : ' · ' + t.optional + ' <code>' + highlight(input.default) + '</code>';
     const mode = input.receiver ? t.receiver + ', ' + t[input.mode] : t[input.mode];
-    details.push(row(name, param + ' <span class="muted">' + mode + fallback + '</span>'));
+    const description = language(overload.params?.[input.param] ?? common.params?.[input.param], locale);
+    details.push(row(name, param + ' <span class="muted">' + mode + fallback + '</span>' + explain(description)));
   }
   const out = p.property && !p.property.read ? 'void' : p.result;
-  const result = type(out) + (out === 'void' ? ' ' + t.without : out === 'never' ? ' ' + t.noReturn : '');
-  details.push(row(t.returns, result));
-  if (p.wait && p.result !== p.returned) details.push(row(t.after, type(p.returned)));
+  const returns = pick('returns') ?? (out === 'void' ? t.without : out === 'never' ? t.noReturn : '');
+  const awaited = p.wait && p.result !== p.returned;
+  details.push(row(t.returns, type(out) + (!awaited ? explain(returns) : ''), 'result-row'));
+  if (awaited) details.push(row(t.after, type(p.returned) + explain(returns)));
   if (p.error) {
     details.push(row(t.ok, type(p.ok)));
-    details.push(row(t.errors, type(p.error)));
-  }
+    details.push(row(t.errors, type(p.error) + explain(pick('errors'))));
+  } else if (pick('errors')) details.push(row(t.errors, inline(pick('errors'), link)));
   parts.push('<dl class="api-types">' + details.join('') + '</dl>');
-  const imported = importFor(m, item, v);
-  const code = [imported, p.code].filter(Boolean).join('\n\n');
-  const editions = readers?.preview?.passed ? 'main · Preview' : 'main';
-  const check = checked ? '<span class="passed" title="' + escape(probe.target) + '">' + t.checked + ' · ' + editions + '</span>' : '';
   if (readers?.preview?.passed === false) {
     parts.push('<p class="warning preview-error">' + inline(previewWarning(locale, readers.preview)) + '</p>');
   }
   if (call.native || call.unsafe) parts.push('<p class="call-note">' + (call.native ? t.callbackNote : t.rawNote) + '</p>');
-  parts.push(codeBlock(code, locale, call.native ? t.callback : t.usage, check));
+  const editions = readers?.preview?.passed ? 'main · Preview' : 'main';
+  const check = checked ? '<span class="passed" title="' + escape(probe.target) + '">' + t.checked + ' · ' + editions + '</span>' : '';
+  const imported = importFor(m, item, v);
+  const code = [imported, p.code].filter(Boolean).join('\n\n');
   const hints = [p.wait && t.async, p.error && t.propagate].filter(Boolean);
-  if (hints.length) parts.push('<p class="api-origin">' + hints.join(' ') + '</p>');
+  parts.push('<div class="call-example">' + codeBlock(code, locale, call.native ? t.callback : t.usage, check) + '</div>');
   if (!checked) parts.push('<p class="warning">' + t.retry + '</p>');
   const full = checked && !call.native && typedSample(probe);
+  parts.push('<div class="call-details">');
+  parts.push('<details class="raw-signature"><summary>' + t.signature + '</summary>' +
+    codeBlock(v.signature, locale, t.signature, '', lookup) + '</details>');
   if (full) {
-    parts.push('<details class="typed"><summary>' + t.full + '</summary>' + codeBlock(readerProgram(full), locale, 'example.te', '<span class="sample-source">' + escape(readerCommand(probe.target)) + '</span>') + '</details>');
+    parts.push('<details class="typed"><summary>' + t.full + '</summary>' +
+      (hints.length ? '<p class="api-origin">' + hints.join(' ') + '</p>' : '') +
+      codeBlock(readerProgram(full), locale, 'example.te', '<span class="sample-source">' +
+      escape(readerCommand(probe.target)) + '</span>', null, { file: 'example.te' }) + '</details>');
   }
   if (sample) {
     const location = sourceLocation(sample.file, sample.line);
-    parts.push(codeBlock(sample.code, locale, t.fromTest, '<span class="sample-source">' + escape(location) + '</span>'));
+    parts.push('<details class="test-source"><summary>' + t.fromTest + '</summary>' +
+      codeBlock(sample.code, locale, t.fromTest, '<span class="sample-source">' + escape(location) + '</span>') + '</details>');
   }
   if (v.doc && v.doc.trim() !== note.en) {
     parts.push('<details class="source-note"><summary>' + t.source + '</summary><p class="api-doc" lang="en">' + inline(v.doc) + '</p></details>');
   }
+  parts.push('</div>');
   return parts.join('');
 }

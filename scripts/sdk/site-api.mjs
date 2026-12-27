@@ -8,6 +8,9 @@ import { descriptions, groupFor, groups, guideFor } from './groups.mjs';
 
 import { prepare, renderCall, escape, id, codeBlock, sourceLocation, inline } from './render-calls.mjs';
 import { explainIssue } from './preview-issues.mjs';
+import { readScenarios, language } from './recipes.mjs';
+import { kindOf, membersOf, memberId, renderType } from './render-types.mjs';
+import { scenario, scenarioIndex, relatedCases, targetTags } from './render-scenarios.mjs';
 import { importFor, isFunction, callKey, parameterNames } from './call-examples.mjs';
 export { parameterNames };
 
@@ -19,13 +22,15 @@ export const apiHref = (locale, ...parts) => href(locale, 'sdk', 'api', ...parts
 const xml = value => escape(value);
 
 const kinds = {
+  function: ['Функции', 'Functions'], method: ['Методы', 'Methods'], event: ['События', 'Events'],
   struct: ['Структуры', 'Structs'], entity: ['Сущности', 'Entities'], enum: ['Перечисления', 'Enums'],
-  type: ['Типы', 'Types'], interface: ['Интерфейсы', 'Interfaces'], function: ['Функции', 'Functions'],
-  method: ['Методы', 'Methods'], macro: ['Макросы', 'Macros'], constant: ['Константы', 'Constants'],
-  variable: ['Переменные', 'Variables'], field: ['Поля', 'Fields'], variant: ['Варианты', 'Variants'],
+  type: ['Типы', 'Types'], interface: ['Интерфейсы', 'Interfaces'], macro: ['Макросы', 'Macros'],
+  constant: ['Константы', 'Constants'], variable: ['Переменные', 'Variables'],
+  field: ['Поля', 'Fields'], variant: ['Варианты', 'Variants'],
   intrinsic: ['Встроенные объявления', 'Compiler built-ins'],
   unavailable: ['Записи каталога', 'Catalog entries'],
 };
+
 const text = {
   ru: {
     title: 'Справочник API', book: 'Книга', guides: 'Гайды SDK', modules: 'Все модули', constants: 'Все константы',
@@ -70,26 +75,10 @@ function versions(entry, locale, catalog) {
   const labels = text[locale];
   const current = catalog.revision ? labels.mainLabel + ' ' + catalog.revision.slice(0, 8) : labels.localLabel;
   const edition = entry.versions === 1 ? catalog.version : current;
-  return '<span class="api-tag">' + escape(edition) + '</span>';
+  return '<span class="api-tag" title="' + escape(edition) + '">' + (entry.versions === 1 ? 'Preview' : 'main') + '</span>';
 }
 
-function platforms(mask, catalog) {
-  if (mask === (1 << catalog.targets.length) - 1) return '';
-  const labels = [];
-  const systems = new Map();
-  catalog.targets.forEach(([os, arch, name], index) => {
-    if (!systems.has(os)) systems.set(os, []);
-    systems.get(os).push({ name, on: Boolean(mask & (1 << index)) });
-  });
-  const simple = {
-    macos: 'macOS', linux: 'Linux', windows: 'Windows', ios: 'iOS', android: 'Android', wasm: 'WebAssembly', wasi: 'WASI',
-  };
-  for (const [os, list] of systems) {
-    if (list.every(item => item.on)) labels.push(simple[os]);
-    else labels.push(...list.filter(item => item.on).map(item => item.name));
-  }
-  return labels.map(label => '<span class="api-tag">' + escape(label) + '</span>').join('');
-}
+
 
 function shell(locale, path, title, content, description) {
   const copy = text[locale];
@@ -107,6 +96,8 @@ function shell(locale, path, title, content, description) {
 <link rel="alternate" hreflang="ru" href="${escape(pathUrl('ru'))}">
 <link rel="alternate" hreflang="en" href="${escape(pathUrl('en'))}">
 <link rel="icon" href="${base.pathname}logo.svg">
+<script>try{const t=localStorage.getItem('vitepress-theme-appearance')||'dark';document.documentElement.classList.toggle('dark',t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))}catch{document.documentElement.classList.add('dark')}</script>
+<link rel="stylesheet" href="${base.pathname}${assetFolder}/cards.css">
 <link rel="stylesheet" href="${base.pathname}${assetFolder}/style.css">
 </head>
 <body>
@@ -119,6 +110,7 @@ function shell(locale, path, title, content, description) {
       ${to(copy.guides, href(locale, 'sdk'))}
       ${to('API', apiHref(locale))}
     </nav>
+    <button type="button" data-theme class="appearance" aria-label="${locale === 'ru' ? 'Сменить тему' : 'Toggle color theme'}" hidden></button>
     ${to(other.toUpperCase(), apiHref(other, ...path), ' hreflang="' + other + '" class="language"')}
   </div>
 </header>
@@ -203,28 +195,27 @@ export function variantId(module, item, variant) {
   return 'variant-' + id(item.name).slice(5) + '-' + callKey(module, item, variant);
 }
 
-function renderVariant(locale, item, variant, module, catalog, context, index) {
+function renderVariant(locale, item, variant, module, catalog, context, index, link) {
   const copy = text[locale];
   const key = variantId(module, item, variant);
-  const shape = item.variants.length > 1 ? parameterNames(variant) : null;
+  const shape = parameterNames(variant);
   const hint = shape === null ? '' : ' data-params="' + escape(shape) + '"';
   const chunks = ['<div class="api-variant" id="' + key + '"' + hint + '>'];
-  const anchor = item.variants.length > 1
-    ? '<a class="variant-link" href="#' + key + '"><code>' + escape(item.name) + '</code> · ' +
-      copy.overload + ' ' + (index + 1) + '</a>' : '';
-  const tags = versions(variant, locale, catalog) + platforms(variant.mask, catalog);
-  if (anchor || tags) chunks.push('<p class="api-tags">' + anchor + tags + '</p>');
+  const overloaded = item.variants.length > 1;
+  const params = shape === null ? '' : '(' + escape(shape.replaceAll(',', ', ')) + ')';
+  const label = '<code>' + escape(item.name) + params + '</code>';
+  const anchor = overloaded
+    ? '<a class="variant-link" href="#' + key + '">' + label + '<span class="overload">' + copy.overload + ' ' + (index + 1) + '</span></a>'
+    : '<a href="#' + id(item.name) + '">' + label + '</a>';
+  const tags = versions(variant, locale, catalog) + targetTags(locale, variant.mask, catalog);
+  chunks.push('<div class="card-heading"><h3>' + anchor + '</h3><div class="api-tags">' + tags + '</div></div>');
   if (isFunction(variant)) {
-    chunks.push(renderCall(locale, module, item, variant, catalog, context));
+    chunks.push(renderCall(locale, module, item, variant, catalog, context, link));
   } else {
-    if (variant.signature) {
-      const label = locale === 'ru' ? 'Объявление' : 'Declaration';
-      const code = codeBlock(variant.signature, locale, label, '', context.lookup(locale, module, variant));
-      chunks.push(variant.signature.length > 1800
-        ? '<details class="long-signature"><summary>' + (locale === 'ru' ? 'Полное объявление' : 'Full declaration') + '</summary>' + code + '</details>' : code);
-    }
-    if (variant.doc) chunks.push('<p class="api-doc" lang="en">' + inline(variant.doc) + '</p>');
+    const details = context.scenarios?.contracts.get(module.path)?.types?.[item.name];
+    chunks.push(renderType(locale, item, variant, key, details, context.lookup(locale, module, variant), link));
   }
+
   if (variant.replacement) {
     const [packageName, symbol] = variant.replacement;
     const actual = context.byPath.get(packageName);
@@ -255,29 +246,44 @@ function renderVariant(locale, item, variant, module, catalog, context, index) {
 }
 
 export function renderModule(locale, module, catalog, context) {
-  const copy = text[locale];
-  const langIndex = locale === 'ru' ? 0 : 1;
-  const kindGroups = new Map();
+  const copy = text[locale], ru = locale === 'ru';
+  const langIndex = ru ? 0 : 1;
+  const contracts = context.scenarios?.contracts.get(module.path);
+  const cases = context.scenarios?.byModule.get(module.path) ?? [];
+  const kindGroups = new Map(), callbacks = [];
+  const names = new Set(module.api.map(item => item.name));
+  const link = name => names.has(name) ? '#' + id(name) : undefined;
   for (const item of module.api) {
-    const kind = item.variants.find(value => value.versions & 1)?.kind ?? item.variants[0].kind;
+    const kind = kindOf(item);
     if (!Object.hasOwn(kinds, kind)) throw new Error('Unknown declaration kind ' + kind);
     if (!kindGroups.has(kind)) kindGroups.set(kind, []);
     kindGroups.get(kind).push(item);
+    for (const variant of item.variants) {
+      for (const member of membersOf(variant)) {
+        if (!member.event) continue;
+        const key = memberId(variantId(module, item, variant), member.name);
+        callbacks.push('<a href="#' + key + '"><code>' + escape(item.name + '.' + member.name) + '</code></a>');
+      }
+    }
   }
   const groupsHtml = Object.entries(kinds).filter(([kind]) => kindGroups.has(kind));
-  const toc = groupsHtml.map(([key, label]) => '<a href="#kind-' + key + '">' + escape(label[langIndex]) + '</a>').join('');
+  const toc = groupsHtml.map(([key, label]) => '<a href="#kind-' + key + '">' +
+    escape(label[langIndex]) + ' <span>' + kindGroups.get(key).length + '</span></a>').join('');
   const body = groupsHtml.map(([kind, label]) => `
 <section class="api-section" id="kind-${kind}">
-<h2>${escape(label[langIndex])}</h2>
+<h2><a href="#kind-${kind}">${escape(label[langIndex])}</a></h2>
 ${kindGroups.get(kind).map(item => `
 <article class="declaration" id="${id(item.name)}">
-<h3><a href="#${id(item.name)}"><code>${escape(item.name)}</code></a></h3>
-${item.variants.map((variant, index) => renderVariant(locale, item, variant, module, catalog, context, index)).join('')}
+${item.variants.map((v, i) => renderVariant(locale, item, v, module, catalog, context, i, link)).join('')}
+${relatedCases(locale, item, cases)}
 </article>`).join('')}
 </section>`).join('');
   const category = groupFor(module.path);
   const guide = href(locale, ...guideFor(module.path, category));
-  const sample = module.api.map(item => importExample(module, item)).find(Boolean);
+  const usage = ru ? 'Применение' : 'Usage';
+  const symbols = cases[0]?.symbols ?? [];
+  const first = symbols.map(name => module.api.find(i => i.name === name)).filter(Boolean);
+  const sample = [...first, ...module.api].map(item => importExample(module, item)).find(Boolean);
   const options = groupsHtml.map(([kind, label]) => `
 <div class="index-group">
 <a href="#kind-${kind}">${escape(label[langIndex])}</a>
@@ -287,23 +293,36 @@ ${kindGroups.get(kind).map(item => '<a data-jump href="#' + id(item.name) + '"><
 <details class="api-nav-tree" open>
 <summary>${copy.onPage}<span class="family-count">${module.api.length}</span></summary>
 <label class="local-search" hidden><input type="search" data-local data-module="${escape(module.path)}" aria-label="${copy.onPage}" placeholder="${copy.onPagePlaceholder}" spellcheck="false"></label>
-<nav aria-label="${copy.declarations}">${options}
+<nav aria-label="${copy.declarations}">
+${cases.length ? '<div class="case-group"><a href="#usage">' + usage + '</a>' + scenarioIndex(locale, cases) + '</div>' : ''}
+${options}
 <span class="muted" data-empty hidden>${copy.empty}</span>
 </nav>
 </details>
 <a class="back-top" href="#content">↑ ${copy.toIndex}</a>
 </aside>`;
+  const intro = language(contracts?.intro, locale);
   const content = `
+<div class="module-layout">${nav}<div class="api-entries sdk-cards">
 <p class="breadcrumbs"><a href="${apiHref(locale)}">${copy.title}</a> <span aria-hidden="true">/</span>
 <a href="${apiHref(locale)}#group-${category[0]}">${escape(category[langIndex + 1])}</a></p>
 <h1><code>${escape(module.path)}</code></h1>
-<div class="api-links"><a href="${guide}">${copy.guide}</a>${toc}</div>
-<p class="api-origin">${copy.targetNote} ${copy.scope} <a href="${apiHref(locale, 'compatibility')}">${copy.compatibility}</a></p>
-<div class="module-layout">${nav}<div class="api-entries">
-${sample ? '<section class="import-block">' + codeBlock(sample, locale, copy.import) + '</section>' : ''}
+${intro ? '<p class="module-intro">' + inline(intro, link) + '</p>' : ''}
+<div class="module-jump">
+${cases.length ? '<a href="#usage">' + usage + '</a>' : ''}
+<a href="#api">API</a><a class="guide-link" href="${guide}">${copy.guide}</a>
+</div>
+${cases.length ? '<div data-scenarios><h2 id="usage">' + usage + '</h2>' + cases.map(r => scenario(locale, r, link)).join('') + '</div>' : ''}
+<div data-declarations>
+<h2 id="api">API</h2>
+${sample ? '<div class="import-block">' + codeBlock(sample, locale, copy.import) + '</div>' : ''}
+<div class="api-links">${toc}</div>
+${callbacks.length ? '<details class="callback-list"><summary>' + (ru ? 'Обработчики событий' : 'Event handlers') +
+  ' · ' + callbacks.length + '</summary><div>' + callbacks.join('') + '</div></details>' : ''}
+<details class="scope-info"><summary>${ru ? 'Как читать версии и платформы' : 'Understanding versions and targets'}</summary><p>${copy.targetNote} ${copy.scope} <a href="${apiHref(locale, 'compatibility')}">${copy.compatibility}</a></p></details>
 ${body || '<p>' + escape(copy.noMembers) + '</p>'}
-</div></div>`;
-  return shell(locale, routeOf(module), module.path, content, module.path + ' · ' + copy.title);
+</div></div></div>`;
+  return shell(locale, routeOf(module), module.path, content, intro?.replaceAll('\x60', '') ?? module.path + ' · ' + copy.title);
 }
 
 function allConstants(catalog) {
@@ -420,15 +439,18 @@ export function referenceRoutes(catalog) {
 export async function renderReference(dist) {
   const catalog = await readCatalog();
   const context = prepare(catalog, apiHref);
+  context.scenarios = readScenarios(catalog);
   const output = join(dist, assetFolder);
   await mkdir(output, { recursive: true });
   const assets = join(import.meta.dirname, 'assets');
+  await copyFile(join(assets, 'cards.css'), join(output, 'cards.css'));
   await copyFile(join(assets, 'style.css'), join(output, 'style.css'));
+  await copyFile(join(assets, 'cards.mjs'), join(output, 'cards.js'));
   await copyFile(join(assets, 'search.mjs'), join(output, 'search.js'));
   await copyFile(join(assets, 'reference.mjs'), join(output, 'reference.js'));
   const search = catalog.modules.map(module => [
     module.path,
-    module.api.map(item => [item.name, item.variants[0].kind, id(item.name),
+    module.api.map(item => [item.name, kindOf(item), id(item.name),
       item.variants.map(v => [v.versions, v.mask, item.variants.length > 1 ? variantId(module, item, v) : '',
         ...(v.call ? [parameterNames(v)] : []),
         ...(context.data.get(v)?.readers?.preview?.passed === false ? [1] : [])])]),

@@ -4,6 +4,8 @@ import { site } from '../landing/src/site.mjs';
 import { book, pageLink, sdk } from '../docs/.vitepress/sections.mjs';
 import { apiHref, readCatalog, referenceRoutes, variantId, parameterNames } from './sdk/site-api.mjs';
 import { prepare } from './sdk/render-calls.mjs';
+import { kindOf } from './sdk/render-types.mjs';
+import { readScenarios } from './sdk/recipes.mjs';
 import { find } from './sdk/assets/search.mjs';
 import { isFunction } from './sdk/call-examples.mjs';
 
@@ -48,6 +50,7 @@ async function verifyLink(value, current) {
 
 const catalog = await readCatalog();
 const checks = prepare(catalog, apiHref);
+const scenarios = readScenarios(catalog);
 const failedPreview = v => checks.data.get(v)?.readers?.preview?.passed === false;
 const apiPaths = referenceRoutes(catalog).map(route => route.url);
 const searchIndex = JSON.parse(await readFile(resolve(dist, 'assets/sdk-reference/search.json'), 'utf8'));
@@ -82,7 +85,7 @@ for (const [mi, module] of catalog.modules.entries()) {
         if (isFunction(v)) assert(purpose && sig, 'Missing ' + language + ' search description for ' + item.name);
       }
     }
-    assert(indexed?.kind === item.variants[0].kind && indexed.anchor, 'Missing search entry for ' + module.path + ' ' + item.name);
+    assert(indexed?.kind === kindOf(item) && indexed.anchor, 'Missing search entry for ' + module.path + ' ' + item.name);
     if (item.variants.some(variant => variant.kind === 'constant')) constants++;
   }
   for (const locale of ['ru', 'en']) {
@@ -131,6 +134,11 @@ for (const canonical of expected) {
     fragments.set(resolve(dist, path, 'index.html'), anchors);
     assert(anchors.size === ids.length, 'Duplicate API anchor in ' + canonical);
     assert(search.every(([, , anchor]) => anchors.has(anchor)), 'Missing API anchor in ' + canonical);
+    for (const task of scenarios.byModule.get(module.path) ?? []) {
+      assert(anchors.has(task.id), 'Missing scenario in ' + canonical + '#' + task.id);
+      assert(body.indexOf('id="' + task.id + '"') < body.indexOf('id="api"'), 'Usage must precede API in ' + canonical);
+    }
+    assert(body.split('class="declaration"').length - 1 === module.api.length, 'Missing cards in ' + canonical);
     const signatures = module.api.flatMap(it => it.variants.filter(isFunction));
     const calls = signatures.length;
     const typed = signatures.filter(v => !v.call.native).length;
