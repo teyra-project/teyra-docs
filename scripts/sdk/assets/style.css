@@ -8,7 +8,7 @@
   --border: #34283f;
 }
 * { box-sizing: border-box; }
-html { scroll-padding-top: 72px; }
+html { scroll-padding-top: 1rem; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 system-ui, sans-serif; }
 a { color: var(--link); text-underline-offset: 0.19em; }
 a:focus-visible, input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
@@ -90,7 +90,8 @@ p { margin: .7rem 0; }
 .result-note { flex-basis: 100%; max-width: 85ch; font-size: .94rem; margin-top: .1rem; }
 .api-tag { overflow-wrap: anywhere; }
 .api-tags { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem; }
-.variant-link { margin-right: .35rem; font-size: .9rem; font-weight: 600; }
+.variant-link { margin-right: .35rem; font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
+.variant-link code { font-size: 1rem; color: inherit; }
 details > summary, button { cursor: pointer; }
 details > summary:focus-visible, pre:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .local-toc { position: sticky; top: 1rem; border-right: 1px solid var(--border); padding-right: 1.05rem; font-size: .88rem; }
@@ -113,6 +114,7 @@ details > summary:focus-visible, pre:focus-visible { outline: 2px solid var(--ac
 .declaration:target, .api-variant:target { background: none; }
 .declaration:target > h3, .api-variant:target { box-shadow: -3px 0 var(--accent); padding-left: .75rem; }
 .api-variant + .api-variant { margin-top: 2rem; padding-top: 1.75rem; border-top: 1px dashed var(--border); }
+.api-variant:target > .api-tags:first-child { margin-top: 0; }
 .purpose { font-size: 1.07rem; max-width: 74ch; text-wrap: pretty; overflow-wrap: anywhere; }
 p code, .api-doc code { color: var(--accent); background: var(--panel); padding: .02em .25em; border-radius: .25em; font-size: .91em; }
 .api-types { display: grid; grid-template-columns: minmax(min-content, 20%) minmax(0, 1fr); font-size: .92rem; margin-block: 1.1rem; }

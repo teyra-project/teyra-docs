@@ -92,6 +92,10 @@ for (const [language, entries] of details) {
   const connect = first('Field.bind(connect)');
   assert(bind?.[0] === 'std/forms' && connect?.[0] === 'std/forms' && bind[2] !== connect[2],
     'Wrong ' + language + ' overload for Field.bind');
+  assert(first('std/bytes#byteParts')?.[1] === 'byteParts', 'Wrong case for a function sharing a type name');
+  assert(first('std/bytes#ByteParts')?.[1] === 'ByteParts', 'Wrong case for a type sharing a function name');
+  assert(first('std/system/documents/platform/native.ios#nativeDocumentAdapter')?.[1] === 'nativeDocumentAdapter',
+    'Cannot search a platform module with a dot in its name');
   assert(first('std/text.graphemeCount')?.[1] === 'graphemeCount', 'Cannot search by module and symbol');
   assert(first('std/ui/kit/controls#CheckboxGroup.disabled bool')?.[1] === 'CheckboxGroup.disabled',
     'Cannot search for a typed field');
@@ -107,6 +111,10 @@ for (const canonical of expected) {
   const path = canonical.slice(base.href.length);
   const body = await readFile(resolve(dist, path, 'index.html'), 'utf8');
   assert(body.includes('rel="canonical" href="' + canonical + '"'), 'Canonical URL missing for ' + canonical);
+  if (/^(?:en\/)?(?:book|sdk|sdk\/api)\/$/.test(path) && catalog.revision) {
+    assert(body.includes(catalog.revision.slice(0, 8)) && body.includes(catalog.version),
+      'Page built against a different SDK snapshot at ' + canonical);
+  }
   const indexed = apiModules.get(path);
   if (indexed) {
     const { module, search } = indexed;
@@ -119,6 +127,9 @@ for (const canonical of expected) {
     for (const item of module.api) for (const v of item.variants) {
       assert(anchors.has(variantId(module, item, v)), 'Missing overload in ' + canonical + '#' + item.name);
     }
+    const variants = module.api.reduce((count, it) => count + (it.variants.length > 1 ? it.variants.length : 0), 0);
+    assert([...body.matchAll(/class="variant-link" href="#[^"]+"><code>[^<]+<\/code>/g)].length === variants,
+      'Unnamed overload links in ' + canonical);
     for (const css of ['purpose', 'api-types', 'passed']) {
       assert(body.split('class="' + css + '"').length - 1 === calls, 'Incomplete ' + css + ' in ' + canonical);
     }

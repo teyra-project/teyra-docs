@@ -1,5 +1,6 @@
 <script setup>
 import GuideDirectory from '../.vitepress/theme/GuideDirectory.vue'
+import { data } from '../.vitepress/guide-index.data.mjs'
 </script>
 
 # Книга Teyra
@@ -11,6 +12,8 @@ import GuideDirectory from '../.vitepress/theme/GuideDirectory.vue'
 <<< @/../examples/hello.te{te}
 
 Сохраните пример в `hello.te`. Команда `teyra run hello.te` выведет `Hello, Teyra!`. В следующей главе [добавим параметры и возвращаемое значение](/book/basics/).
+
+**Какая версия нужна?** Книга охватывает <code>{{ data.release }}</code> и <code>main {{ data.revision || 'local' }}</code>. В [справочнике API](/sdk/api/) выберите версию и платформу, чтобы проверить доступность конкретной перегрузки.
 
 ## С чего начать свой проект
 

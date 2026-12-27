@@ -1,5 +1,6 @@
 <script setup>
 import GuideDirectory from '../../.vitepress/theme/GuideDirectory.vue'
+import { data } from '../../.vitepress/guide-index.data.mjs'
 </script>
 
 # The Teyra Book
@@ -11,6 +12,8 @@ Teyra comes with a compiler, a standard library and development tools. Start by 
 <<< @/../examples/hello.te{te}
 
 Save this as `hello.te`. Running `teyra run hello.te` prints `Hello, Teyra!`. In the next chapter, [add parameters and a return value](/en/book/basics/).
+
+**Which version do I need?** The book covers <code>{{ data.release }}</code> and <code>main {{ data.revision || 'local' }}</code>. In the [API reference](/en/sdk/api/), choose your SDK and platform to check a specific overload.
 
 ## Choose a project
 

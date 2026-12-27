@@ -156,7 +156,7 @@ function createIndex(locale, catalog) {
   }).join('');
   const content = `
 <h1>${copy.title}</h1>
-<p class="lead">${escape(status)} <span class="api-tag">${escape(catalog.version)}</span></p>
+<p class="lead">${escape(status)} <span class="api-tag">${escape(catalog.version)}</span> <span class="api-tag">main ${escape(catalog.revision?.slice(0, 8) ?? 'local')}</span></p>
 <form class="api-search" role="search" data-sdk-search data-index="${base.pathname}${assetFolder}/search.json" data-details="${base.pathname}${assetFolder}/descriptions-${locale}.json"
  data-root="${apiHref(locale)}" data-found="${copy.filtered}" data-empty="${copy.empty}" data-failure="${escape(copy.loadFail)}">
 <label for="query">${copy.search}</label>
@@ -207,7 +207,8 @@ function renderVariant(locale, item, variant, module, catalog, context, index) {
   const hint = shape === null ? '' : ' data-params="' + escape(shape) + '"';
   const chunks = ['<div class="api-variant" id="' + key + '"' + hint + '>'];
   const anchor = item.variants.length > 1
-    ? '<a class="variant-link" href="#' + key + '">' + copy.overload + ' ' + (index + 1) + '</a>' : '';
+    ? '<a class="variant-link" href="#' + key + '"><code>' + escape(item.name) + '</code> · ' +
+      copy.overload + ' ' + (index + 1) + '</a>' : '';
   const tags = versions(variant, locale, catalog) + platforms(variant.mask, catalog);
   if (anchor || tags) chunks.push('<p class="api-tags">' + anchor + tags + '</p>');
   if (isFunction(variant)) {
