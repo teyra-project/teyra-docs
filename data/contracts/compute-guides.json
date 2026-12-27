@@ -1,0 +1,808 @@
+{
+  "std/math/stats": {
+    "calls": {
+      "mean": {
+        "returns": [
+          "Среднее арифметическое. Вклад каждого измерения пропорционален его величине, поэтому отдельная задержка заметно сдвигает результат.",
+          "Arithmetic mean. Each timing contributes its full magnitude, so a single long delay can shift the result considerably."
+        ],
+        "params": {
+          "values": [
+            "Непустой массив конечных чисел в одних единицах измерения.",
+            "A nonempty array of finite numbers in the same units."
+          ]
+        },
+        "errors": [
+          "Пустой массив, `NaN` или бесконечность дают `StatsError`.",
+          "An empty array, `NaN` or infinity yields `StatsError`."
+        ]
+      },
+      "median": {
+        "returns": [
+          "Значение в середине упорядоченной выборки. Для чётного числа элементов усредняет два центральных значения.",
+          "The middle of the ordered sample. For an even count, averages the two central values."
+        ],
+        "params": {
+          "values": [
+            "Непустой массив конечных чисел в одних единицах измерения.",
+            "A nonempty array of finite numbers in the same units."
+          ]
+        },
+        "errors": [
+          "Пустой массив, `NaN` или бесконечность дают `StatsError`.",
+          "An empty array, `NaN` or infinity yields `StatsError`."
+        ]
+      },
+      "quantile": {
+        "returns": [
+          "Сортирует копию выборки и интерполирует между соседними значениями. Исходный порядок сохраняется.",
+          "Sorts a copy and interpolates between adjacent values. Preserves the original order."
+        ],
+        "params": {
+          "values": [
+            "Непустой массив конечных чисел в одних единицах измерения.",
+            "A nonempty array of finite numbers in the same units."
+          ],
+          "probability": [
+            "Доля от `0` до `1` включительно. Для 95-го процентиля передайте `0.95`.",
+            "A fraction from `0` through `1`. Pass `0.95` for the 95th percentile."
+          ]
+        },
+        "errors": [
+          "Недопустимая вероятность даёт `InvalidProbability`. Пустые или неконечные данные отклоняются.",
+          "An invalid probability yields `InvalidProbability`. Empty or nonfinite input is rejected."
+        ]
+      },
+      "varianceSample": {
+        "returns": [
+          "Выборочная дисперсия с делителем `n - 1`. Для задержек в миллисекундах результат измеряется в квадратных миллисекундах.",
+          "Sample variance with divisor `n - 1`. With latencies in milliseconds, the result is in squared milliseconds."
+        ],
+        "params": {
+          "values": [
+            "Как минимум два конечных измерения.",
+            "At least two finite observations."
+          ]
+        },
+        "errors": [
+          "Для одного наблюдения делитель равен нулю и функция возвращает `Err`.",
+          "A single observation gives a zero divisor and the function returns `Err`."
+        ]
+      }
+    },
+    "intro": [
+      "Оценивайте типичное время ответа по медиане и медленные запросы по верхним квантилям. Для нескольких вероятностей сразу используйте `quantiles`.",
+      "Use the median for typical latency and high quantiles for slow requests. Use `quantiles` for several probabilities at once."
+    ]
+  },
+  "std/math/linalg": {
+    "calls": {
+      "Vector.fromArray": {
+        "returns": [
+          "Создаёт вектор с собственной копией значений в исходном порядке.",
+          "Creates a vector with its own copy of the values in their original order."
+        ],
+        "params": {
+          "values": [
+            "Непустой массив конечных чисел в одних единицах измерения.",
+            "A nonempty array of finite numbers in the same units."
+          ]
+        },
+        "errors": [
+          "Пустой массив, `NaN` или бесконечность дают `LinearAlgebraError`.",
+          "An empty array, `NaN` or infinity yields `LinearAlgebraError`."
+        ]
+      },
+      "Vector.toArray": {
+        "returns": [
+          "Копия координат вектора. Её можно изменять независимо от вектора.",
+          "A copy of the vector coordinates. You can modify it independently of the vector."
+        ]
+      },
+      "Matrix.fromRows": {
+        "returns": [
+          "Создаёт матрицу из плоской последовательности строк. Элемент с индексами `i, j` берётся из `values[i * columns + j]`.",
+          "Builds a matrix from flattened rows. Entry `i, j` comes from `values[i * columns + j]`."
+        ],
+        "params": {
+          "rows": [
+            "Число строк системы, больше нуля.",
+            "Number of rows, greater than zero."
+          ],
+          "columns": [
+            "Число коэффициентов в каждой строке, больше нуля.",
+            "Number of coefficients per row, greater than zero."
+          ],
+          "values": [
+            "Ровно `rows * columns` конечных чисел в порядке строк.",
+            "Exactly `rows * columns` finite numbers in row-major order."
+          ]
+        },
+        "errors": [
+          "Несовпадение формы и числа элементов, неконечные значения или превышение лимита размера дают `Err`.",
+          "Inconsistent shape, nonfinite values or exceeding the size limit yields `Err`."
+        ]
+      },
+      "Matrix.solve": {
+        "returns": [
+          "Решает `Ax = b` и возвращает вектор `x`. Матрица `A` остаётся доступна для проверки через `mulVector`.",
+          "Solves `Ax = b` and returns vector `x`. Matrix `A` remains available for verification with `mulVector`."
+        ],
+        "params": {
+          "rightHandSide": [
+            "Вектор `b` с одним значением для каждой строки матрицы.",
+            "Vector `b` with one value per matrix row."
+          ]
+        },
+        "errors": [
+          "Нужна квадратная невырожденная матрица. Неверная длина правой части или вырожденная система дают `Err`.",
+          "Requires a square nonsingular matrix. A mismatched right-hand side or singular system yields `Err`."
+        ]
+      },
+      "Matrix.mulVector": {
+        "returns": [
+          "Возвращает вектор скалярных произведений строк матрицы с входным вектором.",
+          "Returns the vector of dot products of the matrix rows with the input vector."
+        ],
+        "params": {
+          "vector": [
+            "По одной координате на столбец матрицы.",
+            "One coordinate per matrix column."
+          ]
+        },
+        "errors": [
+          "Несовпадение длины вектора с числом столбцов даёт ошибку размерности.",
+          "When vector length differs from the column count, the operation returns a dimension error."
+        ]
+      }
+    },
+    "intro": [
+      "Соберите матрицу из строк, решите линейную систему и проверьте решение умножением на исходную матрицу.",
+      "Build a matrix from rows, solve a linear system and verify the solution by multiplying by the original matrix."
+    ]
+  },
+  "std/math/fft": {
+    "calls": {
+      "rfft": {
+        "returns": [
+          "Вычисляет спектр вещественного сигнала. Для `n` отсчётов возвращает `floor(n / 2) + 1` комплексных коэффициентов.",
+          "Computes a real signal’s spectrum. For `n` samples, returns `floor(n / 2) + 1` complex coefficients."
+        ],
+        "params": {
+          "input": [
+            "Вещественные отсчёты в порядке времени.",
+            "Real samples in time order."
+          ]
+        },
+        "errors": [
+          "Пустой сигнал, неконечные значения или превышение ограничений FFT дают `FftError`.",
+          "Empty input, nonfinite values or exceeding FFT limits yields `FftError`."
+        ]
+      },
+      "magnitude": {
+        "returns": [
+          "Модули коэффициентов в исходном порядке. Для обратного преобразования сохраните сам спектр с информацией о фазе.",
+          "Coefficient magnitudes in input order. Keep the original spectrum with phase information for inversion."
+        ],
+        "params": {
+          "spectrum": [
+            "Комплексные значения спектра, например результат `rfft`.",
+            "Complex frequency values such as the result of `rfft`."
+          ]
+        }
+      },
+      "irfft": {
+        "returns": [
+          "Восстанавливает вещественные отсчёты из одностороннего комплексного спектра.",
+          "Recovers real samples from a one-sided complex spectrum."
+        ],
+        "params": {
+          "spectrum": [
+            "Комплексные коэффициенты `rfft` с сохранённой фазой.",
+            "Complex `rfft` coefficients with phase intact."
+          ],
+          "length": [
+            "Положительная длина исходного сигнала в отсчётах.",
+            "Positive sample count of the original signal."
+          ]
+        },
+        "errors": [
+          "Если число коэффициентов отличается от `floor(length / 2) + 1`, возвращает `InvalidLength`.",
+          "Returns `InvalidLength` when the coefficient count differs from `floor(length / 2) + 1`."
+        ]
+      }
+    },
+    "intro": [
+      "Преобразуйте сигнал во временной области в спектр и обратно. Сохраните исходное число отсчётов, чтобы однозначно восстановить длину сигнала.",
+      "Transform a time-domain signal into its spectrum and back. Keep the original sample count to unambiguously recover the signal length."
+    ]
+  },
+  "std/math/decimal": {
+    "calls": {
+      "Decimal.money": {
+        "returns": [
+          "Создаёт сумму с двумя знаками после разделителя. Значение `100` соответствует `1.00`.",
+          "Creates an amount with two decimal places. An input of `100` represents `1.00`."
+        ],
+        "params": {
+          "minorUnits": [
+            "Целое число сотых долей денежной единицы.",
+            "Integer number of hundredths of a currency unit."
+          ]
+        }
+      },
+      "Decimal.divInt": {
+        "returns": [
+          "Делит на целое число и округляет результат до указанного масштаба.",
+          "Divides by an integer and rounds the result to the requested scale."
+        ],
+        "params": {
+          "divisor": [
+            "Ненулевой целый делитель.",
+            "Nonzero integer divisor."
+          ],
+          "targetScale": [
+            "Количество знаков после десятичной точки от `0` до `18`.",
+            "Decimal places from `0` through `18`."
+          ],
+          "mode": [
+            "Правило округления. `HalfEven` на точной середине выбирает ближайшее чётное последнее число.",
+            "Rounding policy. `HalfEven` resolves exact ties by choosing an even final digit."
+          ]
+        },
+        "errors": [
+          "Нулевой делитель, недопустимый масштаб или переполнение дают `Err`.",
+          "A zero divisor, invalid scale or overflow yields `Err`."
+        ]
+      },
+      "Decimal.mulInt": {
+        "returns": [
+          "Умножает на целое, сохраняя масштаб. Подходит для вычисления суммы по цене и количеству.",
+          "Multiplies by an integer, preserving scale. Use it for a unit price times a quantity."
+        ],
+        "params": {
+          "factor": [
+            "Целый множитель, например число единиц товара.",
+            "Integer multiplier such as an item count."
+          ]
+        },
+        "errors": [
+          "При выходе результата за пределы представимого диапазона возвращает `DecimalError`.",
+          "Returns `DecimalError` if the result exceeds the representable range."
+        ]
+      },
+      "Decimal.allocate": {
+        "returns": [
+          "Распределяет сумму в пропорции весов с сохранением масштаба. Остаток выдаётся по одной минимальной единице, начиная с первых долей.",
+          "Splits the amount by weight and preserves its scale. Leftover minor units go to the earliest shares, one at a time."
+        ],
+        "params": {
+          "weights": [
+            "От `1` до `4096` неотрицательных целых весов с ненулевой суммой. Для равных долей задайте одинаковые веса.",
+            "From `1` to `4096` nonnegative integer weights with a positive total. Use equal weights for equal shares."
+          ]
+        },
+        "errors": [
+          "Недопустимые веса, нулевая сумма весов или переполнение дают `Err`.",
+          "Invalid weights, a zero total or overflow yields `Err`."
+        ]
+      },
+      "Decimal.add": {
+        "returns": [
+          "Согласует масштабы и возвращает точную сумму двух значений.",
+          "Aligns the scales and returns the exact sum of both values."
+        ],
+        "params": {
+          "other": [
+            "Вторая десятичная величина. Допускается другой масштаб.",
+            "The other decimal number. Its scale may differ."
+          ]
+        },
+        "errors": [
+          "При выходе результата за пределы представимого диапазона возвращает `DecimalError`.",
+          "Returns `DecimalError` if the result exceeds the representable range."
+        ]
+      },
+      "Decimal.equals": {
+        "returns": [
+          "Проверяет числовое равенство. Например, `1.0` и `1.00` равны.",
+          "Checks numeric equality. For example, `1.0` and `1.00` compare equal."
+        ],
+        "params": {
+          "other": [
+            "Вторая десятичная величина. Допускается другой масштаб.",
+            "The other decimal number. Its scale may differ."
+          ]
+        }
+      },
+      "Decimal.toString": {
+        "returns": [
+          "Строка с десятичной точкой и сохранённым масштабом. При масштабе `2` целая единица выводится как `1.00`.",
+          "String representation preserving the scale and using a decimal point. With scale `2`, one unit renders as `1.00`."
+        ]
+      }
+    },
+    "intro": [
+      "Считайте в десятичных единицах. При делении задавайте точность явно, а для распределения остатка между получателями используйте `allocate`.",
+      "Compute in decimal units. Choose precision explicitly for division and use `allocate` to distribute remainders across recipients."
+    ]
+  },
+  "std/geo": {
+    "calls": {
+      "position": {
+        "returns": [
+          "Создаёт позицию без высоты. Для высоты используйте `positionWithAltitude`.",
+          "Creates a position without altitude. Use `positionWithAltitude` to include it."
+        ],
+        "params": {
+          "longitude": [
+            "Долгота в градусах от `-180` до `180`.",
+            "Longitude in degrees from `-180` to `180`."
+          ],
+          "latitude": [
+            "Широта в градусах от `-90` до `90`.",
+            "Latitude in degrees from `-90` to `90`."
+          ]
+        },
+        "errors": [
+          "Неконечные координаты или выход за диапазон дают `GeoJsonError`.",
+          "Nonfinite coordinates or out-of-range values yield `GeoJsonError`."
+        ]
+      },
+      "GeoPosition.distanceTo": {
+        "returns": [
+          "Расстояние по дуге большого круга в метрах. Высота точек в расчёт не входит.",
+          "Great-circle distance in metres. The calculation ignores altitude."
+        ],
+        "params": {
+          "other": [
+            "Вторая точка маршрута.",
+            "The second position on the route."
+          ]
+        },
+        "errors": [
+          "Обе позиции должны содержать допустимые координаты.",
+          "Both positions must have valid coordinates."
+        ]
+      },
+      "parseGeometry": {
+        "returns": [
+          "Проверяет и возвращает геометрию, готовую для вычисления границ и проверки попадания.",
+          "Validates a geometry for bounds and containment operations."
+        ],
+        "params": {
+          "text": [
+            "Строка GeoJSON с `type` и `coordinates`, например объект `Polygon`.",
+            "A GeoJSON string with `type` and `coordinates`, such as a `Polygon` object."
+          ]
+        },
+        "errors": [
+          "Повреждённый JSON, неверные координаты и неподдерживаемые формы, включая `GeometryCollection`, дают `Err`.",
+          "Malformed JSON, invalid coordinates and unsupported shapes including `GeometryCollection` yield `Err`."
+        ]
+      },
+      "GeoGeometry.bounds": {
+        "returns": [
+          "Вычисляет прямоугольник, охватывающий все точки. Используйте его для быстрой проверки перед анализом формы.",
+          "Computes the box enclosing every coordinate. Use it to eliminate distant points before testing the shape."
+        ],
+        "errors": [
+          "Сначала проверяет геометрию. Если она неверна, возвращает `GeoJsonError`.",
+          "Validates the geometry first. Invalid input returns `GeoJsonError`."
+        ]
+      },
+      "GeoBounds.contains": {
+        "returns": [
+          "Проверяет координаты по границам прямоугольника. Внутренние кольца полигона учитывает `pointInGeometry`.",
+          "Checks coordinates against the bounding box. Use `pointInGeometry` to account for polygon holes."
+        ],
+        "params": {
+          "point": [
+            "Проверяемая позиция в порядке долгота, широта.",
+            "The position to test, with longitude first and latitude second."
+          ]
+        }
+      },
+      "pointInGeometry": {
+        "returns": [
+          "Проверяет принадлежность точке, линии или полигону. Граница полигона входит в область, внутренность отверстия исключена.",
+          "Checks membership in a point, line or polygon. Polygon boundaries are included and hole interiors are excluded."
+        ],
+        "params": {
+          "point": [
+            "Проверяемая позиция в порядке долгота, широта.",
+            "The position to test, with longitude first and latitude second."
+          ],
+          "geometry": [
+            "Предварительно проверенная геометрия, например результат `parseGeometry`.",
+            "A validated geometry such as the result of `parseGeometry`."
+          ]
+        }
+      },
+      "simplifyLineString": {
+        "returns": [
+          "Удаляет промежуточные точки по алгоритму Дугласа — Пекера, сохраняя оба конца линии.",
+          "Removes intermediate points using Douglas–Peucker simplification while keeping both endpoints."
+        ],
+        "params": {
+          "points": [
+            "Как минимум две позиции по порядку движения.",
+            "At least two positions in route order."
+          ],
+          "tolerance": [
+            "Допустимое отклонение в градусах. Передайте `0`, чтобы сохранить все точки.",
+            "Maximum deviation in degrees. Pass `0` to keep every point."
+          ]
+        },
+        "errors": [
+          "Недостаточно точек, отрицательный или неконечный допуск дают `Err`.",
+          "Too few points, a negative tolerance or a nonfinite tolerance yields `Err`."
+        ]
+      }
+    },
+    "intro": [
+      "Работайте с точками, линиями и полигонами GeoJSON. Для расстояния SDK использует сферическую модель Земли, для проверки попадания и упрощения линии — плоскость долготы и широты.",
+      "Work with GeoJSON points, lines and polygons. Distance uses a spherical Earth model. Containment and line simplification use the longitude–latitude plane."
+    ]
+  },
+  "std/search": {
+    "calls": {
+      "defaultLimits": {
+        "returns": [
+          "Стандартные ограничения размера индекса, запросов и объёма работы. Измените нужные поля до создания индекса.",
+          "Default bounds on index size, queries and work. Adjust individual fields before creating an index."
+        ]
+      },
+      "levenshtein": {
+        "returns": [
+          "Число вставок, удалений и замен кодовых единиц UTF-16. Если расстояние больше порога, результат равен `maxDistance + 1`.",
+          "Counts insertions, deletions and substitutions of UTF-16 code units. Distances above the threshold return `maxDistance + 1`."
+        ],
+        "params": {
+          "first": [
+            "Исходная строка.",
+            "Source string."
+          ],
+          "second": [
+            "Строка для сравнения.",
+            "Comparison string."
+          ],
+          "maxDistance": [
+            "Порог от `0` до `4` включительно.",
+            "Threshold from `0` through `4`."
+          ]
+        },
+        "errors": [
+          "Недопустимый порог или слишком длинная строка дают `SearchError`.",
+          "An invalid threshold or oversized input yields `SearchError`."
+        ]
+      },
+      "FullTextIndex.make": {
+        "returns": [
+          "Создаёт пустой индекс с ограничением памяти и числа поисковых операций.",
+          "Creates an empty index with limits on storage and search work."
+        ],
+        "params": {
+          "limits": [
+            "Бюджеты документов, запросов и совпадений из `defaultLimits()` или собственной конфигурации.",
+            "Document, query and match budgets from `defaultLimits()` or a custom configuration."
+          ]
+        },
+        "errors": [
+          "Несогласованные или недопустимые ограничения отклоняются до индексации.",
+          "Inconsistent or invalid limits are rejected before indexing."
+        ]
+      },
+      "FullTextIndex.insert": {
+        "returns": [
+          "Добавляет документ или обновляет текст уже известного идентификатора. Индекс приводит текст к нижнему регистру.",
+          "Adds a document or updates the text for an existing ID. The index lowercases the text."
+        ],
+        "params": {
+          "id": [
+            "Стабильный ключ записи, доступный затем в поле `document` совпадения.",
+            "Stable record key returned in the `document` field of a hit."
+          ],
+          "text": [
+            "Текст, по которому нужно искать запись.",
+            "Searchable text for the record."
+          ]
+        },
+        "errors": [
+          "Перед записью проверяются размер документа, лимит записей и затраты на обновление индекса.",
+          "The document size, index capacity and update work budget are checked before insertion."
+        ]
+      },
+      "FullTextIndex.search": {
+        "returns": [
+          "Возвращает совпадения с идентификаторами документов. Пустой список означает, что подходящих записей нет.",
+          "Returns hits with document IDs. An empty list means no records matched."
+        ],
+        "params": {
+          "query": [
+            "Задайте `phrase` для порядка слов или `terms` для отдельных слов. `fuzzy` разрешает ограниченное число правок.",
+            "Set `phrase` for word order or `terms` for individual terms. `fuzzy` permits a bounded edit count."
+          ]
+        },
+        "errors": [
+          "Лимит результатов должен быть от `1` до `maxResults`, допустимая опечатка — от `0` до `maxFuzzyDistance`.",
+          "The result limit must be between `1` and `maxResults`, and the edit budget between `0` and `maxFuzzyDistance`."
+        ]
+      }
+    },
+    "intro": [
+      "Индексируйте записи по числовым идентификаторам. Поиск поддерживает слова, фразы и ограниченное расстояние редактирования для опечаток.",
+      "Index records by numeric ID. Search for terms or phrases, and set a bounded edit distance to allow typos."
+    ]
+  },
+  "std/gpu": {
+    "calls": {
+      "Gpu.open": {
+        "returns": [
+          "Открывает графическое устройство. Один экземпляр можно использовать в нескольких кадрах и вычислительных проходах.",
+          "Opens a graphics device. Reuse it across frames and compute passes."
+        ],
+        "params": {
+          "options": [
+            "`selection` задаёт способ выбора, а `requirements` перечисляет обязательные возможности, например вычисления и буферы хранения.",
+            "`selection` controls device selection and `requirements` lists mandatory features such as compute and storage buffers."
+          ]
+        },
+        "errors": [
+          "Если обязательный провайдер или возможность недоступны, открытие возвращает `Err`.",
+          "Opening fails when a required backend or capability is unavailable."
+        ]
+      },
+      "Gpu.createBuffer": {
+        "returns": [
+          "Выделяет буфер данных на текущем устройстве. Сохраните его для последующих проходов.",
+          "Allocates a data buffer on the current device. Keep it for subsequent passes."
+        ],
+        "params": {
+          "desc": [
+            "Размер в байтах и разрешённые операции. Для чтения и записи с CPU задайте `MapRead` и `MapWrite`, для доступа из ядра добавьте `Storage`.",
+            "Size in bytes and permitted usage. Set `MapRead` and `MapWrite` for CPU access and add `Storage` for compute kernels."
+          ]
+        },
+        "errors": [
+          "Недопустимый размер или неподдерживаемое устройство возвращают `GpuError`.",
+          "Invalid size or an unsupported device yields `GpuError`."
+        ]
+      },
+      "Gpu.createTexture": {
+        "returns": [
+          "Создаёт текстуру с указанными размерами, форматом и назначением.",
+          "Creates a texture with the requested dimensions, format and usage."
+        ],
+        "params": {
+          "desc": [
+            "Для отрисовки с последующим чтением включите `ColorAttachment` и `CopySource`. Ширина и высота задаются в пикселях.",
+            "Enable `ColorAttachment` and `CopySource` for rendering followed by readback. Width and height are in pixels."
+          ]
+        },
+        "errors": [
+          "Недопустимые размеры или несовместимый формат дают `Err`.",
+          "Invalid dimensions or an incompatible format yield `Err`."
+        ]
+      },
+      "Gpu.createShader": {
+        "returns": [
+          "Загружает программу из пакета артефактов для выбранного устройства.",
+          "Loads a program from a bundle of artifacts for the selected device."
+        ],
+        "params": {
+          "bundle": [
+            "Байты пакета с реализацией нужной стадии и именем точки входа для текущего провайдера.",
+            "Bundle bytes with an implementation of the required stage and an entry point for the active backend."
+          ]
+        },
+        "errors": [
+          "Повреждённый пакет или отсутствие совместимого артефакта дают `GpuError`.",
+          "A malformed bundle or missing compatible artifact yields `GpuError`."
+        ]
+      },
+      "Gpu.createPipeline": {
+        "returns": [
+          "Создаёт конвейер с заданной схемой ресурсов. Переиспользуйте его между проходами.",
+          "Creates a pipeline with a declared resource layout. Reuse it between passes."
+        ],
+        "params": {
+          "desc": [
+            "Для вычислений укажите `Compute`, созданную программу и номера слотов, совпадающие с кодом ядра.",
+            "For computation, specify `Compute`, the shader and slot numbers matching the kernel."
+          ]
+        },
+        "errors": [
+          "Недействительный или уже закрытый ресурс возвращает `GpuError`.",
+          "An invalid or closed resource yields `GpuError`."
+        ]
+      },
+      "Gpu.createBindGroup": {
+        "returns": [
+          "Готовит набор ресурсов, который можно подключить перед запуском вычислений.",
+          "Prepares the resources to bind before dispatching a computation."
+        ],
+        "params": {
+          "bindings": [
+            "Для каждого слота задайте тип, доступ и ресурс того же устройства. Размер диапазона буфера указывается в байтах.",
+            "For each slot, specify the kind, access and a resource on the same device. Buffer range sizes are in bytes."
+          ]
+        },
+        "errors": [
+          "Недопустимый диапазон или устаревший ресурс делают привязку непригодной.",
+          "An invalid range or stale resource makes a binding unusable."
+        ]
+      },
+      "Gpu.createRenderPass": {
+        "returns": [
+          "Сохраняет правила подготовки и сохранения вложений прохода отрисовки.",
+          "Defines how a render pass loads and stores attachments."
+        ],
+        "params": {
+          "desc": [
+            "Для очистки задайте `load = Clear` и цвет. Для чтения результата после прохода сохраните его через `store = Store`.",
+            "Set `load = Clear` and a clear color to clear the target. Use `store = Store` to retain the result for readback."
+          ]
+        },
+        "errors": [
+          "Недействительный или уже закрытый ресурс возвращает `GpuError`.",
+          "An invalid or closed resource yields `GpuError`."
+        ]
+      },
+      "Gpu.beginCommandBuffer": {
+        "returns": [
+          "Начинает запись команд текущего устройства. Завершите все открытые проходы до `finish()`.",
+          "Starts recording commands for the current device. Close every open pass before `finish()`."
+        ],
+        "errors": [
+          "Недействительный или уже закрытый ресурс возвращает `GpuError`.",
+          "An invalid or closed resource yields `GpuError`."
+        ]
+      },
+      "GpuCommandBuffer.beginRenderPass": {
+        "returns": [
+          "Начинает проход отрисовки. Для простой очистки можно завершить его без рисования фигур.",
+          "Starts a render pass. For a simple clear, end the pass without drawing any geometry."
+        ],
+        "params": {
+          "pass": [
+            "Правила загрузки и сохранения цвета для этого прохода.",
+            "Color load and store rules for the pass."
+          ],
+          "target": [
+            "Текстура с совместимым форматом и назначением `ColorAttachment`.",
+            "A texture with a compatible format and `ColorAttachment` usage."
+          ]
+        },
+        "errors": [
+          "Нельзя вложить один проход в другой или использовать несовместимую цель.",
+          "Nested passes and incompatible targets are rejected."
+        ]
+      },
+      "GpuCommandBuffer.endRenderPass": {
+        "returns": [
+          "Заканчивает текущий проход. Теперь можно открыть следующий проход или вызвать `finish()`.",
+          "Ends the active render pass. You can now open another pass or call `finish()`."
+        ],
+        "errors": [
+          "При отсутствии активного прохода отрисовки возвращает `Err`.",
+          "Returns `Err` when no render pass is active."
+        ]
+      },
+      "GpuCommandBuffer.dispatch": {
+        "returns": [
+          "Записывает запуск вычислительных групп. Сначала откройте вычислительный проход и вызовите `setPipeline`.",
+          "Records a dispatch of compute groups. Begin a compute pass and call `setPipeline` first."
+        ],
+        "params": {
+          "x": [
+            "Число групп по оси X, минимум `1`.",
+            "Group count along X, at least `1`."
+          ],
+          "y": [
+            "Число групп по оси Y. Для линейного массива укажите `1`.",
+            "Group count along Y. Use `1` for a linear array."
+          ],
+          "z": [
+            "Число групп по оси Z. Для одно- и двумерных задач укажите `1`.",
+            "Group count along Z. Use `1` for one- or two-dimensional work."
+          ]
+        },
+        "errors": [
+          "Нулевая размерность, отсутствие конвейера или вызов вне вычислительного прохода дают `Err`.",
+          "A zero dimension, missing pipeline or dispatch outside a compute pass yields `Err`."
+        ]
+      },
+      "GpuCommandBuffer.finish": {
+        "returns": [
+          "Передаёт записанные команды провайдеру и возвращает `GpuFence` для ожидания результата.",
+          "Submits recorded commands to the backend and returns a `GpuFence` for synchronization."
+        ],
+        "errors": [
+          "Если проход ещё открыт, завершите его перед отправкой команд.",
+          "Any open pass must be ended before submission."
+        ]
+      },
+      "GpuBuffer.write": {
+        "returns": [
+          "Копирует входные байты в выделенный диапазон буфера.",
+          "Copies the input bytes into a range of the buffer."
+        ],
+        "params": {
+          "offset": [
+            "Смещение в байтах от начала буфера, начиная с `0`.",
+            "Byte offset from the beginning of the buffer, starting at `0`."
+          ],
+          "bytes": [
+            "Данные для записи. Размер массива и смещение вместе не должны превышать размер буфера.",
+            "Bytes to write. The array length plus offset must fit in the buffer."
+          ]
+        },
+        "errors": [
+          "Для записи нужен `MapWrite`. Выход за границы отклоняется до обращения к устройству.",
+          "Writes require `MapWrite`. Out-of-bounds ranges are rejected before device access."
+        ]
+      },
+      "GpuBuffer.read": {
+        "returns": [
+          "Копирует указанный диапазон буфера в память CPU.",
+          "Copies a buffer range into CPU memory."
+        ],
+        "params": {
+          "offset": [
+            "Смещение в байтах от начала буфера, начиная с `0`.",
+            "Byte offset from the beginning of the buffer, starting at `0`."
+          ],
+          "size": [
+            "Количество байтов для чтения.",
+            "Number of bytes to read."
+          ]
+        },
+        "errors": [
+          "Нужны `MapRead` и допустимые границы. Незавершённые команды на устройстве дают `NotReady`.",
+          "Requires `MapRead` and an in-bounds range. Pending device work yields `NotReady`."
+        ]
+      },
+      "GpuTexture.read": {
+        "returns": [
+          "Копирует пиксели выбранного уровня и слоя в массив байтов. Для `Rgba8Unorm` один пиксель занимает четыре байта.",
+          "Copies pixels from a mip level and layer into a byte array. Each `Rgba8Unorm` pixel occupies four bytes."
+        ],
+        "params": {
+          "mip": [
+            "Индекс уровня детализации. Исходное разрешение имеет индекс `0`.",
+            "Mip level index. The original resolution is level `0`."
+          ],
+          "layer": [
+            "Индекс слоя массива. Для одиночной текстуры укажите `0`.",
+            "Array layer index. Pass `0` for a single texture."
+          ]
+        },
+        "errors": [
+          "Нужно назначение `CopySource`. До завершения работы устройства чтение даёт `NotReady`.",
+          "Requires `CopySource` usage. Reading before device completion yields `NotReady`."
+        ]
+      },
+      "GpuFence.wait": {
+        "returns": [
+          "Ждёт завершения переданных команд. При успехе возвращает `Ok(true)`.",
+          "Waits for submitted work to complete. Returns `Ok(true)` on success."
+        ],
+        "params": {
+          "timeoutNanos": [
+            "Предел ожидания в наносекундах. `1_000_000_000` соответствует одной секунде.",
+            "Wait limit in nanoseconds. `1_000_000_000` equals one second."
+          ]
+        },
+        "errors": [
+          "Если время истекло, возвращает `GpuError` с видом `Timeout`. До подтверждения готовности не читайте результат.",
+          "When the wait expires, returns a `GpuError` of kind `Timeout`. Wait for confirmed completion before readback."
+        ]
+      }
+    },
+    "intro": [
+      "Выберите устройство по возможностям, создайте ресурсы и запишите команды. Перед чтением на CPU дождитесь завершения работы GPU через `GpuFence`.",
+      "Choose a device by capability, create resources and record commands. Wait for GPU completion through `GpuFence` before reading on the CPU."
+    ]
+  }
+}
