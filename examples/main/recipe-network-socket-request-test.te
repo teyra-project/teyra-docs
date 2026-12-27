@@ -1,0 +1,19 @@
+import { Request } from "std/net";
+import { connectWebSocketAsync } from "std/net/websocket";
+import { expect } from "std/testing";
+
+test "tell a request error from a server rejection" {
+    const request = Request.make("POST", "wss://notes.example/events")
+        .withHeader("X-Client", "notes");
+
+    match await connectWebSocketAsync(&request) {
+        Ok(socket) => {
+            socket.abort();
+            panic("Expected a GET-only upgrade");
+        },
+        Err(error) => {
+            expect(error.status).toBe(0);
+            expect(error.message.includes("GET")).toBeTrue();
+        },
+    }
+}

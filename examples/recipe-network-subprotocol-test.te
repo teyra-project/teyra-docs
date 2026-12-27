@@ -1,0 +1,25 @@
+import { HttpRequest, RequestParser } from "std/http1_request";
+import { buildClientHandshake, buildServerHandshake } from "std/net/websocket";
+import { expect } from "std/testing";
+import { utf8 } from "std/text";
+
+test "the server picks the first supported protocol the client offered" {
+    // Use a fixed nonce only in this offline test.
+    const nonce = utf8("0123456789abcdef")?;
+    const offered = ["notes.v1", "notes.v2"];
+    const hello = buildClientHandshake("notes.example", "/sync", &nonce, &offered)?;
+
+    let parser = RequestParser.default();
+    parser.feed(utf8(&hello.requestHead)?)?;
+    const request = match parser.next()? {
+        value: HttpRequest => value,
+        null => panic("Incomplete upgrade request"),
+    };
+
+    const preferred = ["notes.v2", "notes.v1"];
+    const reply = buildServerHandshake(&request, &preferred)?;
+    expect(reply.selectedProtocol ?? "").toBe("notes.v2");
+
+    const other = buildServerHandshake(&request, ["text.v1"])?;
+    expect(other.selectedProtocol == null).toBeTrue();
+}

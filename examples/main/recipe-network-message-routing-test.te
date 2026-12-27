@@ -1,0 +1,37 @@
+import { MessageOptions, messagePool, on } from "std/net/messages";
+import { Message, Opcode } from "std/net/websocket";
+import { event, reaction, store } from "std/reactivity";
+import { expect } from "std/testing";
+
+test "handle custom JSON envelopes, unknown events and binary attachments" {
+    const titles = event<string>();
+    const title = store("");
+    const unknown = store("");
+    const size = store(0);
+    const options = new MessageOptions { eventKey: "kind", dataKey: "payload" };
+    const pool = messagePool([on("rename", titles)], options);
+
+    const renamed = reaction(titles, value => {
+        title.value = value;
+    });
+    const missed = reaction(pool.unmatched, packet => {
+        unknown.value = packet.event;
+    });
+    const attached = reaction(pool.binary, bytes => {
+        size.value = bytes.length;
+    });
+    defer {
+        renamed.stop();
+        missed.stop();
+        attached.stop();
+    }
+
+    pool.dispatch("{\"kind\":\"rename\",\"payload\":\"Orbit\"}")?;
+    pool.dispatch("{\"kind\":\"archive\",\"payload\":7}")?;
+    const file = new Message { opcode: Opcode.Binary, payload: [u8(0), u8(255)] };
+    pool.dispatch(&file)?;
+
+    expect(title.value).toBe("Orbit");
+    expect(unknown.value).toBe("archive");
+    expect(size.value).toBe(2);
+}

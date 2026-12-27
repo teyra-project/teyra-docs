@@ -251,7 +251,173 @@
     "intro": [
       "Соберите HTTP-запрос, выберите чтение текста, байтов или потока событий и отдельно обработайте статус ответа. Если размер данных заранее неизвестен, задайте предел до загрузки.",
       "Build an HTTP request, choose text, bytes or an event stream, then handle the response status separately. For an unknown body size, set a limit before downloading."
-    ]
+    ],
+    "types": {
+      "Header": {
+        "description": [
+          "Одно поле HTTP-заголовка. Для нескольких одноимённых значений храните несколько элементов массива.",
+          "A single HTTP header field. Represent repeated values with separate array elements."
+        ],
+        "members": {
+          "name": [
+            "Имя без двоеточия, например `Content-Type`.",
+            "Name without the colon, such as `Content-Type`."
+          ],
+          "value": [
+            "Только значение, например `application/json`.",
+            "Value only, such as `application/json`."
+          ]
+        }
+      },
+      "Request": {
+        "description": [
+          "Запрос с текстовым телом. Конструкторы `make`, `get` и `json` только собирают данные. Для отправки выберите `fetch` или `fetchHttps`.",
+          "A request with a text body. The `make`, `get` and `json` constructors only build the data. Send it with `fetch` or `fetchHttps`."
+        ],
+        "members": {
+          "method": [
+            "Метод HTTP, например `GET`, `POST` или `PATCH`.",
+            "HTTP method, such as `GET`, `POST` or `PATCH`."
+          ],
+          "url": [
+            "Полный адрес с протоколом, хостом и путём. Схема должна соответствовать выбранному транспорту.",
+            "Full URL with scheme, host and path. The scheme must match the transport you call."
+          ],
+          "headers": [
+            "Заголовки запроса в порядке добавления. `withHeader` добавляет ещё одно значение.",
+            "Request headers in insertion order. `withHeader` appends another value."
+          ],
+          "body": [
+            "Строка для передачи в UTF-8. Для JSON сначала сериализуйте данные. Запрос без тела использует пустую строку.",
+            "String to transmit as UTF-8. Serialize JSON before passing it in. Use an empty string for a bodyless request."
+          ]
+        }
+      },
+      "Response": {
+        "description": [
+          "Полный текстовый ответ HTTP-клиента. Прежде чем читать данные как JSON, проверьте статус и ожидаемый формат.",
+          "A complete text response from the HTTP client. Check the status and expected format before parsing JSON."
+        ],
+        "members": {
+          "status": [
+            "Числовой статус HTTP. Успешная передача может вернуть `404` или `500`, поэтому проверяйте статус до разбора тела.",
+            "Numeric HTTP status. A completed exchange can still yield `404` or `500`, so check it before decoding the body."
+          ],
+          "headers": [
+            "Полученные заголовки. Метод `header(name)` находит первое совпадение без учёта регистра.",
+            "Received headers. `header(name)` returns the first case-insensitive match."
+          ],
+          "body": [
+            "Декодированный текст тела. В ответе `204` может быть пустой строкой.",
+            "Decoded response text. Can be an empty string on a `204` response."
+          ]
+        }
+      },
+      "ServerEvent": {
+        "description": [
+          "Одно событие SSE после разбора потока. Передайте его в `MessagePool.dispatch`, чтобы применить те же правила, что и для WebSocket.",
+          "One event parsed from an SSE stream. Pass it to `MessagePool.dispatch` to reuse routing rules from WebSocket."
+        ],
+        "members": {
+          "event": [
+            "Имя события. Если сервер его не указал, используется `message`.",
+            "Event name. Defaults to `message` when omitted by the server."
+          ],
+          "data": [
+            "Текст поля данных. Строки одного события объединяются через перенос строки. Для JSON разберите весь текст события.",
+            "Event data text. Multiple data lines are joined by newlines. For JSON, parse the complete event text."
+          ],
+          "id": [
+            "Идентификатор события из потока. Используйте при восстановлении подписки, если сервер поддерживает продолжение.",
+            "Event ID from the stream. Use it on reconnection if the server supports resuming."
+          ]
+        }
+      },
+      "TlsClientOptions": {
+        "description": [
+          "Настройки поддерживаемых транспортом TLS-возможностей. `make()` оставляет все файловые пути пустыми. Для мобильного байтового HTTPS используйте системную настройку через `tls = null`.",
+          "TLS options supported by the transport. `make()` leaves file paths unset. For mobile byte requests over HTTPS, keep `tls = null` to use system settings."
+        ],
+        "members": {
+          "alpn": [
+            "Предлагаемые протоколы приложения. Клиент WebSocket при подключении по TLS запрашивает `http/1.1`.",
+            "Offered application protocols. The TLS WebSocket client requests `http/1.1`."
+          ],
+          "caFile": [
+            "Необязательный путь к файлу доверенных центров сертификации.",
+            "Optional path to a file of trusted certificate authorities."
+          ],
+          "certificateFile": [
+            "Путь к клиентскому сертификату при взаимной аутентификации. Укажите вместе с `privateKeyFile`.",
+            "Path to a client certificate for mutual authentication. Supply it with `privateKeyFile`."
+          ],
+          "privateKeyFile": [
+            "Путь к файлу закрытого ключа, соответствующего клиентскому сертификату.",
+            "Path to the private key file matching the client certificate."
+          ]
+        }
+      },
+      "ByteRequest": {
+        "description": [
+          "Запрос с двоичным телом и возможностью задать срок ожидания и максимальный размер ответа при отправке.",
+          "A binary request. Choose the deadline and maximum response size when sending it."
+        ],
+        "members": {
+          "method": [
+            "Метод HTTP, например `GET`, `POST` или `PATCH`.",
+            "HTTP method, such as `GET`, `POST` or `PATCH`."
+          ],
+          "url": [
+            "Полный адрес с протоколом, хостом и путём. Схема должна соответствовать выбранному транспорту.",
+            "Full URL with scheme, host and path. The scheme must match the transport you call."
+          ],
+          "headers": [
+            "Заголовки запроса в порядке добавления. `withHeader` добавляет ещё одно значение.",
+            "Request headers in insertion order. `withHeader` appends another value."
+          ],
+          "body": [
+            "Байты для отправки без преобразования в текст. По умолчанию пустой массив.",
+            "Bytes to send without text conversion. Defaults to an empty array."
+          ],
+          "tls": [
+            "Настройки для HTTPS, если их поддерживает платформа. На мобильных оставьте `null`.",
+            "HTTPS options where supported. Leave `null` on mobile platforms."
+          ]
+        }
+      },
+      "ByteResponse": {
+        "description": [
+          "Ответ для загрузок, изображений и других двоичных форматов. Тело остаётся массивом байтов.",
+          "Response for downloads, images and other binary formats. Its body stays a byte array."
+        ],
+        "members": {
+          "status": [
+            "Числовой статус HTTP. Успешная передача может вернуть `404` или `500`, поэтому проверяйте статус до разбора тела.",
+            "Numeric HTTP status. A completed exchange can still yield `404` or `500`, so check it before decoding the body."
+          ],
+          "headers": [
+            "Полученные заголовки. Метод `header(name)` находит первое совпадение без учёта регистра.",
+            "Received headers. `header(name)` returns the first case-insensitive match."
+          ],
+          "body": [
+            "Полученные байты. Для текста выберите подходящую кодировку перед декодированием.",
+            "Received bytes. For a text payload choose the expected encoding before decoding."
+          ]
+        }
+      },
+      "WindowsTcpListener": {
+        "description": [
+          "Слушающий сокет Windows. Дождитесь `accept` для очередного подключения. После остановки приёма вызовите `close`.",
+          "Listening socket on Windows. Await `accept` for each connection and call `close` when finished accepting clients."
+        ]
+      },
+      "WindowsAcceptedSocket": {
+        "description": [
+          "Подключение, которое вернул `WindowsTcpListener.accept`. Завершайте его через `close` после чтения и записи.",
+          "A connection returned by `WindowsTcpListener.accept`. Call `close` when done reading and writing."
+        ]
+      }
+    }
   },
   "std/net/fetch": {
     "calls": {
@@ -669,7 +835,215 @@
     "intro": [
       "Используйте `createClient` для нескольких запросов к одному серверу. Клиент получает базовый адрес и токен при каждом вызове. Для тестов можно подставить собственный транспорт и проверять сообщения без сети.",
       "Use `createClient` for requests to one server. The client reads the base URL and token on each call. Inject a transport to test the messages offline."
-    ]
+    ],
+    "types": {
+      "HttpClient": {
+        "description": [
+          "Клиент для одного HTTP-сервера. Используйте `get`, `post`, `put`, `patch` и `delete` для типизированного JSON. Для пустых и нестандартных ответов выберите `request` или `send`.",
+          "Client for a single HTTP server. Use `get`, `post`, `put`, `patch` and `delete` for typed JSON. Choose `request` or `send` for empty or custom responses."
+        ]
+      },
+      "HttpClientOptions": {
+        "description": [
+          "Конфигурация `createClient`. Адрес и учётные данные запрашиваются при каждом вызове, поэтому клиент можно сохранить при смене сессии.",
+          "Configuration passed to `createClient`. The origin and credentials are read on each call, so the client can survive session changes."
+        ],
+        "members": {
+          "baseUrl": [
+            "Функция возвращает только адрес сервера, например `https://notes.example`. Префикс `/api` включайте в путь каждого запроса.",
+            "Return the origin only, such as `https://notes.example`. Put a prefix like `/api` in the request path."
+          ],
+          "token": [
+            "Функция возвращает сам токен без префикса `Bearer` или пустую строку для анонимного запроса.",
+            "Return a token without the `Bearer` prefix or an empty string for an anonymous request."
+          ],
+          "transport": [
+            "Функция обмена принимает готовый `ClientRequest`. В тесте верните `Future.ready` с ответом. По умолчанию клиент использует `fetch` или `fetchHttps` по схеме адреса.",
+            "Receives a prepared `ClientRequest`. A test can return a response using `Future.ready`. The default chooses `fetch` or `fetchHttps` from the scheme."
+          ]
+        }
+      },
+      "ClientRequest": {
+        "description": [
+          "Данные одного вызова `HttpClient`, которые получит выбранный транспорт после проверки пути.",
+          "Per-call `HttpClient` data passed to the selected transport after path validation."
+        ],
+        "members": {
+          "baseUrl": [
+            "Базовый адрес без завершающего `/`.",
+            "Origin without a trailing `/`."
+          ],
+          "method": [
+            "Метод HTTP, например `GET`, `POST` или `PATCH`.",
+            "HTTP method, such as `GET`, `POST` or `PATCH`."
+          ],
+          "path": [
+            "Путь от корня сервера с необязательной строкой запроса, например `/notes?limit=5`.",
+            "Root-relative path with an optional query string, such as `/notes?limit=5`."
+          ],
+          "body": [
+            "Уже сериализованный текст. Стандартный транспорт назначает непустому телу `application/json`.",
+            "Serialized text. The default transport marks a nonempty body as `application/json`."
+          ],
+          "token": [
+            "Токен после учёта разового переопределения. Пустое значение пропускает заголовок авторизации.",
+            "Token after applying any per-request override. An empty value omits the authorization header."
+          ]
+        }
+      },
+      "Header": {
+        "description": [
+          "Одно поле HTTP-заголовка. Для нескольких одноимённых значений храните несколько элементов массива.",
+          "A single HTTP header field. Represent repeated values with separate array elements."
+        ],
+        "members": {
+          "name": [
+            "Имя без двоеточия, например `Content-Type`.",
+            "Name without the colon, such as `Content-Type`."
+          ],
+          "value": [
+            "Только значение, например `application/json`.",
+            "Value only, such as `application/json`."
+          ]
+        }
+      },
+      "Request": {
+        "description": [
+          "Запрос с текстовым телом. Конструкторы `make`, `get` и `json` только собирают данные. Для отправки выберите `fetch` или `fetchHttps`.",
+          "A request with a text body. The `make`, `get` and `json` constructors only build the data. Send it with `fetch` or `fetchHttps`."
+        ],
+        "members": {
+          "method": [
+            "Метод HTTP, например `GET`, `POST` или `PATCH`.",
+            "HTTP method, such as `GET`, `POST` or `PATCH`."
+          ],
+          "url": [
+            "Полный адрес с протоколом, хостом и путём. Схема должна соответствовать выбранному транспорту.",
+            "Full URL with scheme, host and path. The scheme must match the transport you call."
+          ],
+          "headers": [
+            "Заголовки запроса в порядке добавления. `withHeader` добавляет ещё одно значение.",
+            "Request headers in insertion order. `withHeader` appends another value."
+          ],
+          "body": [
+            "Строка для передачи в UTF-8. Для JSON сначала сериализуйте данные. Запрос без тела использует пустую строку.",
+            "String to transmit as UTF-8. Serialize JSON before passing it in. Use an empty string for a bodyless request."
+          ]
+        }
+      },
+      "Response": {
+        "description": [
+          "Полный текстовый ответ HTTP-клиента. Прежде чем читать данные как JSON, проверьте статус и ожидаемый формат.",
+          "A complete text response from the HTTP client. Check the status and expected format before parsing JSON."
+        ],
+        "members": {
+          "status": [
+            "Числовой статус HTTP. Успешная передача может вернуть `404` или `500`, поэтому проверяйте статус до разбора тела.",
+            "Numeric HTTP status. A completed exchange can still yield `404` or `500`, so check it before decoding the body."
+          ],
+          "headers": [
+            "Полученные заголовки. Метод `header(name)` находит первое совпадение без учёта регистра.",
+            "Received headers. `header(name)` returns the first case-insensitive match."
+          ],
+          "body": [
+            "Декодированный текст тела. В ответе `204` может быть пустой строкой.",
+            "Decoded response text. Can be an empty string on a `204` response."
+          ]
+        }
+      },
+      "ServerEvent": {
+        "description": [
+          "Одно событие SSE после разбора потока. Передайте его в `MessagePool.dispatch`, чтобы применить те же правила, что и для WebSocket.",
+          "One event parsed from an SSE stream. Pass it to `MessagePool.dispatch` to reuse routing rules from WebSocket."
+        ],
+        "members": {
+          "event": [
+            "Имя события. Если сервер его не указал, используется `message`.",
+            "Event name. Defaults to `message` when omitted by the server."
+          ],
+          "data": [
+            "Текст поля данных. Строки одного события объединяются через перенос строки. Для JSON разберите весь текст события.",
+            "Event data text. Multiple data lines are joined by newlines. For JSON, parse the complete event text."
+          ],
+          "id": [
+            "Идентификатор события из потока. Используйте при восстановлении подписки, если сервер поддерживает продолжение.",
+            "Event ID from the stream. Use it on reconnection if the server supports resuming."
+          ]
+        }
+      },
+      "TlsClientOptions": {
+        "description": [
+          "Настройки поддерживаемых транспортом TLS-возможностей. `make()` оставляет все файловые пути пустыми. Для мобильного байтового HTTPS используйте системную настройку через `tls = null`.",
+          "TLS options supported by the transport. `make()` leaves file paths unset. For mobile byte requests over HTTPS, keep `tls = null` to use system settings."
+        ],
+        "members": {
+          "alpn": [
+            "Предлагаемые протоколы приложения. Клиент WebSocket при подключении по TLS запрашивает `http/1.1`.",
+            "Offered application protocols. The TLS WebSocket client requests `http/1.1`."
+          ],
+          "caFile": [
+            "Необязательный путь к файлу доверенных центров сертификации.",
+            "Optional path to a file of trusted certificate authorities."
+          ],
+          "certificateFile": [
+            "Путь к клиентскому сертификату при взаимной аутентификации. Укажите вместе с `privateKeyFile`.",
+            "Path to a client certificate for mutual authentication. Supply it with `privateKeyFile`."
+          ],
+          "privateKeyFile": [
+            "Путь к файлу закрытого ключа, соответствующего клиентскому сертификату.",
+            "Path to the private key file matching the client certificate."
+          ]
+        }
+      },
+      "ByteRequest": {
+        "description": [
+          "Запрос с двоичным телом и возможностью задать срок ожидания и максимальный размер ответа при отправке.",
+          "A binary request. Choose the deadline and maximum response size when sending it."
+        ],
+        "members": {
+          "method": [
+            "Метод HTTP, например `GET`, `POST` или `PATCH`.",
+            "HTTP method, such as `GET`, `POST` or `PATCH`."
+          ],
+          "url": [
+            "Полный адрес с протоколом, хостом и путём. Схема должна соответствовать выбранному транспорту.",
+            "Full URL with scheme, host and path. The scheme must match the transport you call."
+          ],
+          "headers": [
+            "Заголовки запроса в порядке добавления. `withHeader` добавляет ещё одно значение.",
+            "Request headers in insertion order. `withHeader` appends another value."
+          ],
+          "body": [
+            "Байты для отправки без преобразования в текст. По умолчанию пустой массив.",
+            "Bytes to send without text conversion. Defaults to an empty array."
+          ],
+          "tls": [
+            "Настройки для HTTPS, если их поддерживает платформа. На мобильных оставьте `null`.",
+            "HTTPS options where supported. Leave `null` on mobile platforms."
+          ]
+        }
+      },
+      "ByteResponse": {
+        "description": [
+          "Ответ для загрузок, изображений и других двоичных форматов. Тело остаётся массивом байтов.",
+          "Response for downloads, images and other binary formats. Its body stays a byte array."
+        ],
+        "members": {
+          "status": [
+            "Числовой статус HTTP. Успешная передача может вернуть `404` или `500`, поэтому проверяйте статус до разбора тела.",
+            "Numeric HTTP status. A completed exchange can still yield `404` or `500`, so check it before decoding the body."
+          ],
+          "headers": [
+            "Полученные заголовки. Метод `header(name)` находит первое совпадение без учёта регистра.",
+            "Received headers. `header(name)` returns the first case-insensitive match."
+          ],
+          "body": [
+            "Полученные байты. Для текста выберите подходящую кодировку перед декодированием.",
+            "Received bytes. For a text payload choose the expected encoding before decoding."
+          ]
+        }
+      }
+    }
   },
   "std/net/messages": {
     "calls": {
@@ -773,7 +1147,155 @@
     "intro": [
       "Опишите правила один раз и используйте их для WebSocket, SSE и строк в тестах. Событие `failed` сообщает о проблемах разбора и доставки, `unmatched` получает сообщения без подходящего правила, а `binary` принимает байты.",
       "Define rules once for WebSocket, SSE and test strings. Watch `failed` for decoding and delivery issues, `unmatched` for packets without a matching rule, and `binary` for raw bytes."
-    ]
+    ],
+    "types": {
+      "MessageFormat": {
+        "description": [
+          "Способ преобразования входящих данных в `Json` до применения правил.",
+          "How incoming data becomes a `Json` value before routing."
+        ],
+        "members": {
+          "Json": [
+            "Разбирает строку как JSON. Невалидный документ отправляется в `failed`.",
+            "Parses the input as JSON. Invalid documents are reported to `failed`."
+          ],
+          "Text": [
+            "Сохраняет строку как `Json.String`. Для WebSocket без имени события используйте `when`.",
+            "Wraps the input as `Json.String`. Use `when` for unnamed WebSocket payloads."
+          ]
+        }
+      },
+      "MessageOptions": {
+        "description": [
+          "Настройки конверта WebSocket и доставки событий. В SSE имя и идентификатор уже приходят отдельно.",
+          "WebSocket envelope and event delivery options. SSE already supplies the name and ID separately."
+        ],
+        "members": {
+          "format": [
+            "Обработка текста для WebSocket и SSE. По умолчанию используется `Json`.",
+            "Text handling for WebSocket and SSE. Defaults to `Json`."
+          ],
+          "eventKey": [
+            "Поле имени события, по умолчанию `type`. Пустая строка передаёт в `data` весь документ без разбора конверта.",
+            "Event name field, `type` by default. An empty key places the whole document in `data` without parsing an envelope."
+          ],
+          "dataKey": [
+            "Поле содержимого при наличии имени события. Для получения всего объекта вместе с именем задайте `\"\"`.",
+            "Payload field when an event name exists. Set `\"\"` to retain the complete object including its name."
+          ],
+          "binaryAsText": [
+            "При `true` двоичное сообщение проходит декодирование UTF-8 и обычные правила. Иначе байты отправляются в `binary`.",
+            "When `true`, a binary message is decoded as UTF-8 and routed normally. Otherwise raw bytes go to `binary`."
+          ],
+          "firstMatch": [
+            "По умолчанию срабатывают все подходящие правила. `true` завершает поиск при первом совпадении, даже если его данные отклонены.",
+            "All matching rules run by default. `true` stops after the first match, even if that rule rejects the payload."
+          ]
+        }
+      },
+      "IncomingMessage": {
+        "description": [
+          "Пакет, который видят предикат `when` и функция преобразования `select`.",
+          "Packet seen by the `when` predicate and the `select` projection."
+        ],
+        "members": {
+          "event": [
+            "Имя из SSE или поля `eventKey`. У документа без имени это пустая строка.",
+            "Name from SSE or the `eventKey` field. Empty for an unnamed document."
+          ],
+          "id": [
+            "Идентификатор SSE или строковое поле `id` конверта. Пустая строка означает отсутствие идентификатора.",
+            "SSE ID or the envelope’s string `id` field. Empty when no ID is present."
+          ],
+          "data": [
+            "Полезная нагрузка в формате `Json`. Без конверта содержит весь документ.",
+            "Payload as `Json`. Holds the entire document for an unwrapped message."
+          ]
+        }
+      },
+      "MessageRule": {
+        "description": [
+          "Одно условие и один получатель события. Создайте правило через `on` для точного имени или `when` для составного условия.",
+          "One condition paired with an event destination. Use `on` for an exact name or `when` for a custom condition."
+        ]
+      },
+      "MessagePool": {
+        "description": [
+          "Набор маршрутов, который можно подключать к сменяющимся источникам. Служебные события доступны только для подписки.",
+          "A reusable set of routes for changing sources. The diagnostic events are read-only subscriptions."
+        ],
+        "members": {
+          "unmatched": [
+            "Пакет не подходит ни под одно правило. Подпишитесь для учёта новых типов событий.",
+            "No rule matched the packet. Subscribe to spot new event types."
+          ],
+          "failed": [
+            "Сообщает о проблеме разбора, схемы или доставки. Следующие сообщения по-прежнему могут обрабатываться.",
+            "Reports decoding, schema or delivery failures. Later messages can still be processed."
+          ],
+          "binary": [
+            "Необработанные двоичные данные WebSocket при `binaryAsText = false`.",
+            "Raw WebSocket binary payloads when `binaryAsText = false`."
+          ]
+        }
+      },
+      "MessageErrorKind": {
+        "description": [
+          "Этап, на котором сообщение не получилось доставить.",
+          "Stage at which delivery failed."
+        ],
+        "members": {
+          "Encoding": [
+            "Байты не удалось прочитать как UTF-8.",
+            "Could not decode the bytes as UTF-8."
+          ],
+          "Syntax": [
+            "Ошибка разбора текста JSON.",
+            "JSON text failed to parse."
+          ],
+          "Envelope": [
+            "Ошибка полей конверта, например повтор имени события.",
+            "Invalid envelope fields, such as a repeated event name."
+          ],
+          "Schema": [
+            "Значение `data` не удалось преобразовать в тип получателя.",
+            "The `data` value could not be decoded to the destination type."
+          ],
+          "Delivery": [
+            "Публикация в целевое событие завершилась ошибкой.",
+            "Publishing to the destination event failed."
+          ]
+        }
+      },
+      "MessageError": {
+        "description": [
+          "Описание одной ошибки из `MessagePool.failed`. Позволяет установить проблемный тип события и поле без записи всего сообщения.",
+          "One error from `MessagePool.failed`. Identify the event and field without logging the entire packet."
+        ],
+        "members": {
+          "kind": [
+            "Стадия обработки, на которой возникла ошибка.",
+            "Processing stage that failed."
+          ],
+          "event": [
+            "Имя события, если его удалось определить.",
+            "Event name if available."
+          ],
+          "id": [
+            "Идентификатор пакета, когда он известен.",
+            "ID of the affected packet when known."
+          ],
+          "path": [
+            "Путь к полю при ошибке схемы. Для других ошибок может быть пустым.",
+            "Field path for schema failures. It can be empty for other errors."
+          ],
+          "message": [
+            "Текст причины. Для ветвления используйте `kind`.",
+            "Human-readable cause. Use `kind` for branching."
+          ]
+        }
+      }
+    }
   },
   "std/net/websocket": {
     "calls": {
@@ -1038,12 +1560,658 @@
           "Слишком большое сообщение, ошибка записи или закрывающееся соединение дают `Err`.",
           "An oversized message, write error or closing connection yields `Err`."
         ]
+      },
+      "connectWebSocket": {
+        "returns": [
+          "Синхронно подключается и возвращает клиент. Для работы в асинхронной задаче используйте `connectWebSocketAsync`.",
+          "Opens a connection synchronously and returns a client. Use `connectWebSocketAsync` from an asynchronous task."
+        ],
+        "params": {
+          "url": [
+            "Адрес `ws://` или `wss://` без фрагмента `#`, длиной до `8192` кодовых единиц.",
+            "A `ws://` or `wss://` URL without a `#` fragment, up to `8192` code units."
+          ],
+          "protocols": [
+            "Список предлагаемых подпротоколов. Передайте `[]`, если согласовывать подпротокол не нужно.",
+            "Offered subprotocol names. Pass `[]` when no subprotocol negotiation is needed."
+          ],
+          "limits": [
+            "Размеры кадра и сообщения до 16 МиБ каждый. `ioTimeoutSeconds` допускает `1…60`, `idleTimeoutSeconds` допускает `1…86400`.",
+            "Frame and message limits of up to 16 MiB each. `ioTimeoutSeconds` accepts `1…60`, `idleTimeoutSeconds` accepts `1…86400`."
+          ]
+        },
+        "errors": [
+          "При ошибке подключения или отклонении согласования возвращает `Err`.",
+          "Connection errors and rejected handshakes return `Err`."
+        ]
+      },
+      "connectWebSocketTls": {
+        "returns": [
+          "Синхронное соединение WebSocket поверх TLS с явно переданными настройками.",
+          "Synchronous WebSocket connection over TLS with supplied options."
+        ],
+        "params": {
+          "url": [
+            "Полный адрес `wss://` с путём запроса.",
+            "Complete `wss://` URL including the request path."
+          ],
+          "protocols": [
+            "Список предлагаемых подпротоколов. Передайте `[]`, если согласовывать подпротокол не нужно.",
+            "Offered subprotocol names. Pass `[]` when no subprotocol negotiation is needed."
+          ],
+          "limits": [
+            "Размеры кадра и сообщения до 16 МиБ каждый. `ioTimeoutSeconds` допускает `1…60`, `idleTimeoutSeconds` допускает `1…86400`.",
+            "Frame and message limits of up to 16 MiB each. `ioTimeoutSeconds` accepts `1…60`, `idleTimeoutSeconds` accepts `1…86400`."
+          ],
+          "options": [
+            "Настройки TLS для этого соединения. Начните с `TlsClientOptions.make()`.",
+            "TLS settings for this connection. Start with `TlsClientOptions.make()`."
+          ]
+        },
+        "errors": [
+          "Для `ws://` вызов возвращает ошибку. Проверка TLS или согласование WebSocket также могут завершиться с `Err`.",
+          "Using `ws://` fails. A TLS or WebSocket handshake failure also yields `Err`."
+        ]
+      },
+      "connectWebSocketTlsAsync": {
+        "returns": [
+          "Асинхронный клиент после согласования TLS и перехода на WebSocket. Дальше вызывайте `receive` или подписывайтесь на `received`.",
+          "An async client after TLS negotiation and the WebSocket upgrade. Continue with `receive` or subscribe to `received`."
+        ],
+        "params": {
+          "url": [
+            "Полный адрес `wss://` с путём запроса.",
+            "Complete `wss://` URL including the request path."
+          ],
+          "protocols": [
+            "Список предлагаемых подпротоколов. Передайте `[]`, если согласовывать подпротокол не нужно.",
+            "Offered subprotocol names. Pass `[]` when no subprotocol negotiation is needed."
+          ],
+          "limits": [
+            "Размеры кадра и сообщения до 16 МиБ каждый. `ioTimeoutSeconds` допускает `1…60`, `idleTimeoutSeconds` допускает `1…86400`.",
+            "Frame and message limits of up to 16 MiB each. `ioTimeoutSeconds` accepts `1…60`, `idleTimeoutSeconds` accepts `1…86400`."
+          ],
+          "options": [
+            "Настройки TLS для этого соединения. Начните с `TlsClientOptions.make()`.",
+            "TLS settings for this connection. Start with `TlsClientOptions.make()`."
+          ],
+          "request": [
+            "В перегрузке с `Request` используйте `GET` с пустым телом. Дополнительные заголовки уйдут при установке соединения.",
+            "For the `Request` overload, use `GET` with an empty body. Additional headers go into the opening handshake."
+          ]
+        },
+        "errors": [
+          "Некорректный адрес, превышение лимитов, сбой соединения или отклонённое согласование дают `Err`. У перегрузки с `Request` ошибка имеет тип `WebSocketConnectError`.",
+          "An invalid URL, invalid limits, a connection failure or a rejected handshake returns `Err`. The `Request` overload reports `WebSocketConnectError`."
+        ]
+      },
+      "WebSocketClient.sendText": {
+        "returns": [
+          "Подтверждает завершение записи сообщения. Для подтверждения обработки на сервере предусмотрите отдельный ответ протокола.",
+          "Confirms completion of the message write. To confirm processing by the server, define a separate protocol reply."
+        ],
+        "params": {
+          "text": [
+            "Строка сообщения. Для JSON предварительно сериализуйте значение.",
+            "Message text. Serialize a JSON value before passing it."
+          ]
+        },
+        "errors": [
+          "Слишком большое сообщение, ошибка записи или закрывающееся соединение дают `Err`.",
+          "An oversized message, write error or closing connection yields `Err`."
+        ]
+      },
+      "WebSocketClient.sendBinary": {
+        "returns": [
+          "Подтверждает завершение записи сообщения. Для подтверждения обработки на сервере предусмотрите отдельный ответ протокола.",
+          "Confirms completion of the message write. To confirm processing by the server, define a separate protocol reply."
+        ],
+        "params": {
+          "payload": [
+            "Байты одного двоичного сообщения без заголовка WebSocket.",
+            "The bytes of a single binary message without a WebSocket header."
+          ]
+        },
+        "errors": [
+          "Слишком большое сообщение, ошибка записи или закрывающееся соединение дают `Err`.",
+          "An oversized message, write error or closing connection yields `Err`."
+        ]
+      },
+      "WebSocketClient.selectedProtocol": {
+        "returns": [
+          "Имя согласованного подпротокола или `null`, если стороны не выбрали подпротокол.",
+          "The negotiated subprotocol name, or `null` if the peers selected none."
+        ]
+      },
+      "WebSocketClient.receive": {
+        "returns": [
+          "Дожидается сообщения или кадра закрытия. `Ping` обрабатывается клиентом, текстовые и двоичные фрагменты собираются в `Message`.",
+          "Waits for a message or peer closure. The client handles `Ping` and reassembles text and binary fragments into `Message`."
+        ],
+        "errors": [
+          "Закрытый клиент, ошибка протокола или сбой чтения дают `Err`.",
+          "A closed client, protocol violation or read failure yields `Err`."
+        ]
+      },
+      "WebSocketClient.receiveUntil": {
+        "returns": [
+          "Ожидает одно событие `Message` или `PeerClosed` в пределах указанного срока.",
+          "Waits for one `Message` or `PeerClosed` event until the supplied deadline."
+        ],
+        "params": {
+          "deadline": [
+            "Абсолютный срок по `monotonicNanos()` в наносекундах. Для нескольких действий можно установить общую границу.",
+            "Absolute timestamp in nanoseconds from `monotonicNanos()`. Multiple operations can share one deadline."
+          ]
+        },
+        "errors": [
+          "Если операция не уложилась в отведённое время, клиент завершает чтение с `Err`.",
+          "If the operation misses its deadline, the client ends the read with `Err`."
+        ]
+      },
+      "WebSocketClient.close": {
+        "returns": [
+          "Отправляет кадр `Close` и ожидает ответ в пределах тайм-аута операции.",
+          "Sends a `Close` frame and waits for a reply within the operation timeout."
+        ],
+        "params": {
+          "code": [
+            "Допустимый код закрытия WebSocket. Для нормального завершения используйте `1000`.",
+            "A valid WebSocket close code. Use `1000` for normal closure."
+          ],
+          "reason": [
+            "Текст причины длиной до `123` байтов в UTF-8. Допускается пустая строка.",
+            "Reason text up to `123` UTF-8 bytes. An empty string is allowed."
+          ]
+        },
+        "errors": [
+          "Недопустимый код, длинная причина, повторное закрытие или истечение времени ожидания дают `Err`.",
+          "Invalid codes, oversized reasons, repeated closure or a timeout return `Err`."
+        ]
+      },
+      "WebSocketClient.closeUntil": {
+        "returns": [
+          "Отправляет `Close` и ждёт подтверждение до заданного срока, затем закрывает транспорт.",
+          "Sends `Close` and waits for an acknowledgement until the given deadline before closing the transport."
+        ],
+        "params": {
+          "code": [
+            "Допустимый код закрытия WebSocket. Для нормального завершения используйте `1000`.",
+            "A valid WebSocket close code. Use `1000` for normal closure."
+          ],
+          "reason": [
+            "Текст причины длиной до `123` байтов в UTF-8. Допускается пустая строка.",
+            "Reason text up to `123` UTF-8 bytes. An empty string is allowed."
+          ],
+          "deadline": [
+            "Абсолютный срок по `monotonicNanos()` в наносекундах. Для нескольких действий можно установить общую границу.",
+            "Absolute timestamp in nanoseconds from `monotonicNanos()`. Multiple operations can share one deadline."
+          ]
+        },
+        "errors": [
+          "Недопустимый код, длинная причина, повторное закрытие или истечение времени ожидания дают `Err`.",
+          "Invalid codes, oversized reasons, repeated closure or a timeout return `Err`."
+        ]
+      },
+      "clientKey": {
+        "returns": [
+          "Значение `Sec-WebSocket-Key` в кодировке Base64 для клиентского запроса. Сохраните исходные байты для проверки ответа.",
+          "Base64 value for the client’s `Sec-WebSocket-Key`. Keep the original bytes to verify the response."
+        ],
+        "params": {
+          "nonce": [
+            "Ровно `16` байтов. Для каждого реального соединения нужен новый случайный набор, фиксированные данные оставьте тестам.",
+            "Exactly `16` bytes. Use fresh random bytes for every real connection and keep fixed inputs for tests."
+          ]
+        },
+        "errors": [
+          "Длина, отличная от `16` байтов, даёт `Err`.",
+          "A length other than `16` bytes returns `Err`."
+        ]
+      },
+      "acceptValue": {
+        "returns": [
+          "Значение `Sec-WebSocket-Accept` для ответа на полученный ключ клиента.",
+          "`Sec-WebSocket-Accept` value corresponding to the supplied client key."
+        ],
+        "params": {
+          "key": [
+            "Значение заголовка `Sec-WebSocket-Key` из клиентского запроса.",
+            "The `Sec-WebSocket-Key` header value from the client’s request."
+          ]
+        },
+        "errors": [
+          "Ключ должен быть канонической записью Base64 для `16` байтов.",
+          "The key must be a canonical Base64 encoding of `16` bytes."
+        ]
+      },
+      "buildClientHandshake": {
+        "returns": [
+          "Подготавливает заголовки запроса `GET` и ключ клиента. Предназначен для собственного транспорта. Высокоуровневый клиент выполняет эту работу автоматически.",
+          "Builds the `GET` request head and client key for a custom transport. The high-level client does this automatically."
+        ],
+        "params": {
+          "host": [
+            "Значение `Host`, например `notes.example` или `notes.example:8443`.",
+            "`Host` value, such as `notes.example` or `notes.example:8443`."
+          ],
+          "requestTarget": [
+            "Путь со строкой запроса, начинающийся с `/` и без фрагмента `#`.",
+            "Path and query beginning with `/` and containing no `#` fragment."
+          ],
+          "nonce": [
+            "Ровно `16` байтов. Для каждого реального соединения нужен новый случайный набор, фиксированные данные оставьте тестам.",
+            "Exactly `16` bytes. Use fresh random bytes for every real connection and keep fixed inputs for tests."
+          ],
+          "protocols": [
+            "Список предлагаемых подпротоколов. Передайте `[]`, если согласовывать подпротокол не нужно.",
+            "Offered subprotocol names. Pass `[]` when no subprotocol negotiation is needed."
+          ],
+          "headers": [
+            "Дополнительные HTTP-заголовки. Не задавайте `Host`, `Upgrade`, `Connection` и `Sec-WebSocket-*` вручную.",
+            "Extra HTTP headers. Leave `Host`, `Upgrade`, `Connection` and `Sec-WebSocket-*` to the library."
+          ]
+        },
+        "errors": [
+          "Неверный путь, размер `nonce`, повторные или служебные заголовки вызывают `Err`.",
+          "Invalid paths, nonce sizes, repeated headers and reserved headers produce `Err`."
+        ]
+      },
+      "buildServerHandshake": {
+        "returns": [
+          "Готовит ответ `101` и сообщает выбранный подпротокол. Если совпадений нет, `selectedProtocol` равен `null`.",
+          "Builds the `101` response and reports the chosen subprotocol. No match leaves `selectedProtocol` set to `null`."
+        ],
+        "params": {
+          "request": [
+            "Запрос `GET` по HTTP/1.1 с заголовками перехода и пустым телом.",
+            "HTTP/1.1 `GET` request with upgrade headers and an empty body."
+          ],
+          "supportedProtocols": [
+            "Поддерживаемые сервером подпротоколы в порядке предпочтения. Выбирается первое совпадение со списком клиента.",
+            "Server subprotocols in preference order. The first common entry with the client list wins."
+          ]
+        },
+        "errors": [
+          "Отклоняет неверное согласование, включая отсутствие обязательных заголовков и неподдерживаемую версию WebSocket.",
+          "Rejects invalid upgrades such as missing required headers or unsupported WebSocket versions."
+        ]
+      },
+      "verifyServerHandshake": {
+        "returns": [
+          "Проверяет ответ на клиентский запрос и возвращает согласованный подпротокол при наличии.",
+          "Validates the response to a client upgrade request and returns the negotiated subprotocol when present."
+        ],
+        "params": {
+          "httpVersion": [
+            "Версия из строки ответа, ожидается `HTTP/1.1`.",
+            "Response protocol version. Expected value is `HTTP/1.1`."
+          ],
+          "status": [
+            "Код ответа. Для перехода требуется `101`.",
+            "Response status. The upgrade requires `101`."
+          ],
+          "headers": [
+            "Заголовки ответа сервера. Сохраните все повторные поля для проверки.",
+            "Server response headers. Keep repeated fields for validation."
+          ],
+          "nonce": [
+            "Те же `16` байтов, с которыми был собран исходный запрос.",
+            "The same `16` bytes that were used to build the original request."
+          ],
+          "offeredProtocols": [
+            "Подпротоколы из исходного запроса клиента.",
+            "Subprotocols offered in the original client request."
+          ]
+        },
+        "errors": [
+          "Ошибка согласования, неожиданный подпротокол или неподдерживаемое расширение дают `Err`.",
+          "An invalid upgrade, unoffered subprotocol or unsupported extension yields `Err`."
+        ]
+      },
+      "upgradeWebSocketServer": {
+        "returns": [
+          "Передаёт владение серверным потоком новому `WebSocketServerStream` и отправляет ответ `101`. Решение о допуске клиента примите до вызова.",
+          "Transfers ownership of the server stream to a new `WebSocketServerStream` and sends the `101` response. Decide whether to admit the client before calling."
+        ],
+        "params": {
+          "owner": [
+            "Владелец потока серверной стороны. После передачи работайте через результат.",
+            "Owner of the server-side stream. Use the returned stream after transfer."
+          ],
+          "request": [
+            "Запрос `GET` по HTTP/1.1 с заголовками перехода и пустым телом.",
+            "HTTP/1.1 `GET` request with upgrade headers and an empty body."
+          ],
+          "protocols": [
+            "Поддерживаемые сервером подпротоколы в порядке предпочтения. Выбирается первое совпадение со списком клиента.",
+            "Server subprotocols in preference order. The first common entry with the client list wins."
+          ],
+          "readAhead": [
+            "Уже прочитанные байты сразу после HTTP-заголовков. Если таких данных нет, передайте `[]`.",
+            "Bytes already read immediately after the HTTP request head. Pass `[]` if there are none."
+          ],
+          "frameLimit": [
+            "Максимальный размер содержимого кадра в байтах от `1` до `16777216`.",
+            "Maximum frame payload in bytes, from `1` to `16777216`."
+          ],
+          "deadline": [
+            "Абсолютный срок по `monotonicNanos()` в наносекундах. Для нескольких действий можно установить общую границу.",
+            "Absolute timestamp in nanoseconds from `monotonicNanos()`. Multiple operations can share one deadline."
+          ]
+        },
+        "errors": [
+          "При неуспешном переходе переданный поток закрывается. Требуется серверная роль и транспорт HTTP/1.1.",
+          "A failed upgrade closes the transferred stream. Requires the server role and HTTP/1.1 transport."
+        ]
+      },
+      "WebSocketServerStream.selectedProtocol": {
+        "returns": [
+          "Имя согласованного подпротокола или `null`, если стороны не выбрали подпротокол.",
+          "The negotiated subprotocol name, or `null` if the peers selected none."
+        ]
+      },
+      "WebSocketServerStream.close": {
+        "returns": [
+          "Закрывает принадлежащий серверу транспорт. Возвращает `true` только при первом закрытии. Для обмена кадрами `Close` сначала используйте `writeFrame` и `readFrame`.",
+          "Closes the underlying server transport. Only the first close returns `true`. Use `writeFrame` and `readFrame` first for a `Close` handshake."
+        ]
+      },
+      "WebSocketServerStream.readFrame": {
+        "returns": [
+          "Читает один кадр, включая управляющие. Передавайте кадры данных отдельному сборщику для каждого соединения.",
+          "Reads one frame, including control frames. Pass data frames to an assembler dedicated to this connection."
+        ],
+        "params": {
+          "deadline": [
+            "Абсолютный срок по `monotonicNanos()` в наносекундах. Для нескольких действий можно установить общую границу.",
+            "Absolute timestamp in nanoseconds from `monotonicNanos()`. Multiple operations can share one deadline."
+          ]
+        },
+        "errors": [
+          "Два одновременных чтения запрещены. Превышение срока или обрыв потока без `Close` дают `Err`.",
+          "Only one read can be active. A missed deadline or stream termination without `Close` yields `Err`."
+        ]
+      },
+      "WebSocketServerStream.writeFrame": {
+        "returns": [
+          "Отправляет один кадр сервера без маски. Дождитесь завершения перед следующей записью.",
+          "Sends a single unmasked server frame. Await completion before starting the next write."
+        ],
+        "params": {
+          "frame": [
+            "Передаваемый по значению кадр с `fin`, `opcode` и `payload`.",
+            "A frame passed by value with `fin`, `opcode` and `payload`."
+          ],
+          "deadline": [
+            "Абсолютный срок по `monotonicNanos()` в наносекундах. Для нескольких действий можно установить общую границу.",
+            "Absolute timestamp in nanoseconds from `monotonicNanos()`. Multiple operations can share one deadline."
+          ]
+        },
+        "errors": [
+          "Лишняя параллельная запись, превышение размера или отправка данных после `Close` дают `Err`.",
+          "Overlapping writes, oversized payloads and data sent after `Close` yield `Err`."
+        ]
       }
     },
     "intro": [
       "Для обычного клиента установите соединение и выберите один способ чтения. Если пишете транспорт самостоятельно, сначала выделите из потока кадры, затем соберите из них сообщения.",
       "For an application client, connect and choose one read mode. For a custom transport, decode frames from the byte stream and assemble them into messages."
-    ]
+    ],
+    "types": {
+      "WebSocketLimits": {
+        "description": [
+          "Ограничения размера и времени ожидания одного соединения. Задайте их до вызова подключения.",
+          "Size limits and timeouts for one connection. Set them before connecting."
+        ],
+        "members": {
+          "maxFrameBytes": [
+            "Верхняя граница полезной нагрузки кадра в байтах, от `1` до `16777216`.",
+            "Maximum frame payload in bytes, from `1` through `16777216`."
+          ],
+          "maxMessageBytes": [
+            "Максимум `16777216` байтов на целое сообщение после сборки всех фрагментов. Минимум `1`.",
+            "Limit for an entire reassembled message in bytes, from `1` to `16777216`."
+          ],
+          "ioTimeoutSeconds": [
+            "Срок операции ввода-вывода, от `1` до `60` секунд. По умолчанию `10`.",
+            "I/O operation timeout from `1` to `60` seconds, default `10`."
+          ],
+          "idleTimeoutSeconds": [
+            "От `1` до `86400` секунд простоя асинхронного чтения. Поступление данных, включая управляющие кадры, возобновляет отсчёт.",
+            "From `1` to `86400` seconds of idle time for async reads. Incoming data, including control frames, resets the timer."
+          ]
+        }
+      },
+      "WebSocketClient": {
+        "description": [
+          "Синхронный клиент, который ждёт результат чтения или записи в текущем вызове. Для подписок используйте `connectWebSocketAsync`.",
+          "Synchronous client that waits for the read or write result in the current call. Use `connectWebSocketAsync` for subscriptions."
+        ]
+      },
+      "WebSocketClose": {
+        "description": [
+          "Причина закрытия от второй стороны. Значение приходит через `PeerClosed` или при завершении `startReceiving`.",
+          "The peer’s close information. It arrives through `PeerClosed` or when `startReceiving` completes."
+        ],
+        "members": {
+          "code": [
+            "Код из кадра `Close`. Если код отсутствует, клиент сообщает `1005`. Это служебное значение нельзя отправить через `close`.",
+            "Status from the `Close` frame. The client reports `1005` when no code was supplied. This reserved value cannot be sent through `close`."
+          ],
+          "reason": [
+            "Текст причины в UTF-8. Может быть пустым.",
+            "UTF-8 reason text. It can be empty."
+          ]
+        }
+      },
+      "WebSocketEvent": {
+        "description": [
+          "Один результат чтения через `receive`. Ошибки передаются отдельно в `Err`.",
+          "One read result from `receive`. Errors arrive separately through `Err`."
+        ],
+        "members": {
+          "Message": [
+            "Собранное пользовательское сообщение. Проверьте `opcode` перед преобразованием байтов.",
+            "A complete application message. Check the `opcode` before decoding its bytes."
+          ],
+          "PeerClosed": [
+            "Собеседник отправил `Close`. Завершите цикл чтения и обработайте `code` и `reason`.",
+            "The peer sent `Close`. End the read loop and inspect `code` and `reason`."
+          ]
+        }
+      },
+      "WebSocketConnectError": {
+        "description": [
+          "Причина ошибки открытия при передаче `Request` в `connectWebSocketAsync`.",
+          "Opening error returned when passing a `Request` to `connectWebSocketAsync`."
+        ],
+        "members": {
+          "status": [
+            "Статус ответа на запрос перехода. Ноль означает, что клиент не получил разбираемый статус HTTP, например при неверном методе.",
+            "Upgrade response status. Zero means the client did not obtain a parsed HTTP status, for instance when the method is invalid."
+          ],
+          "message": [
+            "Пояснение причины. Для обработки HTTP-отказа проверяйте `status`.",
+            "Explanation of the failure. Use `status` when handling an HTTP rejection."
+          ]
+        }
+      },
+      "AsyncWebSocketClient": {
+        "description": [
+          "Клиент с двумя режимами чтения. Для одного события вызовите `receive`. Для подписок подключите обработчики и один раз вызовите `startReceiving`.",
+          "Client with two read modes. Call `receive` for a single event. For subscriptions attach handlers and call `startReceiving` once."
+        ],
+        "members": {
+          "received": [
+            "Поток полных сообщений при работе `startReceiving`. Передайте его в `pool.listen` или вызовите `subscribe`. Разовое чтение через `receive` сюда события не отправляет.",
+            "Stream of complete messages while `startReceiving` is active. Pass it to `pool.listen` or call `subscribe`. Single reads through `receive` do not publish here."
+          ]
+        }
+      },
+      "WebSocketServerStream": {
+        "description": [
+          "Серверное соединение после перехода с HTTP. Читайте и отправляйте по одному кадру. Для многокадрового сообщения храните отдельный `FragmentAssembler` на соединение.",
+          "Server connection after an HTTP upgrade. Read and write individual frames. Keep one `FragmentAssembler` per connection for messages spanning frames."
+        ]
+      },
+      "FrameDecoder": {
+        "description": [
+          "Декодер для последовательных порций байтов одного соединения. Один вызов `feed` может дать несколько кадров, поэтому повторяйте `next` до `null`.",
+          "Incremental decoder for byte chunks from one connection. One `feed` can make several frames available, so call `next` until it yields `null`."
+        ]
+      },
+      "EndpointRole": {
+        "description": [
+          "Роль участника. При кодировании укажите отправителя, при декодировании получателя.",
+          "Peer role. Use the sender when encoding and the receiver when decoding."
+        ],
+        "members": {
+          "Client": [
+            "Отправляет кадры с маской и читает серверные кадры без маски.",
+            "Sends masked frames and reads unmasked server frames."
+          ],
+          "Server": [
+            "Отправляет кадры без маски и читает клиентские кадры с маской.",
+            "Sends unmasked frames and reads masked client frames."
+          ]
+        }
+      },
+      "Opcode": {
+        "description": [
+          "Вид данных или управляющее действие в одном кадре WebSocket.",
+          "Data type or control action for one WebSocket frame."
+        ],
+        "members": {
+          "Continuation": [
+            "Продолжение ранее начатого сообщения `Text` или `Binary`.",
+            "Continuation of an earlier `Text` or `Binary` message."
+          ],
+          "Text": [
+            "Текстовое сообщение. Полезная нагрузка после сборки должна быть корректным UTF-8.",
+            "A text message. The reassembled payload must be valid UTF-8."
+          ],
+          "Binary": [
+            "Произвольные байты без преобразования в текст.",
+            "Raw bytes without text conversion."
+          ],
+          "Close": [
+            "Начало или подтверждение закрытия соединения. Может включать код и текст причины.",
+            "Starts or acknowledges a close handshake. Can carry a code and a reason."
+          ],
+          "Ping": [
+            "Запрашивает ответ `Pong`. При ручной работе с кадрами сохраните полезную нагрузку для ответа.",
+            "Requests a `Pong`. When handling raw frames, preserve the payload for the reply."
+          ],
+          "Pong": [
+            "Ответ на `Ping` с теми же байтами или отдельное уведомление о доступности.",
+            "A reply with the same bytes as a `Ping`, or an unsolicited availability notification."
+          ]
+        }
+      },
+      "Frame": {
+        "description": [
+          "Один кадр протокола. Длинное сообщение может занимать несколько кадров. Для обработки целого сообщения используйте `FragmentAssembler`.",
+          "One protocol frame. Long messages can span several frames. Use `FragmentAssembler` when handling complete messages."
+        ],
+        "members": {
+          "fin": [
+            "`true` завершает сообщение. Управляющие кадры должны иметь `fin = true` и до 125 байтов данных.",
+            "`true` finishes a message. Control frames require `fin = true` and at most 125 payload bytes."
+          ],
+          "opcode": [
+            "Тип кадра. Для `Continuation` исходный тип хранится в сборщике сообщения.",
+            "Frame kind. For `Continuation`, the assembler retains the original message type."
+          ],
+          "payload": [
+            "Байты содержимого без заголовка и маски. У текстового фрагмента граница может проходить внутри символа.",
+            "Content bytes without the header or mask. A text fragment can end within a character."
+          ]
+        }
+      },
+      "Message": {
+        "description": [
+          "Одно целое сообщение WebSocket после склейки фрагментов. Его можно передать в `MessagePool.dispatch`.",
+          "One complete WebSocket message after reassembly. You can pass it to `MessagePool.dispatch`."
+        ],
+        "members": {
+          "opcode": [
+            "`Text` для UTF-8 или `Binary` для произвольных байтов.",
+            "`Text` for UTF-8 or `Binary` for arbitrary bytes."
+          ],
+          "payload": [
+            "Все байты сообщения. Для `Text` вызовите `fromUtf8` или делегируйте разбор пулу сообщений.",
+            "All message bytes. For `Text` call `fromUtf8` or delegate decoding to a message pool."
+          ]
+        }
+      },
+      "FragmentAssembler": {
+        "description": [
+          "Собирает входящие кадры `Text`, `Binary` и `Continuation`. Управляющие кадры оставляют данные сборщика без изменений.",
+          "Combines incoming `Text`, `Binary` and `Continuation` frames. Control frames leave the accumulated payload intact."
+        ]
+      },
+      "HandshakeHeader": {
+        "description": [
+          "Поле при согласовании перехода с HTTP на WebSocket.",
+          "One header used during the HTTP upgrade to WebSocket."
+        ],
+        "members": {
+          "name": [
+            "Имя HTTP-заголовка. При добавлении собственных полей оставьте `Host`, `Upgrade` и `Sec-WebSocket-*` библиотеке.",
+            "HTTP header name. When adding custom headers, leave `Host`, `Upgrade` and `Sec-WebSocket-*` to the library."
+          ],
+          "value": [
+            "Значение поля без имени и переноса строки.",
+            "Header value without the field name or newline."
+          ]
+        }
+      },
+      "ClientHandshake": {
+        "description": [
+          "Данные клиентского запроса до отправки в поток HTTP/1.1.",
+          "Client opening request before transmission on the HTTP/1.1 stream."
+        ],
+        "members": {
+          "requestHead": [
+            "Строка запроса и завершаемые пустой строкой заголовки HTTP.",
+            "Request line and HTTP headers terminated by a blank line."
+          ],
+          "key": [
+            "Значение заголовка `Sec-WebSocket-Key`, сформированное из переданных `16` байтов.",
+            "The `Sec-WebSocket-Key` header value generated from the supplied `16` bytes."
+          ]
+        }
+      },
+      "ServerHandshake": {
+        "description": [
+          "Ответ на успешно проверенный запрос перехода к WebSocket.",
+          "Response to a validated WebSocket upgrade request."
+        ],
+        "members": {
+          "responseHead": [
+            "Готовая строка статуса `101` и заголовки согласования.",
+            "Ready-to-send `101` status line and upgrade headers."
+          ],
+          "selectedProtocol": [
+            "Выбранный подпротокол или `null`, если стороны не согласовали ни одного. Проверьте его перед обработкой сообщений, если протокол обязателен.",
+            "Negotiated subprotocol or `null` when none was selected. Check before processing messages when a protocol is mandatory."
+          ]
+        }
+      },
+      "VerifiedHandshake": {
+        "description": [
+          "Результат клиентской проверки ответа сервера. При отказе объект не создаётся.",
+          "Client-side result of checking the server reply. A failed check produces no object."
+        ],
+        "members": {
+          "selectedProtocol": [
+            "Выбранный подпротокол или `null`, если стороны не согласовали ни одного. Проверьте его перед обработкой сообщений, если протокол обязателен.",
+            "Negotiated subprotocol or `null` when none was selected. Check before processing messages when a protocol is mandatory."
+          ]
+        }
+      }
+    }
   },
   "std/app": {
     "calls": {
@@ -3238,5 +4406,951 @@
       "Отправляйте текстовые обновления по HTTP. Очередь соединения ограничивает размер буфера для медленного клиента, а парсер сохраняет незавершённое событие между чтениями.",
       "Send text updates over HTTP. A bounded queue limits buffering for slow clients, and the parser keeps an incomplete event between reads."
     ]
+  },
+  "std/net/websocket/client": {
+    "intro": [
+      "Выберите клиент с синхронными вызовами или асинхронным ожиданием. Для получения нескольких сообщений через реактивные события подпишитесь на `received`.",
+      "Choose synchronous calls or async operations. Subscribe to `received` to process a stream of messages through reactive events."
+    ],
+    "calls": {
+      "connectWebSocketAsync": {
+        "returns": [
+          "Клиент после успешного согласования. Выберите `receive()` для поштучного чтения или подпишитесь на `received` и запустите `startReceiving()`.",
+          "A client after a successful handshake. Choose `receive()` for single reads, or subscribe to `received` and call `startReceiving()`."
+        ],
+        "params": {
+          "url": [
+            "Адрес `ws://` или `wss://` без фрагмента `#`, длиной до `8192` кодовых единиц.",
+            "A `ws://` or `wss://` URL without a `#` fragment, up to `8192` code units."
+          ],
+          "request": [
+            "В перегрузке с `Request` используйте `GET` с пустым телом. Дополнительные заголовки уйдут при установке соединения.",
+            "For the `Request` overload, use `GET` with an empty body. Additional headers go into the opening handshake."
+          ],
+          "protocols": [
+            "Список предлагаемых подпротоколов. Передайте `[]`, если согласовывать подпротокол не нужно.",
+            "Offered subprotocol names. Pass `[]` when no subprotocol negotiation is needed."
+          ],
+          "limits": [
+            "Размеры кадра и сообщения до 16 МиБ каждый. `ioTimeoutSeconds` допускает `1…60`, `idleTimeoutSeconds` допускает `1…86400`.",
+            "Frame and message limits of up to 16 MiB each. `ioTimeoutSeconds` accepts `1…60`, `idleTimeoutSeconds` accepts `1…86400`."
+          ]
+        },
+        "errors": [
+          "Некорректный адрес, превышение лимитов, сбой соединения или отклонённое согласование дают `Err`. У перегрузки с `Request` ошибка имеет тип `WebSocketConnectError`.",
+          "An invalid URL, invalid limits, a connection failure or a rejected handshake returns `Err`. The `Request` overload reports `WebSocketConnectError`."
+        ]
+      },
+      "WebSocketLimits.validateMessageSize": {
+        "returns": [
+          "Подтверждает допустимость размера и самих настроек ограничений до отправки.",
+          "Checks both the size and the configured limits before sending."
+        ],
+        "params": {
+          "size": [
+            "Размер полного сообщения в байтах. Для текста используйте длину UTF-8.",
+            "Size of the complete message in bytes. Use the UTF-8 byte length for text."
+          ]
+        },
+        "errors": [
+          "Отрицательное значение, превышение `maxMessageBytes` или неверные настройки возвращают `Err`.",
+          "Negative sizes, exceeding `maxMessageBytes` or invalid limits return `Err`."
+        ]
+      },
+      "AsyncWebSocketClient.selectedProtocol": {
+        "returns": [
+          "Имя согласованного подпротокола или `null`, если стороны не выбрали подпротокол.",
+          "The negotiated subprotocol name, or `null` if the peers selected none."
+        ]
+      },
+      "AsyncWebSocketClient.closed": {
+        "returns": [
+          "Текущее состояние закрытия транспорта. Пока стороны обмениваются кадрами `Close`, отправка уже может быть запрещена, даже если метод ещё возвращает `false`.",
+          "Whether the transport has closed. During a close handshake, sends can already be rejected while this still returns `false`."
+        ]
+      },
+      "AsyncWebSocketClient.startReceiving": {
+        "returns": [
+          "Публикует входящие сообщения в `received`. Ожидание завершается при закрытии со стороны собеседника и возвращает его код и причину. Отмена ожидания закрывает соединение.",
+          "Publishes incoming messages to `received`. Awaiting it completes when the peer closes and returns its code and reason. Cancelling the future closes the connection."
+        ],
+        "errors": [
+          "Параллельное чтение, повторный запуск цикла, закрытый сокет или сбой чтения дают `Err`.",
+          "A concurrent read, a second loop, a closed socket or a read failure returns `Err`."
+        ]
+      },
+      "AsyncWebSocketClient.receive": {
+        "returns": [
+          "Читает одно событие `Message` или `PeerClosed` без публикации в `received`. При отмене чтения клиент закрывает соединение.",
+          "Reads one `Message` or `PeerClosed` event without publishing to `received`. Cancelling the read closes the connection."
+        ],
+        "errors": [
+          "Допустимо только одно активное чтение. Пока работает `startReceiving`, вызов `receive` возвращает `Err`.",
+          "Only one active reader is allowed. While `startReceiving` is active, `receive` returns `Err`."
+        ]
+      },
+      "AsyncWebSocketClient.abort": {
+        "returns": [
+          "Немедленно закрывает транспорт и прекращает чтение. Возвращает `true`, если именно этот вызов завершил соединение. Для штатного завершения используйте `close`.",
+          "Immediately closes the transport and stops reading. Returns `true` when this call ended the connection. Use `close` for an orderly shutdown."
+        ]
+      },
+      "AsyncWebSocketClient.close": {
+        "returns": [
+          "Отправляет кадр `Close` и ожидает ответ в пределах тайм-аута операции.",
+          "Sends a `Close` frame and waits for a reply within the operation timeout."
+        ],
+        "params": {
+          "code": [
+            "Допустимый код закрытия WebSocket. Для нормального завершения используйте `1000`.",
+            "A valid WebSocket close code. Use `1000` for normal closure."
+          ],
+          "reason": [
+            "Текст причины длиной до `123` байтов в UTF-8. Допускается пустая строка.",
+            "Reason text up to `123` UTF-8 bytes. An empty string is allowed."
+          ]
+        },
+        "errors": [
+          "Недопустимый код, длинная причина, повторное закрытие или истечение времени ожидания дают `Err`.",
+          "Invalid codes, oversized reasons, repeated closure or a timeout return `Err`."
+        ]
+      },
+      "AsyncWebSocketClient.sendText": {
+        "returns": [
+          "Подтверждает завершение записи сообщения. Для подтверждения обработки на сервере предусмотрите отдельный ответ протокола.",
+          "Confirms completion of the message write. To confirm processing by the server, define a separate protocol reply."
+        ],
+        "params": {
+          "text": [
+            "Строка сообщения. Для JSON предварительно сериализуйте значение.",
+            "Message text. Serialize a JSON value before passing it."
+          ]
+        },
+        "errors": [
+          "Слишком большое сообщение, ошибка записи или закрывающееся соединение дают `Err`.",
+          "An oversized message, write error or closing connection yields `Err`."
+        ]
+      },
+      "AsyncWebSocketClient.sendBinary": {
+        "returns": [
+          "Подтверждает завершение записи сообщения. Для подтверждения обработки на сервере предусмотрите отдельный ответ протокола.",
+          "Confirms completion of the message write. To confirm processing by the server, define a separate protocol reply."
+        ],
+        "params": {
+          "payload": [
+            "Байты одного двоичного сообщения без заголовка WebSocket.",
+            "The bytes of a single binary message without a WebSocket header."
+          ]
+        },
+        "errors": [
+          "Слишком большое сообщение, ошибка записи или закрывающееся соединение дают `Err`.",
+          "An oversized message, write error or closing connection yields `Err`."
+        ]
+      },
+      "connectWebSocket": {
+        "returns": [
+          "Синхронно подключается и возвращает клиент. Для работы в асинхронной задаче используйте `connectWebSocketAsync`.",
+          "Opens a connection synchronously and returns a client. Use `connectWebSocketAsync` from an asynchronous task."
+        ],
+        "params": {
+          "url": [
+            "Адрес `ws://` или `wss://` без фрагмента `#`, длиной до `8192` кодовых единиц.",
+            "A `ws://` or `wss://` URL without a `#` fragment, up to `8192` code units."
+          ],
+          "protocols": [
+            "Список предлагаемых подпротоколов. Передайте `[]`, если согласовывать подпротокол не нужно.",
+            "Offered subprotocol names. Pass `[]` when no subprotocol negotiation is needed."
+          ],
+          "limits": [
+            "Размеры кадра и сообщения до 16 МиБ каждый. `ioTimeoutSeconds` допускает `1…60`, `idleTimeoutSeconds` допускает `1…86400`.",
+            "Frame and message limits of up to 16 MiB each. `ioTimeoutSeconds` accepts `1…60`, `idleTimeoutSeconds` accepts `1…86400`."
+          ]
+        },
+        "errors": [
+          "При ошибке подключения или отклонении согласования возвращает `Err`.",
+          "Connection errors and rejected handshakes return `Err`."
+        ]
+      },
+      "connectWebSocketTls": {
+        "returns": [
+          "Синхронное соединение WebSocket поверх TLS с явно переданными настройками.",
+          "Synchronous WebSocket connection over TLS with supplied options."
+        ],
+        "params": {
+          "url": [
+            "Полный адрес `wss://` с путём запроса.",
+            "Complete `wss://` URL including the request path."
+          ],
+          "protocols": [
+            "Список предлагаемых подпротоколов. Передайте `[]`, если согласовывать подпротокол не нужно.",
+            "Offered subprotocol names. Pass `[]` when no subprotocol negotiation is needed."
+          ],
+          "limits": [
+            "Размеры кадра и сообщения до 16 МиБ каждый. `ioTimeoutSeconds` допускает `1…60`, `idleTimeoutSeconds` допускает `1…86400`.",
+            "Frame and message limits of up to 16 MiB each. `ioTimeoutSeconds` accepts `1…60`, `idleTimeoutSeconds` accepts `1…86400`."
+          ],
+          "options": [
+            "Настройки TLS для этого соединения. Начните с `TlsClientOptions.make()`.",
+            "TLS settings for this connection. Start with `TlsClientOptions.make()`."
+          ]
+        },
+        "errors": [
+          "Для `ws://` вызов возвращает ошибку. Проверка TLS или согласование WebSocket также могут завершиться с `Err`.",
+          "Using `ws://` fails. A TLS or WebSocket handshake failure also yields `Err`."
+        ]
+      },
+      "connectWebSocketTlsAsync": {
+        "returns": [
+          "Асинхронный клиент после согласования TLS и перехода на WebSocket. Дальше вызывайте `receive` или подписывайтесь на `received`.",
+          "An async client after TLS negotiation and the WebSocket upgrade. Continue with `receive` or subscribe to `received`."
+        ],
+        "params": {
+          "url": [
+            "Полный адрес `wss://` с путём запроса.",
+            "Complete `wss://` URL including the request path."
+          ],
+          "protocols": [
+            "Список предлагаемых подпротоколов. Передайте `[]`, если согласовывать подпротокол не нужно.",
+            "Offered subprotocol names. Pass `[]` when no subprotocol negotiation is needed."
+          ],
+          "limits": [
+            "Размеры кадра и сообщения до 16 МиБ каждый. `ioTimeoutSeconds` допускает `1…60`, `idleTimeoutSeconds` допускает `1…86400`.",
+            "Frame and message limits of up to 16 MiB each. `ioTimeoutSeconds` accepts `1…60`, `idleTimeoutSeconds` accepts `1…86400`."
+          ],
+          "options": [
+            "Настройки TLS для этого соединения. Начните с `TlsClientOptions.make()`.",
+            "TLS settings for this connection. Start with `TlsClientOptions.make()`."
+          ],
+          "request": [
+            "В перегрузке с `Request` используйте `GET` с пустым телом. Дополнительные заголовки уйдут при установке соединения.",
+            "For the `Request` overload, use `GET` with an empty body. Additional headers go into the opening handshake."
+          ]
+        },
+        "errors": [
+          "Некорректный адрес, превышение лимитов, сбой соединения или отклонённое согласование дают `Err`. У перегрузки с `Request` ошибка имеет тип `WebSocketConnectError`.",
+          "An invalid URL, invalid limits, a connection failure or a rejected handshake returns `Err`. The `Request` overload reports `WebSocketConnectError`."
+        ]
+      },
+      "WebSocketClient.sendText": {
+        "returns": [
+          "Подтверждает завершение записи сообщения. Для подтверждения обработки на сервере предусмотрите отдельный ответ протокола.",
+          "Confirms completion of the message write. To confirm processing by the server, define a separate protocol reply."
+        ],
+        "params": {
+          "text": [
+            "Строка сообщения. Для JSON предварительно сериализуйте значение.",
+            "Message text. Serialize a JSON value before passing it."
+          ]
+        },
+        "errors": [
+          "Слишком большое сообщение, ошибка записи или закрывающееся соединение дают `Err`.",
+          "An oversized message, write error or closing connection yields `Err`."
+        ]
+      },
+      "WebSocketClient.sendBinary": {
+        "returns": [
+          "Подтверждает завершение записи сообщения. Для подтверждения обработки на сервере предусмотрите отдельный ответ протокола.",
+          "Confirms completion of the message write. To confirm processing by the server, define a separate protocol reply."
+        ],
+        "params": {
+          "payload": [
+            "Байты одного двоичного сообщения без заголовка WebSocket.",
+            "The bytes of a single binary message without a WebSocket header."
+          ]
+        },
+        "errors": [
+          "Слишком большое сообщение, ошибка записи или закрывающееся соединение дают `Err`.",
+          "An oversized message, write error or closing connection yields `Err`."
+        ]
+      },
+      "WebSocketClient.selectedProtocol": {
+        "returns": [
+          "Имя согласованного подпротокола или `null`, если стороны не выбрали подпротокол.",
+          "The negotiated subprotocol name, or `null` if the peers selected none."
+        ]
+      },
+      "WebSocketClient.receive": {
+        "returns": [
+          "Дожидается сообщения или кадра закрытия. `Ping` обрабатывается клиентом, текстовые и двоичные фрагменты собираются в `Message`.",
+          "Waits for a message or peer closure. The client handles `Ping` and reassembles text and binary fragments into `Message`."
+        ],
+        "errors": [
+          "Закрытый клиент, ошибка протокола или сбой чтения дают `Err`.",
+          "A closed client, protocol violation or read failure yields `Err`."
+        ]
+      },
+      "WebSocketClient.receiveUntil": {
+        "returns": [
+          "Ожидает одно событие `Message` или `PeerClosed` в пределах указанного срока.",
+          "Waits for one `Message` or `PeerClosed` event until the supplied deadline."
+        ],
+        "params": {
+          "deadline": [
+            "Абсолютный срок по `monotonicNanos()` в наносекундах. Для нескольких действий можно установить общую границу.",
+            "Absolute timestamp in nanoseconds from `monotonicNanos()`. Multiple operations can share one deadline."
+          ]
+        },
+        "errors": [
+          "Если операция не уложилась в отведённое время, клиент завершает чтение с `Err`.",
+          "If the operation misses its deadline, the client ends the read with `Err`."
+        ]
+      },
+      "WebSocketClient.close": {
+        "returns": [
+          "Отправляет кадр `Close` и ожидает ответ в пределах тайм-аута операции.",
+          "Sends a `Close` frame and waits for a reply within the operation timeout."
+        ],
+        "params": {
+          "code": [
+            "Допустимый код закрытия WebSocket. Для нормального завершения используйте `1000`.",
+            "A valid WebSocket close code. Use `1000` for normal closure."
+          ],
+          "reason": [
+            "Текст причины длиной до `123` байтов в UTF-8. Допускается пустая строка.",
+            "Reason text up to `123` UTF-8 bytes. An empty string is allowed."
+          ]
+        },
+        "errors": [
+          "Недопустимый код, длинная причина, повторное закрытие или истечение времени ожидания дают `Err`.",
+          "Invalid codes, oversized reasons, repeated closure or a timeout return `Err`."
+        ]
+      },
+      "WebSocketClient.closeUntil": {
+        "returns": [
+          "Отправляет `Close` и ждёт подтверждение до заданного срока, затем закрывает транспорт.",
+          "Sends `Close` and waits for an acknowledgement until the given deadline before closing the transport."
+        ],
+        "params": {
+          "code": [
+            "Допустимый код закрытия WebSocket. Для нормального завершения используйте `1000`.",
+            "A valid WebSocket close code. Use `1000` for normal closure."
+          ],
+          "reason": [
+            "Текст причины длиной до `123` байтов в UTF-8. Допускается пустая строка.",
+            "Reason text up to `123` UTF-8 bytes. An empty string is allowed."
+          ],
+          "deadline": [
+            "Абсолютный срок по `monotonicNanos()` в наносекундах. Для нескольких действий можно установить общую границу.",
+            "Absolute timestamp in nanoseconds from `monotonicNanos()`. Multiple operations can share one deadline."
+          ]
+        },
+        "errors": [
+          "Недопустимый код, длинная причина, повторное закрытие или истечение времени ожидания дают `Err`.",
+          "Invalid codes, oversized reasons, repeated closure or a timeout return `Err`."
+        ]
+      }
+    },
+    "types": {
+      "WebSocketLimits": {
+        "description": [
+          "Ограничения размера и времени ожидания одного соединения. Задайте их до вызова подключения.",
+          "Size limits and timeouts for one connection. Set them before connecting."
+        ],
+        "members": {
+          "maxFrameBytes": [
+            "Верхняя граница полезной нагрузки кадра в байтах, от `1` до `16777216`.",
+            "Maximum frame payload in bytes, from `1` through `16777216`."
+          ],
+          "maxMessageBytes": [
+            "Максимум `16777216` байтов на целое сообщение после сборки всех фрагментов. Минимум `1`.",
+            "Limit for an entire reassembled message in bytes, from `1` to `16777216`."
+          ],
+          "ioTimeoutSeconds": [
+            "Срок операции ввода-вывода, от `1` до `60` секунд. По умолчанию `10`.",
+            "I/O operation timeout from `1` to `60` seconds, default `10`."
+          ],
+          "idleTimeoutSeconds": [
+            "От `1` до `86400` секунд простоя асинхронного чтения. Поступление данных, включая управляющие кадры, возобновляет отсчёт.",
+            "From `1` to `86400` seconds of idle time for async reads. Incoming data, including control frames, resets the timer."
+          ]
+        }
+      },
+      "WebSocketClient": {
+        "description": [
+          "Синхронный клиент, который ждёт результат чтения или записи в текущем вызове. Для подписок используйте `connectWebSocketAsync`.",
+          "Synchronous client that waits for the read or write result in the current call. Use `connectWebSocketAsync` for subscriptions."
+        ]
+      },
+      "WebSocketClose": {
+        "description": [
+          "Причина закрытия от второй стороны. Значение приходит через `PeerClosed` или при завершении `startReceiving`.",
+          "The peer’s close information. It arrives through `PeerClosed` or when `startReceiving` completes."
+        ],
+        "members": {
+          "code": [
+            "Код из кадра `Close`. Если код отсутствует, клиент сообщает `1005`. Это служебное значение нельзя отправить через `close`.",
+            "Status from the `Close` frame. The client reports `1005` when no code was supplied. This reserved value cannot be sent through `close`."
+          ],
+          "reason": [
+            "Текст причины в UTF-8. Может быть пустым.",
+            "UTF-8 reason text. It can be empty."
+          ]
+        }
+      },
+      "WebSocketEvent": {
+        "description": [
+          "Один результат чтения через `receive`. Ошибки передаются отдельно в `Err`.",
+          "One read result from `receive`. Errors arrive separately through `Err`."
+        ],
+        "members": {
+          "Message": [
+            "Собранное пользовательское сообщение. Проверьте `opcode` перед преобразованием байтов.",
+            "A complete application message. Check the `opcode` before decoding its bytes."
+          ],
+          "PeerClosed": [
+            "Собеседник отправил `Close`. Завершите цикл чтения и обработайте `code` и `reason`.",
+            "The peer sent `Close`. End the read loop and inspect `code` and `reason`."
+          ]
+        }
+      },
+      "WebSocketConnectError": {
+        "description": [
+          "Причина ошибки открытия при передаче `Request` в `connectWebSocketAsync`.",
+          "Opening error returned when passing a `Request` to `connectWebSocketAsync`."
+        ],
+        "members": {
+          "status": [
+            "Статус ответа на запрос перехода. Ноль означает, что клиент не получил разбираемый статус HTTP, например при неверном методе.",
+            "Upgrade response status. Zero means the client did not obtain a parsed HTTP status, for instance when the method is invalid."
+          ],
+          "message": [
+            "Пояснение причины. Для обработки HTTP-отказа проверяйте `status`.",
+            "Explanation of the failure. Use `status` when handling an HTTP rejection."
+          ]
+        }
+      },
+      "AsyncWebSocketClient": {
+        "description": [
+          "Клиент с двумя режимами чтения. Для одного события вызовите `receive`. Для подписок подключите обработчики и один раз вызовите `startReceiving`.",
+          "Client with two read modes. Call `receive` for a single event. For subscriptions attach handlers and call `startReceiving` once."
+        ],
+        "members": {
+          "received": [
+            "Поток полных сообщений при работе `startReceiving`. Передайте его в `pool.listen` или вызовите `subscribe`. Разовое чтение через `receive` сюда события не отправляет.",
+            "Stream of complete messages while `startReceiving` is active. Pass it to `pool.listen` or call `subscribe`. Single reads through `receive` do not publish here."
+          ]
+        }
+      }
+    }
+  },
+  "std/net/websocket/frame": {
+    "intro": [
+      "Декодируйте байты соединения в кадры и собирайте сообщения. Храните отдельный декодер и сборщик для каждого входящего потока.",
+      "Decode connection bytes into frames, then assemble complete messages. Keep a separate decoder and assembler for every incoming stream."
+    ],
+    "calls": {
+      "FrameDecoder.make": {
+        "returns": [
+          "Новый декодер для одного направления потока. Сохраняйте его между чтениями одного соединения.",
+          "A decoder for one direction of a stream. Keep it across reads from the same connection."
+        ],
+        "params": {
+          "receiver": [
+            "Сторона, читающая данные. Сервер принимает маскированные кадры, клиент ожидает кадры без маски.",
+            "The side reading the data. A server accepts masked frames, while a client expects unmasked frames."
+          ],
+          "maxFrameBytes": [
+            "Максимум байтов полезной нагрузки одного кадра от `1` до `16777216` включительно.",
+            "Maximum payload bytes per frame, from `1` to `16777216` inclusive."
+          ]
+        },
+        "errors": [
+          "Нулевой, отрицательный или превышающий 16 МиБ предел даёт `Err`.",
+          "A nonpositive limit or a limit over 16 MiB returns `Err`."
+        ]
+      },
+      "FrameDecoder.feed": {
+        "returns": [
+          "Добавляет байты во внутренний буфер. Вызовите `next` в цикле, пока декодер не вернёт `null`.",
+          "Appends bytes to the input buffer. Call `next` repeatedly until it returns `null`."
+        ],
+        "params": {
+          "chunk": [
+            "Байты очередного чтения. Порция может содержать часть кадра или сразу несколько кадров.",
+            "Bytes from one read. A chunk may contain part of a frame or multiple frames."
+          ]
+        },
+        "errors": [
+          "Непрочитанные данные вместе с новой порцией не должны превышать `maxFrameBytes + 14 + 65536` байтов.",
+          "Unread data plus the new chunk must fit in `maxFrameBytes + 14 + 65536` bytes."
+        ]
+      },
+      "FrameDecoder.next": {
+        "returns": [
+          "Извлекает один полный кадр. `Ok(null)` означает, что нужно дождаться дополнительных байтов.",
+          "Consumes one complete frame. `Ok(null)` means that more bytes are needed."
+        ],
+        "errors": [
+          "Недопустимый заголовок, маска или размер кадра дают `Err`. Не повторяйте чтение тех же повреждённых байтов в цикле.",
+          "Invalid headers, masking or frame sizes yield `Err`. Avoid retrying the same corrupt bytes in a loop."
+        ]
+      },
+      "FrameDecoder.finish": {
+        "returns": [
+          "В конце потока подтверждает, что все переданные байты прочитаны. Буфер остаётся без изменений.",
+          "At end of stream, checks that all supplied bytes have been consumed. Leaves the buffer unchanged."
+        ],
+        "errors": [
+          "Оставшиеся байты дают `Err`, в том числе если в буфере остался полный кадр. Сначала извлеките все доступные кадры через `next`.",
+          "Any remaining bytes yield `Err`, including an unread complete frame. Drain all available frames with `next` first."
+        ]
+      },
+      "FrameDecoder.clear": {
+        "returns": [
+          "Удаляет непрочитанные байты и сохраняет роль и предел размера кадра. Используйте при сбросе входного потока.",
+          "Discards unread bytes while preserving the receiver role and size limit. Use when resetting the input stream."
+        ]
+      },
+      "encodeFrame": {
+        "returns": [
+          "Один кадр в формате передачи, включая заголовок и маску для клиентского кадра.",
+          "One wire-format frame with its header and, for client frames, the mask."
+        ],
+        "params": {
+          "frame": [
+            "Кадр с флагом `fin`, кодом операции и байтами содержимого.",
+            "Frame with a `fin` flag, opcode and payload bytes."
+          ],
+          "sender": [
+            "Сторона, отправляющая этот кадр. От неё зависит наличие маски.",
+            "Sending endpoint. It determines whether the frame needs masking."
+          ],
+          "maskKey": [
+            "Для клиента передайте четыре свежих случайных байта. Для сервера передайте `null`.",
+            "Pass four fresh random bytes for a client frame. Pass `null` for a server frame."
+          ]
+        },
+        "errors": [
+          "Метод отклоняет неверную маску, некорректный управляющий кадр и полезную нагрузку свыше 16 МиБ.",
+          "Rejects an invalid mask, a malformed control frame or payloads larger than 16 MiB."
+        ]
+      },
+      "decodeFrame": {
+        "returns": [
+          "Декодирует ровно один полный кадр и снимает маску, если она обязательна для входящего кадра.",
+          "Decodes exactly one complete frame, removing the mask when required for the incoming frame."
+        ],
+        "params": {
+          "bytes": [
+            "Байты от начала заголовка до последнего байта содержимого. Для чтения из потока используйте `FrameDecoder`.",
+            "Bytes from the start of the header to the end of the payload. Use `FrameDecoder` for stream reads."
+          ],
+          "receiver": [
+            "Сторона, читающая данные. Сервер принимает маскированные кадры, клиент ожидает кадры без маски.",
+            "The side reading the data. A server accepts masked frames, while a client expects unmasked frames."
+          ]
+        },
+        "errors": [
+          "Лишние байты после кадра, неполные данные или нарушение формата дают `Err`.",
+          "Trailing bytes, incomplete input or malformed frame data return `Err`."
+        ]
+      },
+      "newFragmentAssembler": {
+        "returns": [
+          "Пустой сборщик сообщений. Используйте отдельный экземпляр для каждого входящего потока кадров.",
+          "An empty message assembler. Use a separate instance for each incoming frame stream."
+        ]
+      },
+      "FragmentAssembler.accept": {
+        "returns": [
+          "Возвращает сообщение, когда получена последняя часть. Для промежуточного или управляющего кадра результат равен `Ok(null)`.",
+          "Returns the message when the last part arrives. Intermediate and control frames yield `Ok(null)`."
+        ],
+        "params": {
+          "frame": [
+            "Следующий декодированный кадр в порядке получения. Обрабатывайте `Ping`, `Pong` и `Close` отдельно.",
+            "Next decoded frame in arrival order. Handle `Ping`, `Pong` and `Close` separately."
+          ]
+        },
+        "errors": [
+          "Нарушение последовательности фрагментов, сообщение свыше 16 МиБ или некорректный UTF-8 в собранном тексте дают `Err`.",
+          "A broken fragment sequence, a message over 16 MiB or invalid UTF-8 in reassembled text returns `Err`."
+        ]
+      }
+    },
+    "types": {
+      "FrameDecoder": {
+        "description": [
+          "Декодер для последовательных порций байтов одного соединения. Один вызов `feed` может дать несколько кадров, поэтому повторяйте `next` до `null`.",
+          "Incremental decoder for byte chunks from one connection. One `feed` can make several frames available, so call `next` until it yields `null`."
+        ]
+      },
+      "EndpointRole": {
+        "description": [
+          "Роль участника. При кодировании укажите отправителя, при декодировании получателя.",
+          "Peer role. Use the sender when encoding and the receiver when decoding."
+        ],
+        "members": {
+          "Client": [
+            "Отправляет кадры с маской и читает серверные кадры без маски.",
+            "Sends masked frames and reads unmasked server frames."
+          ],
+          "Server": [
+            "Отправляет кадры без маски и читает клиентские кадры с маской.",
+            "Sends unmasked frames and reads masked client frames."
+          ]
+        }
+      },
+      "Opcode": {
+        "description": [
+          "Вид данных или управляющее действие в одном кадре WebSocket.",
+          "Data type or control action for one WebSocket frame."
+        ],
+        "members": {
+          "Continuation": [
+            "Продолжение ранее начатого сообщения `Text` или `Binary`.",
+            "Continuation of an earlier `Text` or `Binary` message."
+          ],
+          "Text": [
+            "Текстовое сообщение. Полезная нагрузка после сборки должна быть корректным UTF-8.",
+            "A text message. The reassembled payload must be valid UTF-8."
+          ],
+          "Binary": [
+            "Произвольные байты без преобразования в текст.",
+            "Raw bytes without text conversion."
+          ],
+          "Close": [
+            "Начало или подтверждение закрытия соединения. Может включать код и текст причины.",
+            "Starts or acknowledges a close handshake. Can carry a code and a reason."
+          ],
+          "Ping": [
+            "Запрашивает ответ `Pong`. При ручной работе с кадрами сохраните полезную нагрузку для ответа.",
+            "Requests a `Pong`. When handling raw frames, preserve the payload for the reply."
+          ],
+          "Pong": [
+            "Ответ на `Ping` с теми же байтами или отдельное уведомление о доступности.",
+            "A reply with the same bytes as a `Ping`, or an unsolicited availability notification."
+          ]
+        }
+      },
+      "Frame": {
+        "description": [
+          "Один кадр протокола. Длинное сообщение может занимать несколько кадров. Для обработки целого сообщения используйте `FragmentAssembler`.",
+          "One protocol frame. Long messages can span several frames. Use `FragmentAssembler` when handling complete messages."
+        ],
+        "members": {
+          "fin": [
+            "`true` завершает сообщение. Управляющие кадры должны иметь `fin = true` и до 125 байтов данных.",
+            "`true` finishes a message. Control frames require `fin = true` and at most 125 payload bytes."
+          ],
+          "opcode": [
+            "Тип кадра. Для `Continuation` исходный тип хранится в сборщике сообщения.",
+            "Frame kind. For `Continuation`, the assembler retains the original message type."
+          ],
+          "payload": [
+            "Байты содержимого без заголовка и маски. У текстового фрагмента граница может проходить внутри символа.",
+            "Content bytes without the header or mask. A text fragment can end within a character."
+          ]
+        }
+      },
+      "Message": {
+        "description": [
+          "Одно целое сообщение WebSocket после склейки фрагментов. Его можно передать в `MessagePool.dispatch`.",
+          "One complete WebSocket message after reassembly. You can pass it to `MessagePool.dispatch`."
+        ],
+        "members": {
+          "opcode": [
+            "`Text` для UTF-8 или `Binary` для произвольных байтов.",
+            "`Text` for UTF-8 or `Binary` for arbitrary bytes."
+          ],
+          "payload": [
+            "Все байты сообщения. Для `Text` вызовите `fromUtf8` или делегируйте разбор пулу сообщений.",
+            "All message bytes. For `Text` call `fromUtf8` or delegate decoding to a message pool."
+          ]
+        }
+      },
+      "FragmentAssembler": {
+        "description": [
+          "Собирает входящие кадры `Text`, `Binary` и `Continuation`. Управляющие кадры оставляют данные сборщика без изменений.",
+          "Combines incoming `Text`, `Binary` and `Continuation` frames. Control frames leave the accumulated payload intact."
+        ]
+      }
+    }
+  },
+  "std/net/websocket/handshake": {
+    "intro": [
+      "Подготовьте и проверьте переход HTTP/1.1 на WebSocket при работе с собственным транспортом.",
+      "Build and verify an HTTP/1.1 upgrade to WebSocket when using a custom transport."
+    ],
+    "calls": {
+      "clientKey": {
+        "returns": [
+          "Значение `Sec-WebSocket-Key` в кодировке Base64 для клиентского запроса. Сохраните исходные байты для проверки ответа.",
+          "Base64 value for the client’s `Sec-WebSocket-Key`. Keep the original bytes to verify the response."
+        ],
+        "params": {
+          "nonce": [
+            "Ровно `16` байтов. Для каждого реального соединения нужен новый случайный набор, фиксированные данные оставьте тестам.",
+            "Exactly `16` bytes. Use fresh random bytes for every real connection and keep fixed inputs for tests."
+          ]
+        },
+        "errors": [
+          "Длина, отличная от `16` байтов, даёт `Err`.",
+          "A length other than `16` bytes returns `Err`."
+        ]
+      },
+      "acceptValue": {
+        "returns": [
+          "Значение `Sec-WebSocket-Accept` для ответа на полученный ключ клиента.",
+          "`Sec-WebSocket-Accept` value corresponding to the supplied client key."
+        ],
+        "params": {
+          "key": [
+            "Значение заголовка `Sec-WebSocket-Key` из клиентского запроса.",
+            "The `Sec-WebSocket-Key` header value from the client’s request."
+          ]
+        },
+        "errors": [
+          "Ключ должен быть канонической записью Base64 для `16` байтов.",
+          "The key must be a canonical Base64 encoding of `16` bytes."
+        ]
+      },
+      "buildClientHandshake": {
+        "returns": [
+          "Подготавливает заголовки запроса `GET` и ключ клиента. Предназначен для собственного транспорта. Высокоуровневый клиент выполняет эту работу автоматически.",
+          "Builds the `GET` request head and client key for a custom transport. The high-level client does this automatically."
+        ],
+        "params": {
+          "host": [
+            "Значение `Host`, например `notes.example` или `notes.example:8443`.",
+            "`Host` value, such as `notes.example` or `notes.example:8443`."
+          ],
+          "requestTarget": [
+            "Путь со строкой запроса, начинающийся с `/` и без фрагмента `#`.",
+            "Path and query beginning with `/` and containing no `#` fragment."
+          ],
+          "nonce": [
+            "Ровно `16` байтов. Для каждого реального соединения нужен новый случайный набор, фиксированные данные оставьте тестам.",
+            "Exactly `16` bytes. Use fresh random bytes for every real connection and keep fixed inputs for tests."
+          ],
+          "protocols": [
+            "Список предлагаемых подпротоколов. Передайте `[]`, если согласовывать подпротокол не нужно.",
+            "Offered subprotocol names. Pass `[]` when no subprotocol negotiation is needed."
+          ],
+          "headers": [
+            "Дополнительные HTTP-заголовки. Не задавайте `Host`, `Upgrade`, `Connection` и `Sec-WebSocket-*` вручную.",
+            "Extra HTTP headers. Leave `Host`, `Upgrade`, `Connection` and `Sec-WebSocket-*` to the library."
+          ]
+        },
+        "errors": [
+          "Неверный путь, размер `nonce`, повторные или служебные заголовки вызывают `Err`.",
+          "Invalid paths, nonce sizes, repeated headers and reserved headers produce `Err`."
+        ]
+      },
+      "buildServerHandshake": {
+        "returns": [
+          "Готовит ответ `101` и сообщает выбранный подпротокол. Если совпадений нет, `selectedProtocol` равен `null`.",
+          "Builds the `101` response and reports the chosen subprotocol. No match leaves `selectedProtocol` set to `null`."
+        ],
+        "params": {
+          "request": [
+            "Запрос `GET` по HTTP/1.1 с заголовками перехода и пустым телом.",
+            "HTTP/1.1 `GET` request with upgrade headers and an empty body."
+          ],
+          "supportedProtocols": [
+            "Поддерживаемые сервером подпротоколы в порядке предпочтения. Выбирается первое совпадение со списком клиента.",
+            "Server subprotocols in preference order. The first common entry with the client list wins."
+          ]
+        },
+        "errors": [
+          "Отклоняет неверное согласование, включая отсутствие обязательных заголовков и неподдерживаемую версию WebSocket.",
+          "Rejects invalid upgrades such as missing required headers or unsupported WebSocket versions."
+        ]
+      },
+      "verifyServerHandshake": {
+        "returns": [
+          "Проверяет ответ на клиентский запрос и возвращает согласованный подпротокол при наличии.",
+          "Validates the response to a client upgrade request and returns the negotiated subprotocol when present."
+        ],
+        "params": {
+          "httpVersion": [
+            "Версия из строки ответа, ожидается `HTTP/1.1`.",
+            "Response protocol version. Expected value is `HTTP/1.1`."
+          ],
+          "status": [
+            "Код ответа. Для перехода требуется `101`.",
+            "Response status. The upgrade requires `101`."
+          ],
+          "headers": [
+            "Заголовки ответа сервера. Сохраните все повторные поля для проверки.",
+            "Server response headers. Keep repeated fields for validation."
+          ],
+          "nonce": [
+            "Те же `16` байтов, с которыми был собран исходный запрос.",
+            "The same `16` bytes that were used to build the original request."
+          ],
+          "offeredProtocols": [
+            "Подпротоколы из исходного запроса клиента.",
+            "Subprotocols offered in the original client request."
+          ]
+        },
+        "errors": [
+          "Ошибка согласования, неожиданный подпротокол или неподдерживаемое расширение дают `Err`.",
+          "An invalid upgrade, unoffered subprotocol or unsupported extension yields `Err`."
+        ]
+      }
+    },
+    "types": {
+      "HandshakeHeader": {
+        "description": [
+          "Поле при согласовании перехода с HTTP на WebSocket.",
+          "One header used during the HTTP upgrade to WebSocket."
+        ],
+        "members": {
+          "name": [
+            "Имя HTTP-заголовка. При добавлении собственных полей оставьте `Host`, `Upgrade` и `Sec-WebSocket-*` библиотеке.",
+            "HTTP header name. When adding custom headers, leave `Host`, `Upgrade` and `Sec-WebSocket-*` to the library."
+          ],
+          "value": [
+            "Значение поля без имени и переноса строки.",
+            "Header value without the field name or newline."
+          ]
+        }
+      },
+      "ClientHandshake": {
+        "description": [
+          "Данные клиентского запроса до отправки в поток HTTP/1.1.",
+          "Client opening request before transmission on the HTTP/1.1 stream."
+        ],
+        "members": {
+          "requestHead": [
+            "Строка запроса и завершаемые пустой строкой заголовки HTTP.",
+            "Request line and HTTP headers terminated by a blank line."
+          ],
+          "key": [
+            "Значение заголовка `Sec-WebSocket-Key`, сформированное из переданных `16` байтов.",
+            "The `Sec-WebSocket-Key` header value generated from the supplied `16` bytes."
+          ]
+        }
+      },
+      "ServerHandshake": {
+        "description": [
+          "Ответ на успешно проверенный запрос перехода к WebSocket.",
+          "Response to a validated WebSocket upgrade request."
+        ],
+        "members": {
+          "responseHead": [
+            "Готовая строка статуса `101` и заголовки согласования.",
+            "Ready-to-send `101` status line and upgrade headers."
+          ],
+          "selectedProtocol": [
+            "Выбранный подпротокол или `null`, если стороны не согласовали ни одного. Проверьте его перед обработкой сообщений, если протокол обязателен.",
+            "Negotiated subprotocol or `null` when none was selected. Check before processing messages when a protocol is mandatory."
+          ]
+        }
+      },
+      "VerifiedHandshake": {
+        "description": [
+          "Результат клиентской проверки ответа сервера. При отказе объект не создаётся.",
+          "Client-side result of checking the server reply. A failed check produces no object."
+        ],
+        "members": {
+          "selectedProtocol": [
+            "Выбранный подпротокол или `null`, если стороны не согласовали ни одного. Проверьте его перед обработкой сообщений, если протокол обязателен.",
+            "Negotiated subprotocol or `null` when none was selected. Check before processing messages when a protocol is mandatory."
+          ]
+        }
+      }
+    }
+  },
+  "std/net/websocket/server": {
+    "intro": [
+      "После проверки запроса переключите серверное соединение на обмен кадрами WebSocket. Сохраните данные, прочитанные сверх HTTP-запроса.",
+      "After validating an HTTP request, switch the server connection to WebSocket frames. Preserve bytes already read beyond the HTTP request."
+    ],
+    "calls": {
+      "upgradeWebSocketServer": {
+        "returns": [
+          "Передаёт владение серверным потоком новому `WebSocketServerStream` и отправляет ответ `101`. Решение о допуске клиента примите до вызова.",
+          "Transfers ownership of the server stream to a new `WebSocketServerStream` and sends the `101` response. Decide whether to admit the client before calling."
+        ],
+        "params": {
+          "owner": [
+            "Владелец потока серверной стороны. После передачи работайте через результат.",
+            "Owner of the server-side stream. Use the returned stream after transfer."
+          ],
+          "request": [
+            "Запрос `GET` по HTTP/1.1 с заголовками перехода и пустым телом.",
+            "HTTP/1.1 `GET` request with upgrade headers and an empty body."
+          ],
+          "protocols": [
+            "Поддерживаемые сервером подпротоколы в порядке предпочтения. Выбирается первое совпадение со списком клиента.",
+            "Server subprotocols in preference order. The first common entry with the client list wins."
+          ],
+          "readAhead": [
+            "Уже прочитанные байты сразу после HTTP-заголовков. Если таких данных нет, передайте `[]`.",
+            "Bytes already read immediately after the HTTP request head. Pass `[]` if there are none."
+          ],
+          "frameLimit": [
+            "Максимальный размер содержимого кадра в байтах от `1` до `16777216`.",
+            "Maximum frame payload in bytes, from `1` to `16777216`."
+          ],
+          "deadline": [
+            "Абсолютный срок по `monotonicNanos()` в наносекундах. Для нескольких действий можно установить общую границу.",
+            "Absolute timestamp in nanoseconds from `monotonicNanos()`. Multiple operations can share one deadline."
+          ]
+        },
+        "errors": [
+          "При неуспешном переходе переданный поток закрывается. Требуется серверная роль и транспорт HTTP/1.1.",
+          "A failed upgrade closes the transferred stream. Requires the server role and HTTP/1.1 transport."
+        ]
+      },
+      "WebSocketServerStream.selectedProtocol": {
+        "returns": [
+          "Имя согласованного подпротокола или `null`, если стороны не выбрали подпротокол.",
+          "The negotiated subprotocol name, or `null` if the peers selected none."
+        ]
+      },
+      "WebSocketServerStream.close": {
+        "returns": [
+          "Закрывает принадлежащий серверу транспорт. Возвращает `true` только при первом закрытии. Для обмена кадрами `Close` сначала используйте `writeFrame` и `readFrame`.",
+          "Closes the underlying server transport. Only the first close returns `true`. Use `writeFrame` and `readFrame` first for a `Close` handshake."
+        ]
+      },
+      "WebSocketServerStream.readFrame": {
+        "returns": [
+          "Читает один кадр, включая управляющие. Передавайте кадры данных отдельному сборщику для каждого соединения.",
+          "Reads one frame, including control frames. Pass data frames to an assembler dedicated to this connection."
+        ],
+        "params": {
+          "deadline": [
+            "Абсолютный срок по `monotonicNanos()` в наносекундах. Для нескольких действий можно установить общую границу.",
+            "Absolute timestamp in nanoseconds from `monotonicNanos()`. Multiple operations can share one deadline."
+          ]
+        },
+        "errors": [
+          "Два одновременных чтения запрещены. Превышение срока или обрыв потока без `Close` дают `Err`.",
+          "Only one read can be active. A missed deadline or stream termination without `Close` yields `Err`."
+        ]
+      },
+      "WebSocketServerStream.writeFrame": {
+        "returns": [
+          "Отправляет один кадр сервера без маски. Дождитесь завершения перед следующей записью.",
+          "Sends a single unmasked server frame. Await completion before starting the next write."
+        ],
+        "params": {
+          "frame": [
+            "Передаваемый по значению кадр с `fin`, `opcode` и `payload`.",
+            "A frame passed by value with `fin`, `opcode` and `payload`."
+          ],
+          "deadline": [
+            "Абсолютный срок по `monotonicNanos()` в наносекундах. Для нескольких действий можно установить общую границу.",
+            "Absolute timestamp in nanoseconds from `monotonicNanos()`. Multiple operations can share one deadline."
+          ]
+        },
+        "errors": [
+          "Лишняя параллельная запись, превышение размера или отправка данных после `Close` дают `Err`.",
+          "Overlapping writes, oversized payloads and data sent after `Close` yield `Err`."
+        ]
+      }
+    },
+    "types": {
+      "WebSocketServerStream": {
+        "description": [
+          "Серверное соединение после перехода с HTTP. Читайте и отправляйте по одному кадру. Для многокадрового сообщения храните отдельный `FragmentAssembler` на соединение.",
+          "Server connection after an HTTP upgrade. Read and write individual frames. Keep one `FragmentAssembler` per connection for messages spanning frames."
+        ]
+      }
+    }
   }
 }

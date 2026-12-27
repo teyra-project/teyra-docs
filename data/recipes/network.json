@@ -619,5 +619,69 @@
       "The second event is rejected. The first remains readable with both data lines and `id = 42`. The next chunk ends the stream."
     ],
     "guide": "network/server"
+  },
+  {
+    "module": "std/net/websocket",
+    "symbols": [
+      "buildClientHandshake",
+      "buildServerHandshake"
+    ],
+    "question": [
+      "Как сервер выбирает версию протокола, если клиент поддерживает несколько?",
+      "How does a server choose between multiple client protocol versions?"
+    ],
+    "answer": [
+      "Сформируйте запрос и разберите его через `RequestParser`. Укажите поддерживаемые протоколы на сервере в порядке предпочтения. Фиксированное значение `nonce` подходит только этому локальному тесту.",
+      "Build a request and parse it with `RequestParser`. List server protocols in preference order. Use the fixed `nonce` only in this offline test."
+    ],
+    "file": "recipe-network-subprotocol-test.te",
+    "expect": [
+      "Клиент первым предлагает `notes.v1`, но сервер выбирает свой приоритетный `notes.v2`. Когда списки не пересекаются, `selectedProtocol` равен `null`.",
+      "The client lists `notes.v1` first. The server chooses its preferred `notes.v2`. Without a common protocol, `selectedProtocol` is `null`."
+    ],
+    "guide": "network/websocket"
+  },
+  {
+    "module": "std/net/websocket",
+    "symbols": [
+      "connectWebSocketAsync",
+      "AsyncWebSocketClient.abort"
+    ],
+    "question": [
+      "Как отличить неправильный WebSocket-запрос от отказа сервера?",
+      "How do I distinguish an invalid WebSocket request from a server refusal?"
+    ],
+    "answer": [
+      "Передайте `Request` вместо строки и проверьте `WebSocketConnectError.status`. В тесте намеренно использован `POST`. Для подключения создайте `Request.get` с адресом `wss://` и пустым телом.",
+      "Pass a `Request` and inspect `WebSocketConnectError.status`. The test deliberately uses `POST`. To connect, create a `Request.get` with a `wss://` URL and an empty body."
+    ],
+    "file": "main/recipe-network-socket-request-test.te",
+    "expect": [
+      "Ошибка метода даёт `status = 0` и сообщение о требовании `GET` до сетевого запроса. Если клиент разобрал HTTP-ответ сервера, поле содержит его статус.",
+      "An invalid method yields `status = 0` with a message mentioning `GET` before any network request. If a server HTTP response was parsed, the field contains its status."
+    ],
+    "guide": "network/websocket"
+  },
+  {
+    "module": "std/net/messages",
+    "symbols": [
+      "messagePool",
+      "on",
+      "MessagePool.dispatch"
+    ],
+    "question": [
+      "Как принять свой формат JSON и отдельно обработать неизвестные события и вложения?",
+      "How do I route custom JSON, unknown events and binary attachments separately?"
+    ],
+    "answer": [
+      "Задайте имена `kind` и `payload` через `MessageOptions`. Подпишите обработчики на `pool.unmatched` и `pool.binary`, чтобы разделять незнакомые уведомления и файлы. Двоичные сообщения остаются байтами.",
+      "Set `kind` and `payload` through `MessageOptions`. Subscribe to `pool.unmatched` and `pool.binary` to separate unknown notifications from files. Binary messages stay as bytes."
+    ],
+    "file": "main/recipe-network-message-routing-test.te",
+    "expect": [
+      "Событие `rename` обновляет заголовок до `Orbit`, `archive` попадает в `unmatched`, а вложение из двух байтов проходит в `binary` без попытки разобрать JSON.",
+      "`rename` sets the title to `Orbit`, `archive` reaches `unmatched`, and the two-byte attachment goes to `binary` without JSON parsing."
+    ],
+    "guide": "network/websocket"
   }
 ]
