@@ -1,0 +1,25 @@
+import { sleep } from "std/tasks";
+import { expect } from "std/testing";
+
+async fn measure(text: &string): int {
+    await sleep(0);
+    return text.length;
+}
+
+async fn measureCopy(text: string): int {
+    await sleep(0);
+    return text.length;
+}
+
+test "a stored task keeps its own input" {
+    let label = "Ready";
+    const first = await measure(label);
+    label = "Packed";
+    const pending = measureCopy(label);
+    label = "Sent";
+    const second = await pending;
+
+    expect(first).toBe(5);
+    expect(second).toBe(6);
+    expect(label).toBe("Sent");
+}

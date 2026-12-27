@@ -1,0 +1,20 @@
+import { expect } from "std/testing";
+
+struct Caption {
+    text: &string;
+}
+
+fn pointTo(caption: &mut Caption, text: &string) {
+    caption.text = text;
+}
+
+test "the next read uses the new source" {
+    const draft = "Draft";
+    let saved = "Saved";
+    let caption = new Caption { text: draft };
+    expect(caption.text).toBe("Draft");
+    pointTo(caption, saved);
+    expect(caption.text).toBe("Saved");
+    saved = "Archived";
+    expect(saved).toBe("Archived");
+}

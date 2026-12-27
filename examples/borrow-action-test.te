@@ -1,0 +1,13 @@
+import { expect } from "std/testing";
+
+fn repeat(action: &fn(): void) {
+    action();
+    action();
+}
+
+test "a callback updates the same counter twice" {
+    let total = 0;
+    const counter: &mut int = total;
+    repeat(() => { counter += 3; });
+    expect(total).toBe(6);
+}
