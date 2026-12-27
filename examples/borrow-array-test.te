@@ -1,0 +1,15 @@
+import { expect } from "std/testing";
+
+fn first(values: &int[]): int => values[0];
+
+test "a reference to an array and an array of references" {
+    const values = [10, 20, 30];
+    const list: &int[] = values;
+    const left = 12;
+    const right = 34;
+    const refs: (&int)[] = [&left, &right];
+
+    expect(first(list)).toBe(10);
+    expect(refs[0]).toBe(12);
+    expect(refs[1]).toBe(34);
+}
