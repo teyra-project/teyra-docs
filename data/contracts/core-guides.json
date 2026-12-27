@@ -3563,5 +3563,1229 @@
         ]
       }
     }
+  },
+  "std/mime": {
+    "intro": [
+      "Подберите тип содержимого по расширению без обращения к диску. Для HTTP используйте `contentTypeForPath`, а для сопоставления только по типу без кодировки — `mimeTypeForPath`.",
+      "Look up a media type by extension without reading a file. Use `contentTypeForPath` for HTTP and `mimeTypeForPath` when comparing media types without a charset."
+    ],
+    "calls": {
+      "mimeType": {
+        "returns": [
+          "Тип без параметров, например `image/png`. Пустое или неизвестное расширение даёт `MIME_DEFAULT`.",
+          "Media type without parameters, such as `image/png`. An empty or unknown extension yields `MIME_DEFAULT`."
+        ],
+        "params": {
+          "extension": [
+            "Одно расширение с точкой или без неё, например `.css` или `css`. Регистр не важен.",
+            "One case-insensitive extension with or without the leading dot, such as `.css` or `css`."
+          ]
+        }
+      },
+      "mimeTypeForPath": {
+        "returns": [
+          "Тип по имени файла. Перед суффиксами `.gz`, `.br` или `.zst` в нижнем регистре сначала проверяется внутреннее расширение. Для неизвестного типа возвращается `MIME_DEFAULT`.",
+          "Media type for the name. A lowercase `.gz`, `.br` or `.zst` suffix first triggers a lookup of the inner extension. Unknown types fall back to `MIME_DEFAULT`."
+        ],
+        "params": {
+          "path": [
+            "Имя файла или путь длиной до 1024 кодовых единиц UTF-16. Проверяется расширение последнего компонента.",
+            "A file name or path up to 1,024 UTF-16 code units. Lookup uses the last component’s extension."
+          ]
+        }
+      },
+      "contentType": {
+        "returns": [
+          "Значение заголовка `Content-Type`. Для текстовых форматов к типу добавляется `charset=utf-8`. Неизвестный тип даёт `MIME_DEFAULT`.",
+          "A `Content-Type` header value. Text formats include `charset=utf-8`. Unknown types yield `MIME_DEFAULT`."
+        ],
+        "params": {
+          "extension": [
+            "Одно расширение с точкой или без неё, например `.css` или `css`. Регистр не важен.",
+            "One case-insensitive extension with or without the leading dot, such as `.css` or `css`."
+          ]
+        }
+      },
+      "contentTypeForPath": {
+        "returns": [
+          "Значение `Content-Type` для имени файла, включая кодировку для текстовых форматов. Для сжатых файлов значение `Content-Encoding` укажите отдельно.",
+          "A `Content-Type` value for a file name including a charset for text formats. Supply `Content-Encoding` separately for compressed files."
+        ],
+        "params": {
+          "path": [
+            "Имя файла или путь длиной до 1024 кодовых единиц UTF-16. Проверяется расширение последнего компонента.",
+            "A file name or path up to 1,024 UTF-16 code units. Lookup uses the last component’s extension."
+          ]
+        }
+      }
+    },
+    "types": {
+      "MIME_DEFAULT": {
+        "description": [
+          "Запасной тип `application/octet-stream` для отсутствующего или неизвестного расширения, некорректного или слишком длинного имени.",
+          "Fallback `application/octet-stream` for a missing or unknown extension and for invalid or oversized input."
+        ]
+      },
+      "MIME_MAX_UNITS": {
+        "description": [
+          "Общая граница длины для пути и одиночного расширения в кодовых единицах UTF-16.",
+          "Common length limit in UTF-16 code units for a path or extension."
+        ]
+      }
+    }
+  },
+  "std/globals": {
+    "intro": [
+      "Поддержка ленивых переменных модулей. Для отдельной ячейки используйте собственный закрытый тип `Key`. `load` читает копию, а `cell` позволяет обратиться к тому же хранилищу повторно.",
+      "Support for lazy module bindings. Give each slot its own private `Key` type. `load` reads a copy, while `cell` provides a handle to the same storage."
+    ],
+    "calls": {
+      "cell": {
+        "returns": [
+          "Общая ссылка на ячейку. Повторный вызов с теми же типами возвращает ссылку на существующее хранилище.",
+          "Shared handle to the slot. Repeating the call with the same types refers to the existing storage."
+        ],
+        "params": {
+          "initialize": [
+            "Фабрика без параметров. Вызывается только при первом обращении к паре типов `Key` и `T`.",
+            "Zero-argument factory called only on first access to a given pair of `Key` and `T` types."
+          ]
+        },
+        "errors": [
+          "Рекурсивная инициализация той же ячейки или попытка создать её при завершении работы вызывает `panic`.",
+          "Recursive initialization of this slot or an attempt to create it during shutdown causes a `panic`."
+        ]
+      },
+      "load": {
+        "returns": [
+          "Копия текущего значения на момент чтения. Последующий `save` заменяет значение в ячейке.",
+          "A copy of the value at read time. A subsequent `save` replaces the value in storage."
+        ],
+        "params": {
+          "initialize": [
+            "Фабрика без параметров. Вызывается только при первом обращении к паре типов `Key` и `T`.",
+            "Zero-argument factory called only on first access to a given pair of `Key` and `T` types."
+          ]
+        },
+        "errors": [
+          "Рекурсивная инициализация той же ячейки или попытка создать её при завершении работы вызывает `panic`.",
+          "Recursive initialization of this slot or an attempt to create it during shutdown causes a `panic`."
+        ]
+      },
+      "save": {
+        "returns": [
+          "Полностью заменяет текущее значение инициализированной ячейки. Следующий `load` прочитает обновление.",
+          "Replaces the entire value of an initialized slot. The next `load` reads the update."
+        ],
+        "params": {
+          "value": [
+            "Новое значение того же типа `T`. Используйте тип ключа исходной ячейки.",
+            "New value of the same type `T`. Supply the original slot’s key type."
+          ]
+        },
+        "errors": [
+          "`panic` при записи до первого вызова `cell` или `load` либо из инициализатора самой ячейки.",
+          "Writing before the first `cell` or `load`, or from the slot’s own initializer, causes a `panic`."
+        ]
+      }
+    }
+  },
+  "std/random": {
+    "intro": [
+      "В программе для WASI запросите у среды выполнения небольшую порцию случайных байтов. Цель компилятора для этого модуля — `wasm32-wasip1`.",
+      "In a WASI program, request a small batch of random bytes from the host. This module targets `wasm32-wasip1`."
+    ],
+    "calls": {
+      "randomBytes": {
+        "returns": [
+          "`Ok` с массивом указанной длины. Нулевая длина даёт пустой массив без запроса к среде WASI.",
+          "`Ok` with an array of the requested length. A zero count returns an empty array without contacting the WASI host."
+        ],
+        "params": {
+          "count": [
+            "От 0 до 4096 байтов за вызов. Для большего объёма запрашивайте несколько порций.",
+            "From 0 through 4,096 bytes per call. Request larger totals in batches."
+          ]
+        },
+        "errors": [
+          "За пределами диапазона возвращается `Err(28)`. Ошибка источника передаётся в виде числового кода WASI.",
+          "Out-of-range counts return `Err(28)`. A host failure propagates the numeric WASI error code."
+        ]
+      }
+    }
+  },
+  "std/hash": {
+    "intro": [
+      "Распределите ключи по разделам коллекции. Сохраняйте одно значение `seed()` на всю таблицу, а совпадение ключей внутри раздела проверяйте отдельно.",
+      "Partition collection keys into buckets. Keep one `seed()` value for the entire table and verify key equality separately within each bucket."
+    ],
+    "calls": {
+      "seed": {
+        "returns": [
+          "Начальные данные для новой таблицы. Сохраните их рядом с коллекцией на всё время работы с ней.",
+          "Initial state for a new table. Retain it alongside the collection for its lifetime."
+        ]
+      },
+      "hash": {
+        "returns": [
+          "64-битное число для выбора раздела. Числа для разных ключей могут совпасть, поэтому при поиске проверяйте `keyEqual`.",
+          "A 64-bit value for selecting a bucket. Different keys can yield the same number, so check `keyEqual` during lookup."
+        ],
+        "params": {
+          "value": [
+            "Ключ таблицы, например строка или число.",
+            "Table key, such as a string or number."
+          ],
+          "key": [
+            "Значение `seed()`, которое используется для всех ключей одной таблицы, включая повторные чтения.",
+            "A `seed()` value reused for all keys in the same table, including subsequent lookups."
+          ]
+        }
+      },
+      "hashBytes": {
+        "returns": [
+          "64-битное число для последовательности байтов. Сравнивайте содержимое массивов отдельно при совпадении разделов.",
+          "A 64-bit value for a byte sequence. Compare array contents separately when buckets match."
+        ],
+        "params": {
+          "value": [
+            "Байты составного ключа в согласованном порядке.",
+            "Bytes of a composite key in a consistent order."
+          ],
+          "key": [
+            "Значение `seed()`, которое используется для всех ключей одной таблицы, включая повторные чтения.",
+            "A `seed()` value reused for all keys in the same table, including subsequent lookups."
+          ]
+        }
+      },
+      "keyEqual": {
+        "returns": [
+          "`true`, если ключи равны по правилам их типа. Для строк важно точное совпадение текста.",
+          "`true` when the keys are equal under their type’s rules. Strings require an exact text match."
+        ],
+        "params": {
+          "left": [
+            "Ключ сохранённой записи.",
+            "Key in the stored entry."
+          ],
+          "right": [
+            "Искомый ключ того же типа.",
+            "Lookup key of the same type."
+          ]
+        }
+      }
+    },
+    "types": {
+      "HashSeed": {
+        "description": [
+          "Состояние, которое связывает запись и чтение внутри одной таблицы. Получите его вызовом `seed` перед первым добавлением.",
+          "State shared between writes and lookups in one table. Obtain it with `seed` before the first insertion."
+        ]
+      }
+    }
+  },
+  "std/diff": {
+    "intro": [
+      "Покажите изменения по строкам или словам. Для передачи правки создайте текстовый патч, а перед сохранением результата проверьте совпадение контекста и удаляемых строк.",
+      "Show edits by line or word. To exchange changes, create a text patch and check its context and removed lines before saving the result."
+    ],
+    "calls": {
+      "splitLines": {
+        "returns": [
+          "Строки с завершающим `\\n` там, где он был. Пустой текст даёт пустой массив, последняя строка без перевода сохраняется как есть.",
+          "Lines retaining any trailing `\\n`. Empty input produces an empty array. An unterminated final line stays unterminated."
+        ],
+        "params": {
+          "text": [
+            "Текст для построчного сравнения.",
+            "Text to split for line-based comparison."
+          ]
+        },
+        "errors": [
+          "Лимит на один текст — 1 048 576 кодовых единиц UTF-16 и 65 536 строк или токенов. Превышение даёт `LimitExceeded`.",
+          "One input allows 1,048,576 UTF-16 code units and 65,536 lines or tokens. Exceeding a limit returns `LimitExceeded`."
+        ]
+      },
+      "joinLines": {
+        "returns": [
+          "Объединённый текст без дополнительных разделителей. Сохраняет исходный вид после `splitLines`.",
+          "Text concatenated without additional separators. A `splitLines` result round-trips unchanged."
+        ],
+        "params": {
+          "lines": [
+            "Строки вместе с нужными переводами строк.",
+            "Lines including the desired line endings."
+          ]
+        }
+      },
+      "wordTokens": {
+        "returns": [
+          "Чередующиеся группы пробельных и непробельных символов. Разделителями считаются пробельные символы ASCII, поэтому пробелы можно восстановить точно.",
+          "Alternating runs of whitespace and non-whitespace. ASCII whitespace separates tokens and is preserved for exact reconstruction."
+        ],
+        "params": {
+          "text": [
+            "Фрагмент для сравнения внутри строк.",
+            "Text to compare within lines."
+          ]
+        },
+        "errors": [
+          "Лимит на один текст — 1 048 576 кодовых единиц UTF-16 и 65 536 строк или токенов. Превышение даёт `LimitExceeded`.",
+          "One input allows 1,048,576 UTF-16 code units and 65,536 lines or tokens. Exceeding a limit returns `LimitExceeded`."
+        ]
+      },
+      "diffLines": {
+        "returns": [
+          "Операции и счётчики в единицах строк. `splitLines` даёт соответствующие индексам массивы.",
+          "Operations and counts in lines. Use `splitLines` for the matching arrays referenced by index."
+        ],
+        "params": {
+          "oldText": [
+            "Исходный текст с его переводами строк.",
+            "Original text including its line endings."
+          ],
+          "newText": [
+            "Желаемое содержимое после изменения.",
+            "Desired text after the edit."
+          ]
+        },
+        "errors": [
+          "Лимит на один текст — 1 048 576 кодовых единиц UTF-16 и 65 536 строк или токенов. Превышение даёт `LimitExceeded`.",
+          "One input allows 1,048,576 UTF-16 code units and 65,536 lines or tokens. Exceeding a limit returns `LimitExceeded`."
+        ]
+      },
+      "diffWords": {
+        "returns": [
+          "Оба набора токенов и разницу между ними. Подходит для выделения изменений внутри одной строки.",
+          "Both token arrays and their edits, suitable for highlighting changes within a line."
+        ],
+        "params": {
+          "oldText": [
+            "Исходный текст с его переводами строк.",
+            "Original text including its line endings."
+          ],
+          "newText": [
+            "Желаемое содержимое после изменения.",
+            "Desired text after the edit."
+          ]
+        },
+        "errors": [
+          "Лимит на один текст — 1 048 576 кодовых единиц UTF-16 и 65 536 строк или токенов. Превышение даёт `LimitExceeded`.",
+          "One input allows 1,048,576 UTF-16 code units and 65,536 lines or tokens. Exceeding a limit returns `LimitExceeded`."
+        ]
+      },
+      "unifiedDiff": {
+        "returns": [
+          "Патч с заголовками `---` и `+++` либо пустая строка, когда правок нет. Пустой результат не передавайте в `parseUnifiedPatch`.",
+          "A patch with `---` and `+++` headers, or an empty string when there are no changes. Skip `parseUnifiedPatch` for an empty result."
+        ],
+        "params": {
+          "oldText": [
+            "Исходный текст с его переводами строк.",
+            "Original text including its line endings."
+          ],
+          "newText": [
+            "Желаемое содержимое после изменения.",
+            "Desired text after the edit."
+          ],
+          "context": [
+            "Число соседних строк с каждой стороны от 0 до 64. По умолчанию 3.",
+            "Neighboring lines per side, from 0 through 64. Defaults to 3."
+          ],
+          "oldName": [
+            "Метка исходного текста в заголовке. По умолчанию `a`.",
+            "Header label for the original text. Defaults to `a`."
+          ],
+          "newName": [
+            "Метка новой версии в заголовке. По умолчанию `b`.",
+            "Header label for the revised text. Defaults to `b`."
+          ]
+        },
+        "errors": [
+          "Имена длиной от 1 до 256 кодовых единиц UTF-16 должны обходиться без перевода строки и NUL. Неверное имя, размер контекста или превышение лимитов дают `Err`.",
+          "Names require 1 to 256 UTF-16 code units without line breaks or NUL. Invalid names, context size or exceeded limits return `Err`."
+        ]
+      },
+      "parseUnifiedPatch": {
+        "returns": [
+          "Блоки изменений с позициями, размерами и отдельными строками. Разберите один раз, чтобы затем вызвать `applyParsedPatch`.",
+          "Hunks with positions, counts and individual lines. Parse once and pass the result to `applyParsedPatch`."
+        ],
+        "params": {
+          "text": [
+            "Непустой патч в формате unified diff. Заголовки имён можно опустить только парой.",
+            "Nonempty unified diff. Omit both file headers together or include both."
+          ]
+        },
+        "errors": [
+          "Пустой патч, неполный заголовок или неверные размеры блоков дают `Err`. При разбиении на строки действуют лимиты `splitLines`.",
+          "An empty patch, partial header or invalid hunk counts return `Err`. Splitting the patch also applies `splitLines` limits."
+        ]
+      },
+      "applyParsedPatch": {
+        "returns": [
+          "Полный обновлённый текст после проверки всех блоков. Исходная строка остаётся доступной.",
+          "Complete updated text after all hunks pass validation. The original string remains available."
+        ],
+        "params": {
+          "original": [
+            "Текст, к которому нужно применить изменения. Сохраните его исходные переводы строк.",
+            "Text to patch. Preserve its original line endings."
+          ],
+          "patch": [
+            "Ранее разобранные блоки, обычно из `parseUnifiedPatch`.",
+            "Previously parsed hunks, usually from `parseUnifiedPatch`."
+          ]
+        },
+        "errors": [
+          "Неверная структура патча даёт `InvalidPatch`, расхождение с ожидаемыми строками — `ContextMismatch`. При отказе частичный результат не выдаётся.",
+          "A malformed patch returns `InvalidPatch` and unexpected source lines return `ContextMismatch`. Failure yields no partial output."
+        ]
+      },
+      "applyUnifiedPatch": {
+        "returns": [
+          "Обновлённый текст после разбора и проверки патча за один вызов. Файл на диске не меняется.",
+          "Updated text after parsing and validating the patch in one call. Files on disk stay untouched."
+        ],
+        "params": {
+          "original": [
+            "Текст, к которому нужно применить изменения. Сохраните его исходные переводы строк.",
+            "Text to patch. Preserve its original line endings."
+          ],
+          "patch": [
+            "Непустая строка изменений, например результат `unifiedDiff` при наличии различий.",
+            "Nonempty patch text, for example from `unifiedDiff` when edits exist."
+          ]
+        },
+        "errors": [
+          "Неверная структура патча даёт `InvalidPatch`, расхождение с ожидаемыми строками — `ContextMismatch`. При отказе частичный результат не выдаётся.",
+          "A malformed patch returns `InvalidPatch` and unexpected source lines return `ContextMismatch`. Failure yields no partial output."
+        ]
+      }
+    },
+    "types": {
+      "DiffError": {
+        "description": [
+          "Ошибка сравнения или применения патча.",
+          "Failure comparing text or applying a patch."
+        ],
+        "members": {
+          "kind": [
+            "Категория отказа для разбора через `match`.",
+            "Failure category for a `match` expression."
+          ],
+          "rule": [
+            "Идентификатор конкретной проверки.",
+            "Identifier of the specific failed check."
+          ],
+          "message": [
+            "Пояснение ошибки.",
+            "Description of the failure."
+          ]
+        }
+      },
+      "DiffResult": {
+        "description": [
+          "Итог сравнения в единицах строк либо токенов.",
+          "Comparison result measured in lines or tokens."
+        ],
+        "members": {
+          "ops": [
+            "Операции в порядке обхода текста.",
+            "Operations in traversal order."
+          ],
+          "equalUnits": [
+            "Число неизменённых элементов.",
+            "Count of unchanged units."
+          ],
+          "deletedUnits": [
+            "Число удалённых элементов.",
+            "Count of deleted units."
+          ],
+          "insertedUnits": [
+            "Число добавленных элементов.",
+            "Count of inserted units."
+          ]
+        }
+      },
+      "WordDiff": {
+        "description": [
+          "Исходные токены и позиции правок внутри них.",
+          "Source tokens and edits expressed in token positions."
+        ],
+        "members": {
+          "oldTokens": [
+            "Токены исходной строки.",
+            "Original tokens."
+          ],
+          "newTokens": [
+            "Токены новой строки.",
+            "Revised tokens."
+          ],
+          "result": [
+            "Операции над этими двумя массивами.",
+            "Operations on these two arrays."
+          ]
+        }
+      },
+      "UnifiedPatch": {
+        "description": [
+          "Изменения из одного документа unified diff.",
+          "Edits in one unified diff document."
+        ],
+        "members": {
+          "hunks": [
+            "Блоки с контекстом и изменёнными строками.",
+            "Hunks containing context and changed lines."
+          ]
+        }
+      }
+    }
+  },
+  "std/glob": {
+    "intro": [
+      "Для пути из списка проверьте строку через `matches`. Для поиска на диске используйте `glob`. В шаблонах на всех системах разделителем служит `/`. `*` работает внутри имени, а отдельный `**` охватывает любое число уровней, включая ноль.",
+      "Use `matches` for paths already in memory and `glob` for a directory search. Patterns use `/` on every platform. A `*` stays within one name, while a standalone `**` spans any number of levels, including zero."
+    ],
+    "calls": {
+      "defaultLimits": {
+        "returns": [
+          "Пределы разбора шаблонов и обхода. По умолчанию шаблон занимает до 4096 кодовых единиц UTF-16, глубина обхода ограничена 64 уровнями.",
+          "Limits on pattern parsing and traversal. By default, a pattern can span 4,096 UTF-16 code units and traversal is limited to 64 levels."
+        ]
+      },
+      "defaultOptions": {
+        "returns": [
+          "Настройки со стандартными лимитами, исключением скрытых имён из поиска с подстановками и отключённым переходом по символьным ссылкам.",
+          "Options with standard limits, hidden names excluded from wildcard matches and symbolic-link traversal disabled."
+        ]
+      },
+      "defaultIgnoreLimits": {
+        "returns": [
+          "Лимиты для текста правил исключения. По умолчанию до 1 МиБ, до 65 536 байтов в строке и до 10 000 правил.",
+          "Limits for ignore text. Defaults to 1 MiB total, 65,536 bytes per line and 10,000 rules."
+        ]
+      },
+      "compile": {
+        "returns": [
+          "Шаблон, которым можно проверять много путей без повторного разбора.",
+          "A pattern reusable across many paths without reparsing."
+        ],
+        "params": {
+          "pattern": [
+            "Относительный шаблон, например `images/**/*.{png,jpg}`. Элемент `?` соответствует одной кодовой единице UTF-16.",
+            "Relative pattern such as `images/**/*.{png,jpg}`. A `?` matches one UTF-16 code unit."
+          ],
+          "options": [
+            "Настройки для скрытых имён и пределов сложности. Начать можно с `defaultOptions()`.",
+            "Options for hidden names and resource limits. Start with `defaultOptions()`."
+          ]
+        },
+        "errors": [
+          "Абсолютный шаблон, компоненты `.` и `..`, незакрытые классы или превышенные лимиты дают `Err`.",
+          "Absolute patterns, `.` or `..` components, unclosed classes and exceeded limits return `Err`."
+        ]
+      },
+      "GlobPattern.text": {
+        "returns": [
+          "Исходный текст шаблона до раскрытия альтернатив.",
+          "Original pattern text before expanding alternatives."
+        ]
+      },
+      "GlobPattern.alternativeCount": {
+        "returns": [
+          "Число альтернатив после раскрытия фигурных скобок.",
+          "Number of alternatives after expanding braces."
+        ]
+      },
+      "GlobPattern.matches": {
+        "returns": [
+          "`Ok(true)`, если весь путь удовлетворяет одной из альтернатив шаблона. Файл может не существовать.",
+          "`Ok(true)` if the full path matches any pattern alternative. The file need not exist."
+        ],
+        "params": {
+          "path": [
+            "Путь относительно корня, с `/` между компонентами, например `src/card.te`.",
+            "Path relative to the root, using `/` between components, such as `src/card.te`."
+          ]
+        },
+        "errors": [
+          "Некорректный или слишком длинный путь даёт `Err`. Отсутствие совпадения даёт `Ok(false)`.",
+          "An invalid or oversized path returns `Err`. A valid non-match returns `Ok(false)`."
+        ]
+      },
+      "compileSet": {
+        "returns": [
+          "Единый набор правил для повторного отбора путей без обхода диска.",
+          "One reusable set of rules for selecting paths without walking the filesystem."
+        ],
+        "params": {
+          "includes": [
+            "Список включающих шаблонов. Пустой список допускает все корректные пути до проверки исключений.",
+            "Include patterns. An empty list allows every valid path before exclusions are applied."
+          ],
+          "excludes": [
+            "Шаблоны исключений. Совпадение с любым исключением отменяет включение.",
+            "Exclude patterns. Matching any exclusion overrides an inclusion."
+          ],
+          "options": [
+            "Настройки для скрытых имён и пределов сложности. Начать можно с `defaultOptions()`.",
+            "Options for hidden names and resource limits. Start with `defaultOptions()`."
+          ]
+        },
+        "errors": [
+          "Абсолютный шаблон, компоненты `.` и `..`, незакрытые классы или превышенные лимиты дают `Err`.",
+          "Absolute patterns, `.` or `..` components, unclosed classes and exceeded limits return `Err`."
+        ]
+      },
+      "GlobSet.includeCount": {
+        "returns": [
+          "Число включающих шаблонов в наборе. Ноль означает, что обязательного шаблона нет.",
+          "Count of include patterns in the set. Zero means no positive match is required."
+        ]
+      },
+      "GlobSet.excludeCount": {
+        "returns": [
+          "Число исключающих шаблонов в наборе.",
+          "Count of exclude patterns in the set."
+        ]
+      },
+      "GlobSet.matches": {
+        "returns": [
+          "`Ok(true)`, если путь проходит по включениям и не совпадает ни с одним исключением.",
+          "`Ok(true)` if the path passes the include rules and matches no exclusion."
+        ],
+        "params": {
+          "path": [
+            "Путь относительно корня, с `/` между компонентами, например `src/card.te`.",
+            "Path relative to the root, using `/` between components, such as `src/card.te`."
+          ]
+        },
+        "errors": [
+          "Некорректный или слишком длинный путь даёт `Err`. Отсутствие совпадения даёт `Ok(false)`.",
+          "An invalid or oversized path returns `Err`. A valid non-match returns `Ok(false)`."
+        ]
+      },
+      "parseIgnore": {
+        "returns": [
+          "Набор правил из переданного текста без чтения файлов. Пустая строка даёт пустой набор.",
+          "Rules parsed from the supplied text without reading files. An empty string produces an empty set."
+        ],
+        "params": {
+          "text": [
+            "По одному правилу на строку. `#` начинает комментарий, `!` отменяет исключение, конечный `/` ограничивает правило каталогами.",
+            "One rule per line. `#` starts a comment, `!` negates an exclusion and a trailing `/` restricts the rule to directories."
+          ],
+          "limits": [
+            "Ограничения на объём текста, длину строк и число правил, например `defaultIgnoreLimits()`.",
+            "Limits on input size, line length and rule count, such as `defaultIgnoreLimits()`."
+          ]
+        },
+        "errors": [
+          "При неверном правиле или превышении лимита возвращается `IgnoreError` с местом ошибки, если оно известно.",
+          "Invalid rules and exceeded limits return `IgnoreError` with a source location when available."
+        ]
+      },
+      "IgnoreSet.ruleCount": {
+        "returns": [
+          "Количество разобранных правил, без комментариев и пустых строк.",
+          "Number of parsed rules excluding comments and blank lines."
+        ]
+      },
+      "IgnoreSet.isIgnored": {
+        "returns": [
+          "`Ok(true)` для исключённого пути или потомка исключённой папки. Для включения потомка сначала верните в поиск родительскую папку.",
+          "`Ok(true)` for an excluded path or a descendant of an ignored directory. Re-include the parent before re-including a child."
+        ],
+        "params": {
+          "path": [
+            "Путь относительно корня, с `/` между компонентами, например `src/card.te`.",
+            "Path relative to the root, using `/` between components, such as `src/card.te`."
+          ],
+          "isDirectory": [
+            "`true` для каталога, чтобы учитывались правила с конечным `/`.",
+            "Use `true` for a directory to apply rules ending in `/`."
+          ]
+        },
+        "errors": [
+          "Некорректный или слишком длинный путь даёт `Err`. Отсутствие совпадения даёт `Ok(false)`.",
+          "An invalid or oversized path returns `Err`. A valid non-match returns `Ok(false)`."
+        ]
+      },
+      "glob": {
+        "returns": [
+          "Пути с добавленным корнем в лексикографическом порядке. Каталоги в список не входят. Символьные ссылки могут попасть в результат, но обход по ним не продолжается.",
+          "Root-joined paths in lexical order. Directories are omitted. Symbolic links can appear in the results and are never traversed."
+        ],
+        "params": {
+          "root": [
+            "Существующий каталог, от которого считаются относительные пути поиска.",
+            "Existing directory used as the base for relative matching."
+          ],
+          "include": [
+            "Список включающих шаблонов. Пустой список допускает все корректные пути до проверки исключений.",
+            "Include patterns. An empty list allows every valid path before exclusions are applied."
+          ],
+          "exclude": [
+            "Шаблоны исключений. Совпадение с любым исключением отменяет включение.",
+            "Exclude patterns. Matching any exclusion overrides an inclusion."
+          ],
+          "options": [
+            "Настройки для скрытых имён и пределов сложности. Начать можно с `defaultOptions()`.",
+            "Options for hidden names and resource limits. Start with `defaultOptions()`."
+          ]
+        },
+        "errors": [
+          "Недоступный каталог, неверный шаблон, `followSymlinks: true` или превышенный лимит дают `Err` без усечения списка.",
+          "An inaccessible root, invalid pattern, `followSymlinks: true` or an exceeded limit returns `Err` without truncating the list."
+        ]
+      }
+    },
+    "types": {
+      "GlobOptions": {
+        "description": [
+          "Правила сопоставления и обхода каталогов.",
+          "Matching and traversal settings."
+        ],
+        "members": {
+          "dotfiles": [
+            "При `Exclude` подстановки пропускают имена с точкой в начале. Для поиска скрытых записей при обходе выберите `Include`.",
+            "With `Exclude`, wildcards skip names beginning with a dot. Choose `Include` to visit hidden entries during traversal."
+          ],
+          "followSymlinks": [
+            "Для `glob` оставьте `false`. Обход по ссылкам не поддерживается.",
+            "Keep `false` for `glob`. Following symbolic links is unsupported."
+          ],
+          "limits": [
+            "Пределы длины и сложности шаблона, глубины обхода и числа результатов.",
+            "Limits on length, pattern complexity, traversal depth and result count."
+          ]
+        }
+      },
+      "GlobError": {
+        "description": [
+          "Причина отказа при разборе шаблона, проверке пути или обходе.",
+          "Failure during pattern compilation, matching or traversal."
+        ],
+        "members": {
+          "kind": [
+            "Категория отказа для разбора через `match`.",
+            "Failure category for a `match` expression."
+          ],
+          "rule": [
+            "Идентификатор конкретной проверки.",
+            "Identifier of the specific failed check."
+          ],
+          "message": [
+            "Пояснение ошибки.",
+            "Description of the failure."
+          ],
+          "pattern": [
+            "Связанный с ошибкой шаблон или путь.",
+            "Pattern or path associated with the failure."
+          ],
+          "offset": [
+            "Позиция ошибки внутри выражения, когда она известна.",
+            "Position within the expression, when known."
+          ]
+        }
+      },
+      "IgnoreError": {
+        "description": [
+          "Ошибка разбора правил исключения.",
+          "Failure parsing ignore rules."
+        ],
+        "members": {
+          "kind": [
+            "Категория отказа для разбора через `match`.",
+            "Failure category for a `match` expression."
+          ],
+          "rule": [
+            "Идентификатор конкретной проверки.",
+            "Identifier of the specific failed check."
+          ],
+          "message": [
+            "Пояснение ошибки.",
+            "Description of the failure."
+          ],
+          "line": [
+            "Номер строки правила от единицы, если известен.",
+            "One-based rule line number when available."
+          ],
+          "offset": [
+            "Позиция ошибки внутри правила.",
+            "Position within the rule."
+          ]
+        }
+      }
+    }
+  },
+  "std/id": {
+    "intro": [
+      "Преобразуйте идентификаторы UUID и ULID между текстом и байтами. У UUID проверяйте `isV7` перед извлечением времени. Для упорядоченных ULID в одной миллисекунде храните один экземпляр `UlidGenerator`.",
+      "Convert UUIDs and ULIDs between text and bytes. Check `isV7` before reading a UUID timestamp. For ordered ULIDs within one millisecond, retain one `UlidGenerator` instance."
+    ],
+    "calls": {
+      "parseUuid": {
+        "returns": [
+          "UUID с сохранением всех битов. Для проверки версии и варианта вызовите `version` и `variant` отдельно.",
+          "A UUID preserving all bits. Use `version` and `variant` separately to inspect its layout."
+        ],
+        "params": {
+          "text": [
+            "36 символов с группами `8-4-4-4-12` через дефис. Шестнадцатеричные буквы принимаются в обоих регистрах.",
+            "36 characters in hyphen-separated `8-4-4-4-12` groups. Hexadecimal letters may use either case."
+          ]
+        },
+        "errors": [
+          "`Err` при неверной длине, разделителях или символах.",
+          "Invalid length, separators or characters return `Err`."
+        ]
+      },
+      "uuidFromBytes": {
+        "returns": [
+          "UUID с точной копией входных байтов. Биты версии и варианта сохраняются.",
+          "A UUID holding an exact copy of the input bytes. Version and variant bits are preserved."
+        ],
+        "params": {
+          "bytes": [
+            "Ровно 16 байтов в том же порядке, что и у `Uuid.bytes()`.",
+            "Exactly 16 bytes in the same order as `Uuid.bytes()`."
+          ]
+        },
+        "errors": [
+          "Любая другая длина даёт `Err`.",
+          "Any other length returns `Err`."
+        ]
+      },
+      "Uuid.bytes": {
+        "returns": [
+          "Копия 16 байтов для двоичного хранения. Изменение массива не меняет UUID.",
+          "A copy of the 16 bytes for binary storage. Modifying it leaves the UUID unchanged."
+        ]
+      },
+      "Uuid.text": {
+        "returns": [
+          "Каноническая строка UUID из 36 символов с дефисами и строчными буквами.",
+          "Canonical 36-character UUID string with hyphens and lowercase letters."
+        ]
+      },
+      "Uuid.version": {
+        "returns": [
+          "Номер версии в старших четырёх битах байта по индексу `6`.",
+          "Version number in the high four bits of the byte at index `6`."
+        ]
+      },
+      "Uuid.variant": {
+        "returns": [
+          "Номер варианта от 0 до 3. Значение `1` соответствует варианту, используемому UUIDv7.",
+          "Variant class from 0 through 3. The value `1` is the variant used by UUIDv7."
+        ]
+      },
+      "Uuid.isV7": {
+        "returns": [
+          "`true`, если версия равна `7` и вариант равен `1`.",
+          "`true` for version `7` and variant `1`."
+        ]
+      },
+      "Uuid.timestampMillis": {
+        "returns": [
+          "48-битная отметка времени UUIDv7 в миллисекундах с начала эпохи Unix.",
+          "The 48-bit UUIDv7 timestamp in milliseconds since the Unix epoch."
+        ],
+        "errors": [
+          "Другая версия или вариант дают `Err`. Для проверки используйте `isV7`.",
+          "Other versions or variants return `Err`. Check with `isV7`."
+        ]
+      },
+      "uuidv7": {
+        "returns": [
+          "Новый UUIDv7 с текущим системным временем в миллисекундах.",
+          "A new UUIDv7 using the current system time in milliseconds."
+        ],
+        "errors": [
+          "`Err` при сбое часов, выходе времени за 48-битный диапазон или недоступности системного источника случайных данных.",
+          "Clock failure, a timestamp outside the 48-bit range or an unavailable system random source returns `Err`."
+        ]
+      },
+      "uuidv7At": {
+        "returns": [
+          "UUIDv7 для воспроизводимых тестов. Одинаковое время и входные байты дают одинаковый результат.",
+          "A UUIDv7 for repeatable tests. Equal time and bytes produce an equal result."
+        ],
+        "params": {
+          "millis": [
+            "Миллисекунды с начала эпохи Unix, от 0 до 281 474 976 710 655 включительно.",
+            "Milliseconds since the Unix epoch, from 0 through 281,474,976,710,655."
+          ],
+          "random": [
+            "Минимум 10 байтов. При записи версии и варианта часть битов заменяется.",
+            "At least 10 bytes. Some bits are replaced by the version and variant."
+          ]
+        },
+        "errors": [
+          "`Err` при недопустимом времени или нехватке байтов.",
+          "An invalid time or too few bytes returns `Err`."
+        ]
+      },
+      "ulidAt": {
+        "returns": [
+          "ULID с заданной временной меткой и 80-битным суффиксом.",
+          "A ULID with the supplied timestamp and 80-bit suffix."
+        ],
+        "params": {
+          "millis": [
+            "Миллисекунды с начала эпохи Unix, от 0 до 281 474 976 710 655 включительно.",
+            "Milliseconds since the Unix epoch, from 0 through 281,474,976,710,655."
+          ],
+          "random": [
+            "Ровно 10 байтов младшей части идентификатора.",
+            "Exactly 10 bytes for the low part of the identifier."
+          ]
+        },
+        "errors": [
+          "Время вне диапазона или иная длина суффикса дают `Err`.",
+          "An out-of-range time or a different suffix length returns `Err`."
+        ]
+      },
+      "Ulid.bytes": {
+        "returns": [
+          "Копия всех 16 байтов. Первые шесть хранят время, следующие десять — суффикс.",
+          "Copy of all 16 bytes. The first six store the timestamp and the remaining ten store the suffix."
+        ]
+      },
+      "Ulid.text": {
+        "returns": [
+          "Строка ULID в верхнем регистре из 26 символов алфавита Crockford Base32.",
+          "An uppercase 26-character ULID in Crockford Base32."
+        ]
+      },
+      "Ulid.millis": {
+        "returns": [
+          "Миллисекунды от начала эпохи Unix, извлечённые из первых шести байтов.",
+          "Milliseconds since the Unix epoch decoded from the first six bytes."
+        ]
+      },
+      "Ulid.random": {
+        "returns": [
+          "Копия младших десяти байтов без временной метки.",
+          "Copy of the low ten bytes excluding the timestamp."
+        ]
+      },
+      "parseUlid": {
+        "returns": [
+          "Проверенный 128-битный ULID для чтения через `millis` и `bytes`.",
+          "A validated 128-bit ULID ready for `millis` and `bytes`."
+        ],
+        "params": {
+          "text": [
+            "26 символов Crockford Base32. Первый символ должен быть цифрой от `0` до `7`.",
+            "26 Crockford Base32 characters. The first must be a digit from `0` through `7`."
+          ]
+        },
+        "errors": [
+          "Неверная длина, переполнение или недопустимые символы, включая `I`, `L`, `O` и `U`, дают `Err`.",
+          "Invalid length, overflow or excluded characters such as `I`, `L`, `O` and `U` return `Err`."
+        ]
+      },
+      "ulid": {
+        "returns": [
+          "ULID на основе текущего времени. Для строго возрастающей серии используйте `UlidGenerator`.",
+          "A ULID using the current time. Use `UlidGenerator` for a strictly increasing sequence."
+        ],
+        "errors": [
+          "`Err` при сбое часов, выходе времени за 48-битный диапазон или недоступности системного источника случайных данных.",
+          "Clock failure, a timestamp outside the 48-bit range or an unavailable system random source returns `Err`."
+        ]
+      },
+      "UlidGenerator.make": {
+        "returns": [
+          "Новый генератор без предыдущей отметки времени. Используйте его повторно для всей серии.",
+          "A new generator with no previous timestamp. Reuse it throughout the sequence."
+        ]
+      },
+      "UlidGenerator.nextAt": {
+        "returns": [
+          "Следующий ULID. Если время осталось тем же или отступило назад, сохраняется прежняя отметка и увеличивается младшая часть.",
+          "Next ULID. When time stalls or moves backward, the previous timestamp is kept and the low part increases."
+        ],
+        "params": {
+          "millis": [
+            "Миллисекунды с начала эпохи Unix, от 0 до 281 474 976 710 655 включительно.",
+            "Milliseconds since the Unix epoch, from 0 through 281,474,976,710,655."
+          ]
+        },
+        "errors": [
+          "`Err` при недопустимой отметке времени, недоступности источника данных или переполнении младших 80 бит.",
+          "Invalid time, unavailable random input or overflow of the low 80 bits returns `Err`."
+        ]
+      },
+      "UlidGenerator.next": {
+        "returns": [
+          "Следующий ULID этого генератора с учётом системного времени. Несколько вызовов за миллисекунду сохраняют порядок.",
+          "Next ULID from this generator using the system clock. Calls within a millisecond maintain order."
+        ],
+        "errors": [
+          "`Err` при недопустимой отметке времени, недоступности источника данных или переполнении младших 80 бит.",
+          "Invalid time, unavailable random input or overflow of the low 80 bits returns `Err`."
+        ]
+      },
+      "randomId": {
+        "returns": [
+          "Строка заданной длины из латинских букв, цифр, дефиса и подчёркивания.",
+          "A string of the requested length using ASCII letters, digits, hyphens and underscores."
+        ],
+        "params": {
+          "size": [
+            "Количество символов от 1 до 255, по умолчанию 21.",
+            "Character count from 1 through 255, defaulting to 21."
+          ]
+        },
+        "errors": [
+          "Некорректный размер или недоступный системный источник дают `Err`.",
+          "Invalid size or an unavailable system source returns `Err`."
+        ]
+      }
+    },
+    "types": {
+      "Uuid": {
+        "description": [
+          "16-байтовый идентификатор с канонической записью через дефисы.",
+          "A 16-byte identifier with a canonical hyphenated form."
+        ]
+      },
+      "Ulid": {
+        "description": [
+          "16-байтовый идентификатор с отметкой времени и 80-битным суффиксом.",
+          "A 16-byte identifier with a timestamp and an 80-bit suffix."
+        ]
+      },
+      "UlidGenerator": {
+        "description": [
+          "Сохраняет последнюю метку и суффикс между вызовами. Порядок действует в пределах одного экземпляра.",
+          "Retains its last timestamp and suffix across calls. Ordering applies within one instance."
+        ]
+      },
+      "IdError": {
+        "description": [
+          "Причина отказа при разборе или построении идентификатора.",
+          "Failure parsing or creating an identifier."
+        ],
+        "members": {
+          "kind": [
+            "Категория отказа для разбора через `match`.",
+            "Failure category for a `match` expression."
+          ],
+          "rule": [
+            "Идентификатор конкретной проверки.",
+            "Identifier of the specific failed check."
+          ],
+          "message": [
+            "Пояснение ошибки.",
+            "Description of the failure."
+          ]
+        }
+      }
+    }
+  },
+  "std/compress": {
+    "intro": [
+      "Распакуйте поток в памяти с явными ограничениями. Если формат известен, передайте его в `decompress`. Для gzip, Zstandard и LZ4 можно определить контейнер по первым байтам.",
+      "Decode a stream in memory with explicit limits. Pass a known format to `decompress`. For gzip, Zstandard and LZ4 the first bytes can identify the container."
+    ],
+    "calls": {
+      "defaultLimits": {
+        "returns": [
+          "Лимиты по умолчанию допускают 16 МиБ входа, 64 МиБ результата и увеличение объёма максимум в 4096 раз.",
+          "Defaults allow 16 MiB of input, 64 MiB of output and an expansion ratio of up to 4,096."
+        ]
+      },
+      "codecName": {
+        "returns": [
+          "Короткое имя в нижнем регистре — `gzip`, `zstd`, `lz4` или `brotli`.",
+          "Short lowercase name, one of `gzip`, `zstd`, `lz4` or `brotli`."
+        ],
+        "params": {
+          "codec": [
+            "Известный формат входных данных. Для Brotli укажите `CompressCodec.Brotli` явно.",
+            "Known input format. Specify `CompressCodec.Brotli` explicitly for Brotli."
+          ]
+        }
+      },
+      "codecOf": {
+        "returns": [
+          "`Gzip`, `Zstd` или `Lz4` по заголовку. Для Brotli и нераспознанного начала возвращается `null`. Проверка заголовка не гарантирует целостность данных.",
+          "`Gzip`, `Zstd` or `Lz4` by prefix. Returns `null` for Brotli or an unrecognized header. A recognized prefix does not validate a complete frame."
+        ],
+        "params": {
+          "input": [
+            "Первые 2 байта для gzip, первые 4 для Zstandard и LZ4. Можно передать весь массив.",
+            "First 2 bytes for gzip or 4 for Zstandard and LZ4. Passing the full array also works."
+          ]
+        }
+      },
+      "decompress": {
+        "returns": [
+          "Распакованные байты выбранного формата с проверкой заданных ограничений.",
+          "Decoded bytes for the chosen format, checked against the supplied limits."
+        ],
+        "params": {
+          "codec": [
+            "Известный формат входных данных. Для Brotli укажите `CompressCodec.Brotli` явно.",
+            "Known input format. Specify `CompressCodec.Brotli` explicitly for Brotli."
+          ],
+          "input": [
+            "Байты одного сжатого потока.",
+            "Bytes of a single compressed stream."
+          ],
+          "limits": [
+            "Ограничения входа, результата и отношения их размеров. Начните с `defaultLimits()`.",
+            "Limits on input, output and expansion ratio. Use `defaultLimits()` as a starting point."
+          ]
+        },
+        "errors": [
+          "`Err` при неверных ограничениях, их превышении, повреждённых данных или недоступном провайдере. Подробности содержатся в `kind` и `rule`.",
+          "Invalid or exceeded limits, malformed data or an unavailable provider return `Err`. Inspect `kind` and `rule` for details."
+        ]
+      },
+      "decompressDefault": {
+        "returns": [
+          "Распакованные байты известного формата с ограничениями `defaultLimits()`.",
+          "Decoded bytes of a known format under `defaultLimits()`."
+        ],
+        "params": {
+          "codec": [
+            "Известный формат входных данных. Для Brotli укажите `CompressCodec.Brotli` явно.",
+            "Known input format. Specify `CompressCodec.Brotli` explicitly for Brotli."
+          ],
+          "input": [
+            "Байты одного сжатого потока.",
+            "Bytes of a single compressed stream."
+          ]
+        },
+        "errors": [
+          "`Err` при неверных ограничениях, их превышении, повреждённых данных или недоступном провайдере. Подробности содержатся в `kind` и `rule`.",
+          "Invalid or exceeded limits, malformed data or an unavailable provider return `Err`. Inspect `kind` and `rule` for details."
+        ]
+      },
+      "decompressByMagic": {
+        "returns": [
+          "Распакованные байты после автоматического выбора формата и проверки заданных ограничений.",
+          "Decoded bytes after automatic format selection and enforcement of your limits."
+        ],
+        "params": {
+          "input": [
+            "Байты одного сжатого потока.",
+            "Bytes of a single compressed stream."
+          ],
+          "limits": [
+            "Ограничения входа, результата и отношения их размеров. Начните с `defaultLimits()`.",
+            "Limits on input, output and expansion ratio. Use `defaultLimits()` as a starting point."
+          ]
+        },
+        "errors": [
+          "Неизвестный заголовок даёт `UnknownFrame`. Ошибки данных, провайдера и ограничений передаются из `decompress`.",
+          "An unrecognized prefix returns `UnknownFrame`. Data, provider and limit errors propagate from `decompress`."
+        ]
+      },
+      "decompressByMagicDefault": {
+        "returns": [
+          "Распакованные байты распознанного формата с ограничениями `defaultLimits()`.",
+          "Decoded bytes of a recognized format under `defaultLimits()`."
+        ],
+        "params": {
+          "input": [
+            "Байты одного сжатого потока.",
+            "Bytes of a single compressed stream."
+          ]
+        },
+        "errors": [
+          "Неизвестный заголовок даёт `UnknownFrame`. Ошибки данных, провайдера и ограничений передаются из `decompress`.",
+          "An unrecognized prefix returns `UnknownFrame`. Data, provider and limit errors propagate from `decompress`."
+        ]
+      },
+      "providerAvailable": {
+        "returns": [
+          "`true`, если проверка доступности провайдера на текущей платформе успешна. Обрабатывайте также возможный `ProviderUnavailable` при распаковке.",
+          "`true` when the provider availability check passes for this platform. Also handle a possible `ProviderUnavailable` during decompression."
+        ],
+        "params": {
+          "codec": [
+            "Известный формат входных данных. Для Brotli укажите `CompressCodec.Brotli` явно.",
+            "Known input format. Specify `CompressCodec.Brotli` explicitly for Brotli."
+          ]
+        }
+      }
+    },
+    "types": {
+      "CompressCodec": {
+        "description": [
+          "Формат сжатого потока.",
+          "Format of the compressed stream."
+        ],
+        "members": {
+          "Gzip": [
+            "Контейнер gzip. Определяется по двум начальным байтам.",
+            "Gzip container, recognized by its first two bytes."
+          ],
+          "Zstd": [
+            "Кадр Zstandard с четырёхбайтовым заголовком формата.",
+            "Zstandard frame with a four-byte format signature."
+          ],
+          "Lz4": [
+            "Кадр LZ4 с четырёхбайтовым заголовком формата.",
+            "LZ4 frame with a four-byte format signature."
+          ],
+          "Brotli": [
+            "Поток Brotli. Для распаковки укажите формат явно.",
+            "Brotli stream. Pass the format explicitly to decode it."
+          ]
+        }
+      },
+      "CompressError": {
+        "description": [
+          "Ошибка распаковки и относящийся к ней формат.",
+          "Decompression failure and the associated codec."
+        ],
+        "members": {
+          "kind": [
+            "Категория отказа для разбора через `match`.",
+            "Failure category for a `match` expression."
+          ],
+          "rule": [
+            "Идентификатор конкретной проверки.",
+            "Identifier of the specific failed check."
+          ],
+          "message": [
+            "Пояснение ошибки.",
+            "Description of the failure."
+          ],
+          "codec": [
+            "Выбранный формат или `null`, если вход не распознан.",
+            "Selected format or `null` when the input was unrecognized."
+          ]
+        }
+      },
+      "CompressLimits": {
+        "description": [
+          "Верхние границы объёма данных при распаковке.",
+          "Upper bounds on decompression sizes."
+        ],
+        "members": {
+          "maxInputBytes": [
+            "Допустимый размер сжатых данных от 1 байта до 64 МиБ.",
+            "Allowed compressed size from 1 byte to 64 MiB."
+          ],
+          "maxOutputBytes": [
+            "Допустимый размер результата от 1 байта до 128 МиБ.",
+            "Allowed output size from 1 byte to 128 MiB."
+          ],
+          "maxExpansionRatio": [
+            "Допустимое отношение размера результата к размеру входа от 1 до 1 048 576.",
+            "Allowed ratio of output to input size from 1 through 1,048,576."
+          ]
+        }
+      }
+    }
   }
 }
