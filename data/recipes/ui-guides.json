@@ -1,0 +1,933 @@
+[
+  {
+    "module": "std/ui/accessibility",
+    "symbols": [
+      "AccessibilityNode",
+      "accessibilityTree",
+      "defaultAccessibilityBounds",
+      "AccessibilityTree.add",
+      "AccessibilityTree.audit",
+      "AccessibilityAuditReport.hasRule",
+      "accessibilityRuleLabelMissing",
+      "AccessibilityAuditReport.passed",
+      "AccessibilityTree.focusNext"
+    ],
+    "question": [
+      "Как до запуска окна найти кнопки без подписи и проверить порядок фокуса?",
+      "How can I catch unnamed buttons and check tab order before opening a window?"
+    ],
+    "answer": [
+      "Постройте дерево с теми же ключами и ролями, что и у элементов экрана. Для кнопки с иконкой задайте доступное имя в `label`. Проверяйте нарушение по коду правила, затем пройдите дерево через `focusNext` с циклическим обходом.",
+      "Build a tree with the keys and roles used by the screen. Give each icon button an accessible name through `label`. Check the audit by rule ID and use `focusNext` with wrapping to walk the tree."
+    ],
+    "file": "accessibility-audit-test.te",
+    "expect": [
+      "Первый тест находит `accessibilityRuleLabelMissing`. Во втором `Preview` получает фокус раньше `Apply`, несмотря на порядок добавления. Ключи идут по кругу `18 → 17 → 18`.",
+      "The first test detects `accessibilityRuleLabelMissing`. In the second, `Preview` receives focus before `Apply` despite being added last. Focus cycles through `18 → 17 → 18`."
+    ],
+    "guide": "ui/accessibility"
+  },
+  {
+    "module": "std/ui/kit/interaction",
+    "symbols": [
+      "focusTrap",
+      "focusTrapStack",
+      "FocusTrap.activate",
+      "FocusTrap.setDisabled",
+      "FocusTrapStack.push",
+      "FocusTrapStack.pop",
+      "FocusTrapStack.top",
+      "FocusTrapStack.next",
+      "FocusTrapStack.previous"
+    ],
+    "question": [
+      "Как вернуть фокус в родительский диалог после подтверждения?",
+      "How do I restore focus to the parent dialog after a confirmation?"
+    ],
+    "answer": [
+      "Создайте для каждого уровня свой список доступных ключей и передайте текущий ключ родителя как точку возврата. Сохраните идентификатор из `push` для закрытия через `pop`. Когда элемент снова виден, передайте полученный ключ в `requestFocus`.",
+      "Give each level a list of focus keys and pass the current parent key as its return target. Keep the token from `push` for `pop`. Once the target is visible again, pass the returned key to `requestFocus`."
+    ],
+    "file": "focus-stack-test.te",
+    "expect": [
+      "В фильтрах фокус пропускает отключённый пункт `11`. Закрыть фильтры раньше подтверждения нельзя. Закрытие подтверждения возвращает `12`, а закрытие фильтров возвращает `5`.",
+      "Focus skips disabled filter `11`. Closing the filters first fails. Closing the confirmation returns `12`, then closing the filters returns `5`."
+    ],
+    "guide": "ui/accessibility"
+  },
+  {
+    "module": "std/ui",
+    "symbols": [
+      "SharedElement",
+      "SharedTransitionBoundary"
+    ],
+    "question": [
+      "Как связать миниатюру и подробный вид на одном экране?",
+      "How do I animate a thumbnail into a detail view on the same screen?"
+    ],
+    "answer": [
+      "Обозначьте один и тот же объект в обоих деревьях общим `tag`. При переключении состояния измените `id` у `SharedTransitionBoundary`. Поместите `view` в приложение с поддержкой переходов и нажмите кнопку. В примере роль фотографии играет надпись.",
+      "Give both versions of the same element a shared `tag`. Change the `SharedTransitionBoundary` ID as the state changes. Mount `view` in an app with transitions enabled and press the button. A text label stands in for the photo."
+    ],
+    "file": "transitions.te",
+    "expect": [
+      "Кнопка переключает `preview` и `detail`. Переход связывает обе надписи `Photo` по метке `photo-1`, а подробный вид добавляет пояснение.",
+      "The button switches between `preview` and `detail`. The transition pairs the two `Photo` labels by `photo-1`, and the detail view adds a caption."
+    ],
+    "guide": "ui/animation"
+  },
+  {
+    "module": "std/ui/animation/effects",
+    "symbols": [
+      "tween",
+      "sequence",
+      "sampleEffect"
+    ],
+    "question": [
+      "Как подсветить изменение счётчика одним коротким импульсом?",
+      "How do I pulse an unread badge when the count changes?"
+    ],
+    "answer": [
+      "Соедините увеличение и возврат через `sequence`. Передайте эффект в `UiMotion.change`, оставьте постоянный `id` и меняйте `revision` вместе со счётчиком. Для проверки без таймера передайте в `sampleEffect` долю общей длительности от `0` до `1`.",
+      "Combine a scale-up and a return with `sequence`. Set `UiMotion.change` to the effect, keep `id` stable and update `revision` with the count. To test without a timer, give `sampleEffect` a fraction of total duration from `0` to `1`."
+    ],
+    "file": "main/ui-lesson-motion-test.te",
+    "expect": [
+      "Через 40 мс масштаб равен `1.125`, через 80 мс достигает `1.25`, а к 200 мс возвращается к `1`. Тест также собирает узел для трёх непрочитанных сообщений.",
+      "Scale reaches `1.125` at 40 ms and `1.25` at 80 ms before returning to `1` at 200 ms. The test also builds a badge for three unread messages."
+    ],
+    "guide": "ui/animation"
+  },
+  {
+    "module": "std/ui",
+    "symbols": [
+      "Button",
+      "ComponentStyle"
+    ],
+    "question": [
+      "Как вынести ключевые кадры в отдельный файл и настроить подпись кнопки по варианту и размеру?",
+      "How can I share keyframes across files and style a button label by variant and size?"
+    ],
+    "answer": [
+      "Сохраните оба файла рядом. Импортируйте `pulse` из `./keyframes` и подключите анимацию в `&:pressed`. Для наведения задайте переход фона. Цвет и размер текста настройте в правилах `label` для `warning` и `compact`.",
+      "Save both files side by side. Import `pulse` from `./keyframes` and apply it under `&:pressed`. Give the hover background a transition. Use the `label` rules of `warning` and `compact` to set text color and size."
+    ],
+    "file": "main/motion/modules/main.te",
+    "expect": [
+      "`teyra test main.te` проверяет цвет `0xff331800` и размер `12` у одной подписи. Чтобы увидеть движение, вставьте кнопку в окно. При нажатии она сжимается до 94% за 100 мс и возвращается за следующие 100 мс.",
+      "`teyra test main.te` checks that the same label has color `0xff331800` and size `12`. Mount the button in a window to see it shrink to 94% in 100 ms on press and return over the next 100 ms."
+    ],
+    "guide": "ui/animation"
+  },
+  {
+    "module": "std/ui/animation/composition",
+    "symbols": [
+      "MotionStep",
+      "motionSequence",
+      "sampleSequence",
+      "MotionSequence.totalDurationMillis",
+      "MotionSequence.finalValue"
+    ],
+    "question": [
+      "Как проверить реверс анимации и пропущенный кадр без реального дисплея?",
+      "How can I test a reversing animation and a missed frame without a display?"
+    ],
+    "answer": [
+      "Задайте два прохода с разворотом. Для `sampleSequence` используйте прошедшее время в миллисекундах. Отдельно передайте `framePacer` монотонные метки в микросекундах, пропустив один интервал целевой частоты 120 Гц.",
+      "Request two passes with reversal. Pass elapsed milliseconds to `sampleSequence`. Separately, feed `framePacer` monotonic timestamps in microseconds and skip one interval at the target rate of 120 Hz."
+    ],
+    "file": "motion-time-test.te",
+    "expect": [
+      "Значение достигает `1` на 200 мс и возвращается к `0` к 400 мс. После паузы часы выдают два шага за вызов, `coalescedFrames` равен `1`. Метка из прошлого даёт ошибку.",
+      "The value reaches `1` at 200 ms and returns to `0` at 400 ms. After the gap, the clock yields two steps in one call and `coalescedFrames` is `1`. An older timestamp fails."
+    ],
+    "guide": "ui/animation"
+  },
+  {
+    "module": "std/ui/scene",
+    "symbols": [
+      "sceneNodeId",
+      "retainedScene",
+      "RetainedScene.retain",
+      "RetainedScene.takeChanges",
+      "SceneProperty",
+      "SceneChangeKind",
+      "RetainedScene.set",
+      "RetainedScene.pendingChangeCount",
+      "RetainedScene.consumeChanges"
+    ],
+    "question": [
+      "Как сохранить изменения сцены, если поверхность временно недоступна?",
+      "How do I keep scene changes when the drawing surface is unavailable?"
+    ],
+    "answer": [
+      "Зарегистрируйте узел по ключам владельца и элемента и заберите сообщение `Retained`. Передавайте последующие изменения через `consumeChanges`. При сбое верните `Err`, чтобы повторить доставку. `takeChanges` сразу опустошает очередь.",
+      "Register the node by owner and element keys and drain the initial `Retained` message. Deliver subsequent updates through `consumeChanges`. Return `Err` on failure so you can retry. `takeChanges` drains the queue immediately."
+    ],
+    "file": "scene-queue-test.te",
+    "expect": [
+      "Две записи непрозрачности объединяются в одну. После неудачной отправки `takeChanges` возвращает единственное значение `0.75`, затем очередь пуста.",
+      "The two opacity writes merge. After the failed delivery, `takeChanges` returns a single value of `0.75` and leaves the queue empty."
+    ],
+    "guide": "ui/animation"
+  },
+  {
+    "module": "std/ui",
+    "symbols": [
+      "Dialog",
+      "Button",
+      "Column"
+    ],
+    "question": [
+      "Как закрывать диалог и кнопкой, и системным действием?",
+      "How do I close a dialog from both a button and a system dismissal?"
+    ],
+    "answer": [
+      "Держите признак видимости в одном `store` и передайте его в `Dialog.open`. Свяжите `onDismiss` и кнопку закрытия с одним изменением состояния. Разместите `view` в окне приложения.",
+      "Keep visibility in a single `store` and pass it to `Dialog.open`. Use the same state change for `onDismiss` and the close button. Mount `view` in an application window."
+    ],
+    "file": "dialog.te",
+    "expect": [
+      "Кнопка `Details` открывает сообщение `Saved locally`. Кнопка `Close` и действие закрытия от хоста возвращают значение в `false`. Диалог можно открыть повторно.",
+      "`Details` shows the `Saved locally` message. Both `Close` and a dismissal from the host set visibility back to `false`. The dialog can be reopened."
+    ],
+    "guide": "ui/dialogs"
+  },
+  {
+    "module": "std/ui/kit/bottom_sheet",
+    "symbols": [
+      "BottomSheet",
+      "bottomSheetState",
+      "BottomSheetState.open",
+      "BottomSheetState.dismiss",
+      "BottomSheetState.visibleHeight"
+    ],
+    "question": [
+      "Как раскрыть панель фильтров на половину окна, затем на всю высоту?",
+      "How do I open a filter sheet halfway and then expand it fully?"
+    ],
+    "answer": [
+      "Сохраните `bottomSheetState` между отрисовками. Передайте возрастающие доли доступной высоты через `snapPoints` и поместите кнопку в `footer`. В тесте локальная тема отключает анимацию, чтобы сразу проверить высоту после каждой отрисовки.",
+      "Keep `bottomSheetState` across renders. Pass increasing fractions of available height as `snapPoints` and place the action in `footer`. The test disables animation in a local theme to read the final height after each render."
+    ],
+    "file": "main/bottom-sheet-test.te",
+    "expect": [
+      "При доступной высоте `640` вызов `open()` показывает `320`, `open(1)` раскрывает панель до `640`, а `dismiss()` уменьшает видимую высоту до нуля.",
+      "Given `640` units of height, `open()` shows `320`, `open(1)` expands to `640`, and `dismiss()` reduces the visible height to zero."
+    ],
+    "guide": "ui/dialogs"
+  },
+  {
+    "module": "std/ui",
+    "symbols": [
+      "Column",
+      "Button"
+    ],
+    "question": [
+      "Как открыть одни и те же действия долгим нажатием и с клавиатуры?",
+      "How do I expose the same action on long press and from the keyboard?"
+    ],
+    "answer": [
+      "Укажите для `Column` уникальный `longPressKey`. Передайте один обработчик в `onLongPress` контейнера и `onClick` обычной кнопки. Добавьте `item()` в дерево окна с поддержкой долгого нажатия.",
+      "Give the `Column` a unique `longPressKey`. Pass the same handler to the container’s `onLongPress` and a regular button’s `onClick`. Mount `item()` in a window supporting long press."
+    ],
+    "file": "gesture.te",
+    "expect": [
+      "Удержание в области контейнера и активация `Options` вызывают `openMenu`. Для проверки пример печатает `Open options`. На этом месте можно открыть меню.",
+      "Holding the container or activating `Options` calls `openMenu`. The example prints `Open options` so you can check the binding before adding the menu."
+    ],
+    "guide": "ui/gestures"
+  },
+  {
+    "module": "std/ui/animation/gesture",
+    "symbols": [
+      "MobileTransitionKind",
+      "mobileTransitionPolicy",
+      "mobileTransitionStartAllowed",
+      "mobileTransitionCommit"
+    ],
+    "question": [
+      "Когда свайп назад должен завершить переход, а когда вернуть экран?",
+      "When should a back swipe commit or cancel a transition?"
+    ],
+    "answer": [
+      "Для `StackBack` сначала проверьте точку касания с учётом ширины области и безопасных отступов. При отпускании передайте в `mobileTransitionCommit` долю пройденного пути и скорость со знаком. Так решение можно проверить без устройства.",
+      "For `StackBack`, first check the touch origin against the viewport width and safe insets. On release, give `mobileTransitionCommit` the fraction traveled and signed velocity. These decisions can be tested without a device."
+    ],
+    "file": "transition-gesture-test.te",
+    "expect": [
+      "При ширине `390` и нулевых отступах начало в `10` разрешено, в `160` отклонено. На 20% пути скорость `1` завершает переход, а нулевая отменяет. Обратное движение со скоростью `-1` отменяет его даже на 70%.",
+      "At width `390` with zero insets, a start at `10` is allowed and `160` is rejected. At 20% progress, velocity `1` commits and zero cancels. A reverse velocity of `-1` cancels even at 70%."
+    ],
+    "guide": "ui/gestures"
+  },
+  {
+    "module": "std/ui/image",
+    "symbols": [
+      "ImageView",
+      "ImageView.fromRgba"
+    ],
+    "question": [
+      "Как создать изображение из уже готовых пикселей?",
+      "How do I create an image from raw pixels?"
+    ],
+    "answer": [
+      "Передайте в `ImageView.fromRgba` ширину, высоту и плотный массив из четырёх байтов на пиксель в порядке RGBA с прямым альфа-каналом. Сохраните результат между кадрами и вызовите `close` после последнего использования.",
+      "Pass the width, height and a tightly packed buffer of four bytes per pixel in RGBA order with straight alpha to `ImageView.fromRgba`. Keep the result across frames and call `close` after its last use."
+    ],
+    "file": "rgba.te",
+    "expect": [
+      "При успешной загрузке `solidPixel()` возвращает изображение `1 × 1` с цветом `#7D5FAF` и полной непрозрачностью. Ошибка создания возвращается через `Err`.",
+      "On success, `solidPixel()` returns a fully opaque `1 × 1` image in `#7D5FAF`. Creation failures are returned as `Err`."
+    ],
+    "guide": "ui/images"
+  },
+  {
+    "module": "std/ui/image/animation",
+    "symbols": [
+      "animatedImageView",
+      "animatedImagePlayer",
+      "AnimatedImagePlayer.durationMillis",
+      "AnimatedImagePlayer.advance",
+      "AnimatedImagePlayer.uploadCount",
+      "AnimatedImagePlayer.close"
+    ],
+    "question": [
+      "Как задать разную длительность двум кадрам и удержать последний до конца цикла?",
+      "How do I give two frames different durations and keep the last one until the loop ends?"
+    ],
+    "answer": [
+      "В настольной сборке `main` передайте моменты начала кадров и отдельную границу конца в миллисекундах. В `advance` передавайте время с прошлого вызова. Закройте проигрыватель через `defer`.",
+      "On desktop with `main`, provide each frame’s start time and a separate end boundary in milliseconds. Pass the time since the previous call to `advance`. Use `defer` to close the player."
+    ],
+    "file": "main/image-timeline-test.te",
+    "expect": [
+      "В `79` мс виден кадр `0`, с `80` по `109` мс виден `1`. В `110` мс цикл возвращается к `0`. Счётчик загрузок остаётся равным двум.",
+      "Frame `0` is visible at `79` ms, frame `1` from `80` through `109` ms. At `110` ms playback loops to `0`. The upload count stays at two."
+    ],
+    "guide": "ui/images",
+    "platforms": [
+      "macos",
+      "linux",
+      "windows"
+    ]
+  },
+  {
+    "module": "std/ui",
+    "symbols": [
+      "TextInput",
+      "Text",
+      "Column"
+    ],
+    "question": [
+      "Как показывать под полем подтверждённый текст без второго состояния?",
+      "How do I preview committed input without keeping a second copy?"
+    ],
+    "answer": [
+      "Создайте `Store<TextEditor>` один раз. Передайте копию дескриптора через `model` и читайте `text()` из того же редактора в подписи. Подключите `view` к окну приложения.",
+      "Create a `Store<TextEditor>` once. Pass a cloned handle as `model` and use the same editor’s `text()` in the caption. Mount `view` in your application window."
+    ],
+    "file": "input.te",
+    "expect": [
+      "После ввода `Ana` подпись показывает `Preview: Ana`. Предварительный фрагмент метода ввода попадает в подпись только после подтверждения.",
+      "Entering `Ana` shows `Preview: Ana`. An input method’s provisional composition reaches the caption only after it is committed."
+    ],
+    "guide": "ui/inputs"
+  },
+  {
+    "module": "std/ui/forms",
+    "symbols": [
+      "bindTextField",
+      "TextFieldBinding.input",
+      "TextFieldBinding.reset",
+      "TextFieldBinding.close"
+    ],
+    "question": [
+      "Как синхронизировать существующее поле формы с текстовым редактором и сбросить их вместе?",
+      "How do I keep a form field and editor in sync and reset them together?"
+    ],
+    "answer": [
+      "Один раз свяжите поле, редактор и область через `bindTextField`. Для построения узла вызовите `input` с ключом и подписью. Здесь `null` отключает отдельный обработчик Enter. Перед уничтожением области закройте связь.",
+      "Bind the field, editor and scope once with `bindTextField`. Call `input` with a key and label to build the node. Here `null` omits a separate Enter handler. Close the binding before disposing of the scope."
+    ],
+    "file": "ui-lesson-binding-test.te",
+    "expect": [
+      "Редактор получает `Ana` из поля. После `preedit` поле ещё содержит `Ana`, после подтверждения содержит `Ana!`. Сброс возвращает `Ana`. Первый `close` возвращает `true`, повторный возвращает `false`.",
+      "The editor starts with the field’s `Ana`. The field still holds `Ana` after `preedit` and changes to `Ana!` on commit. Reset restores `Ana`. The first `close` returns `true` and a second returns `false`."
+    ],
+    "guide": "ui/inputs"
+  },
+  {
+    "module": "std/ui",
+    "symbols": [
+      "Checkbox",
+      "dispatch",
+      "uiKey"
+    ],
+    "question": [
+      "Как привязать флажок к настройкам только одной страницы?",
+      "How do I bind a checkbox to the settings of a single page?"
+    ],
+    "answer": [
+      "Постройте `Checkbox` внутри области страницы и передайте булево поле формы через `field`. Для тестового нажатия преобразуйте строковый ключ JSX в число через `uiKey` и вызовите `dispatch` за пределами области.",
+      "Build the `Checkbox` inside the page scope and pass the form’s boolean field as `field`. To simulate a click, use `uiKey` to turn the JSX key into a number and call `dispatch` outside the scope."
+    ],
+    "file": "main/ui-lesson-field-test.te",
+    "expect": [
+      "В области страницы `alerts` становится `true`, а в корневой остаётся `false`. После `dispose()` повторное нажатие на старый узел также оставляет корневое значение без изменений.",
+      "`alerts` becomes `true` on the page while staying `false` at the root. After `dispose()`, dispatching to the old node again still leaves the root unchanged."
+    ],
+    "guide": "ui/inputs"
+  },
+  {
+    "module": "std/ui/kit/controls",
+    "symbols": [
+      "NumberInput",
+      "NumberInput.validate",
+      "NumberInput.parsedValue",
+      "NumberInput.semantics",
+      "UiNumberInputSemantics",
+      "parseNumberInput",
+      "parseColorInput",
+      "parsePhoneInput"
+    ],
+    "question": [
+      "Что проверить перед отправкой количества, цвета и номера телефона?",
+      "What should I check before submitting a quantity, color and phone number?"
+    ],
+    "answer": [
+      "Проверьте отдельно синтаксис числа и попадание в допустимый диапазон через `semantics()`. Сохраните промежуточный ввод до завершения редактирования. Для цвета используйте `argb` из результата разбора, для телефона берите `canonical` вместе с кодом страны.",
+      "Use `semantics()` to check number syntax separately from its allowed range. Preserve incomplete input until editing is finished. Use the parsed color’s `argb` and the phone number’s `canonical` form with country code."
+    ],
+    "file": "control-values-test.te",
+    "expect": [
+      "`12` при максимуме `10` даёт `valid = true` и `inRange = false`. Строка `12.` и номер без `+` из примера отклоняются. Цвет преобразуется в `0x7f804020`, телефон в `+12025550100`.",
+      "With a maximum of `10`, `12` gives `valid = true` and `inRange = false`. The parsers reject `12.` and the sample number without `+`. They convert the color to `0x7f804020` and the phone number to `+12025550100`."
+    ],
+    "guide": "ui/inputs"
+  },
+  {
+    "module": "std/ui/kit/controls",
+    "symbols": [
+      "NumberInput",
+      "NumberInput.build",
+      "NumberInput.parsedValue",
+      "NumberInput.semantics",
+      "NumberInput.stepUp",
+      "NumberInput.stepDown"
+    ],
+    "question": [
+      "Что произойдёт, если последний шаг счётчика выходит за предел?",
+      "What happens when a counter’s last step would overshoot its limit?"
+    ],
+    "answer": [
+      "Задайте `min`, `max` и `step`. Для проверки через дерево вызовите `dispatch` по ключу кнопки увеличения. В собственных кнопках учитывайте `canStepUp`, чтобы отключить действие на границе.",
+      "Set `min`, `max` and `step`. Use `dispatch` on the increment button’s key to test through the tree. For custom buttons, use `canStepUp` to disable the action at the limit."
+    ],
+    "file": "ui-lesson-steps-test.te",
+    "expect": [
+      "При шаге `2` значение `9` доходит до предела `10`. Ещё один `stepUp()` возвращает `Err`. Шаг вниз от `10` даёт `8`.",
+      "With a step of `2`, the counter moves from `9` to the limit of `10`. A further `stepUp()` returns `Err`. Stepping down from `10` gives `8`."
+    ],
+    "guide": "ui/inputs"
+  },
+  {
+    "module": "std/ui/kit/controls",
+    "symbols": [
+      "NumberInput",
+      "NumberInput.stepUp",
+      "NumberInput.stepDown",
+      "NumberInput.parsedValue"
+    ],
+    "question": [
+      "Как менять усиление по одной десятой и проверять текст на экране?",
+      "How do I adjust gain by tenths and verify the text on screen?"
+    ],
+    "answer": [
+      "Используйте `NumberInput` с шагом `0.1` и общим редактором. После изменения проверяйте строку редактора и число из `parsedValue()`. В `main` десятичные шаги поддерживают до девяти знаков после запятой.",
+      "Use a `NumberInput` with a step of `0.1` and a shared editor. After a step, check both the editor text and `parsedValue()`. On `main`, decimal steps support up to nine fractional digits."
+    ],
+    "file": "main/decimal-input-test.te",
+    "expect": [
+      "После шага вверх от `0.2` редактор содержит ровно `\"0.3\"`, числовое значение равно `0.3`. Обратный шаг возвращает `0.2`.",
+      "After stepping up from `0.2`, the editor shows exactly `\"0.3\"` and the numeric value is `0.3`. Stepping down restores `0.2`."
+    ],
+    "guide": "ui/inputs"
+  },
+  {
+    "module": "std/ui/input",
+    "symbols": [
+      "TextEditor.make",
+      "TextEditor.enableHistory",
+      "TextEditor.select",
+      "TextEditor.selectedText",
+      "TextEditor.insert",
+      "TextEditor.undo",
+      "TextEditor.preedit",
+      "TextEditor.displayText",
+      "TextEditor.commit",
+      "TextEditor.text"
+    ],
+    "question": [
+      "Как редактировать эмодзи целиком и сохранять только подтверждённый ввод?",
+      "How do I edit emoji as a unit and save only committed input?"
+    ],
+    "answer": [
+      "Задайте границы выделения в единицах UTF-16 на границах графем. Для отмены замены заранее включите историю. При вводе через IME показывайте `displayText()`, а в модель отправляйте `text()`. У защищённого поля переводите позиции маски через `editorOffset`.",
+      "Express selection endpoints in UTF-16 units on grapheme boundaries. Enable history before editing to undo a replacement. With an input method, show `displayText()` and save `text()`. For protected input, map mask positions through `editorOffset`."
+    ],
+    "file": "editor-composition-test.te",
+    "expect": [
+      "В `A🌙B` диапазон `1..3` выделяет луну. Отмена возвращает и текст, и выделение. В маске `•••` позиция `2` соответствует `3` в редакторе. Черновик `ki` виден на экране, в данные попадает `木`.",
+      "In `A🌙B` the range `1..3` selects the moon. Undo restores both text and selection. Offset `2` in `•••` maps to `3` in the editor. The draft `ki` is displayed, and `木` is committed."
+    ],
+    "guide": "ui/inputs"
+  },
+  {
+    "module": "std/io",
+    "symbols": [
+      "print"
+    ],
+    "question": [
+      "Можно ли напечатать результат JSX без окна и графического хоста?",
+      "Can I print the result of JSX without a window or graphics host?"
+    ],
+    "answer": [
+      "Объявите функцию компонента с типизированными свойствами и возвращаемым типом `string`. Передайте результат JSX напрямую в `print`. Программу можно запустить из консоли.",
+      "Define a component function with typed props and a `string` return type. Pass the JSX result straight to `print`. Run the program from a terminal."
+    ],
+    "file": "greeting.te",
+    "expect": [
+      "При `name=\"Teyra\"` программа выводит `Hello, Teyra!`.",
+      "With `name=\"Teyra\"`, the program prints `Hello, Teyra!`."
+    ],
+    "guide": "ui/jsx"
+  },
+  {
+    "module": "std/ui",
+    "symbols": [
+      "Button",
+      "Node",
+      "Column",
+      "dispatch"
+    ],
+    "question": [
+      "Как дать двум одинаковым кнопкам независимое состояние и проверить нажатия без окна?",
+      "How do I give two identical buttons independent state and test clicks without a window?"
+    ],
+    "answer": [
+      "Вызовите `bookmark` один раз на запись и сохраните полученную функцию построения. Её замыкание удерживает собственный `store`. Отправьте действие по стабильному ключу через `dispatch`, затем постройте кнопки снова и прочитайте подписи.",
+      "Call `bookmark` once per record and keep its render function. Each closure holds its own `store`. Send an action to a stable key with `dispatch`, then rebuild the buttons and check their captions."
+    ],
+    "file": "ui-lesson-state-test.te",
+    "expect": [
+      "Нажатие на `12` оставляет первую подпись `Save` и меняет вторую на `Remove`. Неизвестный ключ `13` даёт `Ok(false)`, две кнопки с ключом `11` дают ошибку.",
+      "Clicking `12` leaves the first caption at `Save` and changes the second to `Remove`. Unknown key `13` yields `Ok(false)`, and two buttons with key `11` produce an error."
+    ],
+    "guide": "ui/jsx"
+  },
+  {
+    "module": "std/ui",
+    "symbols": [
+      "Column",
+      "Button",
+      "Text",
+      "Node"
+    ],
+    "question": [
+      "Как задать свойство по умолчанию и вставить детали без пустого контейнера?",
+      "How do I default a prop and insert details without leaving an empty container?"
+    ],
+    "answer": [
+      "Укажите `size = 18.0` при разборе свойств `Heading`. В `Card` читайте `expanded.value` в подписи и условном дочернем элементе через `&&`. Изменяйте значение в обработчике кнопки.",
+      "Set `size = 18.0` when destructuring the `Heading` props. In `Card`, read `expanded.value` in the caption and in a conditional child using `&&`. Toggle the value in the click handler."
+    ],
+    "file": "main/jsx-card-test.te",
+    "expect": [
+      "Закрытая карточка содержит заголовок и кнопку. После раскрытия появляется третий ребёнок `Exposure 30 s`, а подпись кнопки меняется на `Hide`. Тест проверяет число детей в обоих состояниях.",
+      "The collapsed card contains a heading and a button. Expanding adds `Exposure 30 s` as the third child and changes the caption to `Hide`. The test checks child counts in both states."
+    ],
+    "guide": "ui/jsx"
+  },
+  {
+    "module": "std/ui",
+    "symbols": [
+      "currentUiViewport",
+      "Row",
+      "Column"
+    ],
+    "question": [
+      "Как показать папки рядом с почтой только в широком окне?",
+      "How do I show folders beside the inbox only in a wide window?"
+    ],
+    "answer": [
+      "Прочитайте ширину из `currentUiViewport()` в функции представления. При достаточной ширине поместите обе панели в `Row` и отдайте остаток места почте через `flex`. Для узкого окна и отсутствующего контекста верните `Column`.",
+      "Read the width from `currentUiViewport()` inside the view. When there is room, place both panes in a `Row` and give the inbox the remaining space with `flex`. Return a `Column` for narrow windows and missing context."
+    ],
+    "file": "layout.te",
+    "expect": [
+      "Начиная с ширины `720`, перед почтой появляется панель папок шириной `200`. При меньшей ширине или `null` заголовок `Folders` идёт под `Inbox`.",
+      "At width `720` and above, a `200`-unit folder pane sits beside the inbox. Below that threshold or with a `null` viewport, `Folders` appears below `Inbox`."
+    ],
+    "guide": "ui/layout"
+  },
+  {
+    "module": "std/ui/kit/controls",
+    "symbols": [
+      "Grid",
+      "Grid.build"
+    ],
+    "question": [
+      "Как переключать небольшую галерею с одной колонки на три?",
+      "How do I switch a small gallery between one and three columns?"
+    ],
+    "answer": [
+      "Соберите элементы в `items` в порядке чтения. Выберите `columns` по ширине текущего окна и верните результат `build()` вызывающему коду для обработки ошибки. Для тысяч объектов с ленивым построением подойдёт `VirtualGrid`.",
+      "Put the items in reading order in `items`. Choose `columns` from the current viewport width and return the result of `build()` so the caller can handle errors. For thousands of lazily built items, use `VirtualGrid`."
+    ],
+    "file": "grid.te",
+    "expect": [
+      "В окне шириной от `720` все три месяца стоят в одной строке. Если окно уже или размер неизвестен, месяцы идут друг под другом.",
+      "At width `720` or more, all three months share a row. A narrower or unknown viewport stacks the months vertically."
+    ],
+    "guide": "ui/layout"
+  },
+  {
+    "module": "std/ui",
+    "symbols": [
+      "Column",
+      "Button",
+      "ComponentStyle"
+    ],
+    "question": [
+      "Как менять ширину карточки по окну, а отступы по контейнеру и шрифту?",
+      "How do I size a card by the window and set padding by container width and font size?"
+    ],
+    "answer": [
+      "Укажите базовую ширину `50%` и замените её на `fill` через `@media` при ширине окна меньше `640px`. В `@container` уменьшите отступы карточки при ширине контейнера до `300px` включительно. Для кнопки задайте `0.5em`.",
+      "Start with `50%` width and switch to `fill` via `@media` below `640px` of viewport width. Use `@container` to reduce card padding at container widths up to and including `300px`. Set button padding to `0.5em`."
+    ],
+    "file": "main/responsive-card-test.te",
+    "expect": [
+      "Тест проверяет, что до расчёта раскладки у карточки остаются `50%` и адаптивные правила. При размере шрифта `18` отступ кнопки уже равен `9`.",
+      "The test checks that the card retains `50%` and its responsive rules before layout. For a font size of `18`, button padding already resolves to `9`."
+    ],
+    "guide": "ui/layout"
+  },
+  {
+    "module": "std/mobile_navigation_layout",
+    "symbols": [
+      "MobileIdiom",
+      "MobileNavigationMetrics",
+      "MobileSplitMode",
+      "splitMode",
+      "contentHeight",
+      "preservesSelection"
+    ],
+    "question": [
+      "Как выбрать число колонок на планшете с учётом безопасной области?",
+      "How do I choose a tablet column count using the safe area?"
+    ],
+    "answer": [
+      "Передайте размеры окна и четыре отступа в `MobileNavigationMetrics`. Используйте `splitMode` для выбора раскладки и `contentHeight` для высоты под содержимое. Перед переносом текущей вкладки проверьте старые и новые ключи через `preservesSelection`.",
+      "Put the window dimensions and four insets in `MobileNavigationMetrics`. Use `splitMode` to choose a layout and `contentHeight` for the usable height. Before carrying the selected tab across, check the old and new keys with `preservesSelection`."
+    ],
+    "file": "mobile-columns-test.te",
+    "expect": [
+      "Два отступа по `12` оставляют от ширины `720` только `696`, поэтому видна одна колонка. При ширине `724` доступны `700` и помещаются две колонки. Высота содержимого равна `712`, выбор `saved` сохраняется.",
+      "Two insets of `12` leave `696` out of `720`, giving a single column. At width `724` the available `700` fits two columns. Content height is `712` and the `saved` selection survives."
+    ],
+    "guide": "ui/layout"
+  },
+  {
+    "module": "std/ui",
+    "symbols": [
+      "Scroll",
+      "Align",
+      "Column"
+    ],
+    "question": [
+      "Как прижать короткий чат к низу и следовать за новыми сообщениями?",
+      "How do I bottom-align a short chat and follow new messages?"
+    ],
+    "answer": [
+      "Задайте области прокрутки ограниченную высоту через родителя и постоянный ключ. `contentAlign={Align.End}` задаёт положение короткого списка, а `stickToEnd` управляет поведением при росте содержимого.",
+      "Give the scroll view a bounded height through its parent and a stable key. `contentAlign={Align.End}` positions a short list, while `stickToEnd` controls what happens as content grows."
+    ],
+    "file": "scroll.te",
+    "expect": [
+      "В высокой области оба сообщения стоят внизу. При добавлении сообщений лента следует за концом, пока читатель находится у него. Прокрутка вверх позволяет читать историю.",
+      "In a tall viewport both messages sit at the bottom. As messages arrive the view follows the end while the reader is there. Scrolling up lets them read earlier messages."
+    ],
+    "guide": "ui/lists"
+  },
+  {
+    "module": "std/ui/kit/virtual",
+    "symbols": [
+      "VirtualGrid",
+      "VirtualGrid.visible",
+      "VirtualGrid.build"
+    ],
+    "question": [
+      "Как проверить, что галерея из 30 000 элементов строит только видимые плитки и соседей?",
+      "How do I verify that a 30,000-item gallery builds only visible tiles and their neighbors?"
+    ],
+    "answer": [
+      "Задайте размер области, число колонок и хранилище смещения. Установите `overscan` в одну строку и посчитайте вызовы `item`. Индекс подходит как основа ключа при фиксированном порядке. Для сортировки используйте идентификатор записи.",
+      "Set the viewport dimensions, column count and offset store. Set `overscan` to one row and count `item` calls. An index-based key works for fixed order. For sortable data, use a record ID."
+    ],
+    "file": "main/virtual-gallery-test.te",
+    "expect": [
+      "При смещении `12000` первая видимая плитка имеет индекс `300`. Две видимые строки и по одной соседней с каждой стороны дают `12` вызовов `item` при трёх колонках.",
+      "At offset `12000`, the first visible tile has index `300`. Two visible rows and one extra on either side give `12` calls to `item` across three columns."
+    ],
+    "guide": "ui/lists"
+  },
+  {
+    "module": "std/ui/layout/virtual",
+    "symbols": [
+      "virtualLayout",
+      "VirtualAnchor",
+      "VirtualLayout.measure",
+      "VirtualLayout.anchor",
+      "VirtualLayout.reconcile",
+      "VirtualLayout.offsetFor",
+      "VirtualLayout.row"
+    ],
+    "question": [
+      "Как подгрузить старые сообщения сверху без скачка прокрутки?",
+      "How do I prepend older messages without a scroll jump?"
+    ],
+    "answer": [
+      "Перед вставкой сохраните ключ видимой строки и смещение внутри неё через `anchor`. Передайте новые ключи в `reconcile` и вычислите новое смещение через `offsetFor`. Если строка исчезла, обработайте ошибку и выберите соседнюю.",
+      "Use `anchor` to save the visible row key and offset within it before prepending. Pass the new keys to `reconcile` and compute the new offset with `offsetFor`. If the row disappeared, handle the error and choose a neighbor."
+    ],
+    "file": "row-anchor-test.te",
+    "expect": [
+      "Смещение `65` приходится на `5` пунктов от начала строки `11`. Две новые строки по `40` переносят ту же точку на `145`. Измеренная высота строки `10` остаётся равной `60`.",
+      "Offset `65` lies `5` points into row `11`. Two new rows of `40` move that same point to `145`. Row `10` retains its measured height of `60`."
+    ],
+    "guide": "ui/lists"
+  },
+  {
+    "module": "std/ui/kit/virtual",
+    "symbols": [
+      "virtualListPositions",
+      "virtualListWithLayout",
+      "VirtualListPositions.offset",
+      "VirtualListPositions.reset"
+    ],
+    "question": [
+      "Как вернуть читателя к той же записи после сортировки и забыть позицию при смене аккаунта?",
+      "How do I preserve a reader’s place after sorting and clear it when switching accounts?"
+    ],
+    "answer": [
+      "Храните `virtualListPositions()` между отрисовками. Дайте списку свой ключ, а каждой записи свой постоянный идентификатор. После смены аккаунта вызовите `reset()` и постройте список заново. Тест передаёт позиции через `onScroll`.",
+      "Keep `virtualListPositions()` across renders. Assign a key to the list and a stable identifier to each row. Call `reset()` and rebuild the list after an account switch. The test sends positions through `onScroll`."
+    ],
+    "file": "main/ui-lesson-scroll-test.te",
+    "expect": [
+      "В списке `50` смещение меняется с `45` на `85` и сохраняет ту же точку строки `12`. У списка `51` смещение остаётся нулевым. После сброса запоздалое событие старого списка игнорируется.",
+      "In list `50` the offset shifts from `45` to `85` to preserve the same point in row `12`. List `51` stays at zero. After reset, a late event from the old list is ignored."
+    ],
+    "guide": "ui/lists"
+  },
+  {
+    "module": "std/ui/router",
+    "symbols": [
+      "RouterProvider",
+      "routeView",
+      "routesView"
+    ],
+    "question": [
+      "Как связать страницы с маршрутами и открыть разные книги в двух окнах?",
+      "How do I map routes to pages and navigate two windows independently?"
+    ],
+    "answer": [
+      "Передайте один и тот же объект маршрута в `router` и `routeView`. Соберите `routesView` с резервной страницей `otherwise` и показывайте его внутри `RouterProvider`. Каждому окну дайте свою область для переходов и отрисовки.",
+      "Use the same route object in `router` and `routeView`. Build `routesView` with an `otherwise` fallback and render it inside `RouterProvider`. Give each window a separate scope for navigation and rendering."
+    ],
+    "file": "main/route-screens-test.te",
+    "expect": [
+      "Левое окно показывает `Welcome`, затем каталог и книгу с `id` равным `42`. Справа остаётся `Welcome`. Возврат слева снова показывает `Catalog`.",
+      "The left window goes from `Welcome` to the catalog and then to book ID `42`. The right stays on `Welcome`. Going back on the left restores `Catalog`."
+    ],
+    "guide": "ui/navigation"
+  },
+  {
+    "module": "std/router",
+    "symbols": [
+      "compilePath",
+      "Path.parse",
+      "Path.build",
+      "parseLocation",
+      "parseQueryLocation",
+      "queryLocationUrl"
+    ],
+    "question": [
+      "Как проверить номер книги и сохранить повторяющиеся фильтры в ссылке?",
+      "How do I validate a book ID and round-trip repeated URL filters?"
+    ],
+    "answer": [
+      "Задайте `:id<uint>` и потребуйте полного совпадения пути при разборе. Значение `id` останется строкой. Для повторяющихся параметров, флагов и пустых значений разберите URL через `parseQueryLocation` и восстановите его через `queryLocationUrl`.",
+      "Use `:id<uint>` and request an exact path match when parsing. The `id` remains a string. For repeated parameters, bare flags and empty values, parse the URL with `parseQueryLocation` and rebuild it with `queryLocationUrl`."
+    ],
+    "file": "route-links-test.te",
+    "expect": [
+      "Путь `/books/42` собирается заново. `-1` и лишний сегмент `/reviews` не подходят. `parseLocation` отклоняет два `tag`, а второй способ сохраняет оба значения, `flag`, `empty=` и `#results`.",
+      "The path `/books/42` round-trips. A negative ID and an extra `/reviews` segment fail to match. `parseLocation` rejects two `tag` entries. The query-aware pair preserves both, plus `flag`, `empty=` and `#results`."
+    ],
+    "guide": "ui/navigation"
+  },
+  {
+    "module": "std/ui/kit/date_picker",
+    "symbols": [
+      "datePickerState",
+      "DatePicker",
+      "DatePickerState.select",
+      "DatePickerState.visibleMonth",
+      "DatePickerState.clear",
+      "timePickerState",
+      "DateTimeField",
+      "TimePickerState.choose"
+    ],
+    "question": [
+      "Как ограничить даты бронирования и сохранить точное время при открытии колеса?",
+      "How do I limit booking dates and keep an exact time when opening a wheel?"
+    ],
+    "answer": [
+      "Передайте календарю даты `PlainDate` с включёнными границами `minimum` и `maximum`. Колесо времени создайте из текущего `PlainTime` и задайте шаг минут. Сравните повторный выбор той же позиции с реальным изменением часа.",
+      "Give the calendar `PlainDate` values with inclusive `minimum` and `maximum` bounds. Initialize the time wheel with the current `PlainTime` and a minute step. Compare choosing the same position with changing the hour."
+    ],
+    "file": "main/booking-date-test.te",
+    "expect": [
+      "Доступны 29 февраля и 1 марта 2028 года. Повторный выбор даёт `Ok(false)`, 2 марта даёт `Err`, `clear` снимает выбор. При шаге 5 минут сохраняется `10:17:23`. Смена часа обнуляет секунды.",
+      "February 29 and March 1, 2028 are selectable. Choosing the same date yields `Ok(false)`, March 2 yields `Err`, and `clear` removes the selection. A five-minute step preserves `10:17:23`. Changing the hour clears the seconds."
+    ],
+    "guide": "ui/pickers"
+  },
+  {
+    "module": "std/ui",
+    "symbols": [
+      "Theme",
+      "ThemeProvider",
+      "ThemeSpacing",
+      "ThemeShape",
+      "ThemeTypography",
+      "Font"
+    ],
+    "question": [
+      "Как задать цвет, шрифт, отступы и скругления для целой ветки интерфейса?",
+      "How do I set color, typography, spacing and corners for a whole subtree?"
+    ],
+    "answer": [
+      "Соберите `Theme` с настройками `spacing`, `typography` и `shape`. Поместите `ThemeProvider` над общим родителем и подключите `view` к окну. Дочерние элементы получают значения темы при построении.",
+      "Build a `Theme` with `spacing`, `typography` and `shape`. Put `ThemeProvider` around the common parent and mount `view` in a window. Descendants read the theme as they are built."
+    ],
+    "file": "theme.te",
+    "expect": [
+      "В разделе `Preferences` доступен акцент `0xff9469bc`, основной текст `Sans` размером `18`, интервал `10`, отступ `16` и радиус `10`. Соседние ветки сохраняют собственную тему.",
+      "The `Preferences` subtree gets accent `0xff9469bc`, `Sans` body text at `18`, gap `10`, padding `16` and radius `10`. Sibling subtrees keep their own theme."
+    ],
+    "guide": "ui/theme"
+  },
+  {
+    "module": "std/ui/theme",
+    "symbols": [
+      "KitAppearance",
+      "themeForAppearance",
+      "ThemeOverrides",
+      "themeWith",
+      "ThemeTypography"
+    ],
+    "question": [
+      "Как перекрасить предупреждение, сохранив пользовательский размер текста?",
+      "How do I tint a warning while keeping the reader’s text size?"
+    ],
+    "answer": [
+      "Выберите тему для текущего оформления и передайте в `themeWith` только замену `text`. Примените результат локально через `withTheme`. При передаче `typography` заменяется вся группа, поэтому для точечной правки начните с текущих настроек шрифта.",
+      "Choose a theme for the current appearance and override only `text` with `themeWith`. Apply the result locally using `withTheme`. Supplying `typography` replaces that entire group, so start from the current font settings for a small edit."
+    ],
+    "file": "ui-lesson-theme-test.te",
+    "expect": [
+      "Предупреждение получает цвет `reader.warning` и размер `25` при базовом `20` и масштабе `1.25`. Новая группа с одной настройкой `caption` берёт стандартный размер основного текста `16`. Исходная тема сохраняет `20`.",
+      "The warning gets `reader.warning` and a size of `25` from a base of `20` and scale `1.25`. A new group with only `caption` set gets the default body size `16`. The original theme keeps `20`."
+    ],
+    "guide": "ui/theme"
+  },
+  {
+    "module": "std/ui",
+    "symbols": [
+      "Text",
+      "Theme",
+      "ThemeTypography",
+      "withTheme",
+      "withUiTextScale"
+    ],
+    "question": [
+      "Как масштабировать заголовок, сохранив межбуквенный интервал и высоту строки?",
+      "How do I scale a heading while preserving letter spacing and line height?"
+    ],
+    "answer": [
+      "В стиле задайте базовый размер, вес шрифта и интервалы в `em`. Передайте масштаб темы и локальный масштаб через контекст. `Text` применяет их сам, поэтому передавайте исходный размер без предварительного умножения.",
+      "Set the base size and font weight in the style and express spacing in `em`. Provide theme and local scales through context. `Text` applies both, so supply the original size without pre-scaling it."
+    ],
+    "file": "main/type-scale-test.te",
+    "expect": [
+      "При `16 × 1.25 × 1.5` размер равен `30`. Интервал `-0.025em` даёт `-0.75`, высота `1.25em` задаёт минимум `37.5`. Вес остаётся `650`, цвет берётся из темы.",
+      "At `16 × 1.25 × 1.5` the size is `30`. Spacing of `-0.025em` gives `-0.75`, and `1.25em` sets a minimum line height of `37.5`. Weight stays `650` and color comes from the theme."
+    ],
+    "guide": "ui/theme"
+  },
+  {
+    "module": "std/ui/theme",
+    "symbols": [
+      "rgb",
+      "standardContrastPolicy",
+      "contrastPasses",
+      "Theme.auditContrast",
+      "ThemeContrastReport.passed",
+      "ThemeContrastReport.failedCount"
+    ],
+    "question": [
+      "Как обнаружить нечитаемый текст до сравнения скриншотов?",
+      "How can I catch unreadable text before comparing screenshots?"
+    ],
+    "answer": [
+      "Сначала проверьте пару цветов по порогу `normalText`. Для темы целиком вызовите `auditContrast` и прочитайте `passed()` из отчёта. `Ok` означает, что проверка выполнилась. Для поиска нарушений посмотрите `failures()`.",
+      "Check a color pair against the `normalText` threshold first. For a theme, call `auditContrast` and check the report’s `passed()`. `Ok` means the audit ran. Use `failures()` to identify the offending pairs."
+    ],
+    "file": "theme-contrast-test.te",
+    "expect": [
+      "Тёмный текст `rgb(26, 28, 34)` на белом фоне проходит проверку. Для белого текста на белой поверхности отчёт содержит хотя бы одно нарушение и `passed()` возвращает `false`.",
+      "Dark `rgb(26, 28, 34)` text on white passes. White text on a white surface produces at least one failure and `passed()` returns `false`."
+    ],
+    "guide": "ui/theme"
+  },
+  {
+    "module": "std/ui/webview/policy",
+    "symbols": [
+      "webOrigin",
+      "WebOrigin.text",
+      "webNavigation",
+      "WebNavigation.begin",
+      "WebNavigation.commit",
+      "WebNavigation.receive",
+      "WebNavigation.close"
+    ],
+    "question": [
+      "Как игнорировать сообщения предыдущей страницы и вложенных фреймов?",
+      "How do I ignore messages from a previous page and child frames?"
+    ],
+    "answer": [
+      "Укажите разрешённый источник без пути. Сохраните номер перехода из `begin`, передайте его в `commit` с итоговым URL и используйте при приёме сообщений. В приложении берите признак главного фрейма и источник из данных движка. Тест моделирует их без браузера.",
+      "Specify the allowed origin without a path. Keep the generation from `begin`, pass it to `commit` with the final URL and use it on receipt. In an app, take the main-frame flag and origin from engine metadata. This test supplies both without a browser."
+    ],
+    "file": "web-navigation-test.te",
+    "expect": [
+      "С началом второго перехода сообщение `old` отклоняется. После подтверждения второй страницы вложенный фрейм получает отказ, а `ready` от главного фрейма проходит. После `close` сообщение `late` отклоняется.",
+      "Starting the second navigation rejects `old`. Once the second page commits, the child frame is rejected and `ready` from the main frame is accepted. After `close`, `late` is rejected."
+    ],
+    "guide": "ui/webview"
+  }
+]
