@@ -1,42 +1,86 @@
 # Install and run
 
-Teyra compiles `.te` files into native programs. This book covers **0.106.0 Release Preview**. The following chapters build a CLI program, add a test, and reuse its state model in a windowed application.
+Build a program that prints one line. First run it with `teyra run`, then produce an executable you can launch directly.
 
-## Install
+The shared examples in these chapters work on **Release Preview 0.106.0** (`v0.106.0-preview.6`) and builds from the `main` branch. If you're using Preview, skip sections marked **main only**. The function named `main` exists in both versions.
 
-On macOS and Linux, use the terminal to install Teyra.
+## 1. Check your tools
 
-~~~bash
+If you have Teyra installed, skip to the version checks. On macOS or Linux, run the Teyra project's installer in a terminal.
+
+~~~sh
 curl -fsSL https://movpushmov.dev/teyra-language/install.sh | sh
 ~~~
 
-On Windows, install from PowerShell.
+On Windows, use PowerShell.
 
 ~~~powershell
 irm https://movpushmov.dev/teyra-language/install.ps1 | iex
 ~~~
 
-Open a new terminal and run `teyra --version`. Use `teyra self-update` to update a Preview installation. Native builds require Clang and the platform toolchain.
+Open a new terminal and run these commands one at a time.
 
-## Create a project
+~~~sh
+teyra --version
+clang --version
+~~~
 
-~~~bash
+The first command checks that your shell can find `teyra`. Both builds used here print `teyra 0.106.0 (release preview)`. That line alone cannot distinguish every build of a release. Use `teyra self-update` to update a Preview installation.
+
+The second command checks for Clang. Building a native program also requires your platform's system libraries and linker. If you installed Clang in a different location, set the `TEYRA_CLANG` environment variable to its path.
+
+## 2. Run the starter project
+
+Choose a directory that doesn't already contain a folder named `hello`.
+
+~~~sh
 teyra create hello --type cli
 cd hello
 teyra run
 ~~~
 
-The command reads the entry from `project.json`. Replace `src/main.te` with this program and run it again.
+Look for `Hello from hello!`. Your tools can now build and run a project. Open two files to see where that message comes from.
+
+- In `project.json`, the `entry` field points to `src/main.te`. From the project directory, you can run commands without specifying a file.
+- In `src/main.te`, the `main` function calls `greeting()` from the adjacent module `./message` and prints the text it returns.
+
+## 3. Change the greeting
+
+Replace the entire contents of `src/main.te` with this program. You can leave `src/message.te` in place.
 
 <<< @/../examples/hello.te{te}
 
-The program prints `Hello, Teyra!`. The compiler ships `std/io`, and execution starts in `main`.
+The `import` brings [`print`](/en/sdk/api/std/io/#item-print) into scope from the standard library. The keyword `fn` declares a function. Empty parentheses in `main()` mean it takes no parameters. The braces hold the function body. The text in double quotes is a `string`. The call to `print` writes it followed by a newline.
 
-## Check and build
-
-~~~bash
+~~~sh
 teyra check
-teyra build --prod
+teyra run
 ~~~
 
-`check` validates source code, including ownership. `build` also compiles and links the executable, then prints its path.
+The program now prints `Hello, Teyra!`. A successful `check` can be silent. It checks source code, types, and ownership. The `run` command also builds and launches the program.
+
+**Read your first diagnostic.** Temporarily replace `"Hello, Teyra!"` in the call with `greeting` without quotes. Run `teyra check`. After the file name, line and column, look for `unknown variable or function 'greeting'`. Without quotes the compiler looks for a declaration. The new file imports only `print`. Put the quoted string back and check again.
+
+## 4. Run the executable
+
+Give the output a name with `-o`. The `--prod` flag enables optimization. On macOS and Linux, run these commands from `hello`.
+
+~~~sh
+teyra build --prod -o greet
+./greet
+~~~
+
+On Windows, use the `.exe` extension.
+
+~~~powershell
+teyra build --prod -o greet.exe
+.\greet.exe
+~~~
+
+You'll see `Hello, Teyra!` again. Change the source text and run the executable once more. It still contains the earlier greeting. Repeat the `build` command to update that file.
+
+## Running examples from this book
+
+Save each standalone example in a separate `.te` file. For a program with `fn main()`, run `teyra run hello.te` from the directory containing the file, replacing `hello.te` with the name you chose. For a file with a `test` block, use `teyra test filename.te`. You'll run your first test in [Values and functions](/en/book/basics/).
+
+[Project structure](/en/book/project/) · [Modules and imports](/en/book/modules/) · [Testing and tools](/en/book/testing/)
