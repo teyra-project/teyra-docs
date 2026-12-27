@@ -11,6 +11,14 @@ export const callKey = (module, item, variant) =>
     originKey(module, item, variant), variant.signature, variant.mask,
   ])).digest('hex').slice(0, 24);
 
+// Both handwritten overload notes and the search index use the public call shape.
+export function parameterNames(variant) {
+  const params = variant.call?.params;
+  if (!params) return null;
+  const skip = variant.call.owner && params[0]?.name === 'self' ? 1 : 0;
+  return params.slice(skip).map(p => p.name + (p.default != null ? '?' : '')).join(',');
+}
+
 const lowerFirst = word => word.replace(/^[A-Z]+(?=[A-Z][a-z]|\d|$)|^[A-Z]/, m => m.toLowerCase());
 const reserved = new Set([
   'type', 'self', 'match', 'if', 'else', 'async', 'fn', 'let', 'const', 'import',

@@ -70,3 +70,14 @@ pnpm run check
 ~~~
 
 These commands regenerate the export catalog, call checks and examples from SDK tests. Review the changed declarations and update the bilingual descriptions in `data/notes/`. For a temporary comparison of uncommitted SDK edits, `refresh:api` accepts `--working-tree`. Repeat the committed refresh before tracing examples, which require a Git revision.
+
+### Writing API notes
+
+Keep one Russian and one English explanation for each public call. Start with what the caller wants to do. Include the default, resource lifetime or failure case when it affects the choice of overload. In `data/notes/*.txt` a header selects the defining module. Its notes also apply to re-exports.
+
+~~~text
+[std/collections]
+map(self,callback)@callback=fn(T,int):U | Создаёт массив, передавая в функцию каждый элемент и его индекс с нуля. | Build an array by passing each item and its zero-based index to the callback.
+~~~
+
+Use `name` for a shared explanation, `name()` for a parameterless overload or `name(a,b?)` for the public parameter list with a trailing default. Copy the list from `parameterNames(variant)`. It drops a method receiver, while a free function can take a parameter literally named `self`. Where names alone are ambiguous, add one or more `@parameter=Type` clauses. Write the declared type without whitespace and replace `|` with `%7C`. The most specific matching typed selector wins within the same shape. Equal matches, duplicate selectors, unused notes and missing explanations fail verification. Run `node --test scripts/sdk/tests/*.test.mjs` and `node scripts/sdk/check-reference.mjs` against matching snapshots.

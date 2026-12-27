@@ -190,3 +190,49 @@ test('Preview matching tolerates wrapping and comments without changing the mean
   assert.notEqual(signatureShape('fn f(v: string = "a b")'), signatureShape('fn f(v: string = "ab")'));
   assert.notEqual(signatureShape('fn f(v: string = "a//b")'), signatureShape('fn f(v: string = "a//c")'));
 });
+
+test('overload notes prefer exact parameter lists and follow re-exports', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'teyra-overloads-'));
+  const file = join(dir, 'scopes.txt');
+  try {
+    writeFileSync(file, [
+      '[std/forms]', 'Field.bind | Все | General', 'Field.bind() | По умолчанию | Default',
+      'Field.bind(connect) | С обработчиком | With handler',
+      'Field.bind(connect)@connect=fn(T,int):U | По индексу | Indexed',
+      'Field.bind(connect,flags?)@connect=T%7Cnull | Nullable RU | Nullable',
+      'Field.bind(connect,flags?)@flags=bool@connect=T%7Cnull | Оба | Both',
+      '*.bind(connect,flags?) | Параметры | With flags', '*.bind | Метод | Any owner',
+    ].join('\n'));
+    const rules = readNotes(dir);
+    const note = (owner, ...params) => noteFor(rules, { path: 'std/ui' }, { name: 'Input.bind' }, {
+      definingModule: 'std/forms', importName: owner + '.bind',
+      call: { owner, params: [{ name: 'self' }, ...params] },
+    }).en;
+    assert.equal(note('Field'), 'Default');
+    assert.equal(note('Field', { name: 'connect' }), 'With handler');
+    assert.equal(note('Field', { name: 'connect', type: 'fn(T, int): U' }), 'Indexed');
+    const nullable = { name: 'connect', type: 'T | null' };
+    assert.equal(note('Field', nullable, { name: 'flags', type: 'int', default: 0 }), 'Nullable');
+    assert.equal(note('Field', nullable, { name: 'flags', type: 'bool', default: false }), 'Both');
+    assert.equal(note('Field', { name: 'other' }), 'General');
+    assert.equal(note('Other', { name: 'connect' }, { name: 'flags', default: false }), 'With flags');
+    assert.equal(note('Other'), 'Any owner');
+    for (const selector of ['open(x,)', 'open(,x)', 'open(x, y)', 'open((x))', 'open(', '*()',
+      'open(x)@y=int', 'open(x)@x=', 'open(x)@x=int@x=bool', 'open@x=bool']) {
+      writeFileSync(file, '[std/app]\n' + selector + ' | Неверно | Invalid\n');
+      assert.throws(() => readNotes(dir), /Invalid selector/, selector);
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('equally specific typed notes fail instead of depending on file order', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'teyra-tie-'));
+  try {
+    writeFileSync(join(dir, 'sdk.txt'), [
+      '[std/demo]', 'add(x,y)@x=int | Первое | First', 'add(x,y)@y=int | Второе | Second',
+    ].join('\n'));
+    const variant = { call: { params: [{ name: 'x', type: 'int' }, { name: 'y', type: 'int' }] } };
+    assert.throws(() => noteFor(readNotes(dir), { path: 'std/demo' }, { name: 'add' }, variant),
+      /Ambiguous notes for std\/demo#add\(x,y\) at sdk.txt:2 and sdk.txt:3/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

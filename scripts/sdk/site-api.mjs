@@ -6,7 +6,8 @@ import { site } from '../../landing/src/site.mjs';
 import { descriptions, groupFor, groups, guideFor } from './groups.mjs';
 
 import { prepare, renderCall, escape, id, codeBlock, sourceLocation, inline } from './render-calls.mjs';
-import { importFor, isFunction, callKey } from './call-examples.mjs';
+import { importFor, isFunction, callKey, parameterNames } from './call-examples.mjs';
+export { parameterNames };
 
 const base = new URL(site.url);
 const root = resolve(import.meta.dirname, '../..');
@@ -197,13 +198,6 @@ function importExample(module, item) {
 // Keep overload URLs stable when other overloads are added or reordered.
 export function variantId(module, item, variant) {
   return 'variant-' + id(item.name).slice(5) + '-' + callKey(module, item, variant);
-}
-
-export function parameterNames(variant) {
-  const params = variant.call?.params;
-  if (!params) return null;
-  const skip = variant.call.owner && params[0]?.name === 'self' ? 1 : 0;
-  return params.slice(skip).map(p => p.name + (p.default != null ? '?' : '')).join(',');
 }
 
 function renderVariant(locale, item, variant, module, catalog, context, index) {
