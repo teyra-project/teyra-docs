@@ -232,8 +232,8 @@ Crc32.total | Возвращает длину уже учтённого преф
 Crc32.algorithm | Показывает, какой вариант CRC используется этим состоянием. | Reports the CRC variant used by this state.
 crc32 | Считает CRC-32 массива для проверки целостности формата, требующего этот вариант суммы. | Computes a buffer’s CRC-32 for a format that uses this checksum.
 crc32c | Считает CRC-32C с полиномом Кастаньоли для форматов, требующих этот вариант. | Computes a CRC-32C Castagnoli checksum for formats that require this variant.
-crc32Range | Вычисляет CRC-32 на проверенном диапазоне от `start` до `end`, исключая правую границу. | Checks bounds and computes CRC-32 over the half-open range from `start` to `end`.
-crc32cRange | Вычисляет CRC-32C части массива с исключительной правой границей `end`. | Computes CRC-32C on a checked slice ending just before `end`.
+crc32Range | Вычисляет CRC-32 для байтов диапазона `[start, end)`. Можно исключить заголовок пакета, указав длину заголовка в `start`. Границы проверяются до расчёта. | Computes CRC-32 over bytes in `[start, end)`. To skip a packet header, pass its byte length as `start`. Bounds are checked before calculation.
+crc32cRange | Вычисляет CRC-32C для байтов диапазона `[start, end)`. Возвращает ошибку при отрицательном начале, обратном порядке границ или выходе за конец массива. | Computes CRC-32C over bytes in `[start, end)`. A negative start, reversed bounds or an end beyond the array returns an error.
 
 [std/hash/xxhash]
 XxHash64.make | Инициализирует потоковый XXH64 с указанным начальным значением для повторяемых результатов. | Initializes streaming XXH64 with a chosen seed for reproducible outputs.
@@ -242,7 +242,7 @@ XxHash64.digest | Снимает 64-битное значение для уже 
 XxHash64.total | Показывает число байтов, учтённых текущим состоянием XXH64. | Counts input bytes processed by this XXH64 state.
 xxHash64 | Получает 64-битный XXH64 массива со стандартным начальным значением. | Computes a buffer’s XXH64 with the default seed.
 xxHash64Seed | Считает XXH64 с явно заданным начальным значением для совместимости с хешами другой системы. | Computes XXH64 with a chosen seed to match another system’s hash settings.
-xxHash64Range | Проверяет границы и хеширует байты с `start` включительно до `end` исключительно, используя переданный seed. | Validates the bounds and hashes bytes from `start` inclusive to `end` exclusive using the supplied seed.
+xxHash64Range | Вычисляет XXH64 для байтов `[start, end)` с начальным значением `seed`. Проверяет границы и обрабатывает большой диапазон порциями. | Computes XXH64 over bytes in `[start, end)` with the supplied `seed`. Checks the bounds and processes large ranges in chunks.
 
 [std/text]
 utf8Length | Вычисляет длину строки в байтах UTF-8 без создания массива. Одиночный суррогат или переполнение `int` приводит к ошибке. | Counts UTF-8 bytes without allocating a byte array. Returns an error for an unpaired surrogate or a count that exceeds the range of `int`.
