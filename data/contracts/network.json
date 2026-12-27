@@ -246,6 +246,212 @@
           "При истечении срока или превышении лимита метод возвращает `Err`. Частичное тело клиент не получает.",
           "An expired deadline or exceeded size limit returns `Err`. The caller receives no partial body."
         ]
+      },
+      "TlsClientOptions.make": {
+        "returns": [
+          "Создаёт параметры TLS с пустым списком `alpn`. Пути к файлам доверенных центров, клиентского сертификата и закрытого ключа равны `null`.",
+          "Creates TLS options with an empty `alpn` list. The CA, client certificate and private key file paths start as `null`."
+        ]
+      },
+      "connectByteStreamUntil": {
+        "returns": [
+          "Открывает двунаправленный поток с ограничением времени подключения. Передайте полученный `OwnedByteStream` потребителю или закройте его после обмена.",
+          "Opens a bidirectional stream with a connection deadline. Transfer the resulting `OwnedByteStream` to a consumer or close it after use."
+        ],
+        "params": {
+          "host": [
+            "Имя узла или адрес без схемы и пути URL.",
+            "Hostname or address without a URL scheme or path."
+          ],
+          "port": [
+            "Порт сервера, например `443` для стандартного HTTPS.",
+            "Server port, for example `443` for standard HTTPS."
+          ],
+          "options": [
+            "Для TLS передайте `TlsClientOptions.make()` или свою конфигурацию. Значение `null` выбирает TCP без TLS.",
+            "Pass `TlsClientOptions.make()` or a custom configuration for TLS. `null` selects plain TCP."
+          ],
+          "deadlineNanos": [
+            "Абсолютный срок по монотонным часам в наносекундах. Укажите момент в будущем, не далее чем через `24` часа.",
+            "Absolute monotonic deadline in nanoseconds. Choose a future timestamp at most `24` hours away."
+          ]
+        },
+        "errors": [
+          "Истечение срока, отказ подключения или ошибка согласования TLS приходят в `Err` внутри `Future`.",
+          "Timeout, connection refusal or TLS negotiation failure yields `Err` in the `Future`."
+        ]
+      },
+      "closeIdleHttpConnections": {
+        "returns": [
+          "Удаляет из пула простаивающие HTTP-соединения и возвращает их количество. Подходит для очистки после серии запросов.",
+          "Removes idle HTTP connections from the pool and returns their count. Useful for cleanup after a burst of requests."
+        ]
+      },
+      "WindowsAcceptedSocket.resource": {
+        "returns": [
+          "Возвращает общий ресурс сокета. Вызовите `acquire()` перед использованием его дескриптора и затем освободите аренду.",
+          "Returns the shared socket resource. Call `acquire()` before using its handle and release the lease afterwards."
+        ]
+      },
+      "WindowsAcceptedSocket.closed": {
+        "returns": [
+          "Показывает, запрошено ли закрытие или уже завершено освобождение ресурса. Не начинайте новые операции после `true`.",
+          "Reports whether closure was requested or the resource has been released. Avoid starting new work after `true`."
+        ]
+      },
+      "WindowsAcceptedSocket.close": {
+        "returns": [
+          "Снимает ожидание готовности и начинает закрытие сокета. `true` означает первый успешный запрос, повторный вызов даёт `false`.",
+          "Retires readiness waits and starts closing the socket. The first successful request returns `true`, repeated calls return `false`."
+        ]
+      },
+      "WindowsAcceptedSocket.wait": {
+        "returns": [
+          "Ожидает готовности к одной операции ввода-вывода. После `Ok(null)` повторите чтение или запись.",
+          "Waits for I/O readiness. Retry the read or write after `Ok(null)`."
+        ],
+        "params": {
+          "writable": [
+            "`true` для записи, `false` для чтения.",
+            "`true` for a write, `false` for a read."
+          ],
+          "timeoutMillis": [
+            "Максимальное ожидание в миллисекундах, `-1` для ожидания без таймаута.",
+            "Maximum wait in milliseconds, or `-1` for no timeout."
+          ]
+        },
+        "errors": [
+          "Закрытый сокет или значение меньше `-1` дают немедленный `Err`.",
+          "A closed socket or a value below `-1` yields an immediate `Err`."
+        ]
+      },
+      "windowsAcceptedSocketHandle": {
+        "returns": [
+          "Возвращает системный дескриптор для нативного вызова в пределах аренды. Владельцем остаётся `WindowsAcceptedSocket`.",
+          "Returns the OS handle for a native call within the lease lifetime. `WindowsAcceptedSocket` keeps ownership."
+        ],
+        "params": {
+          "lease": [
+            "Активная аренда именно этого сокета. Удерживайте её до завершения операции.",
+            "An active lease belonging to this socket. Keep it alive through the operation."
+          ]
+        },
+        "errors": [
+          "Недействительная аренда, другой сокет или уже освобождённый ресурс дают `Err`.",
+          "An invalid lease, unrelated socket or retired resource yields `Err`."
+        ]
+      },
+      "readWindowsAcceptedSocketStep": {
+        "returns": [
+          "Делает одну попытку чтения. При `Progress` учитывайте только реально полученные байты, при `Wait` дождитесь готовности.",
+          "Attempts one read. On `Progress`, consume only the bytes actually received. On `Wait`, wait for readiness."
+        ],
+        "params": {
+          "lease": [
+            "Активная аренда именно этого сокета. Удерживайте её до завершения операции.",
+            "An active lease belonging to this socket. Keep it alive through the operation."
+          ],
+          "buffer": [
+            "Указатель на область для записи как минимум `length` байтов.",
+            "Pointer to a writable region at least `length` bytes long."
+          ],
+          "length": [
+            "Положительное количество байтов в доступной области памяти.",
+            "Positive byte count within the accessible memory region."
+          ]
+        },
+        "errors": [
+          "Закрытый сокет, чужая аренда, неположительная длина или ошибка ввода-вывода дают `Err`. За доступность памяти отвечает вызывающий код.",
+          "A closed socket, unrelated lease, nonpositive length or I/O failure yields `Err`. The caller is responsible for memory validity."
+        ]
+      },
+      "writeWindowsAcceptedSocketStep": {
+        "returns": [
+          "Делает одну попытку записи. При частичной записи сдвиньте указатель на значение `Progress`. При `Wait(true)` дождитесь готовности к записи.",
+          "Attempts one write. Advance the pointer by `Progress` on a partial write. On `Wait(true)`, wait for write readiness."
+        ],
+        "params": {
+          "lease": [
+            "Активная аренда именно этого сокета. Удерживайте её до завершения операции.",
+            "An active lease belonging to this socket. Keep it alive through the operation."
+          ],
+          "buffer": [
+            "Указатель на область с минимум `length` доступных для чтения байтов.",
+            "Pointer to a readable region at least `length` bytes long."
+          ],
+          "length": [
+            "Положительное количество байтов в доступной области памяти.",
+            "Positive byte count within the accessible memory region."
+          ]
+        },
+        "errors": [
+          "Закрытый сокет, чужая аренда, неположительная длина или ошибка ввода-вывода дают `Err`. За доступность памяти отвечает вызывающий код.",
+          "A closed socket, unrelated lease, nonpositive length or I/O failure yields `Err`. The caller is responsible for memory validity."
+        ]
+      },
+      "WindowsTcpListener.port": {
+        "returns": [
+          "Фактически привязанный порт. При запуске с портом `0` здесь будет номер, выбранный Windows.",
+          "The actual bound port. After binding to `0`, this gives the port chosen by Windows."
+        ]
+      },
+      "WindowsTcpListener.closed": {
+        "returns": [
+          "Показывает, можно ли ещё начинать приём. `true` означает, что слушатель закрывается или уже закрыт.",
+          "Checks whether the listener can start an accept. `true` means it is closing or closed."
+        ]
+      },
+      "WindowsTcpListener.lifetime": {
+        "returns": [
+          "Возвращает общий ресурс самого слушателя. У каждого принятого сокета свой отдельный ресурс.",
+          "Returns the listener’s shared resource. Each accepted socket has a separate resource."
+        ]
+      },
+      "WindowsTcpListener.close": {
+        "returns": [
+          "Отменяет незавершённый приём и закрывает слушатель. При повторном закрытии возвращает `false`.",
+          "Cancels a pending accept and closes the listener. Repeated close calls return `false`."
+        ]
+      },
+      "WindowsTcpListener.accept": {
+        "returns": [
+          "Асинхронно принимает один сокет до указанного срока. Начинайте следующий `accept` после завершения предыдущего.",
+          "Asynchronously accepts one socket by the given deadline. Start the next `accept` after the previous one completes."
+        ],
+        "params": {
+          "deadlineNanos": [
+            "Абсолютный срок по монотонным часам в наносекундах. Укажите момент в будущем, не далее чем через `24` часа.",
+            "Absolute monotonic deadline in nanoseconds. Choose a future timestamp at most `24` hours away."
+          ]
+        },
+        "errors": [
+          "Закрытый слушатель, истёкший срок или уже выполняющийся `accept` дают `Err`.",
+          "A closed listener, expired deadline or pending `accept` yields `Err`."
+        ]
+      },
+      "listenWindowsTcp": {
+        "returns": [
+          "Привязывает TCP-слушатель Windows с исключительным использованием адреса. Фактический порт можно узнать через `port()`.",
+          "Binds a Windows TCP listener with exclusive address use. Read the resulting port through `port()`."
+        ],
+        "params": {
+          "host": [
+            "Числовой IPv4- или IPv6-адрес, например `127.0.0.1`.",
+            "Numeric IPv4 or IPv6 address, for example `127.0.0.1`."
+          ],
+          "port": [
+            "Порт от `0` до `65535`. Значение `0` поручает выбор системе.",
+            "Port from `0` through `65535`. Use `0` to let the OS choose."
+          ],
+          "backlog": [
+            "Размер очереди входящих подключений от `1` до `4096`.",
+            "Pending connection backlog from `1` to `4096`."
+          ]
+        },
+        "errors": [
+          "Доменное имя, выход за границы диапазона или занятый адрес дают `Err`.",
+          "A domain name, out-of-range value or occupied address yields `Err`."
+        ]
       }
     },
     "intro": [
@@ -829,6 +1035,12 @@
         "errors": [
           "Ошибка кодирования останавливает отправку. Статус вне `2xx` даёт ошибку вида `HTTP 404`. Пустое тело или несовпадение схемы возвращает ошибку разбора с путём поля.",
           "An encoding error stops the send. A non-`2xx` status yields an error such as `HTTP 404`. An empty body or a schema mismatch yields a decoding error with a field path."
+        ]
+      },
+      "TlsClientOptions.make": {
+        "returns": [
+          "Создаёт параметры TLS с пустым списком `alpn`. Пути к файлам доверенных центров, клиентского сертификата и закрытого ключа равны `null`.",
+          "Creates TLS options with an empty `alpn` list. The CA, client certificate and private key file paths start as `null`."
         ]
       }
     },
@@ -2260,8 +2472,8 @@
         ],
         "params": {
           "address": [
-            "Хост и порт, например `127.0.0.1:8080` для локального сервера.",
-            "Host and port, for example `127.0.0.1:8080` for a local server."
+            "Литеральный IPv4-адрес и порт, например `127.0.0.1:8080`.",
+            "An IPv4 literal and a port, for example `127.0.0.1:8080`."
           ]
         },
         "errors": [
@@ -2430,8 +2642,8 @@
         ],
         "params": {
           "path": [
-            "Шаблон пути относительно корня сервера, например `/notes/{id}`.",
-            "A route template relative to the server root, such as `/notes/{id}`."
+            "Точный путь, например `/notes`. Для параметров вида `{id}` используйте метод с `Path` в имени.",
+            "An exact path such as `/notes`. To use parameters such as `{id}`, choose a method with `Path` in its name."
           ],
           "handler": [
             "Получает контекст и проверенное тело `Input`. Верните `Ok` с данными `Output` или `Err` с `HttpError`.",
@@ -2470,8 +2682,8 @@
         ],
         "params": {
           "path": [
-            "Шаблон пути относительно корня сервера, например `/notes/{id}`.",
-            "A route template relative to the server root, such as `/notes/{id}`."
+            "Точный путь, например `/notes`. Для параметров вида `{id}` используйте метод с `Path` в имени.",
+            "An exact path such as `/notes`. To use parameters such as `{id}`, choose a method with `Path` in its name."
           ],
           "handler": [
             "Получает контекст и проверенное тело `Input`. Верните `Ok` с данными `Output` или `Err` с `HttpError`.",
@@ -2530,8 +2742,8 @@
         ],
         "params": {
           "path": [
-            "Шаблон пути относительно корня сервера, например `/notes/{id}`.",
-            "A route template relative to the server root, such as `/notes/{id}`."
+            "Точный путь, например `/notes`. Для параметров вида `{id}` используйте метод с `Path` в имени.",
+            "An exact path such as `/notes`. To use parameters such as `{id}`, choose a method with `Path` in its name."
           ],
           "handler": [
             "Получает контекст и проверенное тело `Input`. Верните `Ok` с данными `Output` или `Err` с `HttpError`.",
@@ -2590,8 +2802,8 @@
         ],
         "params": {
           "path": [
-            "Шаблон пути относительно корня сервера, например `/notes/{id}`.",
-            "A route template relative to the server root, such as `/notes/{id}`."
+            "Точный путь, например `/notes`. Для параметров вида `{id}` используйте метод с `Path` в имени.",
+            "An exact path such as `/notes`. To use parameters such as `{id}`, choose a method with `Path` in its name."
           ],
           "handler": [
             "Получает контекст и проверенное тело `Input`. Верните `Ok` с данными `Output` или `Err` с `HttpError`.",
@@ -2645,13 +2857,13 @@
       },
       "App.deleteJson": {
         "returns": [
-          "Регистрирует `DELETE` с раздельными схемами входа и выхода. Для пустого тела задайте `Input` как `null`.",
-          "Registers `DELETE` with separate input and output schemas. Set `Input` to `null` for an empty body."
+          "Регистрирует `DELETE` с проверкой JSON. Для пустого тела укажите `Input = null`. Стандартный ответ `204` отправляется без тела.",
+          "Registers a `DELETE` route with JSON validation. Use `Input = null` for an empty body. The default `204` response carries no body."
         ],
         "params": {
           "path": [
-            "Шаблон пути относительно корня сервера, например `/notes/{id}`.",
-            "A route template relative to the server root, such as `/notes/{id}`."
+            "Точный путь, например `/notes`. Для параметров вида `{id}` используйте метод с `Path` в имени.",
+            "An exact path such as `/notes`. To use parameters such as `{id}`, choose a method with `Path` in its name."
           ],
           "handler": [
             "Получает контекст и проверенное тело `Input`. Верните `Ok` с данными `Output` или `Err` с `HttpError`.",
@@ -3362,6 +3574,1116 @@
             "Receives the request `Context` and returns a `Result<Response, HttpError>`."
           ]
         }
+      },
+      "App.getQuery": {
+        "returns": [
+          "Регистрирует `GET` с проверкой строки запроса, например `/notes?limit=10`. Задайте пропускаемые значения в структуре `Query`.",
+          "Registers `GET` with query validation, for example `/notes?limit=10`. Provide defaults for omitted values in `Query`."
+        ],
+        "params": {
+          "path": [
+            "Точный путь, например `/notes`. Для параметров вида `{id}` используйте метод с `Path` в имени.",
+            "An exact path such as `/notes`. To use parameters such as `{id}`, choose a method with `Path` in its name."
+          ],
+          "handler": [
+            "Получает контекст и готовое значение `Query`. Верните `Ok` с данными ответа или `Err` с `HttpError`.",
+            "Receives the context and a decoded `Query` value. Return `Ok` with the response data or `Err` with an `HttpError`."
+          ]
+        },
+        "errors": [
+          "Неверный тип параметра или неизвестное поле запроса по умолчанию дают `400` до вызова обработчика.",
+          "A malformed parameter or an unexpected query field produces `400` before the handler runs by default."
+        ]
+      },
+      "App.getJsonWith": {
+        "returns": [
+          "Регистрирует `GET` с проверкой JSON и собственным лимитом тела. Без переопределения возвращает статус `200`.",
+          "Registers `GET` with JSON validation and a custom body limit. Defaults to status `200` unless overridden."
+        ],
+        "params": {
+          "path": [
+            "Точный путь, например `/notes`. Для параметров вида `{id}` используйте метод с `Path` в имени.",
+            "An exact path such as `/notes`. To use parameters such as `{id}`, choose a method with `Path` in its name."
+          ],
+          "options": [
+            "Код ответа `200…299` или `0` для стандартного кода, описание и метки OpenAPI. Для JSON можно уменьшить лимит тела с `1` МиБ.",
+            "Use `200…299` for the success status or `0` for its default. Add an OpenAPI summary and tags. For JSON, you can lower the `1` MiB body limit."
+          ],
+          "handler": [
+            "Получает контекст и проверенное тело `Input`. Верните `Ok` с данными `Output` или `Err` с `HttpError`.",
+            "Receives the context and validated `Input` body. Return `Ok` with `Output` data or `Err` with an `HttpError`."
+          ]
+        },
+        "errors": [
+          "Неверные настройки видны в `compile()`. Ошибка схемы запроса даёт `400`, превышение `maxBodyBytes` даёт `413`.",
+          "Invalid options surface through `compile()`. Request schema errors produce `400`, and exceeding `maxBodyBytes` produces `413`."
+        ]
+      },
+      "App.getPath": {
+        "returns": [
+          "Читает одну запись по идентификатору из пути, например `GET /notes/5`.",
+          "Reads a record by ID from the path, for example `GET /notes/5`."
+        ],
+        "params": {
+          "path": [
+            "Шаблон пути, например `/notes/{id}`. Имена параметров должны соответствовать схеме `Params`.",
+            "A path template such as `/notes/{id}`. The parameter names must match the `Params` schema."
+          ],
+          "handler": [
+            "Получает контекст и `Params`. Для проверки параметров после `?` выберите `getPathQuery`.",
+            "Receives the context and `Params`. Use `getPathQuery` to check values following `?`."
+          ]
+        },
+        "errors": [
+          "`compile()` сообщает о расхождении шаблона и схемы. При неверном значении параметра клиент получает `400` до вызова обработчика.",
+          "`compile()` reports a template and schema mismatch. An invalid parameter value produces `400` before the handler runs."
+        ]
+      },
+      "App.getPathWith": {
+        "returns": [
+          "Регистрирует `GET` с типизированными параметрами пути. Можно изменить статус `200` и добавить описание операции в OpenAPI.",
+          "Registers `GET` with typed path parameters. Override status `200` or add an OpenAPI operation summary."
+        ],
+        "params": {
+          "path": [
+            "Шаблон пути, например `/notes/{id}`. Имена параметров должны соответствовать схеме `Params`.",
+            "A path template such as `/notes/{id}`. The parameter names must match the `Params` schema."
+          ],
+          "options": [
+            "Код ответа и метаданные. При `204` или `205` успешный ответ отправляется без тела.",
+            "Response status and metadata. A successful response with `204` or `205` has no body."
+          ],
+          "handler": [
+            "Получает контекст и `Params`. Для проверки параметров после `?` выберите `getPathQuery`.",
+            "Receives the context and `Params`. Use `getPathQuery` to check values following `?`."
+          ]
+        },
+        "errors": [
+          "`compile()` сообщает о расхождении шаблона и схемы. При неверном значении параметра клиент получает `400` до вызова обработчика.",
+          "`compile()` reports a template and schema mismatch. An invalid parameter value produces `400` before the handler runs."
+        ]
+      },
+      "App.postJsonWith": {
+        "returns": [
+          "Регистрирует `POST` с проверкой JSON и собственным лимитом тела. Без переопределения возвращает статус `201`.",
+          "Registers `POST` with JSON validation and a custom body limit. Defaults to status `201` unless overridden."
+        ],
+        "params": {
+          "path": [
+            "Точный путь, например `/notes`. Для параметров вида `{id}` используйте метод с `Path` в имени.",
+            "An exact path such as `/notes`. To use parameters such as `{id}`, choose a method with `Path` in its name."
+          ],
+          "options": [
+            "Код ответа `200…299` или `0` для стандартного кода, описание и метки OpenAPI. Для JSON можно уменьшить лимит тела с `1` МиБ.",
+            "Use `200…299` for the success status or `0` for its default. Add an OpenAPI summary and tags. For JSON, you can lower the `1` MiB body limit."
+          ],
+          "handler": [
+            "Получает контекст и проверенное тело `Input`. Верните `Ok` с данными `Output` или `Err` с `HttpError`.",
+            "Receives the context and validated `Input` body. Return `Ok` with `Output` data or `Err` with an `HttpError`."
+          ]
+        },
+        "errors": [
+          "Неверные настройки видны в `compile()`. Ошибка схемы запроса даёт `400`, превышение `maxBodyBytes` даёт `413`.",
+          "Invalid options surface through `compile()`. Request schema errors produce `400`, and exceeding `maxBodyBytes` produces `413`."
+        ]
+      },
+      "App.postPath": {
+        "returns": [
+          "Добавляет действие над записью, например `POST /notes/5/publish`, с параметрами из пути.",
+          "Adds an action on a record, such as `POST /notes/5/publish`, using parameters from the path."
+        ],
+        "params": {
+          "path": [
+            "Шаблон пути, например `/notes/{id}`. Имена параметров должны соответствовать схеме `Params`.",
+            "A path template such as `/notes/{id}`. The parameter names must match the `Params` schema."
+          ],
+          "handler": [
+            "Получает контекст и `Params` из пути. Для одновременной проверки тела и строки запроса используйте вариант `PathQuery`.",
+            "Receives the context and `Params` from the path. Use the `PathQuery` variant to validate a body and a query together."
+          ]
+        },
+        "errors": [
+          "`compile()` сообщает о расхождении шаблона и схемы. При неверном значении параметра клиент получает `400` до вызова обработчика.",
+          "`compile()` reports a template and schema mismatch. An invalid parameter value produces `400` before the handler runs."
+        ]
+      },
+      "App.postPathWith": {
+        "returns": [
+          "Регистрирует `POST` с типизированными параметрами пути. Можно изменить статус `201` и добавить описание операции в OpenAPI.",
+          "Registers `POST` with typed path parameters. Override status `201` or add an OpenAPI operation summary."
+        ],
+        "params": {
+          "path": [
+            "Шаблон пути, например `/notes/{id}`. Имена параметров должны соответствовать схеме `Params`.",
+            "A path template such as `/notes/{id}`. The parameter names must match the `Params` schema."
+          ],
+          "options": [
+            "Код ответа и метаданные. При `204` или `205` успешный ответ отправляется без тела.",
+            "Response status and metadata. A successful response with `204` or `205` has no body."
+          ],
+          "handler": [
+            "Получает контекст и `Params` из пути. Для одновременной проверки тела и строки запроса используйте вариант `PathQuery`.",
+            "Receives the context and `Params` from the path. Use the `PathQuery` variant to validate a body and a query together."
+          ]
+        },
+        "errors": [
+          "`compile()` сообщает о расхождении шаблона и схемы. При неверном значении параметра клиент получает `400` до вызова обработчика.",
+          "`compile()` reports a template and schema mismatch. An invalid parameter value produces `400` before the handler runs."
+        ]
+      },
+      "App.postQuery": {
+        "returns": [
+          "Регистрирует `POST` с раздельной проверкой строки запроса и JSON. Стандартный код ответа `201`.",
+          "Registers `POST` with separate query and JSON validation. The default response status is `201`."
+        ],
+        "params": {
+          "path": [
+            "Точный путь, например `/notes`. Для параметров вида `{id}` используйте метод с `Path` в имени.",
+            "An exact path such as `/notes`. To use parameters such as `{id}`, choose a method with `Path` in its name."
+          ],
+          "handler": [
+            "Порядок аргументов отличается от порядка типов. Сначала контекст, затем строка запроса `Query` и тело `Input`.",
+            "Argument order differs from type parameter order. The context comes first, then the decoded `Query` and the `Input` body."
+          ]
+        },
+        "errors": [
+          "Неверные параметры строки запроса или тело дают `400` до вызова обработчика. Пустое тело декодируется как `null`.",
+          "Invalid query values or body data produce `400` before the handler runs. An empty body decodes as `null`."
+        ]
+      },
+      "App.postPathQuery": {
+        "returns": [
+          "Регистрирует `POST` с отдельными схемами для пути, строки запроса и тела. Стандартный код ответа `201`.",
+          "Registers `POST` with separate path, query and body schemas. The default response status is `201`."
+        ],
+        "params": {
+          "path": [
+            "Шаблон пути, например `/notes/{id}`. Имена параметров должны соответствовать схеме `Params`.",
+            "A path template such as `/notes/{id}`. The parameter names must match the `Params` schema."
+          ],
+          "handler": [
+            "Получает контекст, `Params`, `Query` и `Input` в указанном порядке. Верните результат операции или `HttpError`.",
+            "Receives the context, `Params`, `Query` and `Input` in that order. Return the operation result or an `HttpError`."
+          ]
+        },
+        "errors": [
+          "Если хотя бы одна из трёх схем не принимает данные, обработчик не вызывается. Пустое тело проверяется как `null`.",
+          "The handler is skipped if any of the three schemas reject its input. An empty body is checked as `null`."
+        ]
+      },
+      "App.putJsonWith": {
+        "returns": [
+          "Регистрирует `PUT` с проверкой JSON и собственным лимитом тела. Без переопределения возвращает статус `200`.",
+          "Registers `PUT` with JSON validation and a custom body limit. Defaults to status `200` unless overridden."
+        ],
+        "params": {
+          "path": [
+            "Точный путь, например `/notes`. Для параметров вида `{id}` используйте метод с `Path` в имени.",
+            "An exact path such as `/notes`. To use parameters such as `{id}`, choose a method with `Path` in its name."
+          ],
+          "options": [
+            "Код ответа `200…299` или `0` для стандартного кода, описание и метки OpenAPI. Для JSON можно уменьшить лимит тела с `1` МиБ.",
+            "Use `200…299` for the success status or `0` for its default. Add an OpenAPI summary and tags. For JSON, you can lower the `1` MiB body limit."
+          ],
+          "handler": [
+            "Получает контекст и проверенное тело `Input`. Верните `Ok` с данными `Output` или `Err` с `HttpError`.",
+            "Receives the context and validated `Input` body. Return `Ok` with `Output` data or `Err` with an `HttpError`."
+          ]
+        },
+        "errors": [
+          "Неверные настройки видны в `compile()`. Ошибка схемы запроса даёт `400`, превышение `maxBodyBytes` даёт `413`.",
+          "Invalid options surface through `compile()`. Request schema errors produce `400`, and exceeding `maxBodyBytes` produces `413`."
+        ]
+      },
+      "App.putPath": {
+        "returns": [
+          "Регистрирует `PUT` с параметрами пути. Подходит для привязки двух записей по их идентификаторам в URL.",
+          "Registers `PUT` with path parameters. Use it to link two records by their IDs in the URL."
+        ],
+        "params": {
+          "path": [
+            "Шаблон пути, например `/notes/{id}`. Имена параметров должны соответствовать схеме `Params`.",
+            "A path template such as `/notes/{id}`. The parameter names must match the `Params` schema."
+          ],
+          "handler": [
+            "Получает контекст и `Params` из пути. Для одновременной проверки тела и строки запроса используйте вариант `PathQuery`.",
+            "Receives the context and `Params` from the path. Use the `PathQuery` variant to validate a body and a query together."
+          ]
+        },
+        "errors": [
+          "`compile()` сообщает о расхождении шаблона и схемы. При неверном значении параметра клиент получает `400` до вызова обработчика.",
+          "`compile()` reports a template and schema mismatch. An invalid parameter value produces `400` before the handler runs."
+        ]
+      },
+      "App.putPathWith": {
+        "returns": [
+          "Регистрирует `PUT` с типизированными параметрами пути. Можно изменить статус `200` и добавить описание операции в OpenAPI.",
+          "Registers `PUT` with typed path parameters. Override status `200` or add an OpenAPI operation summary."
+        ],
+        "params": {
+          "path": [
+            "Шаблон пути, например `/notes/{id}`. Имена параметров должны соответствовать схеме `Params`.",
+            "A path template such as `/notes/{id}`. The parameter names must match the `Params` schema."
+          ],
+          "options": [
+            "Код ответа и метаданные. При `204` или `205` успешный ответ отправляется без тела.",
+            "Response status and metadata. A successful response with `204` or `205` has no body."
+          ],
+          "handler": [
+            "Получает контекст и `Params` из пути. Для одновременной проверки тела и строки запроса используйте вариант `PathQuery`.",
+            "Receives the context and `Params` from the path. Use the `PathQuery` variant to validate a body and a query together."
+          ]
+        },
+        "errors": [
+          "`compile()` сообщает о расхождении шаблона и схемы. При неверном значении параметра клиент получает `400` до вызова обработчика.",
+          "`compile()` reports a template and schema mismatch. An invalid parameter value produces `400` before the handler runs."
+        ]
+      },
+      "App.putQuery": {
+        "returns": [
+          "Регистрирует `PUT` с раздельной проверкой строки запроса и JSON. Стандартный код ответа `200`.",
+          "Registers `PUT` with separate query and JSON validation. The default response status is `200`."
+        ],
+        "params": {
+          "path": [
+            "Точный путь, например `/notes`. Для параметров вида `{id}` используйте метод с `Path` в имени.",
+            "An exact path such as `/notes`. To use parameters such as `{id}`, choose a method with `Path` in its name."
+          ],
+          "handler": [
+            "Порядок аргументов отличается от порядка типов. Сначала контекст, затем строка запроса `Query` и тело `Input`.",
+            "Argument order differs from type parameter order. The context comes first, then the decoded `Query` and the `Input` body."
+          ]
+        },
+        "errors": [
+          "Неверные параметры строки запроса или тело дают `400` до вызова обработчика. Пустое тело декодируется как `null`.",
+          "Invalid query values or body data produce `400` before the handler runs. An empty body decodes as `null`."
+        ]
+      },
+      "App.putPathQuery": {
+        "returns": [
+          "Регистрирует `PUT` с отдельными схемами для пути, строки запроса и тела. Стандартный код ответа `200`.",
+          "Registers `PUT` with separate path, query and body schemas. The default response status is `200`."
+        ],
+        "params": {
+          "path": [
+            "Шаблон пути, например `/notes/{id}`. Имена параметров должны соответствовать схеме `Params`.",
+            "A path template such as `/notes/{id}`. The parameter names must match the `Params` schema."
+          ],
+          "handler": [
+            "Получает контекст, `Params`, `Query` и `Input` в указанном порядке. Верните результат операции или `HttpError`.",
+            "Receives the context, `Params`, `Query` and `Input` in that order. Return the operation result or an `HttpError`."
+          ]
+        },
+        "errors": [
+          "Если хотя бы одна из трёх схем не принимает данные, обработчик не вызывается. Пустое тело проверяется как `null`.",
+          "The handler is skipped if any of the three schemas reject its input. An empty body is checked as `null`."
+        ]
+      },
+      "App.patchJsonWith": {
+        "returns": [
+          "Регистрирует `PATCH` с проверкой JSON и собственным лимитом тела. Без переопределения возвращает статус `200`.",
+          "Registers `PATCH` with JSON validation and a custom body limit. Defaults to status `200` unless overridden."
+        ],
+        "params": {
+          "path": [
+            "Точный путь, например `/notes`. Для параметров вида `{id}` используйте метод с `Path` в имени.",
+            "An exact path such as `/notes`. To use parameters such as `{id}`, choose a method with `Path` in its name."
+          ],
+          "options": [
+            "Код ответа `200…299` или `0` для стандартного кода, описание и метки OpenAPI. Для JSON можно уменьшить лимит тела с `1` МиБ.",
+            "Use `200…299` for the success status or `0` for its default. Add an OpenAPI summary and tags. For JSON, you can lower the `1` MiB body limit."
+          ],
+          "handler": [
+            "Получает контекст и проверенное тело `Input`. Верните `Ok` с данными `Output` или `Err` с `HttpError`.",
+            "Receives the context and validated `Input` body. Return `Ok` with `Output` data or `Err` with an `HttpError`."
+          ]
+        },
+        "errors": [
+          "Неверные настройки видны в `compile()`. Ошибка схемы запроса даёт `400`, превышение `maxBodyBytes` даёт `413`.",
+          "Invalid options surface through `compile()`. Request schema errors produce `400`, and exceeding `maxBodyBytes` produces `413`."
+        ]
+      },
+      "App.patchPath": {
+        "returns": [
+          "Регистрирует `PATCH` для изменения, заданного путём, например `/notes/{id}/archive`.",
+          "Registers `PATCH` for a change identified by the path, such as `/notes/{id}/archive`."
+        ],
+        "params": {
+          "path": [
+            "Шаблон пути, например `/notes/{id}`. Имена параметров должны соответствовать схеме `Params`.",
+            "A path template such as `/notes/{id}`. The parameter names must match the `Params` schema."
+          ],
+          "handler": [
+            "Получает контекст и `Params` из пути. Для одновременной проверки тела и строки запроса используйте вариант `PathQuery`.",
+            "Receives the context and `Params` from the path. Use the `PathQuery` variant to validate a body and a query together."
+          ]
+        },
+        "errors": [
+          "`compile()` сообщает о расхождении шаблона и схемы. При неверном значении параметра клиент получает `400` до вызова обработчика.",
+          "`compile()` reports a template and schema mismatch. An invalid parameter value produces `400` before the handler runs."
+        ]
+      },
+      "App.patchPathWith": {
+        "returns": [
+          "Регистрирует `PATCH` с типизированными параметрами пути. Можно изменить статус `200` и добавить описание операции в OpenAPI.",
+          "Registers `PATCH` with typed path parameters. Override status `200` or add an OpenAPI operation summary."
+        ],
+        "params": {
+          "path": [
+            "Шаблон пути, например `/notes/{id}`. Имена параметров должны соответствовать схеме `Params`.",
+            "A path template such as `/notes/{id}`. The parameter names must match the `Params` schema."
+          ],
+          "options": [
+            "Код ответа и метаданные. При `204` или `205` успешный ответ отправляется без тела.",
+            "Response status and metadata. A successful response with `204` or `205` has no body."
+          ],
+          "handler": [
+            "Получает контекст и `Params` из пути. Для одновременной проверки тела и строки запроса используйте вариант `PathQuery`.",
+            "Receives the context and `Params` from the path. Use the `PathQuery` variant to validate a body and a query together."
+          ]
+        },
+        "errors": [
+          "`compile()` сообщает о расхождении шаблона и схемы. При неверном значении параметра клиент получает `400` до вызова обработчика.",
+          "`compile()` reports a template and schema mismatch. An invalid parameter value produces `400` before the handler runs."
+        ]
+      },
+      "App.patchQuery": {
+        "returns": [
+          "Регистрирует `PATCH` с раздельной проверкой строки запроса и JSON. Стандартный код ответа `200`.",
+          "Registers `PATCH` with separate query and JSON validation. The default response status is `200`."
+        ],
+        "params": {
+          "path": [
+            "Точный путь, например `/notes`. Для параметров вида `{id}` используйте метод с `Path` в имени.",
+            "An exact path such as `/notes`. To use parameters such as `{id}`, choose a method with `Path` in its name."
+          ],
+          "handler": [
+            "Порядок аргументов отличается от порядка типов. Сначала контекст, затем строка запроса `Query` и тело `Input`.",
+            "Argument order differs from type parameter order. The context comes first, then the decoded `Query` and the `Input` body."
+          ]
+        },
+        "errors": [
+          "Неверные параметры строки запроса или тело дают `400` до вызова обработчика. Пустое тело декодируется как `null`.",
+          "Invalid query values or body data produce `400` before the handler runs. An empty body decodes as `null`."
+        ]
+      },
+      "App.patchPathQuery": {
+        "returns": [
+          "Регистрирует `PATCH` с отдельными схемами для пути, строки запроса и тела. Стандартный код ответа `200`.",
+          "Registers `PATCH` with separate path, query and body schemas. The default response status is `200`."
+        ],
+        "params": {
+          "path": [
+            "Шаблон пути, например `/notes/{id}`. Имена параметров должны соответствовать схеме `Params`.",
+            "A path template such as `/notes/{id}`. The parameter names must match the `Params` schema."
+          ],
+          "handler": [
+            "Получает контекст, `Params`, `Query` и `Input` в указанном порядке. Верните результат операции или `HttpError`.",
+            "Receives the context, `Params`, `Query` and `Input` in that order. Return the operation result or an `HttpError`."
+          ]
+        },
+        "errors": [
+          "Если хотя бы одна из трёх схем не принимает данные, обработчик не вызывается. Пустое тело проверяется как `null`.",
+          "The handler is skipped if any of the three schemas reject its input. An empty body is checked as `null`."
+        ]
+      },
+      "App.deleteJsonWith": {
+        "returns": [
+          "Регистрирует `DELETE` с проверкой JSON и собственным лимитом тела. Без переопределения возвращает статус `204`.",
+          "Registers `DELETE` with JSON validation and a custom body limit. Defaults to status `204` unless overridden."
+        ],
+        "params": {
+          "path": [
+            "Точный путь, например `/notes`. Для параметров вида `{id}` используйте метод с `Path` в имени.",
+            "An exact path such as `/notes`. To use parameters such as `{id}`, choose a method with `Path` in its name."
+          ],
+          "options": [
+            "Код ответа `200…299` или `0` для стандартного кода, описание и метки OpenAPI. Для JSON можно уменьшить лимит тела с `1` МиБ.",
+            "Use `200…299` for the success status or `0` for its default. Add an OpenAPI summary and tags. For JSON, you can lower the `1` MiB body limit."
+          ],
+          "handler": [
+            "Получает контекст и проверенное тело `Input`. Верните `Ok` с данными `Output` или `Err` с `HttpError`.",
+            "Receives the context and validated `Input` body. Return `Ok` with `Output` data or `Err` with an `HttpError`."
+          ]
+        },
+        "errors": [
+          "Неверные настройки видны в `compile()`. Ошибка схемы запроса даёт `400`, превышение `maxBodyBytes` даёт `413`.",
+          "Invalid options surface through `compile()`. Request schema errors produce `400`, and exceeding `maxBodyBytes` produces `413`."
+        ]
+      },
+      "App.deletePath": {
+        "returns": [
+          "Регистрирует удаление по `DELETE /notes/{id}`. Стандартный успешный ответ `204` не содержит тела.",
+          "Registers removal by `DELETE /notes/{id}`. The default success response `204` carries no body."
+        ],
+        "params": {
+          "path": [
+            "Шаблон пути, например `/notes/{id}`. Имена параметров должны соответствовать схеме `Params`.",
+            "A path template such as `/notes/{id}`. The parameter names must match the `Params` schema."
+          ],
+          "handler": [
+            "Получает контекст и `Params` из пути. Для одновременной проверки тела и строки запроса используйте вариант `PathQuery`.",
+            "Receives the context and `Params` from the path. Use the `PathQuery` variant to validate a body and a query together."
+          ]
+        },
+        "errors": [
+          "`compile()` сообщает о расхождении шаблона и схемы. При неверном значении параметра клиент получает `400` до вызова обработчика.",
+          "`compile()` reports a template and schema mismatch. An invalid parameter value produces `400` before the handler runs."
+        ]
+      },
+      "App.deletePathWith": {
+        "returns": [
+          "Регистрирует `DELETE` с типизированными параметрами пути. Можно изменить статус `204` и добавить описание операции в OpenAPI.",
+          "Registers `DELETE` with typed path parameters. Override status `204` or add an OpenAPI operation summary."
+        ],
+        "params": {
+          "path": [
+            "Шаблон пути, например `/notes/{id}`. Имена параметров должны соответствовать схеме `Params`.",
+            "A path template such as `/notes/{id}`. The parameter names must match the `Params` schema."
+          ],
+          "options": [
+            "Код ответа и метаданные. При `204` или `205` успешный ответ отправляется без тела.",
+            "Response status and metadata. A successful response with `204` or `205` has no body."
+          ],
+          "handler": [
+            "Получает контекст и `Params` из пути. Для одновременной проверки тела и строки запроса используйте вариант `PathQuery`.",
+            "Receives the context and `Params` from the path. Use the `PathQuery` variant to validate a body and a query together."
+          ]
+        },
+        "errors": [
+          "`compile()` сообщает о расхождении шаблона и схемы. При неверном значении параметра клиент получает `400` до вызова обработчика.",
+          "`compile()` reports a template and schema mismatch. An invalid parameter value produces `400` before the handler runs."
+        ]
+      },
+      "App.deleteQuery": {
+        "returns": [
+          "Регистрирует `DELETE` с раздельной проверкой строки запроса и JSON. Стандартный код ответа `204`.",
+          "Registers `DELETE` with separate query and JSON validation. The default response status is `204`."
+        ],
+        "params": {
+          "path": [
+            "Точный путь, например `/notes`. Для параметров вида `{id}` используйте метод с `Path` в имени.",
+            "An exact path such as `/notes`. To use parameters such as `{id}`, choose a method with `Path` in its name."
+          ],
+          "handler": [
+            "Порядок аргументов отличается от порядка типов. Сначала контекст, затем строка запроса `Query` и тело `Input`.",
+            "Argument order differs from type parameter order. The context comes first, then the decoded `Query` and the `Input` body."
+          ]
+        },
+        "errors": [
+          "Неверные параметры строки запроса или тело дают `400` до вызова обработчика. Пустое тело декодируется как `null`.",
+          "Invalid query values or body data produce `400` before the handler runs. An empty body decodes as `null`."
+        ]
+      },
+      "App.deletePathQuery": {
+        "returns": [
+          "Регистрирует `DELETE` с отдельными схемами для пути, строки запроса и тела. Стандартный код ответа `204`.",
+          "Registers `DELETE` with separate path, query and body schemas. The default response status is `204`."
+        ],
+        "params": {
+          "path": [
+            "Шаблон пути, например `/notes/{id}`. Имена параметров должны соответствовать схеме `Params`.",
+            "A path template such as `/notes/{id}`. The parameter names must match the `Params` schema."
+          ],
+          "handler": [
+            "Получает контекст, `Params`, `Query` и `Input` в указанном порядке. Верните результат операции или `HttpError`.",
+            "Receives the context, `Params`, `Query` and `Input` in that order. Return the operation result or an `HttpError`."
+          ]
+        },
+        "errors": [
+          "Если хотя бы одна из трёх схем не принимает данные, обработчик не вызывается. Пустое тело проверяется как `null`.",
+          "The handler is skipped if any of the three schemas reject its input. An empty body is checked as `null`."
+        ]
+      },
+      "Plugin.onRequest": {
+        "returns": [
+          "Добавляет в плагин проверку входящих запросов, например проверку обязательного заголовка.",
+          "Adds a check for incoming requests to the plugin, for example requiring a header."
+        ],
+        "params": {
+          "hook": [
+            "Для продолжения цепочки верните `Ok(null)`. Чтобы сразу ответить клиенту, верните `Ok(response)`.",
+            "Return `Ok(null)` to continue the chain or `Ok(response)` to answer immediately."
+          ]
+        },
+        "errors": [
+          "После `App.use` обработчики попадают в общую цепочку приложения. Лимит на каждую стадию составляет `64` обработчика.",
+          "After `App.use`, these hooks join the application-wide chain. Each stage accepts at most `64` hooks."
+        ]
+      },
+      "Plugin.onBeforeHandle": {
+        "returns": [
+          "Позволяет плагину вернуть ранний ответ перед запуском выбранного обработчика.",
+          "Lets the plugin provide an early response before the matched handler runs."
+        ],
+        "params": {
+          "hook": [
+            "Проверьте данные запроса и верните `Ok(null)` для продолжения, `Ok(response)` для раннего ответа или `Err(error)`.",
+            "Inspect the request and return `Ok(null)` to continue, `Ok(response)` to end early or `Err(error)`."
+          ]
+        },
+        "errors": [
+          "После `App.use` обработчики попадают в общую цепочку приложения. Лимит на каждую стадию составляет `64` обработчика.",
+          "After `App.use`, these hooks join the application-wide chain. Each stage accepts at most `64` hooks."
+        ]
+      },
+      "Plugin.onAfterHandle": {
+        "returns": [
+          "Добавляет в плагин обработку готового ответа, например заголовок с идентификатором запроса.",
+          "Lets the plugin process a prepared response, for example by adding a request ID header."
+        ],
+        "params": {
+          "hook": [
+            "Принимает ссылки на контекст и ответ. Для добавления заголовка верните `Ok(clone(response).withHeader(...))`.",
+            "Receives borrowed context and response values. To add a header, return `Ok(clone(response).withHeader(...))`."
+          ]
+        },
+        "errors": [
+          "После `App.use` обработчики попадают в общую цепочку приложения. Лимит на каждую стадию составляет `64` обработчика.",
+          "After `App.use`, these hooks join the application-wide chain. Each stage accepts at most `64` hooks."
+        ]
+      },
+      "Plugin.onError": {
+        "returns": [
+          "Даёт плагину возможность преобразовать ошибку в ответ общего формата.",
+          "Allows a plugin to turn a failure into a response with a shared format."
+        ],
+        "params": {
+          "hook": [
+            "Получает контекст и ошибку. Для сохранения статуса укажите `error.status` в возвращаемом ответе.",
+            "Receives the context and error. To preserve the original status, use `error.status` in the returned response."
+          ]
+        },
+        "errors": [
+          "После `App.use` обработчики попадают в общую цепочку приложения. Лимит на каждую стадию составляет `64` обработчика.",
+          "After `App.use`, these hooks join the application-wide chain. Each stage accepts at most `64` hooks."
+        ]
+      },
+      "App.instrument": {
+        "returns": [
+          "Оборачивает обработку запроса для трассировки или замера времени. Возвращает приложение для дальнейшей настройки.",
+          "Wraps request dispatch for tracing or timing. Returns the app for continued configuration."
+        ],
+        "params": {
+          "interceptor": [
+            "Принимает запрос и продолжение `next`. Для замера времени вызовите `next` один раз между двумя показаниями часов и верните ответ.",
+            "Receives the request and a `next` continuation. To measure time, invoke `next` once between two clock readings, then return the response."
+          ]
+        },
+        "errors": [
+          "При добавлении девятого перехватчика проверка `compile()` сообщает о превышении лимита.",
+          "Adding a ninth interceptor makes `compile()` report the limit violation."
+        ]
+      },
+      "Plugin.instrument": {
+        "returns": [
+          "Добавляет перехватчик, который попадёт в цепочку приложения после `use`. Подходит для общего плагина трассировки.",
+          "Adds an interceptor that joins the app’s dispatch chain after `use`. Useful for a shared tracing plugin."
+        ],
+        "params": {
+          "interceptor": [
+            "Принимает запрос и продолжение `next`. Для замера времени вызовите `next` один раз между двумя показаниями часов и верните ответ.",
+            "Receives the request and a `next` continuation. To measure time, invoke `next` once between two clock readings, then return the response."
+          ]
+        },
+        "errors": [
+          "При добавлении девятого перехватчика проверка `compile()` сообщает о превышении лимита.",
+          "Adding a ninth interceptor makes `compile()` report the limit violation."
+        ]
+      },
+      "App.playground": {
+        "returns": [
+          "При `enabled = true` регистрирует интерактивную страницу и обработчик по пути с суффиксом `/execute`. Настройки документации можно унаследовать от `docs`.",
+          "With `enabled = true`, adds the interactive page and a handler at the path ending in `/execute`. It can reuse documentation settings from `docs`."
+        ],
+        "params": {
+          "options": [
+            "Задайте путь страницы и разрешённый режим доступа. По умолчанию интерфейс рассчитан на локальное подключение.",
+            "Choose the page path and access policy. By default, the UI expects a loopback connection."
+          ]
+        },
+        "errors": [
+          "Повторная регистрация даёт ошибку в `compile()`. Для внешнего слушателя `listenOn` требует явной настройки `allowRemote` и токена.",
+          "Registering twice produces a `compile()` error. An external listener passed to `listenOn` requires explicit `allowRemote` and a token."
+        ]
+      },
+      "AppError.message": {
+        "returns": [
+          "Объединяет все накопленные сообщения в одну строку через `; `. Массив `messages` сохраняет их по отдельности.",
+          "Joins the collected messages into one string with `; ` between entries. Read `messages` for individual errors."
+        ]
+      },
+      "App.resource": {
+        "returns": [
+          "Регистрирует пять операций. У коллекции появляются `GET` и `POST`, у элемента появляются `GET`, `PUT` и `DELETE`.",
+          "Registers five operations, with `GET` and `POST` on the collection and `GET`, `PUT` and `DELETE` on each item."
+        ],
+        "params": {
+          "path": [
+            "Путь коллекции, например `/notes`. К нему автоматически добавляется `/{id}` для одного элемента.",
+            "Collection path, such as `/notes`. The item path adds `/{id}` automatically."
+          ],
+          "ops": [
+            "Обработчики списка, создания, чтения, замены и удаления. `Input` описывает запись, полученную от клиента, а `T` описывает сохранённое значение.",
+            "Handlers for listing, creating, reading, replacing and deleting. `Input` describes the client payload and `T` the stored value."
+          ]
+        },
+        "errors": [
+          "Вызовите `compile()` после регистрации, чтобы обнаружить конфликты маршрутов и ошибки формирования моделей OpenAPI.",
+          "Call `compile()` after registration to detect route conflicts and OpenAPI model errors."
+        ]
+      },
+      "App.resourceWith": {
+        "returns": [
+          "Подключает пять CRUD-маршрутов с единым лимитом входного тела. При удалении возвращается пустой ответ.",
+          "Installs five CRUD routes with a shared request body limit. Delete returns an empty response."
+        ],
+        "params": {
+          "path": [
+            "Путь коллекции, например `/notes`. К нему автоматически добавляется `/{id}` для одного элемента.",
+            "Collection path, such as `/notes`. The item path adds `/{id}` automatically."
+          ],
+          "ops": [
+            "Обработчики списка, создания, чтения, замены и удаления. `Input` описывает запись, полученную от клиента, а `T` описывает сохранённое значение.",
+            "Handlers for listing, creating, reading, replacing and deleting. `Input` describes the client payload and `T` the stored value."
+          ],
+          "options": [
+            "Размер тела в байтах, применяемый к ресурсу. Для небольших записей можно уменьшить стандартный лимит `1` МиБ.",
+            "Request body size in bytes for this resource. Lower the default `1` MiB limit for small records."
+          ]
+        },
+        "errors": [
+          "Вызовите `compile()` после регистрации, чтобы обнаружить конфликты маршрутов и ошибки формирования моделей OpenAPI.",
+          "Call `compile()` after registration to detect route conflicts and OpenAPI model errors."
+        ]
+      },
+      "App.typedRouteInfo": {
+        "returns": [
+          "Находит типы входа и выхода, шаблон и успешный статус без вызова обработчика. Сначала проверяет точные пути. Если типизированного маршрута нет, возвращает `null`.",
+          "Looks up input and output types, template and success status without invoking a handler. Exact paths win. Returns `null` if no typed route matches."
+        ],
+        "params": {
+          "method": [
+            "Метод из регистрации в верхнем регистре, например `GET`.",
+            "The registered method in uppercase, for example `GET`."
+          ],
+          "path": [
+            "Путь с конкретными значениями. Часть после `?` при поиске отбрасывается.",
+            "A path with actual values. The portion after `?` is ignored during matching."
+          ]
+        }
+      },
+      "App.clientWith": {
+        "returns": [
+          "Создаёт клиент со своей политикой передачи запросов. `InProcess` передаёт запрос в приложение, а `Http` отправляет его по сети.",
+          "Creates a client with an explicit transport policy. `InProcess` dispatches to the app and `Http` sends requests over the network."
+        ],
+        "params": {
+          "baseUrl": [
+            "Для `Http` нужен абсолютный HTTP(S)-адрес. Если он задан в `options.baseUrl`, можно передать `\"\"`.",
+            "`Http` requires an absolute HTTP(S) URL. Pass `\"\"` if `options.baseUrl` already supplies it."
+          ],
+          "options": [
+            "Выберите транспорт, ограничения размера тела, таймауты и заголовки для запросов.",
+            "Select the transport, body limit, timeouts and request headers."
+          ]
+        },
+        "errors": [
+          "`None`, разные значения базового URL у `Http` или неверные ограничения дают `Err` ещё до запроса.",
+          "`None`, conflicting `Http` base URLs or invalid limits yield `Err` before any request."
+        ]
+      },
+      "Client.baseUrl": {
+        "returns": [
+          "Возвращает адрес, выбранный при создании клиента. По одному адресу нельзя определить транспорт клиента.",
+          "Returns the effective base URL chosen during construction. The URL alone does not identify the client transport."
+        ]
+      },
+      "Client.delete": {
+        "returns": [
+          "Вызывает типизированный `DELETE` без тела запроса. Для ответа `204` используйте `Output = null`.",
+          "Calls a typed `DELETE` without a request body. Use `Output = null` for a `204` response."
+        ],
+        "params": {
+          "path": [
+            "Фактический путь с подставленными значениями, например `/notes/5`. Не передавайте шаблон `{id}`.",
+            "An actual path with values filled in, such as `/notes/5`. Do not send an `{id}` template."
+          ]
+        },
+        "errors": [
+          "Для неизвестного маршрута клиент возвращает ошибку `UnknownRoute`. При несовпадении типов возникает `RouteTypeMismatch`. Ошибки обработчика также приходят через `Err`.",
+          "An unknown typed route produces `UnknownRoute`. Mismatched types produce `RouteTypeMismatch`. Handler errors also arrive through `Err`."
+        ]
+      },
+      "App.stream": {
+        "returns": [
+          "Регистрирует потоковый `GET` для `dispatchStream` или `serveStream`. Подходит для длительной передачи событий.",
+          "Registers a streaming `GET` for `dispatchStream` or `serveStream`. Use it for long-lived event delivery."
+        ],
+        "params": {
+          "path": [
+            "Точный путь для `GET`, например `/events`. Параметры вида `{id}` здесь не поддерживаются.",
+            "Exact `GET` path such as `/events`. Placeholders like `{id}` are unsupported here."
+          ],
+          "handler": [
+            "Создаёт потоковый ответ по контексту запроса. При отказе до открытия потока верните `Err(HttpError)`.",
+            "Builds a stream response from the request context. Return `Err(HttpError)` to reject a request before opening its stream."
+          ]
+        },
+        "errors": [
+          "Совпадение с существующим `GET`, повторный путь потока или неверный шаблон фиксируются до обслуживания запросов. Проверяйте `compile()`.",
+          "Conflicts with an existing `GET`, duplicate streams or invalid paths are recorded before serving. Check `compile()`."
+        ]
+      },
+      "App.tryStream": {
+        "returns": [
+          "При успешной регистрации потока возвращает приложение в `Ok`. Удобно для необязательных маршрутов.",
+          "Returns the app in `Ok` when the stream is registered. Useful for optional routes."
+        ],
+        "params": {
+          "path": [
+            "Точный путь для `GET`, например `/events`. Параметры вида `{id}` здесь не поддерживаются.",
+            "Exact `GET` path such as `/events`. Placeholders like `{id}` are unsupported here."
+          ],
+          "handler": [
+            "Создаёт потоковый ответ по контексту запроса. При отказе до открытия потока верните `Err(HttpError)`.",
+            "Builds a stream response from the request context. Return `Err(HttpError)` to reject a request before opening its stream."
+          ]
+        },
+        "errors": [
+          "Некорректный или занятый путь сразу возвращает `Err`. Эта ошибка не остаётся в общем списке ошибок регистрации.",
+          "An invalid or occupied path returns `Err` immediately. This failure is removed from the shared registration error list."
+        ]
+      },
+      "Plugin.stream": {
+        "returns": [
+          "Добавляет в плагин потоковый `GET`. После `use` обслуживайте его через `dispatchStream` или `serveStream`.",
+          "Adds a streaming `GET` to the plugin. After `use`, serve it through `dispatchStream` or `serveStream`."
+        ],
+        "params": {
+          "path": [
+            "Точный путь для `GET`, например `/events`. Параметры вида `{id}` здесь не поддерживаются.",
+            "Exact `GET` path such as `/events`. Placeholders like `{id}` are unsupported here."
+          ],
+          "handler": [
+            "Создаёт потоковый ответ по контексту запроса. При отказе до открытия потока верните `Err(HttpError)`.",
+            "Builds a stream response from the request context. Return `Err(HttpError)` to reject a request before opening its stream."
+          ]
+        },
+        "errors": [
+          "Совпадение с существующим `GET`, повторный путь потока или неверный шаблон фиксируются до обслуживания запросов. Проверяйте `compile()`.",
+          "Conflicts with an existing `GET`, duplicate streams or invalid paths are recorded before serving. Check `compile()`."
+        ]
+      },
+      "App.dispatchStream": {
+        "returns": [
+          "Возвращает потоковый ответ без открытия порта. При отсутствии потокового маршрута оборачивает обычный ответ `dispatch` в поток.",
+          "Produces a streaming response without opening a port. If no streaming route matches, wraps a regular `dispatch` response as a stream."
+        ],
+        "params": {
+          "request": [
+            "Входящий запрос с методом, путём, заголовками и телом. Читайте ответ до последнего фрагмента.",
+            "Incoming method, target, headers and body. Read the response through the final chunk."
+          ]
+        },
+        "errors": [
+          "Неверная конфигурация даёт ответ `500`. Входное тело больше `1` МиБ вызывает `413`.",
+          "An invalid configuration produces `500`. An incoming body exceeding `1` MiB triggers `413`."
+        ]
+      },
+      "App.serveStream": {
+        "returns": [
+          "Обрабатывает одно принятое соединение. После передачи потока результат содержит обслуженный запрос. Для нескольких соединений повторяйте вызов.",
+          "Handles a single accepted connection. After streaming, the result includes the served request. Repeat the call for additional connections."
+        ],
+        "params": {
+          "listener": [
+            "Заранее привязанный TCP-сокет. Удобен, когда порт выбирается до запуска приложения.",
+            "An already bound TCP listener. Useful when selecting a port before the app starts."
+          ],
+          "loop": [
+            "Цикл ввода-вывода вызывающей стороны. Продвигайте его до завершения `Future`.",
+            "The caller’s I/O loop. Drive it until the `Future` completes."
+          ]
+        },
+        "errors": [
+          "Невалидные маршруты или ошибка передачи дают `Err` внутри `Future`.",
+          "Invalid routes or transmission failures yield `Err` inside the `Future`."
+        ]
+      },
+      "App.listenWith": {
+        "returns": [
+          "Открывает порт и обслуживает HTTP до остановки или достижения `maxConnections`. По завершении возвращает статистику.",
+          "Binds the port and serves HTTP until shutdown or `maxConnections` is reached. Returns statistics when done."
+        ],
+        "params": {
+          "address": [
+            "Литеральный IPv4-адрес и порт, например `127.0.0.1:8080`.",
+            "An IPv4 literal and a port, for example `127.0.0.1:8080`."
+          ],
+          "options": [
+            "Лимиты соединений и запросов, ожидание чтения и записи в миллисекундах и поведение при перегрузке.",
+            "Connection and request limits, read and write timeouts in milliseconds, and policy when full."
+          ]
+        },
+        "errors": [
+          "Некорректные маршруты, ошибка привязки адреса или сбой сервера возвращают `AppError`.",
+          "Invalid routes, address binding failures or server errors return `AppError`."
+        ]
+      },
+      "App.listenOn": {
+        "returns": [
+          "Использует готовый слушатель и собственный цикл ввода-вывода приложения. Возвращает статистику по завершении.",
+          "Uses an existing listener and an app-owned I/O loop. Returns statistics on completion."
+        ],
+        "params": {
+          "listener": [
+            "Заранее привязанный TCP-сокет. Удобен, когда порт выбирается до запуска приложения.",
+            "An already bound TCP listener. Useful when selecting a port before the app starts."
+          ],
+          "options": [
+            "Лимиты соединений и запросов, ожидание чтения и записи в миллисекундах и поведение при перегрузке.",
+            "Connection and request limits, read and write timeouts in milliseconds, and policy when full."
+          ]
+        },
+        "errors": [
+          "Ошибки маршрутов, ограничения вне допустимого диапазона и сбои цикла ввода-вывода возвращают `AppError`.",
+          "Route errors, out-of-range limits and I/O loop failures return `AppError`."
+        ]
+      },
+      "App.listenWithShutdown": {
+        "returns": [
+          "Открывает порт и включает отслеживание активных запросов. Вызов `shutdown(deadlineMillis)` начинает остановку. Итоговый `ShutdownReport` показывает, хватило ли времени.",
+          "Binds the port and tracks active requests. Call `shutdown(deadlineMillis)` to begin draining. The final `ShutdownReport` shows whether the deadline was met."
+        ],
+        "params": {
+          "address": [
+            "Литеральный IPv4-адрес и порт, например `127.0.0.1:8080`.",
+            "An IPv4 literal and a port, for example `127.0.0.1:8080`."
+          ],
+          "options": [
+            "Лимиты соединений и запросов, ожидание чтения и записи в миллисекундах и поведение при перегрузке.",
+            "Connection and request limits, read and write timeouts in milliseconds, and policy when full."
+          ],
+          "shutdown": [
+            "Необязательный `hook` вызывается один раз в начале остановки. Обработчик выполняется синхронно и должен быстро завершиться.",
+            "The optional `hook` runs once at the start of shutdown. It executes synchronously and should return promptly."
+          ]
+        },
+        "errors": [
+          "Некорректные маршруты, ошибка привязки адреса или сбой сервера возвращают `AppError`.",
+          "Invalid routes, address binding failures or server errors return `AppError`."
+        ]
+      },
+      "App.listenOnWithShutdown": {
+        "returns": [
+          "Включает управляемую остановку на готовом слушателе. Возвращает `ShutdownReport`, когда цикл приложения завершён.",
+          "Enables graceful shutdown on an existing listener. Returns a `ShutdownReport` once the app’s loop has finished."
+        ],
+        "params": {
+          "listener": [
+            "Заранее привязанный TCP-сокет. Удобен, когда порт выбирается до запуска приложения.",
+            "An already bound TCP listener. Useful when selecting a port before the app starts."
+          ],
+          "options": [
+            "Лимиты соединений и запросов, ожидание чтения и записи в миллисекундах и поведение при перегрузке.",
+            "Connection and request limits, read and write timeouts in milliseconds, and policy when full."
+          ],
+          "shutdown": [
+            "Необязательный `hook` вызывается один раз в начале остановки. Обработчик выполняется синхронно и должен быстро завершиться.",
+            "The optional `hook` runs once at the start of shutdown. It executes synchronously and should return promptly."
+          ]
+        },
+        "errors": [
+          "Ошибки маршрутов, ограничения вне допустимого диапазона и сбои цикла ввода-вывода возвращают `AppError`.",
+          "Route errors, out-of-range limits and I/O loop failures return `AppError`."
+        ]
+      },
+      "App.localPort": {
+        "returns": [
+          "Порт слушателя, который сейчас обслуживает приложение. Возвращает `0`, если у приложения нет активного слушателя.",
+          "Port of the app’s current listener. Returns `0` when the app has no active listener."
+        ]
+      },
+      "App.shutdown()": {
+        "returns": [
+          "Останавливает приём подключений на активном слушателе. Текущий ответ может завершиться. Без активного слушателя возвращает `false`.",
+          "Stops accepting connections on the active listener. A pending response can finish. Returns `false` when there is no active listener."
+        ]
+      },
+      "App.shutdown(deadlineMillis)": {
+        "returns": [
+          "Возвращает `true`, если начата управляемая остановка. Повторный вызов или запуск без `listenWithShutdown` либо `listenOnWithShutdown` возвращает `false`.",
+          "Returns `true` when graceful shutdown starts. Returns `false` on a repeated call or if the app did not start with `listenWithShutdown` or `listenOnWithShutdown`."
+        ],
+        "params": {
+          "deadlineMillis": [
+            "Время на завершение активных запросов от `0` до `86400000` мс. Вне диапазона вызов вернёт `false`. Синхронный обработчик не прерывается по истечении срока.",
+            "Time to drain active requests, from `0` to `86400000` ms. Out-of-range values return `false`. The deadline does not interrupt a synchronous handler."
+          ]
+        }
+      },
+      "App.drainStatus": {
+        "returns": [
+          "Снимок числа активных и обработанных запросов, времени остановки и состояния приёма. Возвращается сразу. Без отслеживания остановки `draining` равен `false`.",
+          "An immediate snapshot of active and handled requests, shutdown time and drain state. Without shutdown tracking, `draining` is `false`."
+        ]
+      },
+      "App.draining": {
+        "returns": [
+          "Показывает, началась ли управляемая остановка. При обычном `listen` всегда возвращает `false`.",
+          "Indicates whether graceful shutdown has begun. With a plain `listen` call, always returns `false`."
+        ]
+      },
+      "App.inFlight": {
+        "returns": [
+          "Число запросов, которые ещё обрабатывает сервер с отслеживанием остановки. Без такого отслеживания возвращает `0`.",
+          "Requests still being processed by a shutdown-aware server. Returns `0` without shutdown tracking."
+        ]
+      },
+      "App.serve": {
+        "returns": [
+          "Запускает HTTP на готовом слушателе и переданном цикле. По завершении `Future` содержит статистику. По умолчанию одновременно обслуживается до `64` подключений.",
+          "Starts HTTP on an existing listener and the supplied loop. The `Future` yields statistics on completion. The default allows up to `64` concurrent connections."
+        ],
+        "params": {
+          "listener": [
+            "Заранее привязанный TCP-сокет. Удобен, когда порт выбирается до запуска приложения.",
+            "An already bound TCP listener. Useful when selecting a port before the app starts."
+          ],
+          "loop": [
+            "Цикл ввода-вывода вызывающей стороны. Продвигайте его до завершения `Future`.",
+            "The caller’s I/O loop. Drive it until the `Future` completes."
+          ]
+        },
+        "errors": [
+          "Ошибка маршрутов, настроек или ввода-вывода возвращается в `Err` внутри `Future`.",
+          "Route, configuration or I/O failures return `Err` inside the `Future`."
+        ]
+      },
+      "App.listenConcurrent": {
+        "returns": [
+          "Открывает порт, обслуживает несколько подключений и возвращает `ConcurrentHttpStats`. При `maxTotalConnections = null` работает до остановки.",
+          "Binds a port, handles concurrent connections and returns `ConcurrentHttpStats`. With `maxTotalConnections = null`, runs until shutdown."
+        ],
+        "params": {
+          "address": [
+            "Литеральный IPv4-адрес и порт, например `127.0.0.1:8080`.",
+            "An IPv4 literal and a port, for example `127.0.0.1:8080`."
+          ],
+          "options": [
+            "Задайте `maxConcurrent` от `1` до `65536` и `maxRequestsPerConnection` от `1` до `16`. Чтобы ограничить общее число подключений, укажите `maxTotalConnections`.",
+            "Set `maxConcurrent` from `1` to `65536` and `maxRequestsPerConnection` from `1` to `16`. Use `maxTotalConnections` to cap the whole run."
+          ]
+        },
+        "errors": [
+          "Некорректные маршруты, ошибка привязки адреса или сбой сервера возвращают `AppError`.",
+          "Invalid routes, address binding failures or server errors return `AppError`."
+        ]
+      },
+      "App.listenOnConcurrent": {
+        "returns": [
+          "Запускает параллельное обслуживание на готовом слушателе с циклом приложения. Возвращает статистику нагрузки после остановки.",
+          "Runs concurrent dispatch on an existing listener with an app-owned loop. Returns load statistics after shutdown."
+        ],
+        "params": {
+          "listener": [
+            "Заранее привязанный TCP-сокет. Удобен, когда порт выбирается до запуска приложения.",
+            "An already bound TCP listener. Useful when selecting a port before the app starts."
+          ],
+          "options": [
+            "Задайте `maxConcurrent` от `1` до `65536` и `maxRequestsPerConnection` от `1` до `16`. Чтобы ограничить общее число подключений, укажите `maxTotalConnections`.",
+            "Set `maxConcurrent` from `1` to `65536` and `maxRequestsPerConnection` from `1` to `16`. Use `maxTotalConnections` to cap the whole run."
+          ]
+        },
+        "errors": [
+          "Ошибки маршрутов, ограничения вне допустимого диапазона и сбои цикла ввода-вывода возвращают `AppError`.",
+          "Route errors, out-of-range limits and I/O loop failures return `AppError`."
+        ]
+      },
+      "App.serveConcurrent": {
+        "returns": [
+          "Обслуживает параллельные подключения в цикле вызывающей стороны. Получите `ConcurrentHttpStats` из завершённого `Future`.",
+          "Handles concurrent connections on the caller’s loop. Read `ConcurrentHttpStats` from the completed `Future`."
+        ],
+        "params": {
+          "listener": [
+            "Заранее привязанный TCP-сокет. Удобен, когда порт выбирается до запуска приложения.",
+            "An already bound TCP listener. Useful when selecting a port before the app starts."
+          ],
+          "loop": [
+            "Цикл ввода-вывода вызывающей стороны. Продвигайте его до завершения `Future`.",
+            "The caller’s I/O loop. Drive it until the `Future` completes."
+          ],
+          "options": [
+            "Задайте `maxConcurrent` от `1` до `65536` и `maxRequestsPerConnection` от `1` до `16`. Чтобы ограничить общее число подключений, укажите `maxTotalConnections`.",
+            "Set `maxConcurrent` from `1` to `65536` and `maxRequestsPerConnection` from `1` to `16`. Use `maxTotalConnections` to cap the whole run."
+          ]
+        },
+        "errors": [
+          "Ошибка маршрутов, настроек или ввода-вывода возвращается в `Err` внутри `Future`.",
+          "Route, configuration or I/O failures return `Err` inside the `Future`."
+        ]
+      },
+      "App.listenWebSocket": {
+        "returns": [
+          "Открывает один TLS-порт для HTTP и WebSocket. Путь из `options` используется для перехода на WebSocket. После остановки возвращаются счётчики сервера.",
+          "Binds a single TLS port for HTTP and WebSocket. The path in `options` handles upgrades. Returns server counters once stopped."
+        ],
+        "params": {
+          "address": [
+            "Литеральный IPv4-адрес и порт, например `127.0.0.1:8080`.",
+            "An IPv4 literal and a port, for example `127.0.0.1:8080`."
+          ],
+          "tls": [
+            "Предварительно созданный контекст TLS. Сроком жизни сертификата управляет вызывающий код.",
+            "A preconfigured TLS context. The caller manages certificate lifetime."
+          ],
+          "options": [
+            "Укажите путь для перехода на WebSocket, список подпротоколов и лимиты кадра, времени и подключений.",
+            "Specify the WebSocket upgrade path, supported subprotocols and limits for frames, time and connections."
+          ],
+          "handler": [
+            "Получает открытый `WebSocketServerStream` после перехода на WebSocket. Возвращает `Future` с результатом сеанса.",
+            "Receives the open `WebSocketServerStream` after upgrade. Returns a `Future` for the session outcome."
+          ]
+        },
+        "errors": [
+          "Некорректные маршруты, ошибка привязки адреса или сбой сервера возвращают `AppError`.",
+          "Invalid routes, address binding failures or server errors return `AppError`."
+        ]
+      },
+      "App.serveWebSocketOn": {
+        "returns": [
+          "Обслуживает HTTP и WebSocket на готовом слушателе. Статистика доступна после завершения `Future` в переданном цикле.",
+          "Serves HTTP and WebSocket on an existing listener. Read statistics after the `Future` completes on the supplied loop."
+        ],
+        "params": {
+          "listener": [
+            "Заранее привязанный TCP-сокет. Удобен, когда порт выбирается до запуска приложения.",
+            "An already bound TCP listener. Useful when selecting a port before the app starts."
+          ],
+          "loop": [
+            "Цикл ввода-вывода вызывающей стороны. Продвигайте его до завершения `Future`.",
+            "The caller’s I/O loop. Drive it until the `Future` completes."
+          ],
+          "tls": [
+            "Предварительно созданный контекст TLS. Сроком жизни сертификата управляет вызывающий код.",
+            "A preconfigured TLS context. The caller manages certificate lifetime."
+          ],
+          "options": [
+            "Укажите путь для перехода на WebSocket, список подпротоколов и лимиты кадра, времени и подключений.",
+            "Specify the WebSocket upgrade path, supported subprotocols and limits for frames, time and connections."
+          ],
+          "handler": [
+            "Получает открытый `WebSocketServerStream` после перехода на WebSocket. Возвращает `Future` с результатом сеанса.",
+            "Receives the open `WebSocketServerStream` after upgrade. Returns a `Future` for the session outcome."
+          ]
+        },
+        "errors": [
+          "Ошибка маршрутов, настроек или ввода-вывода возвращается в `Err` внутри `Future`.",
+          "Route, configuration or I/O failures return `Err` inside the `Future`."
+        ]
       }
     },
     "intro": [
@@ -4338,6 +5660,18 @@
           "connection": [
             "Соединение для снимка. Счётчики сохраняются после освобождения выражений.",
             "Connection to inspect. Counts survive statement finalization."
+          ]
+        }
+      },
+      "sqlite_teyra_deadline_progress": {
+        "returns": [
+          "Системный обработчик SQLite. Возвращает `0` до наступления срока и `1` для прерывания работы виртуальной машины. В обычном коде используйте операции со сроком выполнения.",
+          "SQLite progress callback. Returns `0` until the deadline and `1` to interrupt the virtual machine. Use deadline-aware operations in application code."
+        ],
+        "params": {
+          "context": [
+            "Контекст, созданный интеграцией SQLite и действующий до снятия обработчика. При нулевом указателе выполнение прерывается.",
+            "Context owned by the SQLite integration and kept alive until callback removal. A null pointer requests interruption."
           ]
         }
       }
@@ -5598,6 +6932,26 @@
           "Повреждённый заголовок, длина или BSON дают `Invalid` со смещением и описанием ошибки.",
           "A malformed header, length or BSON yields `Invalid` with an offset and error description."
         ]
+      },
+      "crc32cOpMsg": {
+        "returns": [
+          "Рассчитывает контрольную сумму CRC-32C всех переданных байтов. Для проверки сообщения передайте часть до поля контрольной суммы.",
+          "Computes CRC-32C over all supplied bytes. To check a message, pass the portion preceding its checksum."
+        ],
+        "params": {
+          "bytes": [
+            "Байты сообщения в порядке передачи.",
+            "Message bytes in wire order."
+          ],
+          "limits": [
+            "Настройки `OP_MSG` с пределом размера сообщения от `26` байтов до `16` МиБ.",
+            "`OP_MSG` limits with a message cap from `26` bytes through `16` MiB."
+          ]
+        },
+        "errors": [
+          "Неверная настройка лимитов или слишком длинный массив дают `OpMsgError`.",
+          "Invalid limits or an oversized byte array yield `OpMsgError`."
+        ]
       }
     },
     "intro": [
@@ -5683,6 +7037,204 @@
         "returns": [
           "Последний сохранённый идентификатор события. Используйте при восстановлении потока для заголовка `Last-Event-ID`.",
           "Last stored event ID. Use it for the `Last-Event-ID` header when resuming a stream."
+        ]
+      },
+      "SseConnection.sendAt": {
+        "returns": [
+          "Добавляет событие в очередь, запоминает время активности и возвращает размер кадра в байтах. Удобно вместе с `heartbeatIfDue`.",
+          "Queues an event, records activity time and returns the encoded byte count. Use with `heartbeatIfDue`."
+        ],
+        "params": {
+          "event": [
+            "Одно событие. Для нескольких строк передайте `data` с переносами строк. Для возобновления укажите `id`.",
+            "A single event. Use newline characters in `data` for multiple lines. Set `id` to support resuming."
+          ],
+          "nowMillis": [
+            "Время по часам приложения в миллисекундах. Для учёта активности используйте положительные значения из одного источника.",
+            "Application time in milliseconds. Use positive timestamps from the same clock to track activity."
+          ]
+        },
+        "errors": [
+          "Заполненная очередь даёт `Backpressure`, завершённая даёт `Closed`. При переполнении решите, когда повторить отправку.",
+          "A full queue yields `Backpressure`, and a closed queue yields `Closed`. On overflow decide when to retry."
+        ]
+      },
+      "SseConnection.heartbeat": {
+        "returns": [
+          "Сразу добавляет комментарий в очередь и возвращает его размер в байтах. Интервал времени проверяет отдельный метод `heartbeatIfDue`.",
+          "Queues a comment immediately and returns its encoded byte count. Use `heartbeatIfDue` to enforce a time interval."
+        ],
+        "params": {
+          "comment": [
+            "Текст комментария для поддержания соединения, например `ping`.",
+            "A comment to keep the connection alive, such as `ping`."
+          ]
+        },
+        "errors": [
+          "Заполненная очередь даёт `Backpressure`, завершённая даёт `Closed`. При переполнении решите, когда повторить отправку.",
+          "A full queue yields `Backpressure`, and a closed queue yields `Closed`. On overflow decide when to retry."
+        ]
+      },
+      "SseConnection.heartbeatIfDue": {
+        "returns": [
+          "Добавляет комментарий после `heartbeatMillis` простоя и возвращает `true`. При отсутствии отметки активности первый вызов запускает отсчёт и возвращает `false`.",
+          "Queues a comment after `heartbeatMillis` of inactivity and returns `true`. When no activity was recorded, the first call starts the clock and returns `false`."
+        ],
+        "params": {
+          "nowMillis": [
+            "Время по часам приложения в миллисекундах. Для учёта активности используйте положительные значения из одного источника.",
+            "Application time in milliseconds. Use positive timestamps from the same clock to track activity."
+          ],
+          "comment": [
+            "Текст комментария для поддержания соединения, например `ping`.",
+            "A comment to keep the connection alive, such as `ping`."
+          ]
+        },
+        "errors": [
+          "При переводе часов назад отсчёт начинается заново. Если очередь заполнена, возвращается `Backpressure`.",
+          "A backwards clock change restarts the interval. A full queue yields `Backpressure`."
+        ]
+      },
+      "SseConnection.tryNext": {
+        "returns": [
+          "Сразу извлекает следующий кадр. `null` возможен и для временно пустой очереди, и после завершения. Для различения проверьте `closed()`.",
+          "Pops the next frame immediately. `null` can mean a temporarily empty queue or the end of the stream. Check `closed()` to distinguish them."
+        ]
+      },
+      "SseConnection.cancel": {
+        "returns": [
+          "Закрывает поток и удаляет все ожидающие кадры. При первой отмене возвращает `true`, при повторной `false`.",
+          "Closes the stream and discards all pending frames. Returns `true` on the first cancellation and `false` thereafter."
+        ]
+      },
+      "SseConnection.closed": {
+        "returns": [
+          "Возвращает `true` после `close()` или `cancel()`. После обычного закрытия в очереди ещё могут оставаться кадры.",
+          "Returns `true` after `close()` or `cancel()`. Frames may still be queued after a normal close."
+        ]
+      },
+      "SseConnection.cancelled": {
+        "returns": [
+          "Возвращает `true`, если поток отменили с удалением очереди. Обычное закрытие оставляет этот флаг равным `false`.",
+          "Returns `true` when cancellation discarded the queue. A normal close leaves the flag `false`."
+        ]
+      },
+      "SseConnection.queuedFrames": {
+        "returns": [
+          "Количество ожидающих чтения кадров, включая комментарии для поддержания соединения.",
+          "Number of frames awaiting consumption, including keep-alive comments."
+        ]
+      },
+      "SseConnection.queuedBytes": {
+        "returns": [
+          "Сумма размеров закодированных кадров в очереди. Сравните с `maxQueueBytes`, чтобы оценить оставшийся объём.",
+          "Total size of encoded frames in the queue. Compare with `maxQueueBytes` to estimate remaining capacity."
+        ]
+      },
+      "SseConnection.serverResponse": {
+        "returns": [
+          "Создаёт потоковый ответ `text/event-stream` для `Router` или `App`. Его `next()` извлекает кадры из этой же очереди.",
+          "Builds a `text/event-stream` response for `Router` or `App`. Its `next()` consumes frames from this same queue."
+        ],
+        "params": {
+          "status": [
+            "HTTP-статус потока, обычно `200`. До первого чтения добавьте в очередь событие или комментарий.",
+            "Stream HTTP status, usually `200`. Queue an event or comment before the first read."
+          ]
+        },
+        "errors": [
+          "Чтение из пустой открытой очереди даёт ошибку. Вызов `close()` позволяет дочитать накопленные кадры и завершить ответ.",
+          "Reading an empty open queue returns an error. Call `close()` to drain queued frames and finish the response."
+        ]
+      },
+      "SseConnection.httpResponse": {
+        "returns": [
+          "Подготавливает поток `text/event-stream` для `TcpListener.serveOneStreamWith`. Добавляет заголовки против кэширования и буферизации.",
+          "Builds a `text/event-stream` response for `TcpListener.serveOneStreamWith`. Adds headers to discourage caching and buffering."
+        ],
+        "params": {
+          "status": [
+            "HTTP-статус потока, обычно `200`. До первого чтения добавьте в очередь событие или комментарий.",
+            "Stream HTTP status, usually `200`. Queue an event or comment before the first read."
+          ]
+        },
+        "errors": [
+          "Чтение из пустой открытой очереди даёт ошибку. Вызов `close()` позволяет дочитать накопленные кадры и завершить ответ.",
+          "Reading an empty open queue returns an error. Call `close()` to drain queued frames and finish the response."
+        ]
+      },
+      "SseParser.finish": {
+        "returns": [
+          "Проверяет границу конца входа. Если последнее событие завершено пустой строкой, возвращает `Ok([])`. Готовые события уже получены при чтении.",
+          "Checks the end of input. When the final event ended with a blank line, returns `Ok([])`. Complete events were already returned during parsing."
+        ],
+        "errors": [
+          "Незавершённая строка или событие дают `Malformed` с кодом `sse.parser.incomplete`.",
+          "An incomplete line or event yields `Malformed` with code `sse.parser.incomplete`."
+        ]
+      },
+      "encodeEvent": {
+        "returns": [
+          "Кодирует одно событие в байты SSE для своей транспортной реализации. Очередь соединения не требуется.",
+          "Encodes a single SSE frame for a custom transport. No connection queue is required."
+        ],
+        "params": {
+          "event": [
+            "Одно событие. Для нескольких строк передайте `data` с переносами строк. Для возобновления укажите `id`.",
+            "A single event. Use newline characters in `data` for multiple lines. Set `id` to support resuming."
+          ],
+          "limits": [
+            "Допустимая длина строки и размер кадра после кодирования.",
+            "Maximum line length and encoded frame size."
+          ]
+        },
+        "errors": [
+          "Неверные ограничения, недопустимое поле или слишком длинный кадр возвращают `SseError`.",
+          "Invalid limits, an invalid field or an oversized frame yield `SseError`."
+        ]
+      },
+      "encodeComment": {
+        "returns": [
+          "Кодирует комментарий без данных события для отправки по готовому потоку.",
+          "Encodes a comment with no event data for an existing stream."
+        ],
+        "params": {
+          "comment": [
+            "Текст комментария для поддержания соединения, например `ping`.",
+            "A comment to keep the connection alive, such as `ping`."
+          ],
+          "limits": [
+            "Допустимая длина строки и размер кадра после кодирования.",
+            "Maximum line length and encoded frame size."
+          ]
+        },
+        "errors": [
+          "Неверные ограничения, недопустимое поле или слишком длинный кадр возвращают `SseError`.",
+          "Invalid limits, an invalid field or an oversized frame yield `SseError`."
+        ]
+      },
+      "mount": {
+        "returns": [
+          "Регистрирует потоковый `GET` и возвращает обновлённый маршрутизатор. Успешный обработчик создаёт ответ `200` с типом `text/event-stream`.",
+          "Registers a streaming `GET` and returns the updated router. A successful handler produces a `200` response with type `text/event-stream`."
+        ],
+        "params": {
+          "router": [
+            "Маршрутизатор по значению. Сохраните возвращённый экземпляр.",
+            "Router passed by value. Keep the returned instance."
+          ],
+          "path": [
+            "Путь потока, например `/events`.",
+            "Stream path such as `/events`."
+          ],
+          "handler": [
+            "Создаёт очередь `SseConnection` для отдельного запроса или возвращает сообщение об ошибке.",
+            "Creates an `SseConnection` queue for an individual request or returns an error message."
+          ]
+        },
+        "errors": [
+          "Ошибки `addStream` передаются в `Err` при регистрации. Сам обработчик вызывается позже при запросе.",
+          "`addStream` errors propagate as `Err` during registration. The handler runs later when a request arrives."
         ]
       }
     },
