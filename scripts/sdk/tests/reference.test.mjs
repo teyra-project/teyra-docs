@@ -4,12 +4,12 @@ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { noteFor, readNotes } from '../annotations.mjs';
-import { apiHref, readCatalog, variantId, parameterNames } from '../site-api.mjs';
+import { apiHref, compatibilityList, readCatalog, variantId, parameterNames } from '../site-api.mjs';
 import { typeIndex, typeList, callForm, importFor } from '../call-examples.mjs';
 import { probe, probeSource } from '../probes.mjs';
 import { highlight, inline, sourceLocation, typedSample } from '../render-calls.mjs';
 import { readable } from '../test-examples.mjs';
-import { find } from '../assets/search.mjs';
+import { find, issueMatch } from '../assets/search.mjs';
 import { signatureShape } from '../catalog.mjs';
 
 const catalog = await readCatalog();
@@ -312,4 +312,30 @@ test('the Preview warning follows the selected overload and disappears when filt
   assert.equal(lookup('std/demo#draw(view,size)', 1)[4], 'preview-error');
   assert.equal(lookup('std/demo#draw(view,size)', 2)[4], undefined);
   assert.equal(lookup('draw(view,size)')[4], 'preview-error');
+});
+
+test('compatibility filters combine a qualified name or reason with the checked platform', () => {
+  const text = 'std/ui/router Link(to) Проверка ссылки aarch64-apple-macosx14.0 std/ui/router:55:57';
+  assert(issueMatch(text, 'macOS', 'Std/UI/router#link', 'macOS'));
+  assert(issueMatch(text, 'macOS', 'ссылки  55:57', ''));
+  assert(!issueMatch(text, 'macOS', 'Link', 'iOS'));
+  assert(!issueMatch(text, 'macOS', 'useLink', ''));
+  assert(issueMatch(text, 'macOS', '', ''));
+});
+
+test('compatibility groups show a shared reason once, keep exact anchors and classify Android separately', () => {
+  const { m, i, v } = call('std/text', 'split', v => v.call.params.length === 2);
+  const data = new Map(i.variants.map(variant => [variant, { readers: { preview: {
+    ref: 'v0.106.0-preview.6', target: 'aarch64-linux-android33', passed: false,
+    location: 'std/system/android/notifications:167:12',
+  } } }]));
+  const html = compatibilityList('ru', { modules: [m] }, { data });
+  assert(!html.includes('data-platform="Linux"'));
+  assert.equal(html.split('data-platform="Android"').length - 1, i.variants.length);
+  assert.equal(html.split('<div data-cause>').length - 1, 1);
+  assert(html.includes('withJNIHost'));
+  assert(html.includes('#' + variantId(m, i, v)));
+  assert(html.includes('data-issue-filter hidden'));
+  data.get(v).readers.preview.location = 'std/unknown:1:1';
+  assert.throws(() => compatibilityList('en', { modules: [m] }, { data }), /Missing Preview explanation/);
 });

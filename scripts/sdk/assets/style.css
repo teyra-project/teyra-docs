@@ -193,3 +193,14 @@ p code, .api-doc code { color: var(--accent); background: var(--panel); padding:
   .snippet { break-inside: avoid; }
 }
 .call-note { margin: 1.1rem 0; border-left: 2px solid var(--syntax-kw); padding: .25rem .85rem; color: var(--muted); font-size: .93rem; }
+
+.search-tools.issue-tools { grid-template-columns: minmax(0, 1fr) minmax(9rem, auto); }
+[data-issue-group] { margin: 1.6rem 0; padding-top: .6rem; border-top: 1px solid var(--border); }
+[data-issue-group] h3 { margin: .4rem 0 .8rem; overflow-wrap: anywhere; }
+[data-cause] p { margin: .9rem 0 .3rem; }
+[data-cause] ul { margin: .2rem 0 1.15rem; }
+[data-cause] li .muted { display: block; }
+@media (max-width: 830px) {
+  .search-tools.issue-tools { grid-template-columns: minmax(0, 1fr); }
+  .search-tools.issue-tools select { font-size: 1rem; }
+}

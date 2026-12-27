@@ -1,4 +1,4 @@
-import { find, setup } from './search.js';
+import { find, setup, setupIssues } from './search.js';
 
 const language = document.querySelector('.language');
 function preservePosition() {
@@ -14,6 +14,9 @@ addEventListener('pageshow', preservePosition);
 if (document.querySelector('[data-sdk-search]')) {
   setup(preservePosition);
 }
+
+const issues = document.querySelector('[data-issue-filter]');
+if (issues) setupIssues(issues, preservePosition);
 
 const input = document.querySelector('[data-local]');
 if (input) {

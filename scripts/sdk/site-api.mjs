@@ -7,6 +7,7 @@ import { site } from '../../landing/src/site.mjs';
 import { descriptions, groupFor, groups, guideFor } from './groups.mjs';
 
 import { prepare, renderCall, escape, id, codeBlock, sourceLocation, inline } from './render-calls.mjs';
+import { explainIssue } from './preview-issues.mjs';
 import { importFor, isFunction, callKey, parameterNames } from './call-examples.mjs';
 export { parameterNames };
 
@@ -321,6 +322,53 @@ function constantsPage(locale, catalog) {
   return shell(locale, ['constants'], copy.constants, content, copy.constantsText);
 }
 
+function checkedPlatform(target) {
+  // Android triples also contain "linux". Classify the checked target,
+  // including off-platform fallbacks, rather than inferring it from a path.
+  const platforms = [
+    ['android', 'Android'], ['-ios', 'iOS'], ['macos', 'macOS'], ['windows', 'Windows'],
+    ['linux', 'Linux'], ['wasi', 'WASI'], ['wasm', 'WebAssembly'],
+  ];
+  return platforms.find(([token]) => target.includes(token))?.[1] ?? target;
+}
+
+export function compatibilityList(locale, catalog, context) {
+  const ru = locale === 'ru';
+  const platforms = new Set();
+  const groups = [];
+  for (const module of catalog.modules) {
+    const causes = new Map();
+    for (const item of module.api) for (const v of item.variants) {
+      const issue = context.data.get(v)?.readers?.preview;
+      if (issue?.passed !== false) continue;
+      const explanation = explainIssue(issue.ref, issue.location ?? issue.diagnostic)?.[locale];
+      if (!explanation) throw new Error('Missing Preview explanation for ' + module.path + '#' + item.name);
+      const platform = checkedPlatform(issue.target);
+      platforms.add(platform);
+      const key = item.variants.length > 1 ? variantId(module, item, v) : id(item.name);
+      const url = apiHref(locale, ...routeOf(module)) + '#' + key;
+      const symbol = item.name + '(' + (parameterNames(v) ?? '').replaceAll(',', ', ') + ')';
+      if (!causes.has(explanation)) causes.set(explanation, []);
+      causes.get(explanation).push('<li data-preview-error><a href="' + url + '"><code>' + escape(symbol) +
+        '</code></a> <span class="muted" data-platform="' + escape(platform) + '">' + escape(issue.target) +
+        (issue.location ? ' · ' + escape(issue.location) : '') + '</span></li>');
+    }
+    if (!causes.size) continue;
+    const items = [...causes].map(([text, list]) =>
+      '<div data-cause><p>' + inline(text) + '</p><ul class="checks-list">' + list.join('') + '</ul></div>');
+    groups.push('<section data-issue-group><h3>' + moduleLink(locale, module) + '</h3>' + items.join('') + '</section>');
+  }
+  const options = [...platforms].sort().map(name => '<option>' + escape(name) + '</option>').join('');
+  return '<form class="api-search" data-issue-filter hidden role="search">' +
+    '<label for="issue-text">' + (ru ? 'Найти модуль, функцию или причину' : 'Find a module, function or cause') +
+    '</label><div class="search-tools issue-tools"><input id="issue-text" type="search" autocomplete="off" placeholder="std/ui/router">' +
+    '<select aria-label="' + (ru ? 'Платформа проверки' : 'Checked platform') + '"><option value="">' +
+    (ru ? 'Все платформы' : 'All platforms') + '</option>' + options + '</select></div>' +
+    '<p class="api-origin" role="status" data-found="' + (ru ? 'Найдено' : 'Matches') +
+    '" data-empty="' + (ru ? 'Совпадений нет. Измените запрос или выберите другую платформу.' :
+      'No matches. Change the search or select another platform.') + '"></p></form>' + groups.join('\n');
+}
+
 export function compatibilityPage(locale, catalog, context) {
   const { readers } = context;
   const copy = text[locale];
@@ -350,22 +398,10 @@ export function compatibilityPage(locale, catalog, context) {
       sections.push('<p>' + (ru
         ? 'Эти объявления есть в Preview. На указанных целях проверка завершается ошибкой. Те же примеры проходят проверку типов в <code>main ' + revision + '</code>. Ссылка ведёт к конкретной сигнатуре.'
         : 'Preview exports these declarations, but rejects the examples on the targets shown. The same examples pass type checking on <code>main ' + revision + '</code>. Each link opens the exact signature.') + '</p>');
-      for (const module of catalog.modules) {
-        const list = [];
-        for (const item of module.api) for (const v of item.variants) {
-          const issue = context.data.get(v)?.readers?.preview;
-          if (issue?.passed !== false) continue;
-          const key = item.variants.length > 1 ? variantId(module, item, v) : id(item.name);
-          const url = apiHref(locale, ...routeOf(module)) + '#' + key;
-          const symbol = item.name + '(' + (parameterNames(v) ?? '').replaceAll(',', ', ') + ')';
-          list.push('<li data-preview-error><a href="' + url + '"><code>' + escape(symbol) +
-            '</code></a> <span class="muted">' + escape(issue.target) + '</span></li>');
-        }
-        if (list.length) sections.push('<h3><code>' + escape(module.path) +
-          '</code></h3><ul class="checks-list">' + list.join('') + '</ul>');
-      }
+      sections.push(compatibilityList(locale, catalog, context));
     }
   }
+
   return shell(locale, ['compatibility'], copy.compatibility, sections.join('\n'), copy.compatibility);
 }
 

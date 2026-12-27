@@ -246,3 +246,64 @@ export function setup(updateLanguage) {
   addEventListener('hashchange', revealGroup);
   revealGroup();
 }
+
+// Filter the server-rendered compatibility list without fetching the full API
+// or hiding useful information when scripting is disabled.
+export function issueMatch(text, platform, query, selected) {
+  if (selected && selected !== platform) return false;
+  const values = text.toLowerCase();
+  return query.toLowerCase().split(/[\s#]+/).every(term => values.includes(term));
+}
+
+export function setupIssues(form, updateLanguage) {
+  const field = form.querySelector('input');
+  const select = form.querySelector('select');
+  const status = form.querySelector('[role="status"]');
+  const groups = [...document.querySelectorAll('[data-issue-group]')].map(section => {
+    const module = section.querySelector('h3').textContent;
+    const causes = [...section.querySelectorAll('[data-cause]')].map(container => {
+      const description = container.querySelector('p').textContent;
+      const items = [...container.querySelectorAll('[data-preview-error]')].map(node => ({
+        node, platform: node.querySelector('[data-platform]').dataset.platform,
+        text: module + ' ' + description + ' ' + node.textContent,
+      }));
+      return { container, items };
+    });
+    return { section, causes };
+  });
+  const params = new URLSearchParams(location.search);
+  field.value = params.get('q') || '';
+  select.value = params.get('os') || '';
+  if (select.selectedIndex < 0) select.selectedIndex = 0;
+
+  function refresh() {
+    let total = 0;
+    for (const { section, causes } of groups) {
+      const start = total;
+      for (const { container, items } of causes) {
+        const before = total;
+        for (const { node, platform, text } of items) {
+          node.hidden = !issueMatch(text, platform, field.value, select.value);
+          if (!node.hidden) total++;
+        }
+        container.hidden = before === total;
+      }
+      section.hidden = start === total;
+    }
+    status.textContent = total ? status.dataset.found + ' · ' + total : status.dataset.empty;
+    const url = new URL(location.href);
+    for (const [key, value] of [['q', field.value.trim()], ['os', select.value]]) {
+      if (value) url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+    }
+    if (url.href !== location.href) {
+      history.replaceState(null, '', url);
+      updateLanguage();
+    }
+  }
+  form.hidden = false;
+  form.addEventListener('submit', event => event.preventDefault());
+  field.addEventListener('input', refresh);
+  select.addEventListener('change', refresh);
+  refresh();
+}

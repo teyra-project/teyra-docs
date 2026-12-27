@@ -158,6 +158,10 @@ for (const canonical of expected) {
     assert(body.includes(catalog.version) && body.includes(catalog.revision.slice(0, 8)), 'Old SDK editions at ' + canonical);
     assert(body.split('<li data-preview-error>').length - 1 === checks.readers.preview.errors.size,
       'Preview exception list is incomplete at ' + canonical);
+    const affected = catalog.modules.filter(m => m.api.some(i => i.variants.some(failedPreview))).length;
+    assert(body.split('<section data-issue-group>').length - 1 === affected, 'Missing affected modules at ' + canonical);
+    assert(body.includes('data-issue-filter') === Boolean(affected), 'Incorrect compatibility filter at ' + canonical);
+    assert(!body.includes('!reference-capture'), 'Internal diagnostic code leaked into ' + canonical);
   }
   const isLanding = path === '' || path === 'en/';
   if (!isLanding && !isApi(canonical)) {
