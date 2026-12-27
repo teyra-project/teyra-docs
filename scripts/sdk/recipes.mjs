@@ -138,3 +138,8 @@ export function readScenarios(catalog, root = defaultRoot) {
   }
   return { contracts, byModule, byGuide, all };
 }
+
+export function taskIndex(scenarios) {
+  return scenarios.all.map(({ module, question, symbols, guide, id, main, platforms }) =>
+    ({ module, question, symbols, guide, id, main, platforms }));
+}

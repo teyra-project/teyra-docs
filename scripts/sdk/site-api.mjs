@@ -8,7 +8,7 @@ import { descriptions, groupFor, groups, guideFor } from './groups.mjs';
 
 import { prepare, renderCall, escape, id, codeBlock, sourceLocation, inline } from './render-calls.mjs';
 import { explainIssue } from './preview-issues.mjs';
-import { readScenarios, language } from './recipes.mjs';
+import { readScenarios, language, taskIndex } from './recipes.mjs';
 import { kindOf, membersOf, memberId, renderType } from './render-types.mjs';
 import { scenario, scenarioIndex, relatedCases, targetTags } from './render-scenarios.mjs';
 import { importFor, isFunction, callKey, parameterNames } from './call-examples.mjs';
@@ -34,12 +34,12 @@ const kinds = {
 const text = {
   ru: {
     title: 'Справочник API', book: 'Книга', guides: 'Гайды SDK', modules: 'Все модули', constants: 'Все константы',
-    search: 'Поиск по имени, типу или назначению', placeholder: 'Например, графема, Field.bind() или std/net',
+    search: 'Поиск по задаче, функции или типу', placeholder: 'Заголовок окна, Field.bind() или std/net',
     version: 'Версия', allVersions: 'Все версии', allSystems: 'Все цели', overload: 'Вариант',
     onPage: 'В этом модуле', onPagePlaceholder: 'Имя, тип или назначение', toIndex: 'К началу модуля',
     scope: 'Без пометки версии объявление есть и в Preview, и в main. Метка main указывает на версию в разработке. У каждого примера указано, какими компиляторами проверены его типы.',
     compatibility: 'Совместимость с Preview', issue: 'Ошибка проверки в Preview',
-    filtered: 'Найдено', empty: 'Совпадений нет', more: 'Показать ещё', loadFail: 'Индекс поиска недоступен. Откройте модуль из списка ниже.',
+    filtered: 'Объявления и модули ·', empty: 'Нет подходящих объявлений и модулей', more: 'Показать ещё', loadFail: 'Индекс поиска недоступен. Откройте модуль из списка ниже.',
     import: 'Импорт', declarations: 'Объявления', section: 'Разделы', targets: 'Цели', source: 'Объявлено в', code: 'Исходник',
     targetNote: 'Цели показывают, где доступно объявление. Для запуска могут потребоваться системные библиотеки, разрешения или SDK.',
     constantsText: 'Константы из всех модулей со ссылками на объявления и значения.',
@@ -50,12 +50,12 @@ const text = {
   },
   en: {
     title: 'API reference', book: 'Book', guides: 'SDK guides', modules: 'All modules', constants: 'All constants',
-    search: 'Search by name, type, or purpose', placeholder: 'Try grapheme, Field.bind() or std/net',
+    search: 'Search by task, name or type', placeholder: 'Try title bar, Field.bind() or std/net',
     version: 'Version', allVersions: 'All versions', allSystems: 'All targets', overload: 'Variant',
     onPage: 'In this module', onPagePlaceholder: 'Name, type or purpose', toIndex: 'Back to module',
     scope: 'Unmarked declarations exist in both Preview and main. The main tag marks a development snapshot. Each example lists the compilers that accepted it.',
     compatibility: 'Preview compatibility', issue: 'Failed check in Preview',
-    filtered: 'Found', empty: 'No matches', more: 'Show more', loadFail: 'The search index is unavailable. Open a module from the list below.',
+    filtered: 'Declarations and modules ·', empty: 'No matching declarations or modules', more: 'Show more', loadFail: 'The search index is unavailable. Open a module from the list below.',
     import: 'Import', declarations: 'Declarations', section: 'Sections', targets: 'Targets', source: 'Declared in', code: 'Source',
     targetNote: 'Targets describe where a declaration is available. Runtime use can require system libraries, permissions, or an SDK.',
     constantsText: 'Constants from every module with links to declarations and values.',
@@ -172,6 +172,9 @@ function createIndex(locale, catalog) {
   ${catalog.targets.map(([os, arch, label]) => '<option value="' + os + '-' + arch + '">' + escape(label) + '</option>').join('')}
 </select>
 </div>
+<section hidden data-task-results="${base.pathname}${assetFolder}/tasks.json" aria-live="polite">
+<h2></h2><ul></ul><button class="api-button" type="button" hidden>${copy.more}</button>
+</section>
 <p data-count aria-live="polite"></p>
 <ul class="api-results" data-results hidden></ul>
 <button class="api-button" type="button" data-more hidden>${copy.more}</button>
@@ -446,6 +449,8 @@ export async function renderReference(dist) {
   await copyFile(join(assets, 'cards.css'), join(output, 'cards.css'));
   await copyFile(join(assets, 'style.css'), join(output, 'style.css'));
   await copyFile(join(assets, 'cards.mjs'), join(output, 'cards.js'));
+  await copyFile(join(assets, 'tasks.mjs'), join(output, 'tasks.js'));
+  await writeFile(join(output, 'tasks.json'), JSON.stringify(taskIndex(context.scenarios)));
   await copyFile(join(assets, 'search.mjs'), join(output, 'search.js'));
   await copyFile(join(assets, 'reference.mjs'), join(output, 'reference.js'));
   const search = catalog.modules.map(module => [

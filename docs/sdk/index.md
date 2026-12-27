@@ -5,7 +5,11 @@ import { data } from '../.vitepress/guide-index.data.mjs'
 
 # SDK Teyra
 
-Выберите задачу ниже или найдите функцию в [справочнике API](/sdk/api/). Сейчас в нём {{ data.total }} модулей, включая [нативные пакеты](/sdk/api/#group-native). В [указателе констант](/sdk/api/constants/) можно найти готовые значения и ограничения.
+Откройте пример по задаче или перейдите в [справочник API](/sdk/api/) для точного поиска. В нём {{ data.total }} модулей, включая [нативные пакеты](/sdk/api/#group-native). Значения и ограничения собраны в [указателе констант](/sdk/api/constants/).
+
+## Руководства
+
+<GuideDirectory kind="sdk" />
 
 ## Как читать примеры
 
@@ -32,9 +36,3 @@ import { data } from '../.vitepress/guide-index.data.mjs'
 
 Для точного поиска введите [`std/text#split(text,separator,limit)`](/sdk/api/?q=std%2Ftext%23split%28text%2Cseparator%2Climit%29). Так можно открыть нужную перегрузку по именам параметров.
 :::
-
-## Руководства
-
-Попробуйте ввести `std/orm`, `Bluetooth` или `анимация`. Для поиска по имени функции перейдите из фильтра в справочник.
-
-<GuideDirectory kind="sdk" />

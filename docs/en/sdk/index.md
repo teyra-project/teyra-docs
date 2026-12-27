@@ -5,7 +5,11 @@ import { data } from '../../.vitepress/guide-index.data.mjs'
 
 # Teyra SDK
 
-Choose a task below or find a function in the [API reference](/en/sdk/api/). It covers {{ data.total }} modules, including [native bindings](/en/sdk/api/#group-native). Use the [constants index](/en/sdk/api/constants/) for named values and limits.
+Start with a task or use the [API reference](/en/sdk/api/) to look up a specific symbol. It covers {{ data.total }} modules, including [native bindings](/en/sdk/api/#group-native). The [constants index](/en/sdk/api/constants/) lists values and limits.
+
+## Guides
+
+<GuideDirectory kind="sdk" />
 
 ## Reading the examples
 
@@ -32,9 +36,3 @@ The first call returns three parts, ending with `winter.jpg`. The second stops a
 
 For an exact match, search for [`std/text#split(text,separator,limit)`](/en/sdk/api/?q=std%2Ftext%23split%28text%2Cseparator%2Climit%29). Parameter names let you jump straight to the overload you need.
 :::
-
-## Guides
-
-Try `std/orm`, `Bluetooth` or `animation`. The link in the filter opens the reference for function name searches.
-
-<GuideDirectory kind="sdk" />

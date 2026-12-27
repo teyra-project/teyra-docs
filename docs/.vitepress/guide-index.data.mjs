@@ -3,7 +3,7 @@ import { gunzipSync } from 'node:zlib';
 import { resolve } from 'node:path';
 import { selectedData } from '../../scripts/sdk/snapshot.mjs';
 import { groupFor, guideFor } from '../../scripts/sdk/groups.mjs';
-import { readScenarios } from '../../scripts/sdk/recipes.mjs';
+import { readScenarios, taskIndex } from '../../scripts/sdk/recipes.mjs';
 import { book, sdk } from './sections.mjs';
 
 export default {
@@ -22,8 +22,7 @@ export default {
       (modules[route] ??= []).push(path);
     }
     const scenarios = readScenarios(catalog, resolve('.'));
-    const tasks = scenarios.all.map(({ module, question, symbols, guide, id, main }) =>
-      ({ module, question, symbols, guide, id, main }));
+    const tasks = taskIndex(scenarios);
     const priority = {
       'sdk/ui/app': 'std/ui/application', 'sdk/system/signals': 'std/system/battery',
       'sdk/state/scopes': 'std/reactivity', 'sdk/state/events': 'std/reactivity',

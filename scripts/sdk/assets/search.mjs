@@ -194,6 +194,7 @@ export function setup(updateLanguage) {
     list.replaceChildren();
     list.hidden = !hits.length;
     count.textContent = hits.length ? form.dataset.found + ' ' + hits.length.toLocaleString() : form.dataset.empty;
+    count.toggleAttribute('data-no-hits', !hits.length);
     appendPage();
   }
   async function render() {

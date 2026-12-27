@@ -1,3 +1,4 @@
+import { setupTasks } from './tasks.js';
 import { activateCards } from './cards.js';
 import { find, setup, setupIssues } from './search.js';
 
@@ -14,6 +15,7 @@ addEventListener('pageshow', preservePosition);
 
 if (document.querySelector('[data-sdk-search]')) {
   setup(preservePosition);
+  setupTasks(document.querySelector('[data-sdk-search]'));
 }
 
 const issues = document.querySelector('[data-issue-filter]');
