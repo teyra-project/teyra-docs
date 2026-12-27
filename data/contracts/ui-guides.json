@@ -1,0 +1,3696 @@
+{
+  "std/ui": {
+    "intro": [
+      "Соберите экран из JSX-компонентов, а состояние храните между отрисовками. Меняйте его в обработчиках. Для обычного окна передайте корневое представление в `UIApplication` из `std/ui/application`. Здесь же доступны измерение, рисование и ввод для собственных элементов.",
+      "Compose screens with JSX, keep state across renders and change it in event handlers. For a standard window, pass the root view to `UIApplication` from `std/ui/application`. This module also provides measurement, drawing and input for custom controls."
+    ],
+    "types": {
+      "Column": {
+        "description": [
+          "Располагает дочерние элементы сверху вниз. Для общего стиля или обработчика оберните нужную часть экрана одной колонкой.",
+          "Lays out children from top to bottom. Wrap part of a screen in one column to share styling or an event handler."
+        ],
+        "members": {
+          "styleRules": [
+            "Правила из скомпилированного `style`. В JSX передавайте сам стиль.",
+            "Rules supplied by a compiled `style`. Pass the style itself in JSX."
+          ],
+          "variant": [
+            "Имя набора правил из `variants`. Пустая строка оставляет базовый вариант.",
+            "Rule set name from `variants`. An empty string keeps the base variant."
+          ],
+          "sizeVariant": [
+            "Имя размера из `sizes`. Его можно сочетать с `variant`.",
+            "Size name from `sizes`. It can be combined with `variant`."
+          ],
+          "styleSource": [
+            "Источник правил стиля для повторного разрешения при смене контекста.",
+            "Source of the style rules for resolution when the context changes."
+          ],
+          "styleExcluded": [
+            "Свойства, исключённые из повторного применения стиля. Здесь учитываются явные значения JSX.",
+            "Properties excluded from style reapplication. Explicit JSX values are accounted for here."
+          ],
+          "key": [
+            "Постоянный ключ узла. Для интерактивных элементов используйте уникальные ненулевые ключи. Строку из JSX можно воспроизвести через `uiKey`.",
+            "Stable node key. Give interactive elements unique nonzero keys. Reproduce a JSX string key with `uiKey`."
+          ],
+          "children": [
+            "Дочерние узлы в порядке построения. В JSX расположите их между тегами.",
+            "Children in construction order. Place them between the tags in JSX."
+          ],
+          "gap": [
+            "Расстояние между соседними элементами в пунктах.",
+            "Spacing between neighboring items in points."
+          ],
+          "padding": [
+            "Внутренний отступ от края до содержимого в пунктах.",
+            "Space in points between the edge and the content."
+          ],
+          "background": [
+            "Цвет фона в формате `0xAARRGGBB`.",
+            "Background color in `0xAARRGGBB` format."
+          ],
+          "radius": [
+            "Радиус скругления углов в пунктах.",
+            "Corner radius in points."
+          ],
+          "width": [
+            "Ширина в логических пунктах. При `null` её выбирает раскладка.",
+            "Width in logical points. `null` leaves it to layout."
+          ],
+          "height": [
+            "Высота в логических пунктах. При `null` её выбирает раскладка.",
+            "Height in logical points. `null` leaves it to layout."
+          ],
+          "flex": [
+            "Вес при распределении свободного места между гибкими элементами.",
+            "Weight when dividing free space among flexible items."
+          ],
+          "align": [
+            "Выравнивание содержимого по `Align`.",
+            "Content alignment using `Align`."
+          ],
+          "border": [
+            "Цвет контура в формате `0xAARRGGBB`.",
+            "Outline color in `0xAARRGGBB` format."
+          ],
+          "borderWidth": [
+            "Толщина контура в пунктах. Ноль убирает контур.",
+            "Outline thickness in points. Zero hides the outline."
+          ],
+          "overflow": [
+            "`Hidden` обрезает выходящее за границы содержимое. `Visible` разрешает его показ.",
+            "`Hidden` clips overflowing content. `Visible` allows it to show."
+          ],
+          "visual": [
+            "Дополнительное оформление поверхности, например градиент.",
+            "Additional surface styling such as a gradient."
+          ],
+          "drawBackground": [
+            "Собственное рисование фона в пределах переданного `Canvas`. Ошибку можно вернуть через `Err`.",
+            "Custom background drawing within the supplied `Canvas`. Return `Err` on failure."
+          ],
+          "fitWidth": [
+            "Подобрать ширину по содержимому в пределах доступного места.",
+            "Fit the width to the contents within the available space."
+          ],
+          "fillHeight": [
+            "Использовать доступную высоту родителя.",
+            "Use the available parent height."
+          ],
+          "heightPercent": [
+            "Процент от известной высоты родителя.",
+            "Percentage of a known parent height."
+          ],
+          "minWidth": [
+            "Минимальная ширина в логических пунктах.",
+            "Minimum width in logical points."
+          ],
+          "widthPercent": [
+            "Процент ширины родителя. Для половины ширины задайте `50`. Нужен известный размер родителя.",
+            "Percentage of the parent width. Use `50` for half. The parent width must be known."
+          ],
+          "maxWidth": [
+            "Верхняя граница ширины в пунктах. `null` снимает это ограничение.",
+            "Upper width limit in points. `null` removes this limit."
+          ],
+          "margin": [
+            "Внешний отступ в пунктах. Задайте одно число для всех сторон или `UiInsets` для каждой стороны.",
+            "Outer space in points. Use one number for all sides or `UiInsets` for individual edges."
+          ],
+          "longPressKey": [
+            "Уникальный ключ области долгого нажатия. Используйте отдельный ключ для вложенной кнопки.",
+            "Unique key for the long-press region. Give a nested button a separate key."
+          ],
+          "onLongPress": [
+            "Вызывается при удержании. Для доступа с клавиатуры продублируйте действие обычной кнопкой.",
+            "Called on a long press. Offer the same action on a regular button for keyboard access."
+          ],
+          "onContextMenu": [
+            "Получает событие запроса контекстного меню. Координаты пригодятся для привязки панели.",
+            "Receives a context menu request. Use its coordinates to anchor a popup."
+          ],
+          "overlayAnchorKey": [
+            "Ключ для привязки всплывающего содержимого к этой колонке.",
+            "Key for anchoring floating content to this column."
+          ]
+        }
+      },
+      "Row": {
+        "description": [
+          "Размещает элементы по горизонтали. Для фиксированной боковой панели задайте ей ширину, а основной части оставьте свободное место через `flex`.",
+          "Arranges children horizontally. Give a fixed sidebar a width and leave the remaining space to the main pane via `flex`."
+        ],
+        "members": {
+          "styleRules": [
+            "Правила из скомпилированного `style`. В JSX передавайте сам стиль.",
+            "Rules supplied by a compiled `style`. Pass the style itself in JSX."
+          ],
+          "variant": [
+            "Имя набора правил из `variants`. Пустая строка оставляет базовый вариант.",
+            "Rule set name from `variants`. An empty string keeps the base variant."
+          ],
+          "sizeVariant": [
+            "Имя размера из `sizes`. Его можно сочетать с `variant`.",
+            "Size name from `sizes`. It can be combined with `variant`."
+          ],
+          "styleSource": [
+            "Источник правил стиля для повторного разрешения при смене контекста.",
+            "Source of the style rules for resolution when the context changes."
+          ],
+          "styleExcluded": [
+            "Свойства, исключённые из повторного применения стиля. Здесь учитываются явные значения JSX.",
+            "Properties excluded from style reapplication. Explicit JSX values are accounted for here."
+          ],
+          "key": [
+            "Постоянный ключ узла. Для интерактивных элементов используйте уникальные ненулевые ключи. Строку из JSX можно воспроизвести через `uiKey`.",
+            "Stable node key. Give interactive elements unique nonzero keys. Reproduce a JSX string key with `uiKey`."
+          ],
+          "children": [
+            "Дочерние узлы в порядке построения. В JSX расположите их между тегами.",
+            "Children in construction order. Place them between the tags in JSX."
+          ],
+          "gap": [
+            "Расстояние между соседними элементами в пунктах.",
+            "Spacing between neighboring items in points."
+          ],
+          "padding": [
+            "Внутренний отступ от края до содержимого в пунктах.",
+            "Space in points between the edge and the content."
+          ],
+          "background": [
+            "Цвет фона в формате `0xAARRGGBB`.",
+            "Background color in `0xAARRGGBB` format."
+          ],
+          "radius": [
+            "Радиус скругления углов в пунктах.",
+            "Corner radius in points."
+          ],
+          "width": [
+            "Ширина в логических пунктах. При `null` её выбирает раскладка.",
+            "Width in logical points. `null` leaves it to layout."
+          ],
+          "height": [
+            "Высота в логических пунктах. При `null` её выбирает раскладка.",
+            "Height in logical points. `null` leaves it to layout."
+          ],
+          "flex": [
+            "Вес при распределении свободного места между гибкими элементами.",
+            "Weight when dividing free space among flexible items."
+          ],
+          "align": [
+            "Выравнивание содержимого по `Align`.",
+            "Content alignment using `Align`."
+          ],
+          "border": [
+            "Цвет контура в формате `0xAARRGGBB`.",
+            "Outline color in `0xAARRGGBB` format."
+          ],
+          "borderWidth": [
+            "Толщина контура в пунктах. Ноль убирает контур.",
+            "Outline thickness in points. Zero hides the outline."
+          ],
+          "overflow": [
+            "`Hidden` обрезает выходящее за границы содержимое. `Visible` разрешает его показ.",
+            "`Hidden` clips overflowing content. `Visible` allows it to show."
+          ],
+          "visual": [
+            "Дополнительное оформление поверхности, например градиент.",
+            "Additional surface styling such as a gradient."
+          ],
+          "drawBackground": [
+            "Собственное рисование фона в пределах переданного `Canvas`. Ошибку можно вернуть через `Err`.",
+            "Custom background drawing within the supplied `Canvas`. Return `Err` on failure."
+          ],
+          "fitWidth": [
+            "Подобрать ширину по содержимому в пределах доступного места.",
+            "Fit the width to the contents within the available space."
+          ],
+          "fillHeight": [
+            "Использовать доступную высоту родителя.",
+            "Use the available parent height."
+          ],
+          "heightPercent": [
+            "Процент от известной высоты родителя.",
+            "Percentage of a known parent height."
+          ],
+          "widthPercent": [
+            "Процент ширины родителя. Для половины ширины задайте `50`. Нужен известный размер родителя.",
+            "Percentage of the parent width. Use `50` for half. The parent width must be known."
+          ],
+          "maxWidth": [
+            "Верхняя граница ширины в пунктах. `null` снимает это ограничение.",
+            "Upper width limit in points. `null` removes this limit."
+          ],
+          "margin": [
+            "Внешний отступ в пунктах. Задайте одно число для всех сторон или `UiInsets` для каждой стороны.",
+            "Outer space in points. Use one number for all sides or `UiInsets` for individual edges."
+          ],
+          "justify": [
+            "Распределение свободного места вдоль строки через `Justify`.",
+            "Distribution of free space along the row using `Justify`."
+          ],
+          "overlayEnd": [
+            "Режим для двух видимых детей. Второй занимает конец последней строки первого при наличии места.",
+            "Mode for two visible children. The second can share the end of the first child’s final line if space permits."
+          ]
+        }
+      },
+      "Text": {
+        "description": [
+          "Подпись или абзац в текущей теме. Строку можно передать через `value` или текстовое содержимое JSX.",
+          "A label or paragraph in the current theme. Supply the string as `value` or JSX text."
+        ],
+        "members": {
+          "styleRules": [
+            "Правила из скомпилированного `style`. В JSX передавайте сам стиль.",
+            "Rules supplied by a compiled `style`. Pass the style itself in JSX."
+          ],
+          "variant": [
+            "Имя набора правил из `variants`. Пустая строка оставляет базовый вариант.",
+            "Rule set name from `variants`. An empty string keeps the base variant."
+          ],
+          "sizeVariant": [
+            "Имя размера из `sizes`. Его можно сочетать с `variant`.",
+            "Size name from `sizes`. It can be combined with `variant`."
+          ],
+          "styleSource": [
+            "Источник правил стиля для повторного разрешения при смене контекста.",
+            "Source of the style rules for resolution when the context changes."
+          ],
+          "styleExcluded": [
+            "Свойства, исключённые из повторного применения стиля. Здесь учитываются явные значения JSX.",
+            "Properties excluded from style reapplication. Explicit JSX values are accounted for here."
+          ],
+          "opacity": [
+            "Непрозрачность от `0` до `1`. Единица означает непрозрачное содержимое.",
+            "Opacity from `0` to `1`. One is fully opaque."
+          ],
+          "size": [
+            "Базовый размер текста до применения масштаба темы и локального масштаба.",
+            "Base text size before theme and local text scaling."
+          ],
+          "color": [
+            "Цвет текста в формате `0xAARRGGBB`.",
+            "Text color in `0xAARRGGBB` format."
+          ],
+          "key": [
+            "Постоянный ключ узла. Для интерактивных элементов используйте уникальные ненулевые ключи. Строку из JSX можно воспроизвести через `uiKey`.",
+            "Stable node key. Give interactive elements unique nonzero keys. Reproduce a JSX string key with `uiKey`."
+          ],
+          "width": [
+            "Ширина в логических пунктах. При `null` её выбирает раскладка.",
+            "Width in logical points. `null` leaves it to layout."
+          ],
+          "flex": [
+            "Вес при распределении свободного места между гибкими элементами.",
+            "Weight when dividing free space among flexible items."
+          ],
+          "font": [
+            "Семейство шрифта. Для кода и чисел фиксированной ширины подходит `Font.Mono`.",
+            "Font family. Use `Font.Mono` for code and fixed-width numbers."
+          ],
+          "fontWeight": [
+            "Целое значение от `100` до `900`. Доступные начертания зависят от шрифта.",
+            "An integer from `100` to `900`. Available weights depend on the font."
+          ],
+          "letterSpacing": [
+            "Дополнительный интервал между буквами в пунктах. Масштабируется вместе с текстом.",
+            "Additional letter spacing in points. Scales with the text."
+          ],
+          "lineHeight": [
+            "Минимальная высота строки в пунктах. Ноль сохраняет естественные метрики шрифта.",
+            "Minimum line height in points. Zero follows the font’s natural metrics."
+          ],
+          "bold": [
+            "При весе `400` поднимает его до `700`. Для обычного начертания под жирной темой задайте `false`.",
+            "Promotes weight `400` to `700`. Set to `false` for regular text under a bold theme."
+          ],
+          "italic": [
+            "Запрашивает курсивное начертание.",
+            "Requests an italic face."
+          ],
+          "maxLines": [
+            "Максимальное число строк. Ноль снимает ограничение.",
+            "Maximum line count. Zero removes the limit."
+          ],
+          "align": [
+            "Выравнивание содержимого по `Align`.",
+            "Content alignment using `Align`."
+          ],
+          "margin": [
+            "Внешний отступ в пунктах. Задайте одно число для всех сторон или `UiInsets` для каждой стороны.",
+            "Outer space in points. Use one number for all sides or `UiInsets` for individual edges."
+          ],
+          "value": [
+            "Отображаемая строка. Для разных стилей внутри абзаца используйте `RichText`.",
+            "Displayed string. Use `RichText` to mix styles within a paragraph."
+          ]
+        }
+      },
+      "Button": {
+        "description": [
+          "Кнопка с подписью и устойчивым ключом для нажатия, фокуса и тестов через `dispatch`.",
+          "An action button with a label and a stable key for clicks, focus and testing with `dispatch`."
+        ],
+        "members": {
+          "x": [
+            "Горизонтальная координата в логических пунктах.",
+            "Horizontal coordinate in logical points."
+          ],
+          "y": [
+            "Вертикальная координата в логических пунктах.",
+            "Vertical coordinate in logical points."
+          ],
+          "styleRules": [
+            "Правила из скомпилированного `style`. В JSX передавайте сам стиль.",
+            "Rules supplied by a compiled `style`. Pass the style itself in JSX."
+          ],
+          "variant": [
+            "Имя набора правил из `variants`. Пустая строка оставляет базовый вариант.",
+            "Rule set name from `variants`. An empty string keeps the base variant."
+          ],
+          "sizeVariant": [
+            "Имя размера из `sizes`. Его можно сочетать с `variant`.",
+            "Size name from `sizes`. It can be combined with `variant`."
+          ],
+          "styleSource": [
+            "Источник правил стиля для повторного разрешения при смене контекста.",
+            "Source of the style rules for resolution when the context changes."
+          ],
+          "styleExcluded": [
+            "Свойства, исключённые из повторного применения стиля. Здесь учитываются явные значения JSX.",
+            "Properties excluded from style reapplication. Explicit JSX values are accounted for here."
+          ],
+          "opacity": [
+            "Непрозрачность от `0` до `1`. Единица означает непрозрачное содержимое.",
+            "Opacity from `0` to `1`. One is fully opaque."
+          ],
+          "key": [
+            "Постоянный ключ узла. Для интерактивных элементов используйте уникальные ненулевые ключи. Строку из JSX можно воспроизвести через `uiKey`.",
+            "Stable node key. Give interactive elements unique nonzero keys. Reproduce a JSX string key with `uiKey`."
+          ],
+          "disabled": [
+            "Блокирует взаимодействие с элементом.",
+            "Disables interaction with this control."
+          ],
+          "size": [
+            "Базовый размер текста до применения масштаба темы и локального масштаба.",
+            "Base text size before theme and local text scaling."
+          ],
+          "color": [
+            "Цвет текста в формате `0xAARRGGBB`.",
+            "Text color in `0xAARRGGBB` format."
+          ],
+          "padding": [
+            "Внутренний отступ от края до содержимого в пунктах.",
+            "Space in points between the edge and the content."
+          ],
+          "background": [
+            "Цвет фона в формате `0xAARRGGBB`.",
+            "Background color in `0xAARRGGBB` format."
+          ],
+          "radius": [
+            "Радиус скругления углов в пунктах.",
+            "Corner radius in points."
+          ],
+          "focusColor": [
+            "Цвет индикатора фокуса.",
+            "Color of the focus indicator."
+          ],
+          "width": [
+            "Ширина в логических пунктах. При `null` её выбирает раскладка.",
+            "Width in logical points. `null` leaves it to layout."
+          ],
+          "flex": [
+            "Вес при распределении свободного места между гибкими элементами.",
+            "Weight when dividing free space among flexible items."
+          ],
+          "align": [
+            "Выравнивание содержимого по `Align`.",
+            "Content alignment using `Align`."
+          ],
+          "height": [
+            "Высота в логических пунктах. При `null` её выбирает раскладка.",
+            "Height in logical points. `null` leaves it to layout."
+          ],
+          "drawContent": [
+            "Пользовательское рисование содержимого на переданном `Canvas`.",
+            "Custom content drawing on the supplied `Canvas`."
+          ],
+          "margin": [
+            "Внешний отступ в пунктах. Задайте одно число для всех сторон или `UiInsets` для каждой стороны.",
+            "Outer space in points. Use one number for all sides or `UiInsets` for individual edges."
+          ],
+          "font": [
+            "Семейство шрифта. Для кода и чисел фиксированной ширины подходит `Font.Mono`.",
+            "Font family. Use `Font.Mono` for code and fixed-width numbers."
+          ],
+          "fontWeight": [
+            "Целое значение от `100` до `900`. Доступные начертания зависят от шрифта.",
+            "An integer from `100` to `900`. Available weights depend on the font."
+          ],
+          "letterSpacing": [
+            "Дополнительный интервал между буквами в пунктах. Масштабируется вместе с текстом.",
+            "Additional letter spacing in points. Scales with the text."
+          ],
+          "lineHeight": [
+            "Минимальная высота строки в пунктах. Ноль сохраняет естественные метрики шрифта.",
+            "Minimum line height in points. Zero follows the font’s natural metrics."
+          ],
+          "bold": [
+            "При весе `400` поднимает его до `700`. Для обычного начертания под жирной темой задайте `false`.",
+            "Promotes weight `400` to `700`. Set to `false` for regular text under a bold theme."
+          ],
+          "italic": [
+            "Запрашивает курсивное начертание.",
+            "Requests an italic face."
+          ],
+          "focusWidth": [
+            "Толщина индикатора фокуса в пунктах.",
+            "Focus indicator thickness in points."
+          ],
+          "value": [
+            "Название действия. Оставьте осмысленную подпись и при собственном рисовании содержимого.",
+            "Action label. Keep it meaningful even when drawing the content yourself."
+          ],
+          "scale": [
+            "Визуальный масштаб. При `1` сохраняется исходный размер.",
+            "Visual scale. `1` keeps the original size."
+          ],
+          "onClick": [
+            "Обычное действие кнопки, доступное также с клавиатуры.",
+            "Primary button action, also available from the keyboard."
+          ],
+          "loading": [
+            "Показывает, что действие выполняется. Для долгой операции свяжите с её `pending`.",
+            "Indicates that work is underway. Bind it to `pending` for a long-running operation."
+          ],
+          "aspectRatio": [
+            "Отношение ширины к высоте. Укажите `1` для квадратной кнопки.",
+            "Width divided by height. Use `1` for a square button."
+          ],
+          "onPointer": [
+            "Получает событие и границы кнопки. Верните `true` при обработке. На мобильном хосте учитывайте и короткое касание.",
+            "Receives the event and button bounds. Return `true` if handled. Account for short taps too on mobile."
+          ]
+        }
+      },
+      "Checkbox": {
+        "description": [
+          "Логический выбор с подписью. В JSX на `main` можно передать `field` из формы или управлять значением через `checked` и `onChange`.",
+          "A labeled boolean choice. In JSX on `main`, pass a form `field` or control it through `checked` and `onChange`."
+        ],
+        "members": {
+          "styleRules": [
+            "Правила из скомпилированного `style`. В JSX передавайте сам стиль.",
+            "Rules supplied by a compiled `style`. Pass the style itself in JSX."
+          ],
+          "variant": [
+            "Имя набора правил из `variants`. Пустая строка оставляет базовый вариант.",
+            "Rule set name from `variants`. An empty string keeps the base variant."
+          ],
+          "sizeVariant": [
+            "Имя размера из `sizes`. Его можно сочетать с `variant`.",
+            "Size name from `sizes`. It can be combined with `variant`."
+          ],
+          "styleSource": [
+            "Источник правил стиля для повторного разрешения при смене контекста.",
+            "Source of the style rules for resolution when the context changes."
+          ],
+          "styleExcluded": [
+            "Свойства, исключённые из повторного применения стиля. Здесь учитываются явные значения JSX.",
+            "Properties excluded from style reapplication. Explicit JSX values are accounted for here."
+          ],
+          "key": [
+            "Постоянный ключ узла. Для интерактивных элементов используйте уникальные ненулевые ключи. Строку из JSX можно воспроизвести через `uiKey`.",
+            "Stable node key. Give interactive elements unique nonzero keys. Reproduce a JSX string key with `uiKey`."
+          ],
+          "label": [
+            "Понятное имя поля, в том числе для средств доступности.",
+            "Descriptive control label, including for assistive technology."
+          ],
+          "disabled": [
+            "Блокирует взаимодействие с элементом.",
+            "Disables interaction with this control."
+          ],
+          "readOnly": [
+            "Разрешает просмотр значения без его изменения.",
+            "Allows reading the current value while preventing edits."
+          ],
+          "size": [
+            "Базовый размер текста до применения масштаба темы и локального масштаба.",
+            "Base text size before theme and local text scaling."
+          ],
+          "color": [
+            "Цвет текста в формате `0xAARRGGBB`.",
+            "Text color in `0xAARRGGBB` format."
+          ],
+          "accent": [
+            "Акцентный цвет активного состояния.",
+            "Accent color for the active state."
+          ],
+          "focusColor": [
+            "Цвет индикатора фокуса.",
+            "Color of the focus indicator."
+          ],
+          "width": [
+            "Ширина в логических пунктах. При `null` её выбирает раскладка.",
+            "Width in logical points. `null` leaves it to layout."
+          ],
+          "flex": [
+            "Вес при распределении свободного места между гибкими элементами.",
+            "Weight when dividing free space among flexible items."
+          ],
+          "margin": [
+            "Внешний отступ в пунктах. Задайте одно число для всех сторон или `UiInsets` для каждой стороны.",
+            "Outer space in points. Use one number for all sides or `UiInsets` for individual edges."
+          ],
+          "font": [
+            "Семейство шрифта. Для кода и чисел фиксированной ширины подходит `Font.Mono`.",
+            "Font family. Use `Font.Mono` for code and fixed-width numbers."
+          ],
+          "fontWeight": [
+            "Целое значение от `100` до `900`. Доступные начертания зависят от шрифта.",
+            "An integer from `100` to `900`. Available weights depend on the font."
+          ],
+          "letterSpacing": [
+            "Дополнительный интервал между буквами в пунктах. Масштабируется вместе с текстом.",
+            "Additional letter spacing in points. Scales with the text."
+          ],
+          "lineHeight": [
+            "Минимальная высота строки в пунктах. Ноль сохраняет естественные метрики шрифта.",
+            "Minimum line height in points. Zero follows the font’s natural metrics."
+          ],
+          "bold": [
+            "При весе `400` поднимает его до `700`. Для обычного начертания под жирной темой задайте `false`.",
+            "Promotes weight `400` to `700`. Set to `false` for regular text under a bold theme."
+          ],
+          "italic": [
+            "Запрашивает курсивное начертание.",
+            "Requests an italic face."
+          ],
+          "focusWidth": [
+            "Толщина индикатора фокуса в пунктах.",
+            "Focus indicator thickness in points."
+          ],
+          "radius": [
+            "Радиус скругления углов в пунктах.",
+            "Corner radius in points."
+          ],
+          "checked": [
+            "Текущее состояние флажка.",
+            "Current checked state."
+          ],
+          "onChange": [
+            "Получает новое логическое значение. Сохраните его в модели.",
+            "Receives the new boolean value. Save it in the model."
+          ],
+          "fieldChange": [
+            "Обратная запись в связанное поле. В JSX используйте `field`.",
+            "Writes back into the bound field. Use `field` in JSX."
+          ],
+          "toggle": [
+            "Отображение в виде переключателя.",
+            "Shows a switch instead of a check mark."
+          ],
+          "indicatorAtEnd": [
+            "Переносит индикатор к концу строки.",
+            "Moves the indicator to the end of the row."
+          ],
+          "boxColor": [
+            "Цвет рамки или фона индикатора.",
+            "Indicator box color."
+          ],
+          "disabledColor": [
+            "Цвет недоступного элемента.",
+            "Color used while disabled."
+          ],
+          "markColor": [
+            "Цвет отметки внутри индикатора.",
+            "Color of the check mark."
+          ]
+        }
+      },
+      "TextInput": {
+        "description": [
+          "Поле ввода с редактором, выделением и промежуточным вводом IME. Создавайте модель один раз на поле.",
+          "Text input with editing, selection and input method composition. Create the model once per field."
+        ],
+        "members": {
+          "styleRules": [
+            "Правила из скомпилированного `style`. В JSX передавайте сам стиль.",
+            "Rules supplied by a compiled `style`. Pass the style itself in JSX."
+          ],
+          "variant": [
+            "Имя набора правил из `variants`. Пустая строка оставляет базовый вариант.",
+            "Rule set name from `variants`. An empty string keeps the base variant."
+          ],
+          "sizeVariant": [
+            "Имя размера из `sizes`. Его можно сочетать с `variant`.",
+            "Size name from `sizes`. It can be combined with `variant`."
+          ],
+          "styleSource": [
+            "Источник правил стиля для повторного разрешения при смене контекста.",
+            "Source of the style rules for resolution when the context changes."
+          ],
+          "styleExcluded": [
+            "Свойства, исключённые из повторного применения стиля. Здесь учитываются явные значения JSX.",
+            "Properties excluded from style reapplication. Explicit JSX values are accounted for here."
+          ],
+          "opacity": [
+            "Непрозрачность от `0` до `1`. Единица означает непрозрачное содержимое.",
+            "Opacity from `0` to `1`. One is fully opaque."
+          ],
+          "key": [
+            "Постоянный ключ узла. Для интерактивных элементов используйте уникальные ненулевые ключи. Строку из JSX можно воспроизвести через `uiKey`.",
+            "Stable node key. Give interactive elements unique nonzero keys. Reproduce a JSX string key with `uiKey`."
+          ],
+          "label": [
+            "Понятное имя поля, в том числе для средств доступности.",
+            "Descriptive control label, including for assistive technology."
+          ],
+          "drawContent": [
+            "Пользовательское рисование содержимого на переданном `Canvas`.",
+            "Custom content drawing on the supplied `Canvas`."
+          ],
+          "height": [
+            "Высота в логических пунктах. При `null` её выбирает раскладка.",
+            "Height in logical points. `null` leaves it to layout."
+          ],
+          "disabled": [
+            "Блокирует взаимодействие с элементом.",
+            "Disables interaction with this control."
+          ],
+          "readOnly": [
+            "Разрешает просмотр значения без его изменения.",
+            "Allows reading the current value while preventing edits."
+          ],
+          "size": [
+            "Базовый размер текста до применения масштаба темы и локального масштаба.",
+            "Base text size before theme and local text scaling."
+          ],
+          "color": [
+            "Цвет текста в формате `0xAARRGGBB`.",
+            "Text color in `0xAARRGGBB` format."
+          ],
+          "padding": [
+            "Внутренний отступ от края до содержимого в пунктах.",
+            "Space in points between the edge and the content."
+          ],
+          "background": [
+            "Цвет фона в формате `0xAARRGGBB`.",
+            "Background color in `0xAARRGGBB` format."
+          ],
+          "radius": [
+            "Радиус скругления углов в пунктах.",
+            "Corner radius in points."
+          ],
+          "focusColor": [
+            "Цвет индикатора фокуса.",
+            "Color of the focus indicator."
+          ],
+          "width": [
+            "Ширина в логических пунктах. При `null` её выбирает раскладка.",
+            "Width in logical points. `null` leaves it to layout."
+          ],
+          "flex": [
+            "Вес при распределении свободного места между гибкими элементами.",
+            "Weight when dividing free space among flexible items."
+          ],
+          "margin": [
+            "Внешний отступ в пунктах. Задайте одно число для всех сторон или `UiInsets` для каждой стороны.",
+            "Outer space in points. Use one number for all sides or `UiInsets` for individual edges."
+          ],
+          "focusWidth": [
+            "Толщина индикатора фокуса в пунктах.",
+            "Focus indicator thickness in points."
+          ],
+          "fieldEvents": [
+            "События фокуса и активности связанного поля. В JSX их задаёт привязка `field`.",
+            "Focus and activity callbacks for a bound field. JSX supplies them through the `field` binding."
+          ],
+          "onFocus": [
+            "Действие при получении фокуса, например запуск подсказок.",
+            "Runs on focus, for example to start suggestions."
+          ],
+          "model": [
+            "Хранилище `TextEditor`, общее для поля и читающего его кода. Для отправки прочитайте `text()`.",
+            "A `TextEditor` store shared by the input and its readers. Read `text()` for submission."
+          ],
+          "oneTimeCode": [
+            "Подсказка системе о поле одноразового кода. Подстановка зависит от хоста.",
+            "Marks the field as a one-time code input. Autofill depends on the host."
+          ],
+          "autoFocus": [
+            "Запросить фокус при появлении поля.",
+            "Requests focus when the input appears."
+          ],
+          "mode": [
+            "Одна строка, защищённый ввод или несколько строк через `TextInputMode`.",
+            "Choose single-line, password or multiline input with `TextInputMode`."
+          ],
+          "onKey": [
+            "Обработчик клавиши. Верните `Ok(true)` для обработанного события.",
+            "Key handler. Return `Ok(true)` for a handled event."
+          ],
+          "onBlur": [
+            "Действие при потере фокуса, например проверка введённого значения.",
+            "Runs on blur, for example to validate the entered value."
+          ],
+          "onSubmit": [
+            "Обработчик подтверждения ввода. Сетевой запрос запускайте из действия модели.",
+            "Input submission handler. Trigger network work through a model action."
+          ],
+          "placeholder": [
+            "Подсказка в пустом поле. Сохраните `label` после заполнения.",
+            "Hint in an empty field. Keep the `label` after entry."
+          ],
+          "placeholderColor": [
+            "Цвет текста подсказки.",
+            "Placeholder text color."
+          ],
+          "selectionColor": [
+            "Цвет выделения текста.",
+            "Text selection color."
+          ],
+          "edit": [
+            "Собственная обработка редактирования. Стандартные операции доступны через `defaultTextEdit`.",
+            "Custom editing logic. Use `defaultTextEdit` for standard operations."
+          ]
+        }
+      },
+      "Scroll": {
+        "description": [
+          "Прокручиваемая область с ограниченным размером. Для больших наборов данных стройте видимые строки через `std/ui/kit/virtual`.",
+          "A scroll viewport with a bounded size. For large datasets, build visible rows via `std/ui/kit/virtual`."
+        ],
+        "members": {
+          "key": [
+            "Постоянный ключ узла. Для интерактивных элементов используйте уникальные ненулевые ключи. Строку из JSX можно воспроизвести через `uiKey`.",
+            "Stable node key. Give interactive elements unique nonzero keys. Reproduce a JSX string key with `uiKey`."
+          ],
+          "height": [
+            "Высота в логических пунктах. При `null` её выбирает раскладка.",
+            "Height in logical points. `null` leaves it to layout."
+          ],
+          "children": [
+            "Дочерние узлы в порядке построения. В JSX расположите их между тегами.",
+            "Children in construction order. Place them between the tags in JSX."
+          ],
+          "gap": [
+            "Расстояние между соседними элементами в пунктах.",
+            "Spacing between neighboring items in points."
+          ],
+          "padding": [
+            "Внутренний отступ от края до содержимого в пунктах.",
+            "Space in points between the edge and the content."
+          ],
+          "background": [
+            "Цвет фона в формате `0xAARRGGBB`.",
+            "Background color in `0xAARRGGBB` format."
+          ],
+          "radius": [
+            "Радиус скругления углов в пунктах.",
+            "Corner radius in points."
+          ],
+          "width": [
+            "Ширина в логических пунктах. При `null` её выбирает раскладка.",
+            "Width in logical points. `null` leaves it to layout."
+          ],
+          "flex": [
+            "Вес при распределении свободного места между гибкими элементами.",
+            "Weight when dividing free space among flexible items."
+          ],
+          "margin": [
+            "Внешний отступ в пунктах. Задайте одно число для всех сторон или `UiInsets` для каждой стороны.",
+            "Outer space in points. Use one number for all sides or `UiInsets` for individual edges."
+          ],
+          "axis": [
+            "Вертикальная, горизонтальная или двусторонняя прокрутка.",
+            "Vertical, horizontal or two-axis scrolling."
+          ],
+          "contentAlign": [
+            "Положение короткого содержимого. Для переписки выберите `Align.End`.",
+            "Placement of short content. Choose `Align.End` for a conversation."
+          ],
+          "stickToEnd": [
+            "Следовать за новыми элементами, пока читатель находится в конце.",
+            "Follow incoming items while the reader is at the end."
+          ],
+          "offsetY": [
+            "Заданное приложением вертикальное смещение в пунктах. Оставьте `null` для управления со стороны хоста и для других осей.",
+            "App-controlled vertical offset in points. Leave `null` for host control and for other axes."
+          ],
+          "readOffsetY": [
+            "Получает актуальное вертикальное смещение для управляемого списка.",
+            "Reads the latest vertical offset for a controlled list."
+          ],
+          "cullRows": [
+            "Пропускать отрисовку строк за пределами видимой области.",
+            "Skip drawing rows outside the viewport."
+          ],
+          "anchorKeyAt": [
+            "Преобразует индекс строки в постоянный ключ для сохранения позиции.",
+            "Maps a row index to a stable key for scroll position retention."
+          ],
+          "preserveVisibleContent": [
+            "Удерживать видимые записи на месте при изменении предшествующих строк.",
+            "Keep visible entries in place when preceding rows change."
+          ],
+          "onStartReached": [
+            "Запросить более ранние данные при входе в зону начала списка.",
+            "Request earlier data when entering the start threshold."
+          ],
+          "onEndReached": [
+            "Загрузить продолжение при входе в зону конца. На время запроса защитите модель от повторной загрузки.",
+            "Load more on entering the end threshold. Guard the model against duplicate requests while one is running."
+          ],
+          "edgeThreshold": [
+            "Расстояние в пунктах от начала или конца, при котором срабатывают обработчики края.",
+            "Distance in points from either edge that activates the edge callbacks."
+          ],
+          "startRevision": [
+            "Измените после подгрузки в начало, если требуется ещё одна страница при видимом крае.",
+            "Change after prepending to request another page while the start remains visible."
+          ],
+          "endRevision": [
+            "Измените после успешной загрузки короткой страницы, если конец остался виден.",
+            "Change after loading a short page successfully when the end remains visible."
+          ],
+          "onScroll": [
+            "Получает `ScrollPosition` с ключом, смещением и размерами области и содержимого.",
+            "Receives a `ScrollPosition` with the key, offsets, viewport and content dimensions."
+          ]
+        }
+      },
+      "ScrollPosition": {
+        "description": [
+          "Снимок прокрутки в логических пунктах. Для расстояния до конца вычтите высоту окна и `offsetY` из высоты содержимого.",
+          "Scroll snapshot in logical points. Subtract viewport height and `offsetY` from content height for the distance to the end."
+        ],
+        "members": {
+          "key": [
+            "Постоянный ключ узла. Для интерактивных элементов используйте уникальные ненулевые ключи. Строку из JSX можно воспроизвести через `uiKey`.",
+            "Stable node key. Give interactive elements unique nonzero keys. Reproduce a JSX string key with `uiKey`."
+          ],
+          "offsetX": [
+            "Смещение по горизонтали.",
+            "Horizontal offset."
+          ],
+          "offsetY": [
+            "Смещение по вертикали.",
+            "Vertical offset."
+          ],
+          "viewportWidth": [
+            "Видимая ширина.",
+            "Visible width."
+          ],
+          "viewportHeight": [
+            "Видимая высота.",
+            "Visible height."
+          ],
+          "contentWidth": [
+            "Полная ширина содержимого.",
+            "Total content width."
+          ],
+          "contentHeight": [
+            "Полная высота содержимого.",
+            "Total content height."
+          ]
+        }
+      },
+      "Dialog": {
+        "description": [
+          "Слой над содержимым окна. Управляйте видимостью через `open`. Для панели с несколькими высотами используйте `BottomSheet`.",
+          "A layer above window content. Control visibility with `open`. For multiple snap heights use `BottomSheet`."
+        ],
+        "members": {
+          "styleRules": [
+            "Правила из скомпилированного `style`. В JSX передавайте сам стиль.",
+            "Rules supplied by a compiled `style`. Pass the style itself in JSX."
+          ],
+          "variant": [
+            "Имя набора правил из `variants`. Пустая строка оставляет базовый вариант.",
+            "Rule set name from `variants`. An empty string keeps the base variant."
+          ],
+          "sizeVariant": [
+            "Имя размера из `sizes`. Его можно сочетать с `variant`.",
+            "Size name from `sizes`. It can be combined with `variant`."
+          ],
+          "styleSource": [
+            "Источник правил стиля для повторного разрешения при смене контекста.",
+            "Source of the style rules for resolution when the context changes."
+          ],
+          "styleExcluded": [
+            "Свойства, исключённые из повторного применения стиля. Здесь учитываются явные значения JSX.",
+            "Properties excluded from style reapplication. Explicit JSX values are accounted for here."
+          ],
+          "key": [
+            "Постоянный ключ узла. Для интерактивных элементов используйте уникальные ненулевые ключи. Строку из JSX можно воспроизвести через `uiKey`.",
+            "Stable node key. Give interactive elements unique nonzero keys. Reproduce a JSX string key with `uiKey`."
+          ],
+          "open": [
+            "Флаг видимости из модели. При закрытии обновите его в обработчике `onDismiss`.",
+            "Visibility flag from the model. Update it in `onDismiss` when closing."
+          ],
+          "children": [
+            "Дочерние узлы в порядке построения. В JSX расположите их между тегами.",
+            "Children in construction order. Place them between the tags in JSX."
+          ],
+          "onDismiss": [
+            "Запрос на закрытие от хоста. Верните флаг `open` в `false`.",
+            "Dismissal requested by the host. Set `open` back to `false`."
+          ],
+          "width": [
+            "Предпочтительная ширина панели в пунктах.",
+            "Preferred panel width in points."
+          ],
+          "padding": [
+            "Внутренний отступ от края до содержимого в пунктах.",
+            "Space in points between the edge and the content."
+          ],
+          "gap": [
+            "Расстояние между соседними элементами в пунктах.",
+            "Spacing between neighboring items in points."
+          ],
+          "background": [
+            "Цвет фона в формате `0xAARRGGBB`.",
+            "Background color in `0xAARRGGBB` format."
+          ],
+          "border": [
+            "Цвет контура в формате `0xAARRGGBB`.",
+            "Outline color in `0xAARRGGBB` format."
+          ],
+          "radius": [
+            "Радиус скругления углов в пунктах.",
+            "Corner radius in points."
+          ],
+          "dismissLabel": [
+            "Доступное название действия закрытия. Передайте перевод для языка интерфейса.",
+            "Accessible label for dismissal. Supply a translation for the interface language."
+          ],
+          "margin": [
+            "Внешний отступ от края окна в пунктах.",
+            "Outer inset from the window edge in points."
+          ],
+          "borderWidth": [
+            "Толщина контура в пунктах. Ноль убирает контур.",
+            "Outline thickness in points. Zero hides the outline."
+          ],
+          "dim": [
+            "Цвет затемнения за диалогом с альфа-каналом.",
+            "Backdrop dim color including alpha."
+          ],
+          "anchorKey": [
+            "Ключ видимого элемента для привязки панели. Ноль отключает привязку по ключу.",
+            "Key of the visible element to anchor to. Zero disables key anchoring."
+          ],
+          "anchorPoint": [
+            "Точка привязки в текущей области окна.",
+            "Anchor point in the current window area."
+          ],
+          "placement": [
+            "Положение без видимой привязки. Поддерживаются центр, верх и низ.",
+            "Placement without a visible anchor. Supports center, top and bottom."
+          ],
+          "modal": [
+            "При `false` элементы за панелью могут получать ввод.",
+            "When `false`, controls behind the panel can receive input."
+          ],
+          "offsetY": [
+            "Вертикальный сдвиг панели в пунктах.",
+            "Vertical panel offset in points."
+          ],
+          "backdropRadius": [
+            "Радиус оформления заднего плана панели в пунктах.",
+            "Backdrop radius in points."
+          ],
+          "pan": [
+            "Обработка перемещения панели жестом.",
+            "Handlers for dragging the panel."
+          ],
+          "onFrame": [
+            "Обновление состояния анимации панели при поступлении кадра.",
+            "Updates the panel animation state on a frame."
+          ],
+          "presentedOffsetY": [
+            "Читает текущее смещение во время движения.",
+            "Reads the presented offset during motion."
+          ],
+          "presentedFooterLift": [
+            "Читает подъём нижней части панели, например над клавиатурой.",
+            "Reads the current lift of the panel footer, for example above the keyboard."
+          ],
+          "presentedDim": [
+            "Возвращает цвет затемнения на текущем кадре.",
+            "Supplies the dim color for the current frame."
+          ]
+        }
+      },
+      "Popup": {
+        "description": [
+          "Плавающая панель, привязанная к содержимому в `children`. Подходит для меню коротких действий.",
+          "A floating panel anchored to `children`. Useful for a short action menu."
+        ],
+        "members": {
+          "key": [
+            "Постоянный ключ узла. Для интерактивных элементов используйте уникальные ненулевые ключи. Строку из JSX можно воспроизвести через `uiKey`.",
+            "Stable node key. Give interactive elements unique nonzero keys. Reproduce a JSX string key with `uiKey`."
+          ],
+          "open": [
+            "Флаг видимости из модели. При закрытии обновите его в обработчике `onDismiss`.",
+            "Visibility flag from the model. Update it in `onDismiss` when closing."
+          ],
+          "children": [
+            "Дочерние узлы в порядке построения. В JSX расположите их между тегами.",
+            "Children in construction order. Place them between the tags in JSX."
+          ],
+          "onDismiss": [
+            "Запрос на закрытие от хоста. Верните флаг `open` в `false`.",
+            "Dismissal requested by the host. Set `open` back to `false`."
+          ],
+          "padding": [
+            "Внутренний отступ от края до содержимого в пунктах.",
+            "Space in points between the edge and the content."
+          ],
+          "gap": [
+            "Расстояние между соседними элементами в пунктах.",
+            "Spacing between neighboring items in points."
+          ],
+          "background": [
+            "Цвет фона в формате `0xAARRGGBB`.",
+            "Background color in `0xAARRGGBB` format."
+          ],
+          "border": [
+            "Цвет контура в формате `0xAARRGGBB`.",
+            "Outline color in `0xAARRGGBB` format."
+          ],
+          "radius": [
+            "Радиус скругления углов в пунктах.",
+            "Corner radius in points."
+          ],
+          "dismissLabel": [
+            "Доступное название действия закрытия. Передайте перевод для языка интерфейса.",
+            "Accessible label for dismissal. Supply a translation for the interface language."
+          ],
+          "width": [
+            "Ширина в логических пунктах. При `null` её выбирает раскладка.",
+            "Width in logical points. `null` leaves it to layout."
+          ],
+          "flex": [
+            "Вес при распределении свободного места между гибкими элементами.",
+            "Weight when dividing free space among flexible items."
+          ],
+          "borderWidth": [
+            "Толщина контура в пунктах. Ноль убирает контур.",
+            "Outline thickness in points. Zero hides the outline."
+          ],
+          "content": [
+            "Элементы всплывающей панели.",
+            "Items in the floating panel."
+          ],
+          "popupWidth": [
+            "Ширина панели в пунктах, независимая от ширины привязки.",
+            "Panel width in points independent of the anchor width."
+          ],
+          "offset": [
+            "Расстояние от привязки в пунктах.",
+            "Gap from the anchor in points."
+          ],
+          "captureWheel": [
+            "Перехватывать прокрутку колеса над панелью.",
+            "Capture wheel input over the panel."
+          ],
+          "accessibilityOwnerKey": [
+            "Ключ элемента, управляющего раскрытием для средств доступности.",
+            "Key of the control that owns the popup for assistive technology."
+          ]
+        }
+      },
+      "Tabs": {
+        "description": [
+          "Выбор одной вкладки по индексу. Для раздельных историй переходов используйте навигаторы из `std/ui/router`.",
+          "Selects a tab by index. For independent navigation histories use navigators from `std/ui/router`."
+        ],
+        "members": {
+          "key": [
+            "Постоянный ключ узла. Для интерактивных элементов используйте уникальные ненулевые ключи. Строку из JSX можно воспроизвести через `uiKey`.",
+            "Stable node key. Give interactive elements unique nonzero keys. Reproduce a JSX string key with `uiKey`."
+          ],
+          "size": [
+            "Базовый размер текста до применения масштаба темы и локального масштаба.",
+            "Base text size before theme and local text scaling."
+          ],
+          "color": [
+            "Цвет текста в формате `0xAARRGGBB`.",
+            "Text color in `0xAARRGGBB` format."
+          ],
+          "accent": [
+            "Акцентный цвет активного состояния.",
+            "Accent color for the active state."
+          ],
+          "padding": [
+            "Внутренний отступ от края до содержимого в пунктах.",
+            "Space in points between the edge and the content."
+          ],
+          "gap": [
+            "Расстояние между соседними элементами в пунктах.",
+            "Spacing between neighboring items in points."
+          ],
+          "focusColor": [
+            "Цвет индикатора фокуса.",
+            "Color of the focus indicator."
+          ],
+          "width": [
+            "Ширина в логических пунктах. При `null` её выбирает раскладка.",
+            "Width in logical points. `null` leaves it to layout."
+          ],
+          "flex": [
+            "Вес при распределении свободного места между гибкими элементами.",
+            "Weight when dividing free space among flexible items."
+          ],
+          "margin": [
+            "Внешний отступ в пунктах. Задайте одно число для всех сторон или `UiInsets` для каждой стороны.",
+            "Outer space in points. Use one number for all sides or `UiInsets` for individual edges."
+          ],
+          "font": [
+            "Семейство шрифта. Для кода и чисел фиксированной ширины подходит `Font.Mono`.",
+            "Font family. Use `Font.Mono` for code and fixed-width numbers."
+          ],
+          "fontWeight": [
+            "Целое значение от `100` до `900`. Доступные начертания зависят от шрифта.",
+            "An integer from `100` to `900`. Available weights depend on the font."
+          ],
+          "letterSpacing": [
+            "Дополнительный интервал между буквами в пунктах. Масштабируется вместе с текстом.",
+            "Additional letter spacing in points. Scales with the text."
+          ],
+          "lineHeight": [
+            "Минимальная высота строки в пунктах. Ноль сохраняет естественные метрики шрифта.",
+            "Minimum line height in points. Zero follows the font’s natural metrics."
+          ],
+          "bold": [
+            "При весе `400` поднимает его до `700`. Для обычного начертания под жирной темой задайте `false`.",
+            "Promotes weight `400` to `700`. Set to `false` for regular text under a bold theme."
+          ],
+          "italic": [
+            "Запрашивает курсивное начертание.",
+            "Requests an italic face."
+          ],
+          "focusWidth": [
+            "Толщина индикатора фокуса в пунктах.",
+            "Focus indicator thickness in points."
+          ],
+          "items": [
+            "Названия вкладок в порядке показа.",
+            "Tab names in display order."
+          ],
+          "selected": [
+            "Индекс выбранной вкладки с нуля.",
+            "Zero-based selected tab index."
+          ],
+          "onSelect": [
+            "Получает индекс новой вкладки.",
+            "Receives the newly selected tab index."
+          ],
+          "selectedColor": [
+            "Цвет текста выбранной вкладки.",
+            "Selected tab text color."
+          ]
+        }
+      },
+      "Slider": {
+        "description": [
+          "Выбор числа в диапазоне. Используйте `onChange` для предпросмотра и `onCommit` для дорогого пересчёта.",
+          "A numeric range control. Use `onChange` for preview and `onCommit` for expensive work."
+        ],
+        "members": {
+          "key": [
+            "Постоянный ключ узла. Для интерактивных элементов используйте уникальные ненулевые ключи. Строку из JSX можно воспроизвести через `uiKey`.",
+            "Stable node key. Give interactive elements unique nonzero keys. Reproduce a JSX string key with `uiKey`."
+          ],
+          "label": [
+            "Понятное имя поля, в том числе для средств доступности.",
+            "Descriptive control label, including for assistive technology."
+          ],
+          "height": [
+            "Высота области управления в пунктах.",
+            "Control height in points."
+          ],
+          "accent": [
+            "Акцентный цвет активного состояния.",
+            "Accent color for the active state."
+          ],
+          "focusColor": [
+            "Цвет индикатора фокуса.",
+            "Color of the focus indicator."
+          ],
+          "width": [
+            "Ширина в логических пунктах. При `null` её выбирает раскладка.",
+            "Width in logical points. `null` leaves it to layout."
+          ],
+          "flex": [
+            "Вес при распределении свободного места между гибкими элементами.",
+            "Weight when dividing free space among flexible items."
+          ],
+          "margin": [
+            "Внешний отступ в пунктах. Задайте одно число для всех сторон или `UiInsets` для каждой стороны.",
+            "Outer space in points. Use one number for all sides or `UiInsets` for individual edges."
+          ],
+          "focusWidth": [
+            "Толщина индикатора фокуса в пунктах.",
+            "Focus indicator thickness in points."
+          ],
+          "fieldChange": [
+            "Передаёт число связанному полю формы.",
+            "Writes the number to a bound form field."
+          ],
+          "value": [
+            "Текущее число в пределах диапазона.",
+            "Current value within the range."
+          ],
+          "min": [
+            "Нижняя граница.",
+            "Lower limit."
+          ],
+          "max": [
+            "Верхняя граница.",
+            "Upper limit."
+          ],
+          "step": [
+            "Шаг изменения. Ноль разрешает непрерывный выбор.",
+            "Increment. Zero enables continuous selection."
+          ],
+          "onChange": [
+            "Промежуточные значения во время движения.",
+            "Intermediate values during movement."
+          ],
+          "onCommit": [
+            "Окончательное значение при завершении изменения.",
+            "Final value when the change completes."
+          ],
+          "track": [
+            "Цвет дорожки.",
+            "Track color."
+          ],
+          "knob": [
+            "Цвет бегунка.",
+            "Thumb color."
+          ]
+        }
+      },
+      "TextSpan": {
+        "description": [
+          "Фрагмент абзаца с собственным оформлением и необязательной ссылкой.",
+          "A styled run in a paragraph with an optional link."
+        ],
+        "members": {
+          "color": [
+            "Цвет текста в формате `0xAARRGGBB`.",
+            "Text color in `0xAARRGGBB` format."
+          ],
+          "font": [
+            "Семейство шрифта. Для кода и чисел фиксированной ширины подходит `Font.Mono`.",
+            "Font family. Use `Font.Mono` for code and fixed-width numbers."
+          ],
+          "fontWeight": [
+            "Целое значение от `100` до `900`. Доступные начертания зависят от шрифта.",
+            "An integer from `100` to `900`. Available weights depend on the font."
+          ],
+          "letterSpacing": [
+            "Дополнительный интервал между буквами в пунктах. Масштабируется вместе с текстом.",
+            "Additional letter spacing in points. Scales with the text."
+          ],
+          "lineHeight": [
+            "Минимальная высота строки в пунктах. Ноль сохраняет естественные метрики шрифта.",
+            "Minimum line height in points. Zero follows the font’s natural metrics."
+          ],
+          "bold": [
+            "При весе `400` поднимает его до `700`. Для обычного начертания под жирной темой задайте `false`.",
+            "Promotes weight `400` to `700`. Set to `false` for regular text under a bold theme."
+          ],
+          "italic": [
+            "Запрашивает курсивное начертание.",
+            "Requests an italic face."
+          ],
+          "text": [
+            "Текст одного фрагмента.",
+            "Text for this run."
+          ],
+          "underline": [
+            "Подчеркнуть текст.",
+            "Underline the text."
+          ],
+          "strike": [
+            "Перечеркнуть текст.",
+            "Draw a strike through the text."
+          ],
+          "link": [
+            "Ключ и действие интерактивной ссылки.",
+            "Key and action for an interactive link."
+          ]
+        }
+      },
+      "TextSpanLink": {
+        "description": [
+          "Действие для части строки. Выбирайте отдельный ключ для каждой интерактивной области.",
+          "Action for part of a string. Use a distinct key for each interactive region."
+        ],
+        "members": {
+          "key": [
+            "Постоянный ключ узла. Для интерактивных элементов используйте уникальные ненулевые ключи. Строку из JSX можно воспроизвести через `uiKey`.",
+            "Stable node key. Give interactive elements unique nonzero keys. Reproduce a JSX string key with `uiKey`."
+          ],
+          "onClick": [
+            "Вызывается при активации ссылки.",
+            "Called on link activation."
+          ]
+        }
+      },
+      "RichText": {
+        "description": [
+          "Один текстовый блок с разными стилями, ссылками и общим переносом строк.",
+          "A text block with mixed styling, links and shared line wrapping."
+        ],
+        "members": {
+          "fontWeight": [
+            "Целое значение от `100` до `900`. Доступные начертания зависят от шрифта.",
+            "An integer from `100` to `900`. Available weights depend on the font."
+          ],
+          "letterSpacing": [
+            "Дополнительный интервал между буквами в пунктах. Масштабируется вместе с текстом.",
+            "Additional letter spacing in points. Scales with the text."
+          ],
+          "lineHeight": [
+            "Минимальная высота строки в пунктах. Ноль сохраняет естественные метрики шрифта.",
+            "Minimum line height in points. Zero follows the font’s natural metrics."
+          ],
+          "size": [
+            "Базовый размер текста до применения масштаба темы и локального масштаба.",
+            "Base text size before theme and local text scaling."
+          ],
+          "key": [
+            "Постоянный ключ узла. Для интерактивных элементов используйте уникальные ненулевые ключи. Строку из JSX можно воспроизвести через `uiKey`.",
+            "Stable node key. Give interactive elements unique nonzero keys. Reproduce a JSX string key with `uiKey`."
+          ],
+          "maxLines": [
+            "Максимальное число строк. Ноль снимает ограничение.",
+            "Maximum line count. Zero removes the limit."
+          ],
+          "width": [
+            "Ширина в логических пунктах. При `null` её выбирает раскладка.",
+            "Width in logical points. `null` leaves it to layout."
+          ],
+          "flex": [
+            "Вес при распределении свободного места между гибкими элементами.",
+            "Weight when dividing free space among flexible items."
+          ],
+          "margin": [
+            "Внешний отступ в пунктах. Задайте одно число для всех сторон или `UiInsets` для каждой стороны.",
+            "Outer space in points. Use one number for all sides or `UiInsets` for individual edges."
+          ],
+          "spans": [
+            "Фрагменты `TextSpan` в порядке чтения.",
+            "`TextSpan` runs in reading order."
+          ]
+        }
+      },
+      "Icon": {
+        "description": [
+          "Векторная пиктограмма. Для интерактивного элемента добавьте доступное имя действия.",
+          "Vector icon. Provide an accessible action label when used interactively."
+        ],
+        "members": {
+          "size": [
+            "Отображаемый размер в пунктах.",
+            "Displayed size in points."
+          ],
+          "color": [
+            "Цвет обводки.",
+            "Stroke color."
+          ],
+          "width": [
+            "Ширина в логических пунктах. При `null` её выбирает раскладка.",
+            "Width in logical points. `null` leaves it to layout."
+          ],
+          "flex": [
+            "Вес при распределении свободного места между гибкими элементами.",
+            "Weight when dividing free space among flexible items."
+          ],
+          "path": [
+            "Команды векторного контура в исходной системе координат.",
+            "Vector path commands in the source coordinate system."
+          ],
+          "strokeWidth": [
+            "Толщина обводки.",
+            "Stroke thickness."
+          ],
+          "fill": [
+            "Цвет заливки с альфа-каналом.",
+            "Fill color including alpha."
+          ],
+          "viewBox": [
+            "Размер стороны исходной квадратной области координат.",
+            "Side length of the source square coordinate space."
+          ]
+        }
+      },
+      "WindowSize": {
+        "description": [
+          "Размер области представления и параметры дисплея. Читайте из `currentUiViewport()` при построении дерева.",
+          "View dimensions and display properties. Read via `currentUiViewport()` while building the tree."
+        ],
+        "members": {
+          "width": [
+            "Ширина области в логических пунктах.",
+            "Viewport width in logical points."
+          ],
+          "height": [
+            "Высота области в логических пунктах.",
+            "Viewport height in logical points."
+          ],
+          "scale": [
+            "Масштаб дисплея для перевода пунктов в физические пиксели.",
+            "Display scale for converting logical points to physical pixels."
+          ],
+          "appearance": [
+            "Светлое, тёмное или неизвестное оформление хоста.",
+            "Host appearance, light, dark or unknown."
+          ]
+        }
+      },
+      "Node": {
+        "description": [
+          "Результат построения одного элемента интерфейса. Возвращайте его из функций компонентов. В тестах `match` позволяет прочитать данные конкретного узла.",
+          "One built UI element. Return it from component functions. In tests, use `match` to inspect its specific data."
+        ],
+        "members": {
+          "Text": [
+            "Статическая или реактивная надпись.",
+            "A static or reactive label."
+          ],
+          "Button": [
+            "Кнопка с действием по ключу.",
+            "A keyed action button."
+          ],
+          "TextInput": [
+            "Редактируемый текст и выделение.",
+            "Editable text and selection."
+          ],
+          "Column": [
+            "Вертикальная группа элементов.",
+            "A vertical group of children."
+          ],
+          "Row": [
+            "Горизонтальная группа элементов.",
+            "A horizontal group of children."
+          ],
+          "RichText": [
+            "Абзац с отдельными стилями и ссылками.",
+            "A paragraph with styled runs and links."
+          ],
+          "Icon": [
+            "Векторная пиктограмма.",
+            "A vector icon."
+          ],
+          "Scroll": [
+            "Прокручиваемая область.",
+            "A scrollable viewport."
+          ],
+          "Custom": [
+            "Элемент с собственной отрисовкой и вводом.",
+            "An element with custom drawing and input."
+          ],
+          "Checkbox": [
+            "Флажок или переключатель.",
+            "A checkbox or switch."
+          ],
+          "Popup": [
+            "Всплывающая панель у обычного элемента.",
+            "A popup anchored to an element."
+          ],
+          "Dialog": [
+            "Диалог или панель поверх содержимого.",
+            "A dialog or panel over the content."
+          ],
+          "Tabs": [
+            "Группа вкладок с выбором по индексу.",
+            "A group of tabs selected by index."
+          ],
+          "Slider": [
+            "Ползунок для выбора числа.",
+            "A slider for numeric input."
+          ],
+          "Shared": [
+            "Общие данные узла с описанием привязок или переходов.",
+            "Shared node data with bindings or transition metadata."
+          ]
+        }
+      },
+      "ThemeProvider": {
+        "description": [
+          "Применяет тему только при построении своего поддерева. Можно вкладывать провайдеры.",
+          "Applies a theme while building its subtree. Providers may be nested."
+        ],
+        "members": {
+          "theme": [
+            "Полный набор настроек дочернего интерфейса.",
+            "Complete settings for the subtree."
+          ],
+          "children": [
+            "Построение узла под новой темой. В JSX передайте вложенное содержимое.",
+            "Build the node under the new theme. Use nested JSX content."
+          ]
+        }
+      },
+      "Theme": {
+        "description": [
+          "Оформление ветки интерфейса. Цвета задаются в формате `0xAARRGGBB`, размеры в логических пунктах. В `std/ui/theme` можно сравнивать контраст и переопределять группы.",
+          "Visual settings for a subtree. Colors use `0xAARRGGBB` and dimensions use logical points. Use `std/ui/theme` for contrast checks and group overrides."
+        ],
+        "members": {
+          "background": [
+            "Фон окна или страницы.",
+            "Window or page background."
+          ],
+          "surface": [
+            "Фон панелей и карточек.",
+            "Panel and card surface."
+          ],
+          "text": [
+            "Основной текст на поверхности.",
+            "Primary text on a surface."
+          ],
+          "accent": [
+            "Цвет основного действия и выделенных элементов.",
+            "Primary actions and highlighted elements."
+          ],
+          "danger": [
+            "Ошибки и опасные действия.",
+            "Errors and destructive actions."
+          ],
+          "success": [
+            "Подтверждение успешной операции.",
+            "Positive confirmation."
+          ],
+          "warning": [
+            "Предупреждения, требующие внимания.",
+            "Warnings requiring attention."
+          ],
+          "border": [
+            "Контуры и разделители.",
+            "Outlines and dividers."
+          ],
+          "focus": [
+            "Индикатор фокуса.",
+            "Focus indicator."
+          ],
+          "actionText": [
+            "Подпись на фоне основного действия.",
+            "Label on a primary action."
+          ],
+          "muted": [
+            "Вторичные подписи и подсказки.",
+            "Secondary labels and hints."
+          ],
+          "inputBackground": [
+            "Фон редактора.",
+            "Editor background."
+          ],
+          "disabled": [
+            "Недоступные элементы.",
+            "Disabled controls."
+          ],
+          "overlay": [
+            "Затемнение за модальным слоем.",
+            "Backdrop behind a modal layer."
+          ],
+          "selection": [
+            "Выделенный текстовый диапазон.",
+            "Text selection highlight."
+          ],
+          "layout": [
+            "Порог компактной раскладки и отступы страницы.",
+            "Compact breakpoint and page padding."
+          ],
+          "spacing": [
+            "Базовые интервалы и отступы.",
+            "Base spacing and insets."
+          ],
+          "typography": [
+            "Шрифты, размеры, интервалы и масштаб текста.",
+            "Font families, sizes, spacing and scale."
+          ],
+          "shape": [
+            "Общие скругления, контуры и высота поверхности.",
+            "Shared corners, outlines and elevation."
+          ],
+          "motion": [
+            "Ограничение движения и длительности эффектов.",
+            "Motion preference and duration scaling."
+          ],
+          "button": [
+            "Переопределения для кнопок.",
+            "Button overrides."
+          ],
+          "input": [
+            "Переопределения для полей ввода.",
+            "Input overrides."
+          ],
+          "panel": [
+            "Переопределения для панелей и диалогов.",
+            "Panel and dialog overrides."
+          ]
+        }
+      },
+      "ThemeSpacing": {
+        "description": [
+          "Единица сетки и отступы по умолчанию для вложенных элементов.",
+          "Grid unit and default spacing for descendants."
+        ],
+        "members": {
+          "padding": [
+            "Внутренний отступ от края до содержимого в пунктах.",
+            "Space in points between the edge and the content."
+          ],
+          "gap": [
+            "Расстояние между соседними элементами в пунктах.",
+            "Spacing between neighboring items in points."
+          ],
+          "margin": [
+            "Внешний отступ в пунктах. Задайте одно число для всех сторон или `UiInsets` для каждой стороны.",
+            "Outer space in points. Use one number for all sides or `UiInsets` for individual edges."
+          ],
+          "unit": [
+            "Размер восьми базовых пунктов. При `null` используется `8`.",
+            "Size of eight base points. `null` uses `8`."
+          ]
+        }
+      },
+      "ThemeTypography": {
+        "description": [
+          "Базовая типографика до применения масштаба пользователя.",
+          "Typography defaults before user scaling."
+        ],
+        "members": {
+          "font": [
+            "Семейство шрифта. Для кода и чисел фиксированной ширины подходит `Font.Mono`.",
+            "Font family. Use `Font.Mono` for code and fixed-width numbers."
+          ],
+          "label": [
+            "Размер подписей элементов управления.",
+            "Control label size."
+          ],
+          "fontWeight": [
+            "Целое значение от `100` до `900`. Доступные начертания зависят от шрифта.",
+            "An integer from `100` to `900`. Available weights depend on the font."
+          ],
+          "letterSpacing": [
+            "Дополнительный интервал между буквами в пунктах. Масштабируется вместе с текстом.",
+            "Additional letter spacing in points. Scales with the text."
+          ],
+          "lineHeight": [
+            "Минимальная высота строки в пунктах. Ноль сохраняет естественные метрики шрифта.",
+            "Minimum line height in points. Zero follows the font’s natural metrics."
+          ],
+          "bold": [
+            "При весе `400` поднимает его до `700`. Для обычного начертания под жирной темой задайте `false`.",
+            "Promotes weight `400` to `700`. Set to `false` for regular text under a bold theme."
+          ],
+          "italic": [
+            "Запрашивает курсивное начертание.",
+            "Requests an italic face."
+          ],
+          "monospace": [
+            "Семейство для моноширинного текста.",
+            "Family for monospaced text."
+          ],
+          "body": [
+            "Размер основного текста.",
+            "Body text size."
+          ],
+          "heading": [
+            "Размер заголовков.",
+            "Heading size."
+          ],
+          "caption": [
+            "Размер пояснений.",
+            "Caption size."
+          ],
+          "scale": [
+            "Общий множитель текста от `0.5` до `4`. Значение вне диапазона заменяется на `1`.",
+            "Global text multiplier from `0.5` to `4`. Values outside the range use `1`."
+          ]
+        }
+      },
+      "ThemeShape": {
+        "description": [
+          "Форма компонентов, которые наследуют параметры темы.",
+          "Shape defaults for controls inheriting theme properties."
+        ],
+        "members": {
+          "radius": [
+            "Радиус скругления углов в пунктах.",
+            "Corner radius in points."
+          ],
+          "borderWidth": [
+            "Толщина контура в пунктах. Ноль убирает контур.",
+            "Outline thickness in points. Zero hides the outline."
+          ],
+          "focusWidth": [
+            "Толщина индикатора фокуса в пунктах.",
+            "Focus indicator thickness in points."
+          ],
+          "elevation": [
+            "Высота поверхности для оформления слоёв.",
+            "Surface elevation for layered styling."
+          ]
+        }
+      },
+      "ThemeLayout": {
+        "description": [
+          "Правила адаптации страницы по ширине области просмотра.",
+          "Page adaptation rules based on viewport width."
+        ],
+        "members": {
+          "compactBelow": [
+            "Включать компактную раскладку строго ниже этой ширины.",
+            "Use compact layout strictly below this width."
+          ],
+          "compactPagePadding": [
+            "Отступ страницы при компактной раскладке.",
+            "Compact page inset."
+          ],
+          "pagePadding": [
+            "Отступ страницы в остальных случаях.",
+            "Page inset at other widths."
+          ]
+        }
+      },
+      "ThemeMotion": {
+        "description": [
+          "Общая настройка движения для вложенных переходов.",
+          "Motion settings for nested transitions."
+        ],
+        "members": {
+          "scale": [
+            "Доля исходной длительности от `0` до `1`. Вне диапазона используется `1`.",
+            "Fraction of original duration from `0` to `1`. Values outside that interval use `1`."
+          ],
+          "reduced": [
+            "При `true` метод `duration` возвращает ноль.",
+            "When `true`, `duration` returns zero."
+          ]
+        }
+      },
+      "ThemeButtonStyle": {
+        "description": [
+          "Параметры кнопок. При `null` применяется значение общей темы или стандартное значение компонента.",
+          "Button overrides. `null` falls back to the shared theme or control default."
+        ],
+        "members": {
+          "background": [
+            "Цвет фона в формате `0xAARRGGBB`.",
+            "Background color in `0xAARRGGBB` format."
+          ],
+          "color": [
+            "Цвет текста в формате `0xAARRGGBB`.",
+            "Text color in `0xAARRGGBB` format."
+          ],
+          "padding": [
+            "Внутренний отступ от края до содержимого в пунктах.",
+            "Space in points between the edge and the content."
+          ],
+          "margin": [
+            "Внешний отступ в пунктах. Задайте одно число для всех сторон или `UiInsets` для каждой стороны.",
+            "Outer space in points. Use one number for all sides or `UiInsets` for individual edges."
+          ],
+          "radius": [
+            "Радиус скругления углов в пунктах.",
+            "Corner radius in points."
+          ],
+          "size": [
+            "Базовый размер текста до применения масштаба темы и локального масштаба.",
+            "Base text size before theme and local text scaling."
+          ],
+          "font": [
+            "Семейство шрифта. Для кода и чисел фиксированной ширины подходит `Font.Mono`.",
+            "Font family. Use `Font.Mono` for code and fixed-width numbers."
+          ]
+        }
+      },
+      "ThemeInputStyle": {
+        "description": [
+          "Параметры текстового ввода. Оставьте `null` для наследования по умолчанию.",
+          "Text input overrides. Leave values at `null` for default inheritance."
+        ],
+        "members": {
+          "background": [
+            "Цвет фона в формате `0xAARRGGBB`.",
+            "Background color in `0xAARRGGBB` format."
+          ],
+          "color": [
+            "Цвет текста в формате `0xAARRGGBB`.",
+            "Text color in `0xAARRGGBB` format."
+          ],
+          "padding": [
+            "Внутренний отступ от края до содержимого в пунктах.",
+            "Space in points between the edge and the content."
+          ],
+          "margin": [
+            "Внешний отступ в пунктах. Задайте одно число для всех сторон или `UiInsets` для каждой стороны.",
+            "Outer space in points. Use one number for all sides or `UiInsets` for individual edges."
+          ],
+          "radius": [
+            "Радиус скругления углов в пунктах.",
+            "Corner radius in points."
+          ],
+          "size": [
+            "Базовый размер текста до применения масштаба темы и локального масштаба.",
+            "Base text size before theme and local text scaling."
+          ]
+        }
+      },
+      "ThemePanelStyle": {
+        "description": [
+          "Параметры панелей и диалогов. Отступы от окна и от содержимого задаются отдельно.",
+          "Panel and dialog overrides. Window and content insets are independent."
+        ],
+        "members": {
+          "background": [
+            "Цвет фона в формате `0xAARRGGBB`.",
+            "Background color in `0xAARRGGBB` format."
+          ],
+          "border": [
+            "Цвет контура в формате `0xAARRGGBB`.",
+            "Outline color in `0xAARRGGBB` format."
+          ],
+          "borderWidth": [
+            "Толщина контура в пунктах. Ноль убирает контур.",
+            "Outline thickness in points. Zero hides the outline."
+          ],
+          "padding": [
+            "Внутренний отступ от края до содержимого в пунктах.",
+            "Space in points between the edge and the content."
+          ],
+          "margin": [
+            "Внешний отступ в пунктах. Задайте одно число для всех сторон или `UiInsets` для каждой стороны.",
+            "Outer space in points. Use one number for all sides or `UiInsets` for individual edges."
+          ],
+          "radius": [
+            "Радиус скругления углов в пунктах.",
+            "Corner radius in points."
+          ],
+          "gap": [
+            "Расстояние между соседними элементами в пунктах.",
+            "Spacing between neighboring items in points."
+          ],
+          "windowMargin": [
+            "Расстояние от панели до границы окна в пунктах.",
+            "Gap between panel and window edge in points."
+          ]
+        }
+      },
+      "UiMargin": {
+        "description": [
+          "Одинаковый отступ числом или разные стороны через `UiInsets`.",
+          "Uniform margin as a number or individual edges via `UiInsets`."
+        ]
+      },
+      "UiInsets": {
+        "description": [
+          "Четыре независимых отступа в логических пунктах.",
+          "Four independent insets in logical points."
+        ],
+        "members": {
+          "top": [
+            "Сверху.",
+            "Top."
+          ],
+          "bottom": [
+            "Снизу.",
+            "Bottom."
+          ],
+          "left": [
+            "Слева.",
+            "Left."
+          ],
+          "right": [
+            "Справа.",
+            "Right."
+          ]
+        }
+      },
+      "UiAppearance": {
+        "description": [
+          "Текущее оформление окна, которое хост сообщает через `WindowSize`.",
+          "Window appearance reported by the host through `WindowSize`."
+        ],
+        "members": {
+          "Unknown": [
+            "Хост не указал режим или нет текущего окна.",
+            "No reported appearance or no current viewport."
+          ],
+          "Light": [
+            "Светлое оформление.",
+            "Light appearance."
+          ],
+          "Dark": [
+            "Тёмное оформление.",
+            "Dark appearance."
+          ]
+        }
+      },
+      "ComponentStyle": {
+        "description": [
+          "Правила оформления пользовательского компонента. Объявите свойство `style` этого типа и вызовите `resolve` при построении узла.",
+          "Styling rules for a custom component. Declare `style` with this type and call `resolve` while building the node."
+        ],
+        "members": {
+          "styleRules": [
+            "Правила из скомпилированного `style`. В JSX передавайте сам стиль.",
+            "Rules supplied by a compiled `style`. Pass the style itself in JSX."
+          ],
+          "styleSource": [
+            "Источник правил стиля для повторного разрешения при смене контекста.",
+            "Source of the style rules for resolution when the context changes."
+          ],
+          "styleExcluded": [
+            "Свойства, исключённые из повторного применения стиля. Здесь учитываются явные значения JSX.",
+            "Properties excluded from style reapplication. Explicit JSX values are accounted for here."
+          ]
+        }
+      },
+      "StyleValues": {
+        "description": [
+          "Разрешённые правила для текущего состояния. Читайте нужные свойства через `number`, `color` и `flag`.",
+          "Resolved rules for the current state. Read properties through `number`, `color` and `flag`."
+        ]
+      },
+      "StyleState": {
+        "description": [
+          "Флаги, участвующие в выборе правил `style`. Можно сочетать несколько признаков.",
+          "Flags used for matching `style` rules. Several can be active together."
+        ],
+        "members": {
+          "hover": [
+            "Указатель над элементом.",
+            "Pointer over the element."
+          ],
+          "focused": [
+            "Элемент в фокусе.",
+            "Element has focus."
+          ],
+          "focusVisible": [
+            "Нужно показать индикатор фокуса.",
+            "Focus indicator should be visible."
+          ],
+          "checked": [
+            "Флажок установлен.",
+            "Checkbox selected."
+          ],
+          "selected": [
+            "Элемент выбран.",
+            "Item selected."
+          ],
+          "active": [
+            "Активный элемент.",
+            "Active item."
+          ],
+          "expanded": [
+            "Содержимое раскрыто.",
+            "Content expanded."
+          ],
+          "empty": [
+            "Поле пусто.",
+            "Empty value."
+          ],
+          "pressed": [
+            "Нажатие удерживается.",
+            "Press in progress."
+          ],
+          "readOnly": [
+            "Разрешает просмотр значения без его изменения.",
+            "Allows reading the current value while preventing edits."
+          ],
+          "loading": [
+            "Ожидание результата.",
+            "Awaiting a result."
+          ],
+          "disabled": [
+            "Блокирует взаимодействие с элементом.",
+            "Disables interaction with this control."
+          ]
+        }
+      },
+      "SharedElement": {
+        "description": [
+          "Обозначает один и тот же объект в двух вариантах интерфейса, например фотографию в сетке и на весь экран.",
+          "Marks the same object in two layouts, such as a photo in a grid and a fullscreen view."
+        ],
+        "members": {
+          "tag": [
+            "Одинаковая метка у пары элементов. Для каждой видимой записи выберите отдельную метку.",
+            "Use the same tag for a pair. Give each visible item a distinct tag."
+          ],
+          "children": [
+            "Один ребёнок сохраняется как есть. Несколько объединяются в колонку с нулевыми отступами.",
+            "One child passes through unchanged. Multiple children are grouped in a zero-spacing column."
+          ],
+          "style": [
+            "Настройки времени и движения для этой пары.",
+            "Timing and motion settings for the pair."
+          ],
+          "radius": [
+            "Явный радиус скругления перехода в пунктах.",
+            "Explicit transition corner radius in points."
+          ],
+          "progress": [
+            "Доля ручного перехода от `0` до `1`. Оставьте `null` для автоматического хода.",
+            "Manual transition fraction from `0` to `1`. Leave `null` for automatic timing."
+          ]
+        }
+      },
+      "SharedTransitionBoundary": {
+        "description": [
+          "Задаёт область поиска пар `SharedElement`. Для локального перехода можно менять её состояние на одном экране.",
+          "Defines where to pair `SharedElement` nodes. Change its state on one screen for a local transition."
+        ],
+        "members": {
+          "id": [
+            "Идентификатор показываемого состояния. Измените при смене вида.",
+            "Identifier of the displayed state. Change it when switching views."
+          ],
+          "scope": [
+            "Пространство имён для независимых групп переходов.",
+            "Namespace for independent transition groups."
+          ],
+          "active": [
+            "Включает участие области в переходе.",
+            "Enables the boundary for transitions."
+          ],
+          "children": [
+            "Один ребёнок сохраняется как есть. Несколько объединяются в колонку с нулевыми отступами.",
+            "One child passes through unchanged. Multiple children are grouped in a zero-spacing column."
+          ]
+        }
+      },
+      "SharedTransitionStyle": {
+        "description": [
+          "Параметры движения между двумя состояниями элемента.",
+          "Motion settings between the two element states."
+        ],
+        "members": {
+          "duration": [
+            "Длительность в миллисекундах.",
+            "Duration in milliseconds."
+          ],
+          "easing": [
+            "Закон изменения прогресса во времени.",
+            "How progress changes over time."
+          ],
+          "curve": [
+            "Собственная кубическая кривая вместо стандартного `easing`.",
+            "Custom cubic curve overriding the default `easing`."
+          ],
+          "spring": [
+            "Параметр пружинного движения, если оно выбрано.",
+            "Spring parameter when using spring motion."
+          ],
+          "reduceMotion": [
+            "Политика уменьшения движения. По умолчанию учитывает системную настройку.",
+            "Reduced-motion policy. By default follows the system preference."
+          ]
+        }
+      },
+      "UiMotion": {
+        "description": [
+          "Связывает узел с эффектами появления, изменения и удаления. Для анимации нового значения сохраняйте `id` и меняйте `revision`.",
+          "Associates a node with entry, update and removal effects. Keep `id` and change `revision` to animate new values."
+        ],
+        "members": {
+          "id": [
+            "Постоянная метка объекта или серии шагов.",
+            "Stable identifier for an object or series."
+          ],
+          "step": [
+            "Номер шага внутри серии.",
+            "Step number within a series."
+          ],
+          "deferExit": [
+            "Отложенное начало выхода.",
+            "Defer the start of exit."
+          ],
+          "stack": [
+            "Наложение входа и выхода при наличии обоих эффектов.",
+            "Overlap entry and exit when both effects are supplied."
+          ],
+          "revision": [
+            "Метка версии содержимого. Её смена запускает `change`.",
+            "Content revision. Changing it triggers `change`."
+          ],
+          "initial": [
+            "Разрешает анимацию при первом показе.",
+            "Allows motion on the first presentation."
+          ],
+          "enter": [
+            "Эффект появления узла.",
+            "Effect when the node appears."
+          ],
+          "exit": [
+            "Эффект при удалении узла.",
+            "Effect on node removal."
+          ],
+          "change": [
+            "Эффект при изменении версии данных.",
+            "Effect on a content revision."
+          ],
+          "layout": [
+            "Эффект при изменении раскладки.",
+            "Effect on layout changes."
+          ],
+          "progress": [
+            "Доля ручного перехода от `0` до `1`. Оставьте `null` для автоматического хода.",
+            "Manual transition fraction from `0` to `1`. Leave `null` for automatic timing."
+          ],
+          "children": [
+            "Один ребёнок сохраняется как есть. Несколько объединяются в колонку с нулевыми отступами.",
+            "One child passes through unchanged. Multiple children are grouped in a zero-spacing column."
+          ]
+        }
+      },
+      "UiMotionEffect": {
+        "description": [
+          "Описывает движение, которое можно вычислить в любой доле времени через `sampleEffect`. Для сложных последовательностей используйте `std/ui/animation/effects`.",
+          "Motion that can be evaluated at any fraction of time via `sampleEffect`. Compose longer sequences with `std/ui/animation/effects`."
+        ],
+        "members": {
+          "pose": [
+            "Начальное состояние при движении к обычному виду.",
+            "Initial pose when moving toward rest."
+          ],
+          "duration": [
+            "Длительность в миллисекундах.",
+            "Duration in milliseconds."
+          ],
+          "delay": [
+            "Задержка перед запуском в миллисекундах. Для составных эффектов допустимо `0…5000`.",
+            "Start delay in milliseconds. Composed effects accept `0…5000`."
+          ],
+          "easing": [
+            "Закон изменения прогресса во времени.",
+            "How progress changes over time."
+          ],
+          "curve": [
+            "Собственная кубическая кривая вместо стандартного `easing`.",
+            "Custom cubic curve overriding the default `easing`."
+          ],
+          "peak": [
+            "Необязательная промежуточная поза до возврата к обычному виду.",
+            "Optional intermediate pose before returning to rest."
+          ],
+          "peakAt": [
+            "Доля длительности для промежуточной позы, строго между `0` и `1`.",
+            "Fraction of the duration at the intermediate pose, strictly between `0` and `1`."
+          ],
+          "path": [
+            "Вычисляет позу по прогрессу с учётом кривой. Имеет приоритет перед `pose` и `peak`.",
+            "Computes a pose from eased progress. Takes precedence over `pose` and `peak`."
+          ]
+        }
+      },
+      "UiMotionPose": {
+        "description": [
+          "Сдвиг, размер и непрозрачность элемента в один момент. Пустая поза оставляет элемент без изменений.",
+          "Translation, scale and opacity at one instant. An empty pose leaves the item unchanged."
+        ],
+        "members": {
+          "x": [
+            "Сдвиг по горизонтали в пунктах.",
+            "Horizontal translation in points."
+          ],
+          "y": [
+            "Сдвиг по вертикали в пунктах.",
+            "Vertical translation in points."
+          ],
+          "opacity": [
+            "Непрозрачность от `0` до `1`. Единица означает непрозрачное содержимое.",
+            "Opacity from `0` to `1`. One is fully opaque."
+          ],
+          "xFraction": [
+            "Добавочный сдвиг в долях ширины.",
+            "Additional translation in fractions of width."
+          ],
+          "yFraction": [
+            "Добавочный сдвиг в долях высоты.",
+            "Additional translation in fractions of height."
+          ],
+          "scale": [
+            "Множитель размера. `1` сохраняет исходный размер.",
+            "Scale factor. `1` preserves the original size."
+          ]
+        }
+      },
+      "SharedUiNode": {
+        "description": [
+          "Узел, который хранит дочернее представление вместе с данными привязок и переходов.",
+          "Node holding a child view with binding and transition metadata."
+        ]
+      },
+      "Align": {
+        "description": [
+          "Выравнивание содержимого внутри элемента.",
+          "Content alignment within an element."
+        ],
+        "members": {
+          "Start": [
+            "У начала области.",
+            "At the leading edge."
+          ],
+          "Center": [
+            "По центру.",
+            "Centered."
+          ],
+          "End": [
+            "У конца области.",
+            "At the trailing edge."
+          ]
+        }
+      },
+      "Font": {
+        "description": [
+          "Семейство шрифта для текста и элементов управления.",
+          "Font family for text and controls."
+        ],
+        "members": {
+          "Sans": [
+            "Пропорциональный шрифт без засечек.",
+            "Proportional sans serif."
+          ],
+          "Mono": [
+            "Моноширинный шрифт для кода и чисел.",
+            "Monospace for code and numbers."
+          ]
+        }
+      },
+      "ScrollAxis": {
+        "description": [
+          "Направления движения содержимого.",
+          "Directions in which content can move."
+        ],
+        "members": {
+          "Vertical": [
+            "Прокрутка по вертикали. Можно задать `offsetY`.",
+            "Vertical scrolling. Supports `offsetY`."
+          ],
+          "Horizontal": [
+            "Прокрутка по горизонтали.",
+            "Horizontal scrolling."
+          ],
+          "Both": [
+            "Независимое движение по двум осям.",
+            "Independent movement along both axes."
+          ]
+        }
+      },
+      "TextInputMode": {
+        "description": [
+          "Режим редактирования. Для собственного ввода пароля используйте маску отображения и сохраняйте редактор отдельно.",
+          "Editing mode. For custom password input, use a display mask and keep the editor separately."
+        ],
+        "members": {
+          "Plain": [
+            "Одна строка текста.",
+            "Single-line text."
+          ],
+          "Password": [
+            "Защищённое отображение ввода.",
+            "Masked input."
+          ],
+          "Multiline": [
+            "Редактирование нескольких строк.",
+            "Multiple lines."
+          ]
+        }
+      },
+      "Overflow": {
+        "description": [
+          "Поведение содержимого на границах контейнера.",
+          "Behavior at container edges."
+        ],
+        "members": {
+          "Visible": [
+            "Разрешить выход за границы.",
+            "Allow overflow."
+          ],
+          "Hidden": [
+            "Обрезать по границе.",
+            "Clip at the edge."
+          ]
+        }
+      },
+      "Justify": {
+        "description": [
+          "Распределение свободного места вдоль строки.",
+          "Distribution of remaining space along a row."
+        ],
+        "members": {
+          "Start": [
+            "Прижать к началу.",
+            "Pack at the start."
+          ],
+          "Center": [
+            "Поместить в центр.",
+            "Center the group."
+          ],
+          "End": [
+            "Прижать к концу.",
+            "Pack at the end."
+          ],
+          "SpaceBetween": [
+            "Разделить между соседями.",
+            "Distribute between items."
+          ],
+          "SpaceAround": [
+            "Одинаковый отступ с обеих сторон каждого элемента.",
+            "Equal space around each item."
+          ],
+          "SpaceEvenly": [
+            "Одинаковые промежутки, включая края.",
+            "Equal gaps including edges."
+          ]
+        }
+      },
+      "DialogPlacement": {
+        "description": [
+          "Позиция панели без привязки к элементу.",
+          "Placement for an unanchored panel."
+        ],
+        "members": {
+          "Center": [
+            "В центре.",
+            "Centered."
+          ],
+          "Top": [
+            "У верхней границы.",
+            "At the top."
+          ],
+          "Bottom": [
+            "У нижней границы.",
+            "At the bottom."
+          ]
+        }
+      },
+      "UiTouchDelta": {
+        "description": [
+          "Приращение на выбранной оси жеста.",
+          "Delta on the locked gesture axis."
+        ],
+        "members": {
+          "x": [
+            "Горизонтальное приращение в пунктах.",
+            "Horizontal delta in points."
+          ],
+          "y": [
+            "Вертикальное приращение в пунктах.",
+            "Vertical delta in points."
+          ]
+        }
+      },
+      "UiTouchPan": {
+        "description": [
+          "Состояние одного касания от `begin` до отпускания или отмены.",
+          "State for one touch from `begin` until release or cancellation."
+        ],
+        "members": {
+          "startX": [
+            "Начальная координата по горизонтали.",
+            "Starting horizontal coordinate."
+          ],
+          "startY": [
+            "Начальная координата по вертикали.",
+            "Starting vertical coordinate."
+          ]
+        }
+      },
+      "UiPoint": {
+        "description": [
+          "Точка в координатах области представления.",
+          "Point in viewport coordinates."
+        ],
+        "members": {
+          "x": [
+            "Горизонтальная координата в логических пунктах.",
+            "Horizontal coordinate in logical points."
+          ],
+          "y": [
+            "Вертикальная координата в логических пунктах.",
+            "Vertical coordinate in logical points."
+          ]
+        }
+      }
+    },
+    "calls": {
+      "currentUiViewport": {
+        "returns": [
+          "Размер текущего окна или предпросмотра. Вне такого контекста возвращает `null`. Чтение при построении представления отслеживает изменения размеров.",
+          "Current window or preview metrics. Returns `null` outside that context. Reading during view construction tracks resizes."
+        ]
+      },
+      "withUiViewport": {
+        "returns": [
+          "Возвращает результат `body` и восстанавливает предыдущий контекст.",
+          "Returns the result of `body` and restores the enclosing context."
+        ],
+        "params": {
+          "viewport": [
+            "Размер, масштаб и оформление области для вложенного представления.",
+            "Size, scale and appearance for the nested viewport."
+          ],
+          "body": [
+            "Построение компонента или измерение в заданной области.",
+            "Build or measure a component in the supplied viewport."
+          ]
+        }
+      },
+      "currentUiAppearance": {
+        "returns": [
+          "Оформление текущего окна. Без контекста возвращает `UiAppearance.Unknown`.",
+          "Current window appearance. Returns `UiAppearance.Unknown` without a viewport."
+        ]
+      },
+      "isCompactLayout": {
+        "returns": [
+          "`true`, если ширина окна строго меньше порога. При неизвестной ширине возвращает `false`.",
+          "`true` when the viewport is strictly narrower than the threshold. Returns `false` for an unknown viewport."
+        ],
+        "params": {
+          "breakpoint": [
+            "Порог в логических пунктах. Без аргумента используется `currentTheme().layout.compactBelow`.",
+            "Threshold in logical points. Omit it to use `currentTheme().layout.compactBelow`."
+          ]
+        }
+      },
+      "isDesktopLayout": {
+        "returns": [
+          "`true` для настольной платформы при некомпактной раскладке. Узкое настольное окно даёт `false`.",
+          "`true` for desktop targets outside compact layout. A narrow desktop window returns `false`."
+        ]
+      },
+      "pagePadding": {
+        "returns": [
+          "Отступ текущей темы в пунктах. Для компактной ширины используется `compactPagePadding`, для остальных размеров `pagePadding`.",
+          "Page inset in points from the current theme. Uses `compactPagePadding` at compact widths and `pagePadding` otherwise."
+        ]
+      },
+      "withScrollScope": {
+        "returns": [
+          "Возвращает результат `body` и восстанавливает предыдущий контекст.",
+          "Returns the result of `body` and restores the enclosing context."
+        ],
+        "params": {
+          "owner": [
+            "Ключ владельца позиции. Используйте ключ записи истории, чтобы два посещения одного адреса сохраняли разные смещения.",
+            "Position owner key. Use a history entry ID so visits to one URL remember different offsets."
+          ],
+          "body": [
+            "Построение прокручиваемых элементов с изолированной памятью позиции.",
+            "Build scroll views with independent position history."
+          ]
+        }
+      },
+      "currentTheme": {
+        "returns": [
+          "Тема ближайшего провайдера или стандартная тема. Для локальной правки измените полученную копию и передайте её в `withTheme`.",
+          "Nearest provided theme or the default. For a local edit, adjust the returned copy and pass it to `withTheme`."
+        ]
+      },
+      "ThemeProvider.render": {
+        "returns": [
+          "Строит дочерний узел в контексте указанной темы. В JSX достаточно обернуть содержимое в `ThemeProvider`.",
+          "Builds the child node under the supplied theme. In JSX, wrap the content in `ThemeProvider`."
+        ]
+      },
+      "withTheme": {
+        "returns": [
+          "Возвращает результат `body` и восстанавливает предыдущий контекст.",
+          "Returns the result of `body` and restores the enclosing context."
+        ],
+        "params": {
+          "theme": [
+            "Полная тема для вложенной части дерева, включая типографику, движение и интервалы.",
+            "Complete theme for the subtree including typography, motion and spacing."
+          ],
+          "body": [
+            "Постройте узлы внутри этой функции, чтобы они прочитали новые значения.",
+            "Build nodes inside this function so they read the new values."
+          ]
+        }
+      },
+      "withUiColors": {
+        "returns": [
+          "Возвращает результат `body` и восстанавливает предыдущий контекст.",
+          "Returns the result of `body` and restores the enclosing context."
+        ],
+        "params": {
+          "colors": [
+            "Локальная палитра поверх текущей темы. Для размеров и шрифтов используйте `withTheme`.",
+            "Local palette layered over the current theme. Use `withTheme` to change sizes and fonts."
+          ],
+          "body": [
+            "Построение элементов, использующих палитру.",
+            "Build controls that use this palette."
+          ]
+        }
+      },
+      "withUiTextScale": {
+        "returns": [
+          "Возвращает результат `body` и восстанавливает предыдущий контекст.",
+          "Returns the result of `body` and restores the enclosing context."
+        ],
+        "params": {
+          "scale": [
+            "Локальный множитель от `0.5` до `4` включительно. Иные значения дают `1`. Вложенный вызов заменяет предыдущий локальный множитель.",
+            "Local multiplier in `0.5` through `4` inclusive. Other inputs use `1`. A nested call replaces the prior local multiplier."
+          ],
+          "body": [
+            "Построение элементов с базовыми размерами текста.",
+            "Build controls using base text sizes."
+          ]
+        }
+      },
+      "uiTextSize": {
+        "returns": [
+          "Размер для собственного рисования с учётом масштаба темы и локального масштаба. `Text` и `Button` выполняют этот расчёт сами.",
+          "Size for custom drawing with both theme and local scales applied. `Text` and `Button` already do this calculation."
+        ],
+        "params": {
+          "size": [
+            "Базовый размер текста до применения масштаба темы и локального масштаба.",
+            "Base text size before theme and local text scaling."
+          ]
+        }
+      },
+      "prefersReducedMotion": {
+        "returns": [
+          "Текущая настройка уменьшения движения. Для эффекта в контексте темы учитывайте также `theme.motion.reduced`.",
+          "Current reduced-motion preference. For themed effects also account for `theme.motion.reduced`."
+        ]
+      },
+      "uiKey": {
+        "returns": [
+          "Устойчивый числовой ключ, совпадающий с ключом JSX для той же строки. Передайте его в `dispatch` или `requestFocus`.",
+          "Stable numeric key matching JSX for the same string. Pass it to `dispatch` or `requestFocus`."
+        ],
+        "params": {
+          "value": [
+            "Точная строка из `key`, например `settings/alerts`.",
+            "Exact `key` string, for example `settings/alerts`."
+          ]
+        }
+      },
+      "jsxKey": {
+        "returns": [
+          "Для строки возвращает `uiKey`, числовой ключ оставляет без изменений.",
+          "Returns `uiKey` for a string and leaves a numeric key unchanged."
+        ],
+        "params": {
+          "value": [
+            "Строковый или числовой идентификатор узла.",
+            "String or numeric node identifier."
+          ]
+        }
+      },
+      "dispatch": {
+        "returns": [
+          "`Ok(true)` после вызова действия. `Ok(false)` при отсутствии действия. Для проверки результата прочитайте модель.",
+          "`Ok(true)` after invoking an action. `Ok(false)` when no action is available. Read the model to verify the effect."
+        ],
+        "errors": [
+          "Нулевой, слишком большой или повторяющийся ключ даёт `Err` до вызова обработчика.",
+          "Zero, out-of-range or duplicate keys return `Err` before the handler runs."
+        ],
+        "params": {
+          "node": [
+            "Корень проверяемого дерева. Для теста графическое окно не требуется.",
+            "Root of the tree under test. No window is required."
+          ],
+          "key": [
+            "Уникальный ключ от `1` до `2⁶³ − 1`. Для строк используйте `uiKey`.",
+            "Unique key from `1` through `2⁶³ − 1`. Use `uiKey` for strings."
+          ]
+        }
+      },
+      "requestFocus": {
+        "returns": [
+          "`Ok(true)` при принятом запросе. `Ok(false)` означает, что фокус не был предоставлен.",
+          "`Ok(true)` for an accepted request. `Ok(false)` means focus was not granted."
+        ],
+        "errors": [
+          "Ошибка при ключе от `2⁶³`, отсутствии нужной функции хоста или активного окна.",
+          "Fails for keys at or above `2⁶³`, a missing host capability or no active window."
+        ],
+        "params": {
+          "key": [
+            "Числовой ключ уже видимого элемента. При закрытии диалога используйте ключ возврата из `FocusTrapStack.pop`.",
+            "Numeric key of a visible control. On dialog dismissal, use the return key from `FocusTrapStack.pop`."
+          ]
+        }
+      },
+      "jsxNode": {
+        "purpose": [
+          "Вызывается компилятором для JSX. В прикладном коде поместите выражение в фигурные скобки.",
+          "Called by the compiler for JSX. In application code place the expression in braces."
+        ],
+        "returns": [
+          "Узел с зависимостями его выражения.",
+          "Node with the expression’s dependencies."
+        ],
+        "params": {
+          "evaluate": [
+            "Построение узла.",
+            "Build one node."
+          ]
+        }
+      },
+      "jsxComponent": {
+        "purpose": [
+          "Вызывается компилятором для JSX. В прикладном коде поместите выражение в фигурные скобки.",
+          "Called by the compiler for JSX. In application code place the expression in braces."
+        ],
+        "returns": [
+          "Узел с зависимостями пользовательского компонента.",
+          "Node tracking a custom component’s dependencies."
+        ],
+        "params": {
+          "evaluate": [
+            "Вызов функции компонента с её текущими свойствами.",
+            "Call the component with its current props."
+          ]
+        }
+      },
+      "jsxValue": {
+        "purpose": [
+          "Вызывается компилятором для JSX. В прикладном коде поместите выражение в фигурные скобки.",
+          "Called by the compiler for JSX. In application code place the expression in braces."
+        ],
+        "returns": [
+          "Текущее значение реактивного выражения свойства.",
+          "Current value of a reactive property expression."
+        ],
+        "params": {
+          "evaluate": [
+            "Чистое чтение свойства без изменения модели.",
+            "Read the property without mutating the model."
+          ]
+        }
+      },
+      "jsxPaint": {
+        "purpose": [
+          "Вызывается компилятором для JSX. В прикладном коде поместите выражение в фигурные скобки.",
+          "Called by the compiler for JSX. In application code place the expression in braces."
+        ],
+        "returns": [
+          "Значение цвета с зависимостями от данных для отрисовки.",
+          "Color with tracked paint dependencies."
+        ],
+        "params": {
+          "evaluate": [
+            "Вычисление цвета `0xAARRGGBB`.",
+            "Compute a `0xAARRGGBB` color."
+          ]
+        }
+      },
+      "jsxItems": {
+        "purpose": [
+          "Вызывается компилятором для JSX. В прикладном коде поместите выражение в фигурные скобки.",
+          "Called by the compiler for JSX. In application code place the expression in braces."
+        ],
+        "returns": [
+          "Массив дочерних узлов с отслеживаемыми зависимостями.",
+          "Child node array with tracked dependencies."
+        ],
+        "params": {
+          "evaluate": [
+            "Построение группы `Node[]`.",
+            "Build a `Node[]` group."
+          ]
+        }
+      },
+      "jsxWhen": {
+        "returns": [
+          "`null` в скрытой ветке. Видимая ветка вычисляется лениво, поэтому закрытая часть дерева не читает свои зависимости.",
+          "`null` for a hidden branch. Lazy evaluation keeps the hidden subtree from reading its dependencies."
+        ],
+        "params": {
+          "visible": [
+            "Условие показа дочернего элемента.",
+            "Condition for showing a child."
+          ],
+          "evaluate": [
+            "Построение узла при выполнении условия.",
+            "Build the node when the condition holds."
+          ]
+        }
+      },
+      "UiTouchPan.begin": {
+        "returns": [
+          "Начальное состояние одного касания. Сохраните его до отпускания или отмены.",
+          "Initial state of one touch. Keep it through release or cancellation."
+        ],
+        "params": {
+          "x": [
+            "Горизонтальная координата в логических пунктах.",
+            "Horizontal coordinate in logical points."
+          ],
+          "y": [
+            "Вертикальная координата в логических пунктах.",
+            "Vertical coordinate in logical points."
+          ]
+        }
+      },
+      "UiTouchPan.active": {
+        "returns": [
+          "`true` после выбора оси при перемещении на 6 пунктов или дальше.",
+          "`true` after axis lock at a distance of 6 points or more."
+        ]
+      },
+      "UiTouchPan.drag": {
+        "returns": [
+          "До порога 6 пунктов возвращает нулевой сдвиг. Первый шаг учитывает путь от начала. Дальше возвращает приращение вдоль выбранной оси. При равенстве осей выбирается вертикальная.",
+          "Returns zero movement below 6 points. The first step includes travel from the start. Later steps use deltas on the locked axis. Ties lock vertically."
+        ],
+        "params": {
+          "x": [
+            "Горизонтальная координата в логических пунктах.",
+            "Horizontal coordinate in logical points."
+          ],
+          "y": [
+            "Вертикальная координата в логических пунктах.",
+            "Vertical coordinate in logical points."
+          ]
+        }
+      },
+      "UiTouchPan.tap": {
+        "returns": [
+          "`true`, если ось ещё не выбрана и точка отпускания ближе 6 пунктов к началу. После начала перетаскивания касание отменено.",
+          "`true` if no axis is locked and the release is less than 6 points from the start. A drag cancels the tap."
+        ],
+        "params": {
+          "x": [
+            "Горизонтальная координата в логических пунктах.",
+            "Horizontal coordinate in logical points."
+          ],
+          "y": [
+            "Вертикальная координата в логических пунктах.",
+            "Vertical coordinate in logical points."
+          ]
+        }
+      },
+      "ComponentStyle.resolve": {
+        "returns": [
+          "Значения для текущей темы, окна, варианта и состояния. Без аргументов использует базовые правила.",
+          "Values for the current theme, viewport, variant and state. With no arguments uses base rules."
+        ],
+        "params": {
+          "variant": [
+            "Имя набора правил из `variants`. Пустая строка оставляет базовый вариант.",
+            "Rule set name from `variants`. An empty string keeps the base variant."
+          ],
+          "sizeVariant": [
+            "Имя размера из `sizes`. Его можно сочетать с `variant`.",
+            "Size name from `sizes`. It can be combined with `variant`."
+          ],
+          "state": [
+            "Активные признаки контрола для выбора правил, например `pressed`.",
+            "Active control flags for rule selection, such as `pressed`."
+          ]
+        }
+      },
+      "StyleValues.number": {
+        "returns": [
+          "Число из подходящего правила с наибольшим приоритетом. При равенстве побеждает последнее.",
+          "Numeric value from the highest-priority matching rule. The last rule wins ties."
+        ],
+        "params": {
+          "key": [
+            "Имя свойства стиля.",
+            "Style property name."
+          ],
+          "fallback": [
+            "Значение без подходящего правила. По умолчанию `0.0`.",
+            "Value when no rule matches. Defaults to `0.0`."
+          ]
+        }
+      },
+      "StyleValues.color": {
+        "returns": [
+          "Цвет как `u32`. Число за пределами диапазона даёт резервный цвет.",
+          "Color as `u32`. An out-of-range value uses the fallback."
+        ],
+        "params": {
+          "key": [
+            "Имя свойства стиля.",
+            "Style property name."
+          ],
+          "fallback": [
+            "Значение без подходящего правила. По умолчанию `0`.",
+            "Value when no rule matches. Defaults to `0`."
+          ]
+        }
+      },
+      "StyleValues.flag": {
+        "returns": [
+          "`true` для ненулевого значения правила, `false` для нуля.",
+          "`true` for a nonzero rule value, `false` for zero."
+        ],
+        "params": {
+          "key": [
+            "Имя свойства стиля.",
+            "Style property name."
+          ],
+          "fallback": [
+            "Значение без подходящего правила. По умолчанию `false`.",
+            "Value when no rule matches. Defaults to `false`."
+          ]
+        }
+      },
+      "StyleState.rank": {
+        "returns": [
+          "`0` для базового правила, положительный приоритет для активного состояния и `-1` при отсутствии совпадения.",
+          "`0` for a base rule, a positive priority for a matching state, and `-1` otherwise."
+        ],
+        "params": {
+          "state": [
+            "Имя состояния, например `hover`, или пустая строка.",
+            "State name such as `hover`, or the empty string."
+          ]
+        }
+      },
+      "Text.render": {
+        "returns": [
+          "Создаёт `Node.Text`, забирая значение компонента. В JSX вызов выполняется автоматически.",
+          "Consumes the component to build `Node.Text`. JSX calls this automatically."
+        ]
+      },
+      "Button.render": {
+        "returns": [
+          "Создаёт `Node.Button`, забирая значение компонента. В JSX вызов выполняется автоматически.",
+          "Consumes the component to build `Node.Button`. JSX calls this automatically."
+        ]
+      },
+      "TextInput.render": {
+        "returns": [
+          "Создаёт `Node.TextInput`, забирая значение компонента. В JSX вызов выполняется автоматически.",
+          "Consumes the component to build `Node.TextInput`. JSX calls this automatically."
+        ]
+      },
+      "Column.render": {
+        "returns": [
+          "Создаёт `Node.Column`, забирая значение компонента. В JSX вызов выполняется автоматически.",
+          "Consumes the component to build `Node.Column`. JSX calls this automatically."
+        ]
+      },
+      "Row.render": {
+        "returns": [
+          "Создаёт `Node.Row`, забирая значение компонента. В JSX вызов выполняется автоматически.",
+          "Consumes the component to build `Node.Row`. JSX calls this automatically."
+        ]
+      },
+      "RichText.render": {
+        "returns": [
+          "Создаёт `Node.RichText`, забирая значение компонента. В JSX вызов выполняется автоматически.",
+          "Consumes the component to build `Node.RichText`. JSX calls this automatically."
+        ]
+      },
+      "Icon.render": {
+        "returns": [
+          "Создаёт `Node.Icon`, забирая значение компонента. В JSX вызов выполняется автоматически.",
+          "Consumes the component to build `Node.Icon`. JSX calls this automatically."
+        ]
+      },
+      "Scroll.render": {
+        "returns": [
+          "Создаёт `Node.Scroll`, забирая значение компонента. В JSX вызов выполняется автоматически.",
+          "Consumes the component to build `Node.Scroll`. JSX calls this automatically."
+        ]
+      },
+      "Custom.render": {
+        "returns": [
+          "Создаёт `Node.Custom`, забирая значение компонента. В JSX вызов выполняется автоматически.",
+          "Consumes the component to build `Node.Custom`. JSX calls this automatically."
+        ]
+      },
+      "Checkbox.render": {
+        "returns": [
+          "Создаёт `Node.Checkbox`, забирая значение компонента. В JSX вызов выполняется автоматически.",
+          "Consumes the component to build `Node.Checkbox`. JSX calls this automatically."
+        ]
+      },
+      "Popup.render": {
+        "returns": [
+          "Создаёт `Node.Popup`, забирая значение компонента. В JSX вызов выполняется автоматически.",
+          "Consumes the component to build `Node.Popup`. JSX calls this automatically."
+        ]
+      },
+      "Dialog.render": {
+        "returns": [
+          "Создаёт `Node.Dialog`, забирая значение компонента. В JSX вызов выполняется автоматически.",
+          "Consumes the component to build `Node.Dialog`. JSX calls this automatically."
+        ]
+      },
+      "Tabs.render": {
+        "returns": [
+          "Создаёт `Node.Tabs`, забирая значение компонента. В JSX вызов выполняется автоматически.",
+          "Consumes the component to build `Node.Tabs`. JSX calls this automatically."
+        ]
+      },
+      "Slider.render": {
+        "returns": [
+          "Создаёт `Node.Slider`, забирая значение компонента. В JSX вызов выполняется автоматически.",
+          "Consumes the component to build `Node.Slider`. JSX calls this automatically."
+        ]
+      },
+      "ThemeSpacing.points": {
+        "returns": [
+          "Число пунктов по формуле `size × (unit ?? 8) / 8`. При `unit = 12` исходные 16 превращаются в 24.",
+          "Point count from `size × (unit ?? 8) / 8`. With `unit = 12`, a base of 16 becomes 24."
+        ],
+        "params": {
+          "size": [
+            "Расстояние в базовой сетке с шагом 8.",
+            "Distance on the base eight-point grid."
+          ]
+        }
+      },
+      "ThemeSpacing.marginOr": {
+        "returns": [
+          "Переданный отступ либо отступ текущей группы для `null`. Явный ноль сохраняется.",
+          "Supplied margin or the group’s own margin for `null`. Explicit zero is preserved."
+        ],
+        "params": {
+          "value": [
+            "Отступ компонента числом или по сторонам.",
+            "Uniform or per-edge component margin."
+          ]
+        }
+      },
+      "ThemeMotion.duration": {
+        "returns": [
+          "Целое число миллисекунд с учётом масштаба. Неположительная длительность или уменьшенное движение дают `0`.",
+          "Whole milliseconds after scaling. A nonpositive duration or reduced motion yields `0`."
+        ],
+        "params": {
+          "milliseconds": [
+            "Исходная длительность эффекта в миллисекундах.",
+            "Original effect duration in milliseconds."
+          ]
+        }
+      },
+      "Theme.resolve": {
+        "returns": [
+          "Цвет выбранной роли в формате `0xAARRGGBB`.",
+          "Color for the selected role in `0xAARRGGBB` format."
+        ],
+        "params": {
+          "token": [
+            "Роль из `ThemeToken`, например `Accent`.",
+            "Role from `ThemeToken`, such as `Accent`."
+          ]
+        }
+      },
+      "Theme.resolveNamed": {
+        "returns": [
+          "Цвет по имени, например `accent`.",
+          "Color for a name such as `accent`."
+        ],
+        "errors": [
+          "Неизвестное имя возвращает `Err`.",
+          "An unknown name returns `Err`."
+        ],
+        "params": {
+          "name": [
+            "Имя роли, как в `themeTokenName`.",
+            "Role name as returned by `themeTokenName`."
+          ]
+        }
+      },
+      "Theme.resolveNamedOr": {
+        "returns": [
+          "Цвет темы или запасной цвет для неизвестной роли.",
+          "Theme color or a fallback for unknown roles."
+        ],
+        "params": {
+          "name": [
+            "Имя роли, как в `themeTokenName`.",
+            "Role name as returned by `themeTokenName`."
+          ],
+          "fallback": [
+            "Цвет, если роль отсутствует.",
+            "Color to use for an absent role."
+          ]
+        }
+      },
+      "Theme.kitTokens": {
+        "returns": [
+          "Набор параметров UI Kit, собранный из текущего объекта темы.",
+          "UI Kit settings derived from this theme object."
+        ]
+      },
+      "Theme.checkContrast": {
+        "returns": [
+          "Измерение одной прошедшей пары цветов с фактическим и требуемым контрастом.",
+          "A passing color pair’s measured and required contrast."
+        ],
+        "errors": [
+          "Недостаточный контраст и недопустимый минимум дают `ThemeContrastFailure`.",
+          "Insufficient contrast or an invalid minimum yields `ThemeContrastFailure`."
+        ],
+        "params": {
+          "foreground": [
+            "Роль переднего плана, например `Text`.",
+            "Foreground role, such as `Text`."
+          ],
+          "background": [
+            "Роль фона, например `Surface`.",
+            "Background role, such as `Surface`."
+          ],
+          "minimum": [
+            "Минимальное отношение от `1` до `21` включительно.",
+            "Minimum ratio from `1` through `21` inclusive."
+          ]
+        }
+      },
+      "Theme.auditContrast": {
+        "returns": [
+          "Отчёт по восьми встроенным сочетаниям. Проверьте `passed()` или получите проблемные пары через `failures()`.",
+          "Report covering eight built-in combinations. Inspect `passed()` or list offending pairs with `failures()`."
+        ],
+        "errors": [
+          "Недопустимые пороги возвращают `Err`. Нарушения контраста попадают в успешный результат проверки.",
+          "Invalid thresholds return `Err`. Contrast violations are included in the successful audit result."
+        ],
+        "params": {
+          "policy": [
+            "Пороги для текста и графики. Начните со `standardContrastPolicy()`.",
+            "Thresholds for text and graphics. Start with `standardContrastPolicy()`."
+          ]
+        }
+      },
+      "UiMotion.render": {
+        "returns": [
+          "Узел с описанием эффектов и настройками движения текущей темы. JSX вызывает этот метод автоматически.",
+          "Node carrying the effects and current theme motion settings. JSX calls this automatically."
+        ]
+      },
+      "SharedTransitionBoundary.render": {
+        "returns": [
+          "Узел с границей перехода. Внутри неё элементы сопоставляются по `tag`.",
+          "A transition boundary node. Elements inside are paired by `tag`."
+        ]
+      },
+      "SharedElement.render": {
+        "returns": [
+          "Узел с меткой, настройками перехода и параметрами движения текущей темы.",
+          "A node with its tag, transition settings and the current theme’s motion preferences."
+        ]
+      },
+      "sharedTransitionBoundary": {
+        "returns": [
+          "Оборачивает готовое представление в границу для локального перехода.",
+          "Wraps an existing view in a local transition boundary."
+        ],
+        "params": {
+          "id": [
+            "Текущий вариант представления.",
+            "Current view state."
+          ],
+          "scope": [
+            "Группа сопоставления элементов.",
+            "Element matching group."
+          ],
+          "view": [
+            "Уже построенное дерево.",
+            "Previously built tree."
+          ]
+        }
+      },
+      "SharedUiNode.child": {
+        "returns": [
+          "Возвращает дочернее представление для чтения или обхода дерева.",
+          "Returns the child view for inspection or tree traversal."
+        ]
+      },
+      "SharedUiNode.mapChild": {
+        "returns": [
+          "Новый узел с преобразованным содержимым и сохранённой обёрткой.",
+          "A new node retaining the wrapper around transformed content."
+        ],
+        "errors": [
+          "Ошибка преобразования передаётся вызывающему коду.",
+          "Transformation failures propagate to the caller."
+        ],
+        "params": {
+          "body": [
+            "Преобразование дочернего представления.",
+            "Child view transformation."
+          ]
+        }
+      }
+    }
+  },
+  "std/ui/theme": {
+    "calls": {
+      "currentTheme": {
+        "returns": [
+          "Тема ближайшего провайдера или стандартная тема. Для локальной правки измените полученную копию и передайте её в `withTheme`.",
+          "Nearest provided theme or the default. For a local edit, adjust the returned copy and pass it to `withTheme`."
+        ]
+      },
+      "withTheme": {
+        "returns": [
+          "Возвращает результат `body` и восстанавливает предыдущий контекст.",
+          "Returns the result of `body` and restores the enclosing context."
+        ],
+        "params": {
+          "theme": [
+            "Полная тема для вложенной части дерева, включая типографику, движение и интервалы.",
+            "Complete theme for the subtree including typography, motion and spacing."
+          ],
+          "body": [
+            "Постройте узлы внутри этой функции, чтобы они прочитали новые значения.",
+            "Build nodes inside this function so they read the new values."
+          ]
+        }
+      },
+      "ThemeSpacing.points": {
+        "returns": [
+          "Число пунктов по формуле `size × (unit ?? 8) / 8`. При `unit = 12` исходные 16 превращаются в 24.",
+          "Point count from `size × (unit ?? 8) / 8`. With `unit = 12`, a base of 16 becomes 24."
+        ],
+        "params": {
+          "size": [
+            "Расстояние в базовой сетке с шагом 8.",
+            "Distance on the base eight-point grid."
+          ]
+        }
+      },
+      "ThemeSpacing.marginOr": {
+        "returns": [
+          "Переданный отступ либо отступ текущей группы для `null`. Явный ноль сохраняется.",
+          "Supplied margin or the group’s own margin for `null`. Explicit zero is preserved."
+        ],
+        "params": {
+          "value": [
+            "Отступ компонента числом или по сторонам.",
+            "Uniform or per-edge component margin."
+          ]
+        }
+      },
+      "ThemeMotion.duration": {
+        "returns": [
+          "Целое число миллисекунд с учётом масштаба. Неположительная длительность или уменьшенное движение дают `0`.",
+          "Whole milliseconds after scaling. A nonpositive duration or reduced motion yields `0`."
+        ],
+        "params": {
+          "milliseconds": [
+            "Исходная длительность эффекта в миллисекундах.",
+            "Original effect duration in milliseconds."
+          ]
+        }
+      },
+      "Theme.resolve": {
+        "returns": [
+          "Цвет выбранной роли в формате `0xAARRGGBB`.",
+          "Color for the selected role in `0xAARRGGBB` format."
+        ],
+        "params": {
+          "token": [
+            "Роль из `ThemeToken`, например `Accent`.",
+            "Role from `ThemeToken`, such as `Accent`."
+          ]
+        }
+      },
+      "Theme.resolveNamed": {
+        "returns": [
+          "Цвет по имени, например `accent`.",
+          "Color for a name such as `accent`."
+        ],
+        "errors": [
+          "Неизвестное имя возвращает `Err`.",
+          "An unknown name returns `Err`."
+        ],
+        "params": {
+          "name": [
+            "Имя роли, как в `themeTokenName`.",
+            "Role name as returned by `themeTokenName`."
+          ]
+        }
+      },
+      "Theme.resolveNamedOr": {
+        "returns": [
+          "Цвет темы или запасной цвет для неизвестной роли.",
+          "Theme color or a fallback for unknown roles."
+        ],
+        "params": {
+          "name": [
+            "Имя роли, как в `themeTokenName`.",
+            "Role name as returned by `themeTokenName`."
+          ],
+          "fallback": [
+            "Цвет, если роль отсутствует.",
+            "Color to use for an absent role."
+          ]
+        }
+      },
+      "Theme.kitTokens": {
+        "returns": [
+          "Набор параметров UI Kit, собранный из текущего объекта темы.",
+          "UI Kit settings derived from this theme object."
+        ]
+      },
+      "Theme.checkContrast": {
+        "returns": [
+          "Измерение одной прошедшей пары цветов с фактическим и требуемым контрастом.",
+          "A passing color pair’s measured and required contrast."
+        ],
+        "errors": [
+          "Недостаточный контраст и недопустимый минимум дают `ThemeContrastFailure`.",
+          "Insufficient contrast or an invalid minimum yields `ThemeContrastFailure`."
+        ],
+        "params": {
+          "foreground": [
+            "Роль переднего плана, например `Text`.",
+            "Foreground role, such as `Text`."
+          ],
+          "background": [
+            "Роль фона, например `Surface`.",
+            "Background role, such as `Surface`."
+          ],
+          "minimum": [
+            "Минимальное отношение от `1` до `21` включительно.",
+            "Minimum ratio from `1` through `21` inclusive."
+          ]
+        }
+      },
+      "Theme.auditContrast": {
+        "returns": [
+          "Отчёт по восьми встроенным сочетаниям. Проверьте `passed()` или получите проблемные пары через `failures()`.",
+          "Report covering eight built-in combinations. Inspect `passed()` or list offending pairs with `failures()`."
+        ],
+        "errors": [
+          "Недопустимые пороги возвращают `Err`. Нарушения контраста попадают в успешный результат проверки.",
+          "Invalid thresholds return `Err`. Contrast violations are included in the successful audit result."
+        ],
+        "params": {
+          "policy": [
+            "Пороги для текста и графики. Начните со `standardContrastPolicy()`.",
+            "Thresholds for text and graphics. Start with `standardContrastPolicy()`."
+          ]
+        }
+      }
+    },
+    "types": {
+      "Theme": {
+        "description": [
+          "Оформление ветки интерфейса. Цвета задаются в формате `0xAARRGGBB`, размеры в логических пунктах. В `std/ui/theme` можно сравнивать контраст и переопределять группы.",
+          "Visual settings for a subtree. Colors use `0xAARRGGBB` and dimensions use logical points. Use `std/ui/theme` for contrast checks and group overrides."
+        ],
+        "members": {
+          "background": [
+            "Фон окна или страницы.",
+            "Window or page background."
+          ],
+          "surface": [
+            "Фон панелей и карточек.",
+            "Panel and card surface."
+          ],
+          "text": [
+            "Основной текст на поверхности.",
+            "Primary text on a surface."
+          ],
+          "accent": [
+            "Цвет основного действия и выделенных элементов.",
+            "Primary actions and highlighted elements."
+          ],
+          "danger": [
+            "Ошибки и опасные действия.",
+            "Errors and destructive actions."
+          ],
+          "success": [
+            "Подтверждение успешной операции.",
+            "Positive confirmation."
+          ],
+          "warning": [
+            "Предупреждения, требующие внимания.",
+            "Warnings requiring attention."
+          ],
+          "border": [
+            "Контуры и разделители.",
+            "Outlines and dividers."
+          ],
+          "focus": [
+            "Индикатор фокуса.",
+            "Focus indicator."
+          ],
+          "actionText": [
+            "Подпись на фоне основного действия.",
+            "Label on a primary action."
+          ],
+          "muted": [
+            "Вторичные подписи и подсказки.",
+            "Secondary labels and hints."
+          ],
+          "inputBackground": [
+            "Фон редактора.",
+            "Editor background."
+          ],
+          "disabled": [
+            "Недоступные элементы.",
+            "Disabled controls."
+          ],
+          "overlay": [
+            "Затемнение за модальным слоем.",
+            "Backdrop behind a modal layer."
+          ],
+          "selection": [
+            "Выделенный текстовый диапазон.",
+            "Text selection highlight."
+          ],
+          "layout": [
+            "Порог компактной раскладки и отступы страницы.",
+            "Compact breakpoint and page padding."
+          ],
+          "spacing": [
+            "Базовые интервалы и отступы.",
+            "Base spacing and insets."
+          ],
+          "typography": [
+            "Шрифты, размеры, интервалы и масштаб текста.",
+            "Font families, sizes, spacing and scale."
+          ],
+          "shape": [
+            "Общие скругления, контуры и высота поверхности.",
+            "Shared corners, outlines and elevation."
+          ],
+          "motion": [
+            "Ограничение движения и длительности эффектов.",
+            "Motion preference and duration scaling."
+          ],
+          "button": [
+            "Переопределения для кнопок.",
+            "Button overrides."
+          ],
+          "input": [
+            "Переопределения для полей ввода.",
+            "Input overrides."
+          ],
+          "panel": [
+            "Переопределения для панелей и диалогов.",
+            "Panel and dialog overrides."
+          ]
+        }
+      },
+      "ThemeSpacing": {
+        "description": [
+          "Единица сетки и отступы по умолчанию для вложенных элементов.",
+          "Grid unit and default spacing for descendants."
+        ],
+        "members": {
+          "padding": [
+            "Внутренний отступ от края до содержимого в пунктах.",
+            "Space in points between the edge and the content."
+          ],
+          "gap": [
+            "Расстояние между соседними элементами в пунктах.",
+            "Spacing between neighboring items in points."
+          ],
+          "margin": [
+            "Внешний отступ в пунктах. Задайте одно число для всех сторон или `UiInsets` для каждой стороны.",
+            "Outer space in points. Use one number for all sides or `UiInsets` for individual edges."
+          ],
+          "unit": [
+            "Размер восьми базовых пунктов. При `null` используется `8`.",
+            "Size of eight base points. `null` uses `8`."
+          ]
+        }
+      },
+      "ThemeTypography": {
+        "description": [
+          "Базовая типографика до применения масштаба пользователя.",
+          "Typography defaults before user scaling."
+        ],
+        "members": {
+          "font": [
+            "Семейство шрифта. Для кода и чисел фиксированной ширины подходит `Font.Mono`.",
+            "Font family. Use `Font.Mono` for code and fixed-width numbers."
+          ],
+          "label": [
+            "Размер подписей элементов управления.",
+            "Control label size."
+          ],
+          "fontWeight": [
+            "Целое значение от `100` до `900`. Доступные начертания зависят от шрифта.",
+            "An integer from `100` to `900`. Available weights depend on the font."
+          ],
+          "letterSpacing": [
+            "Дополнительный интервал между буквами в пунктах. Масштабируется вместе с текстом.",
+            "Additional letter spacing in points. Scales with the text."
+          ],
+          "lineHeight": [
+            "Минимальная высота строки в пунктах. Ноль сохраняет естественные метрики шрифта.",
+            "Minimum line height in points. Zero follows the font’s natural metrics."
+          ],
+          "bold": [
+            "При весе `400` поднимает его до `700`. Для обычного начертания под жирной темой задайте `false`.",
+            "Promotes weight `400` to `700`. Set to `false` for regular text under a bold theme."
+          ],
+          "italic": [
+            "Запрашивает курсивное начертание.",
+            "Requests an italic face."
+          ],
+          "monospace": [
+            "Семейство для моноширинного текста.",
+            "Family for monospaced text."
+          ],
+          "body": [
+            "Размер основного текста.",
+            "Body text size."
+          ],
+          "heading": [
+            "Размер заголовков.",
+            "Heading size."
+          ],
+          "caption": [
+            "Размер пояснений.",
+            "Caption size."
+          ],
+          "scale": [
+            "Общий множитель текста от `0.5` до `4`. Значение вне диапазона заменяется на `1`.",
+            "Global text multiplier from `0.5` to `4`. Values outside the range use `1`."
+          ]
+        }
+      },
+      "ThemeShape": {
+        "description": [
+          "Форма компонентов, которые наследуют параметры темы.",
+          "Shape defaults for controls inheriting theme properties."
+        ],
+        "members": {
+          "radius": [
+            "Радиус скругления углов в пунктах.",
+            "Corner radius in points."
+          ],
+          "borderWidth": [
+            "Толщина контура в пунктах. Ноль убирает контур.",
+            "Outline thickness in points. Zero hides the outline."
+          ],
+          "focusWidth": [
+            "Толщина индикатора фокуса в пунктах.",
+            "Focus indicator thickness in points."
+          ],
+          "elevation": [
+            "Высота поверхности для оформления слоёв.",
+            "Surface elevation for layered styling."
+          ]
+        }
+      },
+      "ThemeLayout": {
+        "description": [
+          "Правила адаптации страницы по ширине области просмотра.",
+          "Page adaptation rules based on viewport width."
+        ],
+        "members": {
+          "compactBelow": [
+            "Включать компактную раскладку строго ниже этой ширины.",
+            "Use compact layout strictly below this width."
+          ],
+          "compactPagePadding": [
+            "Отступ страницы при компактной раскладке.",
+            "Compact page inset."
+          ],
+          "pagePadding": [
+            "Отступ страницы в остальных случаях.",
+            "Page inset at other widths."
+          ]
+        }
+      },
+      "ThemeMotion": {
+        "description": [
+          "Общая настройка движения для вложенных переходов.",
+          "Motion settings for nested transitions."
+        ],
+        "members": {
+          "scale": [
+            "Доля исходной длительности от `0` до `1`. Вне диапазона используется `1`.",
+            "Fraction of original duration from `0` to `1`. Values outside that interval use `1`."
+          ],
+          "reduced": [
+            "При `true` метод `duration` возвращает ноль.",
+            "When `true`, `duration` returns zero."
+          ]
+        }
+      },
+      "ThemeButtonStyle": {
+        "description": [
+          "Параметры кнопок. При `null` применяется значение общей темы или стандартное значение компонента.",
+          "Button overrides. `null` falls back to the shared theme or control default."
+        ],
+        "members": {
+          "background": [
+            "Цвет фона в формате `0xAARRGGBB`.",
+            "Background color in `0xAARRGGBB` format."
+          ],
+          "color": [
+            "Цвет текста в формате `0xAARRGGBB`.",
+            "Text color in `0xAARRGGBB` format."
+          ],
+          "padding": [
+            "Внутренний отступ от края до содержимого в пунктах.",
+            "Space in points between the edge and the content."
+          ],
+          "margin": [
+            "Внешний отступ в пунктах. Задайте одно число для всех сторон или `UiInsets` для каждой стороны.",
+            "Outer space in points. Use one number for all sides or `UiInsets` for individual edges."
+          ],
+          "radius": [
+            "Радиус скругления углов в пунктах.",
+            "Corner radius in points."
+          ],
+          "size": [
+            "Базовый размер текста до применения масштаба темы и локального масштаба.",
+            "Base text size before theme and local text scaling."
+          ],
+          "font": [
+            "Семейство шрифта. Для кода и чисел фиксированной ширины подходит `Font.Mono`.",
+            "Font family. Use `Font.Mono` for code and fixed-width numbers."
+          ]
+        }
+      },
+      "ThemeInputStyle": {
+        "description": [
+          "Параметры текстового ввода. Оставьте `null` для наследования по умолчанию.",
+          "Text input overrides. Leave values at `null` for default inheritance."
+        ],
+        "members": {
+          "background": [
+            "Цвет фона в формате `0xAARRGGBB`.",
+            "Background color in `0xAARRGGBB` format."
+          ],
+          "color": [
+            "Цвет текста в формате `0xAARRGGBB`.",
+            "Text color in `0xAARRGGBB` format."
+          ],
+          "padding": [
+            "Внутренний отступ от края до содержимого в пунктах.",
+            "Space in points between the edge and the content."
+          ],
+          "margin": [
+            "Внешний отступ в пунктах. Задайте одно число для всех сторон или `UiInsets` для каждой стороны.",
+            "Outer space in points. Use one number for all sides or `UiInsets` for individual edges."
+          ],
+          "radius": [
+            "Радиус скругления углов в пунктах.",
+            "Corner radius in points."
+          ],
+          "size": [
+            "Базовый размер текста до применения масштаба темы и локального масштаба.",
+            "Base text size before theme and local text scaling."
+          ]
+        }
+      },
+      "ThemePanelStyle": {
+        "description": [
+          "Параметры панелей и диалогов. Отступы от окна и от содержимого задаются отдельно.",
+          "Panel and dialog overrides. Window and content insets are independent."
+        ],
+        "members": {
+          "background": [
+            "Цвет фона в формате `0xAARRGGBB`.",
+            "Background color in `0xAARRGGBB` format."
+          ],
+          "border": [
+            "Цвет контура в формате `0xAARRGGBB`.",
+            "Outline color in `0xAARRGGBB` format."
+          ],
+          "borderWidth": [
+            "Толщина контура в пунктах. Ноль убирает контур.",
+            "Outline thickness in points. Zero hides the outline."
+          ],
+          "padding": [
+            "Внутренний отступ от края до содержимого в пунктах.",
+            "Space in points between the edge and the content."
+          ],
+          "margin": [
+            "Внешний отступ в пунктах. Задайте одно число для всех сторон или `UiInsets` для каждой стороны.",
+            "Outer space in points. Use one number for all sides or `UiInsets` for individual edges."
+          ],
+          "radius": [
+            "Радиус скругления углов в пунктах.",
+            "Corner radius in points."
+          ],
+          "gap": [
+            "Расстояние между соседними элементами в пунктах.",
+            "Spacing between neighboring items in points."
+          ],
+          "windowMargin": [
+            "Расстояние от панели до границы окна в пунктах.",
+            "Gap between panel and window edge in points."
+          ]
+        }
+      },
+      "UiMargin": {
+        "description": [
+          "Одинаковый отступ числом или разные стороны через `UiInsets`.",
+          "Uniform margin as a number or individual edges via `UiInsets`."
+        ]
+      },
+      "UiInsets": {
+        "description": [
+          "Четыре независимых отступа в логических пунктах.",
+          "Four independent insets in logical points."
+        ],
+        "members": {
+          "top": [
+            "Сверху.",
+            "Top."
+          ],
+          "bottom": [
+            "Снизу.",
+            "Bottom."
+          ],
+          "left": [
+            "Слева.",
+            "Left."
+          ],
+          "right": [
+            "Справа.",
+            "Right."
+          ]
+        }
+      }
+    }
+  }
+}
