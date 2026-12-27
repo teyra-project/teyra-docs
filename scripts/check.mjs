@@ -6,7 +6,7 @@ import { apiHref, readCatalog, referenceRoutes, variantId, parameterNames } from
 import { prepare } from './sdk/render-calls.mjs';
 import { kindOf } from './sdk/render-types.mjs';
 import { libraries } from './sdk/libraries.mjs';
-import { readScenarios } from './sdk/recipes.mjs';
+import { moduleCases, readScenarios } from './sdk/recipes.mjs';
 import { find } from './sdk/assets/search.mjs';
 import { isFunction } from './sdk/call-examples.mjs';
 
@@ -161,7 +161,12 @@ for (const canonical of expected) {
     fragments.set(resolve(dist, path, 'index.html'), anchors);
     assert(anchors.size === ids.length, 'Duplicate API anchor in ' + canonical);
     assert(search.every(([, , anchor]) => anchors.has(anchor)), 'Missing API anchor in ' + canonical);
-    for (const task of scenarios.byModule.get(module.path) ?? []) {
+    const cases = moduleCases(scenarios, module);
+    for (const task of cases.related) {
+      const url = apiHref(locale, ...task.module.split('/')) + '#' + task.id;
+      assert(body.includes('href="' + url + '"'), 'Missing example link ' + url + ' from ' + path);
+    }
+    for (const task of cases.primary) {
       assert(anchors.has(task.id), 'Missing scenario in ' + canonical + '#' + task.id);
       assert(body.indexOf('id="' + task.id + '"') < body.indexOf('id="api"'), 'Usage must precede API in ' + canonical);
     }

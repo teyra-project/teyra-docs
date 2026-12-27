@@ -123,3 +123,11 @@ p { margin: 10px 0 14px; }
 .sdk-cards .syntax-rule .api-types > div { border-top: 1px solid var(--border); }
 .sdk-cards .syntax-rule .api-types { margin-bottom: 3px; }
 .sdk-cards .asset-link { font-size: 14px; }
+
+.more-programs { margin-top: 22px; }
+.more-programs summary { color: var(--text); font-size: 15px; font-weight: 550; }
+.more-programs summary span { font: 12px var(--sdk-mono); color: var(--muted); margin-left: 5px; }
+.more-programs ul { max-height: 55dvh; overflow-y: auto; align-items: stretch; overscroll-behavior: contain; }
+.more-programs li { justify-content: space-between; }
+.more-programs a { font-weight: 500; }
+.sdk-cards .more-programs small { font-size: 12px; }

@@ -10,7 +10,7 @@ import { groupFor, guideFor } from './groups.mjs';
 
 import { prepare, renderCall, escape, id, codeBlock, sourceLocation, inline } from './render-calls.mjs';
 import { explainIssue } from './preview-issues.mjs';
-import { readScenarios, language, taskIndex } from './recipes.mjs';
+import { readScenarios, language, taskIndex, moduleCases } from './recipes.mjs';
 import { kindOf, membersOf, memberId, renderType } from './render-types.mjs';
 import { scenario, scenarioIndex, relatedCases, targetTags } from './render-scenarios.mjs';
 import { importFor, isFunction, callKey, parameterNames } from './call-examples.mjs';
@@ -228,7 +228,7 @@ function childList(locale, path, context, open = false) {
   const pinned = (shortcuts[path] ?? []).map(child => path + '/' + child).filter(name => children.includes(name));
   const entry = name => {
     const node = context.tree.nodes.get(name);
-    const first = context.scenarios?.byModule.get(name)?.[0];
+    const first = context.scenarios?.byModule.get(name)?.[0] ?? context.scenarios?.byImport?.get(name)?.[0];
     const summary = context.scenarios?.contracts.get(name)?.intro;
     const label = node.syntax ? (ru ? 'Синтаксис · ' : 'Syntax · ') + node.syntax.name :
       language(first?.question ?? summary, locale) ?? (node.package
@@ -280,11 +280,26 @@ function directoryPage(locale, path, context) {
     otherGuides(locale, path, context) + childList(locale, path, context, true) + cases + '</div>', intro ?? path + ' · SDK');
 }
 
+function linkedPrograms(locale, related) {
+  if (!related.length) return '';
+  const ru = locale === 'ru';
+  const links = related.map(r => '<li><a href="' + apiHref(locale, ...r.module.split('/')) + '#' + r.id + '">' +
+    inline(language(r.question, locale)) + '</a><small>' + r.symbols.map(escape).join(', ') + '</small></li>');
+  const filter = links.length > 8 ? '<label hidden class="local-search"><input type="search" data-program-search placeholder="' +
+    (ru ? 'Название примера или импорт' : 'Example title or import') + '" aria-label="' +
+    (ru ? 'Поиск в других примерах' : 'Search other examples') + '"></label>' +
+    '<p class="muted" data-no-programs hidden>' + (ru ? 'Нет совпадений' : 'No matches') + '</p>' : '';
+  return '<details class="library-examples more-programs"><summary>' +
+    (ru ? 'Другие примеры с этой библиотекой' : 'More examples using this library') + ' <span>' +
+    links.length + '</span></summary>' + filter + '<ul>' + links.join('') + '</ul></details>';
+}
+
 export function renderModule(locale, module, catalog, context) {
   const copy = text[locale], ru = locale === 'ru';
   const langIndex = ru ? 0 : 1;
   const contracts = context.scenarios?.contracts.get(module.path);
-  const cases = context.scenarios?.byModule.get(module.path) ?? [];
+  const { primary: cases, related } = moduleCases(context.scenarios, module);
+  const relatedPrograms = linkedPrograms(locale, related);
   const kindGroups = new Map(), callbacks = [];
   const names = new Set(module.api.map(item => item.name));
   const link = name => names.has(name) ? '#' + id(name) : undefined;
@@ -351,6 +366,7 @@ ${cases.length ? '<a href="#usage">' + usage + '</a>' : ''}
 </div>
 ${children}${otherGuides(locale, module.path, context, route.join('/'))}
 ${cases.length ? '<div data-scenarios><h2 id="usage">' + usage + '</h2>' + cases.map(r => scenario(locale, r, link)).join('') + '</div>' : ''}
+${relatedPrograms}
 <div data-declarations>
 <h2 id="api">API</h2>
 ${sample ? '<div class="import-block">' + codeBlock(sample, locale, copy.import) + '</div>' : ''}

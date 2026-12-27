@@ -99,6 +99,21 @@ document.addEventListener('keydown', event => {
   search.select();
 });
 
+for (const search of document.querySelectorAll('[data-program-search]')) {
+  const box = search.closest('details');
+  const rows = [...box.querySelectorAll('li')].map(el => [el, el.textContent.toLowerCase()]);
+  const empty = box.querySelector('[data-no-programs]');
+  search.parentElement.hidden = false;
+  search.addEventListener('input', () => {
+    const words = search.value.trim().toLowerCase().split(/\s+/);
+    let count = 0;
+    for (const [el, label] of rows) {
+      el.hidden = !words.every(word => label.includes(word));
+      if (!el.hidden) count++;
+    }
+    empty.hidden = !!count;
+  });
+}
 activateCards(document);
 const appearance = document.querySelector('[data-theme]');
 appearance.hidden = false;

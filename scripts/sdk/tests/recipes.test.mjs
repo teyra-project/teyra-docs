@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { readScenarios, sourceFor, scenarioImports } from '../recipes.mjs';
+import { readScenarios, sourceFor, scenarioImports, moduleCases } from '../recipes.mjs';
 
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), 'teyra-case-'));
@@ -66,4 +66,20 @@ test('associate the imported name through aliases and companion files, including
   assert.deepEqual([...imports.keys()], ['std/demo', 'std/ui/styles/animation']);
   assert.deepEqual([...imports.get('std/demo')], ['a', 'b']);
   assert.deepEqual([...imports.get('std/ui/styles/animation')], ['animation']);
+});
+
+test('keep one workflow for a secondary module and point to the other source when a task already exists', () => {
+  const one = { module: 'std/from', symbols: ['create'], id: 'use-once',
+    imports: new Map([['std/to', new Set(['value', 'notAnExport'])]]) };
+  const module = { path: 'std/to', api: [{ name: 'value' }] };
+  const scenarios = { byImport: new Map([['std/to', [one]]]), byModule: new Map() };
+  const { primary, related } = moduleCases(scenarios, module);
+  assert.deepEqual(primary[0].symbols, ['value']);
+  assert.deepEqual(one.symbols, ['create']);
+  assert.equal(related.length, 0);
+  const local = { id: 'use-other' };
+  scenarios.byModule.set('std/to', [local]);
+  const next = moduleCases(scenarios, module);
+  assert.deepEqual(next.primary, [local]);
+  assert.equal(next.related[0].id, 'use-once');
 });

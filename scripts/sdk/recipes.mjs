@@ -165,3 +165,24 @@ export function taskIndex(scenarios) {
   return scenarios.all.map(({ module, question, symbols, guide, id, main, platforms }) =>
     ({ module, question, symbols, guide, id, main, platforms }));
 }
+
+// Keep the original task on its primary page. Pages for additional imports
+// can point to it without maintaining several diverging copies of a program.
+export function moduleCases(scenarios, module) {
+  const direct = scenarios?.byModule.get(module.path) ?? [];
+  const names = new Set(module.api.map(i => i.name));
+  const ids = new Set(direct.map(r => r.id));
+  const linked = [];
+  for (const record of scenarios?.byImport?.get(module.path) ?? []) {
+    if (record.module === module.path || ids.has(record.id)) continue;
+    const symbols = [...record.imports.get(module.path)].filter(name => names.has(name));
+    if (!symbols.length) continue;
+    linked.push({ ...record, symbols });
+  }
+  // Prefer examples that use more than a single incidental import and run
+  // on both compilers. The original page keeps its authored reading order.
+  linked.sort((a, b) => Number(a.main) - Number(b.main) || b.symbols.length - a.symbols.length ||
+    a.imports.size - b.imports.size || a.code.length - b.code.length);
+  const primary = direct.length ? direct : linked.slice(0, 1);
+  return { primary, related: linked.slice(direct.length ? 0 : 1) };
+}
