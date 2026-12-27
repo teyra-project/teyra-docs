@@ -13,6 +13,7 @@
     "check:examples": "node scripts/check-examples.mjs",
     "check:llama": "node scripts/check-llama-example.mjs",
     "check:media": "node scripts/check-media-example.mjs",
+    "check:wasi": "node scripts/check-wasi-example.mjs",
     "check:public": "node scripts/check-public.mjs",
     "check:api": "node scripts/sdk/check-reference.mjs",
     "lookup:api": "node scripts/sdk/lookup.mjs",

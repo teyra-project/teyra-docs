@@ -30,6 +30,16 @@ For a new library or task, work in this order.
 
 Run `TEYRA="$MAIN" node scripts/check-examples.mjs <filename>` and repeat with `TEYRA="$PREVIEW"` and `--preview` for shared examples. Run the offline site checks above. They validate both languages, the links from guides to code, target availability, search results by import path and the typed declarations. Passing these checks does not establish that hardware, system permissions or an external service are available.
 
+### Run the random badge example on WASI
+
+Use a compiler that includes the WASI ownership fix (`ef73e21a`) and a WASI SDK with Clang, wasm-ld and wasi-libc. Set `WASI_SDK_PATH` to its installation directory and `CANDIDATE` to the compiler executable.
+
+~~~sh
+TEYRA="$CANDIDATE" TEYRA_CLANG="$WASI_SDK_PATH/bin/clang" pnpm run check:wasi
+~~~
+
+This optional test builds the actual `std/random` example for `wasm32-wasip1` in both development and production modes. It checks all four colors, errors from the random source and stdout, and a draw with the system random source. `check:examples` verifies types in the WASI branch. Earlier compilers can pass that check and still fail to emit the module.
+
 ## Look up an SDK declaration offline
 
 Search the saved SDK data without building the site or running Teyra. Use `module#name` for an exact export, a module path for its declarations, or a free query for names, signatures and descriptions. Preserve case when names differ only in capitalization. For example, `std/bytes#byteParts` selects the function and `std/bytes#ByteParts` selects the struct. Quote queries that contain spaces or parentheses.
