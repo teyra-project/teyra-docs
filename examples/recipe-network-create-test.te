@@ -1,0 +1,32 @@
+import { App } from "std/app";
+import { clone } from "std/memory";
+import { Schema } from "std/schema";
+import { expect } from "std/testing";
+
+@derive(Schema)
+struct Draft {
+    title: string;
+}
+
+@derive(Schema)
+struct Note {
+    id: int;
+    title: string;
+}
+
+test "the client and the route agree on both types" {
+    const app = App.make("notes").postJson<Draft, Note>(
+        "/notes",
+        (_ctx, draft) => Ok(new Note { id: 7, title: clone(&draft.title) })
+    );
+    const api = app.client("http://localhost:8080")?;
+    const draft = new Draft { title: "Orbit" };
+    const saved = match api.post<Draft, Note>("/notes", &draft) {
+        Ok(note) => note,
+        Err(error) => panic(error.message),
+    };
+
+    expect(saved.id).toBe(7);
+    expect(saved.title).toBe("Orbit");
+    expect(api.post<Draft, int>("/notes", &draft)).toBeErr();
+}

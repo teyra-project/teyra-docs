@@ -1,0 +1,32 @@
+import { clone } from "std/memory";
+import { ServerEvent } from "std/net";
+import { messagePool, on } from "std/net/messages";
+import { event, reaction, store } from "std/reactivity";
+import { expect } from "std/testing";
+
+test "detach the old stream before connecting a new one" {
+    const incoming = event<ServerEvent>();
+    const counts = event<int>();
+    const inbox = messagePool([on("count", counts)]);
+    const total = store(0);
+    const update = reaction(counts, n => {
+        total.value += n;
+    });
+
+    const detach = inbox.listen(incoming.readonly())?;
+    const item = new ServerEvent { event: "count", data: "2", id: "42" };
+    incoming.emitResult(clone(&item))?;
+    expect(total.value).toBe(2);
+
+    detach();
+    incoming.emitResult(clone(&item))?;
+    expect(total.value).toBe(2);
+
+    const next = event<ServerEvent>();
+    const stop = inbox.listen(next.readonly())?;
+    next.emitResult(item)?;
+    expect(total.value).toBe(4);
+
+    stop();
+    update.stop();
+}

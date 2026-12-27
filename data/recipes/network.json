@@ -1,0 +1,295 @@
+[
+  {
+    "module": "std/app",
+    "symbols": [
+      "App.make",
+      "App.getPathQuery",
+      "App.dispatch",
+      "App.client",
+      "Client.get"
+    ],
+    "question": [
+      "Как проверить идентификатор в пути и необязательный параметр запроса?",
+      "How do I validate a path ID and an optional query parameter?"
+    ],
+    "answer": [
+      "Опишите `id` и `lines` разными структурами. В схеме запроса задайте `lines = 3`. Сначала отправьте сырые запросы через `dispatch`, затем вызовите маршрут типизированным клиентом без `lines`.",
+      "Use separate structs for `id` and `lines`. Give `lines` a default of `3` in the query schema. Send raw requests through `dispatch` first, then call the route through the typed client with `lines` omitted."
+    ],
+    "file": "typed-server-test.te",
+    "expect": [
+      "`/notes/5?lines=4` возвращает число `4` в поле `lines`, а `/notes/5` получает значение `3`. Нечисловые параметры и лишнее поле `extra` дают `400`.",
+      "`/notes/5?lines=4` returns `4` in `lines`. Omitting the query sets `lines` to `3`. Non-numeric values and an unexpected `extra` field produce `400`."
+    ],
+    "guide": "network/server"
+  },
+  {
+    "module": "std/app",
+    "symbols": [
+      "App.make",
+      "App.postJson",
+      "App.client",
+      "Client.post"
+    ],
+    "question": [
+      "Как проверить POST с разными типами запроса и ответа без запуска сервера?",
+      "How do I test a POST with different request and response types without starting a server?"
+    ],
+    "answer": [
+      "Зарегистрируйте `postJson<Draft, Note>`, затем создайте клиент через `app.client`. Он обращается к зарегистрированному маршруту внутри процесса. Поменяйте ожидаемый тип ответа на `int`, чтобы проверить несовпадение схем.",
+      "Register `postJson<Draft, Note>`, then call `app.client`. It invokes the registered route in the same process. Change the expected response type to `int` to test a schema mismatch."
+    ],
+    "file": "recipe-network-create-test.te",
+    "expect": [
+      "Обработчик присваивает заметке номер `7` и сохраняет заголовок `Orbit`. Вызов с результатом `int` возвращает `Err`. Тест не занимает порт `8080`.",
+      "The handler assigns ID `7` and preserves the title `Orbit`. Expecting `int` returns `Err`. The test never binds port `8080`."
+    ],
+    "guide": "network/server"
+  },
+  {
+    "module": "std/app",
+    "symbols": [
+      "App.routePath",
+      "App.docs",
+      "App.dispatch"
+    ],
+    "question": [
+      "Как держать описание OpenAPI и путь обработчика в одном месте?",
+      "How do I keep a route path and its OpenAPI description together?"
+    ],
+    "answer": [
+      "Объявите `read` в блоке `routes` и передайте `api.spec` вместе с именем операции в `routePath`. Включите `docs` и проверьте документ тем же `dispatch`, которым тестировали URL заметки.",
+      "Declare `read` in a `routes` block and pass `api.spec` and the operation name to `routePath`. Enable `docs` and use the same `dispatch` helper to test both the note URL and its API document."
+    ],
+    "file": "main/declared-routes-test.te",
+    "expect": [
+      "Путь `/notes/42` возвращает `42`, некорректный идентификатор даёт `400`, а `/openapi.json` содержит шаблон пути и описание `Find a note`.",
+      "`/notes/42` returns `42`, a malformed ID yields `400`, and `/openapi.json` includes the route template and the summary `Find a note`."
+    ],
+    "guide": "network/server"
+  },
+  {
+    "module": "std/net",
+    "symbols": [
+      "Request.get",
+      "fetchHttps",
+      "Response.ok"
+    ],
+    "question": [
+      "Как отличить ошибку сети от HTTP-ответа с ошибкой?",
+      "How do I tell a network failure from an HTTP error response?"
+    ],
+    "answer": [
+      "Передайте HTTPS-адрес в `Request.get`, дождитесь `fetchHttps` и проверьте `ok()` внутри ветки `Ok`. Для запуска этого примера нужен доступ к `example.com`.",
+      "Build an HTTPS request with `Request.get`, await `fetchHttps`, then check `ok()` in the `Ok` branch. Running this example requires access to `example.com`."
+    ],
+    "file": "fetch.te",
+    "expect": [
+      "Программа печатает статус и завершается с кодом `0` для `2xx` или `1` для других статусов. Если запрос не удался, она печатает сообщение и возвращает `2`.",
+      "The program prints the status and exits with `0` for a `2xx` response or `1` for another status. A request failure prints the error and exits with `2`."
+    ],
+    "guide": "network/fetch"
+  },
+  {
+    "module": "std/net",
+    "symbols": [
+      "Request.json",
+      "Request.withHeader",
+      "Response.ok",
+      "Response.header"
+    ],
+    "question": [
+      "Где взять задержку перед повторной отправкой при статусе 429?",
+      "Where can I read the retry delay after a 429 response?"
+    ],
+    "answer": [
+      "Передайте готовый JSON в `Request.json` и добавьте `Accept`. В тесте подставьте ответ с `Retry-After` и извлеките строку через `header`. Здесь сервер передал число секунд. Перед планированием повтора проверьте формат значения.",
+      "Pass serialized JSON to `Request.json` and add `Accept`. Supply a test response with `Retry-After` and read the raw string through `header`. This server sent seconds. Check the value format before scheduling a retry."
+    ],
+    "file": "recipe-network-headers-test.te",
+    "expect": [
+      "Для `429` метод `ok()` возвращает `false`. Поиск `retry-after` находит строку `30` независимо от регистра, отсутствующий `Location` даёт `null`.",
+      "For `429`, `ok()` returns `false`. Looking up `retry-after` finds the string `30` regardless of case, and an absent `Location` returns `null`."
+    ],
+    "guide": "network/fetch"
+  },
+  {
+    "module": "std/net/fetch",
+    "symbols": [
+      "createClient",
+      "HttpClient.get",
+      "HttpClient.send",
+      "HttpClient.request",
+      "Response.ok"
+    ],
+    "question": [
+      "Что выбрать, если для одного экрана 404 означает пустой результат?",
+      "How can one screen treat a 404 as an empty result?"
+    ],
+    "answer": [
+      "Для обычного чтения JSON используйте `get<Note>`. Вызовите `send`, если нужен исходный статус. В `request` передайте функцию, которая решает, как ваш экран интерпретирует ответ. Здесь она проверяет только успех запроса.",
+      "Use `get<Note>` for a regular JSON response. Use `send` to inspect the original status. Pass a decoder to `request` to decide what the response means to the screen. Here the decoder checks only whether the request succeeded."
+    ],
+    "file": "main/http-client-test.te",
+    "expect": [
+      "Первая заметка имеет заголовок `Orbit`. Для второй `send` сохраняет статус `404`, `get` возвращает `Err`, а декодер в `request` выдаёт `Ok(false)`.",
+      "The first note has the title `Orbit`. For the second, `send` preserves `404`, `get` returns `Err`, and the decoder in `request` produces `Ok(false)`."
+    ],
+    "guide": "network/fetch"
+  },
+  {
+    "module": "std/net/fetch",
+    "symbols": [
+      "createClient",
+      "HttpClient.post"
+    ],
+    "question": [
+      "Как отправить черновик и получить от сервера только его номер?",
+      "How do I submit a draft and receive just its assigned ID?"
+    ],
+    "answer": [
+      "Укажите отдельные схемы `Draft` и `Receipt` в `post`. Подставной транспорт проверяет адрес, путь, метод и сериализованное тело, затем имитирует ответ `201`.",
+      "Give `post` separate `Draft` and `Receipt` schemas. The test transport checks the origin, path, method and serialized body, then simulates a `201` response."
+    ],
+    "file": "main/recipe-network-save-test.te",
+    "expect": [
+      "Клиент убирает завершающий слеш у базового адреса. В теле запроса уходит только `title`, а результат доступен как `saved.id` со значением `7`.",
+      "The client strips the trailing slash from the base URL. Only `title` goes into the request body. The caller reads `7` through `saved.id`."
+    ],
+    "guide": "network/fetch"
+  },
+  {
+    "module": "std/net/fetch",
+    "symbols": [
+      "HttpClient.request",
+      "HttpClient.delete",
+      "createClient"
+    ],
+    "question": [
+      "Как удалить запись, если сервер отвечает 204 без JSON?",
+      "How do I delete a record when the server returns 204 with no JSON?"
+    ],
+    "answer": [
+      "Вызовите `request` с методом `DELETE`. В декодере сопоставьте `204` с успешным удалением и `404` с уже отсутствующей записью. Для других статусов верните ошибку.",
+      "Call `request` with the `DELETE` method. In the decoder, map `204` to a successful deletion and `404` to an already absent record. Return an error for other statuses."
+    ],
+    "file": "main/recipe-network-delete-test.te",
+    "expect": [
+      "Первое удаление возвращает `true`, отсутствующая запись даёт `false`. `delete<bool>` с тем же ответом `204` завершается ошибкой, так как пустое тело нельзя разобрать как JSON.",
+      "The first deletion returns `true`, a missing record returns `false`. `delete<bool>` fails on the same `204` because its empty body cannot be parsed as JSON."
+    ],
+    "guide": "network/fetch"
+  },
+  {
+    "module": "std/net/websocket",
+    "symbols": [
+      "connectWebSocketAsync",
+      "AsyncWebSocketClient.startReceiving",
+      "AsyncWebSocketClient.abort"
+    ],
+    "question": [
+      "Как слушать WebSocket и освободить подписку при выходе?",
+      "How do I listen to a WebSocket and clean up when I leave?"
+    ],
+    "answer": [
+      "Вызовите `listen` с адресом своего сервера. Подпишитесь на `received` до запуска `startReceiving()`. Сохраните функцию отписки и вызовите её вместе с `abort` в `defer`, чтобы очистка прошла и при ошибке чтения.",
+      "Call `listen` with your server URL. Subscribe to `received` before `startReceiving()`. Keep the unsubscribe function and call it alongside `abort` in `defer` so a read error also triggers cleanup."
+    ],
+    "file": "websocket.te",
+    "expect": [
+      "Каждое сообщение печатает `Received a message`. Функция остаётся активной до закрытия соединения или ошибки. Само подключение не завершает ожидание `startReceiving()`.",
+      "Each message prints `Received a message`. The function stays active until the connection closes or fails. Establishing the connection alone does not complete the `startReceiving()` future."
+    ],
+    "guide": "network/websocket"
+  },
+  {
+    "module": "std/net/websocket",
+    "symbols": [
+      "FrameDecoder.make",
+      "FrameDecoder.feed",
+      "FrameDecoder.next",
+      "FrameDecoder.finish",
+      "encodeFrame"
+    ],
+    "question": [
+      "Что делать, если первый фрагмент чтения содержит только один байт кадра?",
+      "What if the first read contains only one byte of a frame?"
+    ],
+    "answer": [
+      "Храните один `FrameDecoder` между чтениями. После каждого `feed` вызывайте `next` до `null`. Вызов `finish` в середине кадра здесь специально проверяет, как обнаружить обрыв потока.",
+      "Keep one `FrameDecoder` between reads. After each `feed`, call `next` until it returns `null`. The test deliberately calls `finish` mid-frame to show how to detect an interrupted stream."
+    ],
+    "file": "websocket-frame-test.te",
+    "expect": [
+      "После первого байта `next` возвращает `null`, а `finish` сообщает о неполном кадре. После остальных байтов декодер выдаёт `Hi`, и проверка конца потока проходит.",
+      "After one byte, `next` returns `null` and `finish` reports an incomplete frame. After the remaining bytes arrive the decoder yields `Hi` and the end-of-stream check passes."
+    ],
+    "guide": "network/websocket"
+  },
+  {
+    "module": "std/net/websocket",
+    "symbols": [
+      "newFragmentAssembler",
+      "FragmentAssembler.accept"
+    ],
+    "question": [
+      "Как собрать сообщение из нескольких кадров, если между ними пришёл Ping?",
+      "How do I reassemble a message when a Ping arrives between frames?"
+    ],
+    "answer": [
+      "Передавайте декодированные кадры одному сборщику. Контрольный кадр не меняет накопленные данные. Ответ на `Ping` обрабатывайте отдельно, если пишете собственный транспорт.",
+      "Feed the decoded frames to the same assembler. A control frame leaves the buffered data intact. Handle the reply to `Ping` separately if you implement your own transport."
+    ],
+    "file": "recipe-network-fragments-test.te",
+    "expect": [
+      "Кадры `Hel` и `Ping` дают `null`. Завершающий `Continuation` с `lo` выдаёт сообщение `Hello`. Повторный `Continuation` без начала сообщения даёт `Err`.",
+      "Both `Hel` and `Ping` yield `null`. A final `Continuation` carrying `lo` produces `Hello`. Another continuation without a new message start returns `Err`."
+    ],
+    "guide": "network/websocket"
+  },
+  {
+    "module": "std/net/messages",
+    "symbols": [
+      "messagePool",
+      "on",
+      "when",
+      "MessagePool.dispatch"
+    ],
+    "question": [
+      "Как разослать одно сообщение в несколько событий и пережить неверные данные?",
+      "How do I route one message to multiple events and recover from malformed data?"
+    ],
+    "answer": [
+      "Зарегистрируйте `on` для всех публикаций и `when` для закреплённых. Подпишитесь на `failed`, чтобы учитывать ошибки схемы. Отправьте повреждённый пакет, затем две корректные публикации.",
+      "Register `on` for all posts and `when` for pinned posts. Subscribe to `failed` to count schema errors. Dispatch a malformed payload followed by two valid posts."
+    ],
+    "file": "main/message-pool-test.te",
+    "expect": [
+      "Одна ошибка попадает в `failed`. Последняя публикация имеет заголовок `Sun`, а закреплённой остаётся `Moon`. Пул продолжает работать после ошибки.",
+      "One error reaches `failed`. The latest post is `Sun`, the pinned post remains `Moon`, and the pool continues processing after the error."
+    ],
+    "guide": "network/websocket"
+  },
+  {
+    "module": "std/net/messages",
+    "symbols": [
+      "messagePool",
+      "on",
+      "MessagePool.listen"
+    ],
+    "question": [
+      "Как переподключить поток SSE без двойной обработки событий?",
+      "How do I reconnect an SSE stream without processing events twice?"
+    ],
+    "answer": [
+      "Отделите правила обработки от источника данных. Сохраните функцию, которую вернул `listen`, и вызовите её перед привязкой того же пула к следующему источнику. В тесте два события имитируют два соединения.",
+      "Keep the routing rules separate from the data source. Save the function returned by `listen` and call it before connecting the same pool to the next source. Two event sources simulate two connections."
+    ],
+    "file": "main/recipe-network-detach-test.te",
+    "expect": [
+      "Первый пакет поднимает счётчик до `2`. После отписки старый источник больше его не меняет. Пакет нового источника увеличивает итог до `4`.",
+      "The first packet raises the total to `2`. After detachment, the old source has no effect. A packet from the new source brings the total to `4`."
+    ],
+    "guide": "network/websocket"
+  }
+]

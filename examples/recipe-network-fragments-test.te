@@ -1,0 +1,20 @@
+import { Frame, Message, Opcode, newFragmentAssembler } from "std/net/websocket";
+import { expect } from "std/testing";
+import { fromUtf8, utf8 } from "std/text";
+
+test "a ping between fragments leaves the message intact" {
+    let parts = newFragmentAssembler();
+    const start = new Frame { fin: false, opcode: Opcode.Text, payload: utf8("Hel")? };
+    const ping = new Frame { fin: true, opcode: Opcode.Ping, payload: [] };
+    const end = new Frame { fin: true, opcode: Opcode.Continuation, payload: utf8("lo")? };
+
+    expect(parts.accept(&start)? == null).toBeTrue();
+    expect(parts.accept(&ping)? == null).toBeTrue();
+    const message = match parts.accept(&end)? {
+        value: Message => value,
+        null => panic("Missing message"),
+    };
+
+    expect(fromUtf8(&message.payload)?).toBe("Hello");
+    expect(parts.accept(&end)).toBeErr();
+}

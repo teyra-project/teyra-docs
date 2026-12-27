@@ -1,0 +1,21 @@
+import { Header, Request, Response } from "std/net";
+import { expect } from "std/testing";
+
+test "the server asks a background upload to wait" {
+    const request = Request.json("POST", "https://notes.example/notes", "{\"title\":\"Orbit\"}")
+        .withHeader("Accept", "application/json");
+
+    expect(request.headers[0].value).toBe("application/json");
+    expect(request.headers[1].name).toBe("Accept");
+
+    const reply = new Response {
+        status: 429,
+        headers: [new Header { name: "Retry-After", value: "30" }],
+        body: "",
+    };
+
+    expect(reply.ok()).toBeFalse();
+    const delay = reply.status == 429 ? reply.header("retry-after") : null;
+    expect(delay ?? "none").toBe("30");
+    expect(reply.header("Location") == null).toBeTrue();
+}

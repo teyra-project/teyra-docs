@@ -1,0 +1,36 @@
+import { ClientRequest, Response, createClient } from "std/net/fetch";
+import { Schema } from "std/schema";
+import { Future } from "std/tasks";
+import { expect } from "std/testing";
+
+@derive(Schema)
+struct Draft {
+    title: string;
+}
+
+@derive(Schema)
+struct Receipt {
+    id: int;
+}
+
+fn save(request: ClientRequest): Future<Result<Response, string>> {
+    expect(request.baseUrl).toBe("https://notes.example");
+    expect(request.path).toBe("/notes");
+    expect(request.method).toBe("POST");
+    expect(request.body).toBe("{\"title\":\"Orbit\"}");
+
+    return Future<Result<Response, string>>.ready(Ok(new Response {
+        status: 201,
+        body: "{\"id\":7}",
+    }));
+}
+
+test "send a typed draft and read its new ID" {
+    const api = createClient({
+        baseUrl: () => "https://notes.example/",
+        transport: save,
+    });
+    const draft = new Draft { title: "Orbit" };
+    const saved = (await api.post<Draft, Receipt>("/notes", &draft))?;
+    expect(saved.id).toBe(7);
+}

@@ -1,0 +1,1504 @@
+{
+  "std/net": {
+    "calls": {
+      "Request.make": {
+        "returns": [
+          "Пустой запрос с указанным методом. Изначально `headers` пуст, а `body` равен `\"\"`.",
+          "An unsent request with the chosen method, an empty `headers` list and `body` set to `\"\"`."
+        ],
+        "params": {
+          "method": [
+            "HTTP-метод, например `GET` или `POST`.",
+            "HTTP method, such as `GET` or `POST`."
+          ],
+          "url": [
+            "Полный URL вместе со схемой и путём. Запрос уйдёт только после вызова транспорта.",
+            "A full URL including the scheme and path. Only a transport call sends the request."
+          ]
+        }
+      },
+      "Request.get": {
+        "returns": [
+          "Запрос `GET` без тела и дополнительных заголовков.",
+          "A `GET` request with no body or extra headers."
+        ],
+        "params": {
+          "url": [
+            "Полный URL вместе со схемой и путём. Запрос уйдёт только после вызова транспорта.",
+            "A full URL including the scheme and path. Only a transport call sends the request."
+          ]
+        }
+      },
+      "Request.json": {
+        "returns": [
+          "Устанавливает `Content-Type` в `application/json` и помещает переданную строку в `body`.",
+          "Sets `Content-Type` to `application/json` and stores the supplied string in `body`."
+        ],
+        "params": {
+          "method": [
+            "HTTP-метод, например `GET` или `POST`.",
+            "HTTP method, such as `GET` or `POST`."
+          ],
+          "url": [
+            "Полный URL вместе со схемой и путём. Запрос уйдёт только после вызова транспорта.",
+            "A full URL including the scheme and path. Only a transport call sends the request."
+          ],
+          "body": [
+            "Уже сериализованный JSON. Этот метод не проверяет синтаксис строки.",
+            "Already serialized JSON. The method does not validate its syntax."
+          ]
+        }
+      },
+      "Request.withHeader": {
+        "returns": [
+          "Принимает текущий запрос по перемещению и возвращает его с ещё одним заголовком. Существующие значения с тем же именем остаются в списке.",
+          "Consumes the request and returns it with one more header. Existing values with the same name stay in the list."
+        ],
+        "params": {
+          "name": [
+            "Имя нового заголовка, например `Accept`.",
+            "Name of the new header, such as `Accept`."
+          ],
+          "value": [
+            "Значение без имени заголовка и двоеточия.",
+            "Value without the header name or colon."
+          ]
+        }
+      },
+      "Response.ok": {
+        "returns": [
+          "Возвращает `true` для статусов от `200` до `299` включительно. Не проверяет содержимое тела.",
+          "Returns `true` for status codes `200` through `299` inclusive. It does not inspect the body."
+        ]
+      },
+      "Response.header": {
+        "returns": [
+          "Значение первого совпавшего заголовка или `null`, если он отсутствует.",
+          "The first matching header value, or `null` if the header is absent."
+        ],
+        "params": {
+          "name": [
+            "Имя заголовка. Поиск не зависит от регистра.",
+            "Header name to match, ignoring case."
+          ]
+        }
+      },
+      "fetch": {
+        "returns": [
+          "Полный ответ со статусом, заголовками и телом в UTF-8. Для статусов `4xx` и `5xx` проверяйте `response.ok()`.",
+          "A complete response with status, headers and a UTF-8 body. Check `response.ok()` for `4xx` and `5xx` statuses."
+        ],
+        "params": {
+          "request": [
+            "Запрос с адресом `http://`.",
+            "A request with an `http://` URL."
+          ]
+        },
+        "errors": [
+          "Неверная схема, ошибка обмена или тело, которое нельзя прочитать как UTF-8, дают `Err`. Для HTTPS вызовите `fetchHttps`.",
+          "An invalid URL scheme, transport failure or invalid UTF-8 body yields `Err`. Use `fetchHttps` for HTTPS."
+        ]
+      },
+      "fetchHttps": {
+        "returns": [
+          "Полный ответ со статусом, заголовками и телом в UTF-8. Для статусов `4xx` и `5xx` проверяйте `response.ok()`.",
+          "A complete response with status, headers and a UTF-8 body. Check `response.ok()` for `4xx` and `5xx` statuses."
+        ],
+        "params": {
+          "request": [
+            "Запрос с адресом `https://`.",
+            "A request with an `https://` URL."
+          ]
+        },
+        "errors": [
+          "Возвращает `Err` при неверной схеме, ошибке TLS, сбое обмена или декодирования тела. Перехода на обычный HTTP нет.",
+          "An invalid scheme, TLS failure, transport error or decoding failure returns `Err`. There is no fallback to plain HTTP."
+        ]
+      },
+      "eventStream": {
+        "returns": [
+          "Завершается с `Ok(null)` при завершении потока сервером. Чтобы прекратить чтение раньше, отмените возвращённый `Future`.",
+          "Resolves to `Ok(null)` when the server ends the stream. Cancel the returned `Future` to stop reading early."
+        ],
+        "params": {
+          "request": [
+            "Запрос с адресом `http://`.",
+            "A request with an `http://` URL."
+          ],
+          "onEvent": [
+            "Получает одно событие с полями `event`, `id` и `data`. Скопируйте данные, которые понадобятся после вызова.",
+            "Receives a single event with `event`, `id` and `data`. Copy anything you need beyond the callback."
+          ]
+        },
+        "errors": [
+          "Ошибка соединения или ответ, который нельзя читать как `text/event-stream`, завершает чтение с `Err`.",
+          "Connection errors and responses that cannot be read as `text/event-stream` end the read with `Err`."
+        ]
+      },
+      "eventStreamHttps": {
+        "returns": [
+          "Завершается с `Ok(null)` при завершении потока сервером. Чтобы прекратить чтение раньше, отмените возвращённый `Future`.",
+          "Resolves to `Ok(null)` when the server ends the stream. Cancel the returned `Future` to stop reading early."
+        ],
+        "params": {
+          "request": [
+            "Запрос с адресом `https://`.",
+            "A request with an `https://` URL."
+          ],
+          "onEvent": [
+            "Получает одно событие с полями `event`, `id` и `data`. Скопируйте данные, которые понадобятся после вызова.",
+            "Receives a single event with `event`, `id` and `data`. Copy anything you need beyond the callback."
+          ],
+          "onPayload": [
+            "В перегрузке с третьим аргументом получает число принятых байтов очередной порции. Границы порций и событий могут различаться.",
+            "In the three-argument overload, receives the byte count of each payload chunk. Chunk and event boundaries can differ."
+          ]
+        },
+        "errors": [
+          "Ошибка соединения или ответ, который нельзя читать как `text/event-stream`, завершает чтение с `Err`.",
+          "Connection errors and responses that cannot be read as `text/event-stream` end the read with `Err`."
+        ]
+      },
+      "ByteRequest.make": {
+        "returns": [
+          "Запрос с пустым массивом байтов в `body`. Подходит для двоичного формата, например изображения.",
+          "A request with an empty byte array in `body`, suitable for a binary format such as an image."
+        ],
+        "params": {
+          "method": [
+            "HTTP-метод, например `GET` или `POST`.",
+            "HTTP method, such as `GET` or `POST`."
+          ],
+          "url": [
+            "Полный URL вместе со схемой и путём. Запрос уйдёт только после вызова транспорта.",
+            "A full URL including the scheme and path. Only a transport call sends the request."
+          ]
+        }
+      },
+      "ByteRequest.withHeader": {
+        "returns": [
+          "Возвращает переданный по перемещению запрос с добавленным заголовком, сохраняя байтовое тело.",
+          "Returns the consumed request with an additional header, preserving the byte body."
+        ],
+        "params": {
+          "name": [
+            "Имя нового заголовка, например `Accept`.",
+            "Name of the new header, such as `Accept`."
+          ],
+          "value": [
+            "Значение без имени заголовка и двоеточия.",
+            "Value without the header name or colon."
+          ]
+        }
+      },
+      "ByteResponse.header": {
+        "returns": [
+          "Значение первого совпавшего заголовка или `null`, если он отсутствует.",
+          "The first matching header value, or `null` if the header is absent."
+        ],
+        "params": {
+          "name": [
+            "Имя заголовка. Поиск не зависит от регистра.",
+            "Header name to match, ignoring case."
+          ]
+        }
+      },
+      "fetchBytesUntil": {
+        "returns": [
+          "Статус, заголовки и исходные байты тела. Предельный размер ответа по умолчанию равен 32 МиБ.",
+          "The status, headers and raw body bytes. The default response limit is 32 MiB."
+        ],
+        "params": {
+          "request": [
+            "Запрос с байтовым телом. На мобильных платформах используйте HTTPS и системную конфигурацию TLS.",
+            "A request with a byte body. On mobile targets use HTTPS and system TLS settings."
+          ],
+          "deadlineNanos": [
+            "Абсолютный срок в наносекундах по `monotonicNanos()`. Для пяти секунд прибавьте `u64(5000000000)` к текущему значению.",
+            "Absolute deadline in the clock used by `monotonicNanos()`. For five seconds, add `u64(5000000000)` to the current reading."
+          ]
+        },
+        "errors": [
+          "При истечении срока или превышении лимита метод возвращает `Err`. Частичное тело клиент не получает.",
+          "An expired deadline or exceeded size limit returns `Err`. The caller receives no partial body."
+        ]
+      },
+      "fetchBytesBoundedUntil": {
+        "returns": [
+          "Получает ответ в байтах, ограничивая и объём данных, и время ожидания. Проверьте `status` перед использованием тела.",
+          "Reads a byte response subject to both a size limit and a deadline. Check `status` before consuming the body."
+        ],
+        "params": {
+          "request": [
+            "Запрос с байтовым телом. На мобильных платформах используйте HTTPS и системную конфигурацию TLS.",
+            "A request with a byte body. On mobile targets use HTTPS and system TLS settings."
+          ],
+          "deadlineNanos": [
+            "Абсолютный срок в наносекундах по `monotonicNanos()`. Для пяти секунд прибавьте `u64(5000000000)` к текущему значению.",
+            "Absolute deadline in the clock used by `monotonicNanos()`. For five seconds, add `u64(5000000000)` to the current reading."
+          ],
+          "maxResponseBytes": [
+            "Допустимый размер тела в байтах от `1` до `33554432` включительно. Ноль возвращает ошибку.",
+            "Allowed body size in bytes, from `1` through `33554432` inclusive. Zero is an error."
+          ]
+        },
+        "errors": [
+          "При истечении срока или превышении лимита метод возвращает `Err`. Частичное тело клиент не получает.",
+          "An expired deadline or exceeded size limit returns `Err`. The caller receives no partial body."
+        ]
+      }
+    },
+    "intro": [
+      "Соберите HTTP-запрос, выберите чтение текста, байтов или потока событий и отдельно обработайте статус ответа. Если размер данных заранее неизвестен, задайте предел до загрузки.",
+      "Build an HTTP request, choose text, bytes or an event stream, then handle the response status separately. For an unknown body size, set a limit before downloading."
+    ]
+  },
+  "std/net/fetch": {
+    "calls": {
+      "Request.make": {
+        "returns": [
+          "Пустой запрос с указанным методом. Изначально `headers` пуст, а `body` равен `\"\"`.",
+          "An unsent request with the chosen method, an empty `headers` list and `body` set to `\"\"`."
+        ],
+        "params": {
+          "method": [
+            "HTTP-метод, например `GET` или `POST`.",
+            "HTTP method, such as `GET` or `POST`."
+          ],
+          "url": [
+            "Полный URL вместе со схемой и путём. Запрос уйдёт только после вызова транспорта.",
+            "A full URL including the scheme and path. Only a transport call sends the request."
+          ]
+        }
+      },
+      "Request.get": {
+        "returns": [
+          "Запрос `GET` без тела и дополнительных заголовков.",
+          "A `GET` request with no body or extra headers."
+        ],
+        "params": {
+          "url": [
+            "Полный URL вместе со схемой и путём. Запрос уйдёт только после вызова транспорта.",
+            "A full URL including the scheme and path. Only a transport call sends the request."
+          ]
+        }
+      },
+      "Request.json": {
+        "returns": [
+          "Устанавливает `Content-Type` в `application/json` и помещает переданную строку в `body`.",
+          "Sets `Content-Type` to `application/json` and stores the supplied string in `body`."
+        ],
+        "params": {
+          "method": [
+            "HTTP-метод, например `GET` или `POST`.",
+            "HTTP method, such as `GET` or `POST`."
+          ],
+          "url": [
+            "Полный URL вместе со схемой и путём. Запрос уйдёт только после вызова транспорта.",
+            "A full URL including the scheme and path. Only a transport call sends the request."
+          ],
+          "body": [
+            "Уже сериализованный JSON. Этот метод не проверяет синтаксис строки.",
+            "Already serialized JSON. The method does not validate its syntax."
+          ]
+        }
+      },
+      "Request.withHeader": {
+        "returns": [
+          "Принимает текущий запрос по перемещению и возвращает его с ещё одним заголовком. Существующие значения с тем же именем остаются в списке.",
+          "Consumes the request and returns it with one more header. Existing values with the same name stay in the list."
+        ],
+        "params": {
+          "name": [
+            "Имя нового заголовка, например `Accept`.",
+            "Name of the new header, such as `Accept`."
+          ],
+          "value": [
+            "Значение без имени заголовка и двоеточия.",
+            "Value without the header name or colon."
+          ]
+        }
+      },
+      "Response.ok": {
+        "returns": [
+          "Возвращает `true` для статусов от `200` до `299` включительно. Не проверяет содержимое тела.",
+          "Returns `true` for status codes `200` through `299` inclusive. It does not inspect the body."
+        ]
+      },
+      "Response.header": {
+        "returns": [
+          "Значение первого совпавшего заголовка или `null`, если он отсутствует.",
+          "The first matching header value, or `null` if the header is absent."
+        ],
+        "params": {
+          "name": [
+            "Имя заголовка. Поиск не зависит от регистра.",
+            "Header name to match, ignoring case."
+          ]
+        }
+      },
+      "fetch": {
+        "returns": [
+          "Полный ответ со статусом, заголовками и телом в UTF-8. Для статусов `4xx` и `5xx` проверяйте `response.ok()`.",
+          "A complete response with status, headers and a UTF-8 body. Check `response.ok()` for `4xx` and `5xx` statuses."
+        ],
+        "params": {
+          "request": [
+            "Запрос с адресом `http://`.",
+            "A request with an `http://` URL."
+          ]
+        },
+        "errors": [
+          "Неверная схема, ошибка обмена или тело, которое нельзя прочитать как UTF-8, дают `Err`. Для HTTPS вызовите `fetchHttps`.",
+          "An invalid URL scheme, transport failure or invalid UTF-8 body yields `Err`. Use `fetchHttps` for HTTPS."
+        ]
+      },
+      "fetchHttps": {
+        "returns": [
+          "Полный ответ со статусом, заголовками и телом в UTF-8. Для статусов `4xx` и `5xx` проверяйте `response.ok()`.",
+          "A complete response with status, headers and a UTF-8 body. Check `response.ok()` for `4xx` and `5xx` statuses."
+        ],
+        "params": {
+          "request": [
+            "Запрос с адресом `https://`.",
+            "A request with an `https://` URL."
+          ]
+        },
+        "errors": [
+          "Возвращает `Err` при неверной схеме, ошибке TLS, сбое обмена или декодирования тела. Перехода на обычный HTTP нет.",
+          "An invalid scheme, TLS failure, transport error or decoding failure returns `Err`. There is no fallback to plain HTTP."
+        ]
+      },
+      "eventStream": {
+        "returns": [
+          "Завершается с `Ok(null)` при завершении потока сервером. Чтобы прекратить чтение раньше, отмените возвращённый `Future`.",
+          "Resolves to `Ok(null)` when the server ends the stream. Cancel the returned `Future` to stop reading early."
+        ],
+        "params": {
+          "request": [
+            "Запрос с адресом `http://`.",
+            "A request with an `http://` URL."
+          ],
+          "onEvent": [
+            "Получает одно событие с полями `event`, `id` и `data`. Скопируйте данные, которые понадобятся после вызова.",
+            "Receives a single event with `event`, `id` and `data`. Copy anything you need beyond the callback."
+          ]
+        },
+        "errors": [
+          "Ошибка соединения или ответ, который нельзя читать как `text/event-stream`, завершает чтение с `Err`.",
+          "Connection errors and responses that cannot be read as `text/event-stream` end the read with `Err`."
+        ]
+      },
+      "eventStreamHttps": {
+        "returns": [
+          "Завершается с `Ok(null)` при завершении потока сервером. Чтобы прекратить чтение раньше, отмените возвращённый `Future`.",
+          "Resolves to `Ok(null)` when the server ends the stream. Cancel the returned `Future` to stop reading early."
+        ],
+        "params": {
+          "request": [
+            "Запрос с адресом `https://`.",
+            "A request with an `https://` URL."
+          ],
+          "onEvent": [
+            "Получает одно событие с полями `event`, `id` и `data`. Скопируйте данные, которые понадобятся после вызова.",
+            "Receives a single event with `event`, `id` and `data`. Copy anything you need beyond the callback."
+          ],
+          "onPayload": [
+            "В перегрузке с третьим аргументом получает число принятых байтов очередной порции. Границы порций и событий могут различаться.",
+            "In the three-argument overload, receives the byte count of each payload chunk. Chunk and event boundaries can differ."
+          ]
+        },
+        "errors": [
+          "Ошибка соединения или ответ, который нельзя читать как `text/event-stream`, завершает чтение с `Err`.",
+          "Connection errors and responses that cannot be read as `text/event-stream` end the read with `Err`."
+        ]
+      },
+      "ByteRequest.make": {
+        "returns": [
+          "Запрос с пустым массивом байтов в `body`. Подходит для двоичного формата, например изображения.",
+          "A request with an empty byte array in `body`, suitable for a binary format such as an image."
+        ],
+        "params": {
+          "method": [
+            "HTTP-метод, например `GET` или `POST`.",
+            "HTTP method, such as `GET` or `POST`."
+          ],
+          "url": [
+            "Полный URL вместе со схемой и путём. Запрос уйдёт только после вызова транспорта.",
+            "A full URL including the scheme and path. Only a transport call sends the request."
+          ]
+        }
+      },
+      "ByteRequest.withHeader": {
+        "returns": [
+          "Возвращает переданный по перемещению запрос с добавленным заголовком, сохраняя байтовое тело.",
+          "Returns the consumed request with an additional header, preserving the byte body."
+        ],
+        "params": {
+          "name": [
+            "Имя нового заголовка, например `Accept`.",
+            "Name of the new header, such as `Accept`."
+          ],
+          "value": [
+            "Значение без имени заголовка и двоеточия.",
+            "Value without the header name or colon."
+          ]
+        }
+      },
+      "ByteResponse.header": {
+        "returns": [
+          "Значение первого совпавшего заголовка или `null`, если он отсутствует.",
+          "The first matching header value, or `null` if the header is absent."
+        ],
+        "params": {
+          "name": [
+            "Имя заголовка. Поиск не зависит от регистра.",
+            "Header name to match, ignoring case."
+          ]
+        }
+      },
+      "fetchBytesUntil": {
+        "returns": [
+          "Статус, заголовки и исходные байты тела. Предельный размер ответа по умолчанию равен 32 МиБ.",
+          "The status, headers and raw body bytes. The default response limit is 32 MiB."
+        ],
+        "params": {
+          "request": [
+            "Запрос с байтовым телом. На мобильных платформах используйте HTTPS и системную конфигурацию TLS.",
+            "A request with a byte body. On mobile targets use HTTPS and system TLS settings."
+          ],
+          "deadlineNanos": [
+            "Абсолютный срок в наносекундах по `monotonicNanos()`. Для пяти секунд прибавьте `u64(5000000000)` к текущему значению.",
+            "Absolute deadline in the clock used by `monotonicNanos()`. For five seconds, add `u64(5000000000)` to the current reading."
+          ]
+        },
+        "errors": [
+          "При истечении срока или превышении лимита метод возвращает `Err`. Частичное тело клиент не получает.",
+          "An expired deadline or exceeded size limit returns `Err`. The caller receives no partial body."
+        ]
+      },
+      "fetchBytesBoundedUntil": {
+        "returns": [
+          "Получает ответ в байтах, ограничивая и объём данных, и время ожидания. Проверьте `status` перед использованием тела.",
+          "Reads a byte response subject to both a size limit and a deadline. Check `status` before consuming the body."
+        ],
+        "params": {
+          "request": [
+            "Запрос с байтовым телом. На мобильных платформах используйте HTTPS и системную конфигурацию TLS.",
+            "A request with a byte body. On mobile targets use HTTPS and system TLS settings."
+          ],
+          "deadlineNanos": [
+            "Абсолютный срок в наносекундах по `monotonicNanos()`. Для пяти секунд прибавьте `u64(5000000000)` к текущему значению.",
+            "Absolute deadline in the clock used by `monotonicNanos()`. For five seconds, add `u64(5000000000)` to the current reading."
+          ],
+          "maxResponseBytes": [
+            "Допустимый размер тела в байтах от `1` до `33554432` включительно. Ноль возвращает ошибку.",
+            "Allowed body size in bytes, from `1` through `33554432` inclusive. Zero is an error."
+          ]
+        },
+        "errors": [
+          "При истечении срока или превышении лимита метод возвращает `Err`. Частичное тело клиент не получает.",
+          "An expired deadline or exceeded size limit returns `Err`. The caller receives no partial body."
+        ]
+      },
+      "createClient": {
+        "returns": [
+          "Клиент, который хранит настройки и откладывает вычисление адреса и токена до вызова запроса.",
+          "A client that retains the options and defers resolving the origin and token until a request starts."
+        ],
+        "params": {
+          "options": [
+            "Укажите `baseUrl` в виде функции, возвращающей схему и хост без пути. По желанию задайте `token` и `transport`.",
+            "Supply `baseUrl` as a function returning a scheme and host without a path. Optionally provide `token` and `transport`."
+          ]
+        }
+      },
+      "HttpClient.send": {
+        "returns": [
+          "Возвращает исходный ответ, в том числе для `404` или `500`. Используйте для заголовков и собственных правил обработки статуса.",
+          "Returns the raw response, including `404` and `500`. Use it to inspect headers or implement your own status policy."
+        ],
+        "params": {
+          "method": [
+            "HTTP-метод, например `GET` или `POST`.",
+            "HTTP method, such as `GET` or `POST`."
+          ],
+          "path": [
+            "Путь от корня сервера, например `/notes/7?lang=en`. Начинайте с одного `/`. Не передавайте абсолютный URL, пробелы или `#`.",
+            "A root-relative path such as `/notes/7?lang=en`. Start with one `/`. Absolute URLs, spaces and `#` are rejected."
+          ],
+          "body": [
+            "Готовый текст тела или пустая строка. Стандартный транспорт помечает непустое тело как JSON.",
+            "Serialized body text or an empty string. The default transport marks a nonempty body as JSON."
+          ],
+          "token": [
+            "В перегрузке с `token` значение `null` использует поставщика из `options`. Пустая строка отключает Bearer-заголовок для этого запроса.",
+            "In the overload with `token`, `null` uses the provider in `options`. An empty string suppresses the Bearer header for this request."
+          ]
+        },
+        "errors": [
+          "Ошибки адреса, метода и токена выявляются до вызова транспорта. Ошибки самого транспорта также дают `Err`.",
+          "Invalid origins, methods and tokens fail before the transport is invoked. Transport failures also yield `Err`."
+        ]
+      },
+      "HttpClient.request": {
+        "returns": [
+          "Возвращает результат декодера для любого полученного HTTP-статуса. Отмена результата отменяет исходный запрос.",
+          "Returns the decoder result for any received HTTP status. Cancelling the returned future cancels the underlying request."
+        ],
+        "params": {
+          "method": [
+            "HTTP-метод, например `GET` или `POST`.",
+            "HTTP method, such as `GET` or `POST`."
+          ],
+          "path": [
+            "Путь от корня сервера, например `/notes/7?lang=en`. Начинайте с одного `/`. Не передавайте абсолютный URL, пробелы или `#`.",
+            "A root-relative path such as `/notes/7?lang=en`. Start with one `/`. Absolute URLs, spaces and `#` are rejected."
+          ],
+          "body": [
+            "Готовый текст тела или пустая строка. Стандартный транспорт помечает непустое тело как JSON.",
+            "Serialized body text or an empty string. The default transport marks a nonempty body as JSON."
+          ],
+          "decode": [
+            "Функция получает исходный `Response`. Проверьте `status` до разбора тела, особенно для `204`.",
+            "Receives the original `Response`. Inspect `status` before parsing the body, especially for `204`."
+          ],
+          "token": [
+            "В перегрузке с `token` значение `null` использует поставщика из `options`. Пустая строка отключает Bearer-заголовок для этого запроса.",
+            "In the overload with `token`, `null` uses the provider in `options`. An empty string suppresses the Bearer header for this request."
+          ]
+        },
+        "errors": [
+          "Если запрос завершился ошибкой транспорта, декодер не вызывается. Сам декодер может вернуть прикладную ошибку.",
+          "A transport error skips the decoder. The decoder can return an application-specific error."
+        ]
+      },
+      "HttpClient.get": {
+        "returns": [
+          "Декодирует успешный ответ `GET` как `T` с помощью `std/schema`.",
+          "Decodes a successful `GET` response as `T` using `std/schema`."
+        ],
+        "params": {
+          "path": [
+            "Путь от корня сервера, например `/notes/7?lang=en`. Начинайте с одного `/`. Не передавайте абсолютный URL, пробелы или `#`.",
+            "A root-relative path such as `/notes/7?lang=en`. Start with one `/`. Absolute URLs, spaces and `#` are rejected."
+          ]
+        },
+        "errors": [
+          "Статус вне `2xx` даёт ошибку вида `HTTP 404`. Пустое тело или несовпадение схемы возвращает ошибку разбора с путём поля.",
+          "A non-`2xx` status yields an error such as `HTTP 404`. An empty body or a schema mismatch yields a decoding error with a field path."
+        ]
+      },
+      "HttpClient.delete": {
+        "returns": [
+          "Отправляет `DELETE` без тела и читает JSON типа `T`. Если ответ имеет статус `204` и пустое тело, используйте `request` со своим декодером.",
+          "Sends a bodyless `DELETE` and reads a JSON value of type `T`. For an empty `204` response, use `request` with a custom decoder."
+        ],
+        "params": {
+          "path": [
+            "Путь от корня сервера, например `/notes/7?lang=en`. Начинайте с одного `/`. Не передавайте абсолютный URL, пробелы или `#`.",
+            "A root-relative path such as `/notes/7?lang=en`. Start with one `/`. Absolute URLs, spaces and `#` are rejected."
+          ]
+        },
+        "errors": [
+          "Статус вне `2xx` даёт ошибку вида `HTTP 404`. Пустое тело или несовпадение схемы возвращает ошибку разбора с путём поля.",
+          "A non-`2xx` status yields an error such as `HTTP 404`. An empty body or a schema mismatch yields a decoding error with a field path."
+        ]
+      },
+      "HttpClient.post": {
+        "returns": [
+          "Отправляет данные через `POST` и читает JSON типа `Output`. Ответ может иметь другую форму, например один идентификатор.",
+          "Posts the input and reads JSON of type `Output`. The response can have a different shape, such as a single ID."
+        ],
+        "params": {
+          "path": [
+            "Путь от корня сервера, например `/notes/7?lang=en`. Начинайте с одного `/`. Не передавайте абсолютный URL, пробелы или `#`.",
+            "A root-relative path such as `/notes/7?lang=en`. Start with one `/`. Absolute URLs, spaces and `#` are rejected."
+          ],
+          "input": [
+            "Значение типа `Input`. Клиент сериализует его через `std/schema` до запроса.",
+            "An `Input` value. The client serializes it with `std/schema` before sending the request."
+          ]
+        },
+        "errors": [
+          "Ошибка кодирования останавливает отправку. Статус вне `2xx` даёт ошибку вида `HTTP 404`. Пустое тело или несовпадение схемы возвращает ошибку разбора с путём поля.",
+          "An encoding error stops the send. A non-`2xx` status yields an error such as `HTTP 404`. An empty body or a schema mismatch yields a decoding error with a field path."
+        ]
+      },
+      "HttpClient.put": {
+        "returns": [
+          "Отправляет `Input` методом `PUT` и декодирует ответ как `Output`. Состав полной записи задаёт схема запроса.",
+          "Sends `Input` with `PUT` and decodes the response as `Output`. The request schema defines the complete record."
+        ],
+        "params": {
+          "path": [
+            "Путь от корня сервера, например `/notes/7?lang=en`. Начинайте с одного `/`. Не передавайте абсолютный URL, пробелы или `#`.",
+            "A root-relative path such as `/notes/7?lang=en`. Start with one `/`. Absolute URLs, spaces and `#` are rejected."
+          ],
+          "input": [
+            "Значение типа `Input`. Клиент сериализует его через `std/schema` до запроса.",
+            "An `Input` value. The client serializes it with `std/schema` before sending the request."
+          ]
+        },
+        "errors": [
+          "Ошибка кодирования останавливает отправку. Статус вне `2xx` даёт ошибку вида `HTTP 404`. Пустое тело или несовпадение схемы возвращает ошибку разбора с путём поля.",
+          "An encoding error stops the send. A non-`2xx` status yields an error such as `HTTP 404`. An empty body or a schema mismatch yields a decoding error with a field path."
+        ]
+      },
+      "HttpClient.patch": {
+        "returns": [
+          "Отправляет `PATCH` и читает ответ типа `Output`. Чтобы передать только меняемые поля, опишите их отдельным типом `Input`.",
+          "Sends a `PATCH` and reads an `Output` value. Define a separate `Input` type containing only the fields you want to change."
+        ],
+        "params": {
+          "path": [
+            "Путь от корня сервера, например `/notes/7?lang=en`. Начинайте с одного `/`. Не передавайте абсолютный URL, пробелы или `#`.",
+            "A root-relative path such as `/notes/7?lang=en`. Start with one `/`. Absolute URLs, spaces and `#` are rejected."
+          ],
+          "input": [
+            "Значение типа `Input`. Клиент сериализует его через `std/schema` до запроса.",
+            "An `Input` value. The client serializes it with `std/schema` before sending the request."
+          ]
+        },
+        "errors": [
+          "Ошибка кодирования останавливает отправку. Статус вне `2xx` даёт ошибку вида `HTTP 404`. Пустое тело или несовпадение схемы возвращает ошибку разбора с путём поля.",
+          "An encoding error stops the send. A non-`2xx` status yields an error such as `HTTP 404`. An empty body or a schema mismatch yields a decoding error with a field path."
+        ]
+      }
+    },
+    "intro": [
+      "Используйте `createClient` для нескольких запросов к одному серверу. Клиент получает базовый адрес и токен при каждом вызове. Для тестов можно подставить собственный транспорт и проверять сообщения без сети.",
+      "Use `createClient` for requests to one server. The client reads the base URL and token on each call. Inject a transport to test the messages offline."
+    ]
+  },
+  "std/net/messages": {
+    "calls": {
+      "on": {
+        "returns": [
+          "Правило, которое сравнивает имя события перед разбором данных. Добавьте правило в `messagePool`, чтобы оно начало получать пакеты.",
+          "A rule that checks the event name before decoding data. Pass the rule to `messagePool` to start routing packets."
+        ],
+        "params": {
+          "name": [
+            "Точное имя события из строки `event` в SSE или из поля `type` в стандартном JSON-пакете.",
+            "Exact event name from the SSE `event` field or the default JSON `type` field."
+          ],
+          "target": [
+            "Событие-получатель. Для `Event<T>` тип `T` задаёт схему полезной нагрузки. `Event<null>` получает только уведомление.",
+            "The destination event. For `Event<T>`, `T` defines the payload schema. An `Event<null>` receives only a notification."
+          ],
+          "select": [
+            "Необязательная функция, которая строит значение получателя из всего пакета, включая `id`. При её наличии автоматического разбора `data` по схеме нет.",
+            "Optional projection from the entire packet, including `id`. Supplying it bypasses automatic schema decoding of `data`."
+          ]
+        }
+      },
+      "when": {
+        "returns": [
+          "Правило с произвольным условием. Пакет, для которого условие ложно, не проходит декодирование в целевой тип по этому правилу.",
+          "A rule with a custom predicate. When the predicate is false, the rule skips decoding the packet to the target type."
+        ],
+        "params": {
+          "accepts": [
+            "Проверяет `event`, `id` или `data` до доставки. Верните `true`, чтобы передать пакет получателю.",
+            "Inspect `event`, `id` or `data` before delivery. Return `true` to route the packet to the destination."
+          ],
+          "target": [
+            "Событие-получатель. Для `Event<T>` тип `T` задаёт схему полезной нагрузки. `Event<null>` получает только уведомление.",
+            "The destination event. For `Event<T>`, `T` defines the payload schema. An `Event<null>` receives only a notification."
+          ],
+          "select": [
+            "Необязательная функция, которая строит значение получателя из всего пакета, включая `id`. При её наличии автоматического разбора `data` по схеме нет.",
+            "Optional projection from the entire packet, including `id`. Supplying it bypasses automatic schema decoding of `data`."
+          ]
+        }
+      },
+      "messagePool": {
+        "returns": [
+          "Пул можно подключить к новому источнику после разрыва связи. Сам пул не открывает сетевое соединение.",
+          "A pool that can be attached to a new source after disconnection. Creating a pool opens no network connection."
+        ],
+        "params": {
+          "rules": [
+            "Правила в порядке применения. По умолчанию срабатывают все совпадения, поэтому одно сообщение может изменить несколько моделей.",
+            "Rules in evaluation order. All matches run by default, so one packet can update several models."
+          ],
+          "options": [
+            "По умолчанию WebSocket читает `type` и `data`. Пустой `eventKey` сохраняет весь документ. При `firstMatch` поиск заканчивается на первом совпадении, даже при ошибке схемы.",
+            "By default WebSocket reads `type` and `data`. An empty `eventKey` keeps the entire document. `firstMatch` stops on the first match, even on a schema error."
+          ]
+        }
+      },
+      "MessagePool.dispatch": {
+        "returns": [
+          "Передаёт один пакет правилам. `Ok(null)` также возможен при доставке ошибки в `failed` или сообщения в `unmatched`.",
+          "Routes one packet. `Ok(null)` also covers successfully reporting an error via `failed` or a packet via `unmatched`."
+        ],
+        "params": {
+          "frame": [
+            "Полное сообщение WebSocket. Бинарные данные по умолчанию идут в `binary`. Включите `binaryAsText`, чтобы разобрать их как UTF-8.",
+            "A complete WebSocket message. Binary payloads go to `binary` by default. Set `binaryAsText` to read them as UTF-8."
+          ],
+          "text": [
+            "Готовая строка сообщения в формате, заданном в `MessageOptions`. JSON используется по умолчанию.",
+            "A complete message string in the format selected by `MessageOptions`. JSON is the default."
+          ],
+          "item": [
+            "Событие SSE. Имя и идентификатор берутся из `item`, а для поля `data` применяется настроенный формат.",
+            "An SSE event. The name and ID come from `item`. The configured format applies to `data`."
+          ]
+        },
+        "errors": [
+          "Неверный UTF-8, JSON или форма данных попадают в `failed`. Если пулу не удаётся опубликовать само служебное событие, вызов возвращает `Err`.",
+          "Invalid UTF-8, JSON or payload shape reaches `failed`. Failure to publish a diagnostic event itself returns `Err`."
+        ]
+      },
+      "MessagePool.listen": {
+        "returns": [
+          "Функция отписки. Вызовите её перед подключением нового источника. Отключение правила не закрывает соединение.",
+          "An unsubscribe function. Call it before attaching a new source. Detaching the pool leaves the connection open."
+        ],
+        "params": {
+          "source": [
+            "`socket.received` либо поток событий SSE. Подключите до вызова `startReceiving()`, чтобы получить и первые сообщения.",
+            "`socket.received` or an SSE event stream. Subscribe before `startReceiving()` to include the first messages."
+          ]
+        },
+        "errors": [
+          "Если реактивному источнику не удалось зарегистрировать подписку, возвращает `Err`. Ошибки данных после подключения отслеживайте через `failed`.",
+          "Returns `Err` if the reactive source rejects the subscription. Monitor `failed` for data errors after attachment."
+        ]
+      }
+    },
+    "intro": [
+      "Опишите правила один раз и используйте их для WebSocket, SSE и строк в тестах. Событие `failed` сообщает о проблемах разбора и доставки, `unmatched` получает сообщения без подходящего правила, а `binary` принимает байты.",
+      "Define rules once for WebSocket, SSE and test strings. Watch `failed` for decoding and delivery issues, `unmatched` for packets without a matching rule, and `binary` for raw bytes."
+    ]
+  },
+  "std/net/websocket": {
+    "calls": {
+      "FrameDecoder.make": {
+        "returns": [
+          "Новый декодер для одного направления потока. Сохраняйте его между чтениями одного соединения.",
+          "A decoder for one direction of a stream. Keep it across reads from the same connection."
+        ],
+        "params": {
+          "receiver": [
+            "Сторона, читающая данные. Сервер принимает маскированные кадры, клиент ожидает кадры без маски.",
+            "The side reading the data. A server accepts masked frames, while a client expects unmasked frames."
+          ],
+          "maxFrameBytes": [
+            "Максимум байтов полезной нагрузки одного кадра от `1` до `16777216` включительно.",
+            "Maximum payload bytes per frame, from `1` to `16777216` inclusive."
+          ]
+        },
+        "errors": [
+          "Нулевой, отрицательный или превышающий 16 МиБ предел даёт `Err`.",
+          "A nonpositive limit or a limit over 16 MiB returns `Err`."
+        ]
+      },
+      "FrameDecoder.feed": {
+        "returns": [
+          "Добавляет байты во внутренний буфер. Вызовите `next` в цикле, пока декодер не вернёт `null`.",
+          "Appends bytes to the input buffer. Call `next` repeatedly until it returns `null`."
+        ],
+        "params": {
+          "chunk": [
+            "Байты очередного чтения. Порция может содержать часть кадра или сразу несколько кадров.",
+            "Bytes from one read. A chunk may contain part of a frame or multiple frames."
+          ]
+        },
+        "errors": [
+          "Непрочитанные данные вместе с новой порцией не должны превышать `maxFrameBytes + 14 + 65536` байтов.",
+          "Unread data plus the new chunk must fit in `maxFrameBytes + 14 + 65536` bytes."
+        ]
+      },
+      "FrameDecoder.next": {
+        "returns": [
+          "Извлекает один полный кадр. `Ok(null)` означает, что нужно дождаться дополнительных байтов.",
+          "Consumes one complete frame. `Ok(null)` means that more bytes are needed."
+        ],
+        "errors": [
+          "Недопустимый заголовок, маска или размер кадра дают `Err`. Не повторяйте чтение тех же повреждённых байтов в цикле.",
+          "Invalid headers, masking or frame sizes yield `Err`. Avoid retrying the same corrupt bytes in a loop."
+        ]
+      },
+      "FrameDecoder.finish": {
+        "returns": [
+          "В конце потока подтверждает, что все переданные байты прочитаны. Буфер остаётся без изменений.",
+          "At end of stream, checks that all supplied bytes have been consumed. Leaves the buffer unchanged."
+        ],
+        "errors": [
+          "Оставшиеся байты дают `Err`, в том числе если в буфере остался полный кадр. Сначала извлеките все доступные кадры через `next`.",
+          "Any remaining bytes yield `Err`, including an unread complete frame. Drain all available frames with `next` first."
+        ]
+      },
+      "FrameDecoder.clear": {
+        "returns": [
+          "Удаляет непрочитанные байты и сохраняет роль и предел размера кадра. Используйте при сбросе входного потока.",
+          "Discards unread bytes while preserving the receiver role and size limit. Use when resetting the input stream."
+        ]
+      },
+      "encodeFrame": {
+        "returns": [
+          "Один кадр в формате передачи, включая заголовок и маску для клиентского кадра.",
+          "One wire-format frame with its header and, for client frames, the mask."
+        ],
+        "params": {
+          "frame": [
+            "Кадр с флагом `fin`, кодом операции и байтами содержимого.",
+            "Frame with a `fin` flag, opcode and payload bytes."
+          ],
+          "sender": [
+            "Сторона, отправляющая этот кадр. От неё зависит наличие маски.",
+            "Sending endpoint. It determines whether the frame needs masking."
+          ],
+          "maskKey": [
+            "Для клиента передайте четыре свежих случайных байта. Для сервера передайте `null`.",
+            "Pass four fresh random bytes for a client frame. Pass `null` for a server frame."
+          ]
+        },
+        "errors": [
+          "Метод отклоняет неверную маску, некорректный управляющий кадр и полезную нагрузку свыше 16 МиБ.",
+          "Rejects an invalid mask, a malformed control frame or payloads larger than 16 MiB."
+        ]
+      },
+      "decodeFrame": {
+        "returns": [
+          "Декодирует ровно один полный кадр и снимает маску, если она обязательна для входящего кадра.",
+          "Decodes exactly one complete frame, removing the mask when required for the incoming frame."
+        ],
+        "params": {
+          "bytes": [
+            "Байты от начала заголовка до последнего байта содержимого. Для чтения из потока используйте `FrameDecoder`.",
+            "Bytes from the start of the header to the end of the payload. Use `FrameDecoder` for stream reads."
+          ],
+          "receiver": [
+            "Сторона, читающая данные. Сервер принимает маскированные кадры, клиент ожидает кадры без маски.",
+            "The side reading the data. A server accepts masked frames, while a client expects unmasked frames."
+          ]
+        },
+        "errors": [
+          "Лишние байты после кадра, неполные данные или нарушение формата дают `Err`.",
+          "Trailing bytes, incomplete input or malformed frame data return `Err`."
+        ]
+      },
+      "newFragmentAssembler": {
+        "returns": [
+          "Пустой сборщик сообщений. Используйте отдельный экземпляр для каждого входящего потока кадров.",
+          "An empty message assembler. Use a separate instance for each incoming frame stream."
+        ]
+      },
+      "FragmentAssembler.accept": {
+        "returns": [
+          "Возвращает сообщение, когда получена последняя часть. Для промежуточного или управляющего кадра результат равен `Ok(null)`.",
+          "Returns the message when the last part arrives. Intermediate and control frames yield `Ok(null)`."
+        ],
+        "params": {
+          "frame": [
+            "Следующий декодированный кадр в порядке получения. Обрабатывайте `Ping`, `Pong` и `Close` отдельно.",
+            "Next decoded frame in arrival order. Handle `Ping`, `Pong` and `Close` separately."
+          ]
+        },
+        "errors": [
+          "Нарушение последовательности фрагментов, сообщение свыше 16 МиБ или некорректный UTF-8 в собранном тексте дают `Err`.",
+          "A broken fragment sequence, a message over 16 MiB or invalid UTF-8 in reassembled text returns `Err`."
+        ]
+      },
+      "connectWebSocketAsync": {
+        "returns": [
+          "Клиент после успешного согласования. Выберите `receive()` для поштучного чтения или подпишитесь на `received` и запустите `startReceiving()`.",
+          "A client after a successful handshake. Choose `receive()` for single reads, or subscribe to `received` and call `startReceiving()`."
+        ],
+        "params": {
+          "url": [
+            "Адрес `ws://` или `wss://` без фрагмента `#`, длиной до `8192` кодовых единиц.",
+            "A `ws://` or `wss://` URL without a `#` fragment, up to `8192` code units."
+          ],
+          "request": [
+            "В перегрузке с `Request` используйте `GET` с пустым телом. Дополнительные заголовки уйдут при установке соединения.",
+            "For the `Request` overload, use `GET` with an empty body. Additional headers go into the opening handshake."
+          ],
+          "protocols": [
+            "Список предлагаемых подпротоколов. Передайте `[]`, если согласовывать подпротокол не нужно.",
+            "Offered subprotocol names. Pass `[]` when no subprotocol negotiation is needed."
+          ],
+          "limits": [
+            "Размеры кадра и сообщения до 16 МиБ каждый. `ioTimeoutSeconds` допускает `1…60`, `idleTimeoutSeconds` допускает `1…86400`.",
+            "Frame and message limits of up to 16 MiB each. `ioTimeoutSeconds` accepts `1…60`, `idleTimeoutSeconds` accepts `1…86400`."
+          ]
+        },
+        "errors": [
+          "Некорректный адрес, превышение лимитов, сбой соединения или отклонённое согласование дают `Err`. У перегрузки с `Request` ошибка имеет тип `WebSocketConnectError`.",
+          "An invalid URL, invalid limits, a connection failure or a rejected handshake returns `Err`. The `Request` overload reports `WebSocketConnectError`."
+        ]
+      },
+      "WebSocketLimits.validateMessageSize": {
+        "returns": [
+          "Подтверждает допустимость размера и самих настроек ограничений до отправки.",
+          "Checks both the size and the configured limits before sending."
+        ],
+        "params": {
+          "size": [
+            "Размер полного сообщения в байтах. Для текста используйте длину UTF-8.",
+            "Size of the complete message in bytes. Use the UTF-8 byte length for text."
+          ]
+        },
+        "errors": [
+          "Отрицательное значение, превышение `maxMessageBytes` или неверные настройки возвращают `Err`.",
+          "Negative sizes, exceeding `maxMessageBytes` or invalid limits return `Err`."
+        ]
+      },
+      "AsyncWebSocketClient.selectedProtocol": {
+        "returns": [
+          "Имя согласованного подпротокола или `null`, если стороны не выбрали подпротокол.",
+          "The negotiated subprotocol name, or `null` if the peers selected none."
+        ]
+      },
+      "AsyncWebSocketClient.closed": {
+        "returns": [
+          "Текущее состояние закрытия транспорта. Пока стороны обмениваются кадрами `Close`, отправка уже может быть запрещена, даже если метод ещё возвращает `false`.",
+          "Whether the transport has closed. During a close handshake, sends can already be rejected while this still returns `false`."
+        ]
+      },
+      "AsyncWebSocketClient.startReceiving": {
+        "returns": [
+          "Публикует входящие сообщения в `received`. Ожидание завершается при закрытии со стороны собеседника и возвращает его код и причину. Отмена ожидания закрывает соединение.",
+          "Publishes incoming messages to `received`. Awaiting it completes when the peer closes and returns its code and reason. Cancelling the future closes the connection."
+        ],
+        "errors": [
+          "Параллельное чтение, повторный запуск цикла, закрытый сокет или сбой чтения дают `Err`.",
+          "A concurrent read, a second loop, a closed socket or a read failure returns `Err`."
+        ]
+      },
+      "AsyncWebSocketClient.receive": {
+        "returns": [
+          "Читает одно событие `Message` или `PeerClosed` без публикации в `received`. При отмене чтения клиент закрывает соединение.",
+          "Reads one `Message` or `PeerClosed` event without publishing to `received`. Cancelling the read closes the connection."
+        ],
+        "errors": [
+          "Допустимо только одно активное чтение. Пока работает `startReceiving`, вызов `receive` возвращает `Err`.",
+          "Only one active reader is allowed. While `startReceiving` is active, `receive` returns `Err`."
+        ]
+      },
+      "AsyncWebSocketClient.abort": {
+        "returns": [
+          "Немедленно закрывает транспорт и прекращает чтение. Возвращает `true`, если именно этот вызов завершил соединение. Для штатного завершения используйте `close`.",
+          "Immediately closes the transport and stops reading. Returns `true` when this call ended the connection. Use `close` for an orderly shutdown."
+        ]
+      },
+      "AsyncWebSocketClient.close": {
+        "returns": [
+          "Отправляет кадр `Close` и ожидает ответ в пределах тайм-аута операции.",
+          "Sends a `Close` frame and waits for a reply within the operation timeout."
+        ],
+        "params": {
+          "code": [
+            "Допустимый код закрытия WebSocket. Для нормального завершения используйте `1000`.",
+            "A valid WebSocket close code. Use `1000` for normal closure."
+          ],
+          "reason": [
+            "Текст причины длиной до `123` байтов в UTF-8. Допускается пустая строка.",
+            "Reason text up to `123` UTF-8 bytes. An empty string is allowed."
+          ]
+        },
+        "errors": [
+          "Недопустимый код, длинная причина, повторное закрытие или истечение времени ожидания дают `Err`.",
+          "Invalid codes, oversized reasons, repeated closure or a timeout return `Err`."
+        ]
+      },
+      "AsyncWebSocketClient.sendText": {
+        "returns": [
+          "Подтверждает завершение записи сообщения. Для подтверждения обработки на сервере предусмотрите отдельный ответ протокола.",
+          "Confirms completion of the message write. To confirm processing by the server, define a separate protocol reply."
+        ],
+        "params": {
+          "text": [
+            "Строка сообщения. Для JSON предварительно сериализуйте значение.",
+            "Message text. Serialize a JSON value before passing it."
+          ]
+        },
+        "errors": [
+          "Слишком большое сообщение, ошибка записи или закрывающееся соединение дают `Err`.",
+          "An oversized message, write error or closing connection yields `Err`."
+        ]
+      },
+      "AsyncWebSocketClient.sendBinary": {
+        "returns": [
+          "Подтверждает завершение записи сообщения. Для подтверждения обработки на сервере предусмотрите отдельный ответ протокола.",
+          "Confirms completion of the message write. To confirm processing by the server, define a separate protocol reply."
+        ],
+        "params": {
+          "payload": [
+            "Байты одного двоичного сообщения без заголовка WebSocket.",
+            "The bytes of a single binary message without a WebSocket header."
+          ]
+        },
+        "errors": [
+          "Слишком большое сообщение, ошибка записи или закрывающееся соединение дают `Err`.",
+          "An oversized message, write error or closing connection yields `Err`."
+        ]
+      }
+    },
+    "intro": [
+      "Для обычного клиента установите соединение и выберите один способ чтения. Если пишете транспорт самостоятельно, сначала выделите из потока кадры, затем соберите из них сообщения.",
+      "For an application client, connect and choose one read mode. For a custom transport, decode frames from the byte stream and assemble them into messages."
+    ]
+  },
+  "std/app": {
+    "calls": {
+      "App.make": {
+        "returns": [
+          "Создаёт приложение без зарегистрированных маршрутов. Можно сразу добавлять обработчики и вызывать `dispatch` без сетевого слушателя.",
+          "Creates an app with no registered routes. Register handlers and call `dispatch` directly without a network listener."
+        ],
+        "params": {
+          "name": [
+            "Имя приложения, например `notes`. Адрес прослушивания задаётся при запуске.",
+            "Application name, such as `notes`. Set the listening address at startup."
+          ]
+        }
+      },
+      "App.compile": {
+        "returns": [
+          "Проверяет регистрации и готовит таблицу маршрутов. При повторном вызове может вернуть уже подготовленную таблицу.",
+          "Validates registrations and builds the routing table. Subsequent calls can reuse the prepared table."
+        ],
+        "errors": [
+          "Возвращает `AppError` с накопленными ошибками. Невалидная таблица не заменяет рабочую частично.",
+          "Returns accumulated errors as an `AppError`. An invalid table cannot partially replace a working one."
+        ]
+      },
+      "App.dispatch": {
+        "returns": [
+          "Возвращает HTTP-ответ приложения внутри текущего процесса. Обычные проверки маршрута и обработчики работают без привязки порта.",
+          "Produces an in-process HTTP response. The usual routing checks and handlers run without binding a port."
+        ],
+        "params": {
+          "request": [
+            "Запрос с методом, путём и строкой запроса в `target`, версией, заголовками и байтами тела.",
+            "A request carrying the method, path and query in `target`, protocol version, headers and body bytes."
+          ]
+        },
+        "errors": [
+          "Ошибки HTTP представлены в `response.status` и `response.body`. Проверяйте статус до чтения успешного ответа.",
+          "HTTP errors are represented by `response.status` and `response.body`. Check the status before decoding a success response."
+        ]
+      },
+      "App.listen": {
+        "returns": [
+          "Обслуживает подключения до остановки, затем возвращает статистику сервера. Для теста отдельного запроса удобнее `dispatch`.",
+          "Serves connections until shutdown, then returns server statistics. For a single request test, use `dispatch`."
+        ],
+        "params": {
+          "address": [
+            "Хост и порт, например `127.0.0.1:8080` для локального сервера.",
+            "Host and port, for example `127.0.0.1:8080` for a local server."
+          ]
+        },
+        "errors": [
+          "Некорректные маршруты, ошибка привязки адреса или сбой сервера возвращают `AppError`.",
+          "Invalid routes, address binding failures or server errors return `AppError`."
+        ]
+      },
+      "App.docs": {
+        "returns": [
+          "При включении добавляет страницу документации и документ OpenAPI. По умолчанию они доступны по `/docs` и `/openapi.json`.",
+          "When enabled, adds the documentation page and OpenAPI document. The default paths are `/docs` and `/openapi.json`."
+        ],
+        "params": {
+          "options": [
+            "Установите `enabled` в `true`. При необходимости задайте `title`, `path` и `openApiPath`.",
+            "Set `enabled` to `true`. Optionally specify `title`, `path` and `openApiPath`."
+          ]
+        }
+      },
+      "App.routePath": {
+        "returns": [
+          "Берёт HTTP-метод, шаблон пути и описание из объявления и связывает их с обработчиком параметров пути.",
+          "Reads the method, path template and description from a declaration and binds the path-parameter handler."
+        ],
+        "params": {
+          "spec": [
+            "Строка спецификации, созданная блоком `routes`, например `api.spec`.",
+            "The specification string generated by a `routes` block, such as `api.spec`."
+          ],
+          "name": [
+            "Имя операции в спецификации, например `read`.",
+            "Operation name in the specification, such as `read`."
+          ],
+          "handler": [
+            "Получает контекст и проверенные `Params`, затем возвращает `Output` или ошибку HTTP.",
+            "Receives the context and validated `Params`, then returns `Output` or an HTTP error."
+          ]
+        },
+        "errors": [
+          "Некорректная спецификация и неизвестное имя операции дают `Err` при поиске объявления.",
+          "An invalid specification or unknown operation name yields `Err` during lookup."
+        ]
+      },
+      "App.routeJson": {
+        "returns": [
+          "Связывает операцию из спецификации с обработчиком типизированного JSON. Метод и путь берутся из объявления.",
+          "Binds a declared operation to a typed JSON handler. The declaration supplies the HTTP method and path."
+        ],
+        "params": {
+          "spec": [
+            "Строка спецификации, созданная блоком `routes`, например `api.spec`.",
+            "The specification string generated by a `routes` block, such as `api.spec`."
+          ],
+          "name": [
+            "Имя операции в спецификации, например `read`.",
+            "Operation name in the specification, such as `read`."
+          ],
+          "handler": [
+            "Получает контекст и проверенное тело `Input`. Верните `Ok` с данными `Output` или `Err` с `HttpError`.",
+            "Receives the context and validated `Input` body. Return `Ok` with `Output` data or `Err` with an `HttpError`."
+          ]
+        },
+        "errors": [
+          "Некорректная спецификация и неизвестное имя операции дают `Err` при поиске объявления.",
+          "An invalid specification or unknown operation name yields `Err` during lookup."
+        ]
+      },
+      "App.getPathQuery": {
+        "returns": [
+          "Регистрирует `GET` с двумя независимыми схемами для пути и строки запроса. Значения по умолчанию объявляются в структуре `Query`.",
+          "Registers a `GET` route with separate path and query schemas. Declare default values in the `Query` struct."
+        ],
+        "params": {
+          "path": [
+            "Шаблон пути относительно корня сервера, например `/notes/{id}`.",
+            "A route template relative to the server root, such as `/notes/{id}`."
+          ],
+          "handler": [
+            "Получает контекст, `Params` и `Query` в указанном порядке. Возвращаемый `Output` кодируется как JSON.",
+            "Receives the context, `Params` and `Query` in that order. The returned `Output` is encoded as JSON."
+          ]
+        },
+        "errors": [
+          "Неверный тип параметра или неизвестное поле запроса по умолчанию дают `400` до вызова обработчика.",
+          "A malformed parameter or an unexpected query field produces `400` before the handler runs by default."
+        ]
+      },
+      "App.client": {
+        "returns": [
+          "Клиент типизированных маршрутов этого приложения. По умолчанию запрос передаётся в `dispatch` внутри процесса, даже при абсолютном URL.",
+          "A client for this app’s typed routes. By default requests use in-process dispatch even with an absolute URL."
+        ],
+        "params": {
+          "baseUrl": [
+            "Базовый HTTP(S)-адрес или абсолютный путь до `2048` кодовых единиц. Для сетевых вызовов используйте `httpClient`.",
+            "An HTTP(S) base URL or absolute path up to `2048` code units. Use `httpClient` for network calls."
+          ]
+        },
+        "errors": [
+          "Некорректный базовый адрес возвращает `Err` при создании клиента.",
+          "An invalid base URL yields `Err` during client creation."
+        ]
+      },
+      "App.httpClient": {
+        "returns": [
+          "Выбирает сетевой транспорт для типизированного клиента. Клиент по-прежнему проверяет ожидаемые типы по зарегистрированным маршрутам.",
+          "Selects the network transport for the typed client. The client still checks expected types against registered routes."
+        ],
+        "params": {
+          "options": [
+            "Укажите абсолютный адрес с `http://` или `https://` в `baseUrl`. Здесь же задаются заголовки и пределы времени ожидания.",
+            "Set `baseUrl` to an absolute `http://` or `https://` URL. This also configures headers and timeouts."
+          ]
+        },
+        "errors": [
+          "Пустой адрес, транспорт `None` или недопустимые пределы дают `Err`.",
+          "An empty address, the `None` transport or invalid limits return `Err`."
+        ]
+      },
+      "Client.transport": {
+        "returns": [
+          "Выбранный при создании транспорт. `InProcess` выполняет запрос в приложении, `Http` использует сеть.",
+          "Transport selected at creation. `InProcess` dispatches inside the app, while `Http` uses the network."
+        ]
+      },
+      "Client.get": {
+        "returns": [
+          "Ищет типизированный `GET` и возвращает декодированное значение `Output`.",
+          "Finds the typed `GET` route and returns the decoded `Output` value."
+        ],
+        "params": {
+          "path": [
+            "Фактический путь с подставленными значениями, например `/notes/5`. Не передавайте шаблон `{id}`.",
+            "An actual path with values filled in, such as `/notes/5`. Do not send an `{id}` template."
+          ]
+        },
+        "errors": [
+          "Для неизвестного маршрута клиент возвращает ошибку `UnknownRoute`. При несовпадении типов возникает `RouteTypeMismatch`. Ошибки обработчика также приходят через `Err`.",
+          "An unknown typed route produces `UnknownRoute`. Mismatched types produce `RouteTypeMismatch`. Handler errors also arrive through `Err`."
+        ]
+      },
+      "App.get": {
+        "returns": [
+          "Регистрирует обработчик `GET` и возвращает приложение для продолжения цепочки.",
+          "Registers a `GET` handler and returns the app for further chaining."
+        ],
+        "params": {
+          "path": [
+            "Шаблон пути относительно корня сервера, например `/notes/{id}`.",
+            "A route template relative to the server root, such as `/notes/{id}`."
+          ],
+          "handler": [
+            "Принимает `Context` запроса и возвращает `Result<Response, HttpError>`.",
+            "Receives the request `Context` and returns a `Result<Response, HttpError>`."
+          ]
+        },
+        "errors": [
+          "Ошибки регистрации накапливаются в приложении. Вызовите `compile()` перед запуском для их проверки.",
+          "The app records registration errors. Call `compile()` before startup to check them."
+        ]
+      },
+      "App.getJson": {
+        "returns": [
+          "Регистрирует `GET` с раздельными схемами входа и выхода. Для пустого тела задайте `Input` как `null`.",
+          "Registers `GET` with separate input and output schemas. Set `Input` to `null` for an empty body."
+        ],
+        "params": {
+          "path": [
+            "Шаблон пути относительно корня сервера, например `/notes/{id}`.",
+            "A route template relative to the server root, such as `/notes/{id}`."
+          ],
+          "handler": [
+            "Получает контекст и проверенное тело `Input`. Верните `Ok` с данными `Output` или `Err` с `HttpError`.",
+            "Receives the context and validated `Input` body. Return `Ok` with `Output` data or `Err` with an `HttpError`."
+          ]
+        },
+        "errors": [
+          "Если запрос не соответствует схеме, ошибка возвращается до вызова обработчика. Ошибки регистрации проверяйте через `compile()`.",
+          "Requests that fail schema validation are rejected before the handler runs. Check registration errors with `compile()`."
+        ]
+      },
+      "App.post": {
+        "returns": [
+          "Регистрирует обработчик `POST` и возвращает приложение для продолжения цепочки.",
+          "Registers a `POST` handler and returns the app for further chaining."
+        ],
+        "params": {
+          "path": [
+            "Шаблон пути относительно корня сервера, например `/notes/{id}`.",
+            "A route template relative to the server root, such as `/notes/{id}`."
+          ],
+          "handler": [
+            "Принимает `Context` запроса и возвращает `Result<Response, HttpError>`.",
+            "Receives the request `Context` and returns a `Result<Response, HttpError>`."
+          ]
+        },
+        "errors": [
+          "Ошибки регистрации накапливаются в приложении. Вызовите `compile()` перед запуском для их проверки.",
+          "The app records registration errors. Call `compile()` before startup to check them."
+        ]
+      },
+      "App.postJson": {
+        "returns": [
+          "Регистрирует `POST` с раздельными схемами входа и выхода. Успешный ответ автоматически кодируется как JSON.",
+          "Registers `POST` with separate input and output schemas. A success response is encoded as JSON automatically."
+        ],
+        "params": {
+          "path": [
+            "Шаблон пути относительно корня сервера, например `/notes/{id}`.",
+            "A route template relative to the server root, such as `/notes/{id}`."
+          ],
+          "handler": [
+            "Получает контекст и проверенное тело `Input`. Верните `Ok` с данными `Output` или `Err` с `HttpError`.",
+            "Receives the context and validated `Input` body. Return `Ok` with `Output` data or `Err` with an `HttpError`."
+          ]
+        },
+        "errors": [
+          "Если запрос не соответствует схеме, ошибка возвращается до вызова обработчика. Ошибки регистрации проверяйте через `compile()`.",
+          "Requests that fail schema validation are rejected before the handler runs. Check registration errors with `compile()`."
+        ]
+      },
+      "Client.post": {
+        "returns": [
+          "Вызывает типизированный `POST` с телом `Input` и возвращает результат `Output`, который может иметь другую структуру.",
+          "Calls a typed `POST` with an `Input` body and returns `Output`, which may have a different structure."
+        ],
+        "params": {
+          "path": [
+            "Фактический путь с подставленными значениями, например `/notes/5`. Не передавайте шаблон `{id}`.",
+            "An actual path with values filled in, such as `/notes/5`. Do not send an `{id}` template."
+          ],
+          "input": [
+            "Данные типа `Input`, объявленного в типизированном обработчике этого метода и пути.",
+            "An `Input` value matching the typed handler declared for this method and path."
+          ]
+        },
+        "errors": [
+          "Для неизвестного маршрута клиент возвращает ошибку `UnknownRoute`. При несовпадении типов возникает `RouteTypeMismatch`. Ошибки обработчика также приходят через `Err`.",
+          "An unknown typed route produces `UnknownRoute`. Mismatched types produce `RouteTypeMismatch`. Handler errors also arrive through `Err`."
+        ]
+      },
+      "App.put": {
+        "returns": [
+          "Регистрирует обработчик `PUT` и возвращает приложение для продолжения цепочки.",
+          "Registers a `PUT` handler and returns the app for further chaining."
+        ],
+        "params": {
+          "path": [
+            "Шаблон пути относительно корня сервера, например `/notes/{id}`.",
+            "A route template relative to the server root, such as `/notes/{id}`."
+          ],
+          "handler": [
+            "Принимает `Context` запроса и возвращает `Result<Response, HttpError>`.",
+            "Receives the request `Context` and returns a `Result<Response, HttpError>`."
+          ]
+        },
+        "errors": [
+          "Ошибки регистрации накапливаются в приложении. Вызовите `compile()` перед запуском для их проверки.",
+          "The app records registration errors. Call `compile()` before startup to check them."
+        ]
+      },
+      "App.putJson": {
+        "returns": [
+          "Регистрирует `PUT` с раздельными схемами входа и выхода. Успешный ответ автоматически кодируется как JSON.",
+          "Registers `PUT` with separate input and output schemas. A success response is encoded as JSON automatically."
+        ],
+        "params": {
+          "path": [
+            "Шаблон пути относительно корня сервера, например `/notes/{id}`.",
+            "A route template relative to the server root, such as `/notes/{id}`."
+          ],
+          "handler": [
+            "Получает контекст и проверенное тело `Input`. Верните `Ok` с данными `Output` или `Err` с `HttpError`.",
+            "Receives the context and validated `Input` body. Return `Ok` with `Output` data or `Err` with an `HttpError`."
+          ]
+        },
+        "errors": [
+          "Если запрос не соответствует схеме, ошибка возвращается до вызова обработчика. Ошибки регистрации проверяйте через `compile()`.",
+          "Requests that fail schema validation are rejected before the handler runs. Check registration errors with `compile()`."
+        ]
+      },
+      "Client.put": {
+        "returns": [
+          "Вызывает типизированный `PUT` с телом `Input` и возвращает результат `Output`, который может иметь другую структуру.",
+          "Calls a typed `PUT` with an `Input` body and returns `Output`, which may have a different structure."
+        ],
+        "params": {
+          "path": [
+            "Фактический путь с подставленными значениями, например `/notes/5`. Не передавайте шаблон `{id}`.",
+            "An actual path with values filled in, such as `/notes/5`. Do not send an `{id}` template."
+          ],
+          "input": [
+            "Данные типа `Input`, объявленного в типизированном обработчике этого метода и пути.",
+            "An `Input` value matching the typed handler declared for this method and path."
+          ]
+        },
+        "errors": [
+          "Для неизвестного маршрута клиент возвращает ошибку `UnknownRoute`. При несовпадении типов возникает `RouteTypeMismatch`. Ошибки обработчика также приходят через `Err`.",
+          "An unknown typed route produces `UnknownRoute`. Mismatched types produce `RouteTypeMismatch`. Handler errors also arrive through `Err`."
+        ]
+      },
+      "App.patch": {
+        "returns": [
+          "Регистрирует обработчик `PATCH` и возвращает приложение для продолжения цепочки.",
+          "Registers a `PATCH` handler and returns the app for further chaining."
+        ],
+        "params": {
+          "path": [
+            "Шаблон пути относительно корня сервера, например `/notes/{id}`.",
+            "A route template relative to the server root, such as `/notes/{id}`."
+          ],
+          "handler": [
+            "Принимает `Context` запроса и возвращает `Result<Response, HttpError>`.",
+            "Receives the request `Context` and returns a `Result<Response, HttpError>`."
+          ]
+        },
+        "errors": [
+          "Ошибки регистрации накапливаются в приложении. Вызовите `compile()` перед запуском для их проверки.",
+          "The app records registration errors. Call `compile()` before startup to check them."
+        ]
+      },
+      "App.patchJson": {
+        "returns": [
+          "Регистрирует `PATCH` с раздельными схемами входа и выхода. Успешный ответ автоматически кодируется как JSON.",
+          "Registers `PATCH` with separate input and output schemas. A success response is encoded as JSON automatically."
+        ],
+        "params": {
+          "path": [
+            "Шаблон пути относительно корня сервера, например `/notes/{id}`.",
+            "A route template relative to the server root, such as `/notes/{id}`."
+          ],
+          "handler": [
+            "Получает контекст и проверенное тело `Input`. Верните `Ok` с данными `Output` или `Err` с `HttpError`.",
+            "Receives the context and validated `Input` body. Return `Ok` with `Output` data or `Err` with an `HttpError`."
+          ]
+        },
+        "errors": [
+          "Если запрос не соответствует схеме, ошибка возвращается до вызова обработчика. Ошибки регистрации проверяйте через `compile()`.",
+          "Requests that fail schema validation are rejected before the handler runs. Check registration errors with `compile()`."
+        ]
+      },
+      "Client.patch": {
+        "returns": [
+          "Вызывает типизированный `PATCH` с телом `Input` и возвращает результат `Output`, который может иметь другую структуру.",
+          "Calls a typed `PATCH` with an `Input` body and returns `Output`, which may have a different structure."
+        ],
+        "params": {
+          "path": [
+            "Фактический путь с подставленными значениями, например `/notes/5`. Не передавайте шаблон `{id}`.",
+            "An actual path with values filled in, such as `/notes/5`. Do not send an `{id}` template."
+          ],
+          "input": [
+            "Данные типа `Input`, объявленного в типизированном обработчике этого метода и пути.",
+            "An `Input` value matching the typed handler declared for this method and path."
+          ]
+        },
+        "errors": [
+          "Для неизвестного маршрута клиент возвращает ошибку `UnknownRoute`. При несовпадении типов возникает `RouteTypeMismatch`. Ошибки обработчика также приходят через `Err`.",
+          "An unknown typed route produces `UnknownRoute`. Mismatched types produce `RouteTypeMismatch`. Handler errors also arrive through `Err`."
+        ]
+      },
+      "App.delete": {
+        "returns": [
+          "Регистрирует обработчик `DELETE` и возвращает приложение для продолжения цепочки.",
+          "Registers a `DELETE` handler and returns the app for further chaining."
+        ],
+        "params": {
+          "path": [
+            "Шаблон пути относительно корня сервера, например `/notes/{id}`.",
+            "A route template relative to the server root, such as `/notes/{id}`."
+          ],
+          "handler": [
+            "Принимает `Context` запроса и возвращает `Result<Response, HttpError>`.",
+            "Receives the request `Context` and returns a `Result<Response, HttpError>`."
+          ]
+        },
+        "errors": [
+          "Ошибки регистрации накапливаются в приложении. Вызовите `compile()` перед запуском для их проверки.",
+          "The app records registration errors. Call `compile()` before startup to check them."
+        ]
+      },
+      "App.deleteJson": {
+        "returns": [
+          "Регистрирует `DELETE` с раздельными схемами входа и выхода. Для пустого тела задайте `Input` как `null`.",
+          "Registers `DELETE` with separate input and output schemas. Set `Input` to `null` for an empty body."
+        ],
+        "params": {
+          "path": [
+            "Шаблон пути относительно корня сервера, например `/notes/{id}`.",
+            "A route template relative to the server root, such as `/notes/{id}`."
+          ],
+          "handler": [
+            "Получает контекст и проверенное тело `Input`. Верните `Ok` с данными `Output` или `Err` с `HttpError`.",
+            "Receives the context and validated `Input` body. Return `Ok` with `Output` data or `Err` with an `HttpError`."
+          ]
+        },
+        "errors": [
+          "Если запрос не соответствует схеме, ошибка возвращается до вызова обработчика. Ошибки регистрации проверяйте через `compile()`.",
+          "Requests that fail schema validation are rejected before the handler runs. Check registration errors with `compile()`."
+        ]
+      }
+    },
+    "intro": [
+      "Начните с обработчика и локального `dispatch`. Когда модели запроса и ответа совпадают, тот же маршрут можно проверить через типизированный клиент и открыть для сетевых запросов через `listen`.",
+      "Start with a handler and local `dispatch`. Once the request and response models agree, test the same route through the typed client and expose it to network requests with `listen`."
+    ]
+  }
+}
