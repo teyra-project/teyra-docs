@@ -324,15 +324,58 @@ function apiItem(name, preview, development) {
   return { name, variants: [...byDeclaration.values()] };
 }
 
-// Keep the current standard API authoritative. The last published bundle
-// only tells us whether an identical declaration shipped in that release.
-function standardItem(name, preview, current) {
+const typeKinds = new Set(['struct', 'entity', 'enum', 'interface', 'type']);
+const covers = (available, required) => (available & required) === required;
+const inPackage = (path, origin) => origin === path || origin?.startsWith(path + '/internal/');
+
+// A spelling such as FieldOptions can denote a different imported type in
+// the new file. Prefer its public identity only when the facade actually
+// exposes that declaration on every target covered by the current overload.
+function typeBinding(scope, edition, from, name, mask) {
+  const types = path => scope.resolve(edition, path, name).filter(v => typeKinds.has(v.kind));
+  const definitions = types(from);
+  if (!definitions.length) return null; // Built-ins have no module declaration.
+  const relevant = v => (v.mask & mask) !== 0;
+  const local = definitions.filter(relevant);
+  if (local.length !== 1 || !covers(local[0].mask, mask)) return false;
+  const type = local[0];
+  if (inPackage(scope.path, type.definingModule) && covers(scope.exports[edition].get(name), mask)) {
+    const shared = from === scope.path ? local : types(scope.path).filter(relevant);
+    if (shared.length === 1 && covers(shared[0].mask, mask) && shared[0].kind === type.kind &&
+        shared[0].definingModule === type.definingModule && shared[0].importName === type.importName) {
+      return JSON.stringify(['public', type.kind, type.importName ?? name]);
+    }
+  }
+  return JSON.stringify(['local', type.kind, type.definingModule, type.importName ?? name]);
+}
+
+function compatibleMove(scope, previous, value) {
+  if (!['function', 'method'].includes(value.kind) || !previous.call || !value.call ||
+      !previous.source || !previous.line || !previous.signature ||
+      !inPackage(scope.path, previous.definingModule) || !inPackage(scope.path, value.definingModule)) return false;
+  const { owner, ownerTypes = [], generics = [], params, result } = value.call;
+  if (previous.call.owner !== owner || previous.call.contract !== value.call.contract) return false;
+  const names = new Set([owner, ...params.map(p => p.type), result].join(' ').match(/[\p{L}_][\p{L}\p{N}_]*/gu));
+  for (const name of names) {
+    if (name === 'Self' || generics.includes(name) || ownerTypes.includes(name)) continue;
+    const oldType = typeBinding(scope, 0, previous.definingModule, name, value.mask);
+    if (oldType === false || oldType !== typeBinding(scope, 1, value.definingModule, name, value.mask)) return false;
+  }
+  return true;
+}
+
+// Compare only overloads exported under this public path and name in both
+// manifests. A private implementation move must not change the main anchor
+// or attach a Preview link to a different overload.
+export function standardItem(name, preview, current, scope) {
   const variants = current.map(value => {
-    const published = preview.find(item =>
-      item.kind === value.kind && signatureShape(item.signature) === signatureShape(value.signature) &&
-      (item.mask & value.mask) === value.mask && item.definingModule === value.definingModule &&
-      item.importName === value.importName
+    const signature = signatureShape(value.signature);
+    const matches = preview.filter(item =>
+      item.kind === value.kind && covers(item.mask, value.mask) &&
+      item.importName === value.importName && signatureShape(item.signature) === signature
     );
+    const published = matches.find(item => item.definingModule === value.definingModule) ??
+      (matches.length === 1 && compatibleMove(scope, matches[0], value) ? matches[0] : null);
     if (!published) return { ...value, versions: 2 };
     return { ...value, versions: 3, previewSource: published.source, previewLine: published.line };
   });
@@ -369,7 +412,7 @@ function publicExports(moduleName, modules, imports, parsed) {
     if (owner.includes('.')) continue;
     const variants = resolveSymbol(owner, moduleName, modules, parsed);
     for (const type of variants) {
-      if (!['struct', 'entity', 'enum', 'interface', 'type'].includes(type.kind)) continue;
+      if (!typeKinds.has(type.kind)) continue;
       const origin = modules.paths.get(type.definingModule);
       const symbols = parsed.get(origin?.file)?.symbols;
       if (symbols) attach(symbols, type.importName ?? owner, owner, allowed & type.mask);
@@ -401,6 +444,10 @@ export function generateCatalog({ preview, source, previewNative, extractor, tem
       publicExports(name, maps[0], released.get(name), parsed),
       publicExports(name, maps[1], checked.get(name), parsed),
     ];
+    const scope = {
+      path: name, exports: versions,
+      resolve: (index, from, type) => resolveSymbol(type, from, maps[index], parsed),
+    };
     const api = [];
     const names = standard ? versions[1].keys() : new Set(versions.flatMap(catalog => [...catalog.keys()]));
     for (const exported of names) {
@@ -417,7 +464,7 @@ export function generateCatalog({ preview, source, previewNative, extractor, tem
           replacement: known ?? null,
         }];
       });
-      const item = standard ? standardItem(exported, ...records) : apiItem(exported, ...records);
+      const item = standard ? standardItem(exported, ...records, scope) : apiItem(exported, ...records);
       if (item.variants.length) api.push(item);
     }
     entries.push({ path: name, kind: release?.kind ?? development?.kind ?? 'standard', api });
@@ -427,7 +474,7 @@ export function generateCatalog({ preview, source, previewNative, extractor, tem
   // alias can identify a different type than an identically named SDK export.
   const publicTypes = new Map(entries.map(row => [row.path, new Set(
     row.api.filter(item => item.variants.some(v =>
-      ['struct', 'entity', 'enum', 'interface', 'type'].includes(v.kind)
+      typeKinds.has(v.kind)
     )).map(item => item.name)
   )]));
   for (const entry of entries) {
