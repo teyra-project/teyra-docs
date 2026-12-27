@@ -1,0 +1,32 @@
+import {
+    CompressCodec,
+    CompressLimits,
+    codecOf,
+    decompressByMagic,
+    defaultLimits
+} from "std/compress";
+import { compress } from "std/compress/gzip";
+import { mapErr } from "std/results";
+import { expect } from "std/testing";
+
+test "read a gzip frame under a byte budget" {
+    const input = [u8(65), u8(66), u8(67)];
+    const frame = compress(input)?;
+    match codecOf(frame) {
+        codec: CompressCodec => {
+            expect(codec == CompressCodec.Gzip).toBeTrue();
+        },
+        null => {
+            panic("expected a known frame");
+        },
+    }
+
+    const output = mapErr(decompressByMagic(frame, defaultLimits()), error => error.rule)?;
+    expect(output).toEqual(input);
+    const limit = new CompressLimits {
+        maxOutputBytes: 2
+    };
+
+    expect(decompressByMagic(frame, limit)).toBeErr();
+    expect(codecOf(input)).toBeNull();
+}

@@ -1,0 +1,15 @@
+import { parseUuid, uuidFromBytes } from "std/id";
+import { mapErr } from "std/results";
+import { expect } from "std/testing";
+
+test "round-trip an imported UUID through binary storage" {
+    const external = "00000000-0001-7000-8000-0000000000AB";
+    const id = mapErr(parseUuid(external), error => error.rule)?;
+    expect(id.isV7()).toBeTrue();
+    expect(mapErr(id.timestampMillis(), error => error.rule)?).toBe(i64(1));
+    const stored = id.bytes();
+    expect(stored).toHaveLength(16);
+    const restored = mapErr(uuidFromBytes(stored), error => error.rule)?;
+    expect(restored.text()).toBe("00000000-0001-7000-8000-0000000000ab");
+    expect(uuidFromBytes([u8(1)])).toBeErr();
+}

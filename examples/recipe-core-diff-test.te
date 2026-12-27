@@ -1,0 +1,13 @@
+import { applyUnifiedPatch, unifiedDiff } from "std/diff";
+import { mapErr } from "std/results";
+import { expect } from "std/testing";
+
+test "apply an edit only to the expected revision" {
+    const draft = "title=Field notes\ncopies=2\n";
+    const revised = "title=Field notes\ncopies=3\n";
+    const patch = mapErr(unifiedDiff(draft, revised, 1), error => error.rule)?;
+    const updated = mapErr(applyUnifiedPatch(draft, patch), error => error.rule)?;
+    expect(updated).toBe(revised);
+    const changed = "title=Field notes\ncopies=5\n";
+    expect(applyUnifiedPatch(changed, patch)).toBeErr();
+}

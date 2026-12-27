@@ -1,0 +1,15 @@
+import { load, save } from "std/globals";
+import { expect } from "std/testing";
+
+struct PageSize {}
+
+struct SidebarSize {}
+
+test "keep independent lazy settings of the same type" {
+    const initial = load<PageSize, int>(() => 20);
+    expect(initial).toBe(20);
+    save<PageSize, int>(50);
+    expect(load<PageSize, int>(() => 20)).toBe(50);
+    expect(load<SidebarSize, int>(() => 10)).toBe(10);
+    expect(initial).toBe(20);
+}

@@ -1,0 +1,32 @@
+import {
+    LogClock,
+    LogField,
+    LogLevel,
+    LogRecord,
+    LogSink,
+    Logger
+} from "std/log";
+import { mapErr } from "std/results";
+import { expect } from "std/testing";
+
+test "verify an import log without writing to the console" {
+    const clock = LogClock.fixed(i64(1234));
+    const root = mapErr(Logger.makeDefault(clock, LogSink.discard()), error => error.rule)?;
+    const logger = root.child("import");
+    expect(logger.enabled(LogLevel.Debug)).toBeFalse();
+    const fields = [LogField.integer("rows", i64(24))];
+    const record = mapErr(logger.info("Imported", fields), error => error.rule)?;
+    match record {
+        entry: LogRecord => {
+            expect(entry.scope()).toBe("import");
+            expect(entry.message()).toBe("Imported");
+            expect(entry.timestampMillis()).toBe(i64(1234));
+            expect(entry.fields()).toHaveLength(1);
+        },
+        null => {
+            panic("expected an info record");
+        }
+    }
+
+    expect(logger.emitted()).toBe(u64(1));
+}

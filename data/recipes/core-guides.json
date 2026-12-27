@@ -346,5 +346,214 @@
       "After allocating 16 bytes, the read returns `42`. The live-block limit rejects another 8-byte allocation. After `release` the `isEmpty` check succeeds."
     ],
     "file": "recipe-core-mem-alloc-test.te"
+  },
+  {
+    "module": "std/diff",
+    "symbols": [
+      "unifiedDiff",
+      "applyUnifiedPatch"
+    ],
+    "question": [
+      "Как применить правку текстовых настроек и заметить конфликт?",
+      "How do I apply a settings edit and catch a conflicting change?"
+    ],
+    "answer": [
+      "Передайте старый и новый текст в `unifiedDiff`. Аргумент `1` оставляет по одной соседней строке контекста, если она есть. Примените патч к текущему тексту через `applyUnifiedPatch` и проверяйте результат до записи файла.",
+      "Pass the old and new text to `unifiedDiff`. A context of `1` keeps one neighboring line on either side when available. Call `applyUnifiedPatch` on the current text and inspect the result before writing it back."
+    ],
+    "expect": [
+      "Для исходного текста `copies=2` заменяется на `copies=3`. Если в той же строке уже стоит `copies=5`, функция возвращает `Err`.",
+      "The original changes from `copies=2` to `copies=3`. If that line already contains `copies=5`, the patch returns `Err`."
+    ],
+    "file": "recipe-core-diff-test.te"
+  },
+  {
+    "module": "std/glob",
+    "symbols": [
+      "compileSet",
+      "defaultOptions",
+      "GlobSet.matches"
+    ],
+    "question": [
+      "Как отобрать исходники во вложенных папках, исключив тесты?",
+      "How do I select nested source files and skip tests?"
+    ],
+    "answer": [
+      "Один раз соберите включающие и исключающие шаблоны через `compileSet`. Затем передавайте относительные пути в `matches`. Шаблон `**` охватывает вложенные каталоги, исключение имеет приоритет. Проверка строк не обращается к диску.",
+      "Compile the include and exclude patterns once with `compileSet`. Pass relative paths to `matches`. The `**` pattern covers nested directories and an exclusion wins over an inclusion. Matching strings requires no disk access."
+    ],
+    "expect": [
+      "Из трёх путей подходит только `src/view/card.te`. Файл `card-test.te` исключён явно, а `card.txt` не проходит по расширению.",
+      "Only `src/view/card.te` matches. The exclude rule rejects `card-test.te`, and the extension rule skips `card.txt`."
+    ],
+    "file": "recipe-core-glob-test.te"
+  },
+  {
+    "module": "std/log",
+    "symbols": [
+      "LogClock.fixed",
+      "LogSink.discard",
+      "Logger.makeDefault",
+      "Logger.child",
+      "Logger.enabled",
+      "LogField.integer",
+      "Logger.info",
+      "LogRecord.scope",
+      "LogRecord.message",
+      "LogRecord.timestampMillis",
+      "LogRecord.fields",
+      "Logger.emitted"
+    ],
+    "question": [
+      "Как проверить структурированный журнал импорта, не засоряя консоль?",
+      "How do I test structured import logs without writing to the console?"
+    ],
+    "answer": [
+      "Создайте журнал с фиксированным временем и `LogSink.discard()`. Назовите дочерний журнал `import`, передайте число строк отдельным полем и проверьте запись, которую возвращает `info`. При отключённом уровне вместо записи приходит `null`.",
+      "Use a fixed clock and `LogSink.discard()`. Create an `import` child logger, attach the row count as a separate field and inspect the record returned by `info`. A disabled level returns `null` instead of a record."
+    ],
+    "expect": [
+      "Уровень `Debug` отключён. Журнал учитывает одну запись `Imported` в области `import` с одним полем и отметкой времени `1234` мс.",
+      "`Debug` is disabled. The logger counts one `Imported` record in scope `import` with a single field and a timestamp of `1234` ms."
+    ],
+    "file": "recipe-core-log-test.te"
+  },
+  {
+    "module": "std/id",
+    "symbols": [
+      "parseUuid",
+      "Uuid.isV7",
+      "Uuid.timestampMillis",
+      "Uuid.bytes",
+      "uuidFromBytes",
+      "Uuid.text"
+    ],
+    "question": [
+      "Как сохранить UUID в 16 байтах и восстановить привычную запись?",
+      "How do I store a UUID in 16 bytes and restore its usual text form?"
+    ],
+    "answer": [
+      "Разберите строку через `parseUuid` и перед извлечением времени проверьте `isV7`. Передайте `bytes()` в двоичное хранилище. Для обратного преобразования используйте `uuidFromBytes` и `text`.",
+      "Parse the string with `parseUuid` and check `isV7` before reading its time. Store the result of `bytes()` in a binary field. Use `uuidFromBytes` and `text` on the way back."
+    ],
+    "expect": [
+      "Идентификатор из примера хранит `1` мс от начала эпохи Unix. После обратного преобразования суффикс `AB` записан как `ab`. Массив из одного байта даёт `Err`.",
+      "The example ID stores `1` ms after the Unix epoch. The suffix `AB` is rendered as `ab` on the way back. A one-byte array returns `Err`."
+    ],
+    "file": "recipe-core-id-test.te"
+  },
+  {
+    "module": "std/mime",
+    "symbols": [
+      "mimeType",
+      "contentType",
+      "mimeTypeForPath",
+      "contentTypeForPath",
+      "MIME_DEFAULT"
+    ],
+    "question": [
+      "Как выбрать Content-Type для заранее сжатых стилей и обычных изображений?",
+      "How do I choose Content-Type for precompressed styles and plain images?"
+    ],
+    "answer": [
+      "Если известно только расширение, используйте `mimeType` или `contentType`. Для пути к файлу вызовите `contentTypeForPath`. Функция учитывает внутреннее расширение перед `.gz` и добавляет кодировку для CSS. Заголовок `Content-Encoding` задайте отдельно.",
+      "Use `mimeType` or `contentType` for an extension alone. For a file path, call `contentTypeForPath`. It considers the extension before `.gz` and appends the charset for CSS. Set the `Content-Encoding` header separately."
+    ],
+    "expect": [
+      "Для `styles.css.gz` получается `text/css; charset=utf-8`, для `icon.png` получается `image/png`. Без расширения возвращается `application/octet-stream`.",
+      "`styles.css.gz` yields `text/css; charset=utf-8` and `icon.png` yields `image/png`. A missing extension falls back to `application/octet-stream`."
+    ],
+    "file": "recipe-core-mime-test.te"
+  },
+  {
+    "module": "std/compress",
+    "symbols": [
+      "CompressCodec",
+      "CompressLimits",
+      "codecOf",
+      "defaultLimits",
+      "decompressByMagic"
+    ],
+    "question": [
+      "Как определить формат сжатых данных и ограничить размер распаковки?",
+      "How do I detect a compressed frame and cap the decompressed size?"
+    ],
+    "answer": [
+      "Для этого примера нужен доступный провайдер gzip. Сожмите три байта в памяти. `codecOf` определит формат по начальным байтам, а `decompressByMagic` применит предел `maxOutputBytes`. Для Brotli формат указывают напрямую через `decompress`.",
+      "This example requires a gzip provider. Compress three bytes in memory. `codecOf` reads the format from the leading bytes, and `decompressByMagic` enforces `maxOutputBytes`. For Brotli, specify the codec explicitly with `decompress`."
+    ],
+    "expect": [
+      "Для gzip стандартные ограничения позволяют восстановить все три байта. При лимите в два байта возвращается `Err`. Для исходных несжатых байтов `codecOf` даёт `null`.",
+      "The default limits allow all three bytes to round-trip through gzip. A two-byte output cap returns `Err`. The original uncompressed bytes yield `null` from `codecOf`."
+    ],
+    "file": "recipe-core-compress-test.te",
+    "platforms": [
+      "macos",
+      "linux",
+      "windows"
+    ]
+  },
+  {
+    "module": "std/random",
+    "symbols": [
+      "randomBytes"
+    ],
+    "question": [
+      "Как выбрать один из четырёх цветов в программе для WASI?",
+      "How do I pick one of four badge colors in a WASI program?"
+    ],
+    "answer": [
+      "Запросите один байт через `randomBytes(1)` и возьмите остаток от деления на четыре. Каждому цвету соответствует по 64 возможных значения. Проверьте ветку WASI командой `teyra check recipe-core-random.te --target wasm32-wasip1`.",
+      "Request one byte with `randomBytes(1)` and take its remainder modulo four. Each color has 64 possible input values. Check the WASI branch with `teyra check recipe-core-random.te --target wasm32-wasip1`."
+    ],
+    "expect": [
+      "Ветка WASI прошла проверку типов. Она передаёт название цвета в `writeStdout` и возвращает код при ошибке. В обычной сборке отдельно проверяется выбор цвета для `0` и `255`, без вызова WASI.",
+      "The WASI branch has been type-checked. It passes a color name to `writeStdout` and returns an error code on failure. A native run tests the mapping at `0` and `255` without invoking WASI."
+    ],
+    "file": "recipe-core-random.te",
+    "platforms": [
+      "wasi"
+    ]
+  },
+  {
+    "module": "std/hash",
+    "symbols": [
+      "seed",
+      "hash",
+      "keyEqual"
+    ],
+    "question": [
+      "Как выбрать раздел кэша по строковому ключу?",
+      "How do I choose a cache partition from a string key?"
+    ],
+    "answer": [
+      "Получите `seed()` один раз для кэша и используйте его при записи и поиске. Остаток от деления `hash` на 16 выбирает раздел. Внутри раздела сравнивайте ключи через `keyEqual`, поскольку разные строки могут попасть в один раздел.",
+      "Obtain `seed()` once for the cache and reuse it for writes and lookups. Taking `hash` modulo 16 selects a partition. Compare keys inside the partition with `keyEqual` because different strings can land in the same partition."
+    ],
+    "expect": [
+      "`\"notes\"` и `\"no\" + \"tes\"` дают один раздел и равные ключи. `\"drafts\"` отличается. Номер раздела между запусками не фиксирован.",
+      "`\"notes\"` and `\"no\" + \"tes\"` select the same partition and compare equal. `\"drafts\"` differs. The partition number can change between runs."
+    ],
+    "file": "recipe-core-hash-test.te"
+  },
+  {
+    "module": "std/globals",
+    "symbols": [
+      "load",
+      "save"
+    ],
+    "question": [
+      "Как разделить два ленивых значения одного типа при написании библиотечного кода?",
+      "How do I keep two lazy settings of the same type separate in library code?"
+    ],
+    "answer": [
+      "Для обычной настройки достаточно переменной модуля. Если реализуете собственное хранилище, дайте каждой ячейке отдельный тип ключа. Сначала вызовите `load` с инициализатором, затем замените значение через `save`. Запись до инициализации вызывает `panic`.",
+      "A module variable is enough for a normal setting. When implementing your own storage, give each slot a distinct key type. Call `load` with an initializer before replacing the value with `save`. Writing before initialization causes a `panic`."
+    ],
+    "expect": [
+      "После `save` размер страницы становится `50`. Размер боковой панели остаётся `10`, а ранее полученная копия размера страницы хранит `20`.",
+      "After `save` the page size is `50`. The sidebar size is `10`, and the earlier copy of the page size remains `20`."
+    ],
+    "file": "recipe-core-globals-test.te"
   }
 ]

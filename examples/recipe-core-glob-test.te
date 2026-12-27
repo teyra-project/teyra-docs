@@ -1,0 +1,12 @@
+import { compileSet, defaultOptions } from "std/glob";
+import { mapErr } from "std/results";
+import { expect } from "std/testing";
+
+test "select nested sources and exclude tests" {
+    const include = ["src/**/*.te"];
+    const exclude = ["src/**/*-test.te"];
+    const files = mapErr(compileSet(include, exclude, defaultOptions()), error => error.rule)?;
+    expect(mapErr(files.matches("src/view/card.te"), error => error.rule)?).toBeTrue();
+    expect(mapErr(files.matches("src/view/card-test.te"), error => error.rule)?).toBeFalse();
+    expect(mapErr(files.matches("src/view/card.txt"), error => error.rule)?).toBeFalse();
+}

@@ -1,0 +1,13 @@
+import { hash, keyEqual, seed } from "std/hash";
+import { expect } from "std/testing";
+
+test "look up matching labels in the same cache partition" {
+    const key = seed();
+    const size = u64(16);
+    const stored = "notes";
+    const lookup = "no" + "tes";
+    const bucket = hash(stored, key) % size;
+    expect(hash(lookup, key) % size).toBe(bucket);
+    expect(keyEqual(stored, lookup)).toBeTrue();
+    expect(keyEqual(stored, "drafts")).toBeFalse();
+}

@@ -1,0 +1,18 @@
+import {
+    MIME_DEFAULT,
+    contentType,
+    contentTypeForPath,
+    mimeType,
+    mimeTypeForPath
+} from "std/mime";
+import { expect } from "std/testing";
+
+test "choose a content type for precompressed assets" {
+    expect(mimeType(".css")).toBe("text/css");
+    expect(contentType("css")).toBe("text/css; charset=utf-8");
+    const asset = "public/styles.css.gz";
+    expect(mimeTypeForPath(asset)).toBe("text/css");
+    expect(contentTypeForPath(asset)).toBe("text/css; charset=utf-8");
+    expect(contentTypeForPath("public/icon.png")).toBe("image/png");
+    expect(contentTypeForPath("public/README")).toBe(MIME_DEFAULT);
+}
