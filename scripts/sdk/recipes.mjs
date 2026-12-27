@@ -1,0 +1,123 @@
+import { lstatSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { groupFor, guideFor } from './groups.mjs';
+import { isFunction, parameterNames } from './call-examples.mjs';
+import { sdk } from '../../docs/.vitepress/sections.mjs';
+
+const defaultRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const guides = new Set(sdk.flatMap(([section, , , pages]) => pages.map(([slug]) => section + '/' + slug)));
+export const language = (pair, locale) => pair?.[locale === 'ru' ? 0 : 1];
+const object = v => v && typeof v === 'object' && !Array.isArray(v);
+const allowed = (record, keys) => object(record) && Object.keys(record).every(k => keys.includes(k));
+const unique = values => Array.isArray(values) && values.length && new Set(values).size === values.length;
+
+function requireValue(test, path, message) {
+  if (!test) throw new Error(path + ' — ' + message);
+}
+
+function translated(pair, path) {
+  requireValue(Array.isArray(pair) && pair.length === 2 &&
+    pair.every(s => typeof s === 'string' && s.trim() && !s.includes('\n') && s.split('`').length % 2 === 1),
+  path, 'expected one RU/EN pair with balanced inline code');
+}
+
+function* records(root, folder) {
+  const base = join(root, 'data', folder);
+  for (const file of readdirSync(base).filter(f => f.endsWith('.json')).sort()) {
+    const path = join(folder, file);
+    const data = JSON.parse(readFileSync(join(base, file), 'utf8'));
+    requireValue(folder === 'recipes' ? Array.isArray(data) : object(data), path, 'invalid data');
+    yield [path, data];
+  }
+}
+
+export function sourceFor(root, file) {
+  requireValue(typeof file === 'string' && /^(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.te$/.test(file), String(file), 'expected a relative .te file');
+  let path = root;
+  for (const part of ['examples', ...file.split('/')]) {
+    path = join(path, part);
+    requireValue(!lstatSync(path).isSymbolicLink(), file, 'links outside the example tree are not supported');
+  }
+  const code = readFileSync(path, 'utf8').trimEnd().replace(/\r\n/g, '\n');
+  requireValue(code.trim() && !code.includes('\0'), file, 'empty or invalid source');
+  return code;
+}
+
+export function recipeId(file) {
+  return 'use-' + file.replace(/\.te$/, '').replace(/^(?:main\/)?recipe-/, '').replaceAll('/', '-');
+}
+
+export function callSelector(item, variant) {
+  return item.name + '(' + parameterNames(variant) + ')';
+}
+
+function validateContract(m, entry, path) {
+  requireValue(allowed(entry, ['intro', 'calls', 'types', 'platforms']), path, 'unexpected property');
+  if (entry.intro) translated(entry.intro, path);
+  const selectors = new Map();
+  for (const item of m.api) for (const v of item.variants.filter(isFunction)) {
+    for (const name of [item.name, callSelector(item, v)]) {
+      if (!selectors.has(name)) selectors.set(name, []);
+      selectors.get(name).push(v);
+    }
+  }
+  for (const [selector, detail] of Object.entries(entry.calls ?? {})) {
+    const variants = selectors.get(selector);
+    const key = path + ' ' + selector;
+    requireValue(variants && allowed(detail, ['returns', 'errors', 'params', 'purpose']), key, 'unknown call or property');
+    for (const field of ['returns', 'errors', 'purpose']) if (field in detail) translated(detail[field], key + '.' + field);
+    for (const [name, text] of Object.entries(detail.params ?? {})) {
+      requireValue(name !== 'self' && variants.some(v => v.call.params.some(p => p.name === name)), key, 'unknown parameter ' + name);
+      translated(text, key + '.' + name);
+    }
+  }
+  for (const [name, detail] of Object.entries(entry.types ?? {})) {
+    const item = m.api.find(i => i.name === name);
+    const key = path + ' ' + name;
+    requireValue(item && item.variants.some(v => !isFunction(v)) && allowed(detail, ['description', 'members']), key, 'unknown type or property');
+    if (detail.description) translated(detail.description, key);
+    for (const [member, text] of Object.entries(detail.members ?? {})) {
+      requireValue(/^\w+$/.test(member) && item.variants.some(v => new RegExp('\\b' + member + '\\b').test(v.signature)), key, 'unknown member ' + member);
+      translated(text, key + '.' + member);
+    }
+  }
+}
+
+export function readScenarios(catalog, root = defaultRoot) {
+  const modules = new Map(catalog.modules.map(m => [m.path, m]));
+  const contracts = new Map(), byModule = new Map(), byGuide = new Map(), all = [];
+  for (const [file, data] of records(root, 'contracts')) for (const [path, entry] of Object.entries(data)) {
+    const m = modules.get(path);
+    requireValue(m && !contracts.has(path), file, 'missing or repeated module ' + path);
+    validateContract(m, entry, file + ' ' + path);
+    contracts.set(path, entry);
+  }
+
+  const add = (map, key, record) => {
+    if (!map.has(key)) map.set(key, []);
+    const entries = map.get(key);
+    requireValue(!entries.some(r => r.id === record.id), key, 'duplicate case ' + record.file);
+    entries.push(record);
+  };
+  for (const [file, data] of records(root, 'recipes')) for (const [i, record] of data.entries()) {
+    const path = file + ' row ' + (i + 1);
+    requireValue(allowed(record, ['module', 'symbols', 'question', 'answer', 'expect', 'guide', 'file', 'platforms']), path, 'unexpected property');
+    const m = modules.get(record.module);
+    requireValue(m, path, 'unknown module ' + record.module);
+    const route = guideFor(m.path, groupFor(m.path)).join('/');
+    const guide = record.guide ?? (route.startsWith('sdk/') ? route.slice(4) : undefined);
+    if (guide) requireValue(guides.has(guide), path, 'unknown guide ' + guide);
+    requireValue(unique(record.symbols), path, 'missing or duplicate symbol');
+    for (const name of record.symbols) requireValue(m.api.some(i => i.name === name), path, 'unknown symbol ' + name);
+    for (const key of ['question', 'answer', 'expect']) translated(record[key], path + '.' + key);
+    if (record.platforms) requireValue(unique(record.platforms) && record.platforms.every(os =>
+      catalog.targets.some(target => target[0] === os)), path, 'invalid platform');
+    const code = sourceFor(root, record.file);
+    const example = { ...record, code, guide, id: recipeId(record.file), main: record.file.startsWith('main/') };
+    add(byModule, record.module, example);
+    if (guide) add(byGuide, guide, example);
+    all.push(example);
+  }
+  return { contracts, byModule, byGuide, all };
+}
