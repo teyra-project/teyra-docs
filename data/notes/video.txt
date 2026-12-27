@@ -20,7 +20,8 @@ readMediaBox | Разбирает границы одного блока в ди
 requiredMediaBox | Ищет единственный дочерний блок с указанным именем, отклоняя повторы, отсутствие и более 4 096 блоков. | Require one child box of the given type and reject duplicates, missing entries or more than 4,096 boxes.
 inspectBoundedMovie | Находит `ftyp`, `moov` и непустой `mdat` в целом файле. Фрагментированные фильмы с `moof` отклоняет. | Locate `ftyp`, `moov` and nonempty `mdat` in a complete movie, rejecting fragmented input with `moof`.
 mediaDurationMillis | Переводит длительность заголовка версии 0 или 1 в миллисекунды с учётом частоты его шкалы времени. | Convert a version 0 or 1 header’s duration and timescale to milliseconds.
-requireLocalMediaData | Проверяет в `dinf/dref` единственную локальную ссылку на медиаданные. Для QuickTime допускает также `alis`. | Require one self-contained reference in `dinf/dref`, allowing `alis` for QuickTime.
+requireLocalMediaData(bytes,info) | Проверяет, что в `dinf/dref` ровно одна запись `url ` с флагом 1 без внешнего адреса. Отклоняет ссылки `alis` даже для файла QuickTime. | Requires exactly one `url ` entry in `dinf/dref` with flag 1 and no external address. Rejects `alis` references even in a QuickTime file.
+requireLocalMediaData(bytes,info,quickTime) | Проверяет единственную ссылку на данные в том же файле. При `quickTime = true` принимает и `url `, и `alis`. В обоих случаях допустимо лишь четырёхбайтовое поле со значением 1. | Checks for a single reference to data in the same file. With `quickTime = true`, accepts either `url ` or `alis`. In both cases the entire entry payload must be the four-byte value 1.
 [std/media/containers]
 isoBmffBrand | Читает четырёхбайтовый основной код из начального `ftyp` размером до 4 096 байт. В `main` сохраняет регистр и пробелы. | Read the four-byte major brand from a leading `ftyp` of up to 4,096 bytes. In `main` case and padding are preserved.
 detectMediaContainer | Определяет вероятный контейнер по сигнатуре для выбора следующего парсера. Возвращает `Unknown` при отсутствии совпадения. | Sniff the signature to select a parser. Return `Unknown` when no supported container matches.
@@ -121,7 +122,8 @@ openEmbeddedVideo | Подключает мобильный драйвер к ф
 drawAndroidVideoWindow | Передаёт прямоугольник нативной видеоповерхности Android. Идентификатор должен принадлежать живому плееру. | Submit a rectangle for the Android video surface using a live native player ID.
 
 [std/media/video/mp4]
-inspectMp4Video | Проверяет небольшой буфер MP4 или MOV и извлекает размеры, длительность и параметры дорожек без декодирования. | Validate a small MP4 or MOV buffer and extract size, duration and track details without decoding.
+inspectMp4Video(bytes) | Проверяет буфер MP4 или MOV объёмом до 8 МиБ без декодирования кадров. Возвращает ширину и высоту видеодорожки, длительность в миллисекундах и признак QuickTime. | Inspects up to 8 MiB of MP4 or MOV data without decoding frames. Returns the video track dimensions, duration in milliseconds and a QuickTime flag.
+inspectMp4Video(bytes,maxBytes) | Проверяет MP4 или MOV с заданным пределом размера. `maxBytes` должен быть от 8 байт до 8 МиБ, длина буфера — от 8 байт до `maxBytes`. Отклоняет фрагментированные файлы и внешние ссылки на данные. | Inspects an MP4 or MOV buffer under a caller-supplied size limit. `maxBytes` must be between 8 bytes and 8 MiB, and the buffer must contain 8 to `maxBytes` bytes. Rejects fragmented files and external data references.
 inspectMp4VideoFile | Проверяет структуру и размер локального видео по пути, не загружая в память весь файл. | Validate a local video's container and size without loading the entire file into memory.
 inspectMp4VideoRanges | Запрашивает блоки метаданных через переданную функцию чтения диапазонов, чтобы проверить большой файл до загрузки. | Fetch metadata blocks through a range reader to inspect a large file before downloading it.
 
