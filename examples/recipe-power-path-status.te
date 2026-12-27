@@ -1,0 +1,26 @@
+import { print } from "std/io";
+import {
+    NetworkStatus,
+    networkEventSupport,
+    networkPathSnapshot
+} from "std/system/connectivity/events";
+
+fn main() {
+    const support = networkEventSupport();
+    if support.target != "macos" {
+        print(support.reason);
+        return;
+    }
+
+    const action = match networkPathSnapshot() {
+        Ok(path) => match path.status {
+            NetworkStatus.Satisfied => "Try request",
+            NetworkStatus.Unsatisfied => "Keep in queue",
+            NetworkStatus.Satisfiable => "Connect first",
+            NetworkStatus.Unknown => "Status unavailable"
+        },
+        Err(message) => message
+    };
+
+    print(action);
+}

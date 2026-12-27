@@ -410,5 +410,144 @@
       "The theme stays `Light` on failure. The next read switches it to `Dark` and clears the error. The handler sees one update, then the test unsubscribes and closes the monitor."
     ],
     "guide": "system/signals"
+  },
+  {
+    "module": "std/system/power/macos",
+    "symbols": [
+      "thermalState",
+      "lowPowerModeEnabled"
+    ],
+    "question": [
+      "Сколько превью обрабатывать за один проход на Mac?",
+      "How many previews should a Mac process per batch?"
+    ],
+    "answer": [
+      "Запросите тепловое состояние и режим экономии по отдельности. Пример снижает параллелизм по мере роста нагрузки. При сбое измерения оставляет одну задачу, а при критическом нагреве предлагает паузу.",
+      "Read thermal pressure and low power mode separately. The example reduces parallel work as pressure rises. It keeps one job on a read failure and suggests pausing under critical pressure."
+    ],
+    "file": "recipe-power-mac-render.te",
+    "expect": [
+      "При `Nominal` без экономии программа выведет `4`, при `Fair` выведет `2`. Экономия или `Serious` ограничивают пакет одной задачей. `Critical` возвращает `0`.",
+      "With low power mode off, `Nominal` prints `4` and `Fair` prints `2`. Low power mode or `Serious` limits the batch to one. `Critical` returns `0`."
+    ],
+    "guide": "system/signals",
+    "platforms": [
+      "macos"
+    ]
+  },
+  {
+    "module": "std/system/power/macos",
+    "symbols": [
+      "internalBatteries"
+    ],
+    "question": [
+      "Как получить исходные значения ёмкости для каждой внутренней батареи?",
+      "How do I inspect raw capacities for each internal battery?"
+    ],
+    "answer": [
+      "Пройдите список батарей и покажите обе величины в единицах источника. Если поле отсутствует, выведите `?`. Это помогает отличить неполный ответ от пустого аккумулятора.",
+      "Iterate through the batteries and display both values in provider units. Print `?` for a missing field to distinguish incomplete readings from an empty battery."
+    ],
+    "file": "recipe-power-mac-capacity.te",
+    "expect": [
+      "Строка `30 / 60` означает половину заряда. Если Mac не сообщает ни одной внутренней батареи, появится `No internal battery reported`.",
+      "A line of `30 / 60` represents half charge. A Mac reporting no internal battery prints `No internal battery reported`."
+    ],
+    "guide": "system/signals",
+    "platforms": [
+      "macos"
+    ]
+  },
+  {
+    "module": "std/system/power/macos",
+    "symbols": [
+      "batteryBooleanFromNative",
+      "batteryNumberFromNative",
+      "batterySnapshotFromFields"
+    ],
+    "question": [
+      "Как сохранить настоящий ноль при разборе полей своего адаптера?",
+      "How do I preserve a real zero when decoding a custom adapter’s fields?"
+    ],
+    "answer": [
+      "Передавайте признаки совпадения типа и успешной конвертации вместе с числом. Проверьте полученные поля как один снимок. Тест использует готовые значения без вызовов ОС.",
+      "Supply the type match and conversion result together with the number. Validate the fields as one snapshot. The test uses supplied values without OS calls."
+    ],
+    "file": "recipe-power-mac-fields-test.te",
+    "expect": [
+      "Неудачное чтение даёт `null`, удачное чтение нуля даёт `0`. Значение `81` при максимуме `80` отклоняется, внешний источник пропускается.",
+      "Failed conversion gives `null` while a measured zero stays `0`. A value of `81` with a maximum of `80` is rejected. External power sources are skipped."
+    ],
+    "guide": "system/signals"
+  },
+  {
+    "module": "std/system/power/macos",
+    "symbols": [
+      "thermalStateFromRaw",
+      "lowPowerModeFromRaw"
+    ],
+    "question": [
+      "Как проверить обработку неизвестного системного кода?",
+      "How do I handle an unfamiliar native status code?"
+    ],
+    "answer": [
+      "У теплового состояния фиксированный набор значений. У режима экономии действует правило логического флага Objective-C. Проверьте оба случая без ожидания нагрева устройства.",
+      "Thermal pressure has a defined set of values. Low power mode follows Objective-C Boolean rules. Test both conversions without waiting for a device to heat up."
+    ],
+    "file": "recipe-power-mac-flags-test.te",
+    "expect": [
+      "Код `2` распознаётся как `Serious`, код `4` даёт ошибку. Для логического флага `-1` означает включённый режим.",
+      "Code `2` maps to `Serious` and code `4` fails. A Boolean value of `-1` means the setting is enabled."
+    ],
+    "guide": "system/signals"
+  },
+  {
+    "module": "std/system/connectivity/events",
+    "symbols": [
+      "networkEventSupport",
+      "networkPathSnapshot"
+    ],
+    "question": [
+      "Когда повторить отложенный запрос на Mac?",
+      "When should I retry a queued request on a Mac?"
+    ],
+    "answer": [
+      "Перед повтором проверьте локальный маршрут. При `Satisfied` можно попробовать запрос, сохранив его собственный тайм-аут и обработку ошибок. Проверка не посылает запрос на ваш сервер.",
+      "Check the local route before retrying. On `Satisfied` try the request with its own timeout and error handling. The check itself sends no request to your server."
+    ],
+    "file": "recipe-power-path-status.te",
+    "expect": [
+      "Когда маршрут доступен, программа рекомендует `Try request`. В противном случае предлагает `Keep in queue`. На неподдерживаемой цели выводится причина.",
+      "An available route suggests `Try request`. Otherwise the program suggests `Keep in queue`. Unsupported targets print the reason."
+    ],
+    "guide": "system/signals",
+    "platforms": [
+      "macos"
+    ]
+  },
+  {
+    "module": "std/system/connectivity/events",
+    "symbols": [
+      "networkEventSupport",
+      "networkProxyConfigured",
+      "networkVpnLikely"
+    ],
+    "question": [
+      "Что показать в диагностике прокси и туннеля на Mac?",
+      "What can I show in proxy and tunnel diagnostics on a Mac?"
+    ],
+    "answer": [
+      "Сначала проверьте возможности цели. Показания прокси и туннеля получайте отдельно. У прокси предусмотрите третье состояние, когда ОС не выдала настройки. Не используйте наличие туннеля для решений о доступе.",
+      "Check target capabilities first. Read proxy and tunnel signals independently. Keep a third state for unavailable proxy settings. Do not base access decisions on a tunnel hint."
+    ],
+    "file": "recipe-power-path-settings.te",
+    "expect": [
+      "Программа выводит два независимых сообщения, например `Proxy settings unknown` и `Tunnel interface detected`. Она не выводит адреса серверов или список интерфейсов.",
+      "The program prints two independent messages such as `Proxy settings unknown` and `Tunnel interface detected`. It does not print server addresses or interface lists."
+    ],
+    "guide": "system/signals",
+    "platforms": [
+      "macos"
+    ]
   }
 ]

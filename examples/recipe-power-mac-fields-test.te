@@ -1,0 +1,29 @@
+import {
+    BatterySnapshot,
+    batteryBooleanFromNative,
+    batteryNumberFromNative,
+    batterySnapshotFromFields
+} from "std/system/power/macos";
+import { expect } from "std/testing";
+
+test "missing capacity and a real zero stay distinct" {
+    const charging = batteryBooleanFromNative(true, u8(0));
+    const missing = batteryNumberFromNative(true, false, 0);
+    const maximum = batteryNumberFromNative(true, true, 80);
+    const battery = batterySnapshotFromFields(true, true, charging, missing, maximum)?;
+    match battery {
+        item: BatterySnapshot => {
+            expect(item.currentCapacity).toBeNull();
+            expect(item.isCharging ?? true).toBeFalse();
+        },
+        null => {
+            return Err("missing internal battery");
+        }
+    }
+
+    const empty = batteryNumberFromNative(true, true, 0);
+    expect(empty ?? -1).toBe(0);
+    expect(batterySnapshotFromFields(true, true, charging, 81, maximum)).toBeErr();
+    const external = batterySnapshotFromFields(false, true, null, 50, 100)?;
+    expect(external).toBeNull();
+}

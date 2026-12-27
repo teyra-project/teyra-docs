@@ -1,0 +1,30 @@
+import { print } from "std/io";
+import { ThermalState, lowPowerModeEnabled, thermalState } from "std/system/power/macos";
+
+fn batchSize(): int {
+    const pressure = match thermalState() {
+        Ok(value) => value,
+        Err(_) => {
+            return 1;
+        }
+    };
+
+    if pressure == ThermalState.Critical {
+        return 0;
+    }
+
+    const savePower = match lowPowerModeEnabled() {
+        Ok(value) => value,
+        Err(_) => true
+    };
+
+    if savePower || pressure == ThermalState.Serious {
+        return 1;
+    }
+
+    return pressure == ThermalState.Fair ? 2 : 4;
+}
+
+fn main() {
+    print(batchSize());
+}

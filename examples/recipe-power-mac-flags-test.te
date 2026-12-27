@@ -1,0 +1,10 @@
+import { ThermalState, lowPowerModeFromRaw, thermalStateFromRaw } from "std/system/power/macos";
+import { expect } from "std/testing";
+
+test "decode native power flags without guessing future thermal states" {
+    const pressure = thermalStateFromRaw(i64(2))?;
+    expect(pressure == ThermalState.Serious).toBeTrue();
+    expect(thermalStateFromRaw(i64(4))).toBeErr();
+    expect(lowPowerModeFromRaw(i8(0))).toBeFalse();
+    expect(lowPowerModeFromRaw(i8(-1))).toBeTrue();
+}

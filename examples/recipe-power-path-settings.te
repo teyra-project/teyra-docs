@@ -1,0 +1,34 @@
+import { print } from "std/io";
+import {
+    networkEventSupport,
+    networkProxyConfigured,
+    networkVpnLikely
+} from "std/system/connectivity/events";
+
+fn main() {
+    const support = networkEventSupport();
+    if support.proxyStatus {
+        const proxy = match networkProxyConfigured() {
+            Ok(value) => match value {
+                enabled: bool => enabled ? "Proxy enabled" : "No proxy flag",
+                null => "Proxy settings unknown"
+            },
+            Err(message) => message
+        };
+
+        print(proxy);
+    }
+
+    if support.vpnSignal {
+        const tunnel = match networkVpnLikely() {
+            Ok(found) => found ? "Tunnel interface detected" : "No tunnel detected",
+            Err(message) => message
+        };
+
+        print(tunnel);
+    }
+
+    if !support.proxyStatus && !support.vpnSignal {
+        print(support.reason);
+    }
+}

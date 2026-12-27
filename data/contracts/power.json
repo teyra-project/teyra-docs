@@ -1024,5 +1024,347 @@
         }
       }
     }
+  },
+  "std/system/power/macos": {
+    "intro": [
+      "На Mac можно читать тепловое состояние, режим экономии и внутренние батареи по отдельности. Так фоновой задаче не придётся опрашивать аккумуляторы. Для индикатора заряда на нескольких платформах удобнее `std/system/battery`.",
+      "On a Mac you can read thermal pressure, low power mode and internal batteries independently. A background job can skip battery queries. Use `std/system/battery` for a cross-platform charge indicator."
+    ],
+    "calls": {
+      "thermalStateFromRaw": {
+        "params": {
+          "value": [
+            "Целое значение `NSProcessInfoThermalState` от системного адаптера.",
+            "The integer `NSProcessInfoThermalState` value supplied by the adapter."
+          ]
+        },
+        "returns": [
+          "Коды `0`, `1`, `2` и `3` соответствуют `Nominal`, `Fair`, `Serious` и `Critical`.",
+          "Codes `0`, `1`, `2` and `3` map to `Nominal`, `Fair`, `Serious` and `Critical`."
+        ],
+        "errors": [
+          "Неизвестный код даёт `Err`. Сохраните консервативный режим работы до следующего измерения.",
+          "An unrecognized code yields `Err`. Keep a conservative workload until another reading is available."
+        ]
+      },
+      "lowPowerModeFromRaw": {
+        "params": {
+          "value": [
+            "Однобайтовый знаковый `BOOL` из Objective-C.",
+            "A signed, one-byte Objective-C `BOOL`."
+          ]
+        },
+        "returns": [
+          "Только `0` означает `false`. Любое ненулевое значение, включая `-1`, означает `true`.",
+          "Only `0` is `false`. Every nonzero value, including `-1`, is `true`."
+        ]
+      },
+      "batterySnapshotFromFields": {
+        "params": {
+          "isInternalBattery": [
+            "`true` для встроенного аккумулятора. Внешние источники отфильтровываются до проверки ёмкости.",
+            "`true` for an internal battery. External power sources are skipped before capacity validation."
+          ],
+          "isPresent": [
+            "Признак физического наличия батареи или `null`, если источник его не сообщил.",
+            "Battery presence flag, or `null` when the provider omits it."
+          ],
+          "isCharging": [
+            "Идёт ли зарядка, если это известно.",
+            "Whether charging is in progress, when known."
+          ],
+          "currentCapacity": [
+            "Текущая ёмкость в единицах поставщика, от нуля до известного максимума, либо `null`.",
+            "Current capacity in provider units, from zero through the known maximum, or `null`."
+          ],
+          "maxCapacity": [
+            "Положительный максимум в тех же единицах либо `null`.",
+            "A positive maximum in the same units, or `null`."
+          ]
+        },
+        "returns": [
+          "`Ok(null)` для внешнего источника. У внутренней батареи сохраняет неизвестные поля и флаг отсутствия `isPresent = false`.",
+          "`Ok(null)` for an external source. For internal batteries the result preserves missing fields and an explicit `isPresent = false`."
+        ],
+        "errors": [
+          "Отрицательная текущая ёмкость, неположительный максимум или превышение известного максимума дают `Err`.",
+          "A negative current value, a nonpositive maximum or a current value above the known maximum yields `Err`."
+        ]
+      },
+      "batteryBooleanFromNative": {
+        "params": {
+          "typeMatches": [
+            "Подтвердил ли адаптер, что системное поле имеет логический тип.",
+            "Whether the adapter confirmed a native Boolean field."
+          ],
+          "value": [
+            "Байт значения из системного источника.",
+            "The raw byte from the native provider."
+          ]
+        },
+        "returns": [
+          "При верном типе ноль означает `false`, ненулевое значение означает `true`. При несовпадении типа возвращает `null`.",
+          "For a matching type, zero means `false` and nonzero means `true`. A type mismatch returns `null`."
+        ]
+      },
+      "batteryNumberFromNative": {
+        "params": {
+          "typeMatches": [
+            "Имеет ли системное поле числовой тип.",
+            "Whether the native field has a numeric type."
+          ],
+          "conversionSucceeded": [
+            "Удалось ли извлечь целое значение из системного поля.",
+            "Whether conversion to an integer succeeded."
+          ],
+          "value": [
+            "Результат преобразования, в том числе возможный ноль.",
+            "The converted value, which can be zero."
+          ]
+        },
+        "returns": [
+          "Исходное число только при двух истинных флагах. Иначе `null`. Диапазон ёмкости проверяет `batterySnapshotFromFields()`.",
+          "The number only when both flags are true. Otherwise `null`. Use `batterySnapshotFromFields()` to check capacity bounds."
+        ]
+      },
+      "thermalState": {
+        "returns": [
+          "Текущая категория тепловой нагрузки macOS. При `Serious` или `Critical` рассмотрите уменьшение объёма фоновых расчётов.",
+          "The current macOS thermal pressure category. Consider reducing background computation at `Serious` or `Critical`."
+        ],
+        "errors": [
+          "Недоступный системный API, неизвестный код состояния или другая целевая ОС приводят к `Err`.",
+          "Returns `Err` for an unavailable OS API, an unknown state code or another target OS."
+        ]
+      },
+      "lowPowerModeEnabled": {
+        "returns": [
+          "Состояние режима экономии энергии macOS в момент вызова. Оно не зависит от наличия доступных показаний аккумулятора.",
+          "The current macOS low power preference. It can be queried independently of battery readings."
+        ],
+        "errors": [
+          "Если запрос режима экономии недоступен, возвращает `Err`. При необходимости задайте запасное поведение для старых версий ОС.",
+          "An unavailable low power query yields `Err`. Pick a fallback policy for older OS releases."
+        ]
+      },
+      "internalBatteries": {
+        "returns": [
+          "Список внутренних батарей macOS с исходными значениями ёмкости. Пустой список допустим. Если максимум известен, для процентов используйте `100 × currentCapacity / maxCapacity`.",
+          "Internal macOS batteries with capacities in their original units. An empty list is valid. With both readings present, use `100 × currentCapacity / maxCapacity` for a percentage."
+        ],
+        "errors": [
+          "Сбой получения списка, более 64 записей источников питания, некорректная ёмкость или неподдерживаемая ОС дают `Err`.",
+          "A failed query, more than 64 power source records, invalid capacities or an unsupported OS yields `Err`."
+        ]
+      }
+    },
+    "types": {
+      "ThermalState": {
+        "description": [
+          "Категории тепловой нагрузки в порядке усиления. Политика обработки зависит от приложения.",
+          "Thermal pressure levels in increasing order. The app determines how to respond."
+        ],
+        "members": {
+          "Nominal": [
+            "Штатный режим работы.",
+            "Normal operating conditions."
+          ],
+          "Fair": [
+            "Повышенная нагрузка. Можно уменьшить размер пакета.",
+            "Elevated pressure. Consider smaller batches."
+          ],
+          "Serious": [
+            "Высокая нагрузка. Отложите необязательные вычисления.",
+            "High pressure. Consider deferring optional work."
+          ],
+          "Critical": [
+            "Критическая нагрузка. Приостановите тяжёлую фоновую работу.",
+            "Critical pressure. Consider pausing heavy background work."
+          ]
+        }
+      },
+      "BatterySnapshot": {
+        "description": [
+          "Запись об одном внутреннем аккумуляторе. Отдельные поля могут отсутствовать.",
+          "One internal battery record. Individual fields may be missing."
+        ],
+        "members": {
+          "isPresent": [
+            "Присутствует ли батарея. `null` означает отсутствие сведений.",
+            "Whether the battery is present. `null` means no information."
+          ],
+          "isCharging": [
+            "Идёт ли зарядка в момент чтения.",
+            "Whether the battery is charging at the time of the read."
+          ],
+          "currentCapacity": [
+            "Измеренная ёмкость в единицах источника. Ноль допустим.",
+            "Measured capacity in provider units. Zero is valid."
+          ],
+          "maxCapacity": [
+            "Максимальная ёмкость в тех же единицах. Можно использовать только при известном значении.",
+            "Maximum capacity in the same units. Use only when present."
+          ]
+        }
+      }
+    }
+  },
+  "std/system/connectivity/events": {
+    "intro": [
+      "На macOS можно запросить локальный маршрут и признаки настроек прокси или туннеля. Вызывайте функции чтения на главном потоке. Модуль выдаёт отдельные снимки. Для подписки на изменения при явном обновлении используйте `std/system/network`.",
+      "On macOS you can inspect the local route and look for proxy or tunnel configuration. Read on the main thread. The module exposes individual snapshots. To observe changes during explicit refreshes use `std/system/network`."
+    ],
+    "calls": {
+      "networkPathSnapshot": {
+        "returns": [
+          "Оценка локального маршрута на macOS. Текущая реализация выбирает `Satisfied` или `Unsatisfied`. Тип интерфейса остаётся `Unknown`, а `expensive` и `constrained` равны `null`.",
+          "A local route estimate on macOS. The current implementation reports `Satisfied` or `Unsatisfied`. The interface kind stays `Unknown`, with `null` for `expensive` and `constrained`."
+        ],
+        "errors": [
+          "Вызывает `Err` вне главного потока, на неподдерживаемой цели и при сбое системного запроса флагов маршрута.",
+          "Returns `Err` off the main thread, on unsupported targets or when querying system route flags fails."
+        ]
+      },
+      "networkEventSupport": {
+        "returns": [
+          "Флаги встроенных возможностей. На macOS доступны `proxyStatus` и `vpnSignal`. Автоматические уведомления об изменении маршрута и оценка тарифа пока отсутствуют, поэтому `pathEvents` и `meteredStatus` равны `false`.",
+          "Built-in capabilities. macOS offers `proxyStatus` and `vpnSignal`. Automatic path events and cost estimates are currently unavailable, so `pathEvents` and `meteredStatus` are `false`."
+        ]
+      },
+      "networkProxyConfigured": {
+        "returns": [
+          "`true`, если в системе включён HTTP, HTTPS, SOCKS, автоконфигурация или автообнаружение прокси. `false`, если включённых флагов не найдено, и `null`, если настройки получить не удалось.",
+          "`true` when HTTP, HTTPS, SOCKS, automatic configuration or automatic proxy discovery is enabled. Returns `false` when no enabled flags are found and `null` when the settings are unavailable."
+        ],
+        "errors": [
+          "Вне главного потока macOS или на другой системе возвращает `Err`.",
+          "Returns `Err` off the macOS main thread or on another OS."
+        ]
+      },
+      "networkVpnLikely": {
+        "returns": [
+          "`true` при наличии активного нелокального интерфейса с адресом и именем, начинающимся на `utun`, `ipsec`, `tun` или `tap`. Это косвенный признак. Функция не определяет маршрут конкретного запроса.",
+          "`true` if an active, non-loopback interface has an address and a name beginning with `utun`, `ipsec`, `tun` or `tap`. This is a hint. It does not establish the route of a particular request."
+        ],
+        "errors": [
+          "Возвращает `Err` вне главного потока macOS, на другой ОС или при ошибке перечисления интерфейсов. Обход ограничен 4096 записями.",
+          "Returns `Err` off the macOS main thread, on other targets or if interface enumeration fails. Traversal is capped at 4096 records."
+        ]
+      }
+    },
+    "types": {
+      "NetworkStatus": {
+        "description": [
+          "Состояние локального маршрута. Оно не гарантирует ответа удалённого сервиса.",
+          "Local path status. It does not guarantee a response from a remote service."
+        ],
+        "members": {
+          "Unknown": [
+            "Оценки маршрута нет.",
+            "Path status is unknown."
+          ],
+          "Satisfied": [
+            "Маршрут доступен без дополнительного подключения.",
+            "A route is available without another connection step."
+          ],
+          "Unsatisfied": [
+            "Маршрут недоступен или требует подключения.",
+            "The path is unavailable or requires a connection."
+          ],
+          "Satisfiable": [
+            "Маршрут может стать доступен после подключения. Текущий источник macOS не выдаёт этот вариант.",
+            "A connection could make the route available. The current macOS provider does not emit this case."
+          ]
+        }
+      },
+      "NetworkInterfaceKind": {
+        "description": [
+          "Категория интерфейса по данным поставщика маршрута.",
+          "Interface category supplied by the path provider."
+        ],
+        "members": {
+          "Unknown": [
+            "Интерфейс не определён.",
+            "Interface is unspecified."
+          ],
+          "Wifi": [
+            "Беспроводная сеть Wi-Fi.",
+            "Wi-Fi network."
+          ],
+          "Cellular": [
+            "Мобильная сеть.",
+            "Cellular network."
+          ],
+          "Wired": [
+            "Проводное подключение.",
+            "Wired connection."
+          ],
+          "Loopback": [
+            "Локальный интерфейс самого устройства.",
+            "Loopback interface on this device."
+          ],
+          "Other": [
+            "Другой вид интерфейса.",
+            "Another interface kind."
+          ]
+        }
+      },
+      "NetworkPath": {
+        "description": [
+          "Снимок одного локального маршрута.",
+          "A snapshot of a local route."
+        ],
+        "members": {
+          "status": [
+            "Статус доступности маршрута.",
+            "Path availability status."
+          ],
+          "expensive": [
+            "Может ли трафик потребовать дополнительных расходов. `null` при отсутствии оценки.",
+            "Whether traffic may incur additional cost. `null` if no estimate exists."
+          ],
+          "constrained": [
+            "Ограничивает ли система передачу данных. `null` при отсутствии информации.",
+            "Whether data transfer is constrained by the system. `null` if unknown."
+          ],
+          "interfaceKind": [
+            "Категория сетевого интерфейса, если известна.",
+            "Network interface type, if known."
+          ]
+        }
+      },
+      "NetworkEventSupport": {
+        "description": [
+          "Возможности системного источника на целевой ОС.",
+          "Built-in provider capabilities on the target OS."
+        ],
+        "members": {
+          "target": [
+            "`macos` для штатного источника или `other` для другой цели.",
+            "`macos` for the built-in provider and `other` elsewhere."
+          ],
+          "pathEvents": [
+            "Доступна ли подписка на смену маршрута.",
+            "Whether route change subscriptions are available."
+          ],
+          "meteredStatus": [
+            "Умеет ли источник определять тарифицируемую сеть.",
+            "Whether the provider can detect a metered network."
+          ],
+          "proxyStatus": [
+            "Можно ли прочитать признаки включённого прокси.",
+            "Whether proxy enablement flags can be read."
+          ],
+          "vpnSignal": [
+            "Можно ли проверить косвенные признаки туннеля.",
+            "Whether the tunnel heuristic is available."
+          ],
+          "reason": [
+            "Какие возможности есть у адаптера и какие отсутствуют.",
+            "A description of adapter capabilities and limitations."
+          ]
+        }
+      }
+    }
   }
 }

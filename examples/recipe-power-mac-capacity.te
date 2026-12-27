@@ -1,0 +1,35 @@
+import { print } from "std/io";
+import { internalBatteries } from "std/system/power/macos";
+
+fn inspectBatteries(): Result<null, string> {
+    const batteries = internalBatteries()?;
+    if batteries.length == 0 {
+        print("No internal battery reported");
+    }
+
+    for (let index = 0; index < batteries.length; index += 1) {
+        const battery = &batteries[index];
+        const current = match battery.currentCapacity {
+            value: int => value.toString(),
+            null => "?"
+        };
+
+        const maximum = match battery.maxCapacity {
+            value: int => value.toString(),
+            null => "?"
+        };
+
+        print(current + " / " + maximum);
+    }
+
+    return Ok(null);
+}
+
+fn main() {
+    match inspectBatteries() {
+        Ok(_) => {},
+        Err(message) => {
+            print(message);
+        }
+    }
+}
