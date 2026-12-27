@@ -8558,5 +8558,1065 @@
         }
       }
     }
+  },
+  "std/ui/input": {
+    "intro": [
+      "Для управления текстом с клавиатуры и методами ввода. Храните подтверждённое значение отдельно от текущего набора. Смещения считаются в единицах UTF-16, а перемещение и выделение учитывают целые графемы, включая составные эмодзи.",
+      "For keyboard editing and input methods. Keep committed text separate from ongoing composition. Offsets count UTF-16 units and navigation and selection respect whole graphemes, including compound emoji."
+    ],
+    "types": {
+      "TextEditor": {
+        "description": [
+          "Владеет строкой, выделением и промежуточным вводом. Создайте через `TextEditor.make` и включите историю до первой правки, если нужна отмена.",
+          "Owns the text, selection and composition. Create with `TextEditor.make` and enable history before the first edit if undo is required."
+        ]
+      }
+    },
+    "calls": {
+      "TextEditor.make": {
+        "returns": [
+          "Редактор с курсором в конце строки, без выделения и записи истории.",
+          "Editor with the caret at the end, no selection and history recording off."
+        ],
+        "params": {
+          "value": [
+            "Начальный текст. Для пустого поля передайте `\"\"`.",
+            "Initial text. Pass `\"\"` for a blank field."
+          ]
+        }
+      },
+      "TextEditor.text": {
+        "returns": [
+          "Подтверждённое значение для сохранения и валидации. Промежуточный набор сюда не входит.",
+          "Committed value for persistence and validation. Excludes ongoing composition."
+        ]
+      },
+      "TextEditor.textEquals": {
+        "returns": [
+          "`true`, если подтверждённое значение точно совпадает с переданной строкой.",
+          "`true` when committed text exactly matches the supplied string."
+        ],
+        "params": {
+          "value": [
+            "Строка для сравнения, например последний сохранённый текст.",
+            "Reference text such as the last saved version."
+          ]
+        }
+      },
+      "TextEditor.anchor": {
+        "returns": [
+          "Индекс неподвижного края выделения в UTF-16.",
+          "UTF-16 offset of the fixed selection endpoint."
+        ]
+      },
+      "TextEditor.cursor": {
+        "returns": [
+          "Индекс курсора в UTF-16. При обратном выделении меньше `anchor()`.",
+          "Caret offset in UTF-16 units. It precedes `anchor()` for a backwards selection."
+        ]
+      },
+      "TextEditor.preeditText": {
+        "returns": [
+          "Ещё не подтверждённый фрагмент от метода ввода или пустая строка.",
+          "Uncommitted text from the input method, or an empty string."
+        ]
+      },
+      "TextEditor.preeditLength": {
+        "returns": [
+          "Длина помеченного фрагмента в единицах UTF-16. Ноль означает отсутствие набора.",
+          "Marked text length in UTF-16 units. Zero means no ongoing composition."
+        ]
+      },
+      "TextEditor.preeditStart": {
+        "returns": [
+          "Начало помеченного фрагмента в отображаемом тексте. Без черновика с собственным диапазоном возвращает `selectionStart()`.",
+          "First offset of the marked fragment in displayed text. Defaults to `selectionStart()` without a ranged composition draft."
+        ]
+      },
+      "TextEditor.selectionStart": {
+        "returns": [
+          "Меньший из `anchor()` и `cursor()`. Эту позицию включают в диапазон.",
+          "The lower of `anchor()` and `cursor()`, inclusive."
+        ]
+      },
+      "TextEditor.selectionEnd": {
+        "returns": [
+          "Больший из `anchor()` и `cursor()`. Эту позицию исключают из диапазона.",
+          "The higher of `anchor()` and `cursor()`, exclusive."
+        ]
+      },
+      "TextEditor.selectedText": {
+        "returns": [
+          "Выделенный фрагмент подтверждённой строки в порядке чтения. При пустом выделении возвращает `\"\"`.",
+          "Selected committed text in reading order. An empty selection returns `\"\"`."
+        ]
+      },
+      "TextEditor.displayText": {
+        "returns": [
+          "Строка для отрисовки с временной подстановкой текущего набора. Подтверждённое значение можно получить через `text()`.",
+          "Text to draw including the tentative composition. Use `text()` for the committed value."
+        ]
+      },
+      "TextEditor.select": {
+        "returns": [
+          "Устанавливает выделение и отменяет промежуточный набор. Передайте две одинаковые позиции для постановки курсора.",
+          "Sets the selection and cancels composition. Supply equal offsets to place the caret."
+        ],
+        "errors": [
+          "Если позиция за пределами строки или внутри графемы, возвращает `Err`. Состояние останется прежним.",
+          "An out-of-bounds position or one inside a grapheme yields `Err` and leaves the editor unchanged."
+        ],
+        "params": {
+          "anchor": [
+            "Неподвижный край выделения в единицах UTF-16.",
+            "Fixed selection endpoint in UTF-16 units."
+          ],
+          "cursor": [
+            "Подвижный край выделения. Может предшествовать `anchor`.",
+            "Moving selection endpoint. It may precede `anchor`."
+          ]
+        }
+      },
+      "TextEditor.selectAll": {
+        "returns": [
+          "Выделяет весь подтверждённый текст и сбрасывает текущий набор.",
+          "Selects the entire committed value and clears composition."
+        ]
+      },
+      "TextEditor.setText": {
+        "returns": [
+          "Загружает текст, ставит курсор в конец и очищает набор, отмену и повтор. Для отменяемой замены используйте `replaceAll`.",
+          "Loads text, places the caret at the end and clears composition, undo and redo. Use `replaceAll` for an undoable replacement."
+        ],
+        "params": {
+          "value": [
+            "Новая подтверждённая строка.",
+            "New committed string."
+          ]
+        }
+      },
+      "TextEditor.preedit": {
+        "returns": [
+          "Обновляет помеченную часть ввода. До `commit` результат виден только в `displayText()`. Пустая строка сбрасывает черновик.",
+          "Updates marked text. Until `commit`, the result appears only in `displayText()`. An empty string clears the draft."
+        ],
+        "params": {
+          "value": [
+            "Промежуточный текст от системной клавиатуры.",
+            "Tentative text from the system keyboard."
+          ]
+        }
+      },
+      "TextEditor.cancelComposition": {
+        "returns": [
+          "Удаляет весь промежуточный набор без изменения сохранённой строки.",
+          "Clears the entire composition without changing committed text."
+        ]
+      },
+      "TextEditor.enableHistory": {
+        "returns": [
+          "Включает запись следующих правок. Хранит до `128` операций с общим объёмом удалённых и добавленных фрагментов до `262144` единиц UTF-16. Одна более крупная правка применяется и очищает историю.",
+          "Starts recording subsequent edits. Keeps up to `128` edits totalling at most `262144` UTF-16 units of deleted and inserted text. A single larger edit succeeds and clears history."
+        ]
+      },
+      "TextEditor.clearHistory": {
+        "returns": [
+          "Очищает обе истории. Если запись уже была включена, она продолжится со следующей правки.",
+          "Clears undo and redo. Recording, if enabled, continues with the next edit."
+        ]
+      },
+      "TextEditor.canUndo": {
+        "returns": [
+          "Есть сохранённая правка для отмены. Во время набора `undo()` отложите до `commit` или `cancelComposition`.",
+          "An undo entry exists. During composition defer `undo()` until `commit` or `cancelComposition`."
+        ]
+      },
+      "TextEditor.canRedo": {
+        "returns": [
+          "Есть отменённая правка для повтора. Новая записанная правка очищает повтор.",
+          "A previously undone edit can be replayed. Recording a new edit clears redo."
+        ]
+      },
+      "TextEditor.insert": {
+        "returns": [
+          "Заменяет выделение или вставляет в позиции курсора. Сбрасывает набор и переносит курсор за вставку.",
+          "Replaces the selection or inserts at the caret. Clears composition and moves the caret past the insertion."
+        ],
+        "params": {
+          "value": [
+            "Строка для вставки, например содержимое буфера обмена.",
+            "Text to insert, for example pasted content."
+          ]
+        }
+      },
+      "TextEditor.commit": {
+        "returns": [
+          "Подтверждает ввод, сохраняя временные изменения вокруг помеченного фрагмента. Без отдельного черновика заменяет выделение.",
+          "Commits input while keeping temporary edits around the marked fragment. Without a ranged draft, replaces the selection."
+        ],
+        "params": {
+          "value": [
+            "Итоговая строка, выбранная пользователем при наборе.",
+            "Final text the user chose during composition."
+          ]
+        }
+      },
+      "TextEditor.replaceCompositionRange": {
+        "returns": [
+          "`true` при успешной замене в отображаемой строке. `false` при неверном диапазоне, разрыве графемы или пустой пометке. Целиком помеченный фрагмент можно заменить одним вызовом.",
+          "`true` on replacement in displayed text. `false` for invalid ranges, split graphemes or an empty mark. The current mark can be replaced as a whole."
+        ],
+        "params": {
+          "start": [
+            "Начало диапазона в `displayText()`, включительно.",
+            "Inclusive start in `displayText()`."
+          ],
+          "end": [
+            "Конец диапазона в UTF-16, исключительно.",
+            "Exclusive end in UTF-16 units."
+          ],
+          "value": [
+            "Замена для указанного диапазона.",
+            "Replacement text for this range."
+          ],
+          "keepMarked": [
+            "`true` сохраняет черновик. `false` записывает изменение в подтверждённую строку.",
+            "`true` retains a draft. `false` applies the edit to committed text."
+          ]
+        }
+      },
+      "TextEditor.replaceAll": {
+        "returns": [
+          "Заменяет весь текст и переносит курсор в конец. Записывает изменение одной операцией, если история включена и объём укладывается в лимит.",
+          "Replaces all text and moves the caret to the end. Records a single undoable change when history is enabled and the edit fits the limit."
+        ],
+        "params": {
+          "value": [
+            "Новая подтверждённая строка.",
+            "New committed string."
+          ]
+        }
+      },
+      "TextEditor.replaceAllSelecting": {
+        "returns": [
+          "Заменяет текст и задаёт выделение в новой строке. При повторе операции восстанавливаются указанные позиции. Удобно для маски ввода.",
+          "Replaces text and sets selection in the new value. Redo restores the supplied endpoints. Useful for input masks."
+        ],
+        "errors": [
+          "Если позиция за пределами строки или внутри графемы, возвращает `Err`. Состояние останется прежним.",
+          "An out-of-bounds position or one inside a grapheme yields `Err` and leaves the editor unchanged."
+        ],
+        "params": {
+          "value": [
+            "Новая подтверждённая строка.",
+            "New committed string."
+          ],
+          "anchor": [
+            "Неподвижный край выделения в единицах UTF-16.",
+            "Fixed selection endpoint in UTF-16 units."
+          ],
+          "cursor": [
+            "Подвижный край выделения. Может предшествовать `anchor`.",
+            "Moving selection endpoint. It may precede `anchor`."
+          ]
+        }
+      },
+      "TextEditor.deleteBackward": {
+        "returns": [
+          "Удаляет выделение или предыдущую графему. В начале строки без выделения возвращает `false`. При активном наборе отменяет его и тоже возвращает `false`.",
+          "Deletes the selection or previous grapheme. Returns `false` at the start without a selection. During composition it cancels the draft and also returns `false`."
+        ]
+      },
+      "TextEditor.deleteForward": {
+        "returns": [
+          "Удаляет выделение или следующую графему. В конце строки без выделения возвращает `false`. При активном наборе отменяет его и тоже возвращает `false`.",
+          "Deletes the selection or next grapheme. Returns `false` at the end without a selection. During composition it cancels the draft and also returns `false`."
+        ]
+      },
+      "TextEditor.undo": {
+        "returns": [
+          "Восстанавливает текст и выделение до правки. При пустой истории или незавершённом наборе даёт `false`.",
+          "Restores text and selection before the edit. Empty history or ongoing composition yields `false`."
+        ]
+      },
+      "TextEditor.redo": {
+        "returns": [
+          "Повторяет отменённую правку вместе с выделением. Без записи для повтора или во время набора даёт `false`.",
+          "Reapplies the undone edit and its selection. A missing redo entry or ongoing composition yields `false`."
+        ]
+      },
+      "TextEditor.moveLeft": {
+        "returns": [
+          "Перемещает курсор на графему влево. Без расширения сворачивает существующее выделение к его началу. Отменяет набор.",
+          "Moves left by one grapheme. Without extension, collapses an existing selection to its start. Cancels composition."
+        ],
+        "params": {
+          "extend": [
+            "`true` сохраняет `anchor` и меняет выделение. `false` оставляет только курсор.",
+            "`true` keeps the anchor and changes the selection. `false` leaves a caret only."
+          ]
+        }
+      },
+      "TextEditor.moveRight": {
+        "returns": [
+          "Перемещает курсор на графему вправо. Без расширения сворачивает существующее выделение к его концу. Отменяет набор.",
+          "Moves right by one grapheme. Without extension, collapses an existing selection to its end. Cancels composition."
+        ],
+        "params": {
+          "extend": [
+            "`true` сохраняет `anchor` и меняет выделение. `false` оставляет только курсор.",
+            "`true` keeps the anchor and changes the selection. `false` leaves a caret only."
+          ]
+        }
+      },
+      "TextEditor.moveStart": {
+        "returns": [
+          "Переводит курсор в начало текста и отменяет набор.",
+          "Moves the caret to the beginning of the text and cancels composition."
+        ],
+        "params": {
+          "extend": [
+            "`true` сохраняет `anchor` и меняет выделение. `false` оставляет только курсор.",
+            "`true` keeps the anchor and changes the selection. `false` leaves a caret only."
+          ]
+        }
+      },
+      "TextEditor.moveEnd": {
+        "returns": [
+          "Переводит курсор в конец текста и отменяет набор.",
+          "Moves the caret to the end of the text and cancels composition."
+        ],
+        "params": {
+          "extend": [
+            "`true` сохраняет `anchor` и меняет выделение. `false` оставляет только курсор.",
+            "`true` keeps the anchor and changes the selection. `false` leaves a caret only."
+          ]
+        }
+      }
+    }
+  },
+  "std/ui/forms": {
+    "intro": [
+      "Свяжите поля `std/forms` с элементами UI. Для обычного ввода достаточно `bindTextInput`, `bindCheckbox` или `bindSlider`. Если редактор уже существует, `bindTextField` синхронизирует его с полем внутри выбранного `Scope`.",
+      "Connect `std/forms` fields to UI controls. Use `bindTextInput`, `bindCheckbox` or `bindSlider` for common inputs. If you already own an editor, `bindTextField` synchronizes it with a field in a chosen `Scope`."
+    ],
+    "types": {
+      "FieldView": {
+        "description": [
+          "Значение и статус поля в момент `useField` с действиями, привязанными к области.",
+          "Value and status captured by `useField`, with scope-bound actions."
+        ],
+        "members": {
+          "field": [
+            "Исходная модель поля.",
+            "Underlying field model."
+          ],
+          "value": [
+            "Значение при чтении представления.",
+            "Value at the time the view was read."
+          ],
+          "errors": [
+            "Все сообщения поля для показа рядом с вводом.",
+            "All field messages to display next to the input."
+          ],
+          "innerErrors": [
+            "Сообщения валидаторов.",
+            "Validator messages."
+          ],
+          "outerErrors": [
+            "Внешние сообщения, например от сервера.",
+            "External messages such as server errors."
+          ],
+          "isTouched": [
+            "Поле уже отметили посещённым.",
+            "The field has been marked as touched."
+          ],
+          "isValid": [
+            "Результат проверки модели на момент чтения.",
+            "Model validity at read time."
+          ],
+          "isChanged": [
+            "Значение отличается от сохранённого снимка.",
+            "Value differs from the saved snapshot."
+          ],
+          "isValidationPending": [
+            "Проверка ещё выполняется.",
+            "Validation is still in progress."
+          ],
+          "validate": [
+            "Запускает проверку в привязанной области. Дождитесь `Future` перед продолжением.",
+            "Starts validation in the bound scope. Await the `Future` before continuing."
+          ],
+          "fill": [
+            "Передаёт модели новое значение, включая её преобразования ввода.",
+            "Passes the next value through the model’s input transformations."
+          ],
+          "blur": [
+            "Отмечает поле посещённым и учитывает `validateOnBlur`.",
+            "Marks the field touched and respects `validateOnBlur`."
+          ],
+          "reset": [
+            "Восстанавливает сохранённое значение и очищает состояние поля.",
+            "Restores the snapshot value and clears field status."
+          ],
+          "setOuterErrors": [
+            "Заменяет только внешние сообщения этого поля.",
+            "Replaces only this field’s external messages."
+          ]
+        }
+      },
+      "BoundForm": {
+        "description": [
+          "Снимок состояния формы и действия, которые продолжают использовать выбранный `Scope`. Для свежих значений снова вызовите `useForm`.",
+          "Form snapshot with actions that retain the chosen `Scope`. Call `useForm` again for fresh values."
+        ],
+        "members": {
+          "form": [
+            "Связанная `Form` или `RecordForm`.",
+            "Bound `Form` or `RecordForm`."
+          ],
+          "values": [
+            "Значения полей в момент вызова `useForm`.",
+            "Field values captured by `useForm`."
+          ],
+          "errors": [
+            "Снимок ошибок по ключам полей.",
+            "Errors by field key captured at read time."
+          ],
+          "isValid": [
+            "Результат проверки модели на момент чтения.",
+            "Model validity at read time."
+          ],
+          "isChanged": [
+            "Значение отличается от сохранённого снимка.",
+            "Value differs from the saved snapshot."
+          ],
+          "isValidationPending": [
+            "Проверка ещё выполняется.",
+            "Validation is still in progress."
+          ],
+          "validate": [
+            "Запускает проверку в привязанной области. Дождитесь `Future` перед продолжением.",
+            "Starts validation in the bound scope. Await the `Future` before continuing."
+          ],
+          "isSubmitting": [
+            "Отправка ещё не завершена.",
+            "Submission is in progress."
+          ],
+          "reset": [
+            "Вызывает сброс модели в привязанной области.",
+            "Resets the model in its bound scope."
+          ],
+          "submit": [
+            "Запускает отправку формы и возвращает ожидаемый результат эффекта.",
+            "Starts submission and returns a future containing the effect result."
+          ]
+        }
+      },
+      "FormView": {
+        "description": [
+          "Имя `BoundForm` для обычной `Form<T>`. Значения относятся к текущему чтению модели.",
+          "Alias of `BoundForm` for a plain `Form<T>`. Values reflect the current read of the model."
+        ]
+      },
+      "WizardView": {
+        "description": [
+          "Текущее состояние пошагового ввода и команды для переходов внутри одной области.",
+          "Current wizard state and navigation actions bound to one scope."
+        ],
+        "members": {
+          "currentId": [
+            "Активный шаг или `null`, если он не выбран.",
+            "Active step or `null` if none is selected."
+          ],
+          "visitedIds": [
+            "ID уже посещённых шагов.",
+            "IDs of previously visited steps."
+          ],
+          "completedIds": [
+            "ID завершённых шагов.",
+            "IDs of completed steps."
+          ],
+          "next": [
+            "Запрашивает переход вперёд. Дождитесь проверки шага.",
+            "Requests a forward transition. Await the step check."
+          ],
+          "back": [
+            "Запрашивает переход назад.",
+            "Requests a backward transition."
+          ],
+          "goTo": [
+            "Переходит к указанному ID по правилам модели.",
+            "Navigates to a step ID under the model’s rules."
+          ],
+          "reset": [
+            "Сбрасывает состояние пошагового ввода.",
+            "Resets the wizard state."
+          ]
+        }
+      },
+      "Editor": {
+        "description": [
+          "`Store<TextEditor>` в реактивной области. Сохраните его между отрисовками для сохранения выделения и незавершённого набора.",
+          "`Store<TextEditor>` in a reactive scope. Keep it across renders to preserve selection and composition."
+        ]
+      },
+      "TextForm": {
+        "description": [
+          "Запись текстовых редакторов, исходные значения и отдельные сообщения по полям. Для модели с разными типами полей используйте `form` из `std/forms`.",
+          "A record of text editors, initial values and per-field messages. For mixed field types, use `form` from `std/forms`."
+        ],
+        "members": {
+          "fields": [
+            "Редакторы по имени. Передайте нужное поле в `model` текстового ввода.",
+            "Editors by field name. Pass the selected field as the text input’s `model`."
+          ]
+        }
+      },
+      "TextFieldBinding": {
+        "description": [
+          "Двусторонняя синхронизация поля и редактора. Закройте привязку, когда поле больше не используется.",
+          "Two-way synchronization of a field and editor. Close the binding when no longer needed."
+        ],
+        "members": {
+          "field": [
+            "Модель, хранящая подтверждённое значение и результат валидации.",
+            "Model holding committed text and validation results."
+          ],
+          "editor": [
+            "Редактор для выделения и ввода с клавиатуры.",
+            "Editor for selection and keyboard input."
+          ]
+        }
+      }
+    },
+    "calls": {
+      "useField": {
+        "returns": [
+          "Снимок значения, ошибок и признаков поля плюс действия в выбранной области.",
+          "Snapshot of value, errors and field flags plus actions in the selected scope."
+        ],
+        "errors": [
+          "После освобождения области обычные действия возвращают `Err`, а операции эффектов завершаются с `Cancelled(ScopeDisposed)`.",
+          "After scope disposal ordinary actions return `Err` and effect operations yield `Cancelled(ScopeDisposed)`."
+        ],
+        "params": {
+          "model": [
+            "Поле из `std/forms`, которое рисует компонент.",
+            "`std/forms` field rendered by the component."
+          ],
+          "scope": [
+            "Область, из которой читают состояние и в которой выполняются действия даже после выхода из отрисовки.",
+            "Scope used to read state and run actions even outside the render callback."
+          ]
+        }
+      },
+      "useForm": {
+        "returns": [
+          "Значения и ошибки на момент чтения вместе с действиями отправки, проверки и сброса. При следующей отрисовке получите новый снимок.",
+          "Values and errors at read time alongside submit, validate and reset actions. Read a fresh snapshot on the next render."
+        ],
+        "errors": [
+          "После освобождения области обычные действия возвращают `Err`, а операции эффектов завершаются с `Cancelled(ScopeDisposed)`.",
+          "After scope disposal ordinary actions return `Err` and effect operations yield `Cancelled(ScopeDisposed)`."
+        ],
+        "params": {
+          "model": [
+            "Модель `Form` либо `RecordForm`, собранная из полей.",
+            "`Form` model or `RecordForm` composed from fields."
+          ],
+          "scope": [
+            "Область, из которой читают состояние и в которой выполняются действия даже после выхода из отрисовки.",
+            "Scope used to read state and run actions even outside the render callback."
+          ]
+        }
+      },
+      "useWizard": {
+        "returns": [
+          "Снимок текущего шага и истории прохождения с командами `next`, `back`, `goTo` и `reset`.",
+          "Snapshot of the current step and progress, with `next`, `back`, `goTo` and `reset` actions."
+        ],
+        "errors": [
+          "После освобождения области команды возвращают `Err`.",
+          "Commands return `Err` after scope disposal."
+        ],
+        "params": {
+          "model": [
+            "Мастер со списком шагов из `std/forms`.",
+            "Wizard with steps from `std/forms`."
+          ],
+          "scope": [
+            "Область, из которой читают состояние и в которой выполняются действия даже после выхода из отрисовки.",
+            "Scope used to read state and run actions even outside the render callback."
+          ]
+        }
+      },
+      "BoundForm.setValues": {
+        "returns": [
+          "Заполняет только названные поля связанной модели. Текущий снимок представления обновится при повторном `useForm`.",
+          "Fills only the named model fields. Read `useForm` again for an updated view snapshot."
+        ],
+        "errors": [
+          "Освобождённая область или ошибка записи в модель дают `Err`.",
+          "Disposed scope or a failed model write yields `Err`."
+        ],
+        "params": {
+          "fields": [
+            "Запись с ключами и типами полей формы. Пустая запись ничего не меняет.",
+            "Record matching form field keys and types. An empty record makes no changes."
+          ]
+        }
+      },
+      "BoundForm.setErrors": {
+        "returns": [
+          "Заменяет внешние ошибки. У пропущенных полей старые внешние сообщения исчезают. Локальные проверки сохраняются.",
+          "Replaces external errors. Omitted fields lose previous external messages and local validation is preserved."
+        ],
+        "errors": [
+          "Освобождённая область или ошибка записи в модель дают `Err`.",
+          "Disposed scope or a failed model write yields `Err`."
+        ],
+        "params": {
+          "messages": [
+            "Сообщения по ключам полей. Передайте `{}` для очистки.",
+            "Messages keyed by field name. Pass `{}` to clear them."
+          ]
+        }
+      },
+      "editor": {
+        "returns": [
+          "Один реактивный редактор с курсором в конце строки.",
+          "A single reactive editor with the caret at the end."
+        ],
+        "params": {
+          "initial": [
+            "Начальный текст, по умолчанию пустая строка.",
+            "Initial text, empty by default."
+          ]
+        }
+      },
+      "editors": {
+        "returns": [
+          "Создаёт отдельный редактор на каждый ключ. Поля редактируются независимо.",
+          "Creates an independent editor for every key."
+        ],
+        "params": {
+          "initial": [
+            "Типизированная запись с начальными строками.",
+            "Typed record of initial strings."
+          ]
+        }
+      },
+      "editorValues": {
+        "returns": [
+          "Снимок подтверждённого текста с исходными именами полей. Промежуточный набор не включается.",
+          "Snapshot of committed text under the original field names. Excludes composition."
+        ],
+        "params": {
+          "form": [
+            "Запись, каждое поле которой является `Editor`.",
+            "Record with an `Editor` at every field."
+          ]
+        }
+      },
+      "resetEditor": {
+        "returns": [
+          "Устанавливает новый текст в том же хранилище, очищает выделение, набор и историю. Политика записи истории сохраняется.",
+          "Sets new text in the same store and clears selection, composition and history. The history recording policy is retained."
+        ],
+        "params": {
+          "field": [
+            "Редактор нужного поля.",
+            "Editor for the target field."
+          ],
+          "text": [
+            "Текст для загрузки. По умолчанию очищает поле.",
+            "Text to load. Defaults to clearing the field."
+          ]
+        }
+      },
+      "resetEditors(fields)": {
+        "returns": [
+          "Очищает переданные редакторы в одном реактивном обновлении.",
+          "Clears the supplied editors in a single reactive batch."
+        ],
+        "params": {
+          "fields": [
+            "Массив редакторов, например только поля паролей.",
+            "Array of editors, for example just the password inputs."
+          ]
+        }
+      },
+      "resetEditors(form)": {
+        "returns": [
+          "Очищает все редакторы записи. Новое поле автоматически участвует в сбросе.",
+          "Clears every editor in a record. New fields automatically join the reset."
+        ],
+        "params": {
+          "form": [
+            "Запись, каждое поле которой является `Editor`.",
+            "Record with an `Editor` at every field."
+          ]
+        }
+      },
+      "fillEditors": {
+        "returns": [
+          "Заменяет текст указанных полей за одно обновление. Остальные редакторы сохраняют своё значение и выделение.",
+          "Replaces the specified texts in one batch. Other editors retain their values and selections."
+        ],
+        "params": {
+          "form": [
+            "Запись, каждое поле которой является `Editor`.",
+            "Record with an `Editor` at every field."
+          ],
+          "values": [
+            "Все строки или выбранное подмножество по ключам исходной записи.",
+            "All strings or a subset keyed by the original record."
+          ]
+        }
+      },
+      "editorsChanged": {
+        "returns": [
+          "`true` при отличии хотя бы одной строки снимка. Положение курсора и незавершённый набор не учитываются.",
+          "`true` when any snapshot text differs. Caret position and composition are ignored."
+        ],
+        "params": {
+          "form": [
+            "Запись, каждое поле которой является `Editor`.",
+            "Record with an `Editor` at every field."
+          ],
+          "snapshot": [
+            "Все поля или часть строк для сравнения по имени.",
+            "All fields or a subset of strings to compare by name."
+          ]
+        }
+      },
+      "watchEditors": {
+        "returns": [
+          "Подписка `Reaction` на обновления хранилищ редакторов, включая состояние редактирования. Для изменений только текста используйте `TextForm.watch`.",
+          "A `Reaction` watching editor store updates, including editing state. Use `TextForm.watch` for text changes alone."
+        ],
+        "params": {
+          "form": [
+            "Запись, каждое поле которой является `Editor`.",
+            "Record with an `Editor` at every field."
+          ],
+          "changed": [
+            "Функция без аргументов. При создании подписки не вызывается.",
+            "Zero-argument callback. Registration does not invoke it."
+          ]
+        }
+      },
+      "textForm": {
+        "returns": [
+          "Редакторы и пустые списки ошибок для каждого ключа. Исходные строки сохраняются для сброса и сравнения.",
+          "Editors and empty error lists for each key. Initial strings are preserved for resetting and comparison."
+        ],
+        "params": {
+          "initial": [
+            "Начальные строки, например имя и адрес электронной почты.",
+            "Initial strings such as name and email."
+          ]
+        }
+      },
+      "TextForm.setValues": {
+        "returns": [
+          "Заменяет названные строки одним обновлением. Остальные поля и текущие сообщения сохраняются.",
+          "Replaces named strings in one update. Other fields and current messages are retained."
+        ],
+        "params": {
+          "data": [
+            "Подмножество строк по ключам формы.",
+            "Subset of strings keyed by form fields."
+          ]
+        }
+      },
+      "TextForm.setErrors": {
+        "returns": [
+          "Заменяет набор сообщений для всех полей. У пропущенных ключей список становится пустым.",
+          "Replaces messages for all fields. Omitted keys receive an empty list."
+        ],
+        "params": {
+          "data": [
+            "Запись с сообщением или списком сообщений по имени поля.",
+            "Record containing a message or a list of messages per field name."
+          ]
+        }
+      },
+      "TextForm.get_values": {
+        "returns": [
+          "Типизированные строки по ключам редакторов. В коде приложения читайте `form.values` или `form.values.name`.",
+          "Typed strings keyed by editor name. In application code read `form.values` or `form.values.name`."
+        ],
+        "params": {
+          "path": [
+            "Путь от компилятора. `0` означает все поля, `255` используется для чтения без подписки при записи.",
+            "Compiler-provided path. `0` means all fields and `255` performs an untracked read for assignment."
+          ]
+        }
+      },
+      "TextForm.set_values": {
+        "returns": [
+          "Устанавливает одно поле или все строки и объединяет соседние присваивания. В приложении пишите `form.values.name = name`.",
+          "Writes one field or all strings and batches adjacent assignments. Use `form.values.name = name` in application code."
+        ],
+        "params": {
+          "values": [
+            "Запись строк после присваивания.",
+            "Record of text values after assignment."
+          ],
+          "path": [
+            "Путь к полю от компилятора. `0` означает замену всех значений.",
+            "Compiler-supplied field path. `0` replaces all values."
+          ],
+          "first": [
+            "Начало группы соседних записей.",
+            "Start of adjacent writes."
+          ],
+          "last": [
+            "Конец группы, после которого публикуются изменения.",
+            "End of the batch, after which changes are published."
+          ]
+        }
+      },
+      "TextForm.get_errors": {
+        "returns": [
+          "Списки сообщений по полям. В прикладном коде читайте `form.errors` или `form.errors.name`.",
+          "Message lists by field. In application code read `form.errors` or `form.errors.name`."
+        ],
+        "params": {
+          "path": [
+            "Путь от компилятора. `0` означает все поля, `255` используется для чтения без подписки при записи.",
+            "Compiler-provided path. `0` means all fields and `255` performs an untracked read for assignment."
+          ]
+        }
+      },
+      "TextForm.get_firstError": {
+        "returns": [
+          "Первое сообщение первого поля с ошибкой в порядке полей формы или `null`. Удобно для общей подсказки над формой.",
+          "First message in the first field with errors, in form order, or `null`. Useful for a form-level notice."
+        ]
+      },
+      "TextForm.clearErrors": {
+        "returns": [
+          "Очищает ошибки всех полей, сохраняя введённый текст.",
+          "Clears all field errors and preserves entered text."
+        ]
+      },
+      "TextForm.reset()": {
+        "returns": [
+          "Возвращает все начальные строки и очищает ошибки за одно обновление.",
+          "Restores all initial strings and clears errors in one batch."
+        ]
+      },
+      "TextForm.reset(fields)": {
+        "returns": [
+          "Возвращает начальные строки и стирает ошибки только у перечисленных полей.",
+          "Restores initial text and clears errors only for the listed fields."
+        ],
+        "params": {
+          "fields": [
+            "Список имён полей из `KeyOf<T>`.",
+            "List of field names from `KeyOf<T>`."
+          ]
+        }
+      },
+      "TextForm.group": {
+        "returns": [
+          "Возвращает типизированный список для повторного использования с `reset`. Проверка ключей происходит при компиляции.",
+          "Returns a typed list to reuse with `reset`. Keys are checked at compile time."
+        ],
+        "params": {
+          "fields": [
+            "Список имён полей из `KeyOf<T>`.",
+            "List of field names from `KeyOf<T>`."
+          ]
+        }
+      },
+      "TextForm.changed()": {
+        "returns": [
+          "`true`, если подтверждённый текст отличается от начального хотя бы в одном поле.",
+          "`true` when committed text differs from the initial value in any field."
+        ]
+      },
+      "TextForm.changed(snapshot)": {
+        "returns": [
+          "`true` при отличии хотя бы одной строки из переданного снимка. Остальные поля не участвуют.",
+          "`true` if any text in the supplied snapshot differs. Other fields are ignored."
+        ],
+        "params": {
+          "snapshot": [
+            "Значения для сравнения с выбранными полями.",
+            "Values to compare with selected fields."
+          ]
+        }
+      },
+      "TextForm.watch": {
+        "returns": [
+          "Подписка на изменение подтверждённого текста. Одно обновление вызывает один обработчик. Выделение и незавершённый ввод его не запускают.",
+          "Subscription to committed text changes. A batch triggers the callback once. Selection and provisional text alone do not trigger it."
+        ],
+        "params": {
+          "changed": [
+            "Обработчик без аргументов. Внутри читайте `form.values`.",
+            "Callback without arguments. Read `form.values` inside it."
+          ]
+        }
+      },
+      "bindTextInput": {
+        "returns": [
+          "`model` и `fieldEvents` для текстового ввода. Повторное связывание в одной области переиспользует редактор и сохраняет курсор и набор. При освобождении области подписки снимаются.",
+          "`model` and `fieldEvents` for text input. Binding again in the same scope reuses the editor and keeps selection and composition. Scope cleanup removes subscriptions."
+        ],
+        "errors": [
+          "Если привязка не создаётся, вызывается `panic`. Для обработки ошибки через `Result` используйте `bindTextField`.",
+          "A binding failure triggers `panic`. Use `bindTextField` to handle errors through `Result`."
+        ],
+        "params": {
+          "field": [
+            "Строковое поле модели из `std/forms`.",
+            "String field from a `std/forms` model."
+          ]
+        }
+      },
+      "bindCheckbox": {
+        "returns": [
+          "Состояние `checked` и обработчик `fieldChange` для передачи нового значения в модель.",
+          "The `checked` state and a `fieldChange` handler that sends changes to the model."
+        ],
+        "params": {
+          "field": [
+            "Логическое поле модели.",
+            "Boolean field in the form model."
+          ]
+        }
+      },
+      "bindSlider": {
+        "returns": [
+          "Текущее `value` и обработчик `fieldChange` для числового ползунка.",
+          "Current `value` and `fieldChange` handler for a numeric slider."
+        ],
+        "params": {
+          "field": [
+            "Поле `float` в единицах самого ползунка.",
+            "A `float` field using the slider’s own units."
+          ]
+        }
+      },
+      "bindTextField": {
+        "returns": [
+          "Привязка с начальным значением из поля модели. Последующие правки редактора передаются в поле после подтверждения. Нормализованный текст поступает обратно без циклических записей.",
+          "Binding initialized from the model field. Later editor changes flow to the field on commit. Normalized text flows back without a feedback loop."
+        ],
+        "errors": [
+          "Освобождённая область и ошибки чтения, записи или подписки дают `Err`.",
+          "Disposed scope and read, write or subscription failures yield `Err`."
+        ],
+        "params": {
+          "field": [
+            "Строковое поле модели из `std/forms`.",
+            "String field from a `std/forms` model."
+          ],
+          "editor": [
+            "Существующее хранилище `TextEditor`. При отличии начальных строк оно принимает значение поля.",
+            "Existing `TextEditor` store. If initial text differs it takes the field value."
+          ],
+          "scope": [
+            "Живая область для обеих подписок и обработки сброса.",
+            "Live scope for both subscriptions and reset handling."
+          ]
+        }
+      },
+      "TextFieldBinding.closed": {
+        "returns": [
+          "`true` после закрытия привязки или освобождения её области.",
+          "`true` after closing the binding or disposing its scope."
+        ]
+      },
+      "TextFieldBinding.close": {
+        "returns": [
+          "Снимает подписки и даёт `true` при первом явном закрытии. Повтор возвращает `false`.",
+          "Removes subscriptions and yields `true` on first explicit close. Repeated calls return `false`."
+        ]
+      },
+      "TextFieldBinding.blur": {
+        "returns": [
+          "Передаёт потерю фокуса полю в привязанной области с учётом `validateOnBlur`.",
+          "Forwards blur to the field in the bound scope and honors `validateOnBlur`."
+        ],
+        "errors": [
+          "Закрытая привязка или ошибка операции с полем дают `Err`.",
+          "A closed binding or failed field operation yields `Err`."
+        ]
+      },
+      "TextFieldBinding.reset": {
+        "returns": [
+          "Сбрасывает поле и синхронизирует редактор даже при совпадении текста. Курсор перемещается в конец.",
+          "Resets the field and synchronizes the editor even when the text matches. The caret moves to the end."
+        ],
+        "errors": [
+          "Закрытая привязка или ошибка операции с полем дают `Err`.",
+          "A closed binding or failed field operation yields `Err`."
+        ]
+      },
+      "TextFieldBinding.validate": {
+        "returns": [
+          "Проверка поля в привязанной области. Дождитесь результата эффекта для получения признака валидности.",
+          "Field validation in the bound scope. Await the effect result to obtain validity."
+        ],
+        "errors": [
+          "Закрытая привязка даёт уже завершённый `Future` с `EffectError.Unavailable`.",
+          "A closed binding yields a ready `Future` containing `EffectError.Unavailable`."
+        ]
+      },
+      "TextFieldBinding.input": {
+        "returns": [
+          "Активный `TextInput` с общей моделью редактора, обработкой потери фокуса и подтверждением в исходной области.",
+          "Editable `TextInput` sharing the editor model, with blur and submit actions in the original scope."
+        ],
+        "params": {
+          "key": [
+            "Стабильный ключ поля в дереве UI.",
+            "Stable field key in the UI tree."
+          ],
+          "label": [
+            "Подпись для пользователя.",
+            "User-visible label."
+          ],
+          "submit": [
+            "Действие подтверждения или `null`, если отправка не нужна.",
+            "Submit action or `null` when unused."
+          ]
+        }
+      },
+      "TextFieldBinding.inputWith": {
+        "returns": [
+          "`TextInput` с явными режимами ввода. Отправка блокируется при любом из двух ограничений и после закрытия привязки.",
+          "`TextInput` with explicit editing modes. Either restriction or a closed binding blocks submission."
+        ],
+        "params": {
+          "key": [
+            "Стабильный ключ поля в дереве UI.",
+            "Stable field key in the UI tree."
+          ],
+          "label": [
+            "Подпись для пользователя.",
+            "User-visible label."
+          ],
+          "submit": [
+            "Действие подтверждения или `null`, если отправка не нужна.",
+            "Submit action or `null` when unused."
+          ],
+          "disabled": [
+            "При `true` ввод и обработка взаимодействий выключены.",
+            "`true` disables input and interaction."
+          ],
+          "readOnly": [
+            "При `true` значение доступно для просмотра и фокуса, но запрещена правка.",
+            "`true` keeps the field visible and focusable while blocking edits."
+          ]
+        }
+      }
+    }
   }
 }
