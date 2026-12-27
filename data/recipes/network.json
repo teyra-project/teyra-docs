@@ -183,28 +183,6 @@
   {
     "module": "std/net/websocket",
     "symbols": [
-      "connectWebSocketAsync",
-      "AsyncWebSocketClient.startReceiving",
-      "AsyncWebSocketClient.abort"
-    ],
-    "question": [
-      "Как слушать WebSocket и освободить подписку при выходе?",
-      "How do I listen to a WebSocket and clean up when I leave?"
-    ],
-    "answer": [
-      "Вызовите `listen` с адресом своего сервера. Подпишитесь на `received` до запуска `startReceiving()`. Сохраните функцию отписки и вызовите её вместе с `abort` в `defer`, чтобы очистка прошла и при ошибке чтения.",
-      "Call `listen` with your server URL. Subscribe to `received` before `startReceiving()`. Keep the unsubscribe function and call it alongside `abort` in `defer` so a read error also triggers cleanup."
-    ],
-    "file": "websocket.te",
-    "expect": [
-      "Каждое сообщение печатает `Received a message`. Функция остаётся активной до закрытия соединения или ошибки. Само подключение не завершает ожидание `startReceiving()`.",
-      "Each message prints `Received a message`. The function stays active until the connection closes or fails. Establishing the connection alone does not complete the `startReceiving()` future."
-    ],
-    "guide": "network/websocket"
-  },
-  {
-    "module": "std/net/websocket",
-    "symbols": [
       "FrameDecoder.make",
       "FrameDecoder.feed",
       "FrameDecoder.next",
@@ -291,5 +269,355 @@
       "The first packet raises the total to `2`. After detachment, the old source has no effect. A packet from the new source brings the total to `4`."
     ],
     "guide": "network/websocket"
+  },
+  {
+    "module": "std/net/websocket",
+    "symbols": [
+      "connectWebSocketAsync",
+      "AsyncWebSocketClient.startReceiving",
+      "AsyncWebSocketClient.abort"
+    ],
+    "question": [
+      "Как слушать текстовые сообщения и отписаться при выходе?",
+      "How do I receive text messages and unsubscribe on exit?"
+    ],
+    "answer": [
+      "Передайте в `listen` адрес `ws://` или `wss://`. Подпишитесь на `received` до запуска `startReceiving`. Для `Text` прочитайте UTF-8, а очистку поместите в `defer`. Тест передаёт ошибочный адрес и не открывает сеть.",
+      "Pass a `ws://` or `wss://` URL to `listen`. Subscribe to `received` before `startReceiving`. Decode UTF-8 for `Text` and put cleanup in `defer`. The test uses an invalid URL and opens no network connection."
+    ],
+    "file": "recipe-network-socket-test.te",
+    "expect": [
+      "Тест подтверждает, что `https://` даёт `Err`. При подключении к своему серверу функция печатает текстовые сообщения и возвращает код закрытия, полученный от сервера.",
+      "The test confirms that `https://` yields `Err`. With your own server the function prints text messages and returns the close code received from the peer."
+    ],
+    "guide": "network/websocket"
+  },
+  {
+    "module": "std/db/sqlite",
+    "symbols": [
+      "open",
+      "prepare",
+      "bind",
+      "step",
+      "finalize",
+      "close"
+    ],
+    "question": [
+      "Как выполнить запрос SQLite с параметром и освободить ресурсы при ошибке?",
+      "How do I bind a SQLite parameter and clean up on error?"
+    ],
+    "answer": [
+      "Откройте базу в памяти и подготовьте `SELECT ?`. Передайте значение через `SqlParameter` с позицией `0`. Сразу после создания каждого ресурса добавьте `defer`, чтобы при любом выходе сначала освободился запрос, затем соединение.",
+      "Open an in-memory database and prepare `SELECT ?`. Pass a `SqlParameter` at position `0`. Install `defer` right after acquiring each resource so the statement is finalized before the connection closes on every exit."
+    ],
+    "file": "sqlite.te",
+    "expect": [
+      "Запрос возвращает строку, программа печатает `Received one row` и завершается с кодом `0`. Файл базы на диске не создаётся.",
+      "The query yields a row, the program prints `Received one row` and exits with `0`. No database file is created."
+    ],
+    "guide": "network/database"
+  },
+  {
+    "module": "std/db/sqlite",
+    "symbols": [
+      "begin",
+      "commit",
+      "rollback",
+      "prepare",
+      "step",
+      "finalize",
+      "close"
+    ],
+    "question": [
+      "Как откатить всю партию, если одна вставка нарушает уникальность?",
+      "How can I roll back a whole batch when one insert violates uniqueness?"
+    ],
+    "answer": [
+      "Сначала зафиксируйте исходную строку через `commit`. Начните на том же соединении новую транзакцию, добавьте другую строку и воспроизведите конфликт. Выполните `rollback`, затем прочитайте все оставшиеся строки.",
+      "Commit an initial row first. Start a second transaction on the same connection, insert another row, then trigger a duplicate key. Call `rollback` and read all remaining rows."
+    ],
+    "file": "recipe-network-sqlite-rollback-test.te",
+    "expect": [
+      "После ошибки второй вставки откат убирает и первую вставку этой партии. Остаётся ровно одна строка с ранее зафиксированным `id = 1`.",
+      "After the second insert fails, rollback removes the first insert of that batch too. Exactly one row remains with the previously committed `id = 1`."
+    ],
+    "guide": "network/database"
+  },
+  {
+    "module": "std/db/sqlite",
+    "symbols": [
+      "prepareSqliteUntil",
+      "stepSqliteUntil",
+      "sqliteStatementMetrics",
+      "sqliteExecutionStats"
+    ],
+    "question": [
+      "Как ограничить время чтения и отличить число запусков от числа шагов SQLite?",
+      "How can I bound a read and tell executions apart from SQLite steps?"
+    ],
+    "answer": [
+      "Передайте один абсолютный срок в подготовку и оба шага. Прочитайте метрики выражения после первой строки, пока оно активно. Итоговые счётчики соединения доступны и после получения `Done`.",
+      "Use one absolute deadline for preparation and both steps. Read statement metrics after the first row while the statement is active. Connection totals remain available after `Done`."
+    ],
+    "file": "recipe-network-sql-trace-test.te",
+    "expect": [
+      "Для `SELECT 42` счётчик запусков равен `1`, а шагов `2`. Один шаг возвращает строку, другой подтверждает конец результата.",
+      "For `SELECT 42`, the execution count is `1` and the step count is `2`. One step returns a row and the second confirms the end of the result."
+    ],
+    "guide": "network/database"
+  },
+  {
+    "module": "std/db/sqlite/pool",
+    "symbols": [
+      "openSqlitePool",
+      "tryAcquireSqliteLease",
+      "querySqliteLease",
+      "releaseSqliteLease",
+      "closeSqlitePool"
+    ],
+    "question": [
+      "Как ограничить число строк и вернуть соединение в пул после ошибки?",
+      "How do I cap query results and return a connection to the pool after an error?"
+    ],
+    "answer": [
+      "Создайте пул для `:memory:` на одно соединение. Ограничьте результат одной строкой через `SqlitePoolLimits`. После превышения лимита освободите соединение и получите его заново.",
+      "Create a single-connection pool for `:memory:`. Limit results to one row with `SqlitePoolLimits`. After exceeding the limit, release the connection and acquire a new lease."
+    ],
+    "file": "recipe-network-sqlite-pool-test.te",
+    "expect": [
+      "Занятый пул сразу отклоняет второй запрос на соединение. Две строки превышают лимит. После возврата соединения старый дескриптор отклоняется, а новый успешно читает одну строку.",
+      "A busy pool immediately rejects a second acquisition. Two rows exceed the limit. After release, the old lease is rejected and the new one reads a single row."
+    ],
+    "guide": "network/database"
+  },
+  {
+    "module": "std/db/query",
+    "symbols": [
+      "compileSelect",
+      "defaultQueryLimits"
+    ],
+    "question": [
+      "Как составить один запрос с фильтром и пагинацией для PostgreSQL и SQLite?",
+      "How can I use one filtered, paginated query for PostgreSQL and SQLite?"
+    ],
+    "answer": [
+      "Опишите выборку через `SelectQuery`. Для отсутствующей даты удаления используйте `IsNull`, для имени с апострофом передайте `SqlValue.Text`. Отсортируйте по `id`, задайте `limit` и `offset` и скомпилируйте запрос для обоих диалектов.",
+      "Describe the query with `SelectQuery`. Use `IsNull` for a missing deletion date and `SqlValue.Text` for a name containing an apostrophe. Sort by `id`, set `limit` and `offset`, then compile for both dialects."
+    ],
+    "file": "recipe-network-sql-page-test.te",
+    "expect": [
+      "Имя и два числа образуют три отдельных параметра. SQLite получает `LIMIT ?2 OFFSET ?3`, PostgreSQL получает `LIMIT $2 OFFSET $3`. Соединение с базой для этого не требуется.",
+      "The name and two numbers form three separate parameters. SQLite gets `LIMIT ?2 OFFSET ?3`, PostgreSQL gets `LIMIT $2 OFFSET $3`. No database connection is needed."
+    ],
+    "guide": "network/database"
+  },
+  {
+    "module": "std/db/core",
+    "symbols": [
+      "failCommit",
+      "acknowledgeRollback",
+      "acknowledgeCommit"
+    ],
+    "question": [
+      "Как учесть потерянный ответ на COMMIT и не повторить запись вслепую?",
+      "How do I handle a lost COMMIT reply without retrying a write blindly?"
+    ],
+    "answer": [
+      "В адаптере базы передайте `DbOutcome.Unknown` в `failCommit`, если исход операции неизвестен. Проверьте состояние записи по её идентификатору перед принятием решения о повторе. Эти функции меняют локальную модель состояния без вызовов драйвера.",
+      "In a database adapter, pass `DbOutcome.Unknown` to `failCommit` when the outcome is unknown. Check the record by its operation ID before deciding to retry. These helpers model state locally without calling a driver."
+    ],
+    "file": "recipe-network-db-outcome-test.te",
+    "expect": [
+      "При неизвестном исходе получается `OutcomeUnknown`. Подтвердить откат или фиксацию из этого состояния нельзя. Для `NotSubmitted` возвращается ошибка с известным исходом.",
+      "An unknown outcome produces `OutcomeUnknown`. Neither rollback nor commit can be acknowledged from that state. `NotSubmitted` returns an error with a known outcome."
+    ],
+    "guide": "network/database"
+  },
+  {
+    "module": "std/orm/provider_profiles",
+    "symbols": [
+      "makeCheckedOrmProviderCatalog"
+    ],
+    "question": [
+      "Как сопоставить поле `title` существующей колонке `heading`?",
+      "How do I map `title` to an existing `heading` column?"
+    ],
+    "answer": [
+      "Сохраните этот модуль как `orm.te` рядом с примерами заметок. Объявите `Note`, укажите таблицу `notes`, сопоставьте поля колонкам и передайте конфигурацию вместе с профилем SQLite в `makeCheckedOrmProviderCatalog`.",
+      "Save this module as `orm.te` alongside the note examples. Declare `Note`, name the `notes` table, map its fields to columns, then pass the configuration and SQLite profile to `makeCheckedOrmProviderCatalog`."
+    ],
+    "file": "orm.te",
+    "expect": [
+      "Функция `noteCatalog()` возвращает проверенный каталог. Код обращается к `Note.title`, а компилятор запроса подставляет колонку `heading`. Операций с базой на этом этапе нет.",
+      "`noteCatalog()` returns a checked catalog. Application code refers to `Note.title` and the query compiler selects `heading`. This step performs no database operations."
+    ],
+    "guide": "network/orm"
+  },
+  {
+    "module": "std/orm/provider_profiles",
+    "symbols": [
+      "checkedOrmSchema",
+      "CheckedOrmSchema.field",
+      "checkedOrmSelect",
+      "CheckedOrmQuery.select",
+      "CheckedOrmQuery.where",
+      "CheckedOrmQuery.compile"
+    ],
+    "question": [
+      "Как прочитать заметку по ID и отличить отсутствие записи от ошибки чтения?",
+      "How can I look up a note by ID and distinguish a missing record from a read failure?"
+    ],
+    "answer": [
+      "Положите модуль `orm.te` из примера с каталогом рядом с тестом. Выберите оба поля через `field`, примените `where`, передайте параметры плана в SQLite. Для `Row` проверьте проекцию и декодируйте `Note`, для `Done` верните `Ok(null)`.",
+      "Place `orm.te` from the catalog example beside the test. Select both fields through `field`, apply `where` and bind the plan parameters in SQLite. For `Row`, validate the projection and decode a `Note`. Return `Ok(null)` for `Done`."
+    ],
+    "file": "orm-lookup-test.te",
+    "expect": [
+      "У заметки `7` поле `title` содержит `Field notes`. Для `8` возвращается `null`. Ошибки SQL и преобразования строки проходят через `Err`.",
+      "Note `7` has the title `Field notes`. Note `8` returns `null`. SQL and row decoding failures propagate through `Err`."
+    ],
+    "guide": "network/orm"
+  },
+  {
+    "module": "std/orm/provider_profiles",
+    "symbols": [
+      "checkedOrmSelect",
+      "CheckedOrmQuery.select",
+      "CheckedOrmQuery.where",
+      "CheckedOrmQuery.orderBy",
+      "CheckedOrmQuery.limit",
+      "CheckedOrmQuery.compile"
+    ],
+    "question": [
+      "Как получить следующую страницу после последнего известного ID?",
+      "How do I page forward from the last ID I saw?"
+    ],
+    "answer": [
+      "Используйте соседний модуль `orm.te` с каталогом заметок. Передайте условие `id > 40`, задайте сортировку по возрастанию того же уникального поля и ограничьте страницу двадцатью строками. В следующем запросе замените `40` последним полученным ID.",
+      "Use the neighboring `orm.te` note catalog. Filter on `id > 40`, sort ascending on the same unique field and limit the page to twenty rows. For the next query, replace `40` with the last ID received."
+    ],
+    "file": "recipe-network-orm-page-test.te",
+    "expect": [
+      "План содержит `ORDER BY` и два параметра для границы и размера страницы. `OFFSET` в запросе отсутствует. Тест проверяет план до выполнения.",
+      "The plan includes `ORDER BY` and two parameters for the cursor and page size. The query contains no `OFFSET`. The test checks the plan before execution."
+    ],
+    "guide": "network/orm"
+  },
+  {
+    "module": "std/orm/provider_profiles",
+    "symbols": [
+      "checkedOrmWriteTarget",
+      "typedOrmSet",
+      "typedOrmWriteCompare",
+      "compileTypedOrmUpdate"
+    ],
+    "question": [
+      "Как подготовить обновление одного поля и исключить случайную правку всех строк?",
+      "How do I prepare a one-field update and guard against changing every row?"
+    ],
+    "answer": [
+      "Подключите `orm.te` с каталогом заметок. Передайте новое значение `title` через `typedOrmSet` и добавьте условие `id = 7` через `typedOrmWriteCompare`. Скомпилируйте план до выполнения записи.",
+      "Import the `orm.te` note catalog. Set the new `title` through `typedOrmSet` and add the `id = 7` condition through `typedOrmWriteCompare`. Compile the plan before executing the write."
+    ],
+    "file": "recipe-network-orm-update-test.te",
+    "expect": [
+      "SQL обращается к `heading`, а `Orbit` и `7` передаются двумя параметрами. Попытка собрать обновление без условий даёт `Err`. Тест не меняет базу.",
+      "The SQL uses `heading`, with `Orbit` and `7` supplied as two parameters. Building an update without predicates yields `Err`. The test leaves the database untouched."
+    ],
+    "guide": "network/orm"
+  },
+  {
+    "module": "std/orm/migration_review",
+    "symbols": [
+      "reviewSchemaMigration",
+      "ReviewedMigrationPlan.executable",
+      "ReviewedMigrationPlan.statementCount",
+      "ReviewedMigrationPlan.issueCount",
+      "ReviewedMigrationPlan.checksum"
+    ],
+    "question": [
+      "Как проверить миграцию до запуска и не выполнить её дважды?",
+      "How do I review a migration first and avoid running it twice?"
+    ],
+    "answer": [
+      "Положите рядом `orm.te`. Сравните пустую схему с каталогом заметок и проверьте `executable()`. В тесте контрольная сумма берётся из плана. При развёртывании передавайте заранее согласованную сумму вместе с постоянным идентификатором миграции.",
+      "Keep `orm.te` next to this file. Compare an empty schema with the note catalog and check `executable()`. The test reads the checksum from the plan. For deployment pass a separately approved checksum and a stable migration ID."
+    ],
+    "file": "orm-migration-test.te",
+    "expect": [
+      "Создание таблицы требует одного шага. Второй запуск возвращает `AlreadyApplied`. Обратный план удаления таблицы содержит одну проблему и не допускает автоматического выполнения.",
+      "Creating the table takes one step. Repeating the migration returns `AlreadyApplied`. The reverse drop plan reports one issue and cannot run automatically."
+    ],
+    "guide": "network/orm"
+  },
+  {
+    "module": "std/mongodb/opmsg",
+    "symbols": [
+      "defaultOpMsgLimits",
+      "encodeOpMsg",
+      "decodeOpMsg"
+    ],
+    "question": [
+      "Как распознать неполное сообщение MongoDB в буфере чтения?",
+      "How do I recognize a partial MongoDB message in a read buffer?"
+    ],
+    "answer": [
+      "Соберите `OP_MSG` с командой `ping` и сначала передайте декодеру всё, кроме последнего байта. При `NeedMore` сохраните весь префикс. Повторите декодирование с полным пакетом.",
+      "Build an `OP_MSG` containing `ping`. Feed the decoder all but the last byte first. Keep the entire prefix on `NeedMore` and decode again with the complete packet."
+    ],
+    "file": "bson-message-test.te",
+    "expect": [
+      "Частичный пакет даёт `NeedMore`. Полный пакет сохраняет `requestId = 42`. Значение `consumed` показывает, сколько байтов теперь можно убрать из буфера.",
+      "A partial packet yields `NeedMore`. The full packet preserves `requestId = 42`. `consumed` tells you how many bytes can now be discarded."
+    ],
+    "guide": "network/database"
+  },
+  {
+    "module": "std/db/redis/pipeline",
+    "symbols": [
+      "defaultDrainLimits",
+      "drainReplies",
+      "drain"
+    ],
+    "question": [
+      "Как отличить два ожидаемых ответа Redis от уведомления между ними?",
+      "How can I separate two expected Redis replies from a notification in between?"
+    ],
+    "answer": [
+      "Передайте в `drainReplies` число ожидаемых ответов. Сохраните события в порядке получения. Для оставшегося фрагмента вызовите `drain`, начиная с позиции `consumed`.",
+      "Pass the expected reply count to `drainReplies`. Keep the events in arrival order. Call `drain` on the remaining bytes starting at `consumed`."
+    ],
+    "file": "redis-stream-test.te",
+    "expect": [
+      "Получаются два ответа и три события с учётом уведомления. Шесть байтов в конце принадлежат незавершённому значению и остаются в буфере.",
+      "The result contains two replies and three events including the notification. Six trailing bytes belong to an unfinished value and stay in the buffer."
+    ],
+    "guide": "network/redis"
+  },
+  {
+    "module": "std/web/sse",
+    "symbols": [
+      "SseConnection.make",
+      "SseConnection.send",
+      "SseConnection.close",
+      "SseConnection.next",
+      "SseParser.make",
+      "SseParser.feed",
+      "SseParser.lastEventId"
+    ],
+    "question": [
+      "Как ограничить очередь SSE для медленного подписчика и отправить последнее событие?",
+      "How can I bound a slow SSE subscriber’s queue and still deliver the final event?"
+    ],
+    "answer": [
+      "Установите `maxQueueFrames` равным `1`. После заполнения очереди обработайте `Backpressure`. Вызовите `close` и продолжайте читать через `next` до признака `final`.",
+      "Set `maxQueueFrames` to `1`. Handle `Backpressure` when the queue fills. Call `close`, then keep reading with `next` until `final` is set."
+    ],
+    "file": "sse-buffer-test.te",
+    "expect": [
+      "Второе событие отклоняется. Первое остаётся доступным с обеими строками данных и `id = 42`. Следующая порция завершает поток.",
+      "The second event is rejected. The first remains readable with both data lines and `id = 42`. The next chunk ends the stream."
+    ],
+    "guide": "network/server"
   }
 ]

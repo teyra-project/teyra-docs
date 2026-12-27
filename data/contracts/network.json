@@ -1500,5 +1500,1743 @@
       "Начните с обработчика и локального `dispatch`. Когда модели запроса и ответа совпадают, тот же маршрут можно проверить через типизированный клиент и открыть для сетевых запросов через `listen`.",
       "Start with a handler and local `dispatch`. Once the request and response models agree, test the same route through the typed client and expose it to network requests with `listen`."
     ]
+  },
+  "std/db/core": {
+    "calls": {
+      "validateParameters": {
+        "returns": [
+          "Проверяет, что у каждого элемента `position` равна его индексу в массиве. Пустой массив допустим.",
+          "Checks that each element’s `position` equals its index in the array. An empty array is valid."
+        ],
+        "params": {
+          "parameters": [
+            "Параметры в порядке подстановки. Позиции в `SqlParameter` начинаются с нуля и идут без пропусков.",
+            "Parameters in binding order. `SqlParameter` positions start at zero and have no gaps."
+          ]
+        },
+        "errors": [
+          "Пропуск, повтор или ненулевая начальная позиция дают `InvalidParameter` с исходом `NotSubmitted`.",
+          "A gap, repeated position or nonzero start yields `InvalidParameter` with outcome `NotSubmitted`."
+        ]
+      },
+      "acknowledgeCommit": {
+        "returns": [
+          "После подтверждения записи драйвером переводит `Active` в `Committed`. Сама функция не отправляет SQL.",
+          "After the driver confirms the commit, changes `Active` to `Committed`. This function sends no SQL."
+        ],
+        "params": {
+          "state": [
+            "Текущее локальное состояние транзакции. Для перехода требуется `Active`.",
+            "Current local transaction state. The transition requires `Active`."
+          ]
+        },
+        "errors": [
+          "Повторное подтверждение или попытка подтвердить неизвестный исход даёт `InvalidTransactionState`.",
+          "A repeated acknowledgement or an attempt to confirm an unknown outcome yields `InvalidTransactionState`."
+        ]
+      },
+      "acknowledgeRollback": {
+        "returns": [
+          "Фиксирует подтверждённый откат как `RolledBack`. Вызывайте после ответа драйвера.",
+          "Records a confirmed rollback as `RolledBack`. Call after the driver acknowledges it."
+        ],
+        "params": {
+          "state": [
+            "Текущее локальное состояние транзакции. Для перехода требуется `Active`.",
+            "Current local transaction state. The transition requires `Active`."
+          ]
+        },
+        "errors": [
+          "Для `OutcomeUnknown` и других неактивных состояний возвращает `InvalidTransactionState`.",
+          "`OutcomeUnknown` and other inactive states return `InvalidTransactionState`."
+        ]
+      },
+      "failCommit": {
+        "returns": [
+          "При `Unknown` сохраняет неопределённость как `Ok(OutcomeUnknown)`. Это не разрешение на повтор операции.",
+          "For `Unknown`, preserves uncertainty as `Ok(OutcomeUnknown)`. This does not authorize retrying the write."
+        ],
+        "params": {
+          "state": [
+            "Текущее локальное состояние транзакции. Для перехода требуется `Active`.",
+            "Current local transaction state. The transition requires `Active`."
+          ],
+          "outcome": [
+            "Передайте `DbOutcome` от драйвера. `NotSubmitted` означает, что операция не отправлена, `KnownFailure` подтверждает отказ.",
+            "Supply the driver’s `DbOutcome`. `NotSubmitted` means the operation was never sent. `KnownFailure` confirms failure."
+          ]
+        },
+        "errors": [
+          "При известной ошибке возвращает `Err` с сохранённым исходом. Неактивная транзакция даёт `InvalidTransactionState`.",
+          "A known failure returns `Err` with the supplied outcome. An inactive transaction yields `InvalidTransactionState`."
+        ]
+      }
+    },
+    "intro": [
+      "Используйте общие типы параметров и ошибок для разных драйверов. В адаптере храните исход операции отдельно от её типа, особенно если ответ на фиксацию мог потеряться.",
+      "Use shared parameter and error types across drivers. In an adapter, track the operation outcome separately from its kind, especially when a commit reply might have been lost."
+    ]
+  },
+  "std/db/query": {
+    "calls": {
+      "defaultQueryLimits": {
+        "returns": [
+          "До 128 кодовых единиц в имени и 65536 в SQL. Допускается до 64 колонок, 64 условий, 64 полей сортировки и 128 параметров.",
+          "Up to 128 code units per identifier and 65536 per SQL string. Supports at most 64 columns, 64 predicates, 64 order keys and 128 parameters."
+        ]
+      },
+      "validQueryLimits": {
+        "returns": [
+          "Возвращает `true`, если все значения в допустимых пределах. Можно запретить фильтры, сортировку или параметры, задав соответствующий предел равным нулю.",
+          "Returns `true` for an allowed combination of limits. Set predicate, ordering or parameter limits to zero to disable that feature."
+        ],
+        "params": {
+          "limits": [
+            "Ограничения сложности и длины SQL. Для начала подойдёт `defaultQueryLimits()`.",
+            "SQL size and complexity limits. Start with `defaultQueryLimits()`."
+          ]
+        }
+      },
+      "compileSelect": {
+        "returns": [
+          "План `CompiledQuery` содержит SQL и параметры для привязки. Сравнения, `limit` и `offset` получают отдельные позиции. Выполните план через драйвер базы.",
+          "The `CompiledQuery` contains SQL and values to bind. Comparisons, `limit` and `offset` each get parameter slots. Execute the plan through your database driver."
+        ],
+        "params": {
+          "query": [
+            "Выберите хотя бы одну колонку. Имена допускают латинские буквы ASCII, цифры и `_`, но не начинаются с цифры. Условия объединяются через `AND`.",
+            "Select at least one column. Identifiers allow ASCII letters, digits and `_`, with a nondigit first character. Predicates are joined by `AND`."
+          ],
+          "dialect": [
+            "`Sqlite` использует позиции `?1`, `?2`. `PostgreSql` использует `$1`, `$2`. Массив параметров в обоих случаях начинается с нуля.",
+            "`Sqlite` uses `?1`, `?2`. `PostgreSql` uses `$1`, `$2`. The parameter array is zero-based in both cases."
+          ],
+          "limits": [
+            "Ограничения сложности и длины SQL. Для начала подойдёт `defaultQueryLimits()`.",
+            "SQL size and complexity limits. Start with `defaultQueryLimits()`."
+          ]
+        },
+        "errors": [
+          "Ошибкой считаются `offset` без `limit`, отрицательные границы и прямое сравнение с `NULL`. Для него есть `IsNull` и `IsNotNull`.",
+          "An `offset` without a `limit`, negative bounds and direct comparisons to `NULL` are errors. Use `IsNull` and `IsNotNull` for null checks."
+        ]
+      }
+    },
+    "intro": [
+      "Опишите выборку структурами и получите SQL вместе с массивом параметров для SQLite или PostgreSQL. Скомпилированный план можно проверить до подключения к базе.",
+      "Describe a selection with structs and generate SQL plus parameters for SQLite or PostgreSQL. Inspect the plan before connecting to a database."
+    ]
+  },
+  "std/db/sqlite": {
+    "calls": {
+      "open": {
+        "returns": [
+          "Подключается к базе и возвращает `SqliteConnection`. После завершения вызовите `close`.",
+          "Opens a database and returns a `SqliteConnection`. Call `close` when finished."
+        ],
+        "params": {
+          "path": [
+            "Путь к файлу или `:memory:` для частной базы на время жизни соединения.",
+            "File path or `:memory:` for a private database that lives as long as the connection."
+          ]
+        },
+        "errors": [
+          "Недоступный путь или ошибка открытия возвращает `DbError` с операцией `Open`.",
+          "An inaccessible path or open failure returns `DbError` with operation `Open`."
+        ]
+      },
+      "prepare": {
+        "returns": [
+          "Подготавливает одно выражение для `bind` и `step`. Вызов не читает результат запроса.",
+          "Prepares one statement for `bind` and `step`. This call does not read query results."
+        ],
+        "params": {
+          "connection": [
+            "Открытое соединение SQLite. Сохраняйте одно соединение для всех действий транзакции.",
+            "An open SQLite connection. Use one connection for every operation in a transaction."
+          ],
+          "sql": [
+            "Одно непустое SQL-выражение до `1048576` байтов в UTF-8. Для значений используйте параметры.",
+            "A single nonempty SQL statement of at most `1048576` UTF-8 bytes. Use parameters for values."
+          ]
+        },
+        "errors": [
+          "Закрытое соединение, пустой текст, несколько выражений или ошибка SQL дают `Err`.",
+          "A closed connection, empty input, multiple statements or invalid SQL yields `Err`."
+        ]
+      },
+      "bind": {
+        "returns": [
+          "Подставляет типизированные значения в подготовленное выражение. Позиция `0` соответствует первому параметру SQLite. Затем вызовите `step`.",
+          "Binds typed values to the prepared statement. Position `0` corresponds to the first SQLite parameter. Then call `step`."
+        ],
+        "params": {
+          "statement": [
+            "Подготовленное и ещё не освобождённое выражение.",
+            "A prepared statement that has not yet been finalized."
+          ],
+          "parameters": [
+            "Параметры в порядке подстановки. Позиции в `SqlParameter` начинаются с нуля и идут без пропусков.",
+            "Parameters in binding order. `SqlParameter` positions start at zero and have no gaps."
+          ]
+        },
+        "errors": [
+          "Число параметров должно совпасть с запросом. После ошибки привязки подготовьте выражение заново. Текст и двоичное значение ограничены 16 МиБ каждое.",
+          "Parameter count must match the statement. Prepare a new statement after a binding error. Text and binary values are limited to 16 MiB each."
+        ]
+      },
+      "step": {
+        "returns": [
+          "`Row` содержит следующую строку в порядке колонок. `Done` завершает и освобождает выражение. Для записи без возвращаемых строк нормален `Done` с первого шага.",
+          "`Row` contains the next record in column order. `Done` finishes and releases the statement. A write with no returned rows can yield `Done` on the first step."
+        ],
+        "params": {
+          "statement": [
+            "Подготовленное и ещё не освобождённое выражение.",
+            "A prepared statement that has not yet been finalized."
+          ]
+        },
+        "errors": [
+          "Пропущенная привязка параметров, вызов после `Done` и нарушения ограничений базы дают `Err`.",
+          "Unbound parameters, a call after `Done` and database constraint violations yield `Err`."
+        ]
+      },
+      "finalize": {
+        "returns": [
+          "Освобождает выражение при раннем выходе из чтения. Повторный вызов после `Done` допустим, поэтому очистку можно поместить в `defer`.",
+          "Releases a statement when leaving a read early. Calling again after `Done` is allowed, so cleanup can live in `defer`."
+        ],
+        "params": {
+          "statement": [
+            "Выражение, полученное из `prepare` или `prepareSqliteUntil`.",
+            "Statement returned by `prepare` or `prepareSqliteUntil`."
+          ]
+        },
+        "errors": [
+          "При ошибке завершения SQLite возвращает `DbError`.",
+          "A SQLite finalization failure returns `DbError`."
+        ]
+      },
+      "close": {
+        "returns": [
+          "Закрывает соединение. Для уже закрытого соединения возвращает `Ok(null)`.",
+          "Closes the connection. An already closed connection yields `Ok(null)`."
+        ],
+        "params": {
+          "connection": [
+            "Соединение после завершения всех выражений.",
+            "Connection after all statements have finished."
+          ]
+        },
+        "errors": [
+          "Если есть активные выражения, возникает `Busy`. Освободите их через `finalize` перед повторным закрытием.",
+          "Active statements produce `Busy`. Finalize them before retrying the close."
+        ]
+      },
+      "begin": {
+        "returns": [
+          "Открывает транзакцию. Все операции до `commit` или `rollback` выполняйте на том же соединении.",
+          "Starts a transaction. Run all operations on this connection until `commit` or `rollback`."
+        ],
+        "params": {
+          "connection": [
+            "Открытое соединение SQLite. Сохраняйте одно соединение для всех действий транзакции.",
+            "An open SQLite connection. Use one connection for every operation in a transaction."
+          ]
+        },
+        "errors": [
+          "Повторный `begin` при активной транзакции даёт `InvalidTransactionState`.",
+          "Calling `begin` inside an active transaction yields `InvalidTransactionState`."
+        ]
+      },
+      "commit": {
+        "returns": [
+          "Подтверждает изменения активной транзакции. `Ok(null)` означает, что SQLite завершил фиксацию.",
+          "Commits the active transaction. `Ok(null)` means SQLite finished the commit."
+        ],
+        "params": {
+          "connection": [
+            "Открытое соединение SQLite. Сохраняйте одно соединение для всех действий транзакции.",
+            "An open SQLite connection. Use one connection for every operation in a transaction."
+          ]
+        },
+        "errors": [
+          "Если транзакции нет, возвращает `InvalidTransactionState`. Ошибка содержит `kind`, `operation` и `outcome`. Проверяйте `outcome` перед повтором записи.",
+          "An absent transaction yields `InvalidTransactionState`. An error carries `kind`, `operation` and `outcome`. Inspect `outcome` before retrying a write."
+        ]
+      },
+      "rollback": {
+        "returns": [
+          "Отменяет изменения текущей транзакции. Ранее зафиксированные данные сохраняются.",
+          "Discards changes from the current transaction. Previously committed data stays intact."
+        ],
+        "params": {
+          "connection": [
+            "Открытое соединение SQLite. Сохраняйте одно соединение для всех действий транзакции.",
+            "An open SQLite connection. Use one connection for every operation in a transaction."
+          ]
+        },
+        "errors": [
+          "При отсутствии активной транзакции возвращает `InvalidTransactionState`.",
+          "Without an active transaction this yields `InvalidTransactionState`."
+        ]
+      },
+      "setSqliteBusyTimeout": {
+        "returns": [
+          "Настраивает время ожидания занятой базы для соединения. Общий срок выполнения запроса задавайте отдельно.",
+          "Sets how long the connection can wait for database locks. Set an overall query deadline separately."
+        ],
+        "params": {
+          "connection": [
+            "Открытое соединение SQLite. Сохраняйте одно соединение для всех действий транзакции.",
+            "An open SQLite connection. Use one connection for every operation in a transaction."
+          ],
+          "milliseconds": [
+            "От `0` до `60000` миллисекунд. Ноль отключает ожидание.",
+            "`0` through `60000` milliseconds. Zero disables waiting."
+          ]
+        },
+        "errors": [
+          "Недопустимый интервал или закрытое соединение дают `Err`.",
+          "An invalid interval or closed connection yields `Err`."
+        ]
+      },
+      "interruptSqlite": {
+        "returns": [
+          "Запрашивает прерывание текущего выражения на соединении, в том числе между чтениями курсора. Результат чтения проверяйте через `step`.",
+          "Requests interruption of the current statement, including a cursor between reads. Inspect the read result through `step`."
+        ],
+        "params": {
+          "connection": [
+            "Открытое соединение SQLite. Сохраняйте одно соединение для всех действий транзакции.",
+            "An open SQLite connection. Use one connection for every operation in a transaction."
+          ]
+        },
+        "errors": [
+          "Если соединение уже закрыто, прерывание возвращает ошибку.",
+          "A closed connection produces an interruption error."
+        ]
+      },
+      "prepareSqliteUntil": {
+        "returns": [
+          "Подготавливает выражение в пределах переданного срока. Используйте тот же срок при чтении строк.",
+          "Prepares the statement within the supplied deadline. Carry that deadline into row reads."
+        ],
+        "params": {
+          "connection": [
+            "Открытое соединение SQLite. Сохраняйте одно соединение для всех действий транзакции.",
+            "An open SQLite connection. Use one connection for every operation in a transaction."
+          ],
+          "sql": [
+            "Одно непустое SQL-выражение до `1048576` байтов в UTF-8. Для значений используйте параметры.",
+            "A single nonempty SQL statement of at most `1048576` UTF-8 bytes. Use parameters for values."
+          ],
+          "deadline": [
+            "Абсолютное значение `monotonicNanos()` в наносекундах. Передавайте один срок всем шагам, чтобы ограничить общее время.",
+            "An absolute `monotonicNanos()` timestamp in nanoseconds. Reuse the same deadline across steps to limit total elapsed time."
+          ]
+        },
+        "errors": [
+          "При прерывании подготовки по сроку возвращает `DeadlineExceeded` с исходом `NotSubmitted`.",
+          "A deadline interrupt during preparation returns `DeadlineExceeded` with outcome `NotSubmitted`."
+        ]
+      },
+      "stepSqliteUntil": {
+        "returns": [
+          "Один шаг чтения с ограничением времени. Как и `step`, выдаёт `Row` или `Done`.",
+          "One time-limited read step. Like `step`, it yields `Row` or `Done`."
+        ],
+        "params": {
+          "statement": [
+            "Подготовленное и ещё не освобождённое выражение.",
+            "A prepared statement that has not yet been finalized."
+          ],
+          "deadline": [
+            "Абсолютное значение `monotonicNanos()` в наносекундах. Передавайте один срок всем шагам, чтобы ограничить общее время.",
+            "An absolute `monotonicNanos()` timestamp in nanoseconds. Reuse the same deadline across steps to limit total elapsed time."
+          ]
+        },
+        "errors": [
+          "При прерывании по сроку проверьте `DbError.outcome`, прежде чем решать, можно ли повторить операцию.",
+          "After a deadline interrupt, check `DbError.outcome` before deciding whether to retry."
+        ]
+      },
+      "sqliteStatementMetrics": {
+        "returns": [
+          "Снимок числа запусков, шагов виртуальной машины, сортировок и памяти подготовленного выражения в байтах. Чтение не сбрасывает счётчики.",
+          "Snapshot of runs, virtual machine steps, sorts and prepared statement memory in bytes. Reading does not reset the counters."
+        ],
+        "params": {
+          "statement": [
+            "Подготовленное и ещё не освобождённое выражение.",
+            "A prepared statement that has not yet been finalized."
+          ]
+        },
+        "errors": [
+          "Снимайте показатели до `Done` или `finalize`. Освобождённое выражение возвращает ошибку.",
+          "Read these before `Done` or `finalize`. A released statement returns an error."
+        ]
+      },
+      "sqliteExecutionStats": {
+        "returns": [
+          "Суммарное число подготовок, запусков и шагов по соединению. Один запуск может включать много шагов. `closed` отмечает закрытие, `exact` указывает, точны ли счётчики.",
+          "Cumulative preparation, execution and step counts for a connection. One execution may span many steps. `closed` tracks closure and `exact` indicates whether the counters are accurate."
+        ],
+        "params": {
+          "connection": [
+            "Соединение для снимка. Счётчики сохраняются после освобождения выражений.",
+            "Connection to inspect. Counts survive statement finalization."
+          ]
+        }
+      }
+    },
+    "intro": [
+      "Для чтения по одной строке подготовьте выражение, свяжите параметры и вызывайте `step` до `Done`. Регистрируйте `defer` сразу после захвата каждого ресурса. При выходе выражение освободится раньше соединения.",
+      "For row-by-row access, prepare a statement, bind its parameters and call `step` until `Done`. Register `defer` immediately after each acquisition so the statement is finalized before the connection closes."
+    ]
+  },
+  "std/db/sqlite/pool": {
+    "calls": {
+      "openSqlitePool": {
+        "returns": [
+          "Открывает запрошенное число соединений сразу. При неудаче закрывает уже открытые соединения.",
+          "Opens the requested number of connections up front. If setup fails, it closes connections already opened."
+        ],
+        "params": {
+          "path": [
+            "Непустой путь к одной базе или `:memory:` для отдельной базы в памяти.",
+            "Nonempty path to one database or `:memory:` for a private in-memory database."
+          ],
+          "capacity": [
+            "От `1` до `32` соединений. Для `:memory:` укажите `1`, иначе соединения видели бы разные базы.",
+            "Between `1` and `32` connections. Use `1` for `:memory:` because separate connections would see separate databases."
+          ]
+        },
+        "errors": [
+          "Неверный путь, размер пула или ошибка открытия возвращают `Err`.",
+          "Invalid pool settings or a failed connection open return `Err`."
+        ]
+      },
+      "tryAcquireSqliteLease": {
+        "returns": [
+          "Сразу выдаёт свободное соединение до возврата или истечения срока. Сохраните аренду и запланируйте её освобождение через `defer`.",
+          "Immediately leases a free connection until release or expiry. Keep the lease and schedule release through `defer`."
+        ],
+        "params": {
+          "pool": [
+            "Открытый пул SQLite.",
+            "An open SQLite pool."
+          ],
+          "deadlineNanos": [
+            "Абсолютный срок аренды по `monotonicNanos()` или `null` без срока. Действует и на последующие запросы.",
+            "Absolute lease deadline in `monotonicNanos()` units, or `null` for no deadline. It also applies to subsequent queries."
+          ]
+        },
+        "errors": [
+          "Если все соединения заняты, сразу возвращает `Busy`. Уже истёкший срок даёт `DeadlineExceeded`.",
+          "Returns `Busy` immediately if all connections are occupied. An expired deadline yields `DeadlineExceeded`."
+        ]
+      },
+      "releaseSqliteLease": {
+        "returns": [
+          "Освобождает место в пуле. Если транзакция ещё открыта, пул пытается её откатить. Для сохранения изменений сначала вызовите `commitSqliteLease`.",
+          "Returns the slot to the pool. The pool attempts to roll back an open transaction. To keep changes, call `commitSqliteLease` first."
+        ],
+        "params": {
+          "lease": [
+            "Действующая аренда соединения. Используйте одну аренду от начала до конца транзакции.",
+            "An active connection lease. Use the same lease for the entire transaction."
+          ]
+        },
+        "errors": [
+          "Повторный возврат даёт ошибку. Если сброс состояния не удался, соединение выводится из пула.",
+          "Returning the same lease twice is an error. If cleanup fails, the connection is retired."
+        ]
+      },
+      "closeSqlitePool": {
+        "returns": [
+          "Закрывает все соединения и аннулирует выданные аренды. Завершите операции клиентов до остановки пула.",
+          "Closes all connections and invalidates active leases. Finish client operations before shutting down the pool."
+        ],
+        "params": {
+          "pool": [
+            "Открытый пул SQLite.",
+            "An open SQLite pool."
+          ]
+        },
+        "errors": [
+          "Если несколько соединений не удалось закрыть, возвращается первая ошибка.",
+          "If multiple closes fail, returns the first error."
+        ]
+      },
+      "beginSqliteLease": {
+        "returns": [
+          "Запускает транзакцию на арендованном соединении. Все вызовы `querySqliteLease` этой транзакции должны использовать тот же `lease`.",
+          "Starts a transaction on the leased connection. Use that same `lease` for all `querySqliteLease` calls in the transaction."
+        ],
+        "params": {
+          "lease": [
+            "Действующая аренда соединения. Используйте одну аренду от начала до конца транзакции.",
+            "An active connection lease. Use the same lease for the entire transaction."
+          ]
+        },
+        "errors": [
+          "Просроченная аренда или уже открытая транзакция дают `Err`.",
+          "An expired lease or an already open transaction yields `Err`."
+        ]
+      },
+      "commitSqliteLease": {
+        "returns": [
+          "Фиксирует текущую транзакцию. Соединение остаётся у клиента до `releaseSqliteLease`.",
+          "Commits the current transaction. The client keeps the connection until `releaseSqliteLease`."
+        ],
+        "params": {
+          "lease": [
+            "Действующая аренда соединения. Используйте одну аренду от начала до конца транзакции.",
+            "An active connection lease. Use the same lease for the entire transaction."
+          ]
+        },
+        "errors": [
+          "Требует действующую аренду и активную транзакцию. При ошибке проверьте `DbError.outcome`.",
+          "Requires a valid lease and active transaction. Check `DbError.outcome` on failure."
+        ]
+      },
+      "rollbackSqliteLease": {
+        "returns": [
+          "Отменяет изменения активной транзакции. Откат доступен и после истечения срока, пока соединение ещё закреплено за этой арендой.",
+          "Discards the active transaction’s changes. Rollback is allowed after expiry as long as the lease still owns the connection."
+        ],
+        "params": {
+          "lease": [
+            "Действующая аренда соединения. Используйте одну аренду от начала до конца транзакции.",
+            "An active connection lease. Use the same lease for the entire transaction."
+          ]
+        },
+        "errors": [
+          "После возврата соединения, повторной выдачи его другому клиенту или закрытия пула аренда недействительна.",
+          "A returned lease is invalid after release, reassignment or pool shutdown."
+        ]
+      },
+      "querySqliteLease": {
+        "returns": [
+          "Подготавливает выражение, привязывает параметры и собирает строки до `Done`. По выходе освобождает выражение. Для записи без выдачи строк возвращается пустой массив.",
+          "Prepares the statement, binds values and collects rows through `Done`. Finalizes the statement on exit. Writes returning no rows yield an empty array."
+        ],
+        "params": {
+          "lease": [
+            "Действующая аренда соединения. Используйте одну аренду от начала до конца транзакции.",
+            "An active connection lease. Use the same lease for the entire transaction."
+          ],
+          "sql": [
+            "Одно выражение SQLite. Для постраничного чтения задайте `LIMIT` в самом SQL.",
+            "One SQLite statement. For paging, put a `LIMIT` in the SQL itself."
+          ],
+          "parameters": [
+            "Массив `SqlParameter` с позициями от `0` подряд. Для запроса без параметров передайте `[]`.",
+            "An array of `SqlParameter` values numbered consecutively from `0`. Pass `[]` for a parameterless statement."
+          ],
+          "limits": [
+            "По умолчанию до 1024 строк, 16384 ячеек и 1 МиБ полезных данных. Проверяются все три ограничения.",
+            "By default, up to 1024 rows, 16384 cells and 1 MiB of payload. All three limits apply."
+          ]
+        },
+        "errors": [
+          "Превышение лимита даёт ошибку без частичного массива. После возврата соединения, повторной выдачи его другому клиенту или закрытия пула аренда недействительна.",
+          "Exceeding a bound returns an error with no partial array. A returned lease is invalid after release, reassignment or pool shutdown."
+        ]
+      }
+    },
+    "intro": [
+      "Берите соединение на время операции или транзакции и возвращайте его через `releaseSqliteLease`. Если в пуле нет свободных соединений, решите на уровне приложения, подождать или отклонить запрос.",
+      "Lease a connection for one operation or transaction and return it with `releaseSqliteLease`. When all connections are busy, decide in the application whether to wait or reject the request."
+    ]
+  },
+  "std/orm/provider_profiles": {
+    "calls": {
+      "makeCheckedOrmProviderCatalog": {
+        "returns": [
+          "Каталог проверенных сопоставлений сущностей и связей с выбранным драйвером. Его можно использовать в нескольких запросах.",
+          "A checked catalog of entities and relationships for this driver. Reuse it across queries."
+        ],
+        "params": {
+          "profile": [
+            "Профиль выбранного драйвера и набора типов. Возьмите тот же профиль, что использовался для каталога.",
+            "Profile of the selected driver and supported types. Use the same profile as the catalog."
+          ],
+          "config": [
+            "Описания сущностей, таблиц, колонок и связей. Включите все поля, которые будут участвовать в запросе.",
+            "Entity, table, column and relation mappings. Include every field that will participate in the query."
+          ],
+          "limits": [
+            "Пределы длины SQL, числа колонок и параметров. Начните с `defaultQueryLimits()`.",
+            "Bounds for SQL length, columns and parameters. Start with `defaultQueryLimits()`."
+          ]
+        },
+        "errors": [
+          "Несогласованные имена, типы полей или связи обнаруживаются при построении каталога.",
+          "Inconsistent names, field types or relationships are caught while building the catalog."
+        ]
+      },
+      "migrationSnapshotFromProviderCatalog": {
+        "returns": [
+          "Создаёт описание желаемой схемы по каталогу для сравнения с текущей схемой. Функция не открывает базу.",
+          "Creates a target schema description from the catalog for comparison with the current schema. It opens no database."
+        ],
+        "params": {
+          "catalog": [
+            "Проверенный каталог с таблицами, полями, связями и профилем используемой базы.",
+            "A checked catalog of tables, fields and relationships with the database profile."
+          ]
+        },
+        "errors": [
+          "Неподдерживаемое представление схемы даёт `DbError` до применения миграции.",
+          "An unsupported schema representation returns `DbError` before any migration is applied."
+        ]
+      },
+      "checkedOrmSchema": {
+        "returns": [
+          "Типизированное описание полей сущности для вызовов `field<\"name\">()`.",
+          "A typed field accessor for calls such as `field<\"name\">()`."
+        ],
+        "params": {
+          "schema": [
+            "Метаданные `entitySchema<Entity>()` для той же сущности и специализации.",
+            "Metadata from `entitySchema<Entity>()` for the same entity and specialization."
+          ]
+        },
+        "errors": [
+          "Тип сущности и владелец метаданных должны совпадать.",
+          "The entity type and metadata owner must match."
+        ]
+      },
+      "CheckedOrmSchema.field": {
+        "returns": [
+          "Дескриптор поля `K`, связанный с типом сущности и типом значения. Используйте имя свойства, например `title`, даже когда колонка называется `heading`.",
+          "Descriptor for field `K`, carrying the entity and value types. Use the property name, such as `title`, even when the column is called `heading`."
+        ],
+        "errors": [
+          "Неверное имя или несовместимые метаданные не дают получить проверенное поле.",
+          "An invalid name or incompatible metadata prevents a checked field from being produced."
+        ]
+      },
+      "CheckedOrmSchema.entityType": {
+        "returns": [
+          "Собственный тип сущности из проверенной схемы. Учитывает конкретную специализацию.",
+          "Native type of the entity from its checked schema, including its specialization."
+        ]
+      },
+      "checkedOrmSelect": {
+        "returns": [
+          "Начало выборки одной сущности. Добавьте проекции через `select`, фильтры через `where` и получите план через `compile`.",
+          "Starts a single-entity query. Add projections with `select`, filters with `where` and obtain a plan with `compile`."
+        ],
+        "params": {
+          "catalog": [
+            "Проверенный каталог с таблицами, полями, связями и профилем используемой базы.",
+            "A checked catalog of tables, fields and relationships with the database profile."
+          ],
+          "schema": [
+            "Метаданные `entitySchema<Entity>()` для той же сущности и специализации.",
+            "Metadata from `entitySchema<Entity>()` for the same entity and specialization."
+          ]
+        },
+        "errors": [
+          "Схема, отсутствующая в каталоге, даёт `Err`.",
+          "A schema absent from the catalog yields `Err`."
+        ]
+      },
+      "checkedOrmQuery": {
+        "returns": [
+          "Начинает запрос со связью двух сущностей. Сторона соединения определяется по типу добавленного поля.",
+          "Starts a query joining two entities through a relationship. Each added field’s type determines its side of the join."
+        ],
+        "params": {
+          "catalog": [
+            "Проверенный каталог с таблицами, полями, связями и профилем используемой базы.",
+            "A checked catalog of tables, fields and relationships with the database profile."
+          ],
+          "baseEntity": [
+            "Идентификатор специализации исходной сущности в каталоге.",
+            "Specialization identity of the base entity in the catalog."
+          ],
+          "relationIdentity": [
+            "Идентификатор объявленной связи от исходной сущности к связанной.",
+            "Identity of the declared relation from the base entity to the related one."
+          ]
+        },
+        "errors": [
+          "Запрос отклоняется, если каталог не может разрешить обе стороны связи.",
+          "The query is rejected if the catalog cannot resolve both ends of the relation."
+        ]
+      },
+      "CheckedOrmQuery.select": {
+        "returns": [
+          "Добавляет одну колонку в проекцию и возвращает новый запрос. Для декодирования полной сущности выберите каждое поле ровно один раз.",
+          "Adds one column to the projection and returns the new query. To decode a whole entity, select each field exactly once."
+        ],
+        "params": {
+          "field": [
+            "Поле из `checkedOrmSchema` для сущности этого запроса. Имя колонки определит каталог.",
+            "A field from `checkedOrmSchema` for an entity in the query. The catalog resolves its database column."
+          ]
+        },
+        "errors": [
+          "Поле вне запроса или попытка добавить более 64 колонок даёт `Err`.",
+          "A field outside the query or a projection beyond 64 columns yields `Err`."
+        ]
+      },
+      "CheckedOrmQuery.where": {
+        "returns": [
+          "Добавляет условие сравнения. Для курсора по возрастающему ID передайте `GreaterThan` и последний прочитанный ID.",
+          "Adds a comparison predicate. For ascending ID pagination, pass `GreaterThan` and the last ID read."
+        ],
+        "params": {
+          "field": [
+            "Поле из `checkedOrmSchema` для сущности этого запроса. Имя колонки определит каталог.",
+            "A field from `checkedOrmSchema` for an entity in the query. The catalog resolves its database column."
+          ],
+          "operator": [
+            "Оператор из `CompareOperator`, например `Equal` или `GreaterThan`.",
+            "A `CompareOperator` such as `Equal` or `GreaterThan`."
+          ],
+          "value": [
+            "Значение с типом выбранного поля. Оно передаётся в отдельном параметре SQL.",
+            "A value of the selected field’s type. It is carried in a separate SQL parameter."
+          ]
+        },
+        "errors": [
+          "Профиль должен поддерживать сравнение типа поля. Допускается до 64 условий.",
+          "The profile must support comparisons for this field type. At most 64 conditions are allowed."
+        ]
+      },
+      "CheckedOrmQuery.orderBy": {
+        "returns": [
+          "Добавляет ключ сортировки. Для устойчивых страниц завершите сортировку уникальным полем, например `id`.",
+          "Appends a sorting key. End the sort order with a unique field such as `id` for stable pages."
+        ],
+        "params": {
+          "field": [
+            "Поле из `checkedOrmSchema` для сущности этого запроса. Имя колонки определит каталог.",
+            "A field from `checkedOrmSchema` for an entity in the query. The catalog resolves its database column."
+          ],
+          "direction": [
+            "`Ascending` сортирует по возрастанию, `Descending` по убыванию.",
+            "`Ascending` sorts low to high, `Descending` high to low."
+          ]
+        },
+        "errors": [
+          "Профиль должен поддерживать сортировку типа поля. Допускается до 64 ключей.",
+          "The field type must support ordering in this profile. At most 64 sort keys are allowed."
+        ]
+      },
+      "CheckedOrmQuery.limit": {
+        "returns": [
+          "Устанавливает размер страницы и возвращает запрос. Новый вызов заменяет предыдущий предел.",
+          "Sets the page size and returns the query. A later call replaces the previous limit."
+        ],
+        "params": {
+          "value": [
+            "Максимальное число строк типа `i64`. Ноль допустим.",
+            "Maximum row count as `i64`. Zero is allowed."
+          ]
+        },
+        "errors": [
+          "Отрицательное значение возвращает `Err`.",
+          "A negative value returns `Err`."
+        ]
+      },
+      "CheckedOrmQuery.offset": {
+        "returns": [
+          "Задаёт число пропускаемых строк. Для детерминированного результата укажите `orderBy` и `limit`.",
+          "Sets the number of rows to skip. Supply `orderBy` and `limit` for deterministic paging."
+        ],
+        "params": {
+          "value": [
+            "Число строк типа `i64`. Для первой страницы используйте `0`.",
+            "Row count as `i64`. Use `0` for the first page."
+          ]
+        },
+        "errors": [
+          "Отрицательное смещение отклоняется. Задайте `limit` до компиляции плана со смещением.",
+          "A negative offset is rejected. Supply a `limit` before compiling a plan with an offset."
+        ]
+      },
+      "CheckedOrmQuery.compile": {
+        "returns": [
+          "Готовит план без обращения к базе. Передайте `plan.query.sql` в `prepare`, `plan.query.parameters` в `bind` и сохраните план для проверки колонок ответа.",
+          "Builds a plan without contacting the database. Pass `plan.query.sql` to `prepare`, `plan.query.parameters` to `bind` and retain the plan for result-column checks."
+        ],
+        "errors": [
+          "Проверяет проекцию, ограничения и допустимость операций в профиле базы до выдачи SQL.",
+          "Checks the projection, limits and supported database operations before issuing SQL."
+        ]
+      },
+      "checkedOrmWriteTarget": {
+        "returns": [
+          "Цель `INSERT`, `UPDATE` или `DELETE`, привязанная к типу `Entity`. Для выбора строк укажите предикаты при сборке плана.",
+          "An `INSERT`, `UPDATE` or `DELETE` target tied to `Entity`. Supply row predicates when building the plan."
+        ],
+        "params": {
+          "schema": [
+            "Метаданные `entitySchema<Entity>()` для той же сущности и специализации.",
+            "Metadata from `entitySchema<Entity>()` for the same entity and specialization."
+          ]
+        },
+        "errors": [
+          "Тип `Entity` должен совпасть с владельцем схемы.",
+          "`Entity` must match the schema owner."
+        ]
+      },
+      "typedOrmSet": {
+        "returns": [
+          "Формирует одно присваивание поля. Передайте его в массиве `assignments` при сборке `INSERT` или `UPDATE`.",
+          "Builds one field assignment. Pass it in `assignments` when constructing an `INSERT` or `UPDATE`."
+        ],
+        "params": {
+          "profile": [
+            "Профиль выбранного драйвера и набора типов. Возьмите тот же профиль, что использовался для каталога.",
+            "Profile of the selected driver and supported types. Use the same profile as the catalog."
+          ],
+          "field": [
+            "Поле из `checkedOrmSchema` для сущности этого запроса. Имя колонки определит каталог.",
+            "A field from `checkedOrmSchema` for an entity in the query. The catalog resolves its database column."
+          ],
+          "value": [
+            "Значение с типом выбранного поля. Оно передаётся в отдельном параметре SQL.",
+            "A value of the selected field’s type. It is carried in a separate SQL parameter."
+          ]
+        },
+        "errors": [
+          "Профиль должен уметь преобразовать значение к типу хранения поля.",
+          "The profile must support converting the field value to its storage type."
+        ]
+      },
+      "typedOrmWriteCompare": {
+        "returns": [
+          "Создаёт условие для `UPDATE` или `DELETE`. Применяйте для выбора конкретной записи по ID.",
+          "Creates a predicate for `UPDATE` or `DELETE`. Use it to target a specific record by ID."
+        ],
+        "params": {
+          "profile": [
+            "Профиль выбранного драйвера и набора типов. Возьмите тот же профиль, что использовался для каталога.",
+            "Profile of the selected driver and supported types. Use the same profile as the catalog."
+          ],
+          "field": [
+            "Поле из `checkedOrmSchema` для сущности этого запроса. Имя колонки определит каталог.",
+            "A field from `checkedOrmSchema` for an entity in the query. The catalog resolves its database column."
+          ],
+          "operator": [
+            "Оператор из `CompareOperator`, например `Equal` или `GreaterThan`.",
+            "A `CompareOperator` such as `Equal` or `GreaterThan`."
+          ],
+          "value": [
+            "Значение с типом выбранного поля. Оно передаётся в отдельном параметре SQL.",
+            "A value of the selected field’s type. It is carried in a separate SQL parameter."
+          ]
+        },
+        "errors": [
+          "Профиль должен поддерживать сравнение и привязку значений этого типа.",
+          "The profile must support comparing and binding values of this type."
+        ]
+      },
+      "compileTypedOrmInsert": {
+        "returns": [
+          "Собирает план вставки. В `query.sql` находятся имена колонок, в `query.parameters` значения. Изменение выполняет драйвер базы.",
+          "Builds an insert plan. `query.sql` contains column names and `query.parameters` holds values. Execute through the database driver."
+        ],
+        "params": {
+          "catalog": [
+            "Проверенный каталог с таблицами, полями, связями и профилем используемой базы.",
+            "A checked catalog of tables, fields and relationships with the database profile."
+          ],
+          "target": [
+            "Проверенная цель записи из `checkedOrmWriteTarget<Entity>`.",
+            "The checked write target returned by `checkedOrmWriteTarget<Entity>`."
+          ],
+          "assignments": [
+            "Непустой массив присваиваний. Задайте каждое изменяемое поле один раз.",
+            "A nonempty list of assignments. Specify each changed field once."
+          ],
+          "limits": [
+            "Пределы длины SQL, числа колонок и параметров. Начните с `defaultQueryLimits()`.",
+            "Bounds for SQL length, columns and parameters. Start with `defaultQueryLimits()`."
+          ]
+        },
+        "errors": [
+          "Несовместимое поле, повторное присваивание или превышение лимита отклоняет план.",
+          "An incompatible field, duplicate assignment or exceeded limit rejects the plan."
+        ]
+      },
+      "compileTypedOrmUpdate": {
+        "returns": [
+          "Готовит параметризованный `UPDATE` для указанной сущности. Сам метод не изменяет таблицу.",
+          "Builds a parameterized `UPDATE` for the target entity. The method does not modify the table."
+        ],
+        "params": {
+          "catalog": [
+            "Проверенный каталог с таблицами, полями, связями и профилем используемой базы.",
+            "A checked catalog of tables, fields and relationships with the database profile."
+          ],
+          "target": [
+            "Проверенная цель записи из `checkedOrmWriteTarget<Entity>`.",
+            "The checked write target returned by `checkedOrmWriteTarget<Entity>`."
+          ],
+          "assignments": [
+            "Непустой массив присваиваний. Задайте каждое изменяемое поле один раз.",
+            "A nonempty list of assignments. Specify each changed field once."
+          ],
+          "predicates": [
+            "Хотя бы одно условие отбора, например сравнение первичного ключа. Пустой массив отклоняется.",
+            "At least one filter, such as a primary-key comparison. An empty list is rejected."
+          ],
+          "limits": [
+            "Пределы длины SQL, числа колонок и параметров. Начните с `defaultQueryLimits()`.",
+            "Bounds for SQL length, columns and parameters. Start with `defaultQueryLimits()`."
+          ]
+        },
+        "errors": [
+          "Неверные поля, пустые условия и превышение ограничений плана дают `Err` до выполнения SQL.",
+          "Invalid fields, empty predicates or excessive plan size yield `Err` before SQL execution."
+        ]
+      },
+      "compileTypedOrmDelete": {
+        "returns": [
+          "Готовит параметризованный `DELETE` с обязательным фильтром. Для удаления одной записи используйте уникальный ключ.",
+          "Builds a parameterized `DELETE` with a required predicate. Use a unique key to target a single record."
+        ],
+        "params": {
+          "catalog": [
+            "Проверенный каталог с таблицами, полями, связями и профилем используемой базы.",
+            "A checked catalog of tables, fields and relationships with the database profile."
+          ],
+          "target": [
+            "Проверенная цель записи из `checkedOrmWriteTarget<Entity>`.",
+            "The checked write target returned by `checkedOrmWriteTarget<Entity>`."
+          ],
+          "predicates": [
+            "Хотя бы одно условие отбора, например сравнение первичного ключа. Пустой массив отклоняется.",
+            "At least one filter, such as a primary-key comparison. An empty list is rejected."
+          ],
+          "limits": [
+            "Пределы длины SQL, числа колонок и параметров. Начните с `defaultQueryLimits()`.",
+            "Bounds for SQL length, columns and parameters. Start with `defaultQueryLimits()`."
+          ]
+        },
+        "errors": [
+          "Неверные поля, пустые условия и превышение ограничений плана дают `Err` до выполнения SQL.",
+          "Invalid fields, empty predicates or excessive plan size yield `Err` before SQL execution."
+        ]
+      }
+    },
+    "intro": [
+      "Свяжите имена полей языка с таблицами и колонками базы. Каталог проверит, какие операции поддерживает драйвер, а построитель сформирует SQL и отдельные параметры.",
+      "Map language fields to database tables and columns. A catalog validates driver capabilities and the builder produces SQL with separate bound parameters."
+    ]
+  },
+  "std/orm/typed_fields": {
+    "calls": {
+      "checkedOrmSchema": {
+        "returns": [
+          "Типизированное описание полей сущности для вызовов `field<\"name\">()`.",
+          "A typed field accessor for calls such as `field<\"name\">()`."
+        ],
+        "params": {
+          "schema": [
+            "Метаданные `entitySchema<Entity>()` для той же сущности и специализации.",
+            "Metadata from `entitySchema<Entity>()` for the same entity and specialization."
+          ]
+        },
+        "errors": [
+          "Тип сущности и владелец метаданных должны совпадать.",
+          "The entity type and metadata owner must match."
+        ]
+      },
+      "CheckedOrmSchema.field": {
+        "returns": [
+          "Дескриптор поля `K`, связанный с типом сущности и типом значения. Используйте имя свойства, например `title`, даже когда колонка называется `heading`.",
+          "Descriptor for field `K`, carrying the entity and value types. Use the property name, such as `title`, even when the column is called `heading`."
+        ],
+        "errors": [
+          "Неверное имя или несовместимые метаданные не дают получить проверенное поле.",
+          "An invalid name or incompatible metadata prevents a checked field from being produced."
+        ]
+      },
+      "CheckedOrmSchema.entityType": {
+        "returns": [
+          "Собственный тип сущности из проверенной схемы. Учитывает конкретную специализацию.",
+          "Native type of the entity from its checked schema, including its specialization."
+        ]
+      },
+      "checkedOrmSelect": {
+        "returns": [
+          "Начало выборки одной сущности. Добавьте проекции через `select`, фильтры через `where` и получите план через `compile`.",
+          "Starts a single-entity query. Add projections with `select`, filters with `where` and obtain a plan with `compile`."
+        ],
+        "params": {
+          "catalog": [
+            "Проверенный каталог с таблицами, полями, связями и профилем используемой базы.",
+            "A checked catalog of tables, fields and relationships with the database profile."
+          ],
+          "schema": [
+            "Метаданные `entitySchema<Entity>()` для той же сущности и специализации.",
+            "Metadata from `entitySchema<Entity>()` for the same entity and specialization."
+          ]
+        },
+        "errors": [
+          "Схема, отсутствующая в каталоге, даёт `Err`.",
+          "A schema absent from the catalog yields `Err`."
+        ]
+      },
+      "checkedOrmQuery": {
+        "returns": [
+          "Начинает запрос со связью двух сущностей. Сторона соединения определяется по типу добавленного поля.",
+          "Starts a query joining two entities through a relationship. Each added field’s type determines its side of the join."
+        ],
+        "params": {
+          "catalog": [
+            "Проверенный каталог с таблицами, полями, связями и профилем используемой базы.",
+            "A checked catalog of tables, fields and relationships with the database profile."
+          ],
+          "baseEntity": [
+            "Идентификатор специализации исходной сущности в каталоге.",
+            "Specialization identity of the base entity in the catalog."
+          ],
+          "relationIdentity": [
+            "Идентификатор объявленной связи от исходной сущности к связанной.",
+            "Identity of the declared relation from the base entity to the related one."
+          ]
+        },
+        "errors": [
+          "Запрос отклоняется, если каталог не может разрешить обе стороны связи.",
+          "The query is rejected if the catalog cannot resolve both ends of the relation."
+        ]
+      },
+      "CheckedOrmQuery.select": {
+        "returns": [
+          "Добавляет одну колонку в проекцию и возвращает новый запрос. Для декодирования полной сущности выберите каждое поле ровно один раз.",
+          "Adds one column to the projection and returns the new query. To decode a whole entity, select each field exactly once."
+        ],
+        "params": {
+          "field": [
+            "Поле из `checkedOrmSchema` для сущности этого запроса. Имя колонки определит каталог.",
+            "A field from `checkedOrmSchema` for an entity in the query. The catalog resolves its database column."
+          ]
+        },
+        "errors": [
+          "Поле вне запроса или попытка добавить более 64 колонок даёт `Err`.",
+          "A field outside the query or a projection beyond 64 columns yields `Err`."
+        ]
+      },
+      "CheckedOrmQuery.where": {
+        "returns": [
+          "Добавляет условие сравнения. Для курсора по возрастающему ID передайте `GreaterThan` и последний прочитанный ID.",
+          "Adds a comparison predicate. For ascending ID pagination, pass `GreaterThan` and the last ID read."
+        ],
+        "params": {
+          "field": [
+            "Поле из `checkedOrmSchema` для сущности этого запроса. Имя колонки определит каталог.",
+            "A field from `checkedOrmSchema` for an entity in the query. The catalog resolves its database column."
+          ],
+          "operator": [
+            "Оператор из `CompareOperator`, например `Equal` или `GreaterThan`.",
+            "A `CompareOperator` such as `Equal` or `GreaterThan`."
+          ],
+          "value": [
+            "Значение с типом выбранного поля. Оно передаётся в отдельном параметре SQL.",
+            "A value of the selected field’s type. It is carried in a separate SQL parameter."
+          ]
+        },
+        "errors": [
+          "Профиль должен поддерживать сравнение типа поля. Допускается до 64 условий.",
+          "The profile must support comparisons for this field type. At most 64 conditions are allowed."
+        ]
+      },
+      "CheckedOrmQuery.orderBy": {
+        "returns": [
+          "Добавляет ключ сортировки. Для устойчивых страниц завершите сортировку уникальным полем, например `id`.",
+          "Appends a sorting key. End the sort order with a unique field such as `id` for stable pages."
+        ],
+        "params": {
+          "field": [
+            "Поле из `checkedOrmSchema` для сущности этого запроса. Имя колонки определит каталог.",
+            "A field from `checkedOrmSchema` for an entity in the query. The catalog resolves its database column."
+          ],
+          "direction": [
+            "`Ascending` сортирует по возрастанию, `Descending` по убыванию.",
+            "`Ascending` sorts low to high, `Descending` high to low."
+          ]
+        },
+        "errors": [
+          "Профиль должен поддерживать сортировку типа поля. Допускается до 64 ключей.",
+          "The field type must support ordering in this profile. At most 64 sort keys are allowed."
+        ]
+      },
+      "CheckedOrmQuery.limit": {
+        "returns": [
+          "Устанавливает размер страницы и возвращает запрос. Новый вызов заменяет предыдущий предел.",
+          "Sets the page size and returns the query. A later call replaces the previous limit."
+        ],
+        "params": {
+          "value": [
+            "Максимальное число строк типа `i64`. Ноль допустим.",
+            "Maximum row count as `i64`. Zero is allowed."
+          ]
+        },
+        "errors": [
+          "Отрицательное значение возвращает `Err`.",
+          "A negative value returns `Err`."
+        ]
+      },
+      "CheckedOrmQuery.offset": {
+        "returns": [
+          "Задаёт число пропускаемых строк. Для детерминированного результата укажите `orderBy` и `limit`.",
+          "Sets the number of rows to skip. Supply `orderBy` and `limit` for deterministic paging."
+        ],
+        "params": {
+          "value": [
+            "Число строк типа `i64`. Для первой страницы используйте `0`.",
+            "Row count as `i64`. Use `0` for the first page."
+          ]
+        },
+        "errors": [
+          "Отрицательное смещение отклоняется. Задайте `limit` до компиляции плана со смещением.",
+          "A negative offset is rejected. Supply a `limit` before compiling a plan with an offset."
+        ]
+      },
+      "CheckedOrmQuery.compile": {
+        "returns": [
+          "Готовит план без обращения к базе. Передайте `plan.query.sql` в `prepare`, `plan.query.parameters` в `bind` и сохраните план для проверки колонок ответа.",
+          "Builds a plan without contacting the database. Pass `plan.query.sql` to `prepare`, `plan.query.parameters` to `bind` and retain the plan for result-column checks."
+        ],
+        "errors": [
+          "Проверяет проекцию, ограничения и допустимость операций в профиле базы до выдачи SQL.",
+          "Checks the projection, limits and supported database operations before issuing SQL."
+        ]
+      },
+      "checkedOrmWriteTarget": {
+        "returns": [
+          "Цель `INSERT`, `UPDATE` или `DELETE`, привязанная к типу `Entity`. Для выбора строк укажите предикаты при сборке плана.",
+          "An `INSERT`, `UPDATE` or `DELETE` target tied to `Entity`. Supply row predicates when building the plan."
+        ],
+        "params": {
+          "schema": [
+            "Метаданные `entitySchema<Entity>()` для той же сущности и специализации.",
+            "Metadata from `entitySchema<Entity>()` for the same entity and specialization."
+          ]
+        },
+        "errors": [
+          "Тип `Entity` должен совпасть с владельцем схемы.",
+          "`Entity` must match the schema owner."
+        ]
+      },
+      "typedOrmSet": {
+        "returns": [
+          "Формирует одно присваивание поля. Передайте его в массиве `assignments` при сборке `INSERT` или `UPDATE`.",
+          "Builds one field assignment. Pass it in `assignments` when constructing an `INSERT` or `UPDATE`."
+        ],
+        "params": {
+          "profile": [
+            "Профиль выбранного драйвера и набора типов. Возьмите тот же профиль, что использовался для каталога.",
+            "Profile of the selected driver and supported types. Use the same profile as the catalog."
+          ],
+          "field": [
+            "Поле из `checkedOrmSchema` для сущности этого запроса. Имя колонки определит каталог.",
+            "A field from `checkedOrmSchema` for an entity in the query. The catalog resolves its database column."
+          ],
+          "value": [
+            "Значение с типом выбранного поля. Оно передаётся в отдельном параметре SQL.",
+            "A value of the selected field’s type. It is carried in a separate SQL parameter."
+          ]
+        },
+        "errors": [
+          "Профиль должен уметь преобразовать значение к типу хранения поля.",
+          "The profile must support converting the field value to its storage type."
+        ]
+      },
+      "typedOrmWriteCompare": {
+        "returns": [
+          "Создаёт условие для `UPDATE` или `DELETE`. Применяйте для выбора конкретной записи по ID.",
+          "Creates a predicate for `UPDATE` or `DELETE`. Use it to target a specific record by ID."
+        ],
+        "params": {
+          "profile": [
+            "Профиль выбранного драйвера и набора типов. Возьмите тот же профиль, что использовался для каталога.",
+            "Profile of the selected driver and supported types. Use the same profile as the catalog."
+          ],
+          "field": [
+            "Поле из `checkedOrmSchema` для сущности этого запроса. Имя колонки определит каталог.",
+            "A field from `checkedOrmSchema` for an entity in the query. The catalog resolves its database column."
+          ],
+          "operator": [
+            "Оператор из `CompareOperator`, например `Equal` или `GreaterThan`.",
+            "A `CompareOperator` such as `Equal` or `GreaterThan`."
+          ],
+          "value": [
+            "Значение с типом выбранного поля. Оно передаётся в отдельном параметре SQL.",
+            "A value of the selected field’s type. It is carried in a separate SQL parameter."
+          ]
+        },
+        "errors": [
+          "Профиль должен поддерживать сравнение и привязку значений этого типа.",
+          "The profile must support comparing and binding values of this type."
+        ]
+      },
+      "compileTypedOrmInsert": {
+        "returns": [
+          "Собирает план вставки. В `query.sql` находятся имена колонок, в `query.parameters` значения. Изменение выполняет драйвер базы.",
+          "Builds an insert plan. `query.sql` contains column names and `query.parameters` holds values. Execute through the database driver."
+        ],
+        "params": {
+          "catalog": [
+            "Проверенный каталог с таблицами, полями, связями и профилем используемой базы.",
+            "A checked catalog of tables, fields and relationships with the database profile."
+          ],
+          "target": [
+            "Проверенная цель записи из `checkedOrmWriteTarget<Entity>`.",
+            "The checked write target returned by `checkedOrmWriteTarget<Entity>`."
+          ],
+          "assignments": [
+            "Непустой массив присваиваний. Задайте каждое изменяемое поле один раз.",
+            "A nonempty list of assignments. Specify each changed field once."
+          ],
+          "limits": [
+            "Пределы длины SQL, числа колонок и параметров. Начните с `defaultQueryLimits()`.",
+            "Bounds for SQL length, columns and parameters. Start with `defaultQueryLimits()`."
+          ]
+        },
+        "errors": [
+          "Несовместимое поле, повторное присваивание или превышение лимита отклоняет план.",
+          "An incompatible field, duplicate assignment or exceeded limit rejects the plan."
+        ]
+      },
+      "compileTypedOrmUpdate": {
+        "returns": [
+          "Готовит параметризованный `UPDATE` для указанной сущности. Сам метод не изменяет таблицу.",
+          "Builds a parameterized `UPDATE` for the target entity. The method does not modify the table."
+        ],
+        "params": {
+          "catalog": [
+            "Проверенный каталог с таблицами, полями, связями и профилем используемой базы.",
+            "A checked catalog of tables, fields and relationships with the database profile."
+          ],
+          "target": [
+            "Проверенная цель записи из `checkedOrmWriteTarget<Entity>`.",
+            "The checked write target returned by `checkedOrmWriteTarget<Entity>`."
+          ],
+          "assignments": [
+            "Непустой массив присваиваний. Задайте каждое изменяемое поле один раз.",
+            "A nonempty list of assignments. Specify each changed field once."
+          ],
+          "predicates": [
+            "Хотя бы одно условие отбора, например сравнение первичного ключа. Пустой массив отклоняется.",
+            "At least one filter, such as a primary-key comparison. An empty list is rejected."
+          ],
+          "limits": [
+            "Пределы длины SQL, числа колонок и параметров. Начните с `defaultQueryLimits()`.",
+            "Bounds for SQL length, columns and parameters. Start with `defaultQueryLimits()`."
+          ]
+        },
+        "errors": [
+          "Неверные поля, пустые условия и превышение ограничений плана дают `Err` до выполнения SQL.",
+          "Invalid fields, empty predicates or excessive plan size yield `Err` before SQL execution."
+        ]
+      },
+      "compileTypedOrmDelete": {
+        "returns": [
+          "Готовит параметризованный `DELETE` с обязательным фильтром. Для удаления одной записи используйте уникальный ключ.",
+          "Builds a parameterized `DELETE` with a required predicate. Use a unique key to target a single record."
+        ],
+        "params": {
+          "catalog": [
+            "Проверенный каталог с таблицами, полями, связями и профилем используемой базы.",
+            "A checked catalog of tables, fields and relationships with the database profile."
+          ],
+          "target": [
+            "Проверенная цель записи из `checkedOrmWriteTarget<Entity>`.",
+            "The checked write target returned by `checkedOrmWriteTarget<Entity>`."
+          ],
+          "predicates": [
+            "Хотя бы одно условие отбора, например сравнение первичного ключа. Пустой массив отклоняется.",
+            "At least one filter, such as a primary-key comparison. An empty list is rejected."
+          ],
+          "limits": [
+            "Пределы длины SQL, числа колонок и параметров. Начните с `defaultQueryLimits()`.",
+            "Bounds for SQL length, columns and parameters. Start with `defaultQueryLimits()`."
+          ]
+        },
+        "errors": [
+          "Неверные поля, пустые условия и превышение ограничений плана дают `Err` до выполнения SQL.",
+          "Invalid fields, empty predicates or excessive plan size yield `Err` before SQL execution."
+        ]
+      }
+    },
+    "intro": [
+      "Берите поля из `checkedOrmSchema<Entity>` и передавайте их в построитель выборок и записей. Тип значения берётся из объявления поля сущности.",
+      "Resolve fields through `checkedOrmSchema<Entity>` and pass them to read and write builders. The value type follows the entity field declaration."
+    ]
+  },
+  "std/orm/standard_profiles": {
+    "calls": {
+      "sqliteScalarOrmProfile": {
+        "returns": [
+          "Стандартный профиль SQLite для `int`, `i64`, `bool`, `string`, `u8[]`, `f64` и их вариантов с `null`.",
+          "Built-in SQLite profile for `int`, `i64`, `bool`, `string`, `u8[]`, `f64` and their nullable forms."
+        ],
+        "params": {
+          "scope": [
+            "Тип, которым ограничен каталог, например `nativeType<Note>()`. Используйте тот же тип для связанных операций.",
+            "Type scoping this catalog, such as `nativeType<Note>()`. Reuse it for the related operations."
+          ]
+        }
+      },
+      "postgresScalarOrmProfile": {
+        "returns": [
+          "Стандартный профиль PostgreSQL. В числе поддерживаемых скалярных типов есть `u64` и `u64 | null`.",
+          "Built-in PostgreSQL profile. Its scalar type rules include `u64` and `u64 | null`."
+        ],
+        "params": {
+          "scope": [
+            "Тип, которым ограничен каталог, например `nativeType<Note>()`. Используйте тот же тип для связанных операций.",
+            "Type scoping this catalog, such as `nativeType<Note>()`. Reuse it for the related operations."
+          ]
+        }
+      }
+    },
+    "intro": [
+      "Профиль определяет поддерживаемые драйвером типы и операции для проверенного каталога. Какому полю соответствует конкретная колонка, задаёт конфигурация сущности.",
+      "A profile defines supported types and operations for a checked catalog. The entity mapping determines which database column corresponds to each field."
+    ]
+  },
+  "std/orm/checked_metadata": {
+    "calls": {
+      "entitySchema": {
+        "returns": [
+          "Возвращает описание конкретного `entity T` с типами и полями. Передайте его в `checkedOrmSchema<T>` и в сопоставление таблицы. Доступ к базе не требуется.",
+          "Returns metadata for a specific `entity T`, including fields and types. Pass it to `checkedOrmSchema<T>` and the table mapping. No database access is required."
+        ]
+      },
+      "CheckedEntitySchema.entityType": {
+        "returns": [
+          "Тип сущности с учётом специализации. Используйте при проверке, что схема принадлежит ожидаемой модели.",
+          "Entity type including specialization. Use it to verify that metadata belongs to the expected model."
+        ]
+      },
+      "CheckedEntitySchema.fields": {
+        "returns": [
+          "Поля сущности и их метаданные. При декодировании полной сущности результат должен содержать каждое поле ровно один раз.",
+          "Entity fields and their metadata. A full entity projection needs every field exactly once."
+        ]
+      }
+    },
+    "intro": [
+      "Получите метаданные сущности из объявления в коде. Они связывают тип языка с каталогом, строителем запросов и декодером ответа.",
+      "Read entity metadata from its declaration in code. It links the language type to the catalog, query builder and row decoder."
+    ]
+  },
+  "std/orm/result_decode": {
+    "calls": {
+      "materializeCheckedSqliteRow": {
+        "returns": [
+          "Сопоставляет значения SQLite с проекцией плана и возвращает проверенную строку с метаданными колонок.",
+          "Matches SQLite values against the plan projection and returns a checked row with column metadata."
+        ],
+        "params": {
+          "compiled": [
+            "План того запроса, которым получена строка. Порядок колонок должен соответствовать проекции.",
+            "Plan for the query that produced the row. Column order must match the projection."
+          ],
+          "row": [
+            "Значение из ветки `SqliteStep.Row`, полученной через `step`.",
+            "The `SqliteStep.Row` payload returned by `step`."
+          ]
+        },
+        "errors": [
+          "Неверное число колонок или несовместимое значение дают `DbError` до сборки сущности.",
+          "An incorrect column count or incompatible value yields `DbError` before entity construction."
+        ]
+      }
+    },
+    "intro": [
+      "Проверяйте данные драйвера по тому плану, которым сформирован запрос. После проверки полей передайте строку в `decodeCheckedEntity`.",
+      "Validate driver output against the plan that generated the query. After checking its columns, pass the row to `decodeCheckedEntity`."
+    ]
+  },
+  "std/orm/entity_decode": {
+    "calls": {
+      "decodeCheckedEntity": {
+        "returns": [
+          "Один объект `Entity`. Имена и типы полей берутся из проверенной проекции, поэтому физическая колонка `heading` может стать `title`.",
+          "One `Entity` object. The checked projection supplies field names and types, so a physical `heading` column can become `title`."
+        ],
+        "params": {
+          "schema": [
+            "Схема `entitySchema<Entity>()` для ожидаемого типа результата.",
+            "Schema from `entitySchema<Entity>()` for the expected result type."
+          ],
+          "row": [
+            "Проверенная строка, например результат `materializeCheckedSqliteRow`.",
+            "A checked row, such as the result of `materializeCheckedSqliteRow`."
+          ]
+        },
+        "errors": [
+          "Выберите каждое поле ровно один раз. Неполная проекция, несовместимые типы, повтор или закрытое поле дают ошибку преобразования.",
+          "Select every field exactly once. An incomplete projection, incompatible type, duplicate or private field yields a conversion error."
+        ]
+      },
+      "decodeCheckedEntities": {
+        "returns": [
+          "Массив сущностей в порядке строк результата. При ошибке декодирования частичный массив не возвращается.",
+          "An array of entities in row order. A decoding failure returns no partial array."
+        ],
+        "params": {
+          "schema": [
+            "Схема `entitySchema<Entity>()` для ожидаемого типа результата.",
+            "Schema from `entitySchema<Entity>()` for the expected result type."
+          ],
+          "rows": [
+            "Проверенный результат с полной проекцией полей требуемой сущности.",
+            "A checked result with a complete projection of the target entity."
+          ]
+        },
+        "errors": [
+          "Выберите каждое поле ровно один раз. Неполная проекция, несовместимые типы, повтор или закрытое поле дают ошибку преобразования.",
+          "Select every field exactly once. An incomplete projection, incompatible type, duplicate or private field yields a conversion error."
+        ]
+      }
+    },
+    "intro": [
+      "Преобразуйте проверенные строки в значения своего `entity`. Для частичной выборки работайте с отдельными колонками или выберите полную модель до декодирования.",
+      "Convert checked rows into values of your `entity`. Read individual columns for partial projections or select the full model before decoding."
+    ]
+  },
+  "std/orm/migration_review": {
+    "calls": {
+      "reviewSchemaMigration": {
+        "returns": [
+          "План для проверки. Успешное построение ещё допускает блокирующие замечания. Перед применением прочитайте `executable()` и `issueCount()`.",
+          "A plan for review. Successfully producing the plan can still leave blocking issues. Inspect `executable()` and `issueCount()` before applying it."
+        ],
+        "params": {
+          "source": [
+            "Исходный снимок, соответствующий текущему состоянию базы.",
+            "Source snapshot representing the current database state."
+          ],
+          "target": [
+            "Желаемая схема, например результат `migrationSnapshotFromProviderCatalog`.",
+            "Desired schema, such as the result of `migrationSnapshotFromProviderCatalog`."
+          ],
+          "dialect": [
+            "Диалект базы, для которой проверяется изменение.",
+            "SQL dialect of the database that will receive the change."
+          ],
+          "limits": [
+            "Ограничения плана. Используйте одинаковые `QueryLimits` при проверке и применении миграции.",
+            "Plan limits. Use the same `QueryLimits` for review and application."
+          ]
+        },
+        "errors": [
+          "Некорректные снимки или ограничения дают ошибку. Изменения, требующие решения человека, проверяйте в самом плане.",
+          "Invalid snapshots or limits return an error. Inspect the resulting plan for changes requiring a human decision."
+        ]
+      },
+      "ReviewedMigrationPlan.executable": {
+        "returns": [
+          "Возвращает `true`, если в плане нет блокирующих замечаний. Проверка не выполняет SQL.",
+          "Returns `true` when there are no blocking review issues. It executes no SQL."
+        ]
+      },
+      "ReviewedMigrationPlan.issueCount": {
+        "returns": [
+          "Число замечаний. Для каждого индекса от `0` до `issueCount() - 1` вызовите `issueAt`.",
+          "Number of issues. Call `issueAt` for indices from `0` to `issueCount() - 1`."
+        ]
+      },
+      "ReviewedMigrationPlan.issueAt": {
+        "returns": [
+          "Замечание по изменению схемы. Просмотрите замечания до принятия плана.",
+          "One schema change issue. Inspect the issues before accepting the plan."
+        ],
+        "params": {
+          "index": [
+            "Индекс с нуля. Верхняя граница исключается.",
+            "Zero-based index. The upper bound is exclusive."
+          ]
+        },
+        "errors": [
+          "Индекс за пределами списка возвращает `DbError`.",
+          "An out-of-range index yields `DbError`."
+        ]
+      },
+      "ReviewedMigrationPlan.statementCount": {
+        "returns": [
+          "Число подготовленных SQL-выражений. Отсутствие выражений не исключает блокирующих замечаний.",
+          "Number of prepared SQL statements. A plan with no statements can still contain blocking issues."
+        ]
+      },
+      "ReviewedMigrationPlan.statementAt": {
+        "returns": [
+          "Текст одного SQL-выражения для просмотра перед запуском.",
+          "One SQL statement for inspection before applying the migration."
+        ],
+        "params": {
+          "index": [
+            "Индекс с нуля. Верхняя граница исключается.",
+            "Zero-based index. The upper bound is exclusive."
+          ]
+        },
+        "errors": [
+          "Индекс вне диапазона `0…statementCount() - 1` возвращает `DbError`.",
+          "Indices outside `0…statementCount() - 1` yield `DbError`."
+        ]
+      },
+      "ReviewedMigrationPlan.checksum": {
+        "returns": [
+          "Контрольная сумма плана. Сохраните её при проверке и передайте в `applySqliteReviewedMigration` из согласованного набора миграций.",
+          "The plan checksum. Keep it during review and supply the approved value to `applySqliteReviewedMigration`."
+        ]
+      }
+    },
+    "intro": [
+      "Сравните два снимка схемы до изменения базы. Проверьте список проблем и SQL, затем сохраните идентификатор миграции и согласованную контрольную сумму.",
+      "Compare two schema snapshots before changing the database. Review the issues and SQL, then retain a migration ID and the approved checksum."
+    ]
+  },
+  "std/orm/sqlite_migration_history": {
+    "calls": {
+      "applySqliteReviewedMigration": {
+        "returns": [
+          "При первом применении получает `Applied` с количеством выполненных шагов. Повтор той же миграции возвращает `AlreadyApplied`.",
+          "Returns `Applied` with the executed step count on first application. Repeating the same migration yields `AlreadyApplied`."
+        ],
+        "params": {
+          "connection": [
+            "Изменяемое соединение SQLite. Функция управляет собственной транзакцией.",
+            "Mutable SQLite connection. The function manages its own transaction."
+          ],
+          "migrationId": [
+            "От `1` до `128` латинских букв ASCII, цифр, точек, дефисов или `_`. Сохраните один ID для всех запусков этой миграции.",
+            "Use `1` through `128` ASCII letters, digits, dots, hyphens or underscores. Retain the same ID for every run of this migration."
+          ],
+          "plan": [
+            "Проверенный исполнимый план для `SqlDialect.Sqlite`.",
+            "An executable reviewed plan for `SqlDialect.Sqlite`."
+          ],
+          "reviewedChecksum": [
+            "Контрольная сумма, сохранённая при согласовании плана. В рабочем окружении берите её из ранее проверенного набора миграций.",
+            "Checksum retained during review. In production retrieve it from the approved migration set."
+          ],
+          "limits": [
+            "Ограничения плана. Используйте одинаковые `QueryLimits` при проверке и применении миграции.",
+            "Plan limits. Use the same `QueryLimits` for review and application."
+          ]
+        },
+        "errors": [
+          "Несовпадение контрольной суммы, повторное использование ID для другого плана или неисполняемый план дают `Err`.",
+          "A checksum mismatch, reuse of an ID for a different plan or a blocked plan returns `Err`."
+        ]
+      }
+    },
+    "intro": [
+      "Применяйте согласованные изменения с постоянным идентификатором. SQLite хранит историю запусков и отличает повторный вызов от нового изменения.",
+      "Apply an approved change under a stable identifier. SQLite records its history to distinguish repeated runs from a new change."
+    ]
+  },
+  "std/db/redis/pipeline": {
+    "calls": {
+      "defaultDrainLimits": {
+        "returns": [
+          "Стандартный предел на один разбор составляет 1 МиБ входных данных и 16 кадров. Для каждого кадра действуют собственные ограничения RESP.",
+          "Defaults to 1 MiB of buffered input and 16 frames per call. Each frame also has its own RESP limits."
+        ]
+      },
+      "drain": {
+        "returns": [
+          "Разделяет готовые ответы и уведомления в `replies` и `pushes`. Число `consumed` включает только полностью разобранные данные.",
+          "Separates complete replies and notifications into `replies` and `pushes`. `consumed` only counts fully decoded data."
+        ],
+        "params": {
+          "input": [
+            "Все доступные байты, включая сохранённый неполный фрагмент с предыдущего чтения.",
+            "All buffered bytes, including any incomplete suffix from the previous read."
+          ],
+          "limits": [
+            "Ограничения буфера, числа кадров и размера отдельного значения.",
+            "Buffer, frame count and individual value limits."
+          ]
+        },
+        "errors": [
+          "`NeedMore` требует дочитать данные, `FrameLimit` отмечает достижение предела, `Invalid` содержит причину сбоя.",
+          "`NeedMore` requires further input, `FrameLimit` indicates a bound was reached, and `Invalid` contains the failure reason."
+        ]
+      },
+      "drainReplies": {
+        "returns": [
+          "Возвращает события по порядку до последнего ожидаемого ответа. Уведомления входят в `events`, но не увеличивают `replyCount`.",
+          "Returns events in arrival order through the final expected reply. Pushes appear in `events` without increasing `replyCount`."
+        ],
+        "params": {
+          "input": [
+            "Все доступные байты, включая сохранённый неполный фрагмент с предыдущего чтения.",
+            "All buffered bytes, including any incomplete suffix from the previous read."
+          ],
+          "expectedReplies": [
+            "Число ожидаемых ответов на команды. Передайте положительное значение без учёта уведомлений.",
+            "Positive count of expected command replies, excluding push notifications."
+          ],
+          "limits": [
+            "Ограничения буфера, числа кадров и размера отдельного значения.",
+            "Buffer, frame count and individual value limits."
+          ]
+        },
+        "errors": [
+          "При `NeedMore` сохраните неполный хвост. Нулевое число ответов, неверные пределы или повреждённый RESP дают `Invalid`.",
+          "Keep the incomplete suffix on `NeedMore`. A zero reply count, invalid limits or malformed RESP yields `Invalid`."
+        ]
+      }
+    },
+    "intro": [
+      "Разбирайте поток ответов Redis порциями. Если сервер присылает уведомления между ответами, используйте `drainReplies` и сохраняйте все байты после `consumed`.",
+      "Parse Redis replies in batches. When pushes can arrive between replies, use `drainReplies` and keep all bytes after `consumed`."
+    ]
+  },
+  "std/mongodb/opmsg": {
+    "calls": {
+      "defaultOpMsgLimits": {
+        "returns": [
+          "Устанавливает предельный размер одного сообщения в `16777216` байтов, включая служебные данные.",
+          "Sets the maximum size of one message to `16777216` bytes including framing."
+        ]
+      },
+      "encodeOpMsg": {
+        "returns": [
+          "Байты одного готового сообщения `OP_MSG` с заголовком и телом BSON.",
+          "Wire bytes for one `OP_MSG` including the header and BSON body."
+        ],
+        "params": {
+          "message": [
+            "Укажите идентификатор запроса, ссылку на исходный запрос в `responseTo`, флаги и документ `body`. Для нового запроса `responseTo` равен `0`.",
+            "Supply a request ID, matching request ID in `responseTo`, flags and BSON `body`. Use `0` for `responseTo` on a new request."
+          ],
+          "limits": [
+            "Максимальный размер кодируемого пакета в байтах.",
+            "Maximum encoded packet size in bytes."
+          ]
+        },
+        "errors": [
+          "При неподдерживаемых флагах, ошибке BSON или превышении размера возвращает `OpMsgError`.",
+          "Unsupported flags, BSON errors or excessive size yield `OpMsgError`."
+        ]
+      },
+      "decodeOpMsg": {
+        "returns": [
+          "`Complete` содержит сообщение и число прочитанных байтов `consumed`. При `NeedMore` добавьте новые байты к исходному буферу.",
+          "`Complete` carries the message and the `consumed` byte count. On `NeedMore`, append more bytes to the original buffer."
+        ],
+        "params": {
+          "input": [
+            "Все доступные байты, включая сохранённый неполный фрагмент с предыдущего чтения.",
+            "All buffered bytes, including any incomplete suffix from the previous read."
+          ],
+          "limits": [
+            "Верхняя граница длины одного сообщения. Начните с `defaultOpMsgLimits()`.",
+            "Upper bound for one message. Start with `defaultOpMsgLimits()`."
+          ]
+        },
+        "errors": [
+          "Повреждённый заголовок, длина или BSON дают `Invalid` со смещением и описанием ошибки.",
+          "A malformed header, length or BSON yields `Invalid` with an offset and error description."
+        ]
+      }
+    },
+    "intro": [
+      "Собирайте и разбирайте сообщения MongoDB в памяти. Для чтения из сокета сохраняйте неполный пакет, пока декодер не вернёт `Complete` или `Invalid`.",
+      "Encode and decode MongoDB messages in memory. For socket reads, retain incomplete packets until the decoder yields `Complete` or `Invalid`."
+    ]
+  },
+  "std/web/sse": {
+    "calls": {
+      "SseConnection.make": {
+        "returns": [
+          "Создаёт пустую очередь отправки событий. Само соединение с HTTP-клиентом организует сервер.",
+          "Creates an empty outgoing event queue. The server owns the HTTP connection."
+        ],
+        "params": {
+          "limits": [
+            "Пределы, заданные `SseLimits`. При недопустимых значениях создаётся ошибка `InvalidOptions`.",
+            "Bounds from `SseLimits`. Invalid settings produce `InvalidOptions`."
+          ]
+        }
+      },
+      "SseConnection.send": {
+        "returns": [
+          "Кодирует событие и добавляет его в очередь. Возвращает размер кадра в байтах. Доставка клиенту происходит при чтении очереди.",
+          "Encodes and queues an event. Returns the encoded frame size in bytes. Delivery to the client occurs as the queue is drained."
+        ],
+        "params": {
+          "event": [
+            "Одно событие. Для нескольких строк передайте `data` с переносами строк. Для возобновления укажите `id`.",
+            "A single event. Use newline characters in `data` for multiple lines. Set `id` to support resuming."
+          ]
+        },
+        "errors": [
+          "Заполненная очередь даёт `Backpressure`, завершённая даёт `Closed`. При переполнении решите, когда повторить отправку.",
+          "A full queue yields `Backpressure`, and a closed queue yields `Closed`. On overflow decide when to retry."
+        ]
+      },
+      "SseConnection.close": {
+        "returns": [
+          "Запрещает новые события, сохраняя накопленные кадры для чтения. При первом закрытии возвращает `true`, при повторном `false`.",
+          "Stops accepting new events while preserving queued frames to be read. Returns `true` on first closure and `false` on repeats."
+        ]
+      },
+      "SseConnection.next": {
+        "returns": [
+          "Извлекает следующий кадр. После `close` и чтения всех оставшихся кадров возвращает пустой фрагмент с `final = true`.",
+          "Pops the next frame. After `close` and draining the remaining frames, returns an empty chunk with `final = true`."
+        ],
+        "errors": [
+          "У открытого соединения пустая очередь даёт `WouldBlock`. Дождитесь следующего события перед повтором.",
+          "An open empty queue returns `WouldBlock`. Wait for the next event before retrying."
+        ]
+      },
+      "SseParser.make": {
+        "returns": [
+          "Новый парсер для одного входящего потока. Передавайте ему последовательные порции байтов.",
+          "A fresh parser for one incoming stream. Feed consecutive byte chunks to this instance."
+        ],
+        "params": {
+          "limits": [
+            "Пределы, заданные `SseLimits`. При недопустимых значениях создаётся ошибка `InvalidOptions`.",
+            "Bounds from `SseLimits`. Invalid settings produce `InvalidOptions`."
+          ]
+        }
+      },
+      "SseParser.feed": {
+        "returns": [
+          "Возвращает массив законченных событий и хранит неполный остаток. Пустой результат означает, что в данной порции не завершилось ни одного события.",
+          "Returns completed events while retaining partial input. An empty array means that no event was completed by this chunk."
+        ],
+        "params": {
+          "bytes": [
+            "Следующая порция байтов из тела ответа `text/event-stream` без HTTP-заголовков.",
+            "Next bytes from a `text/event-stream` body with HTTP headers removed."
+          ]
+        },
+        "errors": [
+          "При некорректном формате или превышении ограничений проверьте `SseError.kind`.",
+          "For malformed input or exceeded bounds inspect `SseError.kind`."
+        ]
+      },
+      "SseParser.lastEventId": {
+        "returns": [
+          "Последний сохранённый идентификатор события. Используйте при восстановлении потока для заголовка `Last-Event-ID`.",
+          "Last stored event ID. Use it for the `Last-Event-ID` header when resuming a stream."
+        ]
+      }
+    },
+    "intro": [
+      "Отправляйте текстовые обновления по HTTP. Очередь соединения ограничивает размер буфера для медленного клиента, а парсер сохраняет незавершённое событие между чтениями.",
+      "Send text updates over HTTP. A bounded queue limits buffering for slow clients, and the parser keeps an incomplete event between reads."
+    ]
   }
 }

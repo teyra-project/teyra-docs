@@ -1,0 +1,43 @@
+import { DbError, SqlValue, validateParameters } from "std/db/core";
+import {
+    CompareOperator,
+    QueryComparison,
+    QueryOrder,
+    QueryOrderDirection,
+    QueryPredicate,
+    SelectQuery,
+    SqlDialect,
+    compileSelect,
+    defaultQueryLimits,
+} from "std/db/query";
+import { expect } from "std/testing";
+
+fn must<T>(result: Result<T, DbError>): T => match result {
+    Ok(value) => value,
+    Err(error) => panic(error.message),
+};
+
+test "use the same page filter with SQLite and PostgreSQL" {
+    const visible = new QueryComparison {
+        column: "owner",
+        operator: CompareOperator.Equal,
+        value: SqlValue.Text("O'Neil"),
+    };
+    const query = new SelectQuery {
+        table: "notes",
+        columns: ["id", "title"],
+        predicates: [QueryPredicate.Compare(visible), QueryPredicate.IsNull("deleted_at")],
+        orderBy: [new QueryOrder { column: "id", direction: QueryOrderDirection.Descending }],
+        limit: i64(10),
+        offset: i64(10),
+    };
+
+    const limits = defaultQueryLimits();
+    const sqlite = must(compileSelect(&query, SqlDialect.Sqlite, &limits));
+    const pg = must(compileSelect(&query, SqlDialect.PostgreSql, &limits));
+    expect(sqlite.sql.includes("LIMIT ?2 OFFSET ?3")).toBeTrue();
+    expect(pg.sql.includes("LIMIT $2 OFFSET $3")).toBeTrue();
+    expect(pg.sql.includes("O'Neil")).toBeFalse();
+    expect(pg.parameters.length).toBe(3);
+    must(validateParameters(&pg.parameters));
+}

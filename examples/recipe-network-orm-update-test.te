@@ -1,0 +1,40 @@
+import { Note, noteCatalog } from "./orm";
+import { DbError } from "std/db/core";
+import { CompareOperator, defaultQueryLimits } from "std/db/query";
+import { entitySchema } from "std/orm/checked_metadata";
+import {
+    checkedOrmSchema,
+    checkedOrmWriteTarget,
+    compileTypedOrmUpdate,
+    typedOrmSet,
+    typedOrmWriteCompare,
+} from "std/orm/provider_profiles";
+import { sqliteScalarOrmProfile } from "std/orm/standard_profiles";
+import { expect } from "std/testing";
+import { nativeType } from "std/types";
+
+fn must<T>(result: Result<T, DbError>): T => match result {
+    Ok(value) => value,
+    Err(error) => panic(error.message),
+};
+
+test "rename just one note and reject an unfiltered update" {
+    const catalog = must(noteCatalog());
+    const schema = entitySchema<Note>();
+    const fields = must(checkedOrmSchema<Note>(&schema));
+    const title = must(fields.field<"title">());
+    const id = must(fields.field<"id">());
+
+    const scope = nativeType<Note>();
+    const profile = must(sqliteScalarOrmProfile(&scope));
+    const target = must(checkedOrmWriteTarget<Note>(&schema));
+    const updates = [must(typedOrmSet(&profile, &title, "Orbit"))];
+    const filters = [must(typedOrmWriteCompare(&profile, &id, CompareOperator.Equal, i64(7)))];
+    const limits = defaultQueryLimits();
+
+    const plan = must(compileTypedOrmUpdate(&catalog, &target, &updates, &filters, &limits));
+    expect(plan.query.sql.includes("heading")).toBeTrue();
+    expect(plan.query.sql.includes("Orbit")).toBeFalse();
+    expect(plan.query.parameters.length).toBe(2);
+    expect(compileTypedOrmUpdate(&catalog, &target, &updates, [], &limits)).toBeErr();
+}

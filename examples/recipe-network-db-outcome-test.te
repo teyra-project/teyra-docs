@@ -1,0 +1,21 @@
+import {
+    DbOutcome,
+    TransactionState,
+    acknowledgeCommit,
+    acknowledgeRollback,
+    failCommit,
+} from "std/db/core";
+import { expect } from "std/testing";
+
+test "a lost commit reply cannot be treated as a rollback" {
+    const active = TransactionState.Active;
+    const state = match failCommit(active, DbOutcome.Unknown) {
+        Ok(value) => value,
+        Err(error) => panic(error.message),
+    };
+
+    expect(state == TransactionState.OutcomeUnknown).toBeTrue();
+    expect(acknowledgeRollback(state)).toBeErr();
+    expect(acknowledgeCommit(state)).toBeErr();
+    expect(failCommit(active, DbOutcome.NotSubmitted)).toBeErr();
+}

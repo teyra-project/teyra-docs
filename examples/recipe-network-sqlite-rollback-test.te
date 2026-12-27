@@ -1,0 +1,67 @@
+import { DbError, SqlValue } from "std/db/core";
+import {
+    SqliteConnection,
+    SqliteStep,
+    begin,
+    close,
+    commit,
+    finalize,
+    open,
+    prepare,
+    rollback,
+    step,
+} from "std/db/sqlite";
+import { expect } from "std/testing";
+
+fn must<T>(result: Result<T, DbError>): T => match result {
+    Ok(value) => value,
+    Err(error) => panic(error.message),
+};
+
+fn execute(db: &SqliteConnection, sql: &string): Result<null, DbError> {
+    const statement = prepare(db, sql)?;
+    defer {
+        const _ = finalize(&statement);
+    }
+
+    const _ = step(&statement)?;
+    return Ok(null);
+}
+
+test "roll back both inserts on a duplicate ID" {
+    let db = must(open(":memory:"));
+    defer {
+        must(close(&db));
+    }
+
+    must(execute(&db, "CREATE TABLE notes (id INTEGER PRIMARY KEY)"));
+    must(begin(&mut db));
+    must(execute(&db, "INSERT INTO notes VALUES (1)"));
+    must(commit(&mut db));
+
+    must(begin(&mut db));
+    must(execute(&db, "INSERT INTO notes VALUES (2)"));
+    expect(execute(&db, "INSERT INTO notes VALUES (1)")).toBeErr();
+    must(rollback(&mut db));
+
+    const query = must(prepare(&db, "SELECT id FROM notes"));
+    defer {
+        must(finalize(&query));
+    }
+
+    match must(step(&query)) {
+        SqliteStep.Row(row) => {
+            match &row.values[0] {
+                SqlValue.I64(id) => {
+                    expect(id).toBe(i64(1));
+                },
+                _ => panic("Expected an integer ID"),
+            }
+        },
+        SqliteStep.Done => panic("Missing committed row"),
+    }
+    match must(step(&query)) {
+        SqliteStep.Row(_) => panic("Unexpected uncommitted row"),
+        SqliteStep.Done => {},
+    }
+}

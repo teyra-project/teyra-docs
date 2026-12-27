@@ -1,0 +1,29 @@
+import { print } from "std/io";
+import { Opcode, WebSocketLimits, connectWebSocketAsync } from "std/net/websocket";
+import { expect } from "std/testing";
+import { fromUtf8 } from "std/text";
+
+async fn listen(url: string): Result<int, string> {
+    const protocols: string[] = [];
+    const limits = new WebSocketLimits { maxMessageBytes: 65536 };
+    const socket = (await connectWebSocketAsync(&url, &protocols, &limits))?;
+    const unsubscribe = socket.received.subscribe((message, _scope) => {
+        if message.opcode == Opcode.Text {
+            match fromUtf8(&message.payload) {
+                Ok(text) => print(text),
+                Err(error) => print(error),
+            }
+        }
+    });
+    defer {
+        unsubscribe();
+        socket.abort();
+    }
+
+    const closed = (await socket.startReceiving())?;
+    return Ok(closed.code);
+}
+
+test "reject HTTP URLs before opening a socket" {
+    expect(await listen("https://notes.example/events")).toBeErr();
+}

@@ -1,0 +1,40 @@
+import { DbError } from "std/db/core";
+import {
+    close,
+    finalize,
+    open,
+    prepareSqliteUntil,
+    sqliteExecutionStats,
+    sqliteStatementMetrics,
+    stepSqliteUntil,
+} from "std/db/sqlite";
+import { expect } from "std/testing";
+import { monotonicNanos } from "std/time";
+
+fn must<T>(result: Result<T, DbError>): T => match result {
+    Ok(value) => value,
+    Err(error) => panic(error.message),
+};
+
+test "measure a query before its statement is released" {
+    const db = must(open(":memory:"));
+    defer {
+        must(close(&db));
+    }
+
+    const deadline = monotonicNanos() + u64(5000000000);
+    const query = must(prepareSqliteUntil(&db, "SELECT 42", deadline));
+    defer {
+        must(finalize(&query));
+    }
+
+    const _ = must(stepSqliteUntil(&query, deadline));
+    const metrics = must(sqliteStatementMetrics(&query));
+    expect(metrics.runs).toBe(1);
+    expect(metrics.vmSteps > 0).toBeTrue();
+
+    const _ = must(stepSqliteUntil(&query, deadline));
+    const total = sqliteExecutionStats(&db);
+    expect(total.executions).toBe(u64(1));
+    expect(total.steps).toBe(u64(2));
+}

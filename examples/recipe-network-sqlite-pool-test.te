@@ -1,0 +1,39 @@
+import { DbError } from "std/db/core";
+import {
+    SqlitePoolLimits,
+    closeSqlitePool,
+    openSqlitePool,
+    querySqliteLease,
+    releaseSqliteLease,
+    tryAcquireSqliteLease,
+} from "std/db/sqlite/pool";
+import { expect } from "std/testing";
+
+fn must<T>(result: Result<T, DbError>): T => match result {
+    Ok(value) => value,
+    Err(error) => panic(error.message),
+};
+
+test "bound result size and always give the connection back" {
+    const pool = must(openSqlitePool(":memory:", 1));
+    defer {
+        must(closeSqlitePool(&pool));
+    }
+
+    const lease = must(tryAcquireSqliteLease(&pool, null));
+    expect(tryAcquireSqliteLease(&pool, null)).toBeErr();
+
+    const limits = new SqlitePoolLimits { maxRows: 1 };
+    const pair = "SELECT 1 UNION ALL SELECT 2";
+    expect(querySqliteLease(&lease, &pair, [], &limits)).toBeErr();
+    must(releaseSqliteLease(&lease));
+
+    const next = must(tryAcquireSqliteLease(&pool, null));
+    defer {
+        must(releaseSqliteLease(&next));
+    }
+
+    expect(querySqliteLease(&lease, "SELECT 1", [], &limits)).toBeErr();
+    const page = must(querySqliteLease(&next, "SELECT 1", [], &limits));
+    expect(page.length).toBe(1);
+}
