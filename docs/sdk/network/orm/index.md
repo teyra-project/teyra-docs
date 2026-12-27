@@ -21,7 +21,7 @@
 3. `materializeCheckedSqliteRow` сопоставляет значения с проекцией. `decodeCheckedEntity<Note>` требует все открытые поля одной сущности ровно по одному разу. Для частичной выборки читайте нужные столбцы из проверенной строки.
 4. `Ok(null)` означает отсутствие записи. Ошибки запроса и декодирования проходят через `Err`. Помощник `must` останавливает только тест.
 
-Для связей добавьте в каталог описание отношения и начните с `checkedOrmQuery`. Для списка родителей рассмотрите [пакетную загрузку](/sdk/api/std/orm/provider_profiles/#item-planTypedRelationBatch), чтобы избежать отдельного запроса для каждого элемента.
+Для связей добавьте в каталог описание отношения и начните с `checkedOrmQuery`. Для списка родителей рассмотрите [пакетную загрузку](/sdk/std/orm/provider_profiles/#item-planTypedRelationBatch), чтобы избежать отдельного запроса для каждого элемента.
 
 ## Создать таблицу один раз
 
@@ -31,4 +31,4 @@
 
 В тесте контрольная сумма берётся из заведомо известного плана. Для реальной базы сначала проверьте `statementAt(i)`, `issueAt(i)` и `manifest()`, сохраните согласованный `checksum()` отдельно и передайте его при применении. Для нового изменения нужен новый идентификатор. Если `executable()` вернул `false`, изучите список проблем и подготовьте перенос данных вручную.
 
-[Метаданные](/sdk/api/std/orm/checked_metadata/) · [Каталог](/sdk/api/std/orm/checked_adapter/) · [Типизированные запросы](/sdk/api/std/orm/provider_profiles/) · [Декодирование](/sdk/api/std/orm/entity_decode/) · [Проверка миграций](/sdk/api/std/orm/migration_review/) · [Драйверы](/sdk/network/database/)
+[Метаданные](/sdk/std/orm/checked_metadata/) · [Каталог](/sdk/std/orm/checked_adapter/) · [Типизированные запросы](/sdk/std/orm/provider_profiles/) · [Декодирование](/sdk/std/orm/entity_decode/) · [Проверка миграций](/sdk/std/orm/migration_review/) · [Драйверы](/sdk/network/database/)

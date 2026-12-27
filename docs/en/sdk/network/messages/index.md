@@ -4,10 +4,10 @@ A file-processing queue gives one worker a job. Chat needs each connection to se
 
 | Requirement | Mechanism |
 | --- | --- |
-| Lease work and retry after failure | [`MessageQueue`](/en/sdk/api/std/messaging/queue/#item-MessageQueue) |
-| Broadcast to connected clients in one process | [`InProcessBus`](/en/sdk/api/std/chat/broker/#item-InProcessBus) and [`ChatHub`](/en/sdk/api/std/chat/hub/#item-ChatHub) |
-| Broadcast across processes | [Redis Pub/Sub](/en/sdk/api/std/chat/redis_broker/#item-connectRedisChatBroker) |
-| Persist history and each consumer’s position | [`SqliteChatLog`](/en/sdk/api/std/chat/sqlite_log/#item-SqliteChatLog) |
+| Lease work and retry after failure | [`MessageQueue`](/en/sdk/std/messaging/queue/#item-MessageQueue) |
+| Broadcast to connected clients in one process | [`InProcessBus`](/en/sdk/std/chat/broker/#item-InProcessBus) and [`ChatHub`](/en/sdk/std/chat/hub/#item-ChatHub) |
+| Broadcast across processes | [Redis Pub/Sub](/en/sdk/std/chat/redis_broker/#item-connectRedisChatBroker) |
+| Persist history and each consumer’s position | [`SqliteChatLog`](/en/sdk/std/chat/sqlite_log/#item-SqliteChatLog) |
 
 ## Lease a message
 
@@ -43,6 +43,6 @@ With Redis each hub keeps its own replay window. On main the connection waits fo
 
 ## External brokers
 
-[`std/messaging/nats`](/en/sdk/api/std/messaging/nats/) loads cnats. `next` returns `Ok(null)` on timeout. `nextBatch` waits for the first message and takes any others that are already available. After `drain` call `close` to release resources.
+[`std/messaging/nats`](/en/sdk/std/messaging/nats/) loads cnats. `next` returns `Ok(null)` on timeout. `nextBatch` waits for the first message and takes any others that are already available. After `drain` call `close` to release resources.
 
-[`std/messaging/kafka`](/en/sdk/api/std/messaging/kafka/) requires librdkafka. Match the identifier returned by `send` to a report from `pollDelivery`. Commit the next consumer offset with `commit` after processing the batch.
+[`std/messaging/kafka`](/en/sdk/std/messaging/kafka/) requires librdkafka. Match the identifier returned by `send` to a report from `pollDelivery`. Commit the next consumer offset with `commit` after processing the batch.

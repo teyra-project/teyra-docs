@@ -4,7 +4,7 @@
 
 ## Открытие из уведомления
 
-На устройстве [`devicePushProvider`](/sdk/api/std/notifications/push/device/#item-devicePushProvider) выбирает провайдера. После получения разрешения запросите регистрацию через `registerDevicePush`. Токен поступит от хоста асинхронно.
+На устройстве [`devicePushProvider`](/sdk/std/notifications/push/device/#item-devicePushProvider) выбирает провайдера. После получения разрешения запросите регистрацию через `registerDevicePush`. Токен поступит от хоста асинхронно.
 
 <<< @/../examples/push-open-test.te{te}
 
@@ -30,7 +30,7 @@
 
 ## Что означает ответ
 
-На `main` используйте [`classify`](/sdk/api/std/notifications/push/provider/#item-PushTransportResponse.classify) с провайдером отправки. Ошибка `INVALID_ARGUMENT` может относиться к телу сообщения. [Рекомендации FCM по токенам](https://firebase.google.com/docs/cloud-messaging/manage-tokens) объясняют, когда можно удалять регистрацию.
+На `main` используйте [`classify`](/sdk/std/notifications/push/provider/#item-PushTransportResponse.classify) с провайдером отправки. Ошибка `INVALID_ARGUMENT` может относиться к телу сообщения. [Рекомендации FCM по токенам](https://firebase.google.com/docs/cloud-messaging/manage-tokens) объясняют, когда можно удалять регистрацию.
 
 <<< @/../examples/main/push-response-test.te{te}
 
@@ -43,9 +43,9 @@
 
 ## Подключение к серверу
 
-1. Загрузите настройки через [`loadPushBackendConfig`](/sdk/api/std/notifications/push/backend/config/#item-loadPushBackendConfig). Ключи провайдеров остаются на сервере. Для сетевой отправки используйте `main`, где подписываются кодированные сегменты [JWS](https://www.rfc-editor.org/rfc/rfc7515.html#section-5.1). Старый Preview 6 собирал неверный формат.
-2. Создайте [сервис из настроек](/sdk/api/std/notifications/push/backend/service/#item-pushBackendServiceFromConfig) либо [сервис с владельцем SQLite](/sdk/api/std/notifications/push/backend/sqlite/#item-openSqlitePushBackend). Во втором случае сохраните `store` и закройте после остановки обработчика.
-3. Подключите [маршруты](/sdk/api/std/notifications/push/backend/routes/#item-mountPushBackendRoutes) под авторизацией приложения. Для `POST /push/tokens/register` и `POST /push/tokens/unregister` сверьте аккаунт с сессией. `POST /push/send` ограничьте доверенными отправителями.
+1. Загрузите настройки через [`loadPushBackendConfig`](/sdk/std/notifications/push/backend/config/#item-loadPushBackendConfig). Ключи провайдеров остаются на сервере. Для сетевой отправки используйте `main`, где подписываются кодированные сегменты [JWS](https://www.rfc-editor.org/rfc/rfc7515.html#section-5.1). Старый Preview 6 собирал неверный формат.
+2. Создайте [сервис из настроек](/sdk/std/notifications/push/backend/service/#item-pushBackendServiceFromConfig) либо [сервис с владельцем SQLite](/sdk/std/notifications/push/backend/sqlite/#item-openSqlitePushBackend). Во втором случае сохраните `store` и закройте после остановки обработчика.
+3. Подключите [маршруты](/sdk/std/notifications/push/backend/routes/#item-mountPushBackendRoutes) под авторизацией приложения. Для `POST /push/tokens/register` и `POST /push/tokens/unregister` сверьте аккаунт с сессией. `POST /push/send` ограничьте доверенными отправителями.
 4. Маршрут отправки ставит задачу в очередь. Вызывайте `deliverDue` в серверном цикле и проверяйте `outcomes().recent(limit)`. Для разовой попытки используйте `deliver`.
 
-У JWT время выпуска в секундах. Нативный транспорт принимает абсолютный срок монотонных часов в наносекундах. У [Web Push](/sdk/api/std/notifications/push/platform/#item-webPushPlan) свой путь с ключами подписки и подписью VAPID. Получаемый план ещё нужно отправить.
+У JWT время выпуска в секундах. Нативный транспорт принимает абсолютный срок монотонных часов в наносекундах. У [Web Push](/sdk/std/notifications/push/platform/#item-webPushPlan) свой путь с ключами подписки и подписью VAPID. Получаемый план ещё нужно отправить.

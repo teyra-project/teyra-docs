@@ -4,10 +4,10 @@ Continuing a download after a restart requires the partial file, a committed pos
 
 | Task | Entry point |
 | --- | --- |
-| Custom byte source and integrity check | [runTransfer](/en/sdk/api/std/system/transfers/#item-runTransfer) |
-| On-disk staging file and journal | [withTransferSpool](/en/sdk/api/std/system/transfers/posix/#item-withTransferSpool) on macOS and Linux |
-| Custom background execution | [backgroundTransfer](/en/sdk/api/std/system/transfers/platform/#item-backgroundTransfer) with an application adapter |
-| Mobile system queue | [Downloads](/en/sdk/api/std/system/transfers/mobile_downloads/) and [uploads](/en/sdk/api/std/system/transfers/mobile_uploads/) |
+| Custom byte source and integrity check | [runTransfer](/en/sdk/std/system/transfers/#item-runTransfer) |
+| On-disk staging file and journal | [withTransferSpool](/en/sdk/std/system/transfers/posix/#item-withTransferSpool) on macOS and Linux |
+| Custom background execution | [backgroundTransfer](/en/sdk/std/system/transfers/platform/#item-backgroundTransfer) with an application adapter |
+| Mobile system queue | [Downloads](/en/sdk/std/system/transfers/mobile_downloads/) and [uploads](/en/sdk/std/system/transfers/mobile_uploads/) |
 
 ## Set a retry budget
 
@@ -41,6 +41,6 @@ The built-in upload uses `PUT <resource>/parts/<index>` starting at index 0 foll
 
 ### When to use a custom adapter
 
-On `main` [androidTransferStart](/en/sdk/api/std/system/transfers/native/#item-androidTransferStart) accepts a new download at offset zero. [DownloadManager](https://developer.android.com/reference/android/app/DownloadManager) schedules resumption itself. Calling `androidTransferResume` manually returns an error.
+On `main` [androidTransferStart](/en/sdk/std/system/transfers/native/#item-androidTransferStart) accepts a new download at offset zero. [DownloadManager](https://developer.android.com/reference/android/app/DownloadManager) schedules resumption itself. Calling `androidTransferResume` manually returns an error.
 
-For a custom operation, [androidWorkManagerStart](/en/sdk/api/std/system/transfers/native/#item-androidWorkManagerStart) passes the JSON from `transferCheckpointJson` to `inputData` under `teyra.transfer`. The Worker class implements the transfer. [WorkManager](https://developer.android.com/reference/androidx/work/WorkManager) exposes job state by UUID. While a query is pending, polling returns the last known state. Release the local token with `nativeTransferClose` after use.
+For a custom operation, [androidWorkManagerStart](/en/sdk/std/system/transfers/native/#item-androidWorkManagerStart) passes the JSON from `transferCheckpointJson` to `inputData` under `teyra.transfer`. The Worker class implements the transfer. [WorkManager](https://developer.android.com/reference/androidx/work/WorkManager) exposes job state by UUID. While a query is pending, polling returns the last known state. Release the local token with `nativeTransferClose` after use.

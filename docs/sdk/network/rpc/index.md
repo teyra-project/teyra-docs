@@ -4,9 +4,9 @@
 
 | Что передаём | С чего начать |
 | --- | --- |
-| Вызов метода или уведомление в JSON | [`JsonRpcDispatcher`](/sdk/api/std/rpc/jsonrpc/#item-JsonRpcDispatcher) |
-| Выборку полей из схемы | [`executeBoundedGraphql`](/sdk/api/std/graphql/limits/#item-executeBoundedGraphql) |
-| Сообщения известного типа | [Схема Protobuf](/sdk/api/std/protobuf/schema/) и [описание вызова gRPC](/sdk/api/std/grpc/unary_mapping/) |
+| Вызов метода или уведомление в JSON | [`JsonRpcDispatcher`](/sdk/std/rpc/jsonrpc/#item-JsonRpcDispatcher) |
+| Выборку полей из схемы | [`executeBoundedGraphql`](/sdk/std/graphql/limits/#item-executeBoundedGraphql) |
+| Сообщения известного типа | [Схема Protobuf](/sdk/std/protobuf/schema/) и [описание вызова gRPC](/sdk/std/grpc/unary_mapping/) |
 
 ## JSON-RPC и отсутствие ответа
 
@@ -16,7 +16,7 @@
 
 Пустую строку из `dispatchText` не отправляйте как JSON. Если диспетчер принимает уже разобранный запрос через `dispatch`, отсутствию ответа соответствует `null`. Литерал `Json.Null()` при этом остаётся допустимым **успешным результатом**. Метод, зарегистрированный через `registerAsync`, вызывайте через асинхронный диспетчер.
 
-У [`JsonRpcClient`](/sdk/api/std/rpc/jsonrpc/#item-JsonRpcClient) три точки соединения с вашим циклом событий.
+У [`JsonRpcClient`](/sdk/std/rpc/jsonrpc/#item-JsonRpcClient) три точки соединения с вашим циклом событий.
 
 1. `beginUntil` передаёт строку в транспорт и запоминает идентификатор. Укажите абсолютную монотонную метку в миллисекундах. Нулевой срок отключает тайм-аут.
 2. Передавайте каждый полный ответ в `accept`. В пакете ответы могут прийти в другом порядке.
@@ -30,10 +30,10 @@
 
 Внешняя ошибка `Err` относится к запросу целиком. В `Ok` проверяйте и данные, и `errors`. Отдельное поле может вернуть ошибку вместе с пригодной частью результата.
 
-- Для повторного выполнения проверенного документа используйте [`executePreparedGraphql`](/sdk/api/std/graphql/limits/#item-executePreparedGraphql) с той же схемой и бюджетом.
-- Для набора одобренных операций сохраните исходные документы через [`GraphqlPersistedStore.put`](/sdk/api/std/graphql/limits/#item-GraphqlPersistedStore.put) и выберите `GraphqlPersistedMode.Required`. Идентификатор зависит даже от пробелов в документе. У внешних хранилищ [SQLite](/sdk/api/std/graphql/persisted_sqlite/) и [Redis](/sdk/api/std/graphql/persisted_redis/) метод `count` передаёт ошибку чтения, тогда как `size` возвращает ноль.
-- Для нескольких обращений к данным в рамках одного запроса используйте [`loadGraphqlBatch`](/sdk/api/std/graphql/batch/#item-loadGraphqlBatch). Для ключей `[a, b, a]` поставщик получит `[a, b]` и должен сохранить порядок. Повторное значение восстановит SDK.
-- Для [подписок](/sdk/api/std/graphql/subscription/) проверяйте параметры подключения до открытия источника событий. Освобождайте подписку через `cancel` или всё соединение через `close`.
+- Для повторного выполнения проверенного документа используйте [`executePreparedGraphql`](/sdk/std/graphql/limits/#item-executePreparedGraphql) с той же схемой и бюджетом.
+- Для набора одобренных операций сохраните исходные документы через [`GraphqlPersistedStore.put`](/sdk/std/graphql/limits/#item-GraphqlPersistedStore.put) и выберите `GraphqlPersistedMode.Required`. Идентификатор зависит даже от пробелов в документе. У внешних хранилищ [SQLite](/sdk/std/graphql/persisted_sqlite/) и [Redis](/sdk/std/graphql/persisted_redis/) метод `count` передаёт ошибку чтения, тогда как `size` возвращает ноль.
+- Для нескольких обращений к данным в рамках одного запроса используйте [`loadGraphqlBatch`](/sdk/std/graphql/batch/#item-loadGraphqlBatch). Для ключей `[a, b, a]` поставщик получит `[a, b]` и должен сохранить порядок. Повторное значение восстановит SDK.
+- Для [подписок](/sdk/std/graphql/subscription/) проверяйте параметры подключения до открытия источника событий. Освобождайте подписку через `cancel` или всё соединение через `close`.
 
 ## Где заканчивается сообщение gRPC
 
@@ -43,13 +43,13 @@
 
 `feedSomeAt` возвращает **число принятых байтов**, поэтому к текущему смещению нужно прибавить результат. При нуле и непустом входе сначала заберите готовое сообщение через `next`. Не прокручивайте цикл без изменения состояния. `finish` обнаруживает оборванный префикс или тело. Уже собранные сообщения можно дочитать.
 
-Счётчик `bufferedWireBytes` учитывает пятибайтовые заголовки. `messageCount` остаётся равным двум после опустошения очереди. У [одиночного конверта](/sdk/api/std/grpc/message_envelope/) предел полезной нагрузки составляет 4 МиБ. У [потокового декодера](/sdk/api/std/grpc/message_stream/) он равен 65 530 байтам на сообщение.
+Счётчик `bufferedWireBytes` учитывает пятибайтовые заголовки. `messageCount` остаётся равным двум после опустошения очереди. У [одиночного конверта](/sdk/std/grpc/message_envelope/) предел полезной нагрузки составляет 4 МиБ. У [потокового декодера](/sdk/std/grpc/message_stream/) он равен 65 530 байтам на сообщение.
 
 | Направление | Действия клиента |
 | --- | --- |
-| Один запрос и один ответ | [`callUnaryDetailed`](/sdk/api/std/grpc/h2_unary_engine/#item-GrpcH2UnaryClient.callUnaryDetailed) сохраняет удалённый статус отдельно от ошибки транспорта |
+| Один запрос и один ответ | [`callUnaryDetailed`](/sdk/std/grpc/h2_unary_engine/#item-GrpcH2UnaryClient.callUnaryDetailed) сохраняет удалённый статус отдельно от ошибки транспорта |
 | Один запрос и много ответов | `openGrpcServerStream`, затем `next` до `Complete` |
 | Много запросов и один ответ | `openGrpcClientStream`, затем `send` и `finish` |
 | Оба направления открыты | `openGrpcBidiStream`, затем `send` и `next` независимо. После `halfClose` можно продолжить чтение |
 
-У [потокового клиента](/sdk/api/std/grpc/h2_stream_client/) крайний срок задаётся абсолютным числом монотонных **наносекунд**. Проверьте доступность модуля на целевой платформе. Для разбора байтов внутри сообщения см. [работу с полями Protobuf](/sdk/system/files/).
+У [потокового клиента](/sdk/std/grpc/h2_stream_client/) крайний срок задаётся абсолютным числом монотонных **наносекунд**. Проверьте доступность модуля на целевой платформе. Для разбора байтов внутри сообщения см. [работу с полями Protobuf](/sdk/system/files/).

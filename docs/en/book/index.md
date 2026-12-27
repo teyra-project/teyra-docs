@@ -13,7 +13,7 @@ Teyra comes with a compiler, a standard library and development tools. Start by 
 
 Save this as `hello.te`. Running `teyra run hello.te` prints `Hello, Teyra!`. In the next chapter, [add parameters and a return value](/en/book/basics/).
 
-**Which version do I need?** The book covers <code>{{ data.release }}</code> and <code>main {{ data.revision || 'local' }}</code>. In the [API reference](/en/sdk/api/), choose your SDK and platform to check a specific overload.
+**Which version do I need?** The book covers <code>{{ data.release }}</code> and <code>main {{ data.revision || 'local' }}</code>. In the [SDK](/en/sdk/), choose your SDK and platform to check a specific overload.
 
 ## Choose a project
 
@@ -27,6 +27,6 @@ Save this as `hello.te`. Running `teyra run hello.te` prints `Hello, Teyra!`. In
 
 ## Chapters
 
-Examples marked `main` require a build from source. Start with the shared examples if you installed Preview. For a particular function, open the [API reference](/en/sdk/api/) to see signatures, parameters, target availability and calls.
+Examples marked `main` require a build from source. Start with the shared examples if you installed Preview. For a particular function, open the [SDK](/en/sdk/) to see signatures, parameters, target availability and calls.
 
 <GuideDirectory kind="book" />

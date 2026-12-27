@@ -4,11 +4,11 @@ Consider an indexing service. A failed worker needs a restart. Clients need a li
 
 | Question | State owner |
 | --- | --- |
-| Is the local child running? | [`Supervisor`](/en/sdk/api/std/service/#item-Supervisor) |
-| Where is an instance of this version? | [`ServiceDiscovery`](/en/sdk/api/std/service/discovery/#item-ServiceDiscovery) |
-| Has the instance passed its checks? | [`HealthMonitor`](/en/sdk/api/std/service/discovery/health/#item-HealthMonitor) |
-| May we admit another call? | [`ServiceRuntime`](/en/sdk/api/std/service/runtime/#item-ServiceRuntime) |
-| What was the outcome before the connection dropped? | [`DurableJournal`](/en/sdk/api/std/service/durable/#item-DurableJournal) |
+| Is the local child running? | [`Supervisor`](/en/sdk/std/service/#item-Supervisor) |
+| Where is an instance of this version? | [`ServiceDiscovery`](/en/sdk/std/service/discovery/#item-ServiceDiscovery) |
+| Has the instance passed its checks? | [`HealthMonitor`](/en/sdk/std/service/discovery/health/#item-HealthMonitor) |
+| May we admit another call? | [`ServiceRuntime`](/en/sdk/std/service/runtime/#item-ServiceRuntime) |
+| What was the outcome before the connection dropped? | [`DurableJournal`](/en/sdk/std/service/durable/#item-DurableJournal) |
 
 ## Driving the supervisor clock
 
@@ -28,7 +28,7 @@ The application performs the network probe. `begin` issues tickets. Pass the mat
 
 <<< @/../examples/main/service-health-test.te{te}
 
-Before accepting work, call `admitUnix`, `admitPipe` or `admitMutualTls` with identity information verified by the transport. Once you obtain a [`ServiceLease`](/en/sdk/api/std/service/runtime/#item-ServiceLease), use `defer { lease.release(); }` to release it. During shutdown, `drain` prevents new admissions and `active` counts outstanding leases.
+Before accepting work, call `admitUnix`, `admitPipe` or `admitMutualTls` with identity information verified by the transport. Once you obtain a [`ServiceLease`](/en/sdk/std/service/runtime/#item-ServiceLease), use `defer { lease.release(); }` to release it. During shutdown, `drain` prevents new admissions and `active` counts outstanding leases.
 
 ## The client lost a reply
 
@@ -41,6 +41,6 @@ A command reserves stock. To keep the test small, one byte represents the remain
 3. Reopen the same file and retry the same command. `submitInbox` returns `Succeeded` and the earlier bytes. Skip the business operation on replay.
 4. `deadline` bounds processing and `retainUntil` defines how long the result is kept. After pruning, callers can no longer rely on that token.
 
-For changes to arbitrary SQL tables use [`finishBusiness`](/en/sdk/api/std/service/durable/#item-DurableJournal.finishBusiness) and `DurableUnitOfWork`. The transaction covers only work in the same journal. To send a notification, commit an outbox event with the result. A separate worker reads `nextOutbox`, delivers the event and calls `acknowledgeOutbox` after confirmation. A retry is possible between delivery and confirmation, so the receiver needs a stable event ID.
+For changes to arbitrary SQL tables use [`finishBusiness`](/en/sdk/std/service/durable/#item-DurableJournal.finishBusiness) and `DurableUnitOfWork`. The transaction covers only work in the same journal. To send a notification, commit an outbox event with the result. A separate worker reads `nextOutbox`, delivers the event and calls `acknowledgeOutbox` after confirmation. A retry is possible between delivery and confirmation, so the receiver needs a stable event ID.
 
 [RPC contracts](/en/sdk/network/rpc/) · [Job queues](/en/sdk/runtime/jobs/) · [Database drivers](/en/sdk/network/database/)

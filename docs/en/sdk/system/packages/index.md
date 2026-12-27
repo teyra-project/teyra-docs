@@ -6,7 +6,7 @@ This chapter covers replacing a desktop application package. For code running in
 
 ## Test policy without installing
 
-[StagedUpdate](/en/sdk/api/std/system/install/#item-StagedUpdate.make) models installation stages. `make` checks application identity, distribution mode, versions and manifest fields. On `main`, `1.0` and `1.0.0` compare equal. An update must advance the version.
+[StagedUpdate](/en/sdk/std/system/install/#item-StagedUpdate.make) models installation stages. `make` checks application identity, distribution mode, versions and manifest fields. On `main`, `1.0` and `1.0.0` compare equal. An update must advance the version.
 
 <<< @/../examples/main/package-rollback-test.te{te}
 
@@ -14,7 +14,7 @@ Here `true` and `false` simulate host replies. A rejected signature leaves the p
 
 ## Prepare the download
 
-This `main` example connects native operations to create a [SystemUpdatePipeline](/en/sdk/api/std/system/install/platform/#item-systemUpdatePipeline). The host supplies trust policy, paths and release details. Use CMS or OpenPGP for a detached signature. Use [verifyNativeSignedPackage](/en/sdk/api/std/system/install/native/#item-verifyNativeSignedPackage) for packages with embedded signatures.
+This `main` example connects native operations to create a [SystemUpdatePipeline](/en/sdk/std/system/install/platform/#item-systemUpdatePipeline). The host supplies trust policy, paths and release details. Use CMS or OpenPGP for a detached signature. Use [verifyNativeSignedPackage](/en/sdk/std/system/install/native/#item-verifyNativeSignedPackage) for packages with embedded signatures.
 
 <<< @/../examples/main/install-package.te{te}
 
@@ -32,6 +32,6 @@ Call `run()` once off the UI thread. On `main` the installer gets the path from 
 | `Committed` | Retains a token for the installed version. | Test startup. If a rollback slot exists, call `rollback()` on failure. |
 | `RolledBack` | The installer confirmed restoration of the previous version. | Check the restored build. |
 
-Keep the object until you have made a decision. [removeArtifact](/en/sdk/api/std/system/install/platform/#item-SystemUpdatePipeline.removeArtifact) removes staged data, including the native installer’s backup. After successful removal, a repeat call returns `false`. This object can no longer roll back the update. The application manages the original download at `artifactPath`.
+Keep the object until you have made a decision. [removeArtifact](/en/sdk/std/system/install/platform/#item-SystemUpdatePipeline.removeArtifact) removes staged data, including the native installer’s backup. After successful removal, a repeat call returns `false`. This object can no longer roll back the update. The application manages the original download at `artifactPath`.
 
 The pipeline holds process-local state. If the installer restarts the application itself, persist the trial launch and recovery decision separately.

@@ -13,7 +13,7 @@ On `main` the initial launch below exceeds a 256-byte budget. One hundred `日` 
 
 <<< @/../examples/main/widget-retry-test.te{te}
 
-[ExtensionProcess](/en/sdk/api/std/system/extensions/#item-extensionProcess) keeps local state. Actions advance the revision too, so derive the next revision from the latest `state()`. Save the result of `widgetTimelineJson` for the host. It contains the widget ID, time, revision and row values. Specify action handlers and accessibility labels separately in the widget definition.
+[ExtensionProcess](/en/sdk/std/system/extensions/#item-extensionProcess) keeps local state. Actions advance the revision too, so derive the next revision from the latest `state()`. Save the result of `widgetTimelineJson` for the host. It contains the widget ID, time, revision and row values. Specify action handlers and accessibility labels separately in the widget definition.
 
 ## Deliver a tap
 
@@ -27,9 +27,9 @@ A successful `Result` can carry `Rejected`. Inspect `outcome` first. On `ColdSta
 
 | Task | API and host responsibilities |
 | --- | --- |
-| Prepare a package | [nativeWidgetTarget](/en/sdk/api/std/system/extensions/platform/#item-nativeWidgetTarget) generates a target descriptor. The host handles installation, signing and launch. |
-| Share data | [appGroupStore](/en/sdk/api/std/system/extensions/host/#item-appGroupStore) models data exchange in memory. For an installed application use `nativeAppGroupWrite` and `nativeAppGroupRead`. |
-| Refresh an Apple widget | [nativeWidgetReload](/en/sdk/api/std/system/extensions/platform/#item-nativeWidgetReload) posts a Darwin notification. An extension handler must request the refresh. |
-| Generate Android rows | [remoteViewsDocument](/en/sdk/api/std/system/extensions/host/#item-remoteViewsDocument) builds XML with text rows. Connect the application provider for publication. |
+| Prepare a package | [nativeWidgetTarget](/en/sdk/std/system/extensions/platform/#item-nativeWidgetTarget) generates a target descriptor. The host handles installation, signing and launch. |
+| Share data | [appGroupStore](/en/sdk/std/system/extensions/host/#item-appGroupStore) models data exchange in memory. For an installed application use `nativeAppGroupWrite` and `nativeAppGroupRead`. |
+| Refresh an Apple widget | [nativeWidgetReload](/en/sdk/std/system/extensions/platform/#item-nativeWidgetReload) posts a Darwin notification. An extension handler must request the refresh. |
+| Generate Android rows | [remoteViewsDocument](/en/sdk/std/system/extensions/host/#item-remoteViewsDocument) builds XML with text rows. Connect the application provider for publication. |
 
-`close()` ends the local session. Create a fresh instance for a new session. Check [host capabilities](/en/sdk/api/std/system/extensions/host/#item-extensionHostSupport) before choosing a packaging path.
+`close()` ends the local session. Create a fresh instance for a new session. Check [host capabilities](/en/sdk/std/system/extensions/host/#item-extensionHostSupport) before choosing a packaging path.

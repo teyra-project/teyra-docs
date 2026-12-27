@@ -1,14 +1,14 @@
 # Выбор даты и времени
 
-**Ветка `main`.** Для даты приезда нужен [`PlainDate`](/sdk/api/std/time/#item-PlainDate). Для времени открытия в местных часах подходит `PlainTime`. Для напоминания, которое должно сработать в конкретный момент, сохраните `Instant` и пояс. Подробности в [разделе о времени](/sdk/system/time/).
+**Ветка `main`.** Для даты приезда нужен [`PlainDate`](/sdk/std/time/#item-PlainDate). Для времени открытия в местных часах подходит `PlainTime`. Для напоминания, которое должно сработать в конкретный момент, сохраните `Instant` и пояс. Подробности в [разделе о времени](/sdk/system/time/).
 
 ## Ограничьте даты бронирования
 
-Создайте [`datePickerState`](/sdk/api/std/ui/kit/date_picker/#item-datePickerState) один раз на форму. Передайте состояние в `DatePicker` и читайте выбор из `calendar.value`. `minimum` и `maximum` включаются в доступный диапазон. В этом примере доступны и 28 февраля, и 1 марта, и високосный день между ними.
+Создайте [`datePickerState`](/sdk/std/ui/kit/date_picker/#item-datePickerState) один раз на форму. Передайте состояние в `DatePicker` и читайте выбор из `calendar.value`. `minimum` и `maximum` включаются в доступный диапазон. В этом примере доступны и 28 февраля, и 1 марта, и високосный день между ними.
 
 <<< @/../examples/main/booking-date-test.te{te}
 
-Сохраните файл как `booking-test.te` и выполните `teyra test booking-test.te`. Повторный выбор той же даты возвращает `Ok(false)`. Выбор за пределами диапазона даёт `Err`. `clear()` убирает выбор. Для смены языка календаря используйте [`localized`](/sdk/api/std/ui/kit/date_picker/#item-DatePickerState.localized). Выбор и положение календаря сохранятся.
+Сохраните файл как `booking-test.te` и выполните `teyra test booking-test.te`. Повторный выбор той же даты возвращает `Ok(false)`. Выбор за пределами диапазона даёт `Err`. `clear()` убирает выбор. Для смены языка календаря используйте [`localized`](/sdk/std/ui/kit/date_picker/#item-DatePickerState.localized). Выбор и положение календаря сохранятся.
 
 ## Сохраните точность исходного времени
 
@@ -16,6 +16,6 @@
 
 ## Обработайте перевод часов
 
-[`dateTimePickerState`](/sdk/api/std/ui/kit/date_picker/#item-dateTimePickerState) хранит исходный момент до изменения выбора. После редактирования вызовите [`instant()`](/sdk/api/std/ui/kit/date_picker/#item-DateTimePickerState.instant). При пропуске локального времени вернётся `DATE_TIME_GAP`. Предложите выбрать другое время. Если час встречается дважды, перегрузка с `afterMillis` помогает выбрать более позднее вхождение. Проверяйте итоговый момент по ограничениям бронирования отдельно.
+[`dateTimePickerState`](/sdk/std/ui/kit/date_picker/#item-dateTimePickerState) хранит исходный момент до изменения выбора. После редактирования вызовите [`instant()`](/sdk/std/ui/kit/date_picker/#item-DateTimePickerState.instant). При пропуске локального времени вернётся `DATE_TIME_GAP`. Предложите выбрать другое время. Если час встречается дважды, перегрузка с `afterMillis` помогает выбрать более позднее вхождение. Проверяйте итоговый момент по ограничениям бронирования отдельно.
 
-[`DatePicker.build`](/sdk/api/std/ui/kit/date_picker/#item-DatePicker.build) возвращает причину ошибки построения. При отладке пустого календаря начните с этого метода.
+[`DatePicker.build`](/sdk/std/ui/kit/date_picker/#item-DatePicker.build) возвращает причину ошибки построения. При отладке пустого календаря начните с этого метода.

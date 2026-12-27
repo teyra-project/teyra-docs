@@ -8,7 +8,7 @@
 
 For multiple sources, define merge order and validate the resulting document. Modules including `std/data/toml`, `std/data/ini`, `std/data/yaml`, `std/data/csv`, `std/data/xml`, `std/data/cbor`, and `std/data/messagepack` describe individual formats and their limits.
 
-[std/config API](/en/sdk/api/std/config/) · [Data and formats](/en/sdk/api/#group-data)
+[std/config API](/en/sdk/std/config/) · [Data and formats](/en/sdk/std/data/)
 
 ## Resolve precedence for a port
 
@@ -16,7 +16,7 @@ A single TOML document can contain both a literal `"web.port"` key and a `port` 
 
 <<< @/../examples/config-layers-test.te{te}
 
-The table's port changes from 80 to 8080. The test gets `APP_PORT` from an explicit array so it runs independently of the host environment. An application can build that snapshot using `readProcessEnvironment` or the [`.env` parser](/en/sdk/api/std/config/dotenv/). Text such as `$NAME` stays literal in that file.
+The table's port changes from 80 to 8080. The test gets `APP_PORT` from an explicit array so it runs independently of the host environment. An application can build that snapshot using `readProcessEnvironment` or the [`.env` parser](/en/sdk/std/config/dotenv/). Text such as `$NAME` stays literal in that file.
 
 Before starting the server, use `validate` to check required keys and types, then check the port range in application code. For a diagnostic view, pass **key names** to `redacted`. Here `token` hides the nested value while the original document stays available to the app.
 

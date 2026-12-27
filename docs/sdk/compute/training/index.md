@@ -1,6 +1,6 @@
 # Пакеты данных и обучение
 
-После перезапуска важно продолжить с нужного примера и с той же инерцией оптимизатора. [`std/ml/workflow`](/sdk/api/std/ml/workflow/) сохраняет веса, скорость их изменения, счётчик шагов, позицию в эпохе и масштаб градиента одной операцией.
+После перезапуска важно продолжить с нужного примера и с той же инерцией оптимизатора. [`std/ml/workflow`](/sdk/std/ml/workflow/) сохраняет веса, скорость их изменения, счётчик шагов, позицию в эпохе и масштаб градиента одной операцией.
 
 ## Продолжить с третьего примера
 
@@ -18,8 +18,8 @@
 
 | Задача | Достаточно сохранить |
 | --- | --- |
-| Повторить порядок выборки | [`BatchCursor.snapshot`](/sdk/api/std/ml/batch/#item-BatchCursor.snapshot) и исходную конфигурацию |
-| Загрузить веса и инерцию отдельно | [`saveSgdCheckpoint`](/sdk/api/std/ml/train/#item-saveSgdCheckpoint) |
-| Продолжить эпоху с масштабированием | [`saveTrainingCheckpoint`](/sdk/api/std/ml/workflow/#item-saveTrainingCheckpoint) и ту же `BatchConfig` |
+| Повторить порядок выборки | [`BatchCursor.snapshot`](/sdk/std/ml/batch/#item-BatchCursor.snapshot) и исходную конфигурацию |
+| Загрузить веса и инерцию отдельно | [`saveSgdCheckpoint`](/sdk/std/ml/train/#item-saveSgdCheckpoint) |
+| Продолжить эпоху с масштабированием | [`saveTrainingCheckpoint`](/sdk/std/ml/workflow/#item-saveTrainingCheckpoint) и ту же `BatchConfig` |
 
 Курсор хранит индексы. Сохраните сам набор данных и его версию отдельно. `restoreBatchCursor` сверяет размер, перемешивание, `seed` и эпоху, но замена строки при неизменной длине набора останется незаметной. В примере `dropLast: false` сохраняет неполный пакет `[4]`.

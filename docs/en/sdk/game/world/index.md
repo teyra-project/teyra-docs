@@ -1,6 +1,6 @@
 # Entities and geometry
 
-In [`std/game/ecs`](/en/sdk/api/std/game/ecs/) the world owns entity lifetimes. Each `ComponentStore<T>` holds one kind of data, so you can update health independently of position.
+In [`std/game/ecs`](/en/sdk/std/game/ecs/) the world owns entity lifetimes. Each `ComponentStore<T>` holds one kind of data, so you can update health independently of position.
 
 ## Remove entities after traversal
 
@@ -10,11 +10,11 @@ Register health as an integer component. The query `world.query(required, option
 
 Here `0` means death. A missing value is handled separately. `commands.destroy` queues work. Storage changes when `apply` runs. A new player can reuse an index with a different generation. Keep the whole entity ID.
 
-**Queue failure.** [`apply`](/en/sdk/api/std/game/ecs/#item-CommandBuffer.apply) executes commands in order and returns the entities it created. A failure leaves earlier changes in place. The failing command and everything after it remain queued. Enqueuing the whole batch again can create duplicates.
+**Queue failure.** [`apply`](/en/sdk/std/game/ecs/#item-CommandBuffer.apply) executes commands in order and returns the entities it created. A failure leaves earlier changes in place. The failing command and everything after it remain queued. Enqueuing the whole batch again can create duplicates.
 
 ## Ray intersection
 
-In [`std/game/math`](/en/sdk/api/std/game/math/) a hit lies at `origin + direction * t`. The direction below has length 2. The ray travels 8 units at `t = 4`. To compare distances along different rays, normalize their directions or measure the distance to each hit point.
+In [`std/game/math`](/en/sdk/std/game/math/) a hit lies at `origin + direction * t`. The direction below has length 2. The ray travels 8 units at `t = 4`. To compare distances along different rays, normalize their directions or measure the distance to each hit point.
 
 <<< @/../examples/game-ray-test.te{te}
 

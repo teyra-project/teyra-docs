@@ -8,15 +8,15 @@
 
 | Что воспроизводит приложение | Откуда читать данные | Как закончить работу |
 | --- | --- | --- |
-| Сжатый аудиоклип до 8 МиБ | Откройте [`AudioPlayback`](/sdk/api/std/media/audio/player/#item-openAudioPlayback) на потоке интерфейса. [`snapshot()`](/sdk/api/std/media/audio/player/#item-AudioPlayback.snapshot) возвращает `Result<AudioPlaybackSnapshot, string>` | Вызовите `close()` и обработайте ошибку, даже если шла подготовка |
-| Встроенное видео в `main` | После [`openVideoFile`](/sdk/api/std/media/video/player/#item-openVideoFile) покажите плеер в интерфейсе. [`snapshot()`](/sdk/api/std/media/video/player/#item-VideoPlayer.snapshot) возвращает `VideoStatus` с последней измеренной позицией | Снятие смонтированного плеера закрывает его. Если показ не состоялся, вызовите `close()` самостоятельно |
-| Декодированные кадры и собственный звуковой вывод | [`VideoClock.position`](/sdk/api/std/media/video/clock/#item-VideoClock.position) даёт время видеоряда по монотонному времени хоста | Остановите подачу данных и закройте [звуковой вывод](/sdk/media/audio/) |
+| Сжатый аудиоклип до 8 МиБ | Откройте [`AudioPlayback`](/sdk/std/media/audio/player/#item-openAudioPlayback) на потоке интерфейса. [`snapshot()`](/sdk/std/media/audio/player/#item-AudioPlayback.snapshot) возвращает `Result<AudioPlaybackSnapshot, string>` | Вызовите `close()` и обработайте ошибку, даже если шла подготовка |
+| Встроенное видео в `main` | После [`openVideoFile`](/sdk/std/media/video/player/#item-openVideoFile) покажите плеер в интерфейсе. [`snapshot()`](/sdk/std/media/video/player/#item-VideoPlayer.snapshot) возвращает `VideoStatus` с последней измеренной позицией | Снятие смонтированного плеера закрывает его. Если показ не состоялся, вызовите `close()` самостоятельно |
+| Декодированные кадры и собственный звуковой вывод | [`VideoClock.position`](/sdk/std/media/video/clock/#item-VideoClock.position) даёт время видеоряда по монотонному времени хоста | Остановите подачу данных и закройте [звуковой вывод](/sdk/media/audio/) |
 
-У готовых плееров `positionMillis` и `durationMillis` имеют тип `int`. [`MediaSessionController`](/sdk/api/std/system/media_session/#item-mediaSessionController) принимает миллисекунды типа `i64`. У видеочасов обе отметки в микросекундах. Для перевода сначала расширьте тип, затем умножьте, например `i64(positionMillis) * i64(1000)`.
+У готовых плееров `positionMillis` и `durationMillis` имеют тип `int`. [`MediaSessionController`](/sdk/std/system/media_session/#item-mediaSessionController) принимает миллисекунды типа `i64`. У видеочасов обе отметки в микросекундах. Для перевода сначала расширьте тип, затем умножьте, например `i64(positionMillis) * i64(1000)`.
 
 ### Свяжите видео с услышанным звуком
 
-Предположим, что драйвер подтвердил вывод отсчёта записи с позиции 1 250 мс в момент 8 000 000 мкс по часам хоста. Тест передаёт эту пару [`anchorAudio`](/sdk/api/std/media/video/clock/#item-VideoClock.anchorAudio).
+Предположим, что драйвер подтвердил вывод отсчёта записи с позиции 1 250 мс в момент 8 000 000 мкс по часам хоста. Тест передаёт эту пару [`anchorAudio`](/sdk/std/media/video/clock/#item-VideoClock.anchorAudio).
 
 <<< @/../examples/playback-lesson-sync-test.te{te}
 
@@ -34,7 +34,7 @@ teyra test playback-lesson-sync-test.te --memory-check --jobs 1
 
 <<< @/../examples/playback-test.te{te}
 
-После `seek(45000)` и `pause()` позиция равна 45 000 мс. Вызов `stop()` сбрасывает её в ноль. Контроллер хранит последний принятый снимок. Он не декодирует файл и не увеличивает позицию по таймеру. В приложении берите новую отметку у плеера и публикуйте её через [`seek`](/sdk/api/std/system/media_session/#item-MediaSessionController.seek). Для смены записи передавайте метаданные вместе с начальной позицией в [`updateMetadata`](/sdk/api/std/system/media_session/#item-MediaSessionController.updateMetadata).
+После `seek(45000)` и `pause()` позиция равна 45 000 мс. Вызов `stop()` сбрасывает её в ноль. Контроллер хранит последний принятый снимок. Он не декодирует файл и не увеличивает позицию по таймеру. В приложении берите новую отметку у плеера и публикуйте её через [`seek`](/sdk/std/system/media_session/#item-MediaSessionController.seek). Для смены записи передавайте метаданные вместе с начальной позицией в [`updateMetadata`](/sdk/std/system/media_session/#item-MediaSessionController.updateMetadata).
 
 ### Если система отклонила обновление
 
@@ -46,7 +46,7 @@ teyra test playback-lesson-sync-test.te --memory-check --jobs 1
 
 ## Доставьте команду и проверьте ответ
 
-[`mediaRemoteSurface`](/sdk/api/std/system/media_session/platform/#item-mediaRemoteSurface) связывает контроллер, адаптер кнопок и от одной до семи разных команд. У тестового адаптера `install` возвращает регистрационный номер `1`. Системные события подадим вручную через [`route`](/sdk/api/std/system/media_session/platform/#item-MediaRemoteSurface.route). Подписку создадим до первого события и освободим вместе с её областью.
+[`mediaRemoteSurface`](/sdk/std/system/media_session/platform/#item-mediaRemoteSurface) связывает контроллер, адаптер кнопок и от одной до семи разных команд. У тестового адаптера `install` возвращает регистрационный номер `1`. Системные события подадим вручную через [`route`](/sdk/std/system/media_session/platform/#item-MediaRemoteSurface.route). Подписку создадим до первого события и освободим вместе с её областью.
 
 <<< @/../examples/playback-lesson-remote-test.te{te}
 
@@ -54,7 +54,7 @@ teyra test playback-lesson-sync-test.te --memory-check --jobs 1
 teyra test playback-lesson-remote-test.te --memory-check --jobs 1
 ~~~
 
-У события два времени типа `i64`. Поле `receivedAtMillis` задаёт порядок поступления, а `seekMillis` задаёт абсолютное место записи. Все пять вызовов `route` завершаются с `Ok`. Массив из [`events()`](/sdk/api/std/system/media_session/platform/#item-MediaRemoteSurface.events) показывает, какие действия принял контроллер.
+У события два времени типа `i64`. Поле `receivedAtMillis` задаёт порядок поступления, а `seekMillis` задаёт абсолютное место записи. Все пять вызовов `route` завершаются с `Ok`. Массив из [`events()`](/sdk/std/system/media_session/platform/#item-MediaRemoteSurface.events) показывает, какие действия принял контроллер.
 
 | Время события | Команда | `accepted` | Результат |
 | ---: | --- | --- | --- |
@@ -64,13 +64,13 @@ teyra test playback-lesson-remote-test.te --memory-check --jobs 1
 | 12 | `Seek(91000)` | `false` | Позиция за пределами 90 секунд |
 | 13 | `Next` | `true` | Запись по-прежнему называется `Walk`. Следующий элемент выбирает приложение |
 
-Обработчик кнопки проверяет `outcome.accepted`. При отказе покажите `reason`. При успехе согласуйте команду с движком. Например, для `Seek` возьмите `positionMillis` из `outcome.snapshot`, преобразуйте в `int` и передайте позицию в [`AudioPlayback.seek`](/sdk/api/std/media/audio/player/#item-AudioPlayback.seek) или [`VideoPlayer.seek`](/sdk/api/std/media/video/player/#item-VideoPlayer.seek) и проверьте фактическую позицию после перехода. Если плеер отказал, исправьте показания панели по его состоянию. После закрытия поверхности сам `route` возвращает `Err`.
+Обработчик кнопки проверяет `outcome.accepted`. При отказе покажите `reason`. При успехе согласуйте команду с движком. Например, для `Seek` возьмите `positionMillis` из `outcome.snapshot`, преобразуйте в `int` и передайте позицию в [`AudioPlayback.seek`](/sdk/std/media/audio/player/#item-AudioPlayback.seek) или [`VideoPlayer.seek`](/sdk/std/media/video/player/#item-VideoPlayer.seek) и проверьте фактическую позицию после перехода. Если плеер отказал, исправьте показания панели по его состоянию. После закрытия поверхности сам `route` возвращает `Err`.
 
 **Проверьте версию.** Сразу после `Next` в `main` метод `surface.lastError()` возвращает `null`. В `v0.106.0-preview.6` остаётся ошибка предыдущей перемотки. Для решения о текущей команде в обеих версиях используйте её событие.
 
 ## Что делать при отключении наушников
 
-[`applyAudioRouteChange`](/sdk/api/std/system/media_session/#item-applyAudioRouteChange) сравнивает идентификаторы выходов по умолчанию. В тесте один и тот же переход с наушников на встроенный динамик происходит при воспроизведении и на паузе.
+[`applyAudioRouteChange`](/sdk/std/system/media_session/#item-applyAudioRouteChange) сравнивает идентификаторы выходов по умолчанию. В тесте один и тот же переход с наушников на встроенный динамик происходит при воспроизведении и на паузе.
 
 <<< @/../examples/playback-lesson-route-test.te{te}
 
@@ -98,19 +98,19 @@ teyra check playback-lesson-linux.te --target x86_64-unknown-linux6.1-gnu
 teyra run playback-lesson-linux.te -- --serve
 ~~~
 
-1. [`linuxMediaPublisher`](/sdk/api/std/system/media_session/linux/#item-linuxMediaPublisher) получает имя на шине. Передайте то же имя в [`linuxMediaRemoteBackend`](/sdk/api/std/system/media_session/linux/#item-linuxMediaRemoteBackend). Первое состояние публикует `session.pause()`.
-2. Вызывайте [`linuxMediaPump`](/sdk/api/std/system/media_session/linux/#item-linuxMediaPump) в потоке владельца. За вызов обрабатывается до 16 сообщений, включая запросы свойств. Возвращаемое число показывает объём обработанных сообщений. После непустого прохода пример печатает позицию в миллисекундах. Ошибки обработки отдельных запросов проверяются через `linuxMediaRemoteLastError()`.
+1. [`linuxMediaPublisher`](/sdk/std/system/media_session/linux/#item-linuxMediaPublisher) получает имя на шине. Передайте то же имя в [`linuxMediaRemoteBackend`](/sdk/std/system/media_session/linux/#item-linuxMediaRemoteBackend). Первое состояние публикует `session.pause()`.
+2. Вызывайте [`linuxMediaPump`](/sdk/std/system/media_session/linux/#item-linuxMediaPump) в потоке владельца. За вызов обрабатывается до 16 сообщений, включая запросы свойств. Возвращаемое число показывает объём обработанных сообщений. После непустого прохода пример печатает позицию в миллисекундах. Ошибки обработки отдельных запросов проверяются через `linuxMediaRemoteLastError()`.
 3. У MPRIS команда `Seek` задаёт **смещение в микросекундах**. При позиции 45 000 мс смещение `2000000` даёт `seekMillis = 47000`. Для абсолютной команды `SetPosition` нужны путь текущего трека и отметка в микросекундах. Адаптер игнорирует устаревший путь и отметку вне записи.
 4. Пример делает 200 проходов с паузами по 50 мс. После цикла он снимает регистрацию через `surface.close()`, очищает публикацию через `session.close()` и вызывает `linuxMediaClose()` из `defer`. Последний вызов освобождает общее имя процесса. Для повторного открытия создайте новые адаптеры.
 
-У [адаптера Linux](/sdk/api/std/system/media_session/linux/) может быть только один активный обработчик кнопок. В `main` метод `configure` сначала устанавливает новую регистрацию, пока прежняя ещё действует. На Linux при смене набора команд закройте прежнюю поверхность, создайте новую на том же сеансе и восстановите подписку. При ошибке снятия регистрации в `main` можно повторить `close()`. В Preview 6 функция `linuxMediaClose` отсутствует.
+У [адаптера Linux](/sdk/std/system/media_session/linux/) может быть только один активный обработчик кнопок. В `main` метод `configure` сначала устанавливает новую регистрацию, пока прежняя ещё действует. На Linux при смене набора команд закройте прежнюю поверхность, создайте новую на том же сеансе и восстановите подписку. При ошибке снятия регистрации в `main` можно повторить `close()`. В Preview 6 функция `linuxMediaClose` отсутствует.
 
 ## Другие платформы
 
 | Платформа | Как поступают команды |
 | --- | --- |
-| [macOS](/sdk/api/std/system/media_session/macos/) и [iOS](/sdk/api/std/system/media_session/ios/) | Через MPRemoteCommandCenter. На iOS создавайте наблюдателей аудиосеанса в главном потоке |
-| [Android](/sdk/api/std/system/media_session/android/) | Вызывайте `androidMediaPump` для событий MediaSession |
-| [Windows](/sdk/api/std/system/media_session/windows/) | Вызывайте `windowsMediaPump` для событий SMTC |
+| [macOS](/sdk/std/system/media_session/macos/) и [iOS](/sdk/std/system/media_session/ios/) | Через MPRemoteCommandCenter. На iOS создавайте наблюдателей аудиосеанса в главном потоке |
+| [Android](/sdk/std/system/media_session/android/) | Вызывайте `androidMediaPump` для событий MediaSession |
+| [Windows](/sdk/std/system/media_session/windows/) | Вызывайте `windowsMediaPump` для событий SMTC |
 
 На Android, Linux и Windows адаптеры системных кнопок возвращают ошибку при создании наблюдателей прерываний и маршрутов. Подключите отдельный источник таких событий. Перед выпуском проверьте на устройстве паузу с заблокированного экрана, смену выхода и повторный запуск плеера после закрытия.

@@ -20,7 +20,7 @@ Run this command from the directory containing `src`.
 teyra run src/main.te
 ~~~
 
-The program prints `Hello, Teyra!`. The path `./message` starts in the directory of **the importing file**. The path `std/io` selects an [SDK module](/en/sdk/api/std/io/#item-print).
+The program prints `Hello, Teyra!`. The path `./message` starts in the directory of **the importing file**. The path `std/io` selects an [SDK module](/en/sdk/std/io/#item-print).
 
 ## Give several files one public entry point
 
@@ -94,7 +94,7 @@ On Windows, use `-o notice.exe` and run `.\notice.exe`. The output is `Embedded 
 | Import mode | Value type | Example |
 | --- | --- | --- |
 | `"text"` | `string` | UTF-8 help text |
-| `"json"` | [`Json`](/en/sdk/api/std/json/#item-Json) | Initial settings |
+| `"json"` | [`Json`](/en/sdk/std/json/#item-Json) | Initial settings |
 | `"bytes"` | `u8[]` | Image bytes |
 
 Each mode has a **1 MiB limit per file**. Keep assets inside the source tree. Embedded content ships with the program, so keep passwords and tokens out of it. For data that changes after installation, use [file I/O](/en/sdk/system/files/).

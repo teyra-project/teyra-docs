@@ -16,7 +16,7 @@ This test needs OpenSSL with scrypt support. `hashPassword` generates a salt and
 
 <<< @/../examples/providers/password-record-test.te{te}
 
-`Ok(false)` indicates a mismatch. Handle encoding and provider errors through `Err`. If `needsRehash` is true after successful authentication, create a record under the current policy and replace the old one. [Argon2id](/en/sdk/api/std/auth/password/#item-argon2idPolicy) requires a provider that implements it. Compare memory and time costs with your deployment constraints and [RFC 9106](https://www.rfc-editor.org/rfc/rfc9106.html#section-4).
+`Ok(false)` indicates a mismatch. Handle encoding and provider errors through `Err`. If `needsRehash` is true after successful authentication, create a record under the current policy and replace the old one. [Argon2id](/en/sdk/std/auth/password/#item-argon2idPolicy) requires a provider that implements it. Compare memory and time costs with your deployment constraints and [RFC 9106](https://www.rfc-editor.org/rfc/rfc9106.html#section-4).
 
 ## Sign in with an external provider
 
@@ -24,9 +24,9 @@ For one sign-in the client generates a random state and a PKCE pair. The challen
 
 <<< @/../examples/oauth-callback-test.te{te}
 
-`parseAuthorizationRedirect` extracts parameters. `validateAuthorizationResponse` binds them to the expected sign-in. Pass the code to [`exchangeAuthorizationCode`](/en/sdk/api/std/auth/oauth2/#item-exchangeAuthorizationCode) only after these checks. Tie state to a specific attempt and discard it after use. See [RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html#section-2.1) for PKCE and redirect URI requirements.
+`parseAuthorizationRedirect` extracts parameters. `validateAuthorizationResponse` binds them to the expected sign-in. Pass the code to [`exchangeAuthorizationCode`](/en/sdk/std/auth/oauth2/#item-exchangeAuthorizationCode) only after these checks. Tie state to a specific attempt and discard it after use. See [RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html#section-2.1) for PKCE and redirect URI requirements.
 
-For OpenID Connect, call [`fetchDiscovery`](/en/sdk/api/std/auth/oidc/#item-fetchDiscovery) for a trusted provider, check the issuer and fetch its JWKS. `storeJwksCache` returns a **new** snapshot. Supply it to `verifyIdTokenWithCache` along with the verifier, time and client expectations. The application refreshes stale snapshots.
+For OpenID Connect, call [`fetchDiscovery`](/en/sdk/std/auth/oidc/#item-fetchDiscovery) for a trusted provider, check the issuer and fetch its JWKS. `storeJwksCache` returns a **new** snapshot. Supply it to `verifyIdTokenWithCache` along with the verifier, time and client expectations. The application refreshes stale snapshots.
 
 ## Verify a signed token
 
@@ -38,7 +38,7 @@ There is one token and one key. Verification succeeds at second 119. On reaching
 
 ## Prevent reuse of a one-time code
 
-With 30-second steps, 90,000 ms maps to counter 3. The test submits a correct string twice. The [second verification](/en/sdk/api/std/security/otp/#item-verifyTotpWithClockAndReplay) recognizes the code but returns `valid = false`.
+With 30-second steps, 90,000 ms maps to counter 3. The test submits a correct string twice. The [second verification](/en/sdk/std/security/otp/#item-verifyTotpWithClockAndReplay) recognizes the code but returns `valid = false`.
 
 <<< @/../examples/totp-window-test.te{te}
 
@@ -50,4 +50,4 @@ This test deliberately uses intervals of a few nanoseconds. `get` reads the reco
 
 <<< @/../examples/session-rotation-test.te{te}
 
-For signed cookies with server-side revocation use `createSigned`, `openSigned` and `rotateSigned`. On sign-out revoke the record and send [`renderClearCookie`](/en/sdk/api/std/auth/session/#item-renderClearCookie) in a `Set-Cookie` header. For a token without server state see [HTTP and sessions](/en/sdk/network/http/).
+For signed cookies with server-side revocation use `createSigned`, `openSigned` and `rotateSigned`. On sign-out revoke the record and send [`renderClearCookie`](/en/sdk/std/auth/session/#item-renderClearCookie) in a `Set-Cookie` header. For a token without server state see [HTTP and sessions](/en/sdk/network/http/).

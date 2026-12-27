@@ -57,7 +57,7 @@ Running `teyra run generated-items.te` prints `42`. The module-level invocation 
 
 Change the last two arguments to `type(string), "ready"`. The method now returns the string `ready`. Restore only the type `int` and check the file. The error `field default has an incompatible type` points to the incompatible initializer.
 
-If only the payload type varies, consider a [generic struct](/en/book/programmable-types/). For a series of similar records with copying methods, `std/records` already provides [`record!`](/en/sdk/api/std/records/#item-record).
+If only the payload type varies, consider a [generic struct](/en/book/programmable-types/). For a series of similar records with copying methods, `std/records` already provides [`record!`](/en/sdk/std/records/#item-record).
 
 ## 4. Connect a struct to JSON
 
@@ -65,7 +65,7 @@ For typed JSON, Teyra provides the `@derive(Schema)` attribute. In `schema-codec
 
 <<< @/../examples/schema-codecs.te{te}
 
-Running `teyra run schema-codecs.te` prints `Ada`. The call [`schemaOf<Profile>()`](/en/sdk/api/std/schema/#item-schemaOf) produces a `Schema<Profile>`. Its [`parse`](/en/sdk/api/std/schema/#item-Schema.parse) method returns `Result<Profile, SchemaError>`. The application receives a populated record or a reason for the failure.
+Running `teyra run schema-codecs.te` prints `Ada`. The call [`schemaOf<Profile>()`](/en/sdk/std/schema/#item-schemaOf) produces a `Schema<Profile>`. Its [`parse`](/en/sdk/std/schema/#item-Schema.parse) method returns `Result<Profile, SchemaError>`. The application receives a populated record or a reason for the failure.
 
 Now define what happens when values are missing. Save the extended example separately as `workshop-schema-test.te` because it declares its own version of `Profile`.
 
@@ -77,6 +77,6 @@ teyra test workshop-schema-test.te --memory-check
 
 Both tests should pass. The `@optional` attribute allows the `note` key to be omitted, and its type `string | null` permits the resulting `null`. The field `visits` gets its explicit default of zero. A value for `name` is required. Given `{}`, the `MissingField` error points to `/display_name`, the key in the input data.
 
-**Practice.** In the second test, replace the empty JSON object with `{"name":"Ada"}`, keeping the quotes escaped in the Teyra string. Expect `SchemaErrorKind.UnknownField` and the path `/name`. Use the [error fields](/en/sdk/api/std/schema/#item-SchemaError) and [result handling](/en/book/errors/) to respond in an application.
+**Practice.** In the second test, replace the empty JSON object with `{"name":"Ada"}`, keeping the quotes escaped in the Teyra string. Expect `SchemaErrorKind.UnknownField` and the path `/name`. Use the [error fields](/en/sdk/std/schema/#item-SchemaError) and [result handling](/en/book/errors/) to respond in an application.
 
 See [JSON and schemas](/en/sdk/system/json/) for the differences between omitted keys, explicit `null` values, and partial updates.

@@ -11,13 +11,13 @@ A user can mute the microphone while a packet is waiting to be sent. Keep the wi
 - `push` takes the generation, first frame position and a complete block. The next block starts at 960 here. If the queue is full, retry with the same position.
 - `take` returns `Ok(null)` until a complete window accumulates. The application controls the polling interval.
 - `setMuted(true)` silences the queue while keeping time. New samples become silence. Every mute change advances the epoch. The application still owns any array it already received and must discard it itself.
-- On a device change pass a newer generation to [`replaceSource`](/en/sdk/api/std/webrtc/pcm/#item-RtcPcmFramer.replaceSource). If the driver provides `PcmCaptureChunk`, [`RtcCapturePcmFramer`](/en/sdk/api/std/webrtc/capture_pcm/) retains the clock quality information.
+- On a device change pass a newer generation to [`replaceSource`](/en/sdk/std/webrtc/pcm/#item-RtcPcmFramer.replaceSource). If the driver provides `PcmCaptureChunk`, [`RtcCapturePcmFramer`](/en/sdk/std/webrtc/capture_pcm/) retains the clock quality information.
 
 ## Align playback
 
-On macOS [`RtcVoiceCodec`](/en/sdk/api/std/webrtc/voice/) requires Opus and SpeexDSP. Supply two aligned windows to `encode`. The first contains microphone audio. The second contains what the speakers actually played at the corresponding time. If output latency is unknown, use `encodeWithoutAec` or [`RtcVoiceSender.nextCaptureOnly`](/en/sdk/api/std/webrtc/voice_sender/#item-RtcVoiceSender.nextCaptureOnly). Check `accepts` immediately before transmission to catch mute changes after encoding.
+On macOS [`RtcVoiceCodec`](/en/sdk/std/webrtc/voice/) requires Opus and SpeexDSP. Supply two aligned windows to `encode`. The first contains microphone audio. The second contains what the speakers actually played at the corresponding time. If output latency is unknown, use `encodeWithoutAec` or [`RtcVoiceSender.nextCaptureOnly`](/en/sdk/std/webrtc/voice_sender/#item-RtcVoiceSender.nextCaptureOnly). Check `accepts` immediately before transmission to catch mute changes after encoding.
 
-At the other end, feed arriving packets into the [playout buffer](/en/sdk/api/std/webrtc/voice_jitter/). Call `next` every 20 ms on a monotonic clock. The result is empty while the buffer primes. Once playout starts, `concealed` marks audio reconstructed for a missing packet. After five consecutive concealed windows a further loss produces an error. Restart with an agreed sequence number and timestamp.
+At the other end, feed arriving packets into the [playout buffer](/en/sdk/std/webrtc/voice_jitter/). Call `next` every 20 ms on a monotonic clock. The result is empty while the buffer primes. Once playout starts, `concealed` marks audio reconstructed for a missing packet. After five consecutive concealed windows a further loss produces an error. Restart with an agreed sequence number and timestamp.
 
 ## Connect a telephone channel
 
@@ -25,4 +25,4 @@ At the other end, feed arriving packets into the [playout buffer](/en/sdk/api/st
 
 <<< @/../examples/main/g711-test.te{te}
 
-The conversion is lossy. Decoding `0xd4` gives 24 even though the input was 16. For a different sample rate, [`resamplePcm16`](/en/sdk/api/std/webrtc/transcode/#item-resamplePcm16) uses linear interpolation. Mix stereo down to mono separately. For Opus and video `RtcTranscoder` supports pass-through with matching formats.
+The conversion is lossy. Decoding `0xd4` gives 24 even though the input was 16. For a different sample rate, [`resamplePcm16`](/en/sdk/std/webrtc/transcode/#item-resamplePcm16) uses linear interpolation. Mix stereo down to mono separately. For Opus and video `RtcTranscoder` supports pass-through with matching formats.

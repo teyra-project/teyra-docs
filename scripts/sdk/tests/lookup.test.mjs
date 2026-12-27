@@ -80,7 +80,7 @@ test('an exact qualified name returns one entry with distinct source locations',
   assert.deepEqual(row.versions, ['main', 'preview']);
   assert.deepEqual(row.sources.main, { ref: '1234567890abcdef', file: 'std/demo/index.te', line: 12 });
   assert.deepEqual(row.sources.preview, { ref: 'v1-preview', file: 'std/demo.te', line: 3 });
-  assert.match(row.url, /\/sdk\/api\/std\/demo\/#item-Dial\.step$/);
+  assert.match(row.url, /\/sdk\/std\/demo\/#item-Dial\.step$/);
   assert.equal(row.test.ref, row.sources.main.ref);
   assert.equal(row.test.code, 'dial.step()');
   assert.equal(row.test.line, 17);
@@ -93,7 +93,7 @@ test('only matching editions and test evidence are returned', async () => {
   assert.equal(row.test, null);
   assert.equal(row.checkedRef, '1234567890abcdef');
   assert.equal(row.description, 'Turns the dial.');
-  assert.match(row.url, /\/en\/sdk\/api\/std\/demo\/#item-Dial\.step$/);
+  assert.match(row.url, /\/en\/sdk\/std\/demo\/#item-Dial\.step$/);
   const { out, status } = await cli(['std/demo#Dial.step', '--version=main', '--lang=en']);
   assert.equal(status, 0);
   assert.match(out, /std\/demo\/index\.te:12/);

@@ -4,7 +4,7 @@ A port setting has three outcomes. A missing key selects 8080. An integer must p
 
 ## When the reason matters
 
-[parse](/en/sdk/api/std/json/#item-parse) checks the input syntax. Then [Json.get](/en/sdk/api/std/json/#item-Json.get) returns `Result<Json, JsonAccessError>`. The `MissingKey` branch distinguishes an empty object from a top-level array or string.
+[parse](/en/sdk/std/json/#item-parse) checks the input syntax. Then [Json.get](/en/sdk/std/json/#item-Json.get) returns `Result<Json, JsonAccessError>`. The `MissingKey` branch distinguishes an empty object from a top-level array or string.
 
 <<< @/../examples/config.te{te}
 
@@ -22,11 +22,11 @@ A port setting has three outcomes. A missing key selects 8080. An integer must p
 
 <<< @/../examples/json-lookup-test.te{te}
 
-[asInt](/en/sdk/api/std/json/#item-Json.asInt) also checks the spelling. The token `1.0` has a fractional part and fails even though its mathematical value equals one.
+[asInt](/en/sdk/std/json/#item-Json.asInt) also checks the spelling. The token `1.0` has a fractional part and fails even though its mathematical value equals one.
 
 ## Large integer IDs
 
-**In main.** To read a signed 64-bit identifier, call [asI64](/en/sdk/api/std/json/#item-Json.asI64) directly. JSON keeps the original spelling until conversion. The odd value below lies beyond the range where a double represents every integer. If an upstream service already rounded it, the decoder cannot restore its low bit. Agree on a string format when the sender cannot preserve large numbers.
+**In main.** To read a signed 64-bit identifier, call [asI64](/en/sdk/std/json/#item-Json.asI64) directly. JSON keeps the original spelling until conversion. The odd value below lies beyond the range where a double represents every integer. If an upstream service already rounded it, the decoder cannot restore its low bit. Agree on a string format when the sender cannot preserve large numbers.
 
 <<< @/../examples/main/json-integer-test.te{te}
 
@@ -36,7 +36,7 @@ Derive a response schema from the type. The `@rename` attribute maps the externa
 
 <<< @/../examples/schema-codecs.te{te}
 
-[JSON operations](/en/sdk/api/std/json/) · [Schema codecs](/en/sdk/api/std/schema/) · [Handling errors](/en/book/errors/)
+[JSON operations](/en/sdk/std/json/) · [Schema codecs](/en/sdk/std/schema/) · [Handling errors](/en/book/errors/)
 
 ## Partial updates
 
@@ -56,6 +56,6 @@ The second test builds a schema at runtime. A note can have three distinct state
 
 ## Receiving extra properties
 
-When a service sends a large tree and you need a small part, [`project<T>`](/en/sdk/api/std/schema/#item-project) permits extra keys at every level. Known fields are still checked. For an update request, a strict schema often helps surface typos.
+When a service sends a large tree and you need a small part, [`project<T>`](/en/sdk/std/schema/#item-project) permits extra keys at every level. Known fields are still checked. For an update request, a strict schema often helps surface typos.
 
-The runtime [`SchemaValue`](/en/sdk/api/std/schema_value/) supports a subset of JSON Schema. See its methods for specific constraints. Distinguish `UnsupportedKeyword` while loading a contract from a failure to validate an input document.
+The runtime [`SchemaValue`](/en/sdk/std/schema_value/) supports a subset of JSON Schema. See its methods for specific constraints. Distinguish `UnsupportedKeyword` while loading a contract from a failure to validate an input document.

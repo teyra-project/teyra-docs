@@ -57,7 +57,7 @@ With a configuration file, first check that the field contains an integer. Only 
 
 <<< @/../examples/config.te{te}
 
-[`parse`](/en/sdk/api/std/json/#item-parse) returns `Result<Json, string>`. You can propagate a syntax error directly with `?` because `loadConfig` returns `Result<Config, string>`. The error type of [`Json.get`](/en/sdk/api/std/json/#item-Json.get) and [`Json.asInt`](/en/sdk/api/std/json/#item-Json.asInt) is different, `JsonAccessError`. An explicit `match` lets you supply a default for a missing key and convert the remaining errors into strings.
+[`parse`](/en/sdk/std/json/#item-parse) returns `Result<Json, string>`. You can propagate a syntax error directly with `?` because `loadConfig` returns `Result<Config, string>`. The error type of [`Json.get`](/en/sdk/std/json/#item-Json.get) and [`Json.asInt`](/en/sdk/std/json/#item-Json.asInt) is different, `JsonAccessError`. An explicit `match` lets you supply a default for a missing key and convert the remaining errors into strings.
 
 Try the following string literals one at a time in the call to `loadConfig`.
 
@@ -70,6 +70,6 @@ Try the following string literals one at a time in the call to `loadConfig`.
 | `"{\"port\":null}"` | `Port must be an integer` |
 | `"[]"` | `Config must be an object` |
 
-Only `MissingKey` selects 8080. When the key is present and holds `null`, the program tries to read its value as an integer and reports an error. In the `Ok` arm [`toString`](/en/sdk/api/std/text/#item-toString) converts the port number to text for the address. Both arms in `main` print text. For a utility called from a script, it also helps to distinguish success from failure through the [exit code](/en/book/cli/).
+Only `MissingKey` selects 8080. When the key is present and holds `null`, the program tries to read its value as an integer and reports an error. In the `Ok` arm [`toString`](/en/sdk/std/text/#item-toString) converts the port number to text for the address. Both arms in `main` print text. For a utility called from a script, it also helps to distinguish success from failure through the [exit code](/en/book/cli/).
 
-[JSON and schemas](/en/sdk/system/json/) · [Result operations](/en/sdk/api/std/results/) · [Modules and assets](/en/book/modules/)
+[JSON and schemas](/en/sdk/system/json/) · [Result operations](/en/sdk/std/results/) · [Modules and assets](/en/book/modules/)

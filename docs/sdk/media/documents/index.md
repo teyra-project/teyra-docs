@@ -4,34 +4,34 @@
 
 ## Карточка заметки
 
-[parseMarkdown](/sdk/api/std/media/markdown/#item-parseMarkdown) строит блоки и фрагменты. Три потребителя используют один документ. Краткий текст подходит для индекса, список ссылок — для меню, раскладка — для рисования.
+[parseMarkdown](/sdk/std/media/markdown/#item-parseMarkdown) строит блоки и фрагменты. Три потребителя используют один документ. Краткий текст подходит для индекса, список ссылок — для меню, раскладка — для рисования.
 
 <<< @/../examples/markdown-card-test.te{te}
 
 Измеритель в тесте отводит каждому знаку ASCII половину размера шрифта. При ширине 80 строка `Read page` занимает 72 единицы. Слово `two` переходит ниже. В приложении передайте ширину **всей предложенной строки**, измеренную тем же шрифтом и в тех же единицах, которыми рисуете. Кернинг, лигатуры и сочетания символов меняют итоговую ширину.
 
-[layoutMarkdown](/sdk/api/std/media/rich_text/ui/#item-layoutMarkdown) возвращает `lines` и `cells` с координатами, а также высоту документа. Для кода сохраняются явные переводы строк. Длинное слово может оказаться шире колонки. Предусмотрите обрезку или прокрутку. При смене масштаба текста, шрифта или ширины пересчитайте раскладку.
+[layoutMarkdown](/sdk/std/media/rich_text/ui/#item-layoutMarkdown) возвращает `lines` и `cells` с координатами, а также высоту документа. Для кода сохраняются явные переводы строк. Длинное слово может оказаться шире колонки. Предусмотрите обрезку или прокрутку. При смене масштаба текста, шрифта или ширины пересчитайте раскладку.
 
 ## Что увидит читатель
 
-По умолчанию директивы выключены. Включите `limits.directives` при разборе, если автор может скрывать часть текста. В `main` свёрнутая раскладка использует ту же версию документа, что и [markdownPlainText](/sdk/api/std/media/markdown/#item-markdownPlainText) и [markdownLinks](/sdk/api/std/media/markdown/#item-markdownLinks). Раскрытие меняет раскладку. Для перехода по ссылкам из раскрытой части используйте фрагменты полных блоков.
+По умолчанию директивы выключены. Включите `limits.directives` при разборе, если автор может скрывать часть текста. В `main` свёрнутая раскладка использует ту же версию документа, что и [markdownPlainText](/sdk/std/media/markdown/#item-markdownPlainText) и [markdownLinks](/sdk/std/media/markdown/#item-markdownLinks). Раскрытие меняет раскладку. Для перехода по ссылкам из раскрытой части используйте фрагменты полных блоков.
 
 <<< @/../examples/main/markdown-preview-test.te{te}
 
 В Preview 6 используйте для скрытой карточки `markdownPlainText`. Исходный текст по-прежнему хранится у клиента. Спойлер управляет показом, а контроль доступа к содержимому остаётся задачей приложения.
 
-| Настройка [markdownLimits](/sdk/api/std/media/markdown/#item-markdownLimits) | Стандартный верхний предел |
+| Настройка [markdownLimits](/sdk/std/media/markdown/#item-markdownLimits) | Стандартный верхний предел |
 | --- | ---: |
 | `maxBytes` | 1 048 576 байт UTF-8 |
 | `maxBlocks` | 4 096 блоков |
 | `maxInlines` | 16 384 фрагмента во всём документе |
 | `maxLinkBytes` | 2 048 байт UTF-8 на адрес |
 
-В `main` ограничения на текст и ссылки учитывают байты UTF-8. Блок кода вместе с переводом строки перед закрывающей оградой занимает до 256 КиБ. [formatMarkdownCodeBlock](/sdk/api/std/media/markdown/#item-formatMarkdownCodeBlock) выбирает ограду, которую не закроет содержимое примера. Для ссылок допустимы `https://`, `mailto:` и `#якорь`. Отдельно решите, какие адреса разрешает открывать ваше приложение. HTML остаётся текстом, а синтаксис изображений приводит к ошибке.
+В `main` ограничения на текст и ссылки учитывают байты UTF-8. Блок кода вместе с переводом строки перед закрывающей оградой занимает до 256 КиБ. [formatMarkdownCodeBlock](/sdk/std/media/markdown/#item-formatMarkdownCodeBlock) выбирает ограду, которую не закроет содержимое примера. Для ссылок допустимы `https://`, `mailto:` и `#якорь`. Отдельно решите, какие адреса разрешает открывать ваше приложение. HTML остаётся текстом, а синтаксис изображений приводит к ошибке.
 
 ## Метрики шрифта
 
-[textShapingBackend](/sdk/api/std/media/text_shaping/#item-textShapingBackend) выбирает семейство движка по имени ОС. На Linux и Windows проверьте [openTextShaper](/sdk/api/std/media/text_shaping/#item-openTextShaper) с нужным семейством. В `main` для этого нужны Pango, PangoCairo и GObject. Успешно открытый измеритель используют в три шага.
+[textShapingBackend](/sdk/std/media/text_shaping/#item-textShapingBackend) выбирает семейство движка по имени ОС. На Linux и Windows проверьте [openTextShaper](/sdk/std/media/text_shaping/#item-openTextShaper) с нужным семейством. В `main` для этого нужны Pango, PangoCairo и GObject. Успешно открытый измеритель используют в три шага.
 
 1. Передайте в `measure` весь текст и размер от 1 до 256 пикселей.
 2. Приведите ширину и высоту из пикселей к единицам интерфейса. Например, 144 пикселя при масштабе 2 занимают 72 логические единицы.
@@ -45,12 +45,12 @@
 
 <<< @/../examples/providers/pdf-page-test.te{te}
 
-[inspectPdf](/sdk/api/std/media/pdf/#item-inspectPdf) сообщает число страниц и размер выбранной. [renderPdfPage](/sdk/api/std/media/pdf/#item-renderPdfPage) получает точный размер растра. Для миниатюры с сохранением пропорций используйте [previewPdfPage](/sdk/api/std/media/pdf/preview/#item-previewPdfPage) и ограничьте длинную сторону. Для этой операции верхние границы составляют 16 МиБ входных данных, 256 страниц, 8 192 пикселя по стороне, 1 048 576 пикселей и 4 МиБ на выходе. Это лимиты приложения на вход и растр. Декодеру также нужна рабочая память.
+[inspectPdf](/sdk/std/media/pdf/#item-inspectPdf) сообщает число страниц и размер выбранной. [renderPdfPage](/sdk/std/media/pdf/#item-renderPdfPage) получает точный размер растра. Для миниатюры с сохранением пропорций используйте [previewPdfPage](/sdk/std/media/pdf/preview/#item-previewPdfPage) и ограничьте длинную сторону. Для этой операции верхние границы составляют 16 МиБ входных данных, 256 страниц, 8 192 пикселя по стороне, 1 048 576 пикселей и 4 МиБ на выходе. Это лимиты приложения на вход и растр. Декодеру также нужна рабочая память.
 
 | Система | Как проверить доступность |
 | --- | --- |
-| macOS и iOS | [pdfProviderStatus](/sdk/api/std/media/pdf/provider/#item-pdfProviderStatus) сообщает об использовании CoreGraphics. |
+| macOS и iOS | [pdfProviderStatus](/sdk/std/media/pdf/provider/#item-pdfProviderStatus) сообщает об использовании CoreGraphics. |
 | Linux и Windows | В `main` тот же вызов проверяет весь набор функций PDFium. Путь к заранее установленной доверенной библиотеке можно передать через `TEYRA_PDFIUM_LIBRARY`. |
-| Android | [pdfPreviewAvailable](/sdk/api/std/media/pdf/preview/#item-pdfPreviewAvailable) проверяет службу предпросмотра. Владельцем задачи на UI-потоке остаётся вызывающий код. Отмена освобождает службу и временные файлы. |
+| Android | [pdfPreviewAvailable](/sdk/std/media/pdf/preview/#item-pdfPreviewAvailable) проверяет службу предпросмотра. Владельцем задачи на UI-потоке остаётся вызывающий код. Отмена освобождает службу и временные файлы. |
 
 Установите библиотеку до запуска программы. Если хост сам использует [PDFium](https://pdfium.googlesource.com/pdfium/+/main/public/fpdfview.h), согласуйте владение экземпляром и выполняйте обращения последовательно. Синхронная отрисовка страницы может задержать обработку ввода. Готовую миниатюру стоит хранить в [ограниченном кэше](/sdk/state/cache/).

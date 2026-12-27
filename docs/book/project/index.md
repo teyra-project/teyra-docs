@@ -47,7 +47,7 @@ teyra run
 
 <<< @/../examples/workshop-target.te{te}
 
-Функция `edition(): string` определяется один раз для выбранной ОС. Вторую часть строки возвращает [`architecture(): string`](/sdk/api/std/platform/#item-architecture). Например, при локальном запуске на Mac с Apple silicon получится `other / aarch64`.
+Функция `edition(): string` определяется один раз для выбранной ОС. Вторую часть строки возвращает [`architecture(): string`](/sdk/std/platform/#item-architecture). Например, при локальном запуске на Mac с Apple silicon получится `other / aarch64`.
 
 Замените содержимое манифеста. Мы изменили `entry` и добавили цель `linux`.
 

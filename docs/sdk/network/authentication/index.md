@@ -16,7 +16,7 @@
 
 <<< @/../examples/providers/password-record-test.te{te}
 
-`Ok(false)` означает несовпадение. При `Err` обработайте ошибку формата или провайдера. Если после успешного входа `needsRehash` вернул `true`, создайте новую запись по текущей политике и замените старую. Для [Argon2id](/sdk/api/std/auth/password/#item-argon2idPolicy) нужен доступный провайдер Argon2id. Сверьте затраты памяти и времени со своими условиями и [RFC 9106](https://www.rfc-editor.org/rfc/rfc9106.html#section-4).
+`Ok(false)` означает несовпадение. При `Err` обработайте ошибку формата или провайдера. Если после успешного входа `needsRehash` вернул `true`, создайте новую запись по текущей политике и замените старую. Для [Argon2id](/sdk/std/auth/password/#item-argon2idPolicy) нужен доступный провайдер Argon2id. Сверьте затраты памяти и времени со своими условиями и [RFC 9106](https://www.rfc-editor.org/rfc/rfc9106.html#section-4).
 
 ## Войти через внешнего поставщика
 
@@ -24,9 +24,9 @@
 
 <<< @/../examples/oauth-callback-test.te{te}
 
-`parseAuthorizationRedirect` читает параметры. `validateAuthorizationResponse` проверяет связь с ожидаемым входом. Передавайте код в [`exchangeAuthorizationCode`](/sdk/api/std/auth/oauth2/#item-exchangeAuthorizationCode) только после этих проверок. Привяжите состояние к конкретной попытке и удалите после использования. Требования к PKCE и URI собраны в [RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html#section-2.1).
+`parseAuthorizationRedirect` читает параметры. `validateAuthorizationResponse` проверяет связь с ожидаемым входом. Передавайте код в [`exchangeAuthorizationCode`](/sdk/std/auth/oauth2/#item-exchangeAuthorizationCode) только после этих проверок. Привяжите состояние к конкретной попытке и удалите после использования. Требования к PKCE и URI собраны в [RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html#section-2.1).
 
-Для OpenID Connect получите сведения доверенного издателя через [`fetchDiscovery`](/sdk/api/std/auth/oidc/#item-fetchDiscovery), сверьте `issuer` и загрузите JWKS. `storeJwksCache` возвращает **новый** снимок. Передайте его в `verifyIdTokenWithCache` вместе с проверяющей функцией, временем и ожиданиями клиента. При истечении снимка его обновление остаётся за приложением.
+Для OpenID Connect получите сведения доверенного издателя через [`fetchDiscovery`](/sdk/std/auth/oidc/#item-fetchDiscovery), сверьте `issuer` и загрузите JWKS. `storeJwksCache` возвращает **новый** снимок. Передайте его в `verifyIdTokenWithCache` вместе с проверяющей функцией, временем и ожиданиями клиента. При истечении снимка его обновление остаётся за приложением.
 
 ## Проверить подписанный токен
 
@@ -38,7 +38,7 @@
 
 ## Предотвратить повторное использование кода
 
-При шаге 30 секунд показание 90 000 мс соответствует счётчику 3. Тест дважды предъявляет правильную строку. [Повторная проверка](/sdk/api/std/security/otp/#item-verifyTotpWithClockAndReplay) распознаёт код, но возвращает `valid = false`.
+При шаге 30 секунд показание 90 000 мс соответствует счётчику 3. Тест дважды предъявляет правильную строку. [Повторная проверка](/sdk/std/security/otp/#item-verifyTotpWithClockAndReplay) распознаёт код, но возвращает `valid = false`.
 
 <<< @/../examples/totp-window-test.te{te}
 
@@ -50,4 +50,4 @@
 
 <<< @/../examples/session-rotation-test.te{te}
 
-Когда нужен подписанный cookie и серверный отзыв, используйте `createSigned`, `openSigned` и `rotateSigned`. Для выхода отзовите запись и отправьте значение [`renderClearCookie`](/sdk/api/std/auth/session/#item-renderClearCookie) в заголовке `Set-Cookie`. Для токена без серверного хранилища см. [HTTP и сессии](/sdk/network/http/).
+Когда нужен подписанный cookie и серверный отзыв, используйте `createSigned`, `openSigned` и `rotateSigned`. Для выхода отзовите запись и отправьте значение [`renderClearCookie`](/sdk/std/auth/session/#item-renderClearCookie) в заголовке `Set-Cookie`. Для токена без серверного хранилища см. [HTTP и сессии](/sdk/network/http/).

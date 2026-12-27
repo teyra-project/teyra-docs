@@ -4,20 +4,20 @@
 
 ## Скрыть токен в диагностике
 
-[`SecretString`](/sdk/api/std/security/secrets/#item-SecretString) возвращает фиксированную метку при вызовах `toString` и `toJson`. Длину можно проверить, не открывая текст. Для двоичных данных есть `secretBytes`, для произвольного значения — `secret`.
+[`SecretString`](/sdk/std/security/secrets/#item-SecretString) возвращает фиксированную метку при вызовах `toString` и `toJson`. Длину можно проверить, не открывая текст. Для двоичных данных есть `secretBytes`, для произвольного значения — `secret`.
 
 <<< @/../examples/masked-value-test.te{te}
 
-`expose` создаёт доступную вызывающему коду копию. `zeroize` затирает собственное хранилище обёртки. В тесте строковый литерал останется в программе. Другие копии, регистры и дампы могут сохранять исходные данные. [`withZeroizeOnDrop`](/sdk/api/std/security/zeroize/#item-withZeroizeOnDrop) запускает очистку после возврата из переданной функции.
+`expose` создаёт доступную вызывающему коду копию. `zeroize` затирает собственное хранилище обёртки. В тесте строковый литерал останется в программе. Другие копии, регистры и дампы могут сохранять исходные данные. [`withZeroizeOnDrop`](/sdk/std/security/zeroize/#item-withZeroizeOnDrop) запускает очистку после возврата из переданной функции.
 
 ## Выбрать место хранения
 
 | Задача | API | На что обратить внимание |
 | --- | --- | --- |
-| Сменить ключ подписи с переходным периодом | [`SecretKeyRing.rotate`](/sdk/api/std/security/secret/#item-SecretKeyRing.rotate) | Ключи живут в памяти процесса. Вызывайте `prune` с временем в миллисекундах |
-| Получить системный ключ | [`systemKey`](/sdk/api/std/security/keychain/#item-systemKey) | `protectionSupported` описывает поддержку в SDK. У самого устройства возможен отказ |
-| Сохранить токен на Android | [`storeAndroidVaultToken`](/sdk/api/std/security/android_vault/#item-storeAndroidVaultToken) | Доступ идёт по паре сервис и учётная запись. Биометрический диалог при чтении не показывается |
-| Отслеживать диалог Android | [`AndroidBiometricAttempt`](/sdk/api/std/security/android/#item-AndroidBiometricAttempt) | Проверяйте идентификатор запроса и поколение Activity |
+| Сменить ключ подписи с переходным периодом | [`SecretKeyRing.rotate`](/sdk/std/security/secret/#item-SecretKeyRing.rotate) | Ключи живут в памяти процесса. Вызывайте `prune` с временем в миллисекундах |
+| Получить системный ключ | [`systemKey`](/sdk/std/security/keychain/#item-systemKey) | `protectionSupported` описывает поддержку в SDK. У самого устройства возможен отказ |
+| Сохранить токен на Android | [`storeAndroidVaultToken`](/sdk/std/security/android_vault/#item-storeAndroidVaultToken) | Доступ идёт по паре сервис и учётная запись. Биометрический диалог при чтении не показывается |
+| Отслеживать диалог Android | [`AndroidBiometricAttempt`](/sdk/std/security/android/#item-AndroidBiometricAttempt) | Проверяйте идентификатор запроса и поколение Activity |
 
 ## Выбрать правило доступа
 
@@ -29,4 +29,4 @@
 - `evaluateDenyOverride` отдаёт приоритет подходящему запрету независимо от порядка.
 - При отсутствии подходящего правила обе функции отказывают в доступе. Ошибка формата приходит как `Err`.
 
-Для точного сочетания пользователя, права и ресурса есть [`permissionPolicy`](/sdk/api/std/security/permissions/#item-permissionPolicy). Вызывайте проверку в коде приложения до операции. Доступ к камере, микрофону и другим ресурсам ОС регулируется [системными разрешениями](/sdk/system/capabilities/).
+Для точного сочетания пользователя, права и ресурса есть [`permissionPolicy`](/sdk/std/security/permissions/#item-permissionPolicy). Вызывайте проверку в коде приложения до операции. Доступ к камере, микрофону и другим ресурсам ОС регулируется [системными разрешениями](/sdk/system/capabilities/).

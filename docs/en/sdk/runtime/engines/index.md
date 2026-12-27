@@ -4,7 +4,7 @@ Choose an engine by what needs to survive a call. A JavaScript calculation can s
 
 ## Get a result from Node
 
-[`runIsolated`](/en/sdk/api/std/interop/node/#item-runIsolated) takes a Node executable, a working directory and a timeout of 1 to 600,000 ms. This mode works without `libnode`. The adapter expects module ABI 147. Check your Node installation with `node -p process.versions.modules`.
+[`runIsolated`](/en/sdk/std/interop/node/#item-runIsolated) takes a Node executable, a working directory and a timeout of 1 to 600,000 ms. This mode works without `libnode`. The adapter expects module ABI 147. Check your Node installation with `node -p process.versions.modules`.
 
 <<< @/../examples/providers/interop-node-test.te{te}
 
@@ -20,7 +20,7 @@ Supply the path to a CPython shared library. `engine.call` takes a module name, 
 
 <<< @/../examples/providers/interop-python.te{te}
 
-This example opens an engine for one call. In a service, open one [`PythonEngine`](/en/sdk/api/std/interop/python/) and pass it to handlers by reference. Use `exec` followed by `callGlobal` for a function you define from source. `PythonValue` copies supported values across the boundary. Agree on a serialization format for more complex data such as nested dictionaries.
+This example opens an engine for one call. In a service, open one [`PythonEngine`](/en/sdk/std/interop/python/) and pass it to handlers by reference. Use `exec` followed by `callGlobal` for a function you define from source. `PythonValue` copies supported values across the boundary. Agree on a serialization format for more complex data such as nested dictionaries.
 
 Shut down on the owner thread. Close subinterpreters and release generation pins first. `close` returns `false` while these are active. If `freeThreaded()` is true, serialize adapter calls in the host.
 
@@ -28,7 +28,7 @@ Shut down on the owner thread. Close subinterpreters and release generation pins
 
 ## Execute a core WebAssembly module
 
-[`wasmEngine`](/en/sdk/api/std/interop/engines/#item-wasmEngine) starts a separate Node process. Pass the module bytes and an exported function name. The import object is empty. The module below computes `2 × n + 1`. The first call should return 41. The second checks the low bit of a large integer.
+[`wasmEngine`](/en/sdk/std/interop/engines/#item-wasmEngine) starts a separate Node process. Pass the module bytes and an exported function name. The import object is empty. The module below computes `2 × n + 1`. The first call should return 41. The second checks the low bit of a large integer.
 
 **In main.** The `i64` result travels through `BigInt` and an exact JSON number. Preview narrows the result to `int`.
 
@@ -42,8 +42,8 @@ On macOS and Linux, pass the absolute compiler path to the mod host. For `900719
 
 ## Inspect a component contract
 
-[`parseWit`](/en/sdk/api/std/interop/wasm/#item-parseWit) lets you inspect the package and its interface. Component execution is unavailable in this version. Check `componentRuntimeAvailable` before loading extensions that require the component model.
+[`parseWit`](/en/sdk/std/interop/wasm/#item-parseWit) lets you inspect the package and its interface. Component execution is unavailable in this version. Check `componentRuntimeAvailable` before loading extensions that require the component model.
 
 <<< @/../examples/interop-wit-test.te{te}
 
-See [engine adapters](/en/sdk/api/std/interop/engines/) for more options. `v8Engine` uses `vm` in Node. `openJavaScriptCore` and `openQuickJs` load the specified shared libraries. Use `engineProbe` to check for the library and expected entry points first.
+See [engine adapters](/en/sdk/std/interop/engines/) for more options. `v8Engine` uses `vm` in Node. `openJavaScriptCore` and `openQuickJs` load the specified shared libraries. Use `engineProbe` to check for the library and expected entry points first.

@@ -6,7 +6,7 @@ Bind a standard action to `Button.onClick` so mouse, touch, and keyboard can act
 
 ## Tell a tap from a drag
 
-1. On `PointerDown` save [`UiTouchPan.begin(x, y)`](/en/sdk/api/std/ui/#item-UiTouchPan.begin). Keep the button key stable throughout the gesture.
+1. On `PointerDown` save [`UiTouchPan.begin(x, y)`](/en/sdk/std/ui/#item-UiTouchPan.begin). Keep the button key stable throughout the gesture.
 2. On `PointerMove` pass current coordinates to `drag`. From (0, 0) to (3, 4) the distance is 5, so both deltas are zero. At (8, 4) the pan locks horizontally and returns (8, 0). At (10, 12) the next delta is (2, 0).
 3. On `PointerUp` invoke the button action only if `tap(x, y)` returns `true`. On `PointerCancel` clear temporary state without invoking the action.
 
@@ -26,7 +26,7 @@ First check the start point against the edge and safe insets. On release, supply
 
 <<< @/../examples/transition-gesture-test.te{te}
 
-[`MobileTransitionGesture.sample`](/en/sdk/api/std/ui/animation/gesture/#item-MobileTransitionGesture.sample) handles a stream of measurements. Use the same units for cumulative translation and viewport extent. `Ok(null)` indicates there is no new transition event.
+[`MobileTransitionGesture.sample`](/en/sdk/std/ui/animation/gesture/#item-MobileTransitionGesture.sample) handles a stream of measurements. Use the same units for cumulative translation and viewport extent. `Ok(null)` indicates there is no new transition event.
 
 ## When writing a custom host
 
@@ -34,7 +34,7 @@ Application code receives normalized UI events. Perform conversion at the platfo
 
 | Adapter | Coordinates | Time | Identifier |
 | --- | --- | --- | --- |
-| [`androidPointerEvent`](/en/sdk/api/std/mobile_android_ui_input/#item-androidPointerEvent) | Pixels with density in `androidViewport` | Nanoseconds | `activePointerId` |
-| [`iosPointerEvent`](/en/sdk/api/std/mobile_ios_ui_input/#item-iosPointerEvent) | Points with scale in `iosViewport` | Seconds | `activeTouchId` |
+| [`androidPointerEvent`](/en/sdk/std/mobile_android_ui_input/#item-androidPointerEvent) | Pixels with density in `androidViewport` | Nanoseconds | `activePointerId` |
+| [`iosPointerEvent`](/en/sdk/std/mobile_ios_ui_input/#item-iosPointerEvent) | Points with scale in `iosViewport` | Seconds | `activeTouchId` |
 
-Keep the returned active ID for the next event. Reset the gesture on cancellation. On Android check [window focus](/en/sdk/api/std/mobile_android_focus/) before dispatch. On iOS the screen reader has [its own focus order](/en/sdk/api/std/mobile_ios_accessibility/#item-focusOrder).
+Keep the returned active ID for the next event. Reset the gesture on cancellation. On Android check [window focus](/en/sdk/std/mobile_android_focus/) before dispatch. On iOS the screen reader has [its own focus order](/en/sdk/std/mobile_ios_accessibility/#item-focusOrder).

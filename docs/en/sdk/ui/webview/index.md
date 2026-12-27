@@ -1,6 +1,6 @@
 # Embedded web pages
 
-[WebView policy](/en/sdk/api/std/ui/webview/policy/) can test navigation and message delivery without starting a browser. The [Apple adapter](/en/sdk/api/std/ui/webview/apple/) exposes the native view, plain text and page loading, focus and messages.
+[WebView policy](/en/sdk/std/ui/webview/policy/) can test navigation and message delivery without starting a browser. The [Apple adapter](/en/sdk/std/ui/webview/apple/) exposes the native view, plain text and page loading, focus and messages.
 
 ## Match a message to the open page
 

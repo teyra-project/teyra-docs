@@ -1,6 +1,6 @@
 # Bounded caching and expiry
 
-A product catalog loads items by ID. Several components might request the same one within a second. [`Cache<K, V>`](/en/sdk/api/std/cache/) lets them share a load while bounding stored entries. For loading and error state tied to one screen, see [queries](/en/sdk/state/query/).
+A product catalog loads items by ID. Several components might request the same one within a second. [`Cache<K, V>`](/en/sdk/std/cache/) lets them share a load while bounding stored entries. For loading and error state tied to one screen, see [queries](/en/sdk/state/query/).
 
 ## When is an entry fresh?
 
@@ -21,7 +21,7 @@ The entry lives from 100 ms up to but excluding 150 ms. `contains` checks for a 
 
 ## Choose a budget
 
-The example assigns a weight of one to each entry, sufficient when counting items. For images of different sizes, set `maxBytes` and weigh decoded pixels using the row stride. For parsed documents, [`DecodedCache`](/en/sdk/api/std/cache/decoded/) uses the original source length in UTF-16 units. The parsed value can occupy more memory.
+The example assigns a weight of one to each entry, sufficient when counting items. For images of different sizes, set `maxBytes` and weigh decoded pixels using the row stride. For parsed documents, [`DecodedCache`](/en/sdk/std/cache/decoded/) uses the original source length in UTF-16 units. The parsed value can occupy more memory.
 
 **Try it.** Change the lifetime to zero while keeping the insertion time. Expect a live key at 150 ms and zero entries removed by `purgeExpired`. Call `clear` and verify that it removes one entry.
 

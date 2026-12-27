@@ -3,11 +3,12 @@ import { gunzipSync } from 'node:zlib';
 import { resolve } from 'node:path';
 import { selectedData } from '../../scripts/sdk/snapshot.mjs';
 import { groupFor, guideFor } from '../../scripts/sdk/groups.mjs';
+import { libraries, libraryDescriptions } from '../../scripts/sdk/libraries.mjs';
 import { readScenarios, taskIndex } from '../../scripts/sdk/recipes.mjs';
 import { book, sdk } from './sections.mjs';
 
 export default {
-  watch: ['../../data/recipes/*.json', '../../data/contracts/*.json', '../../data/sdk-current.json.gz', '../../data/sdk-api.json.gz', '../../scripts/sdk/groups.mjs', './sections.mjs'],
+  watch: ['../../data/libraries.json', '../../scripts/sdk/libraries.mjs', '../../data/recipes/*.json', '../../data/contracts/*.json', '../../data/sdk-current.json.gz', '../../data/sdk-api.json.gz', '../../scripts/sdk/groups.mjs', './sections.mjs'],
   load() {
     const dir = selectedData(resolve('data'), process.env.TEYRA_DOC_DATA);
     const catalog = JSON.parse(gunzipSync(readFileSync(resolve(dir, 'sdk-api.json.gz'))));
@@ -39,8 +40,10 @@ export default {
       modules[route] = [...new Set([...first, ...paths].filter(p => available.has(p)))];
       if (!modules[route].length) throw new Error('Guide has no API ' + route);
     }
+    const tree = libraries(catalog);
     return {
-      tasks, modules,
+      tasks, modules, roots: tree.roots, directories: tree.sections, descriptions: libraryDescriptions(tree),
+      targets: catalog.targets,
       total: catalog.modules.length,
       release: catalog.version,
       revision: catalog.revision?.slice(0, 8),

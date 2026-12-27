@@ -50,7 +50,7 @@ Replace the entire contents of `src/main.te` with this program. You can leave `s
 
 <<< @/../examples/hello.te{te}
 
-The `import` brings [`print`](/en/sdk/api/std/io/#item-print) into scope from the standard library. The keyword `fn` declares a function. Empty parentheses in `main()` mean it takes no parameters. The braces hold the function body. The text in double quotes is a `string`. The call to `print` writes it followed by a newline.
+The `import` brings [`print`](/en/sdk/std/io/#item-print) into scope from the standard library. The keyword `fn` declares a function. Empty parentheses in `main()` mean it takes no parameters. The braces hold the function body. The text in double quotes is a `string`. The call to `print` writes it followed by a newline.
 
 ~~~sh
 teyra check
@@ -83,9 +83,9 @@ You'll see `Hello, Teyra!` again. Change the source text and run the executable 
 
 Save each standalone example in a separate `.te` file. For a program with `fn main()`, run `teyra run hello.te` from the directory containing the file, replacing `hello.te` with the name you chose. For a file with a `test` block, use `teyra test filename.te`. You'll run your first test in [Values and functions](/en/book/basics/).
 
-## Checking an example from the API reference
+## Checking an example from the SDK
 
-Open [`split`](/en/sdk/api/std/text/#item-split) and expand “Example with typed inputs”. Copy the whole block into `example.te` and run the command above the block. For example, on macOS with Apple Silicon you can use this command.
+Open [`split`](/en/sdk/std/text/#item-split) and expand “Example with typed inputs”. Copy the whole block into `example.te` and run the command above the block. For example, on macOS with Apple Silicon you can use this command.
 
 ~~~sh
 teyra check example.te --target aarch64-apple-macosx14.0
@@ -93,6 +93,6 @@ teyra check example.te --target aarch64-apple-macosx14.0
 
 To check the code for your own system, run `teyra check example.te`. This checks the imports and the function call without running `example`. The [SDK guide](/en/sdk/#reading-the-examples) uses the same function in a program that supplies data and prints the result.
 
-If a diagnostic points to `@embedded:std/` or `@native:native/`, check [known Preview issues](/en/sdk/api/compatibility/). Match the function, target and source location.
+If a diagnostic points to `@embedded:std/` or `@native:native/`, check [known Preview issues](/en/sdk/compatibility/). Match the function, target and source location.
 
 [Project structure](/en/book/project/) · [Modules and imports](/en/book/modules/) · [Testing and tools](/en/book/testing/)

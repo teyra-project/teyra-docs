@@ -4,17 +4,17 @@ A “Locate me” button needs one fix. Turn-by-turn directions need updates whi
 
 ## Show a pin
 
-In a mobile app built from `main`, call [currentLocation](/en/sdk/api/std/system/location/#item-currentLocation) after a user action. Await the result in a task. Cancelling the task releases a pending request while the system service is working.
+In a mobile app built from `main`, call [currentLocation](/en/sdk/std/system/location/#item-currentLocation) after a user action. Await the result in a task. Cancelling the task releases a pending request while the system service is working.
 
 <<< @/../examples/main/location-fix.te{te}
 
-[LocationFix](/en/sdk/api/std/system/location/#item-LocationFix) uses degrees for coordinates and metres for altitude and accuracy. Compare `timestampMs` with the current time. For a courier, a fix taken before the shift began might be too old. A circle showing uncertainty is more useful than a pin promising a precise street address.
+[LocationFix](/en/sdk/std/system/location/#item-LocationFix) uses degrees for coordinates and metres for altitude and accuracy. Compare `timestampMs` with the current time. For a courier, a fix taken before the shift began might be too old. A circle showing uncertainty is more useful than a pin promising a precise street address.
 
 ## Follow a route
 
-[LocationSession](/en/sdk/api/std/system/location/#item-LocationSession) processes incoming fixes. While active, `accept` checks coordinate bounds, finite altitude, accuracy values between 0 and 100,000 m and a nonzero timestamp. The app decides how old a fix can be.
+[LocationSession](/en/sdk/std/system/location/#item-LocationSession) processes incoming fixes. While active, `accept` checks coordinate bounds, finite altitude, accuracy values between 0 and 100,000 m and a nonzero timestamp. The app decides how old a fix can be.
 
-[LocationProvider](/en/sdk/api/std/system/location/platform/#item-LocationProvider) also controls a source through `LocationProviderPort`. In this test from `main`, five functions stand in for the system. A second `stop` has nothing left to stop.
+[LocationProvider](/en/sdk/std/system/location/platform/#item-LocationProvider) also controls a source through `LocationProviderPort`. In this test from `main`, five functions stand in for the system. A second `stop` has nothing left to stop.
 
 <<< @/../examples/main/monitor-location-test.te{te}
 
@@ -25,30 +25,30 @@ In a mobile app built from `main`, call [currentLocation](/en/sdk/api/std/system
 
 ## Remind me at the station
 
-[GeofenceManager](/en/sdk/api/std/system/location/#item-GeofenceManager) holds up to 20 circular regions with distinct IDs and radii of 100–1,000 m. A source reports a crossing. `cross` checks the requested direction, permission and whether it has already delivered this event.
+[GeofenceManager](/en/sdk/std/system/location/#item-GeofenceManager) holds up to 20 circular regions with distinct IDs and radii of 100–1,000 m. A source reports a crossing. `cross` checks the requested direction, permission and whether it has already delivered this event.
 
 <<< @/../examples/geofence-test.te{te}
 
 A second entry report for the same zone returns an error. Each generation allows one entry and one exit per zone. For a new cycle, `restart` clears delivery history and returns the zones for registration. Background crossings require `AuthorizedAlways`.
 
-Save definitions and obtain fresh system tokens on registration. On `main`, [restoreFences](/en/sdk/api/std/system/location/platform/#item-LocationProvider.restoreFences) validates the list up front. A system error during registration can still leave some zones updated. Reconcile `fences()` with your desired list.
+Save definitions and obtain fresh system tokens on registration. On `main`, [restoreFences](/en/sdk/std/system/location/platform/#item-LocationProvider.restoreFences) validates the list up front. A system error during registration can still leave some zones updated. Reconcile `fences()` with your desired list.
 
 ## Choose a source
 
 | Platform | Integration |
 | --- | --- |
-| [iOS](/en/sdk/api/std/system/location/ios/) and [macOS](/en/sdk/api/std/system/location/macos/) | Pass the adapter's `port()`, drain `events()` and check `monitoredRegions()`. Close the adapter after the provider. Monitoring depends on [support for circular regions](https://developer.apple.com/documentation/corelocation/cllocationmanager/ismonitoringavailable%28for%3A%29). |
-| [Android](/en/sdk/api/std/system/location/android/) | `androidLastKnownLocation` reads a cached fix and may return `null`. Starting the port alone does not deliver new samples. OS geofencing requires the app to integrate a `PendingIntent`. |
-| [Linux](/en/sdk/api/std/system/location/linux/) | `linuxLocationFix` requests a single GeoClue2 fix over D-Bus. Use `linuxFenceDistanceMeters` to check distance when data arrives. The port does not register OS fence monitors. |
-| [Windows](/en/sdk/api/std/system/location/windows/) | Use `windowsLocationFix` for a single fix. The adapter has no continuous stream through `start`. Read fence reports with `poll()` on a thread with WinRT initialized. |
+| [iOS](/en/sdk/std/system/location/ios/) and [macOS](/en/sdk/std/system/location/macos/) | Pass the adapter's `port()`, drain `events()` and check `monitoredRegions()`. Close the adapter after the provider. Monitoring depends on [support for circular regions](https://developer.apple.com/documentation/corelocation/cllocationmanager/ismonitoringavailable%28for%3A%29). |
+| [Android](/en/sdk/std/system/location/android/) | `androidLastKnownLocation` reads a cached fix and may return `null`. Starting the port alone does not deliver new samples. OS geofencing requires the app to integrate a `PendingIntent`. |
+| [Linux](/en/sdk/std/system/location/linux/) | `linuxLocationFix` requests a single GeoClue2 fix over D-Bus. Use `linuxFenceDistanceMeters` to check distance when data arrives. The port does not register OS fence monitors. |
+| [Windows](/en/sdk/std/system/location/windows/) | Use `windowsLocationFix` for a single fix. The adapter has no continuous stream through `start`. Read fence reports with `poll()` on a thread with WinRT initialized. |
 
-Linux and Windows single-fix timeouts are in milliseconds, from 100 to 600,000. Use the [support table](/en/sdk/api/std/system/location/platform/#item-locationProviderSupport) to plan the UI. Actual availability depends on hardware, service and permission.
+Linux and Windows single-fix timeouts are in milliseconds, from 100 to 600,000. Use the [support table](/en/sdk/std/system/location/platform/#item-locationProviderSupport) to plan the UI. Actual availability depends on hardware, service and permission.
 
 ## Android cache versus a new fix
 
-On `main`, [androidRequestLocationPermission](/en/sdk/api/std/system/location/android/#item-androidRequestLocationPermission) accepts an existing approximate grant. When a prompt is required, the Activity requests both permissions together. Declare them in your manifest, choose an unused `requestId` from 0 to 65535 and wait for the system response on `Ok(false)`. Keep the app useful with approximate location. See [Android permission requests](https://developer.android.com/develop/sensors-and-location/location/permissions/runtime).
+On `main`, [androidRequestLocationPermission](/en/sdk/std/system/location/android/#item-androidRequestLocationPermission) accepts an existing approximate grant. When a prompt is required, the Activity requests both permissions together. Declare them in your manifest, choose an unused `requestId` from 0 to 65535 and wait for the system response on `Ok(false)`. Keep the app useful with approximate location. See [Android permission requests](https://developer.android.com/develop/sensors-and-location/location/permissions/runtime).
 
-[androidLastKnownLocation](/en/sdk/api/std/system/location/android/#item-androidLastKnownLocation) reads the [LocationManager cache](https://developer.android.com/reference/android/location/LocationManager#getLastKnownLocation(java.lang.String)). On `main` the SDK compares timestamps and breaks ties in favour of smaller horizontal uncertainty.
+[androidLastKnownLocation](/en/sdk/std/system/location/android/#item-androidLastKnownLocation) reads the [LocationManager cache](https://developer.android.com/reference/android/location/LocationManager#getLastKnownLocation(java.lang.String)). On `main` the SDK compares timestamps and breaks ties in favour of smaller horizontal uncertainty.
 
 | Result | Screen action |
 | --- | --- |

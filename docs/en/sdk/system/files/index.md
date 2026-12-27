@@ -30,10 +30,10 @@ On POSIX, directory synchronization can fail after replacement has taken place. 
 
 ## Choose an access pattern
 
-- To find configuration in an ancestor directory, use [`findUp`](/en/sdk/api/std/fs/find_up/). The nearest directory wins, with ties resolved in input order.
-- For a source tree use [`walk`](/en/sdk/api/std/fs/walk/). In [patterns](/en/sdk/api/std/glob/), a `**` segment spans any depth. Use `/` on all targets.
-- For repeated access to nearby regions of a large file, consider [mapping a range](/en/sdk/api/std/fs/mmap/). Each read returns a byte copy. Call `close` explicitly when done.
-- To observe changes, call `poll` on a [watcher](/en/sdk/api/std/fs/watch/) to compare metadata snapshots. Budget for polling on the calling thread. An edit that preserves the size and timestamp can go undetected.
+- To find configuration in an ancestor directory, use [`findUp`](/en/sdk/std/fs/find_up/). The nearest directory wins, with ties resolved in input order.
+- For a source tree use [`walk`](/en/sdk/std/fs/walk/). In [patterns](/en/sdk/std/glob/), a `**` segment spans any depth. Use `/` on all targets.
+- For repeated access to nearby regions of a large file, consider [mapping a range](/en/sdk/std/fs/mmap/). Each read returns a byte copy. Call `close` explicitly when done.
+- To observe changes, call `poll` on a [watcher](/en/sdk/std/fs/watch/) to compare metadata snapshots. Budget for polling on the calling thread. An edit that preserves the size and timestamp can go undetected.
 
 ## Read a binary record
 
@@ -43,14 +43,14 @@ The first two bytes hold a big-endian integer. Next comes a variable-length byte
 
 After the header there are two bytes left. Asking for three gives an error and leaves the offset at three. Request exactly two and the same cursor can finish reading the record. Choose `ByteBuffer` for a growable message with an upper bound and `ByteWriter` for a known packet size.
 
-[File API](/en/sdk/api/std/fs/) · [Atomic operations](/en/sdk/api/std/fs/atomic/) · [Temporary files](/en/sdk/api/std/fs/temp/) · [Buffers and cursors](/en/sdk/api/std/io/buffer/)
+[File API](/en/sdk/std/fs/) · [Atomic operations](/en/sdk/std/fs/atomic/) · [Temporary files](/en/sdk/std/fs/temp/) · [Buffers and cursors](/en/sdk/std/io/buffer/)
 
 ## Preserve unknown protobuf fields
 
-The message below has two fields. The first carries a counter change of `-2`. The second came from a newer application. To forward the message while preserving the second field, retain the original fields via [`scanWireFields`](/en/sdk/api/std/protobuf/message/).
+The message below has two fields. The first carries a counter change of `-2`. The second came from a newer application. To forward the message while preserving the second field, retain the original fields via [`scanWireFields`](/en/sdk/std/protobuf/message/).
 
 <<< @/../examples/protobuf-wire-test.te{te}
 
 The first byte `8` holds field number 1 with varint wire type. The next byte `3` encodes `-2` with ZigZag. After reading the number, `nextOffset` is 2 and points at the next field key. With a one-field limit, parsing the entire message fails as expected.
 
-[Wire types](/en/sdk/api/std/protobuf/wire/) · [Scalar codecs](/en/sdk/api/std/protobuf/codec/) · [Proto3 declarations](/en/sdk/api/std/protobuf/schema/)
+[Wire types](/en/sdk/std/protobuf/wire/) · [Scalar codecs](/en/sdk/std/protobuf/codec/) · [Proto3 declarations](/en/sdk/std/protobuf/schema/)

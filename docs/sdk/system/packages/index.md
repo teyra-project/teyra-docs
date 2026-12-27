@@ -6,7 +6,7 @@
 
 ## Проверить политику без установки
 
-[StagedUpdate](/sdk/api/std/system/install/#item-StagedUpdate.make) моделирует этапы установки. `make` проверяет идентификатор приложения, режим распространения, версии и поля манифеста. В `main` версии `1.0` и `1.0.0` считаются равными. Переход требует увеличения версии.
+[StagedUpdate](/sdk/std/system/install/#item-StagedUpdate.make) моделирует этапы установки. `make` проверяет идентификатор приложения, режим распространения, версии и поля манифеста. В `main` версии `1.0` и `1.0.0` считаются равными. Переход требует увеличения версии.
 
 <<< @/../examples/main/package-rollback-test.te{te}
 
@@ -14,7 +14,7 @@
 
 ## Подготовить загрузку
 
-Пример для `main` соединяет системные операции и создаёт [SystemUpdatePipeline](/sdk/api/std/system/install/platform/#item-systemUpdatePipeline). Хост передаёт политику доверия, пути и описание релиза. Для отделённой подписи используйте CMS или OpenPGP. Пакеты со встроенной подписью проверяются через [verifyNativeSignedPackage](/sdk/api/std/system/install/native/#item-verifyNativeSignedPackage).
+Пример для `main` соединяет системные операции и создаёт [SystemUpdatePipeline](/sdk/std/system/install/platform/#item-systemUpdatePipeline). Хост передаёт политику доверия, пути и описание релиза. Для отделённой подписи используйте CMS или OpenPGP. Пакеты со встроенной подписью проверяются через [verifyNativeSignedPackage](/sdk/std/system/install/native/#item-verifyNativeSignedPackage).
 
 <<< @/../examples/main/install-package.te{te}
 
@@ -32,6 +32,6 @@
 | `Committed` | Хранит маркер установленной версии. | Проверить запуск. Если есть слот отката, вызвать `rollback()` при сбое. |
 | `RolledBack` | Установщик подтвердил возврат предыдущей версии. | Проверить восстановленную сборку. |
 
-Сохраните объект до принятия решения. [removeArtifact](/sdk/api/std/system/install/platform/#item-SystemUpdatePipeline.removeArtifact) удаляет подготовленные данные, включая резервную копию нативного установщика. При успешном удалении повторный вызов вернёт `false`. После удаления восстановиться через этот объект уже нельзя. Файлом загрузки по пути `artifactPath` распоряжается приложение.
+Сохраните объект до принятия решения. [removeArtifact](/sdk/std/system/install/platform/#item-SystemUpdatePipeline.removeArtifact) удаляет подготовленные данные, включая резервную копию нативного установщика. При успешном удалении повторный вызов вернёт `false`. После удаления восстановиться через этот объект уже нельзя. Файлом загрузки по пути `artifactPath` распоряжается приложение.
 
 Это состояние текущего процесса. Если установщик перезапускает саму программу, сохраните решение о пробном запуске и восстановлении отдельно.

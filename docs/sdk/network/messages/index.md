@@ -4,10 +4,10 @@
 
 | Требование | Механизм |
 | --- | --- |
-| Взять работу на время и повторить при сбое | [`MessageQueue`](/sdk/api/std/messaging/queue/#item-MessageQueue) |
-| Показать сообщения всем подключённым клиентам процесса | [`InProcessBus`](/sdk/api/std/chat/broker/#item-InProcessBus) и [`ChatHub`](/sdk/api/std/chat/hub/#item-ChatHub) |
-| Разослать сообщения между процессами | [Redis Pub/Sub](/sdk/api/std/chat/redis_broker/#item-connectRedisChatBroker) |
-| Сохранить историю и позицию каждого обработчика | [`SqliteChatLog`](/sdk/api/std/chat/sqlite_log/#item-SqliteChatLog) |
+| Взять работу на время и повторить при сбое | [`MessageQueue`](/sdk/std/messaging/queue/#item-MessageQueue) |
+| Показать сообщения всем подключённым клиентам процесса | [`InProcessBus`](/sdk/std/chat/broker/#item-InProcessBus) и [`ChatHub`](/sdk/std/chat/hub/#item-ChatHub) |
+| Разослать сообщения между процессами | [Redis Pub/Sub](/sdk/std/chat/redis_broker/#item-connectRedisChatBroker) |
+| Сохранить историю и позицию каждого обработчика | [`SqliteChatLog`](/sdk/std/chat/sqlite_log/#item-SqliteChatLog) |
 
 ## Аренда сообщения
 
@@ -43,6 +43,6 @@
 
 ## Внешние брокеры
 
-[`std/messaging/nats`](/sdk/api/std/messaging/nats/) загружает cnats. `next` при таймауте возвращает `Ok(null)`. `nextBatch` ждёт первое сообщение и добирает уже доступные. После `drain` вызовите `close` для освобождения ресурсов.
+[`std/messaging/nats`](/sdk/std/messaging/nats/) загружает cnats. `next` при таймауте возвращает `Ok(null)`. `nextBatch` ждёт первое сообщение и добирает уже доступные. После `drain` вызовите `close` для освобождения ресурсов.
 
-[`std/messaging/kafka`](/sdk/api/std/messaging/kafka/) требует librdkafka. Сопоставьте номер, полученный от `send`, с отчётом из `pollDelivery`. Подтверждайте следующую позицию потребителя через `commit` после обработки партии.
+[`std/messaging/kafka`](/sdk/std/messaging/kafka/) требует librdkafka. Сопоставьте номер, полученный от `send`, с отчётом из `pollDelivery`. Подтверждайте следующую позицию потребителя через `commit` после обработки партии.

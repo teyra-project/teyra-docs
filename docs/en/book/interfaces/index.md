@@ -12,7 +12,7 @@ The `Sized` interface requires one readable field, `length: int`. Strings and ar
 
 Variables of type `dyn Sized` can hold values of different concrete types. The parameter `value: &dyn Sized` borrows such a value. The `size` function sees the `length` field and returns an `int`. This interface gives it no way to ask for the first element or call a string method.
 
-The program prints `5` and `3`. Pay attention to the units. Arrays count elements and strings count UTF-16 code units. Replace `"hello"` with `"😀"`. The first line becomes `2`. To measure visible characters in a string, use [`graphemeCount`](/en/sdk/api/std/text/#item-graphemeCount).
+The program prints `5` and `3`. Pay attention to the units. Arrays count elements and strings count UTF-16 code units. Replace `"hello"` with `"😀"`. The first line becomes `2`. To measure visible characters in a string, use [`graphemeCount`](/en/sdk/std/text/#item-graphemeCount).
 
 ## 2. Choose where the type needs to be known
 
@@ -42,10 +42,10 @@ The two counters have identical fields. Even so, after the replacement `isType<P
 
 <<< @/../examples/native-type-query.te{te}
 
-Run `teyra run native-type-query.te`. The empty `Message` interface can hold different messages. The `text` field belongs to `Notice`. First [`isType<Notice>`](/en/sdk/api/std/types/#item-isType) returns a `bool` and you see `true`. Then [`tryView<Notice>`](/en/sdk/api/std/types/#item-tryView) gives you a `Result<&Notice, string>`. In the `Ok` arm the reference `view` gives access to `text` and the program prints `Ready`.
+Run `teyra run native-type-query.te`. The empty `Message` interface can hold different messages. The `text` field belongs to `Notice`. First [`isType<Notice>`](/en/sdk/std/types/#item-isType) returns a `bool` and you see `true`. Then [`tryView<Notice>`](/en/sdk/std/types/#item-tryView) gives you a `Result<&Notice, string>`. In the `Ok` arm the reference `view` gives access to `text` and the program prints `Ready`.
 
-If you need the data, you can match the result of `tryView` directly. Keep `message` in place until the last read through the reference. To get an owned value while preserving the source, see [`tryCast`](/en/sdk/api/std/types/#item-tryCast). To transfer ownership, use [`takeCast`](/en/sdk/api/std/types/#item-takeCast).
+If you need the data, you can match the result of `tryView` directly. Keep `message` in place until the last read through the reference. To get an owned value while preserving the source, see [`tryCast`](/en/sdk/std/types/#item-tryCast). To transfer ownership, use [`takeCast`](/en/sdk/std/types/#item-takeCast).
 
 **Practice.** Replace `new Notice { text: "Ready" }` with the string `"Ready"`, keeping the variable type `dyn Message`. Check for `false` followed by `native type mismatch`. Restore the `Notice` construction. If every message needs a text representation, add a `summary(): string` method to the interface and implement it for `Notice`. The handler can then call `message.summary()`.
 
-[References and lifetimes](/en/book/references/) · [Type operations](/en/sdk/api/std/types/) · [Handling errors](/en/book/errors/)
+[References and lifetimes](/en/book/references/) · [Type operations](/en/sdk/std/types/) · [Handling errors](/en/book/errors/)

@@ -4,7 +4,7 @@ Consider two rows with three features each. To iterate over the second feature, 
 
 ## Views and copies
 
-[`std/ml/tensor`](/en/sdk/api/std/ml/tensor/) keeps `CpuF32Tensor` values in a shared immutable array. A view describes its starting position, dimensions and strides. Both strides and indices count elements.
+[`std/ml/tensor`](/en/sdk/std/ml/tensor/) keeps `CpuF32Tensor` values in a shared immutable array. A view describes its starting position, dimensions and strides. Both strides and indices count elements.
 
 <<< @/../examples/tensor-view-test.te{te}
 
@@ -18,11 +18,11 @@ Adjacent entries in each row of `columns` lie three slots apart. Simply flatteni
 
 ## Sizing storage
 
-[`CpuTensor`](/en/sdk/api/std/ml/tensor/#item-CpuTensor) offers two ways to read bytes. `copyBytes()` keeps the physical layout. `copyLogicalBytes(maxBytes)` visits elements in logical order. Take a matrix of shape `[2, 2]` with strides `[3, 1]` and type `F32`. It uses positions 0, 1, 3 and 4. [`storageBytes`](/en/sdk/api/std/ml/metadata/#item-storageBytes) returns 20 bytes, while the four values occupy 16 bytes. This matters when reading matrices with row padding.
+[`CpuTensor`](/en/sdk/std/ml/tensor/#item-CpuTensor) offers two ways to read bytes. `copyBytes()` keeps the physical layout. `copyLogicalBytes(maxBytes)` visits elements in logical order. Take a matrix of shape `[2, 2]` with strides `[3, 1]` and type `F32`. It uses positions 0, 1, 3 and 4. [`storageBytes`](/en/sdk/std/ml/metadata/#item-storageBytes) returns 20 bytes, while the four values occupy 16 bytes. This matters when reading matrices with row padding.
 
 ## A two-layer classifier
 
-On `main` the `model` extension checks the network description. [`sequential`](/en/sdk/api/std/ml/sequential/#item-sequential) binds it to weights by layer name. For `Linear` use weights in `[outputs, inputs]` order. Input rows are shaped `[batch size, features]`.
+On `main` the `model` extension checks the network description. [`sequential`](/en/sdk/std/ml/sequential/#item-sequential) binds it to weights by layer name. For `Linear` use weights in `[outputs, inputs]` order. Input rows are shaped `[batch size, features]`.
 
 <<< @/../examples/main/score-model-test.te{te}
 

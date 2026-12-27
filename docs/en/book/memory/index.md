@@ -50,32 +50,32 @@ If you want the `Owned<Entry>` itself, swap `null` into the slot with `replace`.
 
 <<< @/../examples/atomic-counter.te{te}
 
-- [Atomics](/en/sdk/api/std/mem/atomic/)
-- [Allocators](/en/sdk/api/std/mem/alloc/) and [arenas](/en/sdk/api/std/mem/arena/)
-- [Checked memory regions](/en/sdk/api/std/mem/checked/)
-- [Pools with generation-tracked handles](/en/sdk/api/std/mem/pool/)
-- [Pinned storage](/en/sdk/api/std/mem/pin/) and [shared ownership](/en/sdk/api/std/mem/shared/)
+- [Atomics](/en/sdk/std/mem/atomic/)
+- [Allocators](/en/sdk/std/mem/alloc/) and [arenas](/en/sdk/std/mem/arena/)
+- [Checked memory regions](/en/sdk/std/mem/checked/)
+- [Pools with generation-tracked handles](/en/sdk/std/mem/pool/)
+- [Pinned storage](/en/sdk/std/mem/pin/) and [shared ownership](/en/sdk/std/mem/shared/)
 
-[std/memory API](/en/sdk/api/std/memory/) · [Reactive model scopes](/en/sdk/state/scopes/)
+[std/memory API](/en/sdk/std/memory/) · [Reactive model scopes](/en/sdk/state/scopes/)
 
 ## Releasing several resources
 
-A file must close after its output stream even when flushing the last bytes fails. If the number of resources is known only at runtime, register cleanup with a [ResourceScope](/en/sdk/api/std/resource/#item-ResourceScope). This test uses labels in place of files to observe order and repeated closure precisely.
+A file must close after its output stream even when flushing the last bytes fails. If the number of resources is known only at runtime, register cleanup with a [ResourceScope](/en/sdk/std/resource/#item-ResourceScope). This test uses labels in place of files to observe order and repeated closure precisely.
 
 <<< @/../examples/resource-scope-test.te{te}
 
 Cleanup runs in reverse order. The stream handler returns an error and file closure still runs. The first `close` reports the error. The next succeeds without rerunning either handler. The returned `removeFile` and `removeStream` functions can unregister a handler if responsibility has passed to another owner.
 
-When the whole scope fits inside a function and cleanup can fail, [withScopeResult](/en/sdk/api/std/resource/#item-withScopeResult) combines the body and cleanup outcomes. If both fail, the body error takes precedence.
+When the whole scope fits inside a function and cleanup can fail, [withScopeResult](/en/sdk/std/resource/#item-withScopeResult) combines the body and cleanup outcomes. If both fail, the body error takes precedence.
 
 ## Choosing storage by lifetime
 
 | Requirement | Type | When handles expire |
 | --- | --- | --- |
-| Temporary blocks live for one iteration | [Arena](/en/sdk/api/std/mem/arena/#item-Arena) | A reset changes the epoch for all blocks |
-| Objects come and go individually | [Pool](/en/sdk/api/std/mem/pool/#item-Pool) | Returning a slot retires its generation |
-| Parts of a bounded buffer need checked access | [CheckedRegion](/en/sdk/api/std/mem/checked/#item-CheckedRegion) | `invalidate` revokes all earlier views |
-| A budget limits size, alignment and live blocks | [FixedAllocator](/en/sdk/api/std/mem/alloc/#item-FixedAllocator) | `release` returns the table slot while the byte cursor stays put |
+| Temporary blocks live for one iteration | [Arena](/en/sdk/std/mem/arena/#item-Arena) | A reset changes the epoch for all blocks |
+| Objects come and go individually | [Pool](/en/sdk/std/mem/pool/#item-Pool) | Returning a slot retires its generation |
+| Parts of a bounded buffer need checked access | [CheckedRegion](/en/sdk/std/mem/checked/#item-CheckedRegion) | `invalidate` revokes all earlier views |
+| A budget limits size, alignment and live blocks | [FixedAllocator](/en/sdk/std/mem/alloc/#item-FixedAllocator) | `release` returns the table slot while the byte cursor stays put |
 
 ### Rewinding an arena
 

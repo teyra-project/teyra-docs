@@ -14,7 +14,7 @@ const route = computed(() => page.value.relativePath.replace(/^en\//, '').replac
 const paths = computed(() => data.modules[route.value] ?? []);
 const examples = computed(() => data.tasks.filter(task => 'sdk/' + task.guide === route.value));
 function address(path) {
-  return withBase(pageLink(en.value ? 'en' : 'ru', 'sdk', 'api', ...path.split('/')));
+  return withBase(pageLink(en.value ? 'en' : 'ru', 'sdk', ...path.split('/')));
 }
 const selected = ref('');
 const current = computed(() => paths.value.includes(selected.value) ? selected.value : paths.value[0]);
@@ -122,7 +122,7 @@ onUnmounted(() => {
         <option v-for="path in paths" :key="path" :value="path">{{ path }}</option>
       </select>
       <code v-else>{{ current }}</code>
-      <a v-if="current" :href="address(current)" target="_self">{{ t('Открыть модуль', 'Open module') }} ↗</a>
+      <a v-if="current" :href="address(current)" target="_self">{{ t('Открыть библиотеку', 'Open library') }} ↗</a>
       <input v-if="status === 'ready' && symbols.length" v-model="query" type="search"
         :placeholder="t('Найти функцию, событие или тип', 'Find a function, event or type')"
         :aria-label="t('Поиск в модуле', 'Search this module')" autocomplete="off" spellcheck="false"

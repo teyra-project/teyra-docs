@@ -6,7 +6,7 @@ A timer needs two identifiers. The string `"break"` selects the reminder. The `g
 
 <<< @/../examples/notifications-test.te{te}
 
-The [scheduler](/en/sdk/api/std/notifications/schedule/#item-notificationScheduler) tracks requests in memory. The `schedule` method validates a request and returns its generation. A call to `complete` has three possible outcomes.
+The [scheduler](/en/sdk/std/notifications/schedule/#item-notificationScheduler) tracks requests in memory. The `schedule` method validates a request and returns its generation. A call to `complete` has three possible outcomes.
 
 | Result | Meaning |
 | --- | --- |
@@ -18,7 +18,7 @@ The test displays no banner. To survive a restart, persist the request and resto
 
 ## Delivery time
 
-On `main` you can inspect a [transport plan](/en/sdk/api/std/notifications/actions/#item-notificationTransportPlan) for another OS from your development machine. Supply Unix time in milliseconds and the interval in seconds.
+On `main` you can inspect a [transport plan](/en/sdk/std/notifications/actions/#item-notificationTransportPlan) for another OS from your development machine. Supply Unix time in milliseconds and the interval in seconds.
 
 <<< @/../examples/main/notifications-plan-test.te{te}
 
@@ -35,14 +35,14 @@ Resolve a calendar request or repeat into the next occurrence in the relevant [t
 
 ## Installing an app host
 
-[Platform support](/en/sdk/api/std/notifications/platform/#item-notificationPlatformSupport) describes adapter capabilities. [Availability](/en/sdk/api/std/notifications/native/#item-notificationNativeAvailability) checks the current host. Check user authorization separately before displaying an alert.
+[Platform support](/en/sdk/std/notifications/platform/#item-notificationPlatformSupport) describes adapter capabilities. [Availability](/en/sdk/std/notifications/native/#item-notificationNativeAvailability) checks the current host. Check user authorization separately before displaying an alert.
 
 <<< @/../examples/notifications-host.te{te}
 
 Keep `Reminders` for the lifetime of the app. Pass the request and current Unix time in milliseconds to `bridge.show`. The token acknowledges submission. Call `bridge.withdraw("break")` to remove one banner. The example closes the bridge to attempt withdrawal of its notifications, then releases the host.
 
-- On Apple platforms, observe operations and responses on the [UserNotifications adapter](/en/sdk/api/std/notifications/native/macos/#item-MacNativeNotificationAdapter.operations).
-- On Linux, `default` is reserved for opening the app. [`pump`](/en/sdk/api/std/notifications/native/linux/#item-LinuxNativeNotificationAdapter.pump) drains actions and close reasons. See the [notification protocol](https://specifications.freedesktop.org/notification-spec/latest/protocol.html).
+- On Apple platforms, observe operations and responses on the [UserNotifications adapter](/en/sdk/std/notifications/native/macos/#item-MacNativeNotificationAdapter.operations).
+- On Linux, `default` is reserved for opening the app. [`pump`](/en/sdk/std/notifications/native/linux/#item-LinuxNativeNotificationAdapter.pump) drains actions and close reasons. See the [notification protocol](https://specifications.freedesktop.org/notification-spec/latest/protocol.html).
 - On Windows, use and close the adapter on its installing thread. It keeps the original object for [`Hide`](https://learn.microsoft.com/en-us/uwp/api/windows.ui.notifications.toastnotifier.hide). Operations after close fail.
 
 For server delivery see [Push and the outbox](/en/sdk/network/push/).

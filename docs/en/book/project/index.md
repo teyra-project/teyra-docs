@@ -47,7 +47,7 @@ Save this code in a **new** file, `src/target.te`. Keep the original `main.te` i
 
 <<< @/../examples/workshop-target.te{te}
 
-The selected OS determines which definition of `edition(): string` goes into the program. [`architecture(): string`](/en/sdk/api/std/platform/#item-architecture) supplies the second half of the line. On a Mac with Apple silicon, for example, a local run prints `other / aarch64`.
+The selected OS determines which definition of `edition(): string` goes into the program. [`architecture(): string`](/en/sdk/std/platform/#item-architecture) supplies the second half of the line. On a Mac with Apple silicon, for example, a local run prints `other / aarch64`.
 
 Replace the manifest with this version. It changes `entry` and adds a `linux` target.
 

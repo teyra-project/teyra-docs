@@ -4,7 +4,7 @@
 
 ## Выбрать одно устройство
 
-[Координатор](/sdk/api/std/calls/multi_device/) хранит регистрации, звонки и очередь исходящих сообщений в памяти. Каждая регистрация получает поколение токена. В запросах от устройства используйте поколение, подтверждённое сервером при регистрации.
+[Координатор](/sdk/std/calls/multi_device/) хранит регистрации, звонки и очередь исходящих сообщений в памяти. Каждая регистрация получает поколение токена. В запросах от устройства используйте поколение, подтверждённое сервером при регистрации.
 
 <<< @/../examples/calls-answer-test.te{te}
 
@@ -18,11 +18,11 @@
 
 <<< @/../examples/main/calls-expiry-test.te{te}
 
-`applyInvitationPayload` возвращает следующее состояние и требуемое действие. Сохраните `transition.state` и выполните `transition.action` один раз. Даже если сервер недоступен, клиенту нужен собственный таймер для [`expire`](/sdk/api/std/calls/lifecycle/#item-CallLifecycle.expire).
+`applyInvitationPayload` возвращает следующее состояние и требуемое действие. Сохраните `transition.state` и выполните `transition.action` один раз. Даже если сервер недоступен, клиенту нужен собственный таймер для [`expire`](/sdk/std/calls/lifecycle/#item-CallLifecycle.expire).
 
 ## Сохранить решение в SQLite
 
-Когда решение о первом ответе должно пережить перезапуск, используйте [`std/calls/arbitration`](/sdk/api/std/calls/arbitration/). Здесь открывается временная база в памяти. Для постоянного хранения передайте путь к файлу. Идентификатор в `claimCallAnswer` берите из проверенной сессии устройства.
+Когда решение о первом ответе должно пережить перезапуск, используйте [`std/calls/arbitration`](/sdk/std/calls/arbitration/). Здесь открывается временная база в памяти. Для постоянного хранения передайте путь к файлу. Идентификатор в `claimCallAnswer` берите из проверенной сессии устройства.
 
 <<< @/../examples/calls-claim-test.te{te}
 
@@ -30,10 +30,10 @@
 
 ## Соединить модель с платформой
 
-1. Создайте [`CallController`](/sdk/api/std/calls/core/) в [области реактивности](/sdk/state/reactivity/). Наблюдайте за `subscribe` для обновления вида. Из `commands()` адаптер получает запросы на действия.
-2. У [`CallLifecycleConfig.make`](/sdk/api/std/calls/lifecycle/#item-CallLifecycleConfig.make) замените исходные разрешения, версии и список маршрутов реальными данными устройства. Привяжите исполнитель к сериализованной обработке событий. Сама передача числа `executorId` не переключает поток.
-3. Передавайте уведомления через `receivePush`, а локальные действия через `answer`, `decline` и `end`. На iOS раздельно завершайте обработку PushKit и отчёт CallKit. На Android при перезапуске процесса используйте [`restore`](/sdk/api/std/calls/android/service/#item-AndroidCallService.restore) с новым поколением.
-4. Проверьте [`callMediaCapabilities`](/sdk/api/std/calls/media/#item-callMediaCapabilities). После получения доступа к микрофону откройте `openCallMedia`. Для смены маршрута сделайте запрос, затем прочитайте фактический выход через `status`. Передавайте `mediaConnected` после подтверждения транспорта.
-5. При выходе остановите медиа и закройте `CallLifecycle`. [Контроллер](/sdk/api/std/calls/core/#item-CallController.close) закрывает его владелец.
+1. Создайте [`CallController`](/sdk/std/calls/core/) в [области реактивности](/sdk/state/reactivity/). Наблюдайте за `subscribe` для обновления вида. Из `commands()` адаптер получает запросы на действия.
+2. У [`CallLifecycleConfig.make`](/sdk/std/calls/lifecycle/#item-CallLifecycleConfig.make) замените исходные разрешения, версии и список маршрутов реальными данными устройства. Привяжите исполнитель к сериализованной обработке событий. Сама передача числа `executorId` не переключает поток.
+3. Передавайте уведомления через `receivePush`, а локальные действия через `answer`, `decline` и `end`. На iOS раздельно завершайте обработку PushKit и отчёт CallKit. На Android при перезапуске процесса используйте [`restore`](/sdk/std/calls/android/service/#item-AndroidCallService.restore) с новым поколением.
+4. Проверьте [`callMediaCapabilities`](/sdk/std/calls/media/#item-callMediaCapabilities). После получения доступа к микрофону откройте `openCallMedia`. Для смены маршрута сделайте запрос, затем прочитайте фактический выход через `status`. Передавайте `mediaConnected` после подтверждения транспорта.
+5. При выходе остановите медиа и закройте `CallLifecycle`. [Контроллер](/sdk/std/calls/core/#item-CallController.close) закрывает его владелец.
 
 Для проверки переговоров без системного интерфейса начните с [обмена описаниями сеанса](/sdk/media/signaling/). Для обработки звука см. [окна PCM и смену режима микрофона](/sdk/media/voice/).

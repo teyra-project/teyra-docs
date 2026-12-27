@@ -6,10 +6,10 @@
 
 | Данные | Вызов | Результат |
 | --- | --- | --- |
-| Массив `u8[]` | [`sha256`](/sdk/api/std/crypto/sha256_stream/#item-sha256) | Сразу 32 байта |
-| Фрагменты в порядке поступления | [`Sha256.update`](/sdk/api/std/crypto/sha256_stream/#item-Sha256.update) | Дайджест после `finish` |
-| Буфер `Shared<u8[]>` | [`sha256Buffer`](/sdk/api/std/crypto/sha256_buffer/#item-sha256Buffer) | `Future<Result<u8[], string>>` |
-| Стабильный файл известной ненулевой длины | [`sha256File`](/sdk/api/std/crypto/sha256_file/#item-sha256File) | Чтение диапазонами до 256 КиБ |
+| Массив `u8[]` | [`sha256`](/sdk/std/crypto/sha256_stream/#item-sha256) | Сразу 32 байта |
+| Фрагменты в порядке поступления | [`Sha256.update`](/sdk/std/crypto/sha256_stream/#item-Sha256.update) | Дайджест после `finish` |
+| Буфер `Shared<u8[]>` | [`sha256Buffer`](/sdk/std/crypto/sha256_buffer/#item-sha256Buffer) | `Future<Result<u8[], string>>` |
+| Стабильный файл известной ненулевой длины | [`sha256File`](/sdk/std/crypto/sha256_file/#item-sha256File) | Чтение диапазонами до 256 КиБ |
 
 <<< @/../examples/incremental-hash.te{te}
 
@@ -19,6 +19,6 @@
 
 ## Где требуется ключ
 
-Для подтверждения сообщения с общим секретом есть [`hmacVerify`](/sdk/api/std/crypto/hmac/#item-hmacVerify). Для подписанного сообщения с доверенным открытым ключом используйте проверку, заданную протоколом, например [`ed25519.verify`](/sdk/api/std/crypto/ed25519/#item-verify). Хранение паролей разбирается [в разделе про вход](/sdk/network/authentication/).
+Для подтверждения сообщения с общим секретом есть [`hmacVerify`](/sdk/std/crypto/hmac/#item-hmacVerify). Для подписанного сообщения с доверенным открытым ключом используйте проверку, заданную протоколом, например [`ed25519.verify`](/sdk/std/crypto/ed25519/#item-verify). Хранение паролей разбирается [в разделе про вход](/sdk/network/authentication/).
 
-В [`std/crypto/aead`](/sdk/api/std/crypto/aead/) `seal` выдаёт шифротекст и тег отдельно, а `sealCombined` добавляет тег в конец массива. Получатель должен выбрать парную функцию открытия и передать те же связанные данные. У [`AesGcm`](/sdk/api/std/crypto/aes_gcm/#item-AesGcm) другой порядок аргументов. Смотрите сигнатуру конкретного метода.
+В [`std/crypto/aead`](/sdk/std/crypto/aead/) `seal` выдаёт шифротекст и тег отдельно, а `sealCombined` добавляет тег в конец массива. Получатель должен выбрать парную функцию открытия и передать те же связанные данные. У [`AesGcm`](/sdk/std/crypto/aes_gcm/#item-AesGcm) другой порядок аргументов. Смотрите сигнатуру конкретного метода.

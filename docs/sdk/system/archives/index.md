@@ -8,7 +8,7 @@
 
 `encodeBounded` и `decodeBounded` позволяют ограничить число записей, размер архива, размер файла и длину пути. Сжатие выбирается отдельно. В SDK есть USTAR, ZIP, gzip, zstd, lz4, Brotli и zlib. При сохранении распакованных файлов обрабатывайте пути и конфликты имён в выбранной директории.
 
-[API std/archive/tar](/sdk/api/std/archive/tar/) · [Файлы и архивы](/sdk/api/#group-storage)
+[API std/archive/tar](/sdk/std/archive/tar/) · [Файлы и архивы](/sdk/std/archive/)
 
 ## Забрать одну запись ZIP
 
@@ -22,11 +22,11 @@
 
 | Данные | Вызов |
 | --- | --- |
-| Заголовок gzip, Zstandard или LZ4 | [`decompressByMagic`](/sdk/api/std/compress/) с лимитами |
-| Формат Brotli указан протоколом | [`decompressBounded`](/sdk/api/std/compress/brotli/) с явным выбором формата |
-| Чистый DEFLATE без заголовка | [`inflate`](/sdk/api/std/compress/zlib/) |
-| Архив `.tar.gz` | Сначала [gzip](/sdk/api/std/compress/gzip/), затем [USTAR](/sdk/api/std/archive/tar/) |
+| Заголовок gzip, Zstandard или LZ4 | [`decompressByMagic`](/sdk/std/compress/) с лимитами |
+| Формат Brotli указан протоколом | [`decompressBounded`](/sdk/std/compress/brotli/) с явным выбором формата |
+| Чистый DEFLATE без заголовка | [`inflate`](/sdk/std/compress/zlib/) |
+| Архив `.tar.gz` | Сначала [gzip](/sdk/std/compress/gzip/), затем [USTAR](/sdk/std/archive/tar/) |
 
 Задавайте пределы на обоих шагах обработки `.tar.gz`. Лимит сжатого ввода сам по себе не ограничивает число файлов или объём распаковки. Если формат известен заранее, выберите кодек явно. `providerAvailable` позволяет проверить наличие реализации до запуска операции.
 
-[Справочник ZIP](/sdk/api/std/archive/zip/) · [Запись на диск](/sdk/system/files/)
+[std/archive/zip](/sdk/std/archive/zip/) · [Запись на диск](/sdk/system/files/)

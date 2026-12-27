@@ -1,6 +1,6 @@
 # Выбор GPU и кадр
 
-Начните с [`Gpu.probe`](/sdk/api/std/gpu/#item-Gpu.probe), если нужно объяснить пользователю выбор устройства. Проба сообщает кандидатов, их совместимость и причины отказа. [`Gpu.open`](/sdk/api/std/gpu/#item-Gpu.open) уже открывает устройство. Не запускайте пробу на каждом кадре.
+Начните с [`Gpu.probe`](/sdk/std/gpu/#item-Gpu.probe), если нужно объяснить пользователю выбор устройства. Проба сообщает кандидатов, их совместимость и причины отказа. [`Gpu.open`](/sdk/std/gpu/#item-Gpu.open) уже открывает устройство. Не запускайте пробу на каждом кадре.
 
 | Цель | Политика |
 | --- | --- |
@@ -30,9 +30,9 @@
 
 | Расширение | Граница поддержки |
 | --- | --- |
-| [Metal](/sdk/api/std/gpu/metal/) | macOS и iOS. Для компьютера можно указать `TEYRA_METAL_LIBRARY`. [Пример вычисления](/sdk/compute/kernels/) |
-| [Vulkan](/sdk/api/std/gpu/vulkan/) | Настольные системы с библиотекой провайдера и драйвером. Методы `rawDevice`, `rawQueue`, `rawInstance` переносимого расширения возвращают `UnsupportedFeature` |
-| [Direct3D 12](/sdk/api/std/gpu/d3d12/) | Windows. `attach` требует одного активного устройства. `resourceHandle` для переносимого буфера пока возвращает `BackendUnavailable` |
-| [OpenGL](/sdk/api/std/gpu/opengl/) | Собственный контекст провайдер создаёт через CGL на macOS. `createBufferPersistent` делегирует выделение обычному буферу без постоянного отображения |
+| [Metal](/sdk/std/gpu/metal/) | macOS и iOS. Для компьютера можно указать `TEYRA_METAL_LIBRARY`. [Пример вычисления](/sdk/compute/kernels/) |
+| [Vulkan](/sdk/std/gpu/vulkan/) | Настольные системы с библиотекой провайдера и драйвером. Методы `rawDevice`, `rawQueue`, `rawInstance` переносимого расширения возвращают `UnsupportedFeature` |
+| [Direct3D 12](/sdk/std/gpu/d3d12/) | Windows. `attach` требует одного активного устройства. `resourceHandle` для переносимого буфера пока возвращает `BackendUnavailable` |
+| [OpenGL](/sdk/std/gpu/opengl/) | Собственный контекст провайдер создаёт через CGL на macOS. `createBufferPersistent` делегирует выделение обычному буферу без постоянного отображения |
 
 В дереве исходников Teyra `sh native/gpu/build.sh build/gpu-native` собирает библиотеки OpenGL и, при наличии заголовков и загрузчика, Vulkan. На Mac укажите абсолютный путь к этой папке в `DYLD_LIBRARY_PATH` для процесса теста. В `main` диагностика отличает отсутствие библиотеки OpenGL от сбоя создания контекста.

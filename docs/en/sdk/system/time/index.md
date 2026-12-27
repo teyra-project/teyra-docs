@@ -14,12 +14,12 @@ Save this file and run `teyra test time-boundaries-test.te`. The first assertion
 
 <<< @/../examples/time-boundaries-test.te{te}
 
-* A normalized `Duration` always has a nonnegative fraction. To obtain a single signed number, read [totalNanoseconds](/en/sdk/api/std/time/#item-Duration.totalNanoseconds).
-* [addMonths](/en/sdk/api/std/time/#item-PlainDate.addMonths) clamps to the last day of the target month. For a reminder on the 31st whenever possible, calculate each occurrence from the original date. Adding a month to February 29 gives March 29.
-* `Instant.equals` compares instants. `ZonedDateTime.equals` also compares zone IDs. To retain a numeric offset read from a file, use [OffsetDateTime](/en/sdk/api/std/time/format/#item-OffsetDateTime).
+* A normalized `Duration` always has a nonnegative fraction. To obtain a single signed number, read [totalNanoseconds](/en/sdk/std/time/#item-Duration.totalNanoseconds).
+* [addMonths](/en/sdk/std/time/#item-PlainDate.addMonths) clamps to the last day of the target month. For a reminder on the 31st whenever possible, calculate each occurrence from the original date. Adding a month to February 29 gives March 29.
+* `Instant.equals` compares instants. `ZonedDateTime.equals` also compares zone IDs. To retain a numeric offset read from a file, use [OffsetDateTime](/en/sdk/std/time/format/#item-OffsetDateTime).
 
 ## When clocks change
 
-For a local appointment, keep the date, time and zone ID. Pass `Disambiguation.Reject` to [ZonedDateTime.fromLocal](/en/sdk/api/std/time/#item-ZonedDateTime.fromLocal) when a person must resolve skipped or repeated clock times. For an event that already happened, record `instant()`. Use `withZone` to show it to a guest in another city.
+For a local appointment, keep the date, time and zone ID. Pass `Disambiguation.Reject` to [ZonedDateTime.fromLocal](/en/sdk/std/time/#item-ZonedDateTime.fromLocal) when a person must resolve skipped or repeated clock times. For an event that already happened, record `instant()`. Use `withZone` to show it to a guest in another city.
 
-[TZif rules](/en/sdk/api/std/time/tz/) · [Locales and formatting](/en/sdk/system/localization/) · [All of std/time](/en/sdk/api/std/time/)
+[TZif rules](/en/sdk/std/time/tz/) · [Locales and formatting](/en/sdk/system/localization/) · [All of std/time](/en/sdk/std/time/)

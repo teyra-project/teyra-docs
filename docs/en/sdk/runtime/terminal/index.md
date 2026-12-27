@@ -21,18 +21,18 @@ Selection offsets count UTF-16 units. The editor moves the caret only across who
 
 <<< @/../examples/terminal-width-test.te{te}
 
-`measure` estimates display width using the SDK model. A particular font or terminal may render some symbols differently. For aligned columns in plain text, see [`Table`](/en/sdk/api/std/console/table/).
+`measure` estimates display width using the SDK model. A particular font or terminal may render some symbols differently. For aligned columns in plain text, see [`Table`](/en/sdk/std/console/table/).
 
 ## Ask a question
 
-[`Prompt`](/en/sdk/api/std/console/prompt/) accepts a string already read by your application. Setting `secret: true` changes the display form. The input adapter remains responsible for terminal echo. Keep `answer.text()` out of logs.
+[`Prompt`](/en/sdk/std/console/prompt/) accepts a string already read by your application. Setting `secret: true` changes the display form. The input adapter remains responsible for terminal echo. Keep `answer.text()` out of logs.
 
 <<< @/../examples/terminal-prompt-test.te{te}
 
 ## Refresh a single cell
 
-[`TuiBuffer`](/en/sdk/api/std/console/tui/) keeps a grid in memory. Compare two equal-size snapshots, then send the changed cells to a terminal. Only the counter digit changes in this example.
+[`TuiBuffer`](/en/sdk/std/console/tui/) keeps a grid in memory. Compare two equal-size snapshots, then send the changed cells to a terminal. Only the counter digit changes in this example.
 
 <<< @/../examples/terminal-diff-test.te{te}
 
-On resize, run `TuiFrame.solve` again and create a fresh buffer. Full-screen adapters include [ncurses](/en/sdk/api/std/console/ncurses/) and [notcurses](/en/sdk/api/std/console/notcurses/). Use `probe()` to check the library and `terminalAvailable()` to check the session. Close the windows and screen when done.
+On resize, run `TuiFrame.solve` again and create a fresh buffer. Full-screen adapters include [ncurses](/en/sdk/std/console/ncurses/) and [notcurses](/en/sdk/std/console/notcurses/). Use `probe()` to check the library and `terminalAvailable()` to check the session. Close the windows and screen when done.

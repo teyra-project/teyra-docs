@@ -4,19 +4,19 @@
 
 ## Скопировать ссылку
 
-Вызывайте [nativeClipboard](/sdk/api/std/system/share/platform/#item-nativeClipboard) из обработчика явного действия. Показывайте «Скопировано» только после `Ok`. Если системный буфер недоступен, оставьте текст выделяемым.
+Вызывайте [nativeClipboard](/sdk/std/system/share/platform/#item-nativeClipboard) из обработчика явного действия. Показывайте «Скопировано» только после `Ok`. Если системный буфер недоступен, оставьте текст выделяемым.
 
 <<< @/../examples/clipboard.te{te}
 
-У [NativeClipboard](/sdk/api/std/system/share/platform/types/#item-NativeClipboard) отдельные операции для текста и файлов. `changeCount` возвращает маркер изменения. Перед чтением проверьте, нужен ли приложению доступ к содержимому. Для теста используйте отдельный именованный буфер, если его поддерживает хост.
+У [NativeClipboard](/sdk/std/system/share/platform/types/#item-NativeClipboard) отдельные операции для текста и файлов. `changeCount` возвращает маркер изменения. Перед чтением проверьте, нужен ли приложению доступ к содержимому. Для теста используйте отдельный именованный буфер, если его поддерживает хост.
 
 ## Проверить данные для отправки
 
 | Что передать | Как создать |
 | --- | --- |
-| Текст или видимую ссылку | [shareText](/sdk/api/std/system/share/#item-shareText) |
-| Список файлов | [shareFiles](/sdk/api/std/system/share/#item-shareFiles) |
-| Доступные получателю URI | [shareUris](/sdk/api/std/system/share/#item-shareUris) |
+| Текст или видимую ссылку | [shareText](/sdk/std/system/share/#item-shareText) |
+| Список файлов | [shareFiles](/sdk/std/system/share/#item-shareFiles) |
+| Доступные получателю URI | [shareUris](/sdk/std/system/share/#item-shareUris) |
 
 <<< @/../examples/share-payload-test.te{te}
 
@@ -24,7 +24,7 @@
 
 ## Дождаться решения получателя
 
-[nativeShareTargets](/sdk/api/std/system/share/platform/#item-nativeShareTargets) запрашивает адресатов для конкретных данных. Покажите список, затем передайте выбранный объект вместе с теми же данными в `present` контроллера [nativeShareHandoff](/sdk/api/std/system/share/platform/#item-nativeShareHandoff).
+[nativeShareTargets](/sdk/std/system/share/platform/#item-nativeShareTargets) запрашивает адресатов для конкретных данных. Покажите список, затем передайте выбранный объект вместе с теми же данными в `present` контроллера [nativeShareHandoff](/sdk/std/system/share/platform/#item-nativeShareHandoff).
 
 В тесте из `main` система уже передала управление другому приложению и не может отозвать предложение.
 
@@ -36,8 +36,8 @@
 
 ## Перетащить выделенный текст
 
-[dragSession](/sdk/api/std/system/share/#item-dragSession) описывает перенос внутри приложения. Здесь пользователь копирует заголовок в заметки. После `drop` проверяем результат и идентификатор области, принявшей данные.
+[dragSession](/sdk/std/system/share/#item-dragSession) описывает перенос внутри приложения. Здесь пользователь копирует заголовок в заметки. После `drop` проверяем результат и идентификатор области, принявшей данные.
 
 <<< @/../examples/drag-and-drop-test.te{te}
 
-При переносе между процессами у [externalDrag](/sdk/api/std/system/share/platform/#item-externalDrag) есть идентификаторы источника, получателя и поколение предложения. За показ системного жеста отвечает [nativeDragTransport](/sdk/api/std/system/share/platform/#item-nativeDragTransport), которому может потребоваться окно и исходное событие указателя.
+При переносе между процессами у [externalDrag](/sdk/std/system/share/platform/#item-externalDrag) есть идентификаторы источника, получателя и поколение предложения. За показ системного жеста отвечает [nativeDragTransport](/sdk/std/system/share/platform/#item-nativeDragTransport), которому может потребоваться окно и исходное событие указателя.

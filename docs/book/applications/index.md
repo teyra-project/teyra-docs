@@ -11,7 +11,7 @@ teyra create counter --type ui --platforms macos,linux,windows
 cd counter
 ~~~
 
-В сгенерированном проекте `src/main.te` уже вызывает [`runUiApplication`](/sdk/api/std/ui/application/#item-runUiApplication) и передаёт ему результат `application()`. Оставьте эту точку входа. В главе понадобятся три файла.
+В сгенерированном проекте `src/main.te` уже вызывает [`runUiApplication`](/sdk/std/ui/application/#item-runUiApplication) и передаёт ему результат `application()`. Оставьте эту точку входа. В главе понадобятся три файла.
 
 | Файл | Что сделать | Что в нём находится |
 | --- | --- | --- |
@@ -27,10 +27,10 @@ cd counter
 
 <<< @/../examples/workshop-counter/src/model.te{te}
 
-Вызов [`store(0)`](/sdk/api/std/reactivity/#item-store) создаёт `Store<int>` с начальным значением `0`. Наружу [модуль](/book/modules/) экспортирует только две функции.
+Вызов [`store(0)`](/sdk/std/reactivity/#item-store) создаёт `Store<int>` с начальным значением `0`. Наружу [модуль](/book/modules/) экспортирует только две функции.
 
-- `currentCount(): int` читает текущее значение через [`get()`](/sdk/api/std/reactivity/#item-Store.get). В представление попадает число.
-- `increment(): Result<null, string>` передаёт в [`update`](/sdk/api/std/reactivity/#item-Store.update) функцию, которая получает `&mut int`. Изменение происходит в хранилище. При успехе дополнительных данных нет, а при ошибке возвращается сообщение.
+- `currentCount(): int` читает текущее значение через [`get()`](/sdk/std/reactivity/#item-Store.get). В представление попадает число.
+- `increment(): Result<null, string>` передаёт в [`update`](/sdk/std/reactivity/#item-Store.update) функцию, которая получает `&mut int`. Изменение происходит в хранилище. При успехе дополнительных данных нет, а при ошибке возвращается сообщение.
 
 Если бы мы увеличивали только число, возвращённое `currentCount()`, в хранилище остался бы прежний счётчик.
 
@@ -40,7 +40,7 @@ cd counter
 
 <<< @/../examples/workshop-counter/src/application.te{te}
 
-Функция `application(): UIApplication` задаёт заголовок, начальные размеры окна и функцию представления. В поле `view` передаётся сама `counterView`. Хост сможет вызвать её, когда понадобится построить интерфейс. Обработчик [`Started`](/sdk/api/std/ui/application/#item-UIApplicationEvent) регистрируется до запуска и печатает `Counter started`.
+Функция `application(): UIApplication` задаёт заголовок, начальные размеры окна и функцию представления. В поле `view` передаётся сама `counterView`. Хост сможет вызвать её, когда понадобится построить интерфейс. Обработчик [`Started`](/sdk/std/ui/application/#item-UIApplicationEvent) регистрируется до запуска и печатает `Counter started`.
 
 Проследите путь одного нажатия.
 
@@ -61,7 +61,7 @@ cd counter
 teyra test tests/counter-test.te --memory-check
 ~~~
 
-Тест создаёт [отдельную область модели](/sdk/state/scopes/), чтобы начать с нуля. Функция `caption` через `match` проверяет, что корень дерева — колонка, а её первый ребёнок — текст. Затем [`dispatch(&view, u64(1))`](/sdk/api/std/ui/#item-dispatch) ищет действие по ключу `1` и вызывает его.
+Тест создаёт [отдельную область модели](/sdk/state/scopes/), чтобы начать с нуля. Функция `caption` через `match` проверяет, что корень дерева — колонка, а её первый ребёнок — текст. Затем [`dispatch(&view, u64(1))`](/sdk/std/ui/#item-dispatch) ищет действие по ключу `1` и вызывает его.
 
 | Результат `dispatch` | Как его читать |
 | --- | --- |

@@ -10,11 +10,11 @@ By default, `TakeLatest` keeps the latest call's result. `TakeFirst` lets the fi
 
 Use `mutation` to update data. `MutationOptions` can supply an optimistic update, a rollback for errors, and invalidation of related queries. Use a [fetch](/en/sdk/network/fetch/) handler for HTTP transport.
 
-[std/query API](/en/sdk/api/std/query/) · [Events and effects](/en/sdk/state/events/)
+[std/query API](/en/sdk/std/query/) · [Events and effects](/en/sdk/state/events/)
 
 ## Event-driven search and unsubscribe
 
-A search box can subscribe when a screen opens and disconnect on exit. In the `main` SDK [trigger](/en/sdk/api/std/query/#item-trigger) returns a function that removes that connection. Cancelling an in-flight operation is a separate concern.
+A search box can subscribe when a screen opens and disconnect on exit. In the `main` SDK [trigger](/en/sdk/std/query/#item-trigger) returns a function that removes that connection. Cancelling an in-flight operation is a separate concern.
 
 <<< @/../examples/main/query-trigger-test.te{te}
 

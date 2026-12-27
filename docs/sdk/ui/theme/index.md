@@ -8,11 +8,11 @@
 
 ## Выберите тему по внешнему виду окна
 
-[`currentUiAppearance()`](/sdk/api/std/ui/#item-currentUiAppearance) возвращает `UiAppearance`. Для [`themeForAppearance`](/sdk/api/std/ui/theme/#item-themeForAppearance) сопоставьте `Light` и `Dark` со значениями `KitAppearance.Light` и `KitAppearance.Dark` из `std/ui/theme`. Для `Unknown`, например в тесте без окна, выберите запасной вариант. Второй аргумент `highContrast: bool` задаётся отдельно.
+[`currentUiAppearance()`](/sdk/std/ui/#item-currentUiAppearance) возвращает `UiAppearance`. Для [`themeForAppearance`](/sdk/std/ui/theme/#item-themeForAppearance) сопоставьте `Light` и `Dark` со значениями `KitAppearance.Light` и `KitAppearance.Dark` из `std/ui/theme`. Для `Unknown`, например в тесте без окна, выберите запасной вариант. Второй аргумент `highContrast: bool` задаётся отдельно.
 
 ## Измените цвет, сохранив размер текста
 
-Пользователь увеличил текст до 20 пунктов. Как выделить предупреждение цветом, сохранив его настройки? Вложенный `ThemeProvider` устанавливает всю переданную ему тему. Возьмите `currentTheme()` у родителя и примените [`themeWith`](/sdk/api/std/ui/theme/#item-themeWith). Передайте результат в `ThemeProvider` или постройте узел внутри `withTheme`, как в тесте.
+Пользователь увеличил текст до 20 пунктов. Как выделить предупреждение цветом, сохранив его настройки? Вложенный `ThemeProvider` устанавливает всю переданную ему тему. Возьмите `currentTheme()` у родителя и примените [`themeWith`](/sdk/std/ui/theme/#item-themeWith). Передайте результат в `ThemeProvider` или постройте узел внутри `withTheme`, как в тесте.
 
 <<< @/../examples/ui-lesson-theme-test.te{te}
 
@@ -24,7 +24,7 @@
 | Размер `Button` | Первое заданное из `button.size`, `typography.label`, `typography.body`. |
 | Внутренний отступ `Button` | `button.padding`, затем `spacing.padding`, затем 10 пунктов. |
 
-В JSX задавайте базовый размер. `Text` и `Button` уже умножают его на `typography.scale` и текущий коэффициент [`withUiTextScale`](/sdk/api/std/ui/#item-withUiTextScale). Вложенный вызов заменяет предыдущий локальный коэффициент. Если в примере передать `size={uiTextSize(20.0)}`, масштаб применится дважды и получится 31,25.
+В JSX задавайте базовый размер. `Text` и `Button` уже умножают его на `typography.scale` и текущий коэффициент [`withUiTextScale`](/sdk/std/ui/#item-withUiTextScale). Вложенный вызов заменяет предыдущий локальный коэффициент. Если в примере передать `size={uiTextSize(20.0)}`, масштаб применится дважды и получится 31,25.
 
 ## Измерьте, что получит заголовок
 
@@ -34,7 +34,7 @@
 
 Сохраните файл как `type-scale-test.te` и выполните `teyra test type-scale-test.te`. Исходные 16 единиц превращаются в 30 при двух коэффициентах 1,25 и 1,5. Поэтому `1.25em` даёт 37,5, а `-0.025em` даёт −0,75. Вес остаётся 650. Целочисленные веса задаются в диапазоне 100–900. Доступные начертания зависят от шрифта. При `fontWeight={400}` унаследованное `bold={true}` поднимает вес до 700. Для обычного текста в такой теме укажите ещё и `bold={false}`.
 
-При собственном рисовании передавайте один и тот же результат [`styleFlags`](/sdk/api/std/ui/#item-styleFlags) в [`measureStyled`](/sdk/api/std/ui/#item-measureStyled) и `styledText`. Естественная высота шрифта может оказаться больше указанного минимума.
+При собственном рисовании передавайте один и тот же результат [`styleFlags`](/sdk/std/ui/#item-styleFlags) в [`measureStyled`](/sdk/std/ui/#item-measureStyled) и `styledText`. Естественная высота шрифта может оказаться больше указанного минимума.
 
 ## Проверьте контраст до запуска окна
 
@@ -42,4 +42,4 @@
 
 <<< @/../examples/theme-contrast-test.te{te}
 
-[`failures()`](/sdk/api/std/ui/theme/#item-ThemeContrastReport.failures) даёт пары, требующие исправления. Для собственных цветов проверяйте конкретную пару через `contrastPasses`. Встроенный отчёт охватывает восемь заданных сочетаний.
+[`failures()`](/sdk/std/ui/theme/#item-ThemeContrastReport.failures) даёт пары, требующие исправления. Для собственных цветов проверяйте конкретную пару через `contrastPasses`. Встроенный отчёт охватывает восемь заданных сочетаний.

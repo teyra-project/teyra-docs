@@ -4,9 +4,9 @@
 
 ## От файла к растру
 
-1. Если нужны только размеры PNG или JPEG, вызовите [inspectPhotoHeader](/sdk/api/std/media/photo_header/#item-inspectPhotoHeader). Для разных форматов есть [inspectImage](/sdk/api/std/media/image/#item-inspectImage). Структурная проверка может пройти у файла с повреждёнными сжатыми данными.
-2. Для списка фотографий запросите [decodePhotoThumbnail](/sdk/api/std/media/image/#item-decodePhotoThumbnail) с пределом длинной стороны. Сначала проверьте поддержку платформы и формата. При подготовке к отправке [preparePhoto](/sdk/api/std/media/image/#item-preparePhoto) оставляет байты обычных PNG и JPEG, а подходящие HEIC и HEIF переводит в PNG с учётом ориентации. Исходные PNG и JPEG могут содержать метаданные.
-3. Для полного разрешения задайте [decodeImage](/sdk/api/std/media/image/#item-decodeImage) три предела — входные байты, пиксели и декодированные байты. Когда оригинал больше не нужен, [fromDecodedOwned](/sdk/api/std/media/image_transform/#item-fromDecodedOwned) передаёт владение массивом в `RgbaImage`. Вариант `fromDecoded` создаёт копию.
+1. Если нужны только размеры PNG или JPEG, вызовите [inspectPhotoHeader](/sdk/std/media/photo_header/#item-inspectPhotoHeader). Для разных форматов есть [inspectImage](/sdk/std/media/image/#item-inspectImage). Структурная проверка может пройти у файла с повреждёнными сжатыми данными.
+2. Для списка фотографий запросите [decodePhotoThumbnail](/sdk/std/media/image/#item-decodePhotoThumbnail) с пределом длинной стороны. Сначала проверьте поддержку платформы и формата. При подготовке к отправке [preparePhoto](/sdk/std/media/image/#item-preparePhoto) оставляет байты обычных PNG и JPEG, а подходящие HEIC и HEIF переводит в PNG с учётом ориентации. Исходные PNG и JPEG могут содержать метаданные.
+3. Для полного разрешения задайте [decodeImage](/sdk/std/media/image/#item-decodeImage) три предела — входные байты, пиксели и декодированные байты. Когда оригинал больше не нужен, [fromDecodedOwned](/sdk/std/media/image_transform/#item-fromDecodedOwned) передаёт владение массивом в `RgbaImage`. Вариант `fromDecoded` создаёт копию.
 
 ## Масштабирование с проверяемым результатом
 
@@ -30,7 +30,7 @@
 
 <<< @/../examples/main/image-letterbox-test.te{te}
 
-[encodeStoredRgbaPng](/sdk/api/std/media/png/#item-encodeStoredRgbaPng) хранит блоки без сжатия. Для компактного файла используйте [encodeRgbaPng](/sdk/api/std/media/png/#item-encodeRgbaPng) с лимитом **всего файла**, включая заголовки и контрольные суммы. При сборке декодера может понадобиться закреплённая версия zlib.
+[encodeStoredRgbaPng](/sdk/std/media/png/#item-encodeStoredRgbaPng) хранит блоки без сжатия. Для компактного файла используйте [encodeRgbaPng](/sdk/std/media/png/#item-encodeRgbaPng) с лимитом **всего файла**, включая заголовки и контрольные суммы. При сборке декодера может понадобиться закреплённая версия zlib.
 
 ## Анимация WebP без декодера
 
@@ -38,6 +38,6 @@
 
 <<< @/../examples/webp-timeline-test.te{te}
 
-Для файла начните с [inspectWebPContainer](/sdk/api/std/media/webp/header/#item-inspectWebPContainer). Флаг анимации из заголовка не гарантирует доступность декодера. Проверьте [webpAnimationProviderStatus](/sdk/api/std/media/webp/#item-webpAnimationProviderStatus). При частой смене кадров один раз вызовите [decodeAnimatedWebP](/sdk/api/std/media/webp/#item-decodeAnimatedWebP) с общим бюджетом памяти и выбирайте готовый кадр по `frameIndex`. Вызов `renderWebPPlaybackFrame` декодирует последовательность при каждом запросе.
+Для файла начните с [inspectWebPContainer](/sdk/std/media/webp/header/#item-inspectWebPContainer). Флаг анимации из заголовка не гарантирует доступность декодера. Проверьте [webpAnimationProviderStatus](/sdk/std/media/webp/#item-webpAnimationProviderStatus). При частой смене кадров один раз вызовите [decodeAnimatedWebP](/sdk/std/media/webp/#item-decodeAnimatedWebP) с общим бюджетом памяти и выбирайте готовый кадр по `frameIndex`. Вызов `renderWebPPlaybackFrame` декодирует последовательность при каждом запросе.
 
 Для статичных изображений в прокручиваемом интерфейсе см. [кэш и срок жизни изображения](/sdk/ui/images/).

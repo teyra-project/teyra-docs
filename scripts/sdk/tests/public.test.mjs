@@ -5,8 +5,8 @@ import { site } from '../../../landing/src/site.mjs';
 
 test('the publication check stays on the site and rejects redirects', async () => {
   assert.equal(buildPath(''), 'index.html');
-  assert.equal(buildPath('en/sdk/api/'), 'en/sdk/api/index.html');
-  assert.equal(buildPath('assets/sdk-reference/search.json'), 'assets/sdk-reference/search.json');
+  assert.equal(buildPath('en/sdk/std/ui/'), 'en/sdk/std/ui/index.html');
+  assert.equal(buildPath('assets/sdk/search.json'), 'assets/sdk/search.json');
   for (const path of ['../private/', 'sdk/../../', './', '/sdk/', '//host/', 'https://host', '%2e%2e/',
       'file://test', 'a\\b', 'foo?key=value', 'book/#setup']) assert.throws(() => buildPath(path));
   await checkPage('book/', path => {

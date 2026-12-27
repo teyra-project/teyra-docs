@@ -33,4 +33,4 @@ Constructing a player transfers the sequence to it. Invalid timing closes the tr
 
 Use `uploadCount()` to distinguish uploads from repeated draws. Sequences of up to 16 frames totaling at most 4 MiB can keep uploaded frames cached. For a longer sequence, revisiting a frame may require another upload. The limit applies to the cache. The original RGBA8 frames stay in memory until close.
 
-[Player](/en/sdk/api/std/ui/image/animation/) · [Textures](/en/sdk/api/std/ui/image/gpu/) · [UI frame timing](/en/sdk/ui/animation/)
+[Player](/en/sdk/std/ui/image/animation/) · [Textures](/en/sdk/std/ui/image/gpu/) · [UI frame timing](/en/sdk/ui/animation/)

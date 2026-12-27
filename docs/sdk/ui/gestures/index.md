@@ -6,7 +6,7 @@
 
 ## Отличите касание от перетаскивания
 
-1. При `PointerDown` сохраните [`UiTouchPan.begin(x, y)`](/sdk/api/std/ui/#item-UiTouchPan.begin). Не меняйте ключ кнопки до конца жеста.
+1. При `PointerDown` сохраните [`UiTouchPan.begin(x, y)`](/sdk/std/ui/#item-UiTouchPan.begin). Не меняйте ключ кнопки до конца жеста.
 2. При `PointerMove` передавайте текущие координаты в `drag`. От начала (0, 0) до (3, 4) расстояние 5, поэтому обе дельты нулевые. В точке (8, 4) фиксируется горизонтальная ось, первая дельта равна (8, 0). В точке (10, 12) следующая дельта равна (2, 0).
 3. При `PointerUp` вызовите действие кнопки, только если `tap(x, y)` вернул `true`. При `PointerCancel` очистите временное состояние без действия.
 
@@ -26,7 +26,7 @@
 
 <<< @/../examples/transition-gesture-test.te{te}
 
-[`MobileTransitionGesture.sample`](/sdk/api/std/ui/animation/gesture/#item-MobileTransitionGesture.sample) обрабатывает поток измерений. Передавайте накопленное смещение и размер области в одинаковых единицах. `Ok(null)` означает, что нового события перехода нет.
+[`MobileTransitionGesture.sample`](/sdk/std/ui/animation/gesture/#item-MobileTransitionGesture.sample) обрабатывает поток измерений. Передавайте накопленное смещение и размер области в одинаковых единицах. `Ok(null)` означает, что нового события перехода нет.
 
 ## Если вы пишете собственный хост
 
@@ -34,7 +34,7 @@
 
 | Адаптер | Координаты | Время | Идентификатор |
 | --- | --- | --- | --- |
-| [`androidPointerEvent`](/sdk/api/std/mobile_android_ui_input/#item-androidPointerEvent) | Пиксели, плотность задаётся в `androidViewport` | Наносекунды | `activePointerId` |
-| [`iosPointerEvent`](/sdk/api/std/mobile_ios_ui_input/#item-iosPointerEvent) | Точки, масштаб задаётся в `iosViewport` | Секунды | `activeTouchId` |
+| [`androidPointerEvent`](/sdk/std/mobile_android_ui_input/#item-androidPointerEvent) | Пиксели, плотность задаётся в `androidViewport` | Наносекунды | `activePointerId` |
+| [`iosPointerEvent`](/sdk/std/mobile_ios_ui_input/#item-iosPointerEvent) | Точки, масштаб задаётся в `iosViewport` | Секунды | `activeTouchId` |
 
-Сохраняйте возвращённый активный идентификатор до следующего события. При отмене сбросьте состояние жеста. На Android перед отправкой в UI проверьте [фокус окна](/sdk/api/std/mobile_android_focus/). На iOS для экранного диктора есть [отдельный порядок фокуса](/sdk/api/std/mobile_ios_accessibility/#item-focusOrder).
+Сохраняйте возвращённый активный идентификатор до следующего события. При отмене сбросьте состояние жеста. На Android перед отправкой в UI проверьте [фокус окна](/sdk/std/mobile_android_focus/). На iOS для экранного диктора есть [отдельный порядок фокуса](/sdk/std/mobile_ios_accessibility/#item-focusOrder).

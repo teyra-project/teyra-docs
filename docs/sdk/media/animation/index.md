@@ -4,9 +4,9 @@
 
 | Задача | С чего начать |
 | --- | --- |
-| Показать значок SVG | [inspectSvg](/sdk/api/std/media/svg/#item-inspectSvg), [renderSvg](/sdk/api/std/media/svg/#item-renderSvg) |
-| Выбрать кадр по времени | [lottiePlayback](/sdk/api/std/media/lottie/player/#item-lottiePlayback), [lottieFramePacer](/sdk/api/std/media/lottie/player/#item-lottieFramePacer) |
-| Диагностировать пропуски | [lottieDisplayPacer](/sdk/api/std/media/lottie/pacing/#item-lottieDisplayPacer) |
+| Показать значок SVG | [inspectSvg](/sdk/std/media/svg/#item-inspectSvg), [renderSvg](/sdk/std/media/svg/#item-renderSvg) |
+| Выбрать кадр по времени | [lottiePlayback](/sdk/std/media/lottie/player/#item-lottiePlayback), [lottieFramePacer](/sdk/std/media/lottie/player/#item-lottieFramePacer) |
+| Диагностировать пропуски | [lottieDisplayPacer](/sdk/std/media/lottie/pacing/#item-lottieDisplayPacer) |
 | Читать анимированное изображение | [Время показа WebP](/sdk/media/image/) |
 | Анимировать переход между экранами | [Анимации интерфейса](/sdk/ui/animation/) |
 
@@ -16,7 +16,7 @@
 
 <<< @/../examples/svg-pixels-test.te{te}
 
-Адаптер принимает самостоятельный статический SVG. Внутренние ссылки вроде `#shape` допустимы, внешние ресурсы и циклы отклоняются. Максимум 1 МиБ исходника, 8 192 пикселя по стороне и 64 МиБ RGBA8. Передайте меньшие бюджеты для миниатюр. Программный холст ThorVG выполняет работу на CPU. Для повторного показа сохраните результат по ключу из содержимого, размера и масштаба или используйте [svgImageView](/sdk/api/std/media/svg/ui/#item-svgImageView).
+Адаптер принимает самостоятельный статический SVG. Внутренние ссылки вроде `#shape` допустимы, внешние ресурсы и циклы отклоняются. Максимум 1 МиБ исходника, 8 192 пикселя по стороне и 64 МиБ RGBA8. Передайте меньшие бюджеты для миниатюр. Программный холст ThorVG выполняет работу на CPU. Для повторного показа сохраните результат по ключу из содержимого, размера и масштаба или используйте [svgImageView](/sdk/std/media/svg/ui/#item-svgImageView).
 
 Для проверки пикселей нужен закреплённый архив ThorVG. На Apple Silicon в Preview 6 версия платформы должна совпадать с архивом. Команда для проверенного архива macOS 26 выглядит так.
 
@@ -36,7 +36,7 @@ teyra test svg-pixels-test.te --target arm64-apple-macosx26.0.0 --memory-check
 | 16 667 | 0 | `duplicate` позволяет оставить готовый растр. |
 | 50 000 | 1 | С последнего вызова прошло два интервала обновления. Один пропущен. |
 
-На настольной системе загрузите реальную шкалу через [inspectLottieTimeline](/sdk/api/std/media/lottie/player/#item-inspectLottieTimeline) из `main`. Если композиция ссылается на картинки, подготовьте JSON один раз с [prepareLottieWithAssets](/sdk/api/std/media/lottie/#item-prepareLottieWithAssets). Передайте данные изображений явно. Для нового индекса вызовите [renderLottieFrame](/sdk/api/std/media/lottie/#item-renderLottieFrame). Используйте номер кадра, размер и идентификатор композиции как ключ кэша. Повторное создание холста ради того же кадра обычно дороже проверки индекса.
+На настольной системе загрузите реальную шкалу через [inspectLottieTimeline](/sdk/std/media/lottie/player/#item-inspectLottieTimeline) из `main`. Если композиция ссылается на картинки, подготовьте JSON один раз с [prepareLottieWithAssets](/sdk/std/media/lottie/#item-prepareLottieWithAssets). Передайте данные изображений явно. Для нового индекса вызовите [renderLottieFrame](/sdk/std/media/lottie/#item-renderLottieFrame). Используйте номер кадра, размер и идентификатор композиции как ключ кэша. Повторное создание холста ради того же кадра обычно дороже проверки индекса.
 
 ### Единицы времени
 
@@ -48,7 +48,7 @@ teyra test svg-pixels-test.te --target arm64-apple-macosx26.0.0 --memory-check
 | `playback.advanceRated(…, ratePermille)` | 1 000 для обычной скорости, 500 для половинной, −1 000 для обратной |
 | `scene.advance(seconds)` в Rive | Интервал в секундах типа `f32` |
 
-При переходе с `observe` на `tick` делите абсолютную отметку на 1 000. Если `tick` уже продвинул ролик, второй вызов `advance` с тем же интервалом удвоит скорость. После перемотки используйте [LottieFramePacer.seek](/sdk/api/std/media/lottie/player/#item-LottieFramePacer.seek), чтобы обновить точку отсчёта.
+При переходе с `observe` на `tick` делите абсолютную отметку на 1 000. Если `tick` уже продвинул ролик, второй вызов `advance` с тем же интервалом удвоит скорость. После перемотки используйте [LottieFramePacer.seek](/sdk/std/media/lottie/player/#item-LottieFramePacer.seek), чтобы обновить точку отсчёта.
 
 ## Измеряем частоту в main
 
@@ -60,22 +60,22 @@ teyra test svg-pixels-test.te --target arm64-apple-macosx26.0.0 --memory-check
 
 | Источник в main | Как подключить |
 | --- | --- |
-| [iOS](/sdk/api/std/media/lottie/pacing/ios/) | Откройте один [CADisplayLink](https://developer.apple.com/documentation/quartzcore/cadisplaylink/timestamp) на 60 или 120 Гц в пределах возможностей экрана. Заберите новое измерение через `drain()`. |
-| [Android](/sdk/api/std/media/lottie/pacing/android/) | Откройте один [Choreographer](https://developer.android.com/ndk/reference/group/choreographer) на потоке с Looper. Если `drain()` вернул `null`, свежей отметки нет. |
-| [Windows](/sdk/api/std/media/lottie/pacing/windows/) | `waitNext()` ждёт таймер и читает [счётчик времени](https://learn.microsoft.com/en-us/windows/win32/api/profileapi/nf-profileapi-queryperformancecounter). Измеряется период пробуждений. Синхронизацию с выводом обеспечивает графический хост. |
-| [Linux](/sdk/api/std/media/lottie/pacing/linux/) | Передайте живые адреса дисплея и поверхности в `unsafe openLottieWaylandFrameSource`. После `request()` хост должен зафиксировать изменения поверхности. `wait()` обрабатывает события до [уведомления Wayland](https://wayland.freedesktop.org/docs/html/apa.html#protocol-spec-wl_surface-request-frame). Для скрытого окна ожидание может затянуться. |
+| [iOS](/sdk/std/media/lottie/pacing/ios/) | Откройте один [CADisplayLink](https://developer.apple.com/documentation/quartzcore/cadisplaylink/timestamp) на 60 или 120 Гц в пределах возможностей экрана. Заберите новое измерение через `drain()`. |
+| [Android](/sdk/std/media/lottie/pacing/android/) | Откройте один [Choreographer](https://developer.android.com/ndk/reference/group/choreographer) на потоке с Looper. Если `drain()` вернул `null`, свежей отметки нет. |
+| [Windows](/sdk/std/media/lottie/pacing/windows/) | `waitNext()` ждёт таймер и читает [счётчик времени](https://learn.microsoft.com/en-us/windows/win32/api/profileapi/nf-profileapi-queryperformancecounter). Измеряется период пробуждений. Синхронизацию с выводом обеспечивает графический хост. |
+| [Linux](/sdk/std/media/lottie/pacing/linux/) | Передайте живые адреса дисплея и поверхности в `unsafe openLottieWaylandFrameSource`. После `request()` хост должен зафиксировать изменения поверхности. `wait()` обрабатывает события до [уведомления Wayland](https://wayland.freedesktop.org/docs/html/apa.html#protocol-spec-wl_surface-request-frame). Для скрытого окна ожидание может затянуться. |
 
 Останавливайте источник через `pause`, возобновляйте через `resume`, освобождайте через `close` до уничтожения окна. Блокирующее ожидание на потоке ввода задержит жесты. Проверить расчёт можно без устройства, а фактическую плавность измеряют на целевом экране.
 
 ## Граница с Rive
 
-[inspectRive](/sdk/api/std/media/rive/#item-inspectRive) позволяет прочитать версию до создания сцены. Число 129 записано двумя байтами. В примере после заголовка остался всего один байт, так что открывать его как анимацию нельзя.
+[inspectRive](/sdk/std/media/rive/#item-inspectRive) позволяет прочитать версию до создания сцены. Число 129 записано двумя байтами. В примере после заголовка остался всего один байт, так что открывать его как анимацию нельзя.
 
 В `main` детектор контейнера и парсер ищут `RIVE` по смещению 0. По [формату заголовка](https://github.com/rive-app/rive-runtime/blob/main/include/rive/runtime_header.hpp) `fileId` имеет тип `u64`. Заголовок включает завершающий ноль списка свойств и таблицу индексов полей. В Preview 6 идентификатор имел тип `int`, а смещение данных могло указывать внутрь таблицы.
 
 <<< @/../examples/main/rive-header-test.te{te}
 
-Для воспроизведения нужен отдельный совместимый C-мост хоста. В `main` [openRiveRuntime](/sdk/api/std/media/rive/#item-openRiveRuntime) требует `unsafe`. Укажите путь к доверенной библиотеке через `TEYRA_RIVE_LIBRARY` и проверьте [riveProviderStatus](/sdk/api/std/media/rive/#item-riveProviderStatus). Проверка находит восемь имён. Сигнатуры, происхождение фабрики и рендерера остаются ответственностью хоста.
+Для воспроизведения нужен отдельный совместимый C-мост хоста. В `main` [openRiveRuntime](/sdk/std/media/rive/#item-openRiveRuntime) требует `unsafe`. Укажите путь к доверенной библиотеке через `TEYRA_RIVE_LIBRARY` и проверьте [riveProviderStatus](/sdk/std/media/rive/#item-riveProviderStatus). Проверка находит восемь имён. Сигнатуры, происхождение фабрики и рендерера остаются ответственностью хоста.
 
 | Операция | Обязательные символы моста |
 | --- | --- |

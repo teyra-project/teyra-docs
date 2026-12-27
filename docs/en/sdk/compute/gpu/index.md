@@ -1,6 +1,6 @@
 # Choosing a GPU and drawing
 
-Start with [`Gpu.probe`](/en/sdk/api/std/gpu/#item-Gpu.probe) to explain the choice to a user. It reports candidates, compatibility and rejection reasons. [`Gpu.open`](/en/sdk/api/std/gpu/#item-Gpu.open) opens the device. Keep probing out of the frame loop.
+Start with [`Gpu.probe`](/en/sdk/std/gpu/#item-Gpu.probe) to explain the choice to a user. It reports candidates, compatibility and rejection reasons. [`Gpu.open`](/en/sdk/std/gpu/#item-Gpu.open) opens the device. Keep probing out of the frame loop.
 
 | Goal | Policy |
 | --- | --- |
@@ -30,9 +30,9 @@ Both texture roles matter. `ColorAttachment` permits drawing and `CopySource` pe
 
 | Extension | Current limits |
 | --- | --- |
-| [Metal](/en/sdk/api/std/gpu/metal/) | macOS and iOS. On desktop you can set `TEYRA_METAL_LIBRARY`. [Compute example](/en/sdk/compute/kernels/) |
-| [Vulkan](/en/sdk/api/std/gpu/vulkan/) | Desktop systems with a provider library and driver. The portable extension’s `rawDevice`, `rawQueue` and `rawInstance` return `UnsupportedFeature` |
-| [Direct3D 12](/en/sdk/api/std/gpu/d3d12/) | Windows. `attach` requires one active device. `resourceHandle` for a portable buffer currently returns `BackendUnavailable` |
-| [OpenGL](/en/sdk/api/std/gpu/opengl/) | The provider creates its own context through CGL on macOS. `createBufferPersistent` delegates to regular buffer allocation without persistent mapping |
+| [Metal](/en/sdk/std/gpu/metal/) | macOS and iOS. On desktop you can set `TEYRA_METAL_LIBRARY`. [Compute example](/en/sdk/compute/kernels/) |
+| [Vulkan](/en/sdk/std/gpu/vulkan/) | Desktop systems with a provider library and driver. The portable extension’s `rawDevice`, `rawQueue` and `rawInstance` return `UnsupportedFeature` |
+| [Direct3D 12](/en/sdk/std/gpu/d3d12/) | Windows. `attach` requires one active device. `resourceHandle` for a portable buffer currently returns `BackendUnavailable` |
+| [OpenGL](/en/sdk/std/gpu/opengl/) | The provider creates its own context through CGL on macOS. `createBufferPersistent` delegates to regular buffer allocation without persistent mapping |
 
 From the Teyra source tree, `sh native/gpu/build.sh build/gpu-native` builds OpenGL and, when the loader and headers are installed, Vulkan. On macOS set `DYLD_LIBRARY_PATH` to that directory’s absolute path for the test process. On `main` diagnostics distinguish an absent OpenGL library from context creation failure.

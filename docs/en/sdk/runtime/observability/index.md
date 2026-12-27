@@ -20,21 +20,21 @@ Redaction matches field names case-insensitively. Defaults include `token` and `
 
 ## Time local operations
 
-[`std/trace`](/en/sdk/api/std/trace/) tracks a tree of local spans. `inSpan` activates a span for the duration of the callback and finishes it on return. The short read therefore appears before the request in the completed records. With manual `enter`, manage the lifetime of the guard and finish the span itself.
+[`std/trace`](/en/sdk/std/trace/) tracks a tree of local spans. `inSpan` activates a span for the duration of the callback and finishes it on return. The short read therefore appears before the request in the completed records. With manual `enter`, manage the lifetime of the guard and finish the span itself.
 
 <<< @/../examples/trace-tree-test.te{te}
 
 ## Follow a request across services
 
-[`std/app_otel`](/en/sdk/api/std/app_otel/) supplies a [server](/en/sdk/network/server/) plugin. Here `dispatch` invokes the handler in process. The incoming header links the server span to its parent. The name contains the path without the query string.
+[`std/app_otel`](/en/sdk/std/app_otel/) supplies a [server](/en/sdk/network/server/) plugin. Here `dispatch` invokes the handler in process. The incoming header links the server span to its parent. The name contains the path without the query string.
 
 <<< @/../examples/server-span-test.te{te}
 
 `OtelDeps.fixed` gives tests a fixed clock and repeatable IDs. In an application use `OtelDeps.system().withExporter(…)`. The default export callback does nothing. A full `OtelMemoryExporter` drops new spans. Inspect `dropped()` even after `clear()`.
 
 - Include `requestLogFields()` in logs inside a handler to search for records by trace and span ID.
-- For an outbound `CurlClient` call use [`OtelClient.perform`](/en/sdk/api/std/app_otel_client/#item-OtelClient.perform). It runs synchronously.
-- Register `metricsPlugin` at a chosen path for scraping or format a `snapshot()` through [`render`](/en/sdk/api/std/observability/prometheus/#item-render).
+- For an outbound `CurlClient` call use [`OtelClient.perform`](/en/sdk/std/app_otel_client/#item-OtelClient.perform). It runs synchronously.
+- Register `metricsPlugin` at a chosen path for scraping or format a `snapshot()` through [`render`](/en/sdk/std/observability/prometheus/#item-render).
 
 ## Isolate nested work
 
@@ -44,4 +44,4 @@ Redaction matches field names case-insensitively. Defaults include `token` and `
 
 ## Deliver queued data
 
-Give [`OtlpExporter`](/en/sdk/api/std/observability/otlp/#item-OtlpExporter) a transport and a clock. Queue data within capacity and call `flush` explicitly. Allow time for retries. At shutdown, `shutdown` closes intake before it attempts to send the remaining data. Check the result before exiting the process.
+Give [`OtlpExporter`](/en/sdk/std/observability/otlp/#item-OtlpExporter) a transport and a clock. Queue data within capacity and call `flush` explicitly. Allow time for retries. At shutdown, `shutdown` closes intake before it attempts to send the remaining data. Check the result before exiting the process.

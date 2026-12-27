@@ -4,7 +4,7 @@
 
 ## Собрать список без повторов
 
-[protocolSupported](/sdk/api/std/system/nearby/#item-protocolSupported) отвечает за сочетание платформы и протокола. Наличие адаптера на устройстве и доступ пользователя проверяйте отдельно. Методы `observe` принимают объявления от системного источника. В тесте ниже мы подаём их сами, поэтому Bluetooth на машине разработчика можно выключить.
+[protocolSupported](/sdk/std/system/nearby/#item-protocolSupported) отвечает за сочетание платформы и протокола. Наличие адаптера на устройстве и доступ пользователя проверяйте отдельно. Методы `observe` принимают объявления от системного источника. В тесте ниже мы подаём их сами, поэтому Bluetooth на машине разработчика можно выключить.
 
 <<< @/../examples/nearby-devices-test.te{te}
 
@@ -12,18 +12,18 @@
 
 ## Прочитать заряд по BLE
 
-В GATT служба объединяет характеристики. У каждой свой UUID и свои операции. Укажем, что заряд можно читать и получать при изменении. [bleGattSessionPlan](/sdk/api/std/system/nearby/platform/#item-bleGattSessionPlan) принимает от 1 до 32 характеристик. Пример для `main` заменяет устройство портом, который возвращает заряд 82 %.
+В GATT служба объединяет характеристики. У каждой свой UUID и свои операции. Укажем, что заряд можно читать и получать при изменении. [bleGattSessionPlan](/sdk/std/system/nearby/platform/#item-bleGattSessionPlan) принимает от 1 до 32 характеристик. Пример для `main` заменяет устройство портом, который возвращает заряд 82 %.
 
 <<< @/../examples/main/gatt-battery-test.te{te}
 
-В настоящем приложении реализуйте [NearbyIoPort](/sdk/api/std/system/nearby/platform/#item-NearbyIoPort) или используйте сеанс своей платформы. Подписка запрашивает уведомления у драйвера. Их доставка в приложение зависит от адаптера.
+В настоящем приложении реализуйте [NearbyIoPort](/sdk/std/system/nearby/platform/#item-NearbyIoPort) или используйте сеанс своей платформы. Подписка запрашивает уведомления у драйвера. Их доставка в приложение зависит от адаптера.
 
 - `read(uuid, maximum)` принимает предел от 0 до 4096 байт. Ответ может оказаться короче. Сверьте длину со схемой датчика до обращения по индексу.
 - `write` возвращает фактическое число записанных байтов. При частичной записи передавайте остаток. Если драйвер вернул ноль, прекратите цикл и обработайте отсутствие прогресса.
 - В `main` все записи одного сеанса делят лимит 8 МиБ. `transferred()` считает записанные байты. Лимит проверяется до вызова порта.
 - `lost` запрещает дальнейший обмен. В `main` вызовите `close` и после потери связи. При отказе драйвера повторите закрытие. Во время вызова порта дождитесь его завершения перед другой операцией на том же сеансе.
 
-Для приложения, которое само передаёт блоки через другой драйвер, [peripheralConnection](/sdk/api/std/system/nearby/#item-peripheralConnection) ведёт отдельный учёт с заданным лимитом. Передайте в `transfer` размер блока и признак отмены. Отправку по проводу или радио выполняет драйвер.
+Для приложения, которое само передаёт блоки через другой драйвер, [peripheralConnection](/sdk/std/system/nearby/#item-peripheralConnection) ведёт отдельный учёт с заданным лимитом. Передайте в `transfer` размер блока и признак отмены. Отправку по проводу или радио выполняет драйвер.
 
 ## Прочитать NFC-метку
 
@@ -31,7 +31,7 @@
 
 <<< @/../examples/main/nfc-text-test.te{te}
 
-Декодирование ссылки оставляет решение об открытии приложению. Покажите адрес и спросите пользователя перед переходом. Для подготовки сообщения из 1–8 записей используйте [ndefMessagePlan](/sdk/api/std/system/nearby/platform/#item-ndefMessagePlan).
+Декодирование ссылки оставляет решение об открытии приложению. Покажите адрес и спросите пользователя перед переходом. Для подготовки сообщения из 1–8 записей используйте [ndefMessagePlan](/sdk/std/system/nearby/platform/#item-ndefMessagePlan).
 
 ## Настроить последовательный порт и HID
 
@@ -47,19 +47,19 @@
 
 <<< @/../examples/main/windows-ble-test.te{te}
 
-Тест передаёт заведомо недопустимые значения и не включает радио. Для реальной отправки вызовите `startBeacon` с вашим идентификатором на потоке, где [инициализирован WinRT](/sdk/api/std/interop/winrt/#item-roInitialize). [Издатель](/sdk/api/std/system/nearby/windows/#item-windowsBleManufacturerStart) принимает от 1 до 27 байт. Пока система ждёт радио, `active()` возвращает `false`. Цикл задач остановит этот маяк через три секунды. Если уходите с экрана раньше, вызовите `close()` до выхода из WinRT. Повторное закрытие безопасно.
+Тест передаёт заведомо недопустимые значения и не включает радио. Для реальной отправки вызовите `startBeacon` с вашим идентификатором на потоке, где [инициализирован WinRT](/sdk/std/interop/winrt/#item-roInitialize). [Издатель](/sdk/std/system/nearby/windows/#item-windowsBleManufacturerStart) принимает от 1 до 27 байт. Пока система ждёт радио, `active()` возвращает `false`. Цикл задач остановит этот маяк через три секунды. Если уходите с экрана раньше, вызовите `close()` до выхода из WinRT. Повторное закрытие безопасно.
 
-Для обмена с известным устройством через [GATT](/sdk/api/std/system/nearby/windows/#item-windowsGattOpen) задайте 48-битный адрес, полные UUID службы и характеристики. В `main` тайм-аут от 100 до 60 000 мс действует отдельно на поиск устройства, чтение и запись. Счётчик `transferred()` растёт только после успешной передачи. Подписка на уведомления требует обработчика событий в хосте.
+Для обмена с известным устройством через [GATT](/sdk/std/system/nearby/windows/#item-windowsGattOpen) задайте 48-битный адрес, полные UUID службы и характеристики. В `main` тайм-аут от 100 до 60 000 мс действует отдельно на поиск устройства, чтение и запись. Счётчик `transferred()` растёт только после успешной передачи. Подписка на уведомления требует обработчика событий в хосте.
 
 ## Где открыть устройство
 
 | Среда | С чего начать |
 | --- | --- |
-| [Общий код Apple](/sdk/api/std/system/nearby/apple/) | `appleBluetoothState`, `appleBleSession`, `appleBleAdvertisement` |
-| [iOS](/sdk/api/std/system/nearby/ios/) | `iosNfcRead`, `iosNfcWrite`, `iosNfcCancel` |
-| [Android](/sdk/api/std/system/nearby/android/) | `androidBleScanStart`, `androidBleScanStop`, `androidUsbOpen` |
-| [macOS](/sdk/api/std/system/nearby/macos/) | `serialPorts`, `macSerialOpen`, `macHidOpen`, `macUsbOpen` |
-| [Windows](/sdk/api/std/system/nearby/windows/) | `windowsGattOpen`, `windowsSerialOpen`, `windowsHidOpen` |
-| [Linux](/sdk/api/std/system/nearby/linux/) | `linuxSerialOpen`, `linuxHidOpen`, `linuxUsbOpen` |
+| [Общий код Apple](/sdk/std/system/nearby/apple/) | `appleBluetoothState`, `appleBleSession`, `appleBleAdvertisement` |
+| [iOS](/sdk/std/system/nearby/ios/) | `iosNfcRead`, `iosNfcWrite`, `iosNfcCancel` |
+| [Android](/sdk/std/system/nearby/android/) | `androidBleScanStart`, `androidBleScanStop`, `androidUsbOpen` |
+| [macOS](/sdk/std/system/nearby/macos/) | `serialPorts`, `macSerialOpen`, `macHidOpen`, `macUsbOpen` |
+| [Windows](/sdk/std/system/nearby/windows/) | `windowsGattOpen`, `windowsSerialOpen`, `windowsHidOpen` |
+| [Linux](/sdk/std/system/nearby/linux/) | `linuxSerialOpen`, `linuxHidOpen`, `linuxUsbOpen` |
 
 Проверяйте результат каждого открытия. Используйте [платформенные модули](/book/platforms/) для выбора драйвера и [заимствования](/book/references/) для работы с буфером без передачи владельца.

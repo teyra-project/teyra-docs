@@ -4,7 +4,7 @@
 
 ## Запуск и повтор
 
-[Очередь](/sdk/api/std/system/background/#item-backgroundScheduler) хранится в памяти. В тесте время задаётся вручную в миллисекундах. На отметке 100 сеть не подходит, в 150 задание запущено. После ошибки первая повторная попытка доступна ровно в 60 150.
+[Очередь](/sdk/std/system/background/#item-backgroundScheduler) хранится в памяти. В тесте время задаётся вручную в миллисекундах. На отметке 100 сеть не подходит, в 150 задание запущено. После ошибки первая повторная попытка доступна ровно в 60 150.
 
 <<< @/../examples/background-retry-test.te{te}
 
@@ -27,13 +27,13 @@
 
 | Задача | API |
 | --- | --- |
-| Сверить расписание с возможностями ОС | [backgroundPlatformRegistration](/sdk/api/std/system/background/platform/#item-backgroundPlatformRegistration) |
-| Посмотреть параметры, которые получит адаптер | [backgroundPlatformPlan](/sdk/api/std/system/background/platform/#item-backgroundPlatformPlan) |
-| Связать переданную очередь с установкой и отменой | [backgroundPlatformService](/sdk/api/std/system/background/platform/#item-backgroundPlatformService) в `main` |
-| Зарегистрировать функцию через нативный адаптер | [backgroundNativeService](/sdk/api/std/system/background/native/#item-backgroundNativeService) |
+| Сверить расписание с возможностями ОС | [backgroundPlatformRegistration](/sdk/std/system/background/platform/#item-backgroundPlatformRegistration) |
+| Посмотреть параметры, которые получит адаптер | [backgroundPlatformPlan](/sdk/std/system/background/platform/#item-backgroundPlatformPlan) |
+| Связать переданную очередь с установкой и отменой | [backgroundPlatformService](/sdk/std/system/background/platform/#item-backgroundPlatformService) в `main` |
+| Зарегистрировать функцию через нативный адаптер | [backgroundNativeService](/sdk/std/system/background/native/#item-backgroundNativeService) |
 
 `validateSchedule` на ветке `main` проверяет задание и очередь до обращения к системе. Успешная регистрация означает, что адаптер вернул токен. ОС сама определяет, когда предоставить процессу время. После пробуждения снова проверьте условия. Если хост запустил новый процесс, прежде загрузите сохранённую очередь.
 
-Для Android план и нативный адаптер различаются. Переносимый план требует для периодической работы минимум 900 секунд. [Нативный адаптер](/sdk/api/std/system/background/android/) использует [AlarmManager](https://developer.android.com/reference/android/app/AlarmManager) и [явный PendingIntent](https://developer.android.com/reference/android/app/PendingIntent). Объявите класс приёмника в приложении и передайте ему имя из `AndroidBackgroundConfig`. При доставке из действия `dev.teyra.background.<id>` передайте в `androidBackgroundDelivered` только сам ID. Регистрация обработчика живёт в процессе. После холодного запуска восстановите контекст приложения до обработки сигнала.
+Для Android план и нативный адаптер различаются. Переносимый план требует для периодической работы минимум 900 секунд. [Нативный адаптер](/sdk/std/system/background/android/) использует [AlarmManager](https://developer.android.com/reference/android/app/AlarmManager) и [явный PendingIntent](https://developer.android.com/reference/android/app/PendingIntent). Объявите класс приёмника в приложении и передайте ему имя из `AndroidBackgroundConfig`. При доставке из действия `dev.teyra.background.<id>` передайте в `androidBackgroundDelivered` только сам ID. Регистрация обработчика живёт в процессе. После холодного запуска восстановите контекст приложения до обработки сигнала.
 
 Сравните с [серверными очередями](/sdk/runtime/jobs/), если работа должна продолжаться независимо от мобильного устройства.

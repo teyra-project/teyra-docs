@@ -4,7 +4,7 @@ Core types include `int`, fixed-width integers such as `i32` and `u8`, `usize` a
 
 ## Strings and Unicode
 
-Backtick templates interpolate expressions with `${expression}`. String lengths and indices count UTF-16 code units. Use `graphemeCount` from `std/text` to count visible characters. Use `utf8` for network bytes. If you only need the size, use [utf8Length](/en/sdk/api/std/text/#item-utf8Length) on `main`. For example, `utf8Length("xя日🎯")` returns `Ok(10)`. The same four characters have a `length` of 5. In the [widget example](/en/sdk/system/widgets/) this distinction determines whether the data fits in the shared container. Decoding validates the incoming bytes.
+Backtick templates interpolate expressions with `${expression}`. String lengths and indices count UTF-16 code units. Use `graphemeCount` from `std/text` to count visible characters. Use `utf8` for network bytes. If you only need the size, use [utf8Length](/en/sdk/std/text/#item-utf8Length) on `main`. For example, `utf8Length("xя日🎯")` returns `Ok(10)`. The same four characters have a `length` of 5. In the [widget example](/en/sdk/system/widgets/) this distinction determines whether the data fits in the shared container. Decoding validates the incoming bytes.
 
 <<< @/../examples/unicode-text.te{te}
 
@@ -14,7 +14,7 @@ Backtick templates interpolate expressions with `${expression}`. String lengths 
 
 <<< @/../examples/tasks.te{te}
 
-[std/text API](/en/sdk/api/std/text/) · [std/maps API](/en/sdk/api/std/maps/) · [std/encoding API](/en/sdk/api/std/encoding/)
+[std/text API](/en/sdk/std/text/) · [std/maps API](/en/sdk/std/maps/) · [std/encoding API](/en/sdk/std/encoding/)
 
 ## Delete one character before the cursor
 
@@ -34,4 +34,4 @@ The replacement changes how a date looks. Use a [calendar](/en/sdk/system/time/)
 
 **Exercise.** Change the first string to `"A🚲B"`. Write down the length and all four boundaries before running the test. Then allow the second test to process ten units and check for a successful match.
 
-[Grapheme boundaries](/en/sdk/api/std/text/unicode/grapheme/) · [Regular expressions](/en/sdk/api/std/regex/)
+[Grapheme boundaries](/en/sdk/std/text/unicode/grapheme/) · [Regular expressions](/en/sdk/std/regex/)

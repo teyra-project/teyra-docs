@@ -4,12 +4,12 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { site } from '../landing/src/site.mjs';
 
-const both = ['', 'book/', 'book/ownership/', 'book/references/', 'sdk/', 'sdk/api/',
-  'sdk/api/constants/', 'sdk/api/compatibility/', 'sdk/api/std/text/', 'sdk/api/std/forms/', 'sdk/api/std/reactivity/'];
-const resources = ['search.js', 'search.json', 'style.css', 'reference.js', 'descriptions-ru.json', 'descriptions-en.json'];
+const both = ['', 'book/', 'book/ownership/', 'book/references/', 'sdk/', 'sdk/std/ui/', 'sdk/std/ui/application/', 'sdk/std/system/battery/',
+  'sdk/std/ui/kit/', 'sdk/compatibility/', 'sdk/std/text/', 'sdk/std/forms/', 'sdk/std/reactivity/'];
+const resources = ['search.js', 'search.json', 'style.css', 'library.js', 'cards.css', 'cards.js', 'descriptions-ru.json', 'descriptions-en.json'];
 const pages = [
   ...both, ...both.map(path => 'en/' + path),
-  ...resources.map(path => 'assets/sdk-reference/' + path), 'sitemap.xml',
+  ...resources.map(path => 'assets/sdk/' + path), 'sitemap.xml',
 ];
 const dist = resolve(import.meta.dirname, '../dist');
 

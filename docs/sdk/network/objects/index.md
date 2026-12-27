@@ -1,6 +1,6 @@
 # Объектное хранилище
 
-Чтобы показать список вложений, не нужно скачивать каждый файл. [`ObjectStore`](/sdk/api/std/storage/object/#item-ObjectStore) разделяет операции с метаданными и содержимым.
+Чтобы показать список вложений, не нужно скачивать каждый файл. [`ObjectStore`](/sdk/std/storage/object/#item-ObjectStore) разделяет операции с метаданными и содержимым.
 
 | Задача | Вызов |
 | --- | --- |
@@ -21,4 +21,4 @@
 
 ## Выбрать поставщика
 
-Для [S3](/sdk/api/std/storage/s3/) есть [`s3ObjectBackend`](/sdk/api/std/storage/object/#item-s3ObjectBackend). Передайте транспорт, клиент, учётные данные, имя бакета и источник времени `amzDate`. У [R2](/sdk/api/std/storage/r2/), [GCS](/sdk/api/std/storage/gcs/) и [Azure Blob](/sdk/api/std/storage/azure_blob/) есть отдельные модули. Проверьте, возвращает ли выбранная функция описание запроса или выполняет его. В собственном адаптере не переносите токены и тела ответов в текст ошибки.
+Для [S3](/sdk/std/storage/s3/) есть [`s3ObjectBackend`](/sdk/std/storage/object/#item-s3ObjectBackend). Передайте транспорт, клиент, учётные данные, имя бакета и источник времени `amzDate`. У [R2](/sdk/std/storage/r2/), [GCS](/sdk/std/storage/gcs/) и [Azure Blob](/sdk/std/storage/azure_blob/) есть отдельные модули. Проверьте, возвращает ли выбранная функция описание запроса или выполняет его. В собственном адаптере не переносите токены и тела ответов в текст ошибки.

@@ -1,6 +1,6 @@
 # HTTP and HTTPS requests
 
-Start with [`std/net`](/en/sdk/api/std/net/) for status, headers and response text. Match the function to the scheme. `fetchHttps` handles `https://`, while `fetch` accepts `http://`.
+Start with [`std/net`](/en/sdk/std/net/) for status, headers and response text. Match the function to the scheme. `fetchHttps` handles `https://`, while `fetch` accepts `http://`.
 
 <<< @/../examples/fetch.te{te}
 
@@ -10,7 +10,7 @@ This example makes a real request. A 2xx response exits with `0`. Other HTTP sta
 
 ## Decode a value against a schema
 
-On **main**, [`std/net/fetch`](/en/sdk/api/std/net/fetch/) provides a client with a base URL and an injectable transport. The test answers requests locally. Requests to the same path show where status handling occurs.
+On **main**, [`std/net/fetch`](/en/sdk/std/net/fetch/) provides a client with a base URL and an injectable transport. The test answers requests locally. Requests to the same path show where status handling occurs.
 
 <<< @/../examples/main/http-client-test.te{te}
 
@@ -24,4 +24,4 @@ On **main**, [`std/net/fetch`](/en/sdk/api/std/net/fetch/) provides a client wit
 
 ## Bound time and size
 
-For an image or an archive use `ByteRequest` and [`fetchBytesBoundedUntil`](/en/sdk/api/std/net/#item-fetchBytesBoundedUntil). Supply an absolute monotonic deadline in nanoseconds and a byte limit. The result contains the entire buffer. To receive events individually over a long-lived connection, see [SSE](/en/sdk/network/websocket/).
+For an image or an archive use `ByteRequest` and [`fetchBytesBoundedUntil`](/en/sdk/std/net/#item-fetchBytesBoundedUntil). Supply an absolute monotonic deadline in nanoseconds and a byte limit. The result contains the entire buffer. To receive events individually over a long-lived connection, see [SSE](/en/sdk/network/websocket/).

@@ -22,13 +22,13 @@ For manual control choose `axis={ScrollAxis.Vertical}` and pass a nonnegative of
 
 <<< @/../examples/main/virtual-gallery-test.te{te}
 
-`overscan: 1` adds a row before and after the visible range. [`build()`](/en/sdk/api/std/ui/kit/virtual/#item-VirtualGrid.build) built 12 cells. The test counts node factory calls. Image loading costs require a separate measurement.
+`overscan: 1` adds a row before and after the visible range. [`build()`](/en/sdk/std/ui/kit/virtual/#item-VirtualGrid.build) built 12 cells. The test counts node factory calls. Image loading costs require a separate measurement.
 
-This example has a fixed order. When sorting or inserting items, return a persistent model ID from `keyAt`. Keep the same `offset` store between frames. For variable-height rows see [`virtualListWithLayout`](/en/sdk/api/std/ui/kit/virtual/#item-virtualListWithLayout).
+This example has a fixed order. When sorting or inserting items, return a persistent model ID from `keyAt`. Keep the same `offset` store between frames. For variable-height rows see [`virtualListWithLayout`](/en/sdk/std/ui/kit/virtual/#item-virtualListWithLayout).
 
 ## Preserve the visible row while loading history
 
-Initially the first row is 60 points tall. Offset 65 shows the second row with an inset of 5. Capture an [`anchor`](/en/sdk/api/std/ui/layout/virtual/#item-VirtualLayout.anchor) before prepending. Two extra rows of height 40 move that same point to offset 145.
+Initially the first row is 60 points tall. Offset 65 shows the second row with an inset of 5. Capture an [`anchor`](/en/sdk/std/ui/layout/virtual/#item-VirtualLayout.anchor) before prepending. Two extra rows of height 40 move that same point to offset 145.
 
 <<< @/../examples/row-anchor-test.te{te}
 
@@ -36,12 +36,12 @@ Initially the first row is 60 points tall. Offset 65 shows the second row with a
 
 ## Return to the same record after sorting
 
-**On `main`.** Create [`virtualListPositions()`](/en/sdk/api/std/ui/kit/virtual/#item-virtualListPositions) once. Key `50` identifies the list and keys `11`–`15` identify records. The viewport is 80 points tall. The `overscanPoints` argument adds up to 40 points on each side to prepare adjacent rows.
+**On `main`.** Create [`virtualListPositions()`](/en/sdk/std/ui/kit/virtual/#item-virtualListPositions) once. Key `50` identifies the list and keys `11`–`15` identify records. The viewport is 80 points tall. The `overscanPoints` argument adds up to 40 points on each side to prepare adjacent rows.
 
 <<< @/../examples/main/ui-lesson-scroll-test.te{te}
 
 The test passes `onScroll` the same kind of `ScrollPosition` the host would send. Offset 45 is 5 points into record `12`. After sorting, two 40-point rows precede it, so the new offset is 85. Key `51` has separate history. If the record disappears, `positions.offset` falls back to the saved absolute offset.
 
-On account change, call [`reset()`](/en/sdk/api/std/ui/kit/virtual/#item-VirtualListPositions.reset) and rebuild the list. Even if the old handler receives offset 60 later, that value stays out of the cleared history.
+On account change, call [`reset()`](/en/sdk/std/ui/kit/virtual/#item-VirtualListPositions.reset) and rebuild the list. Even if the old handler receives offset 60 later, that value stays out of the cleared history.
 
-On `main` [`TimelineViewport`](/en/sdk/api/std/ui/kit/timeline/#item-TimelineViewport) offers two checks. `latest()` tells you whether the latest page is loaded. `followsLatest()` also checks that the reader is near its end. If the reader has scrolled up, let them finish reading and show a button to jump to new messages.
+On `main` [`TimelineViewport`](/en/sdk/std/ui/kit/timeline/#item-TimelineViewport) offers two checks. `latest()` tells you whether the latest page is loaded. `followsLatest()` also checks that the reader is near its end. If the reader has scrolled up, let them finish reading and show a button to jump to new messages.

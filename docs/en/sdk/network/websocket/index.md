@@ -1,6 +1,6 @@
 # WebSocket and subscriptions
 
-[WebSocket](/en/sdk/api/std/net/websocket/) carries outgoing messages and incoming replies on one connection. For a feed of updates from an HTTP server, consider [Server-Sent Events](/en/sdk/api/std/net/event_source/).
+[WebSocket](/en/sdk/std/net/websocket/) carries outgoing messages and incoming replies on one connection. For a feed of updates from an HTTP server, consider [Server-Sent Events](/en/sdk/std/net/event_source/).
 
 ## Connect and release resources
 
@@ -16,7 +16,7 @@ Subscribe to `received` before calling `startReceiving()`. The receive task comp
 
 ## Route messages to events
 
-On **main**, [`messagePool`](/en/sdk/api/std/net/messages/#item-messagePool) lets you exercise the rules offline. The first message violates the schema, the second triggers two handlers and the third changes only the latest post.
+On **main**, [`messagePool`](/en/sdk/std/net/messages/#item-messagePool) lets you exercise the rules offline. The first message violates the schema, the second triggers two handlers and the third changes only the latest post.
 
 <<< @/../examples/main/message-pool-test.te{te}
 

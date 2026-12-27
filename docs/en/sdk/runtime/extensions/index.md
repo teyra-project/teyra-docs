@@ -4,9 +4,9 @@ Suppose a separate module calculates a price. Start with the inputs, result and 
 
 | Task | Start here |
 | --- | --- |
-| Pass values and manage object lifetimes | [Sessions and operations](/en/sdk/api/std/interop/core/) |
-| Compile a formula supplied as text | [Source adapter](/en/sdk/api/std/interop/source/) |
-| Load different kinds of extensions from manifests | [Mod host](/en/sdk/api/std/interop/mods/) |
+| Pass values and manage object lifetimes | [Sessions and operations](/en/sdk/std/interop/core/) |
+| Compile a formula supplied as text | [Source adapter](/en/sdk/std/interop/source/) |
+| Load different kinds of extensions from manifests | [Mod host](/en/sdk/std/interop/mods/) |
 | Call an engine directly | [JavaScript, Python and WebAssembly](/en/sdk/runtime/engines/) |
 | Get an object from a system library | [Objective-C, COM and WinRT](/en/sdk/runtime/bridges/) |
 
@@ -34,11 +34,11 @@ Check `program.cached()` on subsequent opens. The key includes the source, compi
 - `remove()` requests removal of this build. In main `evalInteger` and `evalText` close their handles and preserve shared builds. Preview requests removal after a one-shot call even on a cache hit.
 - `clearSourceCache` clears the entire cache under the work root. Finish programs using it first.
 
-`SourceProfile.Sandbox` checks source text and rejects imports, `native` and `unsafe` among other constructs. Filesystem, network and process resource restrictions require separate configuration. For [execution with an external isolation tool](/en/sdk/api/std/interop/sandbox/), inspect the arguments returned by `buildModSandboxCommand` and check that the selected runtime is installed. `None` starts the command directly. Restrict write access to the work directory and cache to trusted parties.
+`SourceProfile.Sandbox` checks source text and rejects imports, `native` and `unsafe` among other constructs. Filesystem, network and process resource restrictions require separate configuration. For [execution with an external isolation tool](/en/sdk/std/interop/sandbox/), inspect the arguments returned by `buildModSandboxCommand` and check that the selected runtime is installed. `None` starts the command directly. Restrict write access to the work directory and cache to trusted parties.
 
 ## Update an extension
 
 1. Create a manifest with an ID, version, kind and source. The host requires trust for Python and Node. A core WebAssembly mod exports `evaluate` and receives an empty import object.
-2. When using the [package store](/en/sdk/api/std/interop/package/), choose shared-key verification or the publisher's public key. Installation checks the package and registers its version. The registry lives in the store instance. `load` reads the saved source for a registered version. If files may have changed, verify them against a trusted manifest again before execution.
+2. When using the [package store](/en/sdk/std/interop/package/), choose shared-key verification or the publisher's public key. Installation checks the package and registers its version. The registry lives in the store instance. `load` reads the saved source for a registered version. If files may have changed, verify them against a trusted manifest again before execution.
 3. Pin exact dependencies with `resolveModPackages` or select matching versions with `resolveModPackagesWithRanges`. Use three numeric fields such as `1.4.2`. This parser rejects prerelease suffixes.
 4. During hot reload, use `loadPinned` for extensions that retain callbacks. Stop calls and close the extension before releasing the code generation and closing the host.

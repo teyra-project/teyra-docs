@@ -5,6 +5,7 @@ import { book, pageLink, sdk } from '../docs/.vitepress/sections.mjs';
 import { apiHref, readCatalog, referenceRoutes, variantId, parameterNames } from './sdk/site-api.mjs';
 import { prepare } from './sdk/render-calls.mjs';
 import { kindOf } from './sdk/render-types.mjs';
+import { libraries } from './sdk/libraries.mjs';
 import { readScenarios } from './sdk/recipes.mjs';
 import { find } from './sdk/assets/search.mjs';
 import { isFunction } from './sdk/call-examples.mjs';
@@ -52,10 +53,11 @@ const catalog = await readCatalog();
 const checks = prepare(catalog, apiHref);
 const scenarios = readScenarios(catalog);
 const failedPreview = v => checks.data.get(v)?.readers?.preview?.passed === false;
+const tree = libraries(catalog);
 const apiPaths = referenceRoutes(catalog).map(route => route.url);
-const searchIndex = JSON.parse(await readFile(resolve(dist, 'assets/sdk-reference/search.json'), 'utf8'));
+const searchIndex = JSON.parse(await readFile(resolve(dist, 'assets/sdk/search.json'), 'utf8'));
 const details = new Map(await Promise.all(['ru', 'en'].map(async locale => [
-  locale, JSON.parse(await readFile(resolve(dist, 'assets/sdk-reference/descriptions-' + locale + '.json'), 'utf8')),
+  locale, JSON.parse(await readFile(resolve(dist, 'assets/sdk/descriptions-' + locale + '.json'), 'utf8')),
 ])));
 const symbolsByModule = new Map(searchIndex);
 assert(symbolsByModule.size === catalog.modules.length, 'API modules missing from search');
@@ -89,7 +91,7 @@ for (const [mi, module] of catalog.modules.entries()) {
     if (item.variants.some(variant => variant.kind === 'constant')) constants++;
   }
   for (const locale of ['ru', 'en']) {
-    const route = pageLink(locale, 'sdk', 'api', ...module.path.split('/')).slice(1);
+    const route = pageLink(locale, 'sdk', ...module.path.split('/')).slice(1);
     apiModules.set(route, { search, module });
   }
 }
@@ -111,7 +113,10 @@ for (const [language, entries] of details) {
   assert(first('std/ui/kit/controls#CheckboxGroup.disabled bool')?.[1] === 'CheckboxGroup.disabled',
     'Cannot search for a typed field');
 }
-const isApi = url => /^(?:en\/)?sdk\/api\//.test(url.slice(base.href.length));
+const apiSet = new Set(apiPaths);
+const isApi = url => apiSet.has(url);
+assert(find(searchIndex, null, { query: '', kind: 'constant' }).length === constants,
+  'SDK search must list every exported constant');
 const landingPaths = new Set([base.pathname, new URL('en/', base).pathname]);
 expected.push(...apiPaths);
 const pages = new Set(expected);
@@ -122,9 +127,23 @@ for (const canonical of expected) {
   const path = canonical.slice(base.href.length);
   const body = await readFile(resolve(dist, path, 'index.html'), 'utf8');
   assert(body.includes('rel="canonical" href="' + canonical + '"'), 'Canonical URL missing for ' + canonical);
-  if (/^(?:en\/)?(?:book|sdk|sdk\/api)\/$/.test(path) && catalog.revision) {
+  if (/^(?:en\/)?(?:book|sdk)\/$/.test(path) && catalog.revision) {
     assert(body.includes(catalog.revision.slice(0, 8)) && body.includes(catalog.version),
       'Page built against a different SDK snapshot at ' + canonical);
+  }
+  const locale = path.startsWith('en/') ? 'en' : 'ru';
+  if (/^(?:en\/)?sdk\/$/.test(path)) {
+    assert(body.includes('data-directory="sdk"'), 'Missing SDK directory at ' + canonical);
+    for (const key of [...tree.roots.std, ...tree.roots.native]) {
+      assert(body.includes('href="' + apiHref(locale, ...key.split('/')) + '"'), 'Missing library link ' + key);
+    }
+  }
+  const lib = tree.nodes.get(path.replace(/^(?:en\/)?sdk\//, '').replace(/\/$/, ''));
+  if (lib) {
+    for (const key of lib.children) {
+      assert(body.includes('href="' + apiHref(locale, ...key.split('/')) + '"'), 'Missing submodule ' + key);
+    }
+    assert(lib.package === body.includes('data-declarations'), 'Unexpected import on directory ' + path);
   }
   const indexed = apiModules.get(path);
   if (indexed) {
@@ -158,11 +177,8 @@ for (const canonical of expected) {
       assert(body.split('class="' + css + '"').length - 1 === calls, 'Incomplete ' + css + ' in ' + canonical);
     }
   }
-  if (/^(?:en\/)?sdk\/api\/constants\/$/.test(path)) {
-    const list = body.match(/<ul class="constant-list">([\s\S]*?)<\/ul>/)?.[1] ?? '';
-    assert([...list.matchAll(/<li>/g)].length === constants, 'Missing exported constant in ' + canonical);
-  }
-  if (/^(?:en\/)?sdk\/api\/compatibility\/$/.test(path) && checks.readers) {
+  assert(!/href="[^"]*\/sdk\/api\//.test(body), 'Old SDK link at ' + canonical);
+  if (/^(?:en\/)?sdk\/compatibility\/$/.test(path) && checks.readers) {
     assert(body.includes(catalog.version) && body.includes(catalog.revision.slice(0, 8)), 'Old SDK editions at ' + canonical);
     assert(body.split('<li data-preview-error>').length - 1 === checks.readers.preview.errors.size,
       'Preview exception list is incomplete at ' + canonical);
@@ -171,7 +187,7 @@ for (const canonical of expected) {
     assert(body.includes('data-issue-filter') === Boolean(affected), 'Incorrect compatibility filter at ' + canonical);
     assert(!body.includes('!reference-capture'), 'Internal diagnostic code leaked into ' + canonical);
   }
-  if (/^(?:en\/)?sdk\/(?!api\/)[\w-]+\/[\w-]+\/$/.test(path)) {
+  if (!isApi(canonical) && /^(?:en\/)?sdk\/[\w-]+\/[\w-]+\/$/.test(path)) {
     assert(body.split('data-guide-api').length === 2 && body.split('id="api"').length === 2 &&
       body.includes('class="guide-jump vp-raw"'), 'Missing guide reference or API shortcut in ' + canonical);
     const count = body.split('class="guide-code sdk-cards"').length - 1;
@@ -198,6 +214,20 @@ for (const canonical of expected) {
   for (const match of body.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
     await verifyLink(match[1], canonical);
     links++;
+  }
+}
+
+// Previously shared URLs must preserve bookmarks but must never become duplicate pages.
+for (const locale of ['ru', 'en']) {
+  const paths = ['', 'compatibility', 'constants', ...catalog.modules.map(m => m.path)];
+  for (const old of paths) {
+    const file = resolve(dist, (locale === 'en' ? 'en/' : '') + 'sdk/api/', old, 'index.html');
+    const stub = await readFile(file, 'utf8');
+    const target = old === 'constants' ? apiHref(locale) + '?kind=constant' :
+      old ? apiHref(locale, ...old.split('/')) : apiHref(locale);
+    assert(stub.includes('content="noindex"') && !stub.includes('data-declarations') &&
+      stub.includes('location.replace') && stub.includes('location.hash') &&
+      stub.includes('rel="canonical" href="' + new URL(target, base).href + '"'), 'Unexpected redirect ' + file);
   }
 }
 

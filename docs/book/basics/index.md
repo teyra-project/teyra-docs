@@ -23,7 +23,7 @@
 
 Магазин берёт 350 копеек за доставку заказа дешевле 5000. Для пустой корзины стоимость равна нулю. Покупатель может забрать заказ сам и передать `delivery: 0`.
 
-Сохраните следующий пример отдельно в `learn-totals-test.te`. Здесь блок `test` вызывает функцию с разными данными. Проверка [`expect`](/sdk/api/std/testing/#item-expect) получает фактическое значение, а [`toBe`](/sdk/api/std/testing/#item-Expectation.toBe) сравнивает его с ожидаемым.
+Сохраните следующий пример отдельно в `learn-totals-test.te`. Здесь блок `test` вызывает функцию с разными данными. Проверка [`expect`](/sdk/std/testing/#item-expect) получает фактическое значение, а [`toBe`](/sdk/std/testing/#item-Expectation.toBe) сравнивает его с ожидаемым.
 
 <<< @/../examples/learn-totals-test.te{te}
 

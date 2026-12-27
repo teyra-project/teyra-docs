@@ -60,11 +60,11 @@ The single source for `list` is the whole array `values`. The function `first` r
 
 ## An array window and its bounds
 
-[`span`](/en/sdk/api/std/views/#item-span) creates a `Span<T>` to read a range without copying elements. The start is inclusive and the end is exclusive. In the array `[10, 20, 30, 40]`, the window from `1` to `3` contains `20` and `30`. Its own indices start at zero.
+[`span`](/en/sdk/std/views/#item-span) creates a `Span<T>` to read a range without copying elements. The start is inclusive and the end is exclusive. In the array `[10, 20, 30, 40]`, the window from `1` to `3` contains `20` and `30`. Its own indices start at zero.
 
 <<< @/../examples/array-slices.te{te}
 
-The command `teyra run array-slices.te --memory-check` prints `2` followed by `20`. The [`at`](/en/sdk/api/std/views/#item-Span.at) method returns `T | null`. A valid index calls `clone` on the selected element. An out-of-range index produces `null`, which explains the two arms of `match`.
+The command `teyra run array-slices.te --memory-check` prints `2` followed by `20`. The [`at`](/en/sdk/std/views/#item-Span.at) method returns `T | null`. A valid index calls `clone` on the selected element. An out-of-range index produces `null`, which explains the two arms of `match`.
 
 ## Edit, copy or keep a range
 
@@ -73,9 +73,9 @@ Save these three tests in `borrow-window-test.te` and run `teyra test borrow-win
 <<< @/../examples/borrow-window-test.te{te}
 
 1. A negative bound counts from the end of the array. For length `4`, an end of `-1` becomes `3`. The call `part.at(-1)` counts from the end of the window itself and returns `30`. Bounds outside the array are clamped to the nearest edge. An end before the start produces an empty window.
-2. [`mutSpan`](/en/sdk/api/std/views/#item-mutSpan) gives exclusive access through a `MutSpan<int>`. Calling [`set(0, 25)`](/en/sdk/api/std/views/#item-MutSpan.set) updates `data[1]` and returns `true`. Index `2` is outside the window, so the next write returns `false`. The [`toArray()`](/en/sdk/api/std/views/#item-MutSpan.toArray) method copies the elements into a new array. The snapshot still holds `[25, 30]` when the owner contains `[10, 26, 30, 40, 50]`.
-3. The range returned by `middle` has to outlive the local binding. [`memory(data)`](/en/sdk/api/std/views/#item-memory) takes the array via `&move`. The result of [`slice`](/en/sdk/api/std/views/#item-Memory.slice) holds a handle to shared storage. Even a narrow range keeps the entire source array alive. To keep a separate copy of a small part, use `toArray()`.
+2. [`mutSpan`](/en/sdk/std/views/#item-mutSpan) gives exclusive access through a `MutSpan<int>`. Calling [`set(0, 25)`](/en/sdk/std/views/#item-MutSpan.set) updates `data[1]` and returns `true`. Index `2` is outside the window, so the next write returns `false`. The [`toArray()`](/en/sdk/std/views/#item-MutSpan.toArray) method copies the elements into a new array. The snapshot still holds `[25, 30]` when the owner contains `[10, 26, 30, 40, 50]`.
+3. The range returned by `middle` has to outlive the local binding. [`memory(data)`](/en/sdk/std/views/#item-memory) takes the array via `&move`. The result of [`slice`](/en/sdk/std/views/#item-Memory.slice) holds a handle to shared storage. Even a narrow range keeps the entire source array alive. To keep a separate copy of a small part, use `toArray()`.
 
 **Exercise.** Move `data.push(50)` above `part.toArray()` in the second test. Access through `data` is blocked while `part` is still needed. Restore that line, then try reading `data.length` after `memory(data)` in the third example. This time the array has moved. Use `all.length()` to get its length.
 
-[Keeping references in fields and tasks](/en/book/scoped-borrows/) · [All range operations](/en/sdk/api/std/views/)
+[Keeping references in fields and tasks](/en/book/scoped-borrows/) · [All range operations](/en/sdk/std/views/)

@@ -57,7 +57,7 @@ Run `teyra run scoped-async-borrow.te --memory-check`.
 11
 ~~~
 
-The two `await` expressions serve different purposes. The inner one waits for [`sleep(0)`](/en/sdk/api/std/tasks/#item-sleep) before writing through `view`. The outer one immediately awaits the lambda call. The program prints the number returned by the lambda and then the value of the owner `count`. Both equal `11`.
+The two `await` expressions serve different purposes. The inner one waits for [`sleep(0)`](/en/sdk/std/tasks/#item-sleep) before writing through `view`. The outer one immediately awaits the lambda call. The program prints the number returned by the lambda and then the value of the owner `count`. Both equal `11`.
 
 Store the lambda call in `const pending` without the outer `await`, then add `const updated = await pending;` before the first `print`. Running `teyra check scoped-async-borrow.te` rejects this change. The captured reference no longer belongs to an immediately awaited call.
 
@@ -74,7 +74,7 @@ teyra test borrow-job-test.te --memory-check
 | Expression | What the task holds | What to check |
 | --- | --- | --- |
 | `await measure(label)` | An `&string` for the duration of the immediate await | The length of `"Ready"` is `5` |
-| `const pending = measureCopy(label)` | Its own `string` value | The caller holds a [`Future<int>`](/en/sdk/api/std/tasks/#item-Future) |
+| `const pending = measureCopy(label)` | Its own `string` value | The caller holds a [`Future<int>`](/en/sdk/std/tasks/#item-Future) |
 | `await pending` | The task uses the earlier value `"Packed"` | The result is `6` even though the current label is `"Sent"` |
 
 **Exercise.** Split the first `await` in the test into two statements, `const future = measure(label);` and `const first = await future;`. The compiler reports `async borrowed parameters require a direct immediate await`. Waiting on the next line is already too late. Restore the direct await or pass an owned value as in the second call.

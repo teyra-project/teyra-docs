@@ -4,7 +4,7 @@ Start each calculation with input whose answer you can check on paper. Save each
 
 ## How long does a typical request take?
 
-One of four requests took 100 ms. The others finished in 10 ms or less. [mean](/en/sdk/api/std/math/stats/#item-mean) returns 32 ms and [median](/en/sdk/api/std/math/stats/#item-median) returns 10 ms. The first figure helps estimate total work, the second locates the middle of the sample.
+One of four requests took 100 ms. The others finished in 10 ms or less. [mean](/en/sdk/std/math/stats/#item-mean) returns 32 ms and [median](/en/sdk/std/math/stats/#item-median) returns 10 ms. The first figure helps estimate total work, the second locates the middle of the sample.
 
 <<< @/../examples/statistics-test.te{te}
 
@@ -12,7 +12,7 @@ For probability 0.75 the zero-based quantile position is `0.75 × (4 − 1) = 2.
 
 ## Solve and verify a system
 
-Find two numbers whose sum is 7 and whose difference is 1. [Matrix.fromRows](/en/sdk/api/std/math/linalg/#item-Matrix.fromRows) takes the dimensions followed by a flat array of row-major coefficients.
+Find two numbers whose sum is 7 and whose difference is 1. [Matrix.fromRows](/en/sdk/std/math/linalg/#item-Matrix.fromRows) takes the dimensions followed by a flat array of row-major coefficients.
 
 <<< @/../examples/matrix-system-test.te{te}
 
@@ -20,10 +20,10 @@ The second assertion substitutes the answer back into the original equations. Al
 
 ## Verify a signal transform
 
-A unit impulse has the same magnitude in every frequency bin. For four real samples [rfft](/en/sdk/api/std/math/fft/#item-rfft) stores three complex coefficients. Pass the original sample count to the inverse transform.
+A unit impulse has the same magnitude in every frequency bin. For four real samples [rfft](/en/sdk/std/math/fft/#item-rfft) stores three complex coefficients. Pass the original sample count to the inverse transform.
 
 <<< @/../examples/spectrum-test.te{te}
 
 For power-of-two complex input, use `fft`. For other lengths, use `fftAny` within `FftLimits`. The `hann`, `hamming` and `blackman` functions generate window coefficients. Multiply these into the original samples element by element before transforming.
 
-[Statistics](/en/sdk/api/std/math/stats/) · [Vectors and matrices](/en/sdk/api/std/math/linalg/) · [Spectrum operations](/en/sdk/api/std/math/fft/)
+[Statistics](/en/sdk/std/math/stats/) · [Vectors and matrices](/en/sdk/std/math/linalg/) · [Spectrum operations](/en/sdk/std/math/fft/)

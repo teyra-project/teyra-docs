@@ -8,11 +8,11 @@ These examples were tested with the `main` SDK. The published Preview may expose
 
 ## Dates and relative time
 
-Specify a locale and a zone explicitly in tests and background jobs. In an interface, read [currentLocale](/en/sdk/api/std/time/local/#item-currentLocale) and [currentTimeZone](/en/sdk/api/std/time/local/#item-currentTimeZone) from the active model scope.
+Specify a locale and a zone explicitly in tests and background jobs. In an interface, read [currentLocale](/en/sdk/std/time/local/#item-currentLocale) and [currentTimeZone](/en/sdk/std/time/local/#item-currentTimeZone) from the active model scope.
 
 <<< @/../examples/main/locale-test.te{te}
 
-Configure the formatter once and reuse it for each row. If a unit comes from a file, use `tryFormat` to surface mistakes. In this example `format` returns an empty label for an invalid unit. For individual styling, use [formatToParts](/en/sdk/api/std/intl/#item-DateTimeFormat.formatToParts).
+Configure the formatter once and reuse it for each row. If a unit comes from a file, use `tryFormat` to surface mistakes. In this example `format` returns an empty label for an invalid unit. For individual styling, use [formatToParts](/en/sdk/std/intl/#item-DateTimeFormat.formatToParts).
 
 ## Two inputs to one label
 
@@ -22,4 +22,4 @@ Populate the catalog before creating the translator. A single label reacts first
 
 **Try it.** After the last assertion set `count.value = 11` and then `count.value = 21`. Expect “11 страниц” and “21 страница”. Use the same `label` for both assertions.
 
-[Catalogs and plurals](/en/sdk/api/std/i18n/) · [Reactive translation](/en/sdk/api/std/i18n/reactive/) · [Formatters](/en/sdk/api/std/intl/)
+[Catalogs and plurals](/en/sdk/std/i18n/) · [Reactive translation](/en/sdk/std/i18n/reactive/) · [Formatters](/en/sdk/std/intl/)

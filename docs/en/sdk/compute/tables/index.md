@@ -4,10 +4,10 @@ Choose a representation based on the operations you will repeat. Save each examp
 
 | Goal | Module | What to keep in memory |
 | --- | --- | --- |
-| Read a delimited export | [CSV](/en/sdk/api/std/data/csv/) | Source text and current record when using `next` |
-| Group rows for a report | [DataFrame](/en/sdk/api/std/data/dataframe/) | Input and output columns |
-| Represent missing and nested values | [Arrow](/en/sdk/api/std/data/arrow/) | Values, offsets and validity buffers |
-| Write columns to a file | [Parquet](/en/sdk/api/std/data/parquet/) | A bounded dataset, with DuckDB installed |
+| Read a delimited export | [CSV](/en/sdk/std/data/csv/) | Source text and current record when using `next` |
+| Group rows for a report | [DataFrame](/en/sdk/std/data/dataframe/) | Input and output columns |
+| Represent missing and nested values | [Arrow](/en/sdk/std/data/arrow/) | Values, offsets and validity buffers |
+| Write columns to a file | [Parquet](/en/sdk/std/data/parquet/) | A bounded dataset, with DuckDB installed |
 
 ## CSV with line breaks
 

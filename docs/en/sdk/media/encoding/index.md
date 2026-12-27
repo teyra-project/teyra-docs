@@ -4,7 +4,7 @@ For an existing movie in a UI, start with [video playback](/en/sdk/media/video/)
 
 ## Plan a sequence
 
-A time base of `1/30` means one tick lasts 1/30 of a second. At a constant 30 frames per second, frames 0 and 30 start the first and second seconds. [planFfmpegEncoding](/en/sdk/api/std/media/ffmpeg/#item-planFfmpegEncoding) builds a list of timestamps and key frames without native libraries. Planning produces no file.
+A time base of `1/30` means one tick lasts 1/30 of a second. At a constant 30 frames per second, frames 0 and 30 start the first and second seconds. [planFfmpegEncoding](/en/sdk/std/media/ffmpeg/#item-planFfmpegEncoding) builds a list of timestamps and key frames without native libraries. Planning produces no file.
 
 <<< @/../examples/video-plan-test.te{te}
 
@@ -12,7 +12,7 @@ For a plan, choose even dimensions from 2 to 4,096, a pixel format of `yuv420p`,
 
 ## Convert between time bases
 
-**On `main`.** [rescaleTimestamp](/en/sdk/api/std/media/ffmpeg/#item-rescaleTimestamp) converts tick counts without intermediate rounding. It truncates the remainder toward zero. The ten-day example exercises an intermediate product that exceeds `i64` even though the result fits.
+**On `main`.** [rescaleTimestamp](/en/sdk/std/media/ffmpeg/#item-rescaleTimestamp) converts tick counts without intermediate rounding. It truncates the remainder toward zero. The ten-day example exercises an intermediate product that exceeds `i64` even though the result fits.
 
 <<< @/../examples/main/video-timebase-test.te{te}
 
@@ -24,19 +24,19 @@ With the macOS arm64 FFmpeg decoder package, set positive `FfmpegLimits` for at 
 
 | Desired result | Call |
 | --- | --- |
-| Stream details with a limit on packets read | [inspectVideo](/en/sdk/api/std/media/ffmpeg/#item-inspectVideo) |
-| One RGBA8 frame for processing | [decodeFirstFrame](/en/sdk/api/std/media/ffmpeg/#item-decodeFirstFrame) |
-| A bounded sequence with cancellation | [decodeFramesCancellable](/en/sdk/api/std/media/ffmpeg/#item-decodeFramesCancellable) |
+| Stream details with a limit on packets read | [inspectVideo](/en/sdk/std/media/ffmpeg/#item-inspectVideo) |
+| One RGBA8 frame for processing | [decodeFirstFrame](/en/sdk/std/media/ffmpeg/#item-decodeFirstFrame) |
+| A bounded sequence with cancellation | [decodeFramesCancellable](/en/sdk/std/media/ffmpeg/#item-decodeFramesCancellable) |
 
 For cancellable decoding, create `ffmpegCancel()` and give the job owner a copy. Calling `cancel()` updates the shared state. Keep synchronous decoding outside the drawing callback.
 
 ## Save lossless RGBA
 
-**On `main` with the separate writer module.** [encodeFramesToNut](/en/sdk/api/std/media/ffmpeg/encode/#item-encodeFramesToNut) writes one FFV1 video track to a NUT container, including alpha. The file contains no audio. The call is synchronous. This example caps the output file at 8 MiB.
+**On `main` with the separate writer module.** [encodeFramesToNut](/en/sdk/std/media/ffmpeg/encode/#item-encodeFramesToNut) writes one FFV1 video track to a NUT container, including alpha. The file contains no audio. The call is synchronous. This example caps the output file at 8 MiB.
 
 <<< @/../examples/main/providers/ffv1.te{te}
 
-Pass a `FfmpegFrameSequence` with common dimensions and time base. [validateDecodedFrameSequence](/en/sdk/api/std/media/ffmpeg/#item-validateDecodedFrameSequence) checks the format and presentation order. Writing imposes additional requirements.
+Pass a `FfmpegFrameSequence` with common dimensions and time base. [validateDecodedFrameSequence](/en/sdk/std/media/ffmpeg/#item-validateDecodedFrameSequence) checks the format and presentation order. Writing imposes additional requirements.
 
 - Each dimension must be between 1 and 4,096 with up to 1,048,576 pixels per frame. Supply exactly `width * height * 4` bytes in RGBA order without row padding.
 - Supply 1 to 4,096 frames with up to 64 MiB of pixel data in total. Codec buffers and file output increase the actual memory footprint. A 640 × 480 frame takes 1,228,800 bytes, allowing 54 frames within the pixel budget.
@@ -47,7 +47,7 @@ The example calls `flag.close()` even after an error. To offer cancellation, ret
 
 ## Connect the writer
 
-The decoder package and the writer module load separately. [ffmpegEncodeMuxBoundary](/en/sdk/api/std/media/ffmpeg/encode/#item-ffmpegEncodeMuxBoundary) reports whether the writer is compatible. `ffmpegEncodeBoundary()` describes the decoder package. To build the writer, use CMake 3.18 or later, a C11 compiler, headers and shared libraries from one FFmpeg 9.0.2 installation with FFV1 and NUT support. The module checks `libavformat` and `libavcodec` 63.1.102 and `libavutil` 61.1.102.
+The decoder package and the writer module load separately. [ffmpegEncodeMuxBoundary](/en/sdk/std/media/ffmpeg/encode/#item-ffmpegEncodeMuxBoundary) reports whether the writer is compatible. `ffmpegEncodeBoundary()` describes the decoder package. To build the writer, use CMake 3.18 or later, a C11 compiler, headers and shared libraries from one FFmpeg 9.0.2 installation with FFV1 and NUT support. The module checks `libavformat` and `libavcodec` 63.1.102 and `libavutil` 61.1.102.
 
 From the Teyra source root on macOS with a matching Homebrew FFmpeg installation, run the following commands.
 

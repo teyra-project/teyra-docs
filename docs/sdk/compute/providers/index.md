@@ -4,12 +4,12 @@
 
 | Модуль | Когда пригодится | Что нужно для запуска |
 | --- | --- | --- |
-| [`std/ml/onnx`](/sdk/api/std/ml/onnx/) | Именованные вход и выход ONNX, выбор CPU или Core ML | ONNX Runtime и библиотека таблицы его C API |
-| [`std/ml/tensorflow/graph`](/sdk/api/std/ml/tensorflow/graph/) | Исполнение сериализованного GraphDef | Нативный профиль TensorFlow C |
-| [`std/ml/libtorch`](/sdk/api/std/ml/libtorch/) | Тензоры CPU с графом производных | Библиотека LibTorch и адаптер SDK |
-| [`std/ml/mlx/async`](/sdk/api/std/ml/mlx/async/) | Асинхронные операции на CPU или Metal | Совместимая сборка MLX C и доступное устройство |
+| [`std/ml/onnx`](/sdk/std/ml/onnx/) | Именованные вход и выход ONNX, выбор CPU или Core ML | ONNX Runtime и библиотека таблицы его C API |
+| [`std/ml/tensorflow/graph`](/sdk/std/ml/tensorflow/graph/) | Исполнение сериализованного GraphDef | Нативный профиль TensorFlow C |
+| [`std/ml/libtorch`](/sdk/std/ml/libtorch/) | Тензоры CPU с графом производных | Библиотека LibTorch и адаптер SDK |
+| [`std/ml/mlx/async`](/sdk/std/ml/mlx/async/) | Асинхронные операции на CPU или Metal | Совместимая сборка MLX C и доступное устройство |
 
-В справочнике сверяйте целевую ОС и архитектуру. Компилятор может проверить вызов без установленной библиотеки. Исполнение дополнительно требует нативного пакета с подходящим ABI. Следующие функции проверяются на этапе компиляции, внешние модели и библиотеки в книгу не включены.
+В SDK сверяйте целевую ОС и архитектуру. Компилятор может проверить вызов без установленной библиотеки. Исполнение дополнительно требует нативного пакета с подходящим ABI. Следующие функции проверяются на этапе компиляции, внешние модели и библиотеки в книгу не включены.
 
 ## Запрос к модели ONNX
 
@@ -17,7 +17,7 @@
 
 <<< @/../examples/onnx-inference.te{te}
 
-В приложении создайте сеанс один раз на серию запросов. Имя провайдера есть в результате и в `session.providerSelection()`. У `CpuOnly` использование CPU ожидаемо. Если указать `AllowCudaWithCpuFallback`, текущий профиль сообщит `fallbackUsed: true`. Политика `RequireCuda` отклоняется, поскольку в этом профиле нет CUDA. У [`openOnnxCoreMlSession`](/sdk/api/std/ml/onnx/#item-openOnnxCoreMlSession) есть отдельный выбор между `RequireCoreMl` и `AllowCpuFallback`.
+В приложении создайте сеанс один раз на серию запросов. Имя провайдера есть в результате и в `session.providerSelection()`. У `CpuOnly` использование CPU ожидаемо. Если указать `AllowCudaWithCpuFallback`, текущий профиль сообщит `fallbackUsed: true`. Политика `RequireCuda` отклоняется, поскольку в этом профиле нет CUDA. У [`openOnnxCoreMlSession`](/sdk/std/ml/onnx/#item-openOnnxCoreMlSession) есть отдельный выбор между `RequireCoreMl` и `AllowCpuFallback`.
 
 ## Градиент одного веса
 
@@ -25,8 +25,8 @@
 
 <<< @/../examples/libtorch-step.te{te}
 
-`backward` требует результат из одного элемента. `sgdStep` создаёт новый тензор с отслеживанием градиента. Скопируйте нужные значения до закрытия. Для дальнейших вычислений над векторами можно использовать [`withCreatedTensor`](/sdk/api/std/ml/libtorch/#item-withCreatedTensor), который берёт на себя закрытие после обработчика.
+`backward` требует результат из одного элемента. `sgdStep` создаёт новый тензор с отслеживанием градиента. Скопируйте нужные значения до закрытия. Для дальнейших вычислений над векторами можно использовать [`withCreatedTensor`](/sdk/std/ml/libtorch/#item-withCreatedTensor), который берёт на себя закрытие после обработчика.
 
 ## Форматы сохранения
 
-В [`std/ml/tensorflow`](/sdk/api/std/ml/tensorflow/) различайте нативную пару `tensorflowSaveScalarCheckpoint` и `tensorflowRestoreScalarCheckpoint` для формата V1 и пару `saveTensorflowScalarCheckpoint` и `loadTensorflowScalarCheckpoint` для JSON. Граф GraphDef загружается отдельным методом. Если нужны курсор набора данных и состояние оптимизатора, используйте [общую контрольную точку](/sdk/compute/training/).
+В [`std/ml/tensorflow`](/sdk/std/ml/tensorflow/) различайте нативную пару `tensorflowSaveScalarCheckpoint` и `tensorflowRestoreScalarCheckpoint` для формата V1 и пару `saveTensorflowScalarCheckpoint` и `loadTensorflowScalarCheckpoint` для JSON. Граф GraphDef загружается отдельным методом. Если нужны курсор набора данных и состояние оптимизатора, используйте [общую контрольную точку](/sdk/compute/training/).

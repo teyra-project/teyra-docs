@@ -12,7 +12,7 @@ Supply an `anchorKey` or `anchorPoint` for a floating panel. `placement` control
 
 ## Open a sheet with two stops
 
-**On `main`.** Keep [`bottomSheetState`](/en/sdk/api/std/ui/kit/bottom_sheet/#item-bottomSheetState) across renders. `open()` selects the first height and `open(1)` the second. The button in `footer` stays available as content scrolls.
+**On `main`.** Keep [`bottomSheetState`](/en/sdk/std/ui/kit/bottom_sheet/#item-bottomSheetState) across renders. `open()` selects the first height and `open(1)` the second. The button in `footer` stays available as content scrolls.
 
 <<< @/../examples/main/bottom-sheet-test.te{te}
 

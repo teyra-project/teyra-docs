@@ -4,7 +4,7 @@ Add three to each byte in `[1, 2, 3, 4]`. Four bytes are faster to process on th
 
 ## Device and program
 
-This example targets `main` and a physical Metal device. Portable [`std/gpu`](/en/sdk/api/std/gpu/) accepts a bundle of shader artifacts. We use the [internal bundle encoder](/en/sdk/api/std/gpu/internal/shader_bundle/) only to prepare the demonstration bundle. Its format can change. Prepare application bundles at build time.
+This example targets `main` and a physical Metal device. Portable [`std/gpu`](/en/sdk/std/gpu/) accepts a bundle of shader artifacts. We use the [internal bundle encoder](/en/sdk/std/gpu/internal/shader_bundle/) only to prepare the demonstration bundle. Its format can change. Prepare application bundles at build time.
 
 <<< @/../examples/gpu-metal.te{te}
 

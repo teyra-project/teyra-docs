@@ -1,6 +1,6 @@
 # Cameras and render targets
 
-For flat sprites and pointer coordinates start with [`Renderer`](/en/sdk/game/frames/). To display a 3D preview inside an editor, [`std/game/raylib`](/en/sdk/api/std/game/raylib/) can render the scene to a separate texture.
+For flat sprites and pointer coordinates start with [`Renderer`](/en/sdk/game/frames/). To display a 3D preview inside an editor, [`std/game/raylib`](/en/sdk/std/game/raylib/) can render the scene to a separate texture.
 
 ## Preview an object
 

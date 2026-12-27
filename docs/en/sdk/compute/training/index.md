@@ -1,6 +1,6 @@
 # Batches and training
 
-After a restart, resume at the right sample with the same optimizer momentum. [`std/ml/workflow`](/en/sdk/api/std/ml/workflow/) saves weights, velocities, step count, epoch position and gradient scale together.
+After a restart, resume at the right sample with the same optimizer momentum. [`std/ml/workflow`](/en/sdk/std/ml/workflow/) saves weights, velocities, step count, epoch position and gradient scale together.
 
 ## Resume at the third sample
 
@@ -18,8 +18,8 @@ This example was tested on `main`. In Preview 6 reading an SGD checkpoint fails 
 
 | Goal | State to keep |
 | --- | --- |
-| Reproduce sample order | [`BatchCursor.snapshot`](/en/sdk/api/std/ml/batch/#item-BatchCursor.snapshot) and the original configuration |
-| Load weights and momentum independently | [`saveSgdCheckpoint`](/en/sdk/api/std/ml/train/#item-saveSgdCheckpoint) |
-| Resume an epoch with loss scaling | [`saveTrainingCheckpoint`](/en/sdk/api/std/ml/workflow/#item-saveTrainingCheckpoint) and the same `BatchConfig` |
+| Reproduce sample order | [`BatchCursor.snapshot`](/en/sdk/std/ml/batch/#item-BatchCursor.snapshot) and the original configuration |
+| Load weights and momentum independently | [`saveSgdCheckpoint`](/en/sdk/std/ml/train/#item-saveSgdCheckpoint) |
+| Resume an epoch with loss scaling | [`saveTrainingCheckpoint`](/en/sdk/std/ml/workflow/#item-saveTrainingCheckpoint) and the same `BatchConfig` |
 
 A cursor stores indices. Keep the dataset and its version separately. `restoreBatchCursor` checks size, shuffling, seed and epoch, but replacing a row in a dataset of the same size is invisible to the cursor. Here `dropLast: false` preserves the final short batch `[4]`.

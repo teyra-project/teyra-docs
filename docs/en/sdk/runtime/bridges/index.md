@@ -14,7 +14,7 @@ When a library returns an object, answer two questions before the first call. Wh
 
 The method family determines whether a result comes with a retained reference. For `new`, `alloc`, `copy` and `mutableCopy` the adapter adopts the existing reference. The selector `copyingDescription` falls outside the `copy` family because the next letter is lowercase. See [Clang method families](https://clang.llvm.org/docs/AutomaticReferenceCounting.html#method-families). When using `unsafe`, check the selector, argument and result types, and ownership contract yourself.
 
-[Apple messages and blocks](/en/sdk/api/std/interop/apple/) · [Callback lifetime](/en/book/native/)
+[Apple messages and blocks](/en/sdk/std/interop/apple/) · [Callback lifetime](/en/book/native/)
 
 ## Windows · GUIDs and COM ownership
 
@@ -22,7 +22,7 @@ The method family determines whether a result comes with a retained reference. F
 
 <<< @/../examples/main/interop-guid-test.te{te}
 
-[`adoptCom`](/en/sdk/api/std/interop/foreign/#item-adoptCom) takes an interface reference you already own. Copies of the wrapper share it. Calling `release` closes it for all copies. A successful `queryInterface` yields a separate reference. Schedule a separate `release` for that reference. Before invoking a vtable method directly, check the IID, slot, signature and output storage size.
+[`adoptCom`](/en/sdk/std/interop/foreign/#item-adoptCom) takes an interface reference you already own. Copies of the wrapper share it. Calling `release` closes it for all copies. A successful `queryInterface` yields a separate reference. Schedule a separate `release` for that reference. Before invoking a vtable method directly, check the IID, slot, signature and output storage size.
 
 ## Windows · empty strings and closed handles
 
@@ -34,7 +34,7 @@ An [HSTRING](https://learn.microsoft.com/en-us/windows/win32/winrt/hstring) carr
 
 ## Wait for an operation
 
-| [WinRtAsync](/en/sdk/api/std/interop/winrt/) method | When the deadline expires |
+| [WinRtAsync](/en/sdk/std/interop/winrt/) method | When the deadline expires |
 | --- | --- |
 | `wait(ms)` | Returns an error. You can keep observing the operation |
 | `waitForCompletion(ms)` | Requests cancellation and returns an error |

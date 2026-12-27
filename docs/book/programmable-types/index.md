@@ -35,10 +35,10 @@ true
 ~~~
 
 - В `Choice<true, int, string>` условие выбирает `int`. Если значение флага появится только во время работы программы, рассмотрите [варианты или объединение](/book/data/).
-- `TypeList<int>` задаёт список из одного типа. `TypePush` добавляет `string` в конец. Получается `types[int, string]`. По индексу `1` операция [`TypeAt`](/sdk/api/std/types/#item-TypeAt) возвращает тип `string`.
+- `TypeList<int>` задаёт список из одного типа. `TypePush` добавляет `string` в конец. Получается `types[int, string]`. По индексу `1` операция [`TypeAt`](/sdk/std/types/#item-TypeAt) возвращает тип `string`.
 - `TypeEquals` сравнивает типы точно. При флаге `false` выбран `string`. Функция `flag` возвращает полученную константу как обычное значение `bool`, которое можно напечатать.
 
-Такой список нужен компилятору. Для хранения самих значений разных типов в одной переменной подойдёт [кортеж](/sdk/api/std/tuples/).
+Такой список нужен компилятору. Для хранения самих значений разных типов в одной переменной подойдёт [кортеж](/sdk/std/tuples/).
 
 ## 3. Получите тип этикетки из полей посылки
 
@@ -52,16 +52,16 @@ teyra test workshop-projection-test.te --memory-check
 
 | Выражение | Что получает компилятор |
 | --- | --- |
-| [`Field<Parcel, "city">`](/sdk/api/std/types/#item-Field) | Тип поля `city`, здесь `string` |
-| [`Pick<Parcel, types["id", "city"]>`](/sdk/api/std/types/#item-Pick) | Тип записи с полями `id: int` и `city: string` |
+| [`Field<Parcel, "city">`](/sdk/std/types/#item-Field) | Тип поля `city`, здесь `string` |
+| [`Pick<Parcel, types["id", "city"]>`](/sdk/std/types/#item-Pick) | Тип записи с полями `id: int` и `city: string` |
 | `typeof toLabel` | Сигнатуру функции без вызова |
-| [`ReturnType<typeof toLabel>`](/sdk/api/std/types/#item-ReturnType) | Тип результата `Label` |
+| [`ReturnType<typeof toLabel>`](/sdk/std/types/#item-ReturnType) | Тип результата `Label` |
 | `HasField<Label, "internalNote">` | `false`, поскольку поле исключено |
-| [`ParameterMode<typeof toLabel, 0>`](/sdk/api/std/types/#item-ParameterMode) | `"read"`, поскольку первый параметр заимствован через `&` |
+| [`ParameterMode<typeof toLabel, 0>`](/sdk/std/types/#item-ParameterMode) | `"read"`, поскольку первый параметр заимствован через `&` |
 
 `Pick` описывает результат. Значение создаёт сама `toLabel`, перечисляя поля. Запись `parcel` остаётся у вызывающего кода. Попробуйте прочитать `label.internalNote` вместо `label.city` и снова выполните тест. Компилятор сообщит `unknown field` ещё до запуска. Опечатка в имени поля при обращении через `Field` приводит к диагностике `absent or private`.
 
-Для внешнего представления со строгим списком полей подходит `Pick`. Если нужны все доступные поля, кроме перечисленных, есть [`Omit`](/sdk/api/std/types/#item-Omit). При расширении исходной модели проверьте, какие новые поля окажутся в результате.
+Для внешнего представления со строгим списком полей подходит `Pick`. Если нужны все доступные поля, кроме перечисленных, есть [`Omit`](/sdk/std/types/#item-Omit). При расширении исходной модели проверьте, какие новые поля окажутся в результате.
 
 ## 4. Сохраните имена полей, изменив значения
 
@@ -69,20 +69,20 @@ teyra test workshop-projection-test.te --memory-check
 
 <<< @/../examples/main/workshop-map-fields-test.te{te}
 
-Выполните `teyra test workshop-map-fields-test.te --memory-check`. Тип `FieldValues<Stock, bool>` задаёт форму результата. Функция [`mapFields`](/sdk/api/std/types/#item-mapFields) вызывает `empty` для каждого поля, передавая `&int`. Получаются `pens = true` и `notebooks = false`. Тест проверяет и исходное количество тетрадей.
+Выполните `teyra test workshop-map-fields-test.te --memory-check`. Тип `FieldValues<Stock, bool>` задаёт форму результата. Функция [`mapFields`](/sdk/std/types/#item-mapFields) вызывает `empty` для каждого поля, передавая `&int`. Получаются `pens = true` и `notebooks = false`. Тест проверяет и исходное количество тетрадей.
 
-Здесь все поля открыты и имеют один входной тип. Для полей разных типов можно написать явную функцию преобразования, как `toLabel`, или подобрать методы для [`mapRecord`](/sdk/api/std/types/#item-mapRecord).
+Здесь все поля открыты и имеют один входной тип. Для полей разных типов можно написать явную функцию преобразования, как `toLabel`, или подобрать методы для [`mapRecord`](/sdk/std/types/#item-mapRecord).
 
 ## Что ещё можно узнать о типе
 
 | Задача | Операции |
 | --- | --- |
-| Перечислить параметры конкретной функции или рассмотреть все перегрузки | [`ParameterTypes`](/sdk/api/std/types/#item-ParameterTypes) или [`OverloadSignatures`](/sdk/api/std/types/#item-OverloadSignatures) |
-| Преобразовать каждый тип в списке или свернуть список в один результат | [`TypeMap`](/sdk/api/std/types/#item-TypeMap) или [`TypeReduce`](/sdk/api/std/types/#item-TypeReduce) |
-| Получить допустимые имена полей | [`KeyOf`](/sdk/api/std/types/#item-KeyOf) |
-| Изменить обязательность полей в [схеме](/book/macros/) | [`Partial`](/sdk/api/std/types/#item-Partial) и [`Required`](/sdk/api/std/types/#item-Required). Типы хранимых значений остаются прежними |
-| Сравнить дескрипторы типов во время работы программы | [`NativeType.sameType`](/sdk/api/std/types/#item-NativeType.sameType). Строка `identity()` предназначена для диагностики |
+| Перечислить параметры конкретной функции или рассмотреть все перегрузки | [`ParameterTypes`](/sdk/std/types/#item-ParameterTypes) или [`OverloadSignatures`](/sdk/std/types/#item-OverloadSignatures) |
+| Преобразовать каждый тип в списке или свернуть список в один результат | [`TypeMap`](/sdk/std/types/#item-TypeMap) или [`TypeReduce`](/sdk/std/types/#item-TypeReduce) |
+| Получить допустимые имена полей | [`KeyOf`](/sdk/std/types/#item-KeyOf) |
+| Изменить обязательность полей в [схеме](/book/macros/) | [`Partial`](/sdk/std/types/#item-Partial) и [`Required`](/sdk/std/types/#item-Required). Типы хранимых значений остаются прежними |
+| Сравнить дескрипторы типов во время работы программы | [`NativeType.sameType`](/sdk/std/types/#item-NativeType.sameType). Строка `identity()` предназначена для диагностики |
 
 **Практика.** В примере этикетки добавьте в `Parcel` поле `weight: int` и укажите вес в конструкторе. Тест по-прежнему должен пройти. Теперь включите `"weight"` в список для `Pick` и дополните `toLabel`. Проверьте вес и сохраните проверку, что `internalNote` отсутствует.
 
-[Все операции над типами](/sdk/api/std/types/) · [Сигнатуры функций](/book/functions/) · [Проверка типа значения через dyn](/book/interfaces/)
+[Все операции над типами](/sdk/std/types/) · [Сигнатуры функций](/book/functions/) · [Проверка типа значения через dyn](/book/interfaces/)

@@ -4,13 +4,13 @@
 
 | Задача | Импорт | Что понадобится |
 | --- | --- | --- |
-| Локальное состояние и тесты | [std/db/sqlite](/sdk/api/std/db/sqlite/) | SQLite, файл или `:memory:` |
-| Запросы к серверу PostgreSQL | [std/db/postgresql](/sdk/api/std/db/postgresql/) | libpq и строка подключения |
-| Аналитика в процессе приложения | [std/db/duckdb](/sdk/api/std/db/duckdb/) | Совместимая libduckdb |
-| Передача строк в ClickHouse | [std/db/clickhouse](/sdk/api/std/db/clickhouse/) | HTTP-адрес сервера |
-| Текстовые запросы MySQL | [std/db/mysql](/sdk/api/std/db/mysql/) | Реализация `MysqlTransport` от приложения |
-| Документы и коллекции | [std/db/mongodb](/sdk/api/std/db/mongodb/) | Сервер MongoDB с поддержкой нужной операции |
-| Кэш, подписки и потоки | [std/db/redis/client](/sdk/api/std/db/redis/client/) | TCP-соединение с Redis |
+| Локальное состояние и тесты | [std/db/sqlite](/sdk/std/db/sqlite/) | SQLite, файл или `:memory:` |
+| Запросы к серверу PostgreSQL | [std/db/postgresql](/sdk/std/db/postgresql/) | libpq и строка подключения |
+| Аналитика в процессе приложения | [std/db/duckdb](/sdk/std/db/duckdb/) | Совместимая libduckdb |
+| Передача строк в ClickHouse | [std/db/clickhouse](/sdk/std/db/clickhouse/) | HTTP-адрес сервера |
+| Текстовые запросы MySQL | [std/db/mysql](/sdk/std/db/mysql/) | Реализация `MysqlTransport` от приложения |
+| Документы и коллекции | [std/db/mongodb](/sdk/std/db/mongodb/) | Сервер MongoDB с поддержкой нужной операции |
+| Кэш, подписки и потоки | [std/db/redis/client](/sdk/std/db/redis/client/) | TCP-соединение с Redis |
 
 ## SQLite от открытия до закрытия
 
@@ -22,9 +22,9 @@
 
 ## PostgreSQL и исход операции
 
-На одном соединении используйте `query` для синхронного запроса, `queryAsync` для работы через цикл ввода-вывода или `queryAsyncUntil` для запроса с монотонным сроком. Все запросы одной транзакции должны оставаться на том же соединении. Если берёте соединение [из пула](/sdk/api/std/db/postgresql/pool/), удерживайте его до конца транзакции.
+На одном соединении используйте `query` для синхронного запроса, `queryAsync` для работы через цикл ввода-вывода или `queryAsyncUntil` для запроса с монотонным сроком. Все запросы одной транзакции должны оставаться на том же соединении. Если берёте соединение [из пула](/sdk/std/db/postgresql/pool/), удерживайте его до конца транзакции.
 
-При ошибке записи проверьте `DbError.outcome` из [std/db/core](/sdk/api/std/db/core/).
+При ошибке записи проверьте `DbError.outcome` из [std/db/core](/sdk/std/db/core/).
 
 | Исход | Что известно | Действие |
 | --- | --- | --- |
@@ -40,8 +40,8 @@
 
 ## Документы и сетевые пакеты
 
-Для поиска документа используйте [`findFirst`](/sdk/api/std/db/mongodb/collection/#item-findFirst). Для обработки записанных пакетов доступны [BSON](/sdk/api/std/mongodb/bson/) и [OP_MSG](/sdk/api/std/mongodb/opmsg/). Они работают в памяти без подключения к MongoDB. В тесте сначала приходит пакет без последнего байта. Сохраните его целиком до следующего чтения. После `Complete` можно убрать из буфера ровно `consumed` байтов.
+Для поиска документа используйте [`findFirst`](/sdk/std/db/mongodb/collection/#item-findFirst). Для обработки записанных пакетов доступны [BSON](/sdk/std/mongodb/bson/) и [OP_MSG](/sdk/std/mongodb/opmsg/). Они работают в памяти без подключения к MongoDB. В тесте сначала приходит пакет без последнего байта. Сохраните его целиком до следующего чтения. После `Complete` можно убрать из буфера ровно `consumed` байтов.
 
 <<< @/../examples/bson-message-test.te{te}
 
-У Redis отдельный [пример обработки ответов и уведомлений](/sdk/network/redis/). Для измерения времени операций доступны обёртки [DbOtel](/sdk/api/std/db/otel/). Подключайте запись текста запросов только после проверки того, какие данные могут оказаться в трассировке.
+У Redis отдельный [пример обработки ответов и уведомлений](/sdk/network/redis/). Для измерения времени операций доступны обёртки [DbOtel](/sdk/std/db/otel/). Подключайте запись текста запросов только после проверки того, какие данные могут оказаться в трассировке.

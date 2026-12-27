@@ -2,9 +2,10 @@ import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { data as snapshot } from './snapshot.mjs';
-import { pageLink } from '../../docs/.vitepress/sections.mjs';
+import { pageLink, sdk, book } from '../../docs/.vitepress/sections.mjs';
 import { site } from '../../landing/src/site.mjs';
-import { descriptions, groupFor, groups, guideFor } from './groups.mjs';
+import { libraries, parentPaths, libraryDescriptions } from './libraries.mjs';
+import { groupFor, guideFor } from './groups.mjs';
 
 import { prepare, renderCall, escape, id, codeBlock, sourceLocation, inline } from './render-calls.mjs';
 import { explainIssue } from './preview-issues.mjs';
@@ -16,9 +17,9 @@ export { parameterNames };
 
 const base = new URL(site.url);
 const langs = ['ru', 'en'];
-const assetFolder = 'assets/sdk-reference';
+const assetFolder = 'assets/sdk';
 export const href = (locale, ...parts) => base.pathname + pageLink(locale, ...parts).slice(1);
-export const apiHref = (locale, ...parts) => href(locale, 'sdk', 'api', ...parts);
+export const apiHref = (locale, ...parts) => href(locale, 'sdk', ...parts);
 const xml = value => escape(value);
 
 const kinds = {
@@ -33,7 +34,7 @@ const kinds = {
 
 const text = {
   ru: {
-    title: 'Справочник API', book: 'Книга', guides: 'Гайды SDK', modules: 'Все модули', constants: 'Все константы',
+    title: 'SDK', book: 'Книга', guides: 'SDK', modules: 'Все модули', constants: 'Все константы',
     search: 'Поиск по задаче, функции или типу', placeholder: 'Заголовок окна, Field.bind() или std/net',
     version: 'Версия', allVersions: 'Все версии', allSystems: 'Все цели', overload: 'Вариант',
     onPage: 'В этом модуле', onPagePlaceholder: 'Имя, тип или назначение', toIndex: 'К началу модуля',
@@ -49,7 +50,7 @@ const text = {
     capabilities: 'Возможности SDK', native: 'Платформенные API Teyra', index: 'Модули и экспорты',
   },
   en: {
-    title: 'API reference', book: 'Book', guides: 'SDK guides', modules: 'All modules', constants: 'All constants',
+    title: 'SDK', book: 'Book', guides: 'SDK', modules: 'All modules', constants: 'All constants',
     search: 'Search by task, name or type', placeholder: 'Try title bar, Field.bind() or std/net',
     version: 'Version', allVersions: 'All versions', allSystems: 'All targets', overload: 'Variant',
     onPage: 'In this module', onPagePlaceholder: 'Name, type or purpose', toIndex: 'Back to module',
@@ -107,15 +108,15 @@ function shell(locale, path, title, content, description) {
     <a class="brand" href="${href(locale)}"><img src="${base.pathname}logo.svg" width="26" height="26" alt=""> Teyra</a>
     <nav aria-label="Teyra">
       ${to(copy.book, href(locale, 'book'))}
-      ${to(copy.guides, href(locale, 'sdk'))}
-      ${to('API', apiHref(locale))}
+      ${to(copy.guides, href(locale, 'sdk'), ' aria-current="page"')}
+      ${to(locale === 'ru' ? 'Установка' : 'Install', href(locale) + '#install')}
     </nav>
     <button type="button" data-theme class="appearance" aria-label="${locale === 'ru' ? 'Сменить тему' : 'Toggle color theme'}" hidden></button>
     ${to(other.toUpperCase(), apiHref(other, ...path), ' hreflang="' + other + '" class="language"')}
   </div>
 </header>
 <main id="content" class="api-content">${content}</main>
-<script type="module" src="${base.pathname}${assetFolder}/reference.js"></script>
+<script type="module" src="${base.pathname}${assetFolder}/library.js"></script>
 </body>
 </html>`;
 }
@@ -128,63 +129,7 @@ function moduleLink(locale, module) {
   return '<a href="' + apiHref(locale, ...routeOf(module)) + '"><code>' + escape(module.path) + '</code></a>';
 }
 
-function createIndex(locale, catalog) {
-  const copy = text[locale];
-  const langIndex = locale === 'ru' ? 1 : 2;
-  const paths = new Map(groups.map(group => [group[0], []]));
-  for (const module of catalog.modules) paths.get(groupFor(module.path)[0]).push(module);
-  const standard = catalog.modules.filter(item => item.kind === 'standard').length;
-  const native = catalog.modules.length - standard;
-  const published = catalog.modules.reduce((count, module) => count + module.api.length, 0);
-  const status = locale === 'ru'
-    ? `${standard} модулей std, ${native} платформенных пакетов и ${published.toLocaleString('ru')} объявлений.`
-    : `${standard} std modules, ${native} platform packages, and ${published.toLocaleString('en')} declarations.`;
-  const groupsHtml = groups.map(group => {
-    const [key] = group;
-    const modules = paths.get(key);
-    if (!modules.length) return '';
-    return `<section class="family" id="group-${key}"><details>
-<summary><span>${escape(group[langIndex])}</span><span class="family-count">${modules.length}</span></summary>
-<p>${escape(descriptions[key][langIndex - 1])}</p>
-<ul>${modules.map(module => '<li>' + moduleLink(locale, module) + '</li>').join('')}</ul>
-</details></section>`;
-  }).join('');
-  const content = `
-<h1>${copy.title}</h1>
-<p class="lead">${escape(status)} <span class="api-tag">${escape(catalog.version)}</span> <span class="api-tag">main ${escape(catalog.revision?.slice(0, 8) ?? 'local')}</span></p>
-<form class="api-search" role="search" data-sdk-search data-index="${base.pathname}${assetFolder}/search.json" data-details="${base.pathname}${assetFolder}/descriptions-${locale}.json"
- data-root="${apiHref(locale)}" data-issue="${copy.issue}" data-found="${copy.filtered}" data-empty="${copy.empty}" data-failure="${escape(copy.loadFail)}">
-<label for="query">${copy.search}</label>
-<div class="search-tools">
-<input type="search" id="query" name="q" spellcheck="false" autocomplete="off" placeholder="${escape(copy.placeholder)}">
-<select name="kind" aria-label="${copy.declarations}">
-  <option value="">${copy.index}</option>
-  <option value="module">${copy.modules}</option>
-  ${Object.entries(kinds).map(([value, labels]) => '<option value="' + value + '">' + escape(labels[langIndex - 1]) + '</option>').join('')}
-</select>
-<select name="version" aria-label="${copy.version}">
-  <option value="">${copy.allVersions}</option>
-  <option value="preview">Preview</option>
-  <option value="main">main</option>
-</select>
-<select name="target" aria-label="${copy.targets}">
-  <option value="">${copy.allSystems}</option>
-  ${catalog.targets.map(([os, arch, label]) => '<option value="' + os + '-' + arch + '">' + escape(label) + '</option>').join('')}
-</select>
-</div>
-<section hidden data-task-results="${base.pathname}${assetFolder}/tasks.json" aria-live="polite">
-<h2></h2><ul></ul><button class="api-button" type="button" hidden>${copy.more}</button>
-</section>
-<p data-count aria-live="polite"></p>
-<ul class="api-results" data-results hidden></ul>
-<button class="api-button" type="button" data-more hidden>${copy.more}</button>
-</form>
-<p class="api-origin">${copy.scope} <a href="${apiHref(locale, 'compatibility')}">${copy.compatibility}</a></p>
-<h2>${copy.capabilities}</h2>
-<p class="api-links"><a href="${apiHref(locale, 'constants')}">${copy.constants}</a><a href="${href(locale, 'sdk')}">${copy.guides}</a></p>
-<div class="families">${groupsHtml}</div>`;
-  return shell(locale, [], copy.title, content, status);
-}
+
 
 function importExample(module, item) {
   const variant = item.variants.find(record => record.versions & 1) ?? item.variants[0];
@@ -248,6 +193,82 @@ function renderVariant(locale, item, variant, module, catalog, context, index, l
   return chunks.join('');
 }
 
+const guideTitles = new Map([
+  ...book.map(([slug, ru, en]) => ['book/' + slug, [ru, en]]),
+  ...sdk.flatMap(([section, , , entries]) => entries.map(([slug, ru, en]) => ['sdk/' + section + '/' + slug, [ru, en]])),
+]);
+
+function breadcrumbs(locale, path) {
+  const items = ['<a href="' + apiHref(locale) + '">SDK</a>'];
+  if (path.startsWith('native/')) items.push('<a href="' + apiHref(locale) + '#native">native</a>');
+  for (const key of parentPaths(path)) {
+    items.push('<a href="' + apiHref(locale, ...key.split('/')) + '">' + escape(key) + '</a>');
+  }
+  return '<p class="breadcrumbs">' + items.join(' <span aria-hidden="true">/</span> ') + '</p>';
+}
+
+// Show everyday imports first on broad facades without pushing the first
+// program down by several screens. All other names keep catalog order.
+const shortcuts = {
+  'std/ui': ['application', 'kit', 'animation', 'router'],
+  'std/ui/kit': ['controls', 'form', 'date_picker', 'bottom_sheet'],
+  'std/net': ['fetch', 'websocket', 'http', 'tcp'],
+  'std/system': ['permissions', 'battery', 'windows', 'media_library'],
+  'std/db': ['sqlite', 'postgresql', 'mysql', 'mongodb'],
+  'std/orm': ['relational', 'typed_fields', 'migrations', 'postgres_queries'],
+  'std/ml': ['tensor', 'train', 'onnx', 'llama'],
+};
+
+function childList(locale, path, context, open = false) {
+  const ru = locale === 'ru';
+  const children = context.tree?.nodes.get(path)?.children;
+  if (!children?.length) return '';
+  const pinned = (shortcuts[path] ?? []).map(child => path + '/' + child).filter(name => children.includes(name));
+  const entry = name => {
+    const node = context.tree.nodes.get(name);
+    const first = context.scenarios?.byModule.get(name)?.[0];
+    const summary = context.scenarios?.contracts.get(name)?.intro;
+    const label = language(first?.question ?? summary, locale) ?? (node.package
+      ? (ru ? 'Объявлений' : 'Declarations') + ' · ' + node.symbols
+      : (ru ? 'Подмодулей' : 'Submodules') + ' · ' + node.count);
+    return '<li><a href="' + apiHref(locale, ...name.split('/')) + '"><code>' + escape(name) +
+      '</code><small>' + escape(label.replaceAll('\x60', '')) + '</small></a></li>';
+  };
+  const rest = children.filter(name => !pinned.includes(name));
+  const aliases = pinned.length ? '<ul>' + pinned.map(entry).join('') + '</ul>' : '';
+  const title = pinned.length ? (ru ? 'Остальные подмодули' : 'Other submodules') : (ru ? 'Подмодули' : 'Submodules');
+  return '<div class="child-libraries" id="modules">' + aliases +
+    (rest.length ? '<details' + (open || rest.length <= 6 ? ' open' : '') +
+      '><summary>' + title + ' <span>' + rest.length + '</span></summary><ul>' +
+      rest.map(entry).join('') + '</ul></details>' : '') + '</div>';
+}
+
+function otherGuides(locale, path, context, exclude) {
+  const related = context.related?.get(path);
+  if (!related?.size) return '';
+  const guides = [...related].filter(route => route !== exclude && guideTitles.has(route));
+  if (!guides.length) return '';
+  return '<details class="library-guides"><summary>' + (locale === 'ru' ? 'Руководства' : 'Guides') +
+    ' <span>' + guides.length + '</span></summary><ul>' +
+    guides.map(route => '<li><a href="' + href(locale, ...route.split('/')) + '">' +
+      escape(language(guideTitles.get(route), locale)) + '</a></li>').join('') + '</ul></details>';
+}
+
+function directoryPage(locale, path, context) {
+  const ru = locale === 'ru';
+  const intro = language(context.descriptions[path], locale);
+  const note = ru ? 'Для импорта выберите полный путь к модулю.' : 'Choose a complete module path for your import.';
+  const examples = context.scenarios.all.filter(r => r.module.startsWith(path + '/'));
+  const links = examples.map(record => '<li><a href="' + apiHref(locale, ...record.module.split('/')) +
+    '#' + record.id + '">' + inline(language(record.question, locale)) + '</a><small>' +
+    escape(record.module) + '</small></li>');
+  const cases = links.length ? '<section class="library-examples"><h2>' + (ru ? 'Примеры' : 'Examples') +
+    '</h2><ul>' + links.join('') + '</ul></section>' : '';
+  return shell(locale, path.split('/'), path, '<div class="sdk-cards sdk-directory">' + breadcrumbs(locale, path) +
+    '<h1><code>' + escape(path) + '</code></h1><p>' + (intro ? escape(intro) + '. ' : '') + note + '</p>' +
+    otherGuides(locale, path, context) + childList(locale, path, context, true) + cases + '</div>', intro ?? path + ' · SDK');
+}
+
 export function renderModule(locale, module, catalog, context) {
   const copy = text[locale], ru = locale === 'ru';
   const langIndex = ru ? 0 : 1;
@@ -282,7 +303,10 @@ ${relatedCases(locale, item, cases)}
 </article>`).join('')}
 </section>`).join('');
   const category = groupFor(module.path);
-  const guide = href(locale, ...guideFor(module.path, category));
+  const route = guideFor(module.path, category);
+  const guide = href(locale, ...route);
+  const chapter = language(guideTitles.get(route.join('/')), locale) ?? copy.guide;
+  const children = childList(locale, module.path, context);
   const usage = ru ? 'Применение' : 'Usage';
   const symbols = cases[0]?.symbols ?? [];
   const first = symbols.map(name => module.api.find(i => i.name === name)).filter(Boolean);
@@ -294,7 +318,7 @@ ${kindGroups.get(kind).map(item => '<a data-jump href="#' + id(item.name) + '"><
 </div>`).join('');
   const nav = options && `<aside class="local-toc">
 <details class="api-nav-tree" open>
-<summary>${copy.onPage}<span class="family-count">${module.api.length}</span></summary>
+<summary>${copy.onPage}<span class="symbol-count">${module.api.length}</span></summary>
 <label class="local-search" hidden><input type="search" data-local data-module="${escape(module.path)}" aria-label="${copy.onPage}" placeholder="${copy.onPagePlaceholder}" spellcheck="false"></label>
 <nav aria-label="${copy.declarations}">
 ${cases.length ? '<div class="case-group"><a href="#usage">' + usage + '</a>' + scenarioIndex(locale, cases) + '</div>' : ''}
@@ -304,17 +328,17 @@ ${options}
 </details>
 <a class="back-top" href="#content">↑ ${copy.toIndex}</a>
 </aside>`;
-  const intro = language(contracts?.intro, locale);
+  const intro = language(contracts?.intro ?? context.descriptions?.[module.path], locale);
   const content = `
 <div class="module-layout">${nav}<div class="api-entries sdk-cards">
-<p class="breadcrumbs"><a href="${apiHref(locale)}">${copy.title}</a> <span aria-hidden="true">/</span>
-<a href="${apiHref(locale)}#group-${category[0]}">${escape(category[langIndex + 1])}</a></p>
+${breadcrumbs(locale, module.path)}
 <h1><code>${escape(module.path)}</code></h1>
 ${intro ? '<p class="module-intro">' + inline(intro, link) + '</p>' : ''}
 <div class="module-jump">
 ${cases.length ? '<a href="#usage">' + usage + '</a>' : ''}
-<a href="#api">API</a><a class="guide-link" href="${guide}">${copy.guide}</a>
+<a href="#api">API</a><a class="guide-link" href="${guide}">${escape(chapter)}</a>
 </div>
+${children}${otherGuides(locale, module.path, context, route.join('/'))}
 ${cases.length ? '<div data-scenarios><h2 id="usage">' + usage + '</h2>' + cases.map(r => scenario(locale, r, link)).join('') + '</div>' : ''}
 <div data-declarations>
 <h2 id="api">API</h2>
@@ -334,15 +358,7 @@ function allConstants(catalog) {
   ).map(item => [module, item]));
 }
 
-function constantsPage(locale, catalog) {
-  const copy = text[locale];
-  const constants = allConstants(catalog);
-  const lines = constants.map(([module, item]) => `<li><a href="${apiHref(locale, ...routeOf(module))}#${id(item.name)}"><code>${escape(item.name)}</code></a> <span class="muted">${escape(module.path)}</span></li>`);
-  const content = `<p class="breadcrumbs"><a href="${apiHref(locale)}">${copy.title}</a></p>
-<h1>${copy.constants}</h1><p class="lead">${copy.constantsText}</p>
-<ul class="constant-list">${lines.join('')}</ul>`;
-  return shell(locale, ['constants'], copy.constants, content, copy.constantsText);
-}
+
 
 function checkedPlatform(target) {
   // Android triples also contain "linux". Classify the checked target,
@@ -404,8 +420,8 @@ export function compatibilityPage(locale, catalog, context) {
   const sections = ['<p class="breadcrumbs"><a href="' + apiHref(locale) + '">' + copy.title + '</a></p>',
     '<h1>' + copy.compatibility + '</h1>', '<p class="lead">' + details + '</p>'];
   if (!readers) {
-    sections.push('<p>' + (ru ? 'Для этой версии справочника есть только проверка вызовов на main.' :
-      'Only main call checks are available for this edition of the reference.') + '</p>');
+    sections.push('<p>' + (ru ? 'Для этой версии SDK есть только проверка вызовов на main.' :
+      'Only the main SDK has call checks for this version.') + '</p>');
   } else {
     const failures = readers.preview.errors.size;
     const row = (name, report) => '<dt><code>' + name + '</code></dt><dd>' + number(report.checked) +
@@ -429,7 +445,7 @@ export function compatibilityPage(locale, catalog, context) {
 
 export function referenceRoutes(catalog) {
   return langs.flatMap(locale => {
-    const rows = [[], ['constants'], ['compatibility'], ...catalog.modules.map(routeOf)];
+    const rows = [['compatibility'], ...[...libraries(catalog).nodes.keys()].map(path => path.split('/'))];
     return rows.map(parts => ({
       url: new URL(apiHref(locale, ...parts), base).href,
       path: apiHref(locale, ...parts).slice(base.pathname.length),
@@ -439,20 +455,48 @@ export function referenceRoutes(catalog) {
   });
 }
 
+// Keep previously shared bookmarks useful without a second set of pages.
+// Redirect files contain no declarations and never enter search or the sitemap.
+async function legacyLinks(folder, locale, catalog) {
+  const all = ['', 'constants', 'compatibility', ...catalog.modules.map(m => m.path)];
+  for (let index = 0; index < all.length; index += 32) {
+    await Promise.all(all.slice(index, index + 32).map(async path => {
+      const target = !path ? apiHref(locale) :
+        path === 'constants' ? apiHref(locale) + '?kind=constant' : apiHref(locale, ...path.split('/'));
+      const destination = join(folder, 'api', path, 'index.html');
+      await mkdir(dirname(destination), { recursive: true });
+      await writeFile(destination, `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><title>Teyra SDK</title>
+<meta name="robots" content="noindex"><link rel="canonical" href="${escape(new URL(target, base).href)}">
+<script>const dest=new URL(${JSON.stringify(target)},location.origin);for(const [k,v] of new URLSearchParams(location.search))if(!dest.searchParams.has(k))dest.searchParams.append(k,v);dest.hash=location.hash==='#group-native'?'native':location.hash;location.replace(dest.href)</script>
+<meta http-equiv="refresh" content="0;url=${escape(target)}"></head><body><a href="${escape(target)}">Teyra SDK</a></body></html>`);
+    }));
+  }
+}
+
 export async function renderReference(dist) {
   const catalog = await readCatalog();
   const context = prepare(catalog, apiHref);
   context.scenarios = readScenarios(catalog);
+  context.tree = libraries(catalog);
+  context.descriptions = libraryDescriptions(context.tree);
+  context.related = new Map();
+  function associate(path, route) {
+    for (const key of [...parentPaths(path), path]) {
+      if (!context.related.has(key)) context.related.set(key, new Set());
+      context.related.get(key).add(route);
+    }
+  }
+  for (const {path} of catalog.modules) associate(path, guideFor(path, groupFor(path)).join('/'));
+  for (const {module, guide} of context.scenarios.all) if (guide) associate(module, 'sdk/' + guide);
   const output = join(dist, assetFolder);
   await mkdir(output, { recursive: true });
   const assets = join(import.meta.dirname, 'assets');
   await copyFile(join(assets, 'cards.css'), join(output, 'cards.css'));
   await copyFile(join(assets, 'style.css'), join(output, 'style.css'));
   await copyFile(join(assets, 'cards.mjs'), join(output, 'cards.js'));
-  await copyFile(join(assets, 'tasks.mjs'), join(output, 'tasks.js'));
   await writeFile(join(output, 'tasks.json'), JSON.stringify(taskIndex(context.scenarios)));
   await copyFile(join(assets, 'search.mjs'), join(output, 'search.js'));
-  await copyFile(join(assets, 'reference.mjs'), join(output, 'reference.js'));
+  await copyFile(join(assets, 'library.mjs'), join(output, 'library.js'));
   const search = catalog.modules.map(module => [
     module.path,
     module.api.map(item => [item.name, kindOf(item), id(item.name),
@@ -469,11 +513,14 @@ export async function renderReference(dist) {
       v.signature?.replace(/\s+/g, ' ') ?? '',
     ])));
     await writeFile(join(output, 'descriptions-' + locale + '.json'), JSON.stringify(descriptions));
-    await mkdir(join(folder, 'constants'), { recursive: true });
+    await Promise.all(context.tree.sections.map(async path => {
+      const page = join(folder, ...path.split('/'), 'index.html');
+      await mkdir(dirname(page), { recursive: true });
+      await writeFile(page, directoryPage(locale, path, context));
+    }));
     await mkdir(join(folder, 'compatibility'), { recursive: true });
     await writeFile(join(folder, 'compatibility/index.html'), compatibilityPage(locale, catalog, context));
-    await writeFile(join(folder, 'index.html'), createIndex(locale, catalog));
-    await writeFile(join(folder, 'constants/index.html'), constantsPage(locale, catalog));
+    await legacyLinks(folder, locale, catalog);
     // Batch writes to stay within file descriptor limits on development machines.
     for (let index = 0; index < catalog.modules.length; index += 32) {
       await Promise.all(catalog.modules.slice(index, index + 32).map(async module => {
@@ -489,5 +536,5 @@ export async function renderReference(dist) {
     (route.locale === 'ru' ? 'en' : 'ru') + '" href="' + xml(route.alternate) + '"/></url>');
   const body = await readFile(sitemap, 'utf8');
   await writeFile(sitemap, body.replace('</urlset>', urls.join('') + '</urlset>'));
-  console.log('SDK reference built for ' + catalog.modules.length + ' modules and ' + allConstants(catalog).length + ' constants.');
+  console.log('SDK built for ' + catalog.modules.length + ' modules and ' + allConstants(catalog).length + ' constants.');
 }

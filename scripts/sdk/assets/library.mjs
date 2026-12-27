@@ -1,6 +1,5 @@
-import { setupTasks } from './tasks.js';
 import { activateCards } from './cards.js';
-import { find, setup, setupIssues } from './search.js';
+import { find, setupIssues } from './search.js';
 
 const language = document.querySelector('.language');
 function preservePosition() {
@@ -12,11 +11,6 @@ function preservePosition() {
 preservePosition();
 addEventListener('hashchange', preservePosition);
 addEventListener('pageshow', preservePosition);
-
-if (document.querySelector('[data-sdk-search]')) {
-  setup(preservePosition);
-  setupTasks(document.querySelector('[data-sdk-search]'));
-}
 
 const issues = document.querySelector('[data-issue-filter]');
 if (issues) setupIssues(issues, preservePosition);
@@ -96,7 +90,7 @@ if (input) {
 
 document.addEventListener('keydown', event => {
   if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || event.target.closest('input, select, textarea, [contenteditable]')) return;
-  const search = input ?? document.querySelector('[data-sdk-search] input');
+  const search = input ?? document.querySelector('[data-issue-filter] input');
   if (!search) return;
   event.preventDefault();
   const details = search.closest('details');

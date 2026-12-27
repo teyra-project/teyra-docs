@@ -8,13 +8,13 @@
 
 <<< @/../examples/video-metadata-test.te{te}
 
-[inspectMp4Video](/sdk/api/std/media/video/mp4/#item-inspectMp4Video) принимает буфер до 8 МиБ. Вариант для файла допускает до 1 ГиБ с бюджетом метаданных до 8 МиБ. Поддерживаются локальные MP4 и QuickTime с одной дорожкой H.264 либо HEVC и необязательной AAC. Фрагментированные контейнеры и внешние ссылки на данные отклоняются. Даже у корректного контейнера кодек может оказаться недоступен на устройстве.
+[inspectMp4Video](/sdk/std/media/video/mp4/#item-inspectMp4Video) принимает буфер до 8 МиБ. Вариант для файла допускает до 1 ГиБ с бюджетом метаданных до 8 МиБ. Поддерживаются локальные MP4 и QuickTime с одной дорожкой H.264 либо HEVC и необязательной AAC. Фрагментированные контейнеры и внешние ссылки на данные отклоняются. Даже у корректного контейнера кодек может оказаться недоступен на устройстве.
 
-Для списка запросите [videoThumbnailFile](/sdk/api/std/media/video/thumbnail/#item-videoThumbnailFile). Обычный JPEG ограничен 256 пикселями по длинной стороне и 96 КиБ, увеличенный вариант — 960 пикселями и 512 КиБ. Проверьте `videoThumbnailAvailable()` и предусмотрите статичную обложку при ошибке.
+Для списка запросите [videoThumbnailFile](/sdk/std/media/video/thumbnail/#item-videoThumbnailFile). Обычный JPEG ограничен 256 пикселями по длинной стороне и 96 КиБ, увеличенный вариант — 960 пикселями и 512 КиБ. Проверьте `videoThumbnailAvailable()` и предусмотрите статичную обложку при ошибке.
 
 ## Встроить видео в экран
 
-**Ветка `main`.** Проверьте [videoViewAvailable](/sdk/api/std/media/video/viewer/#item-videoViewAvailable), один раз вызовите `openVideoFile(&path, false)` и сохраните полученный плеер в модели экрана. Подключите тот же экземпляр к одному [VideoView](/sdk/api/std/ui/video/#item-VideoView). У него нет встроенных кнопок.
+**Ветка `main`.** Проверьте [videoViewAvailable](/sdk/std/media/video/viewer/#item-videoViewAvailable), один раз вызовите `openVideoFile(&path, false)` и сохраните полученный плеер в модели экрана. Подключите тот же экземпляр к одному [VideoView](/sdk/std/ui/video/#item-VideoView). У него нет встроенных кнопок.
 
 <<< @/../examples/main/video-view.te{te}
 
@@ -22,11 +22,11 @@
 - Передайте в `player.seek(750)` позицию **в миллисекундах**. Прочитайте `player.snapshot()` для полосы прогресса. При перемотке на паузе пауза сохраняется.
 - Сохраняйте файл неизменным до завершения сеанса. Удаление или замена смонтированного узла закрывает плеер. Если экран ушёл до первого показа, вызовите `player.close()` самостоятельно.
 
-Для системного окна с готовыми контролами подойдут [presentVideoFile](/sdk/api/std/media/video/player/#item-presentVideoFile) и `presentVideo`. Их задача завершается при закрытии просмотра.
+Для системного окна с готовыми контролами подойдут [presentVideoFile](/sdk/std/media/video/player/#item-presentVideoFile) и `presentVideo`. Их задача завершается при закрытии просмотра.
 
 ## Читать части файла по запросу
 
-**Ветка `main`.** [verifiedVideoSource](/sdk/api/std/media/video/ranges/#item-verifiedVideoSource) принимает размер объекта, размер части, список контрольных сумм и функцию чтения. В примере список из одной суммы заранее известен для тестового ролика. Транспорт заменён чтением из памяти.
+**Ветка `main`.** [verifiedVideoSource](/sdk/std/media/video/ranges/#item-verifiedVideoSource) принимает размер объекта, размер части, список контрольных сумм и функцию чтения. В примере список из одной суммы заранее известен для тестового ролика. Транспорт заменён чтением из памяти.
 
 <<< @/../examples/main/video-range-test.te{te}
 
@@ -36,7 +36,7 @@
 
 ## Вывести декодированные кадры
 
-В [videoClock](/sdk/api/std/media/video/clock/#item-videoClock) обе позиции измеряются **в микросекундах**. Первая относится к ролику, вторая к монотонным часам системы. Часы создаются на паузе. PTS обозначает момент показа кадра в единицах его временной шкалы. Третий такт при 30 Гц приходится на 100 мс.
+В [videoClock](/sdk/std/media/video/clock/#item-videoClock) обе позиции измеряются **в микросекундах**. Первая относится к ролику, вторая к монотонным часам системы. Часы создаются на паузе. PTS обозначает момент показа кадра в единицах его временной шкалы. Третий такт при 30 Гц приходится на 100 мс.
 
 <<< @/../examples/video-clock-test.te{te}
 
@@ -48,12 +48,12 @@
 
 <<< @/../examples/main/video-seek-test.te{te}
 
-[advanceWith](/sdk/api/std/media/video/playback/#item-VideoSequencePlayer.advanceWith) передаёт обработчику заимствованный кадр и поколение. Если обработчик возвращает `Err`, можно повторить загрузку без потери кадра. Для самостоятельной копии используйте `frameAt`. В настольном окне [tick](/sdk/api/std/media/video/window/#item-VideoWindowPlayer.tick) загружает кадр, а `draw` выводит его на Canvas. При видео 30 Гц на экране 60 Гц часть периодов обновления закономерно остаётся пустой.
+[advanceWith](/sdk/std/media/video/playback/#item-VideoSequencePlayer.advanceWith) передаёт обработчику заимствованный кадр и поколение. Если обработчик возвращает `Err`, можно повторить загрузку без потери кадра. Для самостоятельной копии используйте `frameAt`. В настольном окне [tick](/sdk/std/media/video/window/#item-VideoWindowPlayer.tick) загружает кадр, а `draw` выводит его на Canvas. При видео 30 Гц на экране 60 Гц часть периодов обновления закономерно остаётся пустой.
 
 ## Снять и подготовить ролик
 
-Для фотографии в собственном видоискателе откройте [Camera](/sdk/api/std/media/camera/#item-Camera.open) в области экрана и подключите [CameraPreview](/sdk/api/std/ui/camera/#item-CameraPreview). `capturePhoto` возвращает управляемую выборку. Освободите её после работы. При закрытии экрана закройте камеру. Для видео используйте [recordVideoClip](/sdk/api/std/media/video/recorder/#item-recordVideoClip) или круглый видоискатель. Длительность записи ограничена минутой.
+Для фотографии в собственном видоискателе откройте [Camera](/sdk/std/media/camera/#item-Camera.open) в области экрана и подключите [CameraPreview](/sdk/std/ui/camera/#item-CameraPreview). `capturePhoto` возвращает управляемую выборку. Освободите её после работы. При закрытии экрана закройте камеру. Для видео используйте [recordVideoClip](/sdk/std/media/video/recorder/#item-recordVideoClip) или круглый видоискатель. Длительность записи ограничена минутой.
 
-[trimMp4](/sdk/api/std/media/video/trim/#item-trimMp4) принимает границы в миллисекундах и участок от 700 мс. На Android начало может сместиться вперёд до ключевого кадра. Показывайте длительность результата. После [prepareVideoFile](/sdk/api/std/media/video/prepare/#item-prepareVideoFile) дождитесь завершения отправки и вызовите `cleanup()`. При передаче исходного файла без преобразования удалением управляет его прежний владелец.
+[trimMp4](/sdk/std/media/video/trim/#item-trimMp4) принимает границы в миллисекундах и участок от 700 мс. На Android начало может сместиться вперёд до ключевого кадра. Показывайте длительность результата. После [prepareVideoFile](/sdk/std/media/video/prepare/#item-prepareVideoFile) дождитесь завершения отправки и вызовите `cleanup()`. При передаче исходного файла без преобразования удалением управляет его прежний владелец.
 
 Дальше разберём [метки времени и запись FFV1](/sdk/media/encoding/).

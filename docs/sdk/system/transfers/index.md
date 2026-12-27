@@ -4,10 +4,10 @@
 
 | Задача | Точка входа |
 | --- | --- |
-| Свой источник байтов и проверка результата | [runTransfer](/sdk/api/std/system/transfers/#item-runTransfer) |
-| Промежуточный файл и журнал на диске | [withTransferSpool](/sdk/api/std/system/transfers/posix/#item-withTransferSpool) на macOS и Linux |
-| Своё фоновое исполнение | [backgroundTransfer](/sdk/api/std/system/transfers/platform/#item-backgroundTransfer) с адаптером приложения |
-| Системная очередь на телефоне | [Загрузка](/sdk/api/std/system/transfers/mobile_downloads/) и [отправка](/sdk/api/std/system/transfers/mobile_uploads/) |
+| Свой источник байтов и проверка результата | [runTransfer](/sdk/std/system/transfers/#item-runTransfer) |
+| Промежуточный файл и журнал на диске | [withTransferSpool](/sdk/std/system/transfers/posix/#item-withTransferSpool) на macOS и Linux |
+| Своё фоновое исполнение | [backgroundTransfer](/sdk/std/system/transfers/platform/#item-backgroundTransfer) с адаптером приложения |
+| Системная очередь на телефоне | [Загрузка](/sdk/std/system/transfers/mobile_downloads/) и [отправка](/sdk/std/system/transfers/mobile_uploads/) |
 
 ## Сколько раз повторять
 
@@ -41,6 +41,6 @@
 
 ### Когда нужен собственный адаптер
 
-В `main` [androidTransferStart](/sdk/api/std/system/transfers/native/#item-androidTransferStart) принимает новую загрузку с нулевой позиции. [DownloadManager](https://developer.android.com/reference/android/app/DownloadManager) сам планирует возобновление. Ручная попытка `androidTransferResume` вернёт ошибку.
+В `main` [androidTransferStart](/sdk/std/system/transfers/native/#item-androidTransferStart) принимает новую загрузку с нулевой позиции. [DownloadManager](https://developer.android.com/reference/android/app/DownloadManager) сам планирует возобновление. Ручная попытка `androidTransferResume` вернёт ошибку.
 
-Для своей операции [androidWorkManagerStart](/sdk/api/std/system/transfers/native/#item-androidWorkManagerStart) передаёт JSON из `transferCheckpointJson` в `inputData` по ключу `teyra.transfer`. Класс Worker реализует перенос данных. [WorkManager](https://developer.android.com/reference/androidx/work/WorkManager) предоставляет состояние задания по UUID. Пока оно загружается, опрос возвращает последнее известное состояние. После работы освободите локальный токен через `nativeTransferClose`.
+Для своей операции [androidWorkManagerStart](/sdk/std/system/transfers/native/#item-androidWorkManagerStart) передаёт JSON из `transferCheckpointJson` в `inputData` по ключу `teyra.transfer`. Класс Worker реализует перенос данных. [WorkManager](https://developer.android.com/reference/androidx/work/WorkManager) предоставляет состояние задания по UUID. Пока оно загружается, опрос возвращает последнее известное состояние. После работы освободите локальный токен через `nativeTransferClose`.

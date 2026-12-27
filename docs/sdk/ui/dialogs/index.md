@@ -12,7 +12,7 @@
 
 ## Откройте панель с двумя высотами
 
-**Ветка `main`.** Сохраните [`bottomSheetState`](/sdk/api/std/ui/kit/bottom_sheet/#item-bottomSheetState) между отрисовками. `open()` выбирает первую высоту, `open(1)` — вторую. Кнопка в `footer` остаётся доступной независимо от прокрутки содержимого.
+**Ветка `main`.** Сохраните [`bottomSheetState`](/sdk/std/ui/kit/bottom_sheet/#item-bottomSheetState) между отрисовками. `open()` выбирает первую высоту, `open(1)` — вторую. Кнопка в `footer` остаётся доступной независимо от прокрутки содержимого.
 
 <<< @/../examples/main/bottom-sheet-test.te{te}
 

@@ -61,8 +61,8 @@ teyra test settings-test.te --memory-check
 
 **Exercise.** Add a text field `host` to `Settings`, give it a `FieldKind.Text()` option with default `"localhost"` and register it via `spec.option`. Check that `--host example.org` and JSON with the same key agree.
 
-[CLI declaration API](/en/sdk/api/std/schema/cli/) · [Processes](/en/sdk/api/std/process/) · [Configuration layers](/en/sdk/system/configuration/)
+[CLI declaration API](/en/sdk/std/schema/cli/) · [Processes](/en/sdk/std/process/) · [Configuration layers](/en/sdk/system/configuration/)
 
 ## Next
 
-Add a [progress indicator](/en/sdk/runtime/terminal/) on `stderr` and try redirecting output to a file. For repeatable options and subcommands, see [`CliCommand`](/en/sdk/api/std/console/cli/).
+Add a [progress indicator](/en/sdk/runtime/terminal/) on `stderr` and try redirecting output to a file. For repeatable options and subcommands, see [`CliCommand`](/en/sdk/std/console/cli/).

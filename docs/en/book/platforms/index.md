@@ -21,12 +21,12 @@ Two builds for one OS can target different architectures. Computers of the same 
 | Question | Where to look |
 | --- | --- |
 | Can I import a native symbol for this target? | Module variant or an adapter’s `@cfg` condition |
-| Which OS and architecture does this build target? | [`platform` and `architecture`](/en/sdk/api/std/platform/) |
-| Is a CPU extension available? | [`cpuFeatures`](/en/sdk/api/std/hardware/#item-cpuFeatures) |
-| How many columns fit right now? | [Window context](/en/sdk/ui/layout/) and [navigation policy](/en/sdk/api/std/mobile_navigation_layout/) |
+| Which OS and architecture does this build target? | [`platform` and `architecture`](/en/sdk/std/platform/) |
+| Is a CPU extension available? | [`cpuFeatures`](/en/sdk/std/hardware/#item-cpuFeatures) |
+| How many columns fit right now? | [Window context](/en/sdk/ui/layout/) and [navigation policy](/en/sdk/std/mobile_navigation_layout/) |
 
 The example tests branch selection without executing any specialized instruction. The first `cpuFeatures` call populates a process-wide cache. Subsequent calls read the cached result.
 
 <<< @/../examples/cpu-features-test.te{te}
 
-To test a fallback set `TEYRA_DISABLE_FEATURES=avx2` before starting the test process. Names are case-insensitive. [`cpuOverrideStatus`](/en/sdk/api/std/hardware/#item-cpuOverrideStatus) reports rejected names. Forcing a feature changes only the SDK report. Never execute an instruction unsupported by the CPU or OS on the strength of a forced flag.
+To test a fallback set `TEYRA_DISABLE_FEATURES=avx2` before starting the test process. Names are case-insensitive. [`cpuOverrideStatus`](/en/sdk/std/hardware/#item-cpuOverrideStatus) reports rejected names. Forcing a feature changes only the SDK report. Never execute an instruction unsupported by the CPU or OS on the strength of a forced flag.

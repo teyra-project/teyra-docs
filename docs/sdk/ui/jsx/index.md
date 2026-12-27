@@ -18,7 +18,7 @@
 
 <<< @/../examples/ui-lesson-state-test.te{te}
 
-Сохраните пример как `ui-lesson-state-test.te` и выполните `teyra test ui-lesson-state-test.te`. [`dispatch`](/sdk/api/std/ui/#item-dispatch) ищет действие по ключу `u64`. Допустимы числа от 1 до 2⁶³ − 1. В тесте `12` меняет только вторую закладку. Вызовы `first()` и `second()` заново читают хранилища, поэтому можно проверить обе подписи без окна.
+Сохраните пример как `ui-lesson-state-test.te` и выполните `teyra test ui-lesson-state-test.te`. [`dispatch`](/sdk/std/ui/#item-dispatch) ищет действие по ключу `u64`. Допустимы числа от 1 до 2⁶³ − 1. В тесте `12` меняет только вторую закладку. Вызовы `first()` и `second()` заново читают хранилища, поэтому можно проверить обе подписи без окна.
 
 | Что случилось | Результат `dispatch` |
 | --- | --- |

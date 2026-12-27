@@ -47,7 +47,7 @@ Published
 
 Here `&draft` names the source explicitly. When `preview` returns, `view` still holds the reference. The assignment to `draft.title` can happen after the last read of `view.document.title`. Move the assignment above the first `print` and run `teyra check borrows.te`. The diagnostic `cannot change or move an owner while a reference remains in use` tells you to look for the next read through the reference.
 
-For an independent snapshot, store an owned value. For example, [`clone`](/en/sdk/api/std/memory/#item-clone) on a string produces an independent value. Cloning a `Shared<T>` gives you another handle to the same object. See [ownership models](/en/book/memory/) for details.
+For an independent snapshot, store an owned value. For example, [`clone`](/en/sdk/std/memory/#item-clone) on a string produces an independent value. Cloning a `Shared<T>` gives you another handle to the same object. See [ownership models](/en/book/memory/) for details.
 
 ## Two inputs, one source for the result
 

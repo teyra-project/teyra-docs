@@ -1,6 +1,6 @@
 # MQTT, AMQP and subscriptions
 
-For sensors publishing readings to a topic start with [MQTT 3.1.1](/en/sdk/api/std/net/mqtt/). For queue consumers acknowledging deliveries use [AMQP 0-9-1](/en/sdk/api/std/net/amqp/). Both clients accept a caller-supplied transport, so you can exercise packet coding and session state without an external broker.
+For sensors publishing readings to a topic start with [MQTT 3.1.1](/en/sdk/std/net/mqtt/). For queue consumers acknowledging deliveries use [AMQP 0-9-1](/en/sdk/std/net/amqp/). Both clients accept a caller-supplied transport, so you can exercise packet coding and session state without an external broker.
 
 ## Find packet boundaries
 
@@ -27,4 +27,4 @@ On **main**, with a one-second MQTT interval and a PINGREQ sent at 1 s, the clie
 
 ## Recover a subscription
 
-For [Centrifugo](/en/sdk/api/std/net/centrifugo/) use `subscribeChannel` for multiple channels. Save the epoch and offset of the last processed publication. Check the server reply from `subscribeFromPosition` on recovery. If history is no longer available, reload the current application state before resuming.
+For [Centrifugo](/en/sdk/std/net/centrifugo/) use `subscribeChannel` for multiple channels. Save the epoch and offset of the last processed publication. Check the server reply from `subscribeFromPosition` on recovery. If history is no longer available, reload the current application state before resuming.

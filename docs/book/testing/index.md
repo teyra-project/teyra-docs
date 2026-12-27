@@ -14,15 +14,15 @@ src/main.te
 
 <<< @/../examples/prices-test.te{te}
 
-Вызов [`expect`](/sdk/api/std/testing/#item-expect) получает результат `discounted` и создаёт `Expectation<int>`. Метод [`toBe`](/sdk/api/std/testing/#item-Expectation.toBe) сравнивает его с `1000`. Такой тест хорошо фиксирует конкретный расчёт. Для календаря полезно проверить одно правило на множестве входов, включая даты до 1970 года.
+Вызов [`expect`](/sdk/std/testing/#item-expect) получает результат `discounted` и создаёт `Expectation<int>`. Метод [`toBe`](/sdk/std/testing/#item-Expectation.toBe) сравнивает его с `1000`. Такой тест хорошо фиксирует конкретный расчёт. Для календаря полезно проверить одно правило на множестве входов, включая даты до 1970 года.
 
 Сохраните второй файл как `tests/calendar-property-test.te`. Преобразование номера дня в дату и обратно должно вернуть исходное число.
 
 <<< @/../examples/calendar-property-test.te{te}
 
-1. [`intGen`](/sdk/api/std/testing/property/#item-intGen) возвращает `Result<Gen<int>, string>`. Оператор `?` извлекает генератор. Диапазон от `-50000` до `50000` включает обе границы.
+1. [`intGen`](/sdk/std/testing/property/#item-intGen) возвращает `Result<Gen<int>, string>`. Оператор `?` извлекает генератор. Диапазон от `-50000` до `50000` включает обе границы.
 2. Функция `roundTrip` получает `&int` и возвращает `bool`. Если дата не построилась, проверка возвращает `false`. В ветви успеха она сравнивает два числа типа `i64`.
-3. [`property<int>`](/sdk/api/std/testing/property/#item-property) связывает проверку с функцией печати неудачного входа. [`expectProperty`](/sdk/api/std/testing/property/#item-expectProperty) выполняет до `128` итераций с начальным значением `seed = 47`. В отчёте это одна проверка внутри одного теста.
+3. [`property<int>`](/sdk/std/testing/property/#item-property) связывает проверку с функцией печати неудачного входа. [`expectProperty`](/sdk/std/testing/property/#item-expectProperty) выполняет до `128` итераций с начальным значением `seed = 47`. В отчёте это одна проверка внутри одного теста.
 
 ## Запустить оба теста и выбрать один
 
@@ -86,7 +86,7 @@ tests/prices-test.te  lines 7/8 (87.5%)  branches 14/30 (46.7%)
 teyra test tests --coverage --jobs 1 --coverage-report suite-coverage.json
 ~~~
 
-В `suite-coverage.json` должны присутствовать оба файла. Для каждого сравните `line_hits`, `line_total`, `branch_hits` и `branch_total` с его отдельным отчётом. В программе на Teyra прочитать отчёт помогает [`loadCoverageReport`](/sdk/api/std/testing/coverage/#item-loadCoverageReport).
+В `suite-coverage.json` должны присутствовать оба файла. Для каждого сравните `line_hits`, `line_total`, `branch_hits` и `branch_total` с его отдельным отчётом. В программе на Teyra прочитать отчёт помогает [`loadCoverageReport`](/sdk/std/testing/coverage/#item-loadCoverageReport).
 
 ::: warning Preview 6
 В `v0.106.0-preview.6` оба теста проходят, но при объединении именно этой пары файлов команда завершается с кодом `1` и сообщением `coverage dump branch metadata changed between children`. Используйте два отдельных запуска выше.
@@ -188,9 +188,9 @@ teyra emit-ir src/main.te -o program.ll
 
 | Риск | Инструмент |
 | --- | --- |
-| Изменился формат экспортируемого JSON | [Снимки](/sdk/api/std/testing/snapshot/#item-expectJsonSnapshot) с сортировкой ключей. Для первого эталона включите обновление, затем верните режим сравнения |
-| Обработчик неправильно разобрал URL | [Запрос в памяти](/sdk/api/std/testing/http/#item-mockRequest) и [вызов приложения](/sdk/api/std/testing/http/#item-dispatchMockApp) |
-| Добавилось копирование большого массива | [Счётчик копий](/sdk/api/std/testing/#item-beginNoArrayClones) с `--memory-check`. Проверяйте результат после измерения, поскольку `expect` сам вызывает `clone` |
+| Изменился формат экспортируемого JSON | [Снимки](/sdk/std/testing/snapshot/#item-expectJsonSnapshot) с сортировкой ключей. Для первого эталона включите обновление, затем верните режим сравнения |
+| Обработчик неправильно разобрал URL | [Запрос в памяти](/sdk/std/testing/http/#item-mockRequest) и [вызов приложения](/sdk/std/testing/http/#item-dispatchMockApp) |
+| Добавилось копирование большого массива | [Счётчик копий](/sdk/std/testing/#item-beginNoArrayClones) с `--memory-check`. Проверяйте результат после измерения, поскольку `expect` сам вызывает `clone` |
 | После ошибки изменилось состояние | [Проверка отката и числа уведомлений](/sdk/state/reactivity/) |
 
-[Утверждения](/sdk/api/std/testing/) · [Генераторы](/sdk/api/std/testing/property/) · [Покрытие](/sdk/api/std/testing/coverage/)
+[Утверждения](/sdk/std/testing/) · [Генераторы](/sdk/std/testing/property/) · [Покрытие](/sdk/std/testing/coverage/)

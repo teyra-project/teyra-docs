@@ -10,17 +10,17 @@ Use `unsafe` at the foreign boundary. Check data width and alignment, allocation
 
 Teyra ships packages for AppKit, Foundation, UIKit, Win32, POSIX, Android, and system devices. A `native/…` import requires a matching target. The API pages list targets for each exported declaration. Use the application host as the starting point for a UI app.
 
-[Native platform bindings](/en/sdk/api/#group-native) · [std/ffi API](/en/sdk/api/std/ffi/) · [Windows and lifecycle](/en/sdk/ui/app/)
+[Native platform bindings](/en/sdk/#native) · [std/ffi API](/en/sdk/std/ffi/) · [Windows and lifecycle](/en/sdk/ui/app/)
 
 ## When native code retains a callback
 
 A function may return before the final event arrives. If an external API keeps a function pointer, its code and context must stay available until all callbacks have returned. This includes module replacement during development.
 
-Here a [generation](/en/sdk/api/std/retained_callback_registration/#item-RetainedCallbackGeneration.make) represents one loaded version. The first `retire` attempt blocks further registrations but fails while an admission remains active. After `release` the second attempt succeeds.
+Here a [generation](/en/sdk/std/retained_callback_registration/#item-RetainedCallbackGeneration.make) represents one loaded version. The first `retire` attempt blocks further registrations but fails while an admission remains active. After `release` the second attempt succeeds.
 
 <<< @/../examples/retained-generation-test.te{te}
 
-For a real registration use [`makeRetainedCallbackRegistrationWithGeneration`](/en/sdk/api/std/retained_callback_registration/#item-makeRetainedCallbackRegistrationWithGeneration). A native callback puts scalar values into the [mailbox](/en/sdk/api/std/retained_callback_mailbox/). The owner calls `drain` and monitors `dropped`.
+For a real registration use [`makeRetainedCallbackRegistrationWithGeneration`](/en/sdk/std/retained_callback_registration/#item-makeRetainedCallbackRegistrationWithGeneration). A native callback puts scalar values into the [mailbox](/en/sdk/std/retained_callback_mailbox/). The owner calls `drain` and monitors `dropped`.
 
 The `stopAndQuiesce` contract requires detaching the source and waiting for all in-flight calls to finish. If this fails, retain the registration and retry the stop. Release the mailbox and unload the provider only after stop is confirmed. In an `unsafe` adapter the author must uphold this contract.
 

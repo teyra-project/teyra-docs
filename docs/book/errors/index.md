@@ -57,7 +57,7 @@ teyra test learn-ports-test.te
 
 <<< @/../examples/config.te{te}
 
-[`parse`](/sdk/api/std/json/#item-parse) возвращает `Result<Json, string>`. Ошибку синтаксиса можно сразу передать через `?`, потому что `loadConfig` возвращает `Result<Config, string>`. У [`Json.get`](/sdk/api/std/json/#item-Json.get) и [`Json.asInt`](/sdk/api/std/json/#item-Json.asInt) ошибка имеет другой тип — `JsonAccessError`. Явный `match` даёт возможность выбрать запасное значение для отсутствующего ключа и выразить остальные ошибки строками.
+[`parse`](/sdk/std/json/#item-parse) возвращает `Result<Json, string>`. Ошибку синтаксиса можно сразу передать через `?`, потому что `loadConfig` возвращает `Result<Config, string>`. У [`Json.get`](/sdk/std/json/#item-Json.get) и [`Json.asInt`](/sdk/std/json/#item-Json.asInt) ошибка имеет другой тип — `JsonAccessError`. Явный `match` даёт возможность выбрать запасное значение для отсутствующего ключа и выразить остальные ошибки строками.
 
 Подставляйте в вызов `loadConfig` следующие строковые литералы по одному.
 
@@ -70,6 +70,6 @@ teyra test learn-ports-test.te
 | `"{\"port\":null}"` | `Port must be an integer` |
 | `"[]"` | `Config must be an object` |
 
-Значение 8080 появилось только при `MissingKey`. Если ключ присутствует и содержит `null`, программа пытается прочитать это значение как число и сообщает об ошибке. В ветке `Ok` функция [`toString`](/sdk/api/std/text/#item-toString) превращает номер в строку для адреса. В `main` обе ветки печатают текст. Для утилиты, которую вызывают из сценария, полезно также различать успех и ошибку по [коду завершения](/book/cli/).
+Значение 8080 появилось только при `MissingKey`. Если ключ присутствует и содержит `null`, программа пытается прочитать это значение как число и сообщает об ошибке. В ветке `Ok` функция [`toString`](/sdk/std/text/#item-toString) превращает номер в строку для адреса. В `main` обе ветки печатают текст. Для утилиты, которую вызывают из сценария, полезно также различать успех и ошибку по [коду завершения](/book/cli/).
 
-[JSON и схемы](/sdk/system/json/) · [Операции с Result](/sdk/api/std/results/) · [Модули и ресурсы](/book/modules/)
+[JSON и схемы](/sdk/system/json/) · [Операции с Result](/sdk/std/results/) · [Модули и ресурсы](/book/modules/)

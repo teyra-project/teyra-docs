@@ -23,7 +23,7 @@ The parameter `discount: int = 0` lets you call `discounted(price)`. Remove `, 2
 
 The shop charges 350 cents to deliver an order under 5000 cents. An empty basket costs zero. Customers collecting their order can pass `delivery: 0`.
 
-Save this example separately as `learn-totals-test.te`. The `test` block calls the function with different inputs. The [`expect`](/en/sdk/api/std/testing/#item-expect) function receives the actual value and [`toBe`](/en/sdk/api/std/testing/#item-Expectation.toBe) compares it with the expected one.
+Save this example separately as `learn-totals-test.te`. The `test` block calls the function with different inputs. The [`expect`](/en/sdk/std/testing/#item-expect) function receives the actual value and [`toBe`](/en/sdk/std/testing/#item-Expectation.toBe) compares it with the expected one.
 
 <<< @/../examples/learn-totals-test.te{te}
 

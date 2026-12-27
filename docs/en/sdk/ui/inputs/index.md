@@ -16,7 +16,7 @@ Test the software keyboard, IME composition, and editing on the target host. Sel
 
 ## Connect an editor to the model
 
-If the model already has a `Field<string>`, call [`bindTextField`](/en/sdk/api/std/ui/forms/#item-bindTextField) once with the field, editor and their scope. This works on Preview too. Keep the binding with the model. Call `binding.input(key, label, submit)` when building the view. Pass `null` if Enter needs no separate submit action.
+If the model already has a `Field<string>`, call [`bindTextField`](/en/sdk/std/ui/forms/#item-bindTextField) once with the field, editor and their scope. This works on Preview too. Keep the binding with the model. Call `binding.input(key, label, submit)` when building the view. Pass `null` if Enter needs no separate submit action.
 
 <<< @/../examples/ui-lesson-binding-test.te{te}
 
@@ -28,11 +28,11 @@ If the model already has a `Field<string>`, call [`bindTextField`](/en/sdk/api/s
 
 <<< @/../examples/main/ui-lesson-field-test.te{te}
 
-You can set a string key in JSX. Use [`uiKey`](/en/sdk/api/std/ui/#item-uiKey) to get its `u64` value for [`dispatch`](/en/sdk/api/std/ui/#item-dispatch). The test triggers the action from outside the [page scope](/en/sdk/state/scopes/). The handler writes to that scope while it is open. After `dispose()` it ignores a late call. The outside value remains `false` in both cases.
+You can set a string key in JSX. Use [`uiKey`](/en/sdk/std/ui/#item-uiKey) to get its `u64` value for [`dispatch`](/en/sdk/std/ui/#item-dispatch). The test triggers the action from outside the [page scope](/en/sdk/state/scopes/). The handler writes to that scope while it is open. After `dispose()` it ignores a late call. The outside value remains `false` in both cases.
 
 ## Check a draft before submission
 
-Suppose an order is limited to ten copies. The draft `12` parses successfully but exceeds the order limit. [`validate`](/en/sdk/api/std/ui/kit/controls/#item-NumberInput.validate) checks field settings. [`parsedValue`](/en/sdk/api/std/ui/kit/controls/#item-NumberInput.parsedValue) returns the number. After `semantics()?` check `valid` and `inRange` separately.
+Suppose an order is limited to ten copies. The draft `12` parses successfully but exceeds the order limit. [`validate`](/en/sdk/std/ui/kit/controls/#item-NumberInput.validate) checks field settings. [`parsedValue`](/en/sdk/std/ui/kit/controls/#item-NumberInput.parsedValue) returns the number. After `semantics()?` check `valid` and `inRange` separately.
 
 <<< @/../examples/control-values-test.te{te}
 
@@ -40,7 +40,7 @@ A user can pause after typing `12.`. Parsing a fractional part requires digits a
 
 ## Reserve keys for the step buttons
 
-[`NumberInput.build()`](/en/sdk/api/std/ui/kit/controls/#item-NumberInput.build) returns a row of three controls. With `key: 40` the decrement button gets key `40`, the editor `41` and the increment button `42`. The next independent control can start at `43`.
+[`NumberInput.build()`](/en/sdk/std/ui/kit/controls/#item-NumberInput.build) returns a row of three controls. With `key: 40` the decrement button gets key `40`, the editor `41` and the increment button `42`. The next independent control can start at `43`.
 
 <<< @/../examples/ui-lesson-steps-test.te{te}
 
@@ -58,10 +58,10 @@ On Preview 6, `stepUp()` from `0.2` with a step of `0.1` returns `Err` while for
 
 ## Preserve selection and in-progress input
 
-[`TextEditor`](/en/sdk/api/std/ui/input/#item-TextEditor) offsets use UTF-16 units. Selection endpoints must fall on grapheme boundaries. In `A🌙B` the moon takes two units. Position 2 falls inside it, so `select(1, 2)` fails.
+[`TextEditor`](/en/sdk/std/ui/input/#item-TextEditor) offsets use UTF-16 units. Selection endpoints must fall on grapheme boundaries. In `A🌙B` the moon takes two units. Position 2 falls inside it, so `select(1, 2)` fails.
 
 <<< @/../examples/editor-composition-test.te{te}
 
 `enableHistory()` turns on history. After replacement with `insert`, `undo` restores both text and selection. Use `setText` for a complete reset that clears history.
 
-During IME input a tentative fragment appears on screen. Use `displayText()` for a preview and `text()` to submit the committed value. A protected input shows one dot per grapheme. [`editorOffset`](/en/sdk/api/std/ui/input/policy/#item-ProtectedText.editorOffset) maps a masked position back to an editor offset.
+During IME input a tentative fragment appears on screen. Use `displayText()` for a preview and `text()` to submit the committed value. A protected input shows one dot per grapheme. [`editorOffset`](/en/sdk/std/ui/input/policy/#item-ProtectedText.editorOffset) maps a masked position back to an editor offset.

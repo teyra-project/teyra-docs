@@ -1,6 +1,6 @@
 # HTTP server
 
-A single route is enough for a health check. [`App.make`](/en/sdk/api/std/app/#item-App.make) creates an application, `get` registers a handler and `listen` accepts connections until shutdown.
+A single route is enough for a health check. [`App.make`](/en/sdk/std/app/#item-App.make) creates an application, `get` registers a handler and `listen` accepts connections until shutdown.
 
 <<< @/../examples/http.te{te}
 
@@ -24,7 +24,7 @@ Decide where each value belongs. In `/notes/5?lines=4`, the number 5 identifies 
 
 | Input | Methods |
 | --- | --- |
-| Headers or raw bytes | `get`, `post` and [`Context`](/en/sdk/api/std/app/#item-Context) |
+| Headers or raw bytes | `get`, `post` and [`Context`](/en/sdk/std/app/#item-Context) |
 | Path parameters only | `getPath`, `deletePath` |
 | Fields after `?` | `getQuery` |
 | JSON body | `postJson`, `patchJson`, `putJson` |
@@ -36,11 +36,11 @@ On **main** a `routes` block from `std/net/routes` supplies the route to both th
 
 <<< @/../examples/main/declared-routes-test.te{te}
 
-An ordinary route can use `app.docs` without a `routes` block too. The built-in [request playground](/en/sdk/api/std/app_playground/) is a separate feature. Consider who can access it when selecting the environment and bind address.
+An ordinary route can use `app.docs` without a `routes` block too. The built-in [request playground](/en/sdk/std/app_playground/) is a separate feature. Consider who can access it when selecting the environment and bind address.
 
 ## A slow SSE subscriber
 
-[`SseConnection`](/en/sdk/api/std/web/sse/) bounds its queue by frame count and bytes. When full, `send` returns `Backpressure`. For a progress indicator, retain the latest value and try again when space becomes available. An event log generally needs history so a subscriber can recover missed entries.
+[`SseConnection`](/en/sdk/std/web/sse/) bounds its queue by frame count and bytes. When full, `send` returns `Backpressure`. For a progress indicator, retain the latest value and try again when space becomes available. An event log generally needs history so a subscriber can recover missed entries.
 
 <<< @/../examples/sse-buffer-test.te{te}
 

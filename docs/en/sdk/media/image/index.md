@@ -4,9 +4,9 @@ Consider a 2 MiB JPEG measuring 4,000 × 3,000 pixels. One RGBA8 copy takes 48,0
 
 ## From file to raster
 
-1. For PNG or JPEG dimensions alone use [inspectPhotoHeader](/en/sdk/api/std/media/photo_header/#item-inspectPhotoHeader). For multiple formats use [inspectImage](/en/sdk/api/std/media/image/#item-inspectImage). A file with corrupt compressed data can pass structural checks.
-2. For a gallery request [decodePhotoThumbnail](/en/sdk/api/std/media/image/#item-decodePhotoThumbnail) with a long-edge limit. Check platform and format support first. For uploads [preparePhoto](/en/sdk/api/std/media/image/#item-preparePhoto) keeps regular PNG and JPEG bytes and converts supported HEIC and HEIF files to PNG with orientation applied. Original PNG and JPEG files can still contain metadata.
-3. For full resolution give [decodeImage](/en/sdk/api/std/media/image/#item-decodeImage) separate input byte, pixel and decoded byte limits. When finished with the original, use [fromDecodedOwned](/en/sdk/api/std/media/image_transform/#item-fromDecodedOwned) to transfer its buffer into `RgbaImage`. The `fromDecoded` variant makes a copy.
+1. For PNG or JPEG dimensions alone use [inspectPhotoHeader](/en/sdk/std/media/photo_header/#item-inspectPhotoHeader). For multiple formats use [inspectImage](/en/sdk/std/media/image/#item-inspectImage). A file with corrupt compressed data can pass structural checks.
+2. For a gallery request [decodePhotoThumbnail](/en/sdk/std/media/image/#item-decodePhotoThumbnail) with a long-edge limit. Check platform and format support first. For uploads [preparePhoto](/en/sdk/std/media/image/#item-preparePhoto) keeps regular PNG and JPEG bytes and converts supported HEIC and HEIF files to PNG with orientation applied. Original PNG and JPEG files can still contain metadata.
+3. For full resolution give [decodeImage](/en/sdk/std/media/image/#item-decodeImage) separate input byte, pixel and decoded byte limits. When finished with the original, use [fromDecodedOwned](/en/sdk/std/media/image_transform/#item-fromDecodedOwned) to transfer its buffer into `RgbaImage`. The `fromDecoded` variant makes a copy.
 
 ## Scaling with a checkable result
 
@@ -30,7 +30,7 @@ A 2 × 1 image occupies the middle two rows of a 4 × 4 square. Rows run from to
 
 <<< @/../examples/main/image-letterbox-test.te{te}
 
-[encodeStoredRgbaPng](/en/sdk/api/std/media/png/#item-encodeStoredRgbaPng) stores blocks without compression. For smaller files use [encodeRgbaPng](/en/sdk/api/std/media/png/#item-encodeRgbaPng) with a budget for the **entire file**, including headers and checksums. The decoder build can require a pinned zlib package.
+[encodeStoredRgbaPng](/en/sdk/std/media/png/#item-encodeStoredRgbaPng) stores blocks without compression. For smaller files use [encodeRgbaPng](/en/sdk/std/media/png/#item-encodeRgbaPng) with a budget for the **entire file**, including headers and checksums. The decoder build can require a pinned zlib package.
 
 ## Testing WebP animation without a decoder
 
@@ -38,6 +38,6 @@ Three frame end times suffice to test the clock. Here the durations are 80, 120 
 
 <<< @/../examples/webp-timeline-test.te{te}
 
-For a file, start with [inspectWebPContainer](/en/sdk/api/std/media/webp/header/#item-inspectWebPContainer). The animation bit in the header does not guarantee decoder availability. Check [webpAnimationProviderStatus](/en/sdk/api/std/media/webp/#item-webpAnimationProviderStatus). For frequent redraws, call [decodeAnimatedWebP](/en/sdk/api/std/media/webp/#item-decodeAnimatedWebP) once with a total memory budget and use `frameIndex` to pick a composited frame. The `renderWebPPlaybackFrame` helper decodes the sequence on every request.
+For a file, start with [inspectWebPContainer](/en/sdk/std/media/webp/header/#item-inspectWebPContainer). The animation bit in the header does not guarantee decoder availability. Check [webpAnimationProviderStatus](/en/sdk/std/media/webp/#item-webpAnimationProviderStatus). For frequent redraws, call [decodeAnimatedWebP](/en/sdk/std/media/webp/#item-decodeAnimatedWebP) once with a total memory budget and use `frameIndex` to pick a composited frame. The `renderWebPPlaybackFrame` helper decodes the sequence on every request.
 
 For still images in scrolling interfaces see [image caching and lifetime](/en/sdk/ui/images/).

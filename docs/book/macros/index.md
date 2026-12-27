@@ -57,7 +57,7 @@ yes
 
 Замените последние два аргумента на `type(string), "ready"`. Метод вернёт строку `ready`. Верните только тип `int` и проверьте файл. Ошибка `field default has an incompatible type` укажет на несовместимое начальное значение.
 
-Когда нужно менять лишь тип содержимого, рассмотрите [обобщённую структуру](/book/programmable-types/). Для серии однотипных записей с методами копирования уже есть [`record!`](/sdk/api/std/records/#item-record) из `std/records`.
+Когда нужно менять лишь тип содержимого, рассмотрите [обобщённую структуру](/book/programmable-types/). Для серии однотипных записей с методами копирования уже есть [`record!`](/sdk/std/records/#item-record) из `std/records`.
 
 ## 4. Свяжите структуру с JSON
 
@@ -65,7 +65,7 @@ yes
 
 <<< @/../examples/schema-codecs.te{te}
 
-Команда `teyra run schema-codecs.te` напечатает `Ada`. Вызов [`schemaOf<Profile>()`](/sdk/api/std/schema/#item-schemaOf) даёт `Schema<Profile>`. Метод [`parse`](/sdk/api/std/schema/#item-Schema.parse) возвращает `Result<Profile, SchemaError>`. Программа получает готовую запись или причину отказа.
+Команда `teyra run schema-codecs.te` напечатает `Ada`. Вызов [`schemaOf<Profile>()`](/sdk/std/schema/#item-schemaOf) даёт `Schema<Profile>`. Метод [`parse`](/sdk/std/schema/#item-Schema.parse) возвращает `Result<Profile, SchemaError>`. Программа получает готовую запись или причину отказа.
 
 Теперь зададим правила для отсутствующих значений. Сохраните расширенный пример в отдельном файле `workshop-schema-test.te`, поскольку он определяет свою версию `Profile`.
 
@@ -77,6 +77,6 @@ teyra test workshop-schema-test.te --memory-check
 
 Оба теста должны пройти. При отсутствии `note` атрибут `@optional` разрешает пропуск ключа, а тип `string | null` позволяет получить `null`. Поле `visits` получает явно заданный ноль. Для `name` значение обязательно. На входе `{}` ошибка `MissingField` указывает путь `/display_name`, то есть имя в данных.
 
-**Практика.** Во втором тесте замените пустой JSON-объект на `{"name":"Ada"}`, сохранив экранирование кавычек в строке Teyra. Ожидайте `SchemaErrorKind.UnknownField` и путь `/name`. Для обработки этой ситуации в приложении используйте [поля ошибки](/sdk/api/std/schema/#item-SchemaError) и [разбор результата](/book/errors/).
+**Практика.** Во втором тесте замените пустой JSON-объект на `{"name":"Ada"}`, сохранив экранирование кавычек в строке Teyra. Ожидайте `SchemaErrorKind.UnknownField` и путь `/name`. Для обработки этой ситуации в приложении используйте [поля ошибки](/sdk/std/schema/#item-SchemaError) и [разбор результата](/book/errors/).
 
 Подробнее о различиях между пропуском ключа, явным `null` и частичным обновлением читайте в главе [JSON и схемы](/sdk/system/json/).

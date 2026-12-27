@@ -8,9 +8,9 @@ Check the addresses, create a document and serialize it for transmission. The te
 
 <<< @/../examples/mail-compose-test.te{te}
 
-Use `\r\n` for line endings. If your editor produces only `\n`, normalize the text before composing mail. For `.eml` bytes use [`parseEml`](/en/sdk/api/std/mail/eml/#item-parseEml) and `serializeEml`. The caller handles file I/O.
+Use `\r\n` for line endings. If your editor produces only `\n`, normalize the text before composing mail. For `.eml` bytes use [`parseEml`](/en/sdk/std/mail/eml/#item-parseEml) and `serializeEml`. The caller handles file I/O.
 
-The [MIME parser](/en/sdk/api/std/mail/mime/) supports text and simple `multipart/alternative` messages. Base64 or quoted-printable bodies return an error. Mail with arbitrary binary attachments needs additional handling.
+The [MIME parser](/en/sdk/std/mail/mime/) supports text and simple `multipart/alternative` messages. Base64 or quoted-printable bodies return an error. Mail with arbitrary binary attachments needs additional handling.
 
 ## Test delivery without a network
 
@@ -18,13 +18,13 @@ The [MIME parser](/en/sdk/api/std/mail/mime/) supports text and simple `multipar
 
 <<< @/../examples/mail-sink-test.te{te}
 
-- To submit mail, replace `smtpSink` with an [`SmtpTransport`](/en/sdk/api/std/mail/smtp/#item-SmtpTransport) implementation. The adapter handles connection setup, TLS and login. The first `receive` must return the complete greeting.
+- To submit mail, replace `smtpSink` with an [`SmtpTransport`](/en/sdk/std/mail/smtp/#item-SmtpTransport) implementation. The adapter handles connection setup, TLS and login. The first `receive` must return the complete greeting.
 - Provide 1 to 100 distinct recipients. A rejection for any recipient stops submission before DATA.
 - A 250 reply to DATA indicates server acceptance. If QUIT fails afterwards, the message may already be on its way. Account for this when retrying. See [job queues](/en/sdk/runtime/jobs/) for scheduling retries.
 
 ## Retrieve mail
 
-[IMAP](/en/sdk/api/std/mail/imap/) opens a mailbox to retrieve selected fields, search and update flags. [POP3](/en/sdk/api/std/mail/pop3/) works well for downloading whole new messages. Start by constructing commands to test your adapter without credentials.
+[IMAP](/en/sdk/std/mail/imap/) opens a mailbox to retrieve selected fields, search and update flags. [POP3](/en/sdk/std/mail/pop3/) works well for downloading whole new messages. Start by constructing commands to test your adapter without credentials.
 
 <<< @/../examples/mail-retrieval-test.te{te}
 
@@ -36,4 +36,4 @@ For read-only IMAP, use `imapConnect`, `imapLogin` and `imapExamine`. Select `Bo
 
 <<< @/../examples/mail-policy-test.te{te}
 
-To verify a signature yourself, retain the original message before parsing and reserializing it. [`parseDkimMessageSignature`](/en/sdk/api/std/mail/dkim/#item-parseDkimMessageSignature) selects a signature by index. Retrieve its key record using the domain and selector, parse it with `parseDkimKeyRecord` and pass it to `verifyDkimAt` with the original message and time in Unix seconds. `verifyDkim` picks the first signature. Decide acceptance policy separately.
+To verify a signature yourself, retain the original message before parsing and reserializing it. [`parseDkimMessageSignature`](/en/sdk/std/mail/dkim/#item-parseDkimMessageSignature) selects a signature by index. Retrieve its key record using the domain and selector, parse it with `parseDkimKeyRecord` and pass it to `verifyDkimAt` with the original message and time in Unix seconds. `verifyDkim` picks the first signature. Decide acceptance policy separately.

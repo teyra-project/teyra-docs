@@ -4,9 +4,9 @@
 
 | Вход | Модуль | Результат |
 | --- | --- | --- |
-| Файл Safetensors | [`std/ml/safetensors`](/sdk/api/std/ml/safetensors/) | Описания тензоров, метаданные и байты |
-| Словарь BPE в JSON Teyra | [`std/ml/tokenizers`](/sdk/api/std/ml/tokenizers/) | Идентификаторы токенов или текст |
-| Поддерживаемая локальная модель GGUF | [`std/ml/llama`](/sdk/api/std/ml/llama/) | Модель со своим словарём и контекстом генерации |
+| Файл Safetensors | [`std/ml/safetensors`](/sdk/std/ml/safetensors/) | Описания тензоров, метаданные и байты |
+| Словарь BPE в JSON Teyra | [`std/ml/tokenizers`](/sdk/std/ml/tokenizers/) | Идентификаторы токенов или текст |
+| Поддерживаемая локальная модель GGUF | [`std/ml/llama`](/sdk/std/ml/llama/) | Модель со своим словарём и контекстом генерации |
 
 ## Прочитать только один массив из файла
 
@@ -34,7 +34,7 @@
 
 ## Получить короткий ответ
 
-Для исполнения функции понадобятся совместимая нативная библиотека `llama.cpp` и её модель с декодировщиком. Доступность вычислений можно проверить через [`llamaBackendInfo`](/sdk/api/std/ml/llama/#item-llamaBackendInfo). При ошибке изучите `kind` и `rule` в `LlamaError`.
+Для исполнения функции понадобятся совместимая нативная библиотека `llama.cpp` и её модель с декодировщиком. Доступность вычислений можно проверить через [`llamaBackendInfo`](/sdk/std/ml/llama/#item-llamaBackendInfo). При ошибке изучите `kind` и `rule` в `LlamaError`.
 
 <<< @/../examples/llama-inference.te{te}
 

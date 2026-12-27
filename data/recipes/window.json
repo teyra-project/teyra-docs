@@ -99,7 +99,7 @@
       "Press `Open profile` to see `Profile`. On hosts that deliver a system Back event, going back shows `Home`. Cancelled navigation leaves the current screen in place."
     ],
     "file": "router.te",
-    "guide": "ui/app"
+    "guide": "ui/navigation"
   },
   {
     "module": "std/ui/application",

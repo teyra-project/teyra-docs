@@ -37,14 +37,14 @@ The constructed node stores `50%` as `50.0` until layout determines the actual w
 
 ## When to compute layout yourself
 
-Start with `Row`, `Column` and styles. For custom geometry, [`resolveLength`](/en/sdk/api/std/ui/layout/#item-resolveLength) distinguishes points, `Auto` and percentages with no known basis. Carry `PercentIndefinite` forward until the next measurement stage when necessary. Substituting zero can make content disappear.
+Start with `Row`, `Column` and styles. For custom geometry, [`resolveLength`](/en/sdk/std/ui/layout/#item-resolveLength) distinguishes points, `Auto` and percentages with no known basis. Carry `PercentIndefinite` forward until the next measurement stage when necessary. Substituting zero can make content disappear.
 
-Use a [layout session](/en/sdk/api/std/ui/layout/tree/) for repeated passes over a tree. If `commitLayoutTreeSession` fails, `layoutTreeSessionSnapshot` still provides the previous successful layout.
+Use a [layout session](/en/sdk/std/ui/layout/tree/) for repeated passes over a tree. If `commitLayoutTreeSession` fails, `layoutTreeSessionSnapshot` still provides the previous successful layout.
 
 ## Choose columns after safe area insets
 
-[`std/mobile_navigation_layout`](/en/sdk/api/std/mobile_navigation_layout/) provides a tablet navigation policy. Subtract two insets of 12 from a viewport width of 720 to get 696. A second column needs 700. A window width of 724 is enough.
+[`std/mobile_navigation_layout`](/en/sdk/std/mobile_navigation_layout/) provides a tablet navigation policy. Subtract two insets of 12 from a viewport width of 720 to get 696. A second column needs 700. A window width of 724 is enough.
 
 <<< @/../examples/mobile-columns-test.te{te}
 
-The numbers describe two test configurations. In an application supply current window metrics and insets from the host. Keep the selected tab and its stack through rotation. If tab membership or order changes, `preservesSelection` returns `false`. Android also supports [tab snapshots and Back handling](/en/sdk/api/std/mobile_android_navigation/).
+The numbers describe two test configurations. In an application supply current window metrics and insets from the host. Keep the selected tab and its stack through rotation. If tab membership or order changes, `preservesSelection` returns `false`. Android also supports [tab snapshots and Back handling](/en/sdk/std/mobile_android_navigation/).

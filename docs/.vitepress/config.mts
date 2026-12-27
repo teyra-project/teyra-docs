@@ -1,14 +1,16 @@
 import { defineConfig } from 'vitepress';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { book, sdk, pageLink } from './sections.mjs';
+import { loadLibraries, librarySidebar } from '../../scripts/sdk/libraries.mjs';
+import { book, pageLink } from './sections.mjs';
 import teyra from './teyra.mjs';
 import { site } from '../../landing/src/site.mjs';
 
 const base = new URL(site.url).pathname;
 const sitemapPath = (url: string) => base + url.replace(/(^|\/)index\.html$/, '$1');
 const landingPath = /^\/(?:en\/?)?(?:[?#]|$)/;
-const apiPath = /^\/(?:en\/)?sdk\/api(?:\/|$)/;
+const libraryPath = /^\/(?:en\/)?sdk\/(?:std|native|compatibility)\//;
+const libraryTree = loadLibraries();
 
 function locale(lang: 'ru' | 'en') {
   const en = lang === 'en';
@@ -18,7 +20,7 @@ function locale(lang: 'ru' | 'en') {
   const sdkRoute = pageLink(lang, 'sdk');
   const item = (text, ...path) => {
     const link = pageLink(lang, ...path);
-    return apiPath.test(link) ? { text, link, target: '_self' } : { text, link };
+    return { text, link };
   };
   return {
     label: en ? 'English' : 'Русский',
@@ -31,7 +33,6 @@ function locale(lang: 'ru' | 'en') {
       nav: [
         item(bookTitle, 'book'),
         item('SDK', 'sdk'),
-        item('API', 'sdk', 'api'),
         { text: en ? 'Install' : 'Установка', link: home + '#install', target: '_self' },
       ],
       sidebar: {
@@ -41,15 +42,11 @@ function locale(lang: 'ru' | 'en') {
           items: book.map(([slug, ru, english]) => item(en ? english : ru, 'book', slug)),
         }],
         [sdkRoute]: [
-          { text: en ? 'SDK overview' : 'Обзор SDK', link: sdkRoute },
-          ...sdk.map(([id, ru, english, topics]) => ({
-            text: en ? english : ru,
-            collapsed: true,
-            items: topics.map(([slug, labelRU, labelEN]) => item(en ? labelEN : labelRU, 'sdk', id, slug)),
-          })),
-          item(en ? 'API reference' : 'Справочник API', 'sdk', 'api'),
+          { text: en ? 'All libraries' : 'Все библиотеки', link: sdkRoute },
+          ...librarySidebar(libraryTree, lang),
         ],
       },
+
       outline: { level: [2, 3], label: en ? 'On this page' : 'На этой странице' },
       sidebarMenuLabel: en ? 'Menu' : 'Меню',
       returnToTopLabel: en ? 'Back to top' : 'К началу',
@@ -83,7 +80,7 @@ export default defineConfig({
     config(markdown) {
       // Use the same footer in both languages without copying generated markup
       // into the authored Markdown or bundling the entire catalog into Vue.
-      markdown.core.ruler.before('normalize', 'sdk-reference', state => {
+      markdown.core.ruler.before('normalize', 'sdk-guide-footer', state => {
         const path = state.env.relativePath ?? '';
         if (!/^(en\/)?sdk\/[\w-]+\/[\w-]+\/index\.md$/.test(path)) return;
         const rel = (path.startsWith('en/') ? '../' : '') + '../../../.vitepress/theme/GuideApi.vue';
@@ -100,8 +97,8 @@ export default defineConfig({
       const renderLink = markdown.renderer.rules.link_open!;
       markdown.renderer.rules.link_open = (tokens, index, options, env, self) => {
         const link = tokens[index].attrGet('href');
-        // The landing and API are rendered outside VitePress.
-        if (link && (landingPath.test(link) || apiPath.test(link))) {
+        // The landing and library pages are rendered outside VitePress.
+        if (link && (landingPath.test(link) || libraryPath.test(link) || /^\/(?:en\/)?sdk\/[?#]/.test(link))) {
           tokens[index].attrSet('href', base + link.slice(1));
           tokens[index].attrSet('target', '_self');
         }
@@ -109,7 +106,7 @@ export default defineConfig({
       };
     },
   },
-  ignoreDeadLinks: [/^\/(?:teyra-language\/)?(?:en\/)?sdk\/api(?:\/|$)/],
+  ignoreDeadLinks: [/^\/(?:teyra-language\/)?(?:en\/)?sdk\/(?:std|native|compatibility)\//],
   transformHead({ page }) {
     if (page === '404.md') return [];
     const route = page.replace(/index\.md$/, '');

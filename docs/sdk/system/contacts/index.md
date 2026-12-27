@@ -4,15 +4,15 @@
 
 ## Прочитать адресную книгу
 
-[deviceContacts](/sdk/api/std/system/contacts/device/#item-deviceContacts) читает записи с текущим разрешением. По умолчанию он запрашивает до 100 контактов. Проверьте [deviceContactsAvailable](/sdk/api/std/system/contacts/device/#item-deviceContactsAvailable) и обработайте ошибку самого чтения. Наличие системной службы ещё не даёт доступ к записям.
+[deviceContacts](/sdk/std/system/contacts/device/#item-deviceContacts) читает записи с текущим разрешением. По умолчанию он запрашивает до 100 контактов. Проверьте [deviceContactsAvailable](/sdk/std/system/contacts/device/#item-deviceContactsAvailable) и обработайте ошибку самого чтения. Наличие системной службы ещё не даёт доступ к записям.
 
 Если приложение может [запросить разрешение](/sdk/system/capabilities/), сделайте это в ответ на действие пользователя. При отказе оставьте ввод адреса вручную.
 
 | Область | Что разрешает `DataPermission.Limited` в SDK | Тип записи |
 | --- | --- | --- |
-| Контакты | Чтение до 100 контактов за запрос | [ContactRecord](/sdk/api/std/system/contacts/#item-ContactRecord) |
-| Календарь | Запись | [CalendarEvent](/sdk/api/std/system/contacts/#item-CalendarEvent) |
-| Напоминания | Запись | [ReminderRecord](/sdk/api/std/system/contacts/#item-ReminderRecord) |
+| Контакты | Чтение до 100 контактов за запрос | [ContactRecord](/sdk/std/system/contacts/#item-ContactRecord) |
+| Календарь | Запись | [CalendarEvent](/sdk/std/system/contacts/#item-CalendarEvent) |
+| Напоминания | Запись | [ReminderRecord](/sdk/std/system/contacts/#item-ReminderRecord) |
 
 Системное хранилище может ограничивать отдельные операции. Для проверки экрана подставим в `ContactsSession` локальную адресную книгу из одной записи. Тест проверяет, что получить 101 запись или удалить контакт при частичном доступе нельзя.
 
@@ -20,23 +20,23 @@
 
 ## Добавить встречу
 
-В `main` функцию можно отделить от выбора системного хранилища. Передайте ей реализацию [CalendarBackend](/sdk/api/std/system/contacts/#item-CalendarBackend) и фактическое разрешение. Для новой встречи используйте уникальный идентификатор. Здесь он фиксирован для примера.
+В `main` функцию можно отделить от выбора системного хранилища. Передайте ей реализацию [CalendarBackend](/sdk/std/system/contacts/#item-CalendarBackend) и фактическое разрешение. Для новой встречи используйте уникальный идентификатор. Здесь он фиксирован для примера.
 
 <<< @/../examples/main/calendar-event.te{te}
 
 Время задаётся в миллисекундах, смещение от UTC — в минутах. Окончание должно быть позже начала, а длительность не должна превышать 366 дней. Для показа в локальном формате см. [даты и время](/sdk/system/time/).
 
-Если нужен список задач, используйте [reminderSession](/sdk/api/std/system/contacts/#item-reminderSession). В [таблице поддержки](/sdk/api/std/system/contacts/platform/#item-contactsProviderSupport) для Android и Windows флаг `reminders` выключен. На Linux хранилище зависит от служб Evolution Data Server.
+Если нужен список задач, используйте [reminderSession](/sdk/std/system/contacts/#item-reminderSession). В [таблице поддержки](/sdk/std/system/contacts/platform/#item-contactsProviderSupport) для Android и Windows флаг `reminders` выключен. На Linux хранилище зависит от служб Evolution Data Server.
 
 ## Обновить список после внешнего изменения
 
-В `main` создавайте отдельный [наблюдатель](/sdk/api/std/system/contacts/platform/#item-dataChangeObserver) на каждую область. Ненулевое поколение обозначает конкретную подписку. В настоящем приложении `subscribe` и `unsubscribe` подключаются к системным уведомлениям, а обработчик передаёт изменения в `deliver`. Здесь системный сигнал воспроизводится дважды.
+В `main` создавайте отдельный [наблюдатель](/sdk/std/system/contacts/platform/#item-dataChangeObserver) на каждую область. Ненулевое поколение обозначает конкретную подписку. В настоящем приложении `subscribe` и `unsubscribe` подключаются к системным уведомлениям, а обработчик передаёт изменения в `deliver`. Здесь системный сигнал воспроизводится дважды.
 
 <<< @/../examples/main/contact-observer-test.te{te}
 
 `deliver` пропускает дубликаты в окне из 32 событий, а также чужие поколения и области. Очередь хранит до 32 последних изменений. Если обновлений было много, перечитайте данные из хранилища. После ошибки отписки повторите `close()`. В этом состоянии новые события уже отклоняются.
 
-Для последовательной обработки версий используйте [ChangeJournal](/sdk/api/std/system/contacts/#item-changeJournal). Его первое поколение равно нулю. Создание начинает историю с версии 1, каждое последующее событие увеличивает версию на единицу. `restart()` очищает до 1024 событий поколения и сохраняет известные версии. При достижении 4096 разных пар «область, идентификатор» `main` отклоняет новую запись с `LimitExceeded`. Обработайте это как сигнал для сверки с источником данных.
+Для последовательной обработки версий используйте [ChangeJournal](/sdk/std/system/contacts/#item-changeJournal). Его первое поколение равно нулю. Создание начинает историю с версии 1, каждое последующее событие увеличивает версию на единицу. `restart()` очищает до 1024 событий поколения и сохраняет известные версии. При достижении 4096 разных пар «область, идентификатор» `main` отклоняет новую запись с `LimitExceeded`. Обработайте это как сигнал для сверки с источником данных.
 
 ## Изменить контакт и не потерять данные
 
@@ -44,12 +44,12 @@
 
 <<< @/../examples/main/contact-edit-test.te{te}
 
-Проверку версии выполняет конкретный [ContactsBackend](/sdk/api/std/system/contacts/#item-ContactsBackend). В своей реализации сравнивайте и обновляйте версию в одной транзакции. При успехе используйте идентификатор и версию **из результата**. Для создания передайте непустой временный идентификатор и `revision: u64(0)`.
+Проверку версии выполняет конкретный [ContactsBackend](/sdk/std/system/contacts/#item-ContactsBackend). В своей реализации сравнивайте и обновляйте версию в одной транзакции. При успехе используйте идентификатор и версию **из результата**. Для создания передайте непустой временный идентификатор и `revision: u64(0)`.
 
 ### Особенности Android в `main`
 
-[Адаптер контактов](/sdk/api/std/system/contacts/android/#item-androidContactsBackend) читает отдельно имя, фамилию, организацию, телефоны и почту. Проверка [androidContactsPermission](/sdk/api/std/system/contacts/android/#item-androidContactsPermission) относится к `READ_CONTACTS`. Для записи нужно также `WRITE_CONTACTS`. Вызовы требуют активного Android-контекста.
+[Адаптер контактов](/sdk/std/system/contacts/android/#item-androidContactsBackend) читает отдельно имя, фамилию, организацию, телефоны и почту. Проверка [androidContactsPermission](/sdk/std/system/contacts/android/#item-androidContactsPermission) относится к `READ_CONTACTS`. Для записи нужно также `WRITE_CONTACTS`. Вызовы требуют активного Android-контекста.
 
 SDK обновляет строки через один пакет [операций провайдера](https://developer.android.com/reference/android/content/ContentProviderOperation). При изменении имени сохраняются метки телефонов и данные, не входящие в `ContactRecord`. Пустой массив `phones` или `emails` означает удаление соответствующих записей. Если система объединила несколько [исходных контактов](https://developer.android.com/reference/android/provider/ContactsContract.RawContacts) либо нашла несколько имён или организаций, редактируйте запись в адресной книге Android. При отказе перечитайте данные перед повторным сохранением, особенно если SDK не смог получить идентификатор после записи.
 
-[Календарь](/sdk/api/std/system/contacts/android/#item-androidCalendarBackend) вычисляет смещение для момента начала встречи. При изменении названия он сохраняет исходную именованную зону, если её смещение совпадает. Для новой встречи со смещением в минутах используется фиксированная зона. У [события на весь день](https://developer.android.com/reference/android/provider/CalendarContract.Events) обе границы должны приходиться на полночь UTC. Укажите нулевое смещение.
+[Календарь](/sdk/std/system/contacts/android/#item-androidCalendarBackend) вычисляет смещение для момента начала встречи. При изменении названия он сохраняет исходную именованную зону, если её смещение совпадает. Для новой встречи со смещением в минутах используется фиксированная зона. У [события на весь день](https://developer.android.com/reference/android/provider/CalendarContract.Events) обе границы должны приходиться на полночь UTC. Укажите нулевое смещение.

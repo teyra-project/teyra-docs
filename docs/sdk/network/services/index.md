@@ -4,11 +4,11 @@
 
 | Что хотим знать | Кто хранит ответ |
 | --- | --- |
-| Работает ли дочерний сервис в этом процессе | [`Supervisor`](/sdk/api/std/service/#item-Supervisor) |
-| Где находится экземпляр требуемой версии | [`ServiceDiscovery`](/sdk/api/std/service/discovery/#item-ServiceDiscovery) |
-| Прошёл ли экземпляр проверку | [`HealthMonitor`](/sdk/api/std/service/discovery/health/#item-HealthMonitor) |
-| Разрешено ли принять ещё один вызов | [`ServiceRuntime`](/sdk/api/std/service/runtime/#item-ServiceRuntime) |
-| Как завершилась команда до разрыва соединения | [`DurableJournal`](/sdk/api/std/service/durable/#item-DurableJournal) |
+| Работает ли дочерний сервис в этом процессе | [`Supervisor`](/sdk/std/service/#item-Supervisor) |
+| Где находится экземпляр требуемой версии | [`ServiceDiscovery`](/sdk/std/service/discovery/#item-ServiceDiscovery) |
+| Прошёл ли экземпляр проверку | [`HealthMonitor`](/sdk/std/service/discovery/health/#item-HealthMonitor) |
+| Разрешено ли принять ещё один вызов | [`ServiceRuntime`](/sdk/std/service/runtime/#item-ServiceRuntime) |
+| Как завершилась команда до разрыва соединения | [`DurableJournal`](/sdk/std/service/durable/#item-DurableJournal) |
 
 ## Диспетчер не заводит свой таймер
 
@@ -28,7 +28,7 @@
 
 <<< @/../examples/main/service-health-test.te{te}
 
-До приёма запроса вызовите `admitUnix`, `admitPipe` или `admitMutualTls` с данными, проверенными транспортом. Получив [`ServiceLease`](/sdk/api/std/service/runtime/#item-ServiceLease), освободите его через `defer { lease.release(); }`. Во время остановки `drain` запрещает новые вызовы, а `active` показывает, сколько разрешений ещё занято.
+До приёма запроса вызовите `admitUnix`, `admitPipe` или `admitMutualTls` с данными, проверенными транспортом. Получив [`ServiceLease`](/sdk/std/service/runtime/#item-ServiceLease), освободите его через `defer { lease.release(); }`. Во время остановки `drain` запрещает новые вызовы, а `active` показывает, сколько разрешений ещё занято.
 
 ## Клиент потерял ответ
 
@@ -41,6 +41,6 @@
 3. После открытия файла с теми же данными `submitInbox` возвращает `Succeeded` и прежние байты. Не выполняйте изменение второй раз.
 4. `deadline` ограничивает обработку, `retainUntil` задаёт срок хранения результата. После очистки журнала полагаться на старый токен нельзя.
 
-Для изменений произвольных SQL-таблиц есть [`finishBusiness`](/sdk/api/std/service/durable/#item-DurableJournal.finishBusiness) и `DurableUnitOfWork`. Транзакция охватывает только действия в том же журнале. Если нужно отправить уведомление, сохраните исходящее событие вместе с результатом. Отдельный обработчик читает `nextOutbox`, доставляет событие и вызывает `acknowledgeOutbox` после подтверждения. Между доставкой и подтверждением возможен повтор, поэтому получателю нужен стабильный идентификатор события.
+Для изменений произвольных SQL-таблиц есть [`finishBusiness`](/sdk/std/service/durable/#item-DurableJournal.finishBusiness) и `DurableUnitOfWork`. Транзакция охватывает только действия в том же журнале. Если нужно отправить уведомление, сохраните исходящее событие вместе с результатом. Отдельный обработчик читает `nextOutbox`, доставляет событие и вызывает `acknowledgeOutbox` после подтверждения. Между доставкой и подтверждением возможен повтор, поэтому получателю нужен стабильный идентификатор события.
 
 [Контракты RPC](/sdk/network/rpc/) · [Очереди заданий](/sdk/runtime/jobs/) · [Драйверы баз данных](/sdk/network/database/)

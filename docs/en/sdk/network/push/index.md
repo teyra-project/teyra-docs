@@ -4,7 +4,7 @@ A new email can trigger three distinct events. The server accepts a job, the pro
 
 ## Opening a notification
 
-On a device, [`devicePushProvider`](/en/sdk/api/std/notifications/push/device/#item-devicePushProvider) chooses the provider. After permission is granted, call `registerDevicePush`. The host delivers the token asynchronously.
+On a device, [`devicePushProvider`](/en/sdk/std/notifications/push/device/#item-devicePushProvider) chooses the provider. After permission is granted, call `registerDevicePush`. The host delivers the token asynchronously.
 
 <<< @/../examples/push-open-test.te{te}
 
@@ -30,7 +30,7 @@ For recovery across restarts, use a persistent SQLite path. The test uses `:memo
 
 ## Reading the response
 
-On `main`, pass the delivery provider to [`classify`](/en/sdk/api/std/notifications/push/provider/#item-PushTransportResponse.classify). An `INVALID_ARGUMENT` error can describe the payload. The [FCM token guidance](https://firebase.google.com/docs/cloud-messaging/manage-tokens) explains when a registration can be removed.
+On `main`, pass the delivery provider to [`classify`](/en/sdk/std/notifications/push/provider/#item-PushTransportResponse.classify). An `INVALID_ARGUMENT` error can describe the payload. The [FCM token guidance](https://firebase.google.com/docs/cloud-messaging/manage-tokens) explains when a registration can be removed.
 
 <<< @/../examples/main/push-response-test.te{te}
 
@@ -43,9 +43,9 @@ On `main`, pass the delivery provider to [`classify`](/en/sdk/api/std/notificati
 
 ## Server integration
 
-1. Load settings via [`loadPushBackendConfig`](/en/sdk/api/std/notifications/push/backend/config/#item-loadPushBackendConfig). Keep provider keys on the server. Use `main` for network delivery, where signing uses encoded [JWS](https://www.rfc-editor.org/rfc/rfc7515.html#section-5.1) segments. Preview 6 built malformed assertions.
-2. Create a [configured service](/en/sdk/api/std/notifications/push/backend/service/#item-pushBackendServiceFromConfig) or an [SQLite-backed service with an owner](/en/sdk/api/std/notifications/push/backend/sqlite/#item-openSqlitePushBackend). Keep the latter’s `store` and close it after stopping delivery.
-3. Mount [routes](/en/sdk/api/std/notifications/push/backend/routes/#item-mountPushBackendRoutes) behind app authorization. Check the account against the session for `POST /push/tokens/register` and `POST /push/tokens/unregister`. Restrict `POST /push/send` to trusted senders.
+1. Load settings via [`loadPushBackendConfig`](/en/sdk/std/notifications/push/backend/config/#item-loadPushBackendConfig). Keep provider keys on the server. Use `main` for network delivery, where signing uses encoded [JWS](https://www.rfc-editor.org/rfc/rfc7515.html#section-5.1) segments. Preview 6 built malformed assertions.
+2. Create a [configured service](/en/sdk/std/notifications/push/backend/service/#item-pushBackendServiceFromConfig) or an [SQLite-backed service with an owner](/en/sdk/std/notifications/push/backend/sqlite/#item-openSqlitePushBackend). Keep the latter’s `store` and close it after stopping delivery.
+3. Mount [routes](/en/sdk/std/notifications/push/backend/routes/#item-mountPushBackendRoutes) behind app authorization. Check the account against the session for `POST /push/tokens/register` and `POST /push/tokens/unregister`. Restrict `POST /push/send` to trusted senders.
 4. The send route enqueues work. Run `deliverDue` from a worker loop and inspect `outcomes().recent(limit)`. Use `deliver` for a single immediate attempt.
 
-JWT issue times use seconds. Native transports take an absolute monotonic deadline in nanoseconds. [Web Push](/en/sdk/api/std/notifications/push/platform/#item-webPushPlan) has a separate path with subscription keys and VAPID signing. The resulting plan still needs a sender.
+JWT issue times use seconds. Native transports take an absolute monotonic deadline in nanoseconds. [Web Push](/en/sdk/std/notifications/push/platform/#item-webPushPlan) has a separate path with subscription keys and VAPID signing. The resulting plan still needs a sender.

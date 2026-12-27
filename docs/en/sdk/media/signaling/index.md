@@ -1,6 +1,6 @@
 # Connection negotiation
 
-Before sending media, devices exchange an offer, an answer and network candidates for ICE. This requires a signaling channel. An application may already have one, such as a [WebSocket](/en/sdk/network/websocket/). The SDK also has [POST and SSE helpers](/en/sdk/api/std/webrtc/signaling/).
+Before sending media, devices exchange an offer, an answer and network candidates for ICE. This requires a signaling channel. An application may already have one, such as a [WebSocket](/en/sdk/network/websocket/). The SDK also has [POST and SSE helpers](/en/sdk/std/webrtc/signaling/).
 
 ## Deduplicate candidates
 
@@ -14,15 +14,15 @@ The lifetime is half-open. This message is valid at 10 ms and expires at 100 ms.
 
 | Task | Module |
 | --- | --- |
-| Encode messages and reject duplicates in a custom protocol | [`std/webrtc/signaling`](/en/sdk/api/std/webrtc/signaling/) |
-| Resolve simultaneous offers, network handoffs and expiry | [`std/webrtc/signaling_session`](/en/sdk/api/std/webrtc/signaling_session/) |
-| Open a native data channel or media track | [`std/rtc/session`](/en/sdk/api/std/rtc/session/) |
+| Encode messages and reject duplicates in a custom protocol | [`std/webrtc/signaling`](/en/sdk/std/webrtc/signaling/) |
+| Resolve simultaneous offers, network handoffs and expiry | [`std/webrtc/signaling_session`](/en/sdk/std/webrtc/signaling_session/) |
+| Open a native data channel or media track | [`std/rtc/session`](/en/sdk/std/rtc/session/) |
 
 `RtcSignalSession` runs negotiation on its owner thread. When peers offer simultaneously, `Caller` keeps its proposal and `Callee` accepts the incoming offer. Match each answer to the offer generation. Track the transport epoch separately after a network change. In `RelayOnly` mode TURN expiry uses **seconds**.
 
 ## Open a data channel
 
-The built-in [`RtcSession`](/en/sdk/api/std/rtc/session/#item-RtcSession) path uses [libdatachannel](/en/sdk/api/std/rtc/libdatachannel/). Check engine availability on the [selected target](/en/sdk/api/std/rtc/native_artifact/). The [profile matrix](/en/sdk/api/std/webrtc/engine/matrix/) describes SDK configuration.
+The built-in [`RtcSession`](/en/sdk/std/rtc/session/#item-RtcSession) path uses [libdatachannel](/en/sdk/std/rtc/libdatachannel/). Check engine availability on the [selected target](/en/sdk/std/rtc/native_artifact/). The [profile matrix](/en/sdk/std/webrtc/engine/matrix/) describes SDK configuration.
 
 1. Create `Offerer` and `Answerer` with the same session ID. On the first side create a channel and call `beginOffer`.
 2. Drive `poll` on the owner thread until `gatheringComplete`. Pass `takeOffer` to the second side through your signaling channel.

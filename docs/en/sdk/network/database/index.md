@@ -4,13 +4,13 @@ Choose a driver based on where your data lives and who provides the connection.
 
 | Task | Import | Requirement |
 | --- | --- | --- |
-| Local state and tests | [std/db/sqlite](/en/sdk/api/std/db/sqlite/) | SQLite and a file or `:memory:` |
-| Queries to a PostgreSQL server | [std/db/postgresql](/en/sdk/api/std/db/postgresql/) | libpq and a connection string |
-| In-process analytics | [std/db/duckdb](/en/sdk/api/std/db/duckdb/) | A compatible libduckdb |
-| Send rows to ClickHouse | [std/db/clickhouse](/en/sdk/api/std/db/clickhouse/) | An HTTP endpoint |
-| MySQL text queries | [std/db/mysql](/en/sdk/api/std/db/mysql/) | A `MysqlTransport` implementation from your application |
-| Documents and collections | [std/db/mongodb](/en/sdk/api/std/db/mongodb/) | A MongoDB server supporting the intended operation |
-| Caching, subscriptions and streams | [std/db/redis/client](/en/sdk/api/std/db/redis/client/) | A TCP connection to Redis |
+| Local state and tests | [std/db/sqlite](/en/sdk/std/db/sqlite/) | SQLite and a file or `:memory:` |
+| Queries to a PostgreSQL server | [std/db/postgresql](/en/sdk/std/db/postgresql/) | libpq and a connection string |
+| In-process analytics | [std/db/duckdb](/en/sdk/std/db/duckdb/) | A compatible libduckdb |
+| Send rows to ClickHouse | [std/db/clickhouse](/en/sdk/std/db/clickhouse/) | An HTTP endpoint |
+| MySQL text queries | [std/db/mysql](/en/sdk/std/db/mysql/) | A `MysqlTransport` implementation from your application |
+| Documents and collections | [std/db/mongodb](/en/sdk/std/db/mongodb/) | A MongoDB server supporting the intended operation |
+| Caching, subscriptions and streams | [std/db/redis/client](/en/sdk/std/db/redis/client/) | A TCP connection to Redis |
 
 ## SQLite from open to close
 
@@ -22,9 +22,9 @@ To convert a result to an application object, see the [notes ORM example](/en/sd
 
 ## PostgreSQL and operation outcomes
 
-Use `query` for a synchronous command, `queryAsync` to work through an I/O loop, or `queryAsyncUntil` for a monotonic deadline. Keep all queries in a transaction on the same connection. When borrowing [from a pool](/en/sdk/api/std/db/postgresql/pool/), keep the lease until the transaction has ended.
+Use `query` for a synchronous command, `queryAsync` to work through an I/O loop, or `queryAsyncUntil` for a monotonic deadline. Keep all queries in a transaction on the same connection. When borrowing [from a pool](/en/sdk/std/db/postgresql/pool/), keep the lease until the transaction has ended.
 
-If a write fails, inspect `DbError.outcome` from [std/db/core](/en/sdk/api/std/db/core/).
+If a write fails, inspect `DbError.outcome` from [std/db/core](/en/sdk/std/db/core/).
 
 | Outcome | What is known | Next step |
 | --- | --- | --- |
@@ -40,8 +40,8 @@ Run this test with libduckdb installed. The program owns its materialized result
 
 ## Documents and wire messages
 
-Use [`findFirst`](/en/sdk/api/std/db/mongodb/collection/#item-findFirst) to look up a document. For recorded packets, [BSON](/en/sdk/api/std/mongodb/bson/) and [OP_MSG](/en/sdk/api/std/mongodb/opmsg/) work in memory without a MongoDB connection. In the test, the first read lacks the last byte. Keep the entire prefix until the next read. After `Complete`, discard exactly `consumed` bytes from the buffer.
+Use [`findFirst`](/en/sdk/std/db/mongodb/collection/#item-findFirst) to look up a document. For recorded packets, [BSON](/en/sdk/std/mongodb/bson/) and [OP_MSG](/en/sdk/std/mongodb/opmsg/) work in memory without a MongoDB connection. In the test, the first read lacks the last byte. Keep the entire prefix until the next read. After `Complete`, discard exactly `consumed` bytes from the buffer.
 
 <<< @/../examples/bson-message-test.te{te}
 
-Redis has its own [reply and push example](/en/sdk/network/redis/). To measure database operations, see the [DbOtel wrappers](/en/sdk/api/std/db/otel/). Before enabling statement capture, review which data could appear in traces.
+Redis has its own [reply and push example](/en/sdk/network/redis/). To measure database operations, see the [DbOtel wrappers](/en/sdk/std/db/otel/). Before enabling statement capture, review which data could appear in traces.

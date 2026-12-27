@@ -4,9 +4,9 @@ A weight file, vocabulary and inference engine serve different purposes. Start w
 
 | Input | Module | Result |
 | --- | --- | --- |
-| Safetensors file | [`std/ml/safetensors`](/en/sdk/api/std/ml/safetensors/) | Tensor descriptors, metadata and bytes |
-| BPE vocabulary in Teyra JSON | [`std/ml/tokenizers`](/en/sdk/api/std/ml/tokenizers/) | Token IDs or text |
-| Supported local GGUF model | [`std/ml/llama`](/en/sdk/api/std/ml/llama/) | A model with its own vocabulary and generation context |
+| Safetensors file | [`std/ml/safetensors`](/en/sdk/std/ml/safetensors/) | Tensor descriptors, metadata and bytes |
+| BPE vocabulary in Teyra JSON | [`std/ml/tokenizers`](/en/sdk/std/ml/tokenizers/) | Token IDs or text |
+| Supported local GGUF model | [`std/ml/llama`](/en/sdk/std/ml/llama/) | A model with its own vocabulary and generation context |
 
 ## Read one array from a file
 
@@ -34,7 +34,7 @@ This test runs without weights or a native library. The cancellation token holds
 
 ## Generate a short answer
 
-Executing this function requires a compatible `llama.cpp` native library and a supported decoder model. Probe the backend with [`llamaBackendInfo`](/en/sdk/api/std/ml/llama/#item-llamaBackendInfo). On failure, inspect `kind` and `rule` in `LlamaError`.
+Executing this function requires a compatible `llama.cpp` native library and a supported decoder model. Probe the backend with [`llamaBackendInfo`](/en/sdk/std/ml/llama/#item-llamaBackendInfo). On failure, inspect `kind` and `rule` in `LlamaError`.
 
 <<< @/../examples/llama-inference.te{te}
 

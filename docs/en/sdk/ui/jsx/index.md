@@ -18,7 +18,7 @@ Two Save buttons share behavior and keep separate values. Call `bookmark(key)` o
 
 <<< @/../examples/ui-lesson-state-test.te{te}
 
-Save the example as `ui-lesson-state-test.te` and run `teyra test ui-lesson-state-test.te`. [`dispatch`](/en/sdk/api/std/ui/#item-dispatch) looks up an action by its `u64` key. Valid keys range from 1 through 2⁶³ − 1. Here `12` changes only the second bookmark. Calling `first()` and `second()` reads the stores again, so the test can check both captions without a window.
+Save the example as `ui-lesson-state-test.te` and run `teyra test ui-lesson-state-test.te`. [`dispatch`](/en/sdk/std/ui/#item-dispatch) looks up an action by its `u64` key. Valid keys range from 1 through 2⁶³ − 1. Here `12` changes only the second bookmark. Calling `first()` and `second()` reads the stores again, so the test can check both captions without a window.
 
 | What happened | Result of `dispatch` |
 | --- | --- |

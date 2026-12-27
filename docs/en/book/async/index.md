@@ -10,9 +10,9 @@ Save this example in `timer.te` and run `teyra run timer.te`.
 
 The program prints `Ready` and exits with code `0`. Follow the execution in order.
 
-1. Calling `report()` schedules a task and returns a [`Future<null>`](/en/sdk/api/std/tasks/#item-Future). The function has no useful return value.
+1. Calling `report()` schedules a task and returns a [`Future<null>`](/en/sdk/std/tasks/#item-Future). The function has no useful return value.
 2. At `await report()`, `main` waits for the task to finish. The executor can now start `report`.
-3. Calling [`sleep(25)`](/en/sdk/api/std/time/#item-sleep) starts a 25-millisecond timer. While the timer is pending, `await` suspends this task so the executor can run other work. The exact time of resumption depends on the load.
+3. Calling [`sleep(25)`](/en/sdk/std/time/#item-sleep) starts a 25-millisecond timer. While the timer is pending, `await` suspends this task so the executor can run other work. The exact time of resumption depends on the load.
 4. After printing the line, `report` finishes. The `main` function resumes and returns the exit code.
 
 Marking a function `async` does not create a separate thread for a long computation. A large synchronous loop makes other tasks on the same executor wait.
@@ -57,7 +57,7 @@ In the previous program, `main` waits for each call before starting the next one
 teyra test workshop-order-test.te --memory-check
 ~~~
 
-The function [`deferred<int>()`](/en/sdk/api/std/tasks/#item-deferred) returns a `Deferred<int>`. The sender can call [`resolve(value)`](/en/sdk/api/std/tasks/#item-Deferred.resolve). The receiver gets a `Future<int>` through `future()`. The task `doubled` waits for this input and multiplies it by two.
+The function [`deferred<int>()`](/en/sdk/std/tasks/#item-deferred) returns a `Deferred<int>`. The sender can call [`resolve(value)`](/en/sdk/std/tasks/#item-Deferred.resolve). The receiver gets a `Future<int>` through `future()`. The task `doubled` waits for this input and multiplies it by two.
 
 First the test sends `5` to the second task and receives `10`. The first task is still waiting. Only after checking the second result does the test send `3` to the first task and receive `6`. Moving `await first` ahead of `firstReply.resolve(3)` would block progress. The test itself is responsible for sending that reply.
 
@@ -73,9 +73,9 @@ teyra test workshop-cancel-test.te --memory-check
 
 Cancellation is a separate state of a `Future`. The earlier `"sold out"` message was an error value inside a completed `Result`.
 
-In the first test, [`cancel()`](/en/sdk/api/std/tasks/#item-Future.cancel) returns `true` when it cancels a pending operation. Both the late attempt to supply a reply and the second cancellation return `false`.
+In the first test, [`cancel()`](/en/sdk/std/tasks/#item-Future.cancel) returns `true` when it cancels a pending operation. Both the late attempt to supply a reply and the second cancellation return `false`.
 
-In the second test, [`ownFuture(request)`](/en/sdk/api/std/tasks/#item-ownFuture) ties the request to the current task, `leaveScreen`. The task returns `7` normally. When it finishes, it cancels the pending request. A second call to `reply.future()` observes the cancellation because it refers to the same operation.
+In the second test, [`ownFuture(request)`](/en/sdk/std/tasks/#item-ownFuture) ties the request to the current task, `leaveScreen`. The task returns `7` normally. When it finishes, it cancels the pending request. A second call to `reply.future()` observes the cancellation because it refers to the same operation.
 
 Register a `defer` immediately after acquiring a resource. Cleanup runs when the scope ends, including on an early return through `?`. Cancelling a wait cannot undo a write that the server has already made.
 

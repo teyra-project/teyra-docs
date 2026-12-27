@@ -4,17 +4,17 @@
 
 ## Показать точку на карте
 
-В мобильном приложении из `main` вызывайте [currentLocation](/sdk/api/std/system/location/#item-currentLocation) по действию пользователя. Дождитесь результата в задаче. Пока системная служба готовит ответ, отмена задачи снимает ожидающий запрос.
+В мобильном приложении из `main` вызывайте [currentLocation](/sdk/std/system/location/#item-currentLocation) по действию пользователя. Дождитесь результата в задаче. Пока системная служба готовит ответ, отмена задачи снимает ожидающий запрос.
 
 <<< @/../examples/main/location-fix.te{te}
 
-У [LocationFix](/sdk/api/std/system/location/#item-LocationFix) координаты в градусах, высота и оценки погрешности в метрах. Сопоставьте `timestampMs` с текущим временем. Например, для курьера может быть непригодной позиция, полученная до начала смены. Показать радиус погрешности полезнее, чем обещать точность до дома.
+У [LocationFix](/sdk/std/system/location/#item-LocationFix) координаты в градусах, высота и оценки погрешности в метрах. Сопоставьте `timestampMs` с текущим временем. Например, для курьера может быть непригодной позиция, полученная до начала смены. Показать радиус погрешности полезнее, чем обещать точность до дома.
 
 ## Вести по маршруту
 
-[LocationSession](/sdk/api/std/system/location/#item-LocationSession) принимает готовые измерения. В активном сеансе `accept` проверяет границы координат, конечность высоты, погрешности от 0 до 100 000 м и ненулевую отметку времени. Возраст записи выбирает приложение.
+[LocationSession](/sdk/std/system/location/#item-LocationSession) принимает готовые измерения. В активном сеансе `accept` проверяет границы координат, конечность высоты, погрешности от 0 до 100 000 м и ненулевую отметку времени. Возраст записи выбирает приложение.
 
-[LocationProvider](/sdk/api/std/system/location/platform/#item-LocationProvider) ещё и управляет источником через `LocationProviderPort`. В этом тесте из `main` роль системы играет объект с пятью функциями. Проверяем, что повторный `stop` уже ничего не выключает.
+[LocationProvider](/sdk/std/system/location/platform/#item-LocationProvider) ещё и управляет источником через `LocationProviderPort`. В этом тесте из `main` роль системы играет объект с пятью функциями. Проверяем, что повторный `stop` уже ничего не выключает.
 
 <<< @/../examples/main/monitor-location-test.te{te}
 
@@ -25,30 +25,30 @@
 
 ## Напомнить о станции
 
-[GeofenceManager](/sdk/api/std/system/location/#item-GeofenceManager) хранит до 20 круговых зон с уникальными идентификаторами и радиусом 100–1000 м. Источник сообщает о пересечении границы. `cross` проверяет, запрошено ли направление, есть ли доступ и выдавалось ли уже такое событие.
+[GeofenceManager](/sdk/std/system/location/#item-GeofenceManager) хранит до 20 круговых зон с уникальными идентификаторами и радиусом 100–1000 м. Источник сообщает о пересечении границы. `cross` проверяет, запрошено ли направление, есть ли доступ и выдавалось ли уже такое событие.
 
 <<< @/../examples/geofence-test.te{te}
 
 Здесь второе сообщение о входе возвращает ошибку даже при тех же координатах. В одном поколении допускается по одному входу и выходу для каждой зоны. Для нового цикла `restart` сбрасывает историю и возвращает список для регистрации. Фоновый переход требует `AuthorizedAlways`.
 
-Храните определения зон, а системные токены получайте заново. У [restoreFences](/sdk/api/std/system/location/platform/#item-LocationProvider.restoreFences) в `main` есть предварительная проверка списка. Ошибка системы уже во время регистрации может оставить часть зон обновлёнными. Сверьте `fences()` с желаемым списком.
+Храните определения зон, а системные токены получайте заново. У [restoreFences](/sdk/std/system/location/platform/#item-LocationProvider.restoreFences) в `main` есть предварительная проверка списка. Ошибка системы уже во время регистрации может оставить часть зон обновлёнными. Сверьте `fences()` с желаемым списком.
 
 ## Какой источник выбрать
 
 | Платформа | Что подключить |
 | --- | --- |
-| [iOS](/sdk/api/std/system/location/ios/) и [macOS](/sdk/api/std/system/location/macos/) | Передайте `port()` адаптера, забирайте события через `events()`, сверяйте зоны через `monitoredRegions()`. После провайдера закройте сам адаптер. Доступность мониторинга зависит от [поддержки круговых зон](https://developer.apple.com/documentation/corelocation/cllocationmanager/ismonitoringavailable%28for%3A%29). |
-| [Android](/sdk/api/std/system/location/android/) | `androidLastKnownLocation` читает сохранённую позицию, возможен `null`. Успешный старт порта сам по себе не доставляет новые точки. Для системных геозон нужна интеграция приложения с `PendingIntent`. |
-| [Linux](/sdk/api/std/system/location/linux/) | `linuxLocationFix` получает точку через GeoClue2 и D-Bus. Для проверки расстояния при поступлении данных используйте `linuxFenceDistanceMeters`. Системной подписки на зоны порт не создаёт. |
-| [Windows](/sdk/api/std/system/location/windows/) | Для одиночного запроса есть `windowsLocationFix`. У адаптера нет непрерывного потока через `start`. Для геозон читайте отчёты через `poll()`. Проводите операции в потоке с инициализированным WinRT. |
+| [iOS](/sdk/std/system/location/ios/) и [macOS](/sdk/std/system/location/macos/) | Передайте `port()` адаптера, забирайте события через `events()`, сверяйте зоны через `monitoredRegions()`. После провайдера закройте сам адаптер. Доступность мониторинга зависит от [поддержки круговых зон](https://developer.apple.com/documentation/corelocation/cllocationmanager/ismonitoringavailable%28for%3A%29). |
+| [Android](/sdk/std/system/location/android/) | `androidLastKnownLocation` читает сохранённую позицию, возможен `null`. Успешный старт порта сам по себе не доставляет новые точки. Для системных геозон нужна интеграция приложения с `PendingIntent`. |
+| [Linux](/sdk/std/system/location/linux/) | `linuxLocationFix` получает точку через GeoClue2 и D-Bus. Для проверки расстояния при поступлении данных используйте `linuxFenceDistanceMeters`. Системной подписки на зоны порт не создаёт. |
+| [Windows](/sdk/std/system/location/windows/) | Для одиночного запроса есть `windowsLocationFix`. У адаптера нет непрерывного потока через `start`. Для геозон читайте отчёты через `poll()`. Проводите операции в потоке с инициализированным WinRT. |
 
-Тайм-ауты одиночных запросов Linux и Windows задаются в миллисекундах, от 100 до 600 000. [Таблица возможностей](/sdk/api/std/system/location/platform/#item-locationProviderSupport) помогает собрать интерфейс. Фактический результат зависит от устройства, службы и разрешения.
+Тайм-ауты одиночных запросов Linux и Windows задаются в миллисекундах, от 100 до 600 000. [Таблица возможностей](/sdk/std/system/location/platform/#item-locationProviderSupport) помогает собрать интерфейс. Фактический результат зависит от устройства, службы и разрешения.
 
 ## Чем кэш Android отличается от нового измерения
 
-В `main` [androidRequestLocationPermission](/sdk/api/std/system/location/android/#item-androidRequestLocationPermission) принимает уже выданный приблизительный доступ. Если нужен диалог, Activity запрашивает оба разрешения вместе. Добавьте их в манифест, выберите свободный `requestId` в диапазоне 0–65535 и при `Ok(false)` дождитесь системного ответа. Приложение должно оставаться полезным и с приблизительной точкой. См. [запрос разрешений Android](https://developer.android.com/develop/sensors-and-location/location/permissions/runtime).
+В `main` [androidRequestLocationPermission](/sdk/std/system/location/android/#item-androidRequestLocationPermission) принимает уже выданный приблизительный доступ. Если нужен диалог, Activity запрашивает оба разрешения вместе. Добавьте их в манифест, выберите свободный `requestId` в диапазоне 0–65535 и при `Ok(false)` дождитесь системного ответа. Приложение должно оставаться полезным и с приблизительной точкой. См. [запрос разрешений Android](https://developer.android.com/develop/sensors-and-location/location/permissions/runtime).
 
-[androidLastKnownLocation](/sdk/api/std/system/location/android/#item-androidLastKnownLocation) обращается к [кэшу LocationManager](https://developer.android.com/reference/android/location/LocationManager#getLastKnownLocation(java.lang.String)). В `main` SDK сравнивает время точек, при совпадении предпочитает меньшую горизонтальную погрешность.
+[androidLastKnownLocation](/sdk/std/system/location/android/#item-androidLastKnownLocation) обращается к [кэшу LocationManager](https://developer.android.com/reference/android/location/LocationManager#getLastKnownLocation(java.lang.String)). В `main` SDK сравнивает время точек, при совпадении предпочитает меньшую горизонтальную погрешность.
 
 | Результат | Действие экрана |
 | --- | --- |

@@ -1,6 +1,6 @@
 # Custom galleries
 
-For an attachment button, start with the [system file picker](/en/sdk/system/documents/). To show photos in your own grid before the user selects anything, use [MediaLibrary](/en/sdk/api/std/system/media_library/#item-MediaLibrary.open) on `main`. Reading device photos requires a mobile host with library access.
+For an attachment button, start with the [system file picker](/en/sdk/system/documents/). To show photos in your own grid before the user selects anything, use [MediaLibrary](/en/sdk/std/system/media_library/#item-MediaLibrary.open) on `main`. Reading device photos requires a mobile host with library access.
 
 ## Obtain permission
 
@@ -32,14 +32,14 @@ Use `await` in the application. In the test, `runReady` lets the prepared respon
 
 ## Transfer originals
 
-Collect unique IDs in selection order and call [materialize](/en/sdk/api/std/system/media_library/#item-MediaLibrary.materialize). Pass 1 to 16 assets within `maximumItems`. Set `maximumFileBytes` per file and `maximumTotalBytes` across all files.
+Collect unique IDs in selection order and call [materialize](/en/sdk/std/system/media_library/#item-MediaLibrary.materialize). Pass 1 to 16 assets within `maximumItems`. Set `maximumFileBytes` per file and `maximumTotalBytes` across all files.
 
-Use the third argument to show progress on slow downloads. Keep the temporary paths in `selection.files` until all readers finish. After copying or uploading, call [cleanup](/en/sdk/api/std/system/documents/media/#item-MediaSelection.cleanup) and handle deletion errors. Use `library.close()` to cancel outstanding library operations.
+Use the third argument to show progress on slow downloads. Keep the temporary paths in `selection.files` until all readers finish. After copying or uploading, call [cleanup](/en/sdk/std/system/documents/media/#item-MediaSelection.cleanup) and handle deletion errors. Use `library.close()` to cancel outstanding library operations.
 
 ## Two windows, one observer
 
 On `main` two calls to `MediaLibrary.open` share one system observer. Closing a window leaves events active in the other. Subscribe to `changed` in the screen's scope so the subscription and library have the same lifetime.
 
-For [connect](/en/sdk/api/std/system/media_library/#item-MediaLibrary.connect), pass copies of a single `MediaBridge` to share a service. Independently constructed bridges own separate observers. If a driver temporarily fails to stop watching, calling `close` again retries that release. A second close after success does nothing.
+For [connect](/en/sdk/std/system/media_library/#item-MediaLibrary.connect), pass copies of a single `MediaBridge` to share a service. Independently constructed bridges own separate observers. If a driver temporarily fails to stop watching, calling `close` again retries that release. A second close after success does nothing.
 
 On `InvalidResponse`, stop pagination and check the source data. Each page needs unique IDs, the requested file kinds and nonnegative dimensions. A nonempty next cursor must differ from the input cursor. Discard responses that arrive after the screen closes.

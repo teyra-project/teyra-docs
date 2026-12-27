@@ -57,7 +57,7 @@ teyra test borrow-action-test.te --memory-check
 11
 ~~~
 
-У двух `await` разные роли. Внутренний ждёт [`sleep(0)`](/sdk/api/std/tasks/#item-sleep) до записи в `view`. Внешний сразу ждёт результат вызова лямбды. Сначала программа печатает число, которое вернула лямбда, затем значение владельца `count`. Оба равны `11`.
+У двух `await` разные роли. Внутренний ждёт [`sleep(0)`](/sdk/std/tasks/#item-sleep) до записи в `view`. Внешний сразу ждёт результат вызова лямбды. Сначала программа печатает число, которое вернула лямбда, затем значение владельца `count`. Оба равны `11`.
 
 Сохраните вызов лямбды в `const pending` без внешнего `await`, а перед первым `print` добавьте `const updated = await pending;`. Вызов `teyra check scoped-async-borrow.te` отклонит этот вариант. Теперь вызов с захваченной ссылкой отделён от ожидания.
 
@@ -74,7 +74,7 @@ teyra test borrow-job-test.te --memory-check
 | Выражение | Что хранит задача | Проверяемый результат |
 | --- | --- | --- |
 | `await measure(label)` | Ссылку `&string` на время непосредственного ожидания | Длина `"Ready"` равна `5` |
-| `const pending = measureCopy(label)` | Собственное значение `string` | У вызывающего кода остаётся [`Future<int>`](/sdk/api/std/tasks/#item-Future) |
+| `const pending = measureCopy(label)` | Собственное значение `string` | У вызывающего кода остаётся [`Future<int>`](/sdk/std/tasks/#item-Future) |
 | `await pending` | Задача использует переданное ранее `"Packed"` | Получаем `6`, хотя текущая подпись уже `"Sent"` |
 
 **Упражнение.** Замените первую строку с `await` в тесте на две строки, `const future = measure(label);` и `const first = await future;`. Компилятор сообщает `async borrowed parameters require a direct immediate await`. Даже ожидание следующей строкой не удовлетворяет требованию. Верните прямое ожидание либо передайте собственное значение, как во втором вызове.

@@ -11,7 +11,7 @@ teyra create counter --type ui --platforms macos,linux,windows
 cd counter
 ~~~
 
-The generated `src/main.te` already passes the result of `application()` to [`runUiApplication`](/en/sdk/api/std/ui/application/#item-runUiApplication). Keep that entry point. This chapter uses three files.
+The generated `src/main.te` already passes the result of `application()` to [`runUiApplication`](/en/sdk/std/ui/application/#item-runUiApplication). Keep that entry point. This chapter uses three files.
 
 | File | Action | Contents |
 | --- | --- | --- |
@@ -27,10 +27,10 @@ Save this code in `src/model.te`.
 
 <<< @/../examples/workshop-counter/src/model.te{te}
 
-Calling [`store(0)`](/en/sdk/api/std/reactivity/#item-store) creates a `Store<int>` with an initial value of `0`. The [module](/en/book/modules/) exports just two functions.
+Calling [`store(0)`](/en/sdk/std/reactivity/#item-store) creates a `Store<int>` with an initial value of `0`. The [module](/en/book/modules/) exports just two functions.
 
-- `currentCount(): int` reads the current value through [`get()`](/en/sdk/api/std/reactivity/#item-Store.get). The view receives an integer.
-- `increment(): Result<null, string>` passes a function to [`update`](/en/sdk/api/std/reactivity/#item-Store.update). That function receives an `&mut int` and changes the value in the store. Success carries no extra data. Failure carries a message.
+- `currentCount(): int` reads the current value through [`get()`](/en/sdk/std/reactivity/#item-Store.get). The view receives an integer.
+- `increment(): Result<null, string>` passes a function to [`update`](/en/sdk/std/reactivity/#item-Store.update). That function receives an `&mut int` and changes the value in the store. Success carries no extra data. Failure carries a message.
 
 Incrementing a local copy of the number returned by `currentCount()` would leave the store unchanged.
 
@@ -40,7 +40,7 @@ Replace the entire contents of `src/application.te`.
 
 <<< @/../examples/workshop-counter/src/application.te{te}
 
-The function `application(): UIApplication` sets the title, initial window size, and view function. The `view` field receives the function `counterView` itself. The host can call it when it needs to build the interface. The [`Started`](/en/sdk/api/std/ui/application/#item-UIApplicationEvent) handler is registered before launch and prints `Counter started`.
+The function `application(): UIApplication` sets the title, initial window size, and view function. The `view` field receives the function `counterView` itself. The host can call it when it needs to build the interface. The [`Started`](/en/sdk/std/ui/application/#item-UIApplicationEvent) handler is registered before launch and prints `Counter started`.
 
 Follow one click through the code.
 
@@ -61,7 +61,7 @@ Create `tests/counter-test.te`.
 teyra test tests/counter-test.te --memory-check
 ~~~
 
-The test creates an [isolated model scope](/en/sdk/state/scopes/) to start at zero. The `caption` helper uses `match` to check that the root is a column and its first child is text. Then [`dispatch(&view, u64(1))`](/en/sdk/api/std/ui/#item-dispatch) looks up the action for key `1` and calls it.
+The test creates an [isolated model scope](/en/sdk/state/scopes/) to start at zero. The `caption` helper uses `match` to check that the root is a column and its first child is text. Then [`dispatch(&view, u64(1))`](/en/sdk/std/ui/#item-dispatch) looks up the action for key `1` and calls it.
 
 | Result of `dispatch` | Meaning |
 | --- | --- |

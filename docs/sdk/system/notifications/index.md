@@ -6,7 +6,7 @@
 
 <<< @/../examples/notifications-test.te{te}
 
-[Планировщик](/sdk/api/std/notifications/schedule/#item-notificationScheduler) хранит записи в памяти. Метод `schedule` проверяет запрос и возвращает его поколение. Вызов `complete` даёт один из трёх результатов.
+[Планировщик](/sdk/std/notifications/schedule/#item-notificationScheduler) хранит записи в памяти. Метод `schedule` проверяет запрос и возвращает его поколение. Вызов `complete` даёт один из трёх результатов.
 
 | Результат | Что произошло |
 | --- | --- |
@@ -18,7 +18,7 @@
 
 ## Срок доставки
 
-На `main` [план транспорта](/sdk/api/std/notifications/actions/#item-notificationTransportPlan) можно проверить для другой платформы на компьютере. Передавайте время Unix в миллисекундах и интервал в секундах.
+На `main` [план транспорта](/sdk/std/notifications/actions/#item-notificationTransportPlan) можно проверить для другой платформы на компьютере. Передавайте время Unix в миллисекундах и интервал в секундах.
 
 <<< @/../examples/main/notifications-plan-test.te{te}
 
@@ -35,14 +35,14 @@
 
 ## Подключение приложения
 
-[Возможности платформы](/sdk/api/std/notifications/platform/#item-notificationPlatformSupport) описывают адаптер. [Доступность](/sdk/api/std/notifications/native/#item-notificationNativeAvailability) проверяет текущий хост. Разрешение пользователя проверяйте отдельно перед показом.
+[Возможности платформы](/sdk/std/notifications/platform/#item-notificationPlatformSupport) описывают адаптер. [Доступность](/sdk/std/notifications/native/#item-notificationNativeAvailability) проверяет текущий хост. Разрешение пользователя проверяйте отдельно перед показом.
 
 <<< @/../examples/notifications-host.te{te}
 
 Сохраните `Reminders` на время работы приложения. Передайте в `bridge.show` запрос и текущее время Unix в миллисекундах. Возвращённый токен означает принятие команды. Чтобы убрать один баннер, вызовите `bridge.withdraw("break")`. При закрытии примера мост пытается снять свои уведомления, затем освобождается хост.
 
-- На Apple отслеживайте операции и ответы в [адаптере UserNotifications](/sdk/api/std/notifications/native/macos/#item-MacNativeNotificationAdapter.operations).
-- На Linux ключ `default` зарезервирован для открытия. [`pump`](/sdk/api/std/notifications/native/linux/#item-LinuxNativeNotificationAdapter.pump) забирает действия и причины закрытия из очереди. См. [протокол уведомлений](https://specifications.freedesktop.org/notification-spec/latest/protocol.html).
+- На Apple отслеживайте операции и ответы в [адаптере UserNotifications](/sdk/std/notifications/native/macos/#item-MacNativeNotificationAdapter.operations).
+- На Linux ключ `default` зарезервирован для открытия. [`pump`](/sdk/std/notifications/native/linux/#item-LinuxNativeNotificationAdapter.pump) забирает действия и причины закрытия из очереди. См. [протокол уведомлений](https://specifications.freedesktop.org/notification-spec/latest/protocol.html).
 - На Windows создавайте и закрывайте адаптер в одном потоке. Он хранит исходный объект для [`Hide`](https://learn.microsoft.com/en-us/uwp/api/windows.ui.notifications.toastnotifier.hide). Вызов после закрытия отклоняется.
 
 Для доставки с сервера откройте [Push и очередь отправки](/sdk/network/push/).

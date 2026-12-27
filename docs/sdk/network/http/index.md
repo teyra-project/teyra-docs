@@ -10,7 +10,7 @@
 
 В примере клиент допускает любые форматы с весом 0,8, но явно исключает HTML. Более конкретное правило для HTML имеет приоритет. Выбран JSON. Значение `q` хранится в тысячных долях, поэтому 0,8 даёт 800. Для локалей используйте `selectLanguage`.
 
-Для сжатия готового ответа есть [`compressResponse`](/sdk/api/std/web/compression/#item-compressResponse). Функция пропускает `HEAD`, пустые тела, уже закодированные ответы и ответы с `no-transform`. Если запрос не содержит `Accept-Encoding`, тело остаётся исходным. При раздельном вызове `selectCompressionCodec` отсутствие заголовка допускает первый предложенный кодек.
+Для сжатия готового ответа есть [`compressResponse`](/sdk/std/web/compression/#item-compressResponse). Функция пропускает `HEAD`, пустые тела, уже закодированные ответы и ответы с `no-transform`. Если запрос не содержит `Accept-Encoding`, тело остаётся исходным. При раздельном вызове `selectCompressionCodec` отсутствие заголовка допускает первый предложенный кодек.
 
 ## Два запроса за секунду
 
@@ -22,13 +22,13 @@
 
 - Передавайте миллисекунды одного монотонного источника. `resetAtMillis` принадлежит тем же часам.
 - Ограничьте память через `maxKeys` и `maxPerKey`. Их произведение не может превышать 1 000 000. У разных процессов разные счётчики в памяти.
-- В [`rateLimitPluginWith`](/sdk/api/std/web/rate_limit/#item-rateLimitPluginWith) можно передать общий атомарный счётчик. Для бюджета пользователя подойдёт `keyFromUser` с функцией, которая уже знает его идентификатор.
+- В [`rateLimitPluginWith`](/sdk/std/web/rate_limit/#item-rateLimitPluginWith) можно передать общий атомарный счётчик. Для бюджета пользователя подойдёт `keyFromUser` с функцией, которая уже знает его идентификатор.
 
 В `main` при очистке каждое скользящее окно учитывает свою длительность. В Preview используйте разные хранилища для разных интервалов. Для обоих вариантов задавайте постоянную политику в пределах одного ключа.
 
 ## Загрузка без утечки временных файлов
 
-Разделитель multipart может оказаться на границе двух буферов. В тесте специально читаем по семь байтов. `sourceFromBytes` держит готовое тело в памяти. В приложении передайте [`parseStream`](/sdk/api/std/web/multipart/#item-parseStream) источник порций сетевого потока.
+Разделитель multipart может оказаться на границе двух буферов. В тесте специально читаем по семь байтов. `sourceFromBytes` держит готовое тело в памяти. В приложении передайте [`parseStream`](/sdk/std/web/multipart/#item-parseStream) источник порций сетевого потока.
 
 <<< @/../examples/multipart-upload-test.te{te}
 
@@ -36,7 +36,7 @@
 
 ## Жизненный цикл сессии
 
-[`issue`](/sdk/api/std/web/session/#item-issue) подписывает данные сессии. Содержимое токена доступно для чтения. Время здесь измеряется в **секундах Unix**. Срок включает момент выдачи и заканчивается перед `expiresAt`.
+[`issue`](/sdk/std/web/session/#item-issue) подписывает данные сессии. Содержимое токена доступно для чтения. Время здесь измеряется в **секундах Unix**. Срок включает момент выдачи и заканчивается перед `expiresAt`.
 
 <<< @/../examples/session-expiry-test.te{te}
 
@@ -44,11 +44,11 @@
 
 | Задача | Вызов |
 | --- | --- |
-| Установить и удалить cookie с одинаковыми доменом и путём | [`serializeCookie`](/sdk/api/std/web/session/#item-serializeCookie), `clearCookie` |
-| Проверить источник до обработчика | [`checkOrigin`](/sdk/api/std/web/middleware/#item-checkOrigin) |
-| Связать CSRF-токен с сессией | `csrfIssue` и [`csrfCheck`](/sdk/api/std/web/middleware/#item-csrfCheck) с одинаковой привязкой |
-| Собрать настроенные заголовки, включая CSP | [`securityHeaders`](/sdk/api/std/web/middleware/#item-securityHeaders) |
-| Прогнать HTTP-запрос в байтах без сокета | [`HttpTestClient.send`](/sdk/api/std/server/test/#item-HttpTestClient.send) |
+| Установить и удалить cookie с одинаковыми доменом и путём | [`serializeCookie`](/sdk/std/web/session/#item-serializeCookie), `clearCookie` |
+| Проверить источник до обработчика | [`checkOrigin`](/sdk/std/web/middleware/#item-checkOrigin) |
+| Связать CSRF-токен с сессией | `csrfIssue` и [`csrfCheck`](/sdk/std/web/middleware/#item-csrfCheck) с одинаковой привязкой |
+| Собрать настроенные заголовки, включая CSP | [`securityHeaders`](/sdk/std/web/middleware/#item-securityHeaders) |
+| Прогнать HTTP-запрос в байтах без сокета | [`HttpTestClient.send`](/sdk/std/server/test/#item-HttpTestClient.send) |
 
 ## Повторная доставка вебхука
 
@@ -58,4 +58,4 @@
 
 У события время в секундах, а у внедрённых часов в миллисекундах. `verifyWebhookSignature` не хранит историю. Кэш `WebhookVerifier` ограничен, старые идентификаторы вытесняются. Если операция должна выполниться только один раз даже после перезапуска, сохраняйте обработанный идентификатор вместе с результатом операции.
 
-[`WebhookSender.deliver`](/sdk/api/std/web/webhooks/#item-WebhookSender.deliver) делает одну попытку. Проверьте `outcome.delivered` даже при `Ok`. Для временной ошибки возможна метка `nextRetryAtMillis`. `deliverWithRetry` сам вызывает переданную функцию ожидания. В Preview при нескольких повторах используйте `jitterPercent: 0`, поскольку там возможна ошибка переполнения. В `main` добавлена проверка всех 16 номеров попыток.
+[`WebhookSender.deliver`](/sdk/std/web/webhooks/#item-WebhookSender.deliver) делает одну попытку. Проверьте `outcome.delivered` даже при `Ok`. Для временной ошибки возможна метка `nextRetryAtMillis`. `deliverWithRetry` сам вызывает переданную функцию ожидания. В Preview при нескольких повторах используйте `jitterPercent: 0`, поскольку там возможна ошибка переполнения. В `main` добавлена проверка всех 16 номеров попыток.

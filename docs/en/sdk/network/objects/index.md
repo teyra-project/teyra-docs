@@ -1,6 +1,6 @@
 # Object storage
 
-An attachment list does not need to download every file. [`ObjectStore`](/en/sdk/api/std/storage/object/#item-ObjectStore) separates metadata and content operations.
+An attachment list does not need to download every file. [`ObjectStore`](/en/sdk/std/storage/object/#item-ObjectStore) separates metadata and content operations.
 
 | Task | Operation |
 | --- | --- |
@@ -21,4 +21,4 @@ The default `ObjectClock.sleepNanos` does nothing. Supply a sleeper and a monoto
 
 ## Choose a provider
 
-For [S3](/en/sdk/api/std/storage/s3/) pass the transport, client, credentials, bucket and `amzDate` clock to [`s3ObjectBackend`](/en/sdk/api/std/storage/object/#item-s3ObjectBackend). [R2](/en/sdk/api/std/storage/r2/), [GCS](/en/sdk/api/std/storage/gcs/) and [Azure Blob](/en/sdk/api/std/storage/azure_blob/) have dedicated modules. Check whether a function constructs a request or sends it. Keep tokens and response bodies out of errors in custom adapters.
+For [S3](/en/sdk/std/storage/s3/) pass the transport, client, credentials, bucket and `amzDate` clock to [`s3ObjectBackend`](/en/sdk/std/storage/object/#item-s3ObjectBackend). [R2](/en/sdk/std/storage/r2/), [GCS](/en/sdk/std/storage/gcs/) and [Azure Blob](/en/sdk/std/storage/azure_blob/) have dedicated modules. Check whether a function constructs a request or sends it. Keep tokens and response bodies out of errors in custom adapters.

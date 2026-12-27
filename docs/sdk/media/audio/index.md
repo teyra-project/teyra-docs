@@ -4,14 +4,14 @@
 
 | Задача | Что открыть | Что освободить |
 | --- | --- | --- |
-| Послушать голосовое сообщение | [openAudioPlayback](/sdk/api/std/media/audio/player/#item-openAudioPlayback) в потоке UI | Вызвать `close` даже при `Preparing` |
-| Показать длительность M4A | [inspectM4a](/sdk/api/std/media/audio/m4a/#item-inspectM4a) | Ручное закрытие не нужно |
-| Записать с микрофона | [startAudioRecording](/sdk/api/std/media/audio/recorder/#item-startAudioRecording) после разрешения | Один раз вызвать `finish` или `cancel` |
-| Играть собственный PCM | [openAudioOutput](/sdk/api/std/media/audio/output/#item-openAudioOutput) с драйвером SDL | Закрыть поток, затем снимок устройств, если он есть |
+| Послушать голосовое сообщение | [openAudioPlayback](/sdk/std/media/audio/player/#item-openAudioPlayback) в потоке UI | Вызвать `close` даже при `Preparing` |
+| Показать длительность M4A | [inspectM4a](/sdk/std/media/audio/m4a/#item-inspectM4a) | Ручное закрытие не нужно |
+| Записать с микрофона | [startAudioRecording](/sdk/std/media/audio/recorder/#item-startAudioRecording) после разрешения | Один раз вызвать `finish` или `cancel` |
+| Играть собственный PCM | [openAudioOutput](/sdk/std/media/audio/output/#item-openAudioOutput) с драйвером SDL | Закрыть поток, затем снимок устройств, если он есть |
 
 ## Проверить бюджет до декодирования
 
-В заголовке WAV ниже указаны моно, 8 бит, 8 кГц и 8 000 байт данных. Значение 128 для беззнакового PCM означает тишину. В памяти [decodeWav](/sdk/api/std/media/audio/wav/#item-decodeWav) хранит каждый отсчёт как `f32`. Для этой секунды нужно 32 000 байт плюс служебные данные. Если сократить бюджет отсчётов на байт, проверка заголовка вернёт ошибку ещё до распаковки.
+В заголовке WAV ниже указаны моно, 8 бит, 8 кГц и 8 000 байт данных. Значение 128 для беззнакового PCM означает тишину. В памяти [decodeWav](/sdk/std/media/audio/wav/#item-decodeWav) хранит каждый отсчёт как `f32`. Для этой секунды нужно 32 000 байт плюс служебные данные. Если сократить бюджет отсчётов на байт, проверка заголовка вернёт ошибку ещё до распаковки.
 
 <<< @/../examples/audio-wav-test.te{te}
 
@@ -27,17 +27,17 @@
 
 <<< @/../examples/main/audio-route-test.te{te}
 
-[AudioSession](/sdk/api/std/media/audio/session/#item-audioSession) хранит политику очереди. При смене формата сначала остановите старый вывод, откройте подходящий поток и только после успеха вызовите `reconfigure`. При обычном замере проверяйте `event.action`. Разовая нехватка данных видна в событии, а `pendingAction` хранит долгосрочные изменения маршрута.
+[AudioSession](/sdk/std/media/audio/session/#item-audioSession) хранит политику очереди. При смене формата сначала остановите старый вывод, откройте подходящий поток и только после успеха вызовите `reconfigure`. При обычном замере проверяйте `event.action`. Разовая нехватка данных видна в событии, а `pendingAction` хранит долгосрочные изменения маршрута.
 
 | Куда передать объём очереди | Байт на стереокадр | Половина очереди в примере |
 | --- | ---: | ---: |
 | `AudioSession.observeQueue`, 32-битные отсчёты | 8 | 1 920 |
-| [AudioSessionRunner.observeQueue](/sdk/api/std/media/audio/adapter/#item-AudioSessionRunner.observeQueue), S16LE | 4 | 960 |
+| [AudioSessionRunner.observeQueue](/sdk/std/media/audio/adapter/#item-AudioSessionRunner.observeQueue), S16LE | 4 | 960 |
 
 Обычный выход SDL открывается на паузе. Сначала вызовите `queuePcm`, затем `resume`. Вариант `AudioSessionRunner.playPcm` запускает вывод сам и требует также доступного устройства записи. Для SDK с поставляемым архивом SDL 3.4.16 проверьте целевую платформу и локальный кэш нативных зависимостей. Синхронный `capturePcm` блокирует вызывающий поток на время чтения. Держите его вне отрисовки.
 
 ## Запись и обрезка
 
-На iOS и Android запрашивайте доступ к микрофону перед записью. На паузе счётчик длительности не растёт. При уходе со страницы или в фон отмените незавершённую запись. Успешный `finish` возвращает автономный M4A до 8 МиБ. Для [trimM4a](/sdk/api/std/media/audio/trim/#item-trimM4a) передайте начало и конец в миллисекундах. Экспорт может сдвинуть границы по аудиопакетам. Показывайте длительность из результата.
+На iOS и Android запрашивайте доступ к микрофону перед записью. На паузе счётчик длительности не растёт. При уходе со страницы или в фон отмените незавершённую запись. Успешный `finish` возвращает автономный M4A до 8 МиБ. Для [trimM4a](/sdk/std/media/audio/trim/#item-trimM4a) передайте начало и конец в миллисекундах. Экспорт может сдвинуть границы по аудиопакетам. Показывайте длительность из результата.
 
 Если нужно отправить живой звук по сети, следующий шаг — [кадры, тишина и кодирование](/sdk/media/voice/).

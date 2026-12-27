@@ -61,8 +61,8 @@ teyra test settings-test.te --memory-check
 
 **Практика.** Добавьте в `Settings` текстовое поле `host`, создайте для него `FieldKind.Text()` со значением `"localhost"` и зарегистрируйте через `spec.option`. Проверьте совпадение результатов для `--host example.org` и JSON с тем же именем.
 
-[Параметры CLI](/sdk/api/std/schema/cli/) · [Процессы](/sdk/api/std/process/) · [Слои конфигурации](/sdk/system/configuration/)
+[Параметры CLI](/sdk/std/schema/cli/) · [Процессы](/sdk/std/process/) · [Слои конфигурации](/sdk/system/configuration/)
 
 ## Дальше
 
-Добавьте [индикатор прогресса](/sdk/runtime/terminal/) в `stderr` и проверьте поведение при перенаправлении вывода в файл. Для повторяемых параметров и подкоманд см. [`CliCommand`](/sdk/api/std/console/cli/).
+Добавьте [индикатор прогресса](/sdk/runtime/terminal/) в `stderr` и проверьте поведение при перенаправлении вывода в файл. Для повторяемых параметров и подкоманд см. [`CliCommand`](/sdk/std/console/cli/).

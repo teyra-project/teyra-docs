@@ -8,19 +8,19 @@
 
 ## Платформенные пакеты
 
-Тейра поставляет пакеты под AppKit, Foundation, UIKit, Win32, POSIX, Android и системные устройства. Импорт `native/…` требует нужной цели. В справочнике для каждого экспортируемого объявления указаны платформы. Для UI приложений начните со штатного хоста приложения.
+Тейра поставляет пакеты под AppKit, Foundation, UIKit, Win32, POSIX, Android и системные устройства. Импорт `native/…` требует нужной цели. В SDK для каждого экспортируемого объявления указаны платформы. Для UI приложений начните со штатного хоста приложения.
 
-[Нативные пакеты](/sdk/api/#group-native) · [API std/ffi](/sdk/api/std/ffi/) · [Окно и жизненный цикл](/sdk/ui/app/)
+[Нативные пакеты](/sdk/#native) · [API std/ffi](/sdk/std/ffi/) · [Окно и жизненный цикл](/sdk/ui/app/)
 
 ## Когда нативный код хранит обработчик
 
 Вызов может завершиться раньше последнего события. Если внешний API сохраняет адрес функции, её код и данные контекста должны оставаться доступными до завершения всех вызовов. Это относится и к перезагрузке модуля в режиме разработки.
 
-В примере [поколение](/sdk/api/std/retained_callback_registration/#item-RetainedCallbackGeneration.make) обозначает одну загруженную версию. Первая попытка `retire` запрещает новые регистрации, но завершается ошибкой из-за активного допуска. После `release` вторая попытка успешна.
+В примере [поколение](/sdk/std/retained_callback_registration/#item-RetainedCallbackGeneration.make) обозначает одну загруженную версию. Первая попытка `retire` запрещает новые регистрации, но завершается ошибкой из-за активного допуска. После `release` вторая попытка успешна.
 
 <<< @/../examples/retained-generation-test.te{te}
 
-Для настоящей регистрации используйте [`makeRetainedCallbackRegistrationWithGeneration`](/sdk/api/std/retained_callback_registration/#item-makeRetainedCallbackRegistrationWithGeneration). Нативный обработчик кладёт простые значения в [очередь](/sdk/api/std/retained_callback_mailbox/). Владелец вызывает `drain` и проверяет `dropped`.
+Для настоящей регистрации используйте [`makeRetainedCallbackRegistrationWithGeneration`](/sdk/std/retained_callback_registration/#item-makeRetainedCallbackRegistrationWithGeneration). Нативный обработчик кладёт простые значения в [очередь](/sdk/std/retained_callback_mailbox/). Владелец вызывает `drain` и проверяет `dropped`.
 
 Контракт `stopAndQuiesce` требует отключить источник и дождаться возврата всех начатых вызовов. Если это не удалось, сохраните регистрацию и повторите остановку. Закрывайте очередь и выгружайте провайдер лишь после подтверждения остановки. Вариант с `unsafe` требует, чтобы этот контракт обеспечивал автор адаптера.
 

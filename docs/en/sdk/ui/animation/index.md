@@ -16,7 +16,7 @@ The example uses three identifiers with different jobs.
 | `SharedTransitionBoundary.scope` | Stays the same. Give independent galleries distinct stable strings. |
 | `SharedElement.tag` | Stays `"photo-1"`. One photo in each state should carry this tag. |
 
-[`UiMotion`](/en/sdk/api/std/ui/#item-UiMotion) uses `id` differently. Keep it stable to animate the same node. Supply `enter` and `exit` for appearance and removal. Set `initial={true}` to animate an entrance on the first frame. Change the `revision` string to replay the `change` effect when content changes.
+[`UiMotion`](/en/sdk/std/ui/#item-UiMotion) uses `id` differently. Keep it stable to animate the same node. Supply `enter` and `exit` for appearance and removal. Set `initial={true}` to animate an entrance on the first frame. Change the `revision` string to replay the `change` effect when content changes.
 
 On Preview, `ThemeMotion.reduced` defaults to `false`. On `main` a new theme reads the host preference. Check that the new content is visible and usable right away with animations disabled.
 
@@ -26,7 +26,7 @@ On Preview, `ThemeMotion.reduced` defaults to `false`. On `main` a new theme rea
 
 <<< @/../examples/main/ui-lesson-motion-test.te{te}
 
-[`sequence`](/en/sdk/api/std/ui/animation/effects/#item-sequence) plays two linear segments in order. The total duration is 80 + 120 = 200 ms. [`sampleEffect`](/en/sdk/api/std/ui/animation/effects/#item-sampleEffect) accepts a fraction of that duration from 0 to 1. At 0.2, 40 ms have passed, halfway through the growth. At 0.4 the scale reaches 1.25. The test checks the calculation and node construction. Test repeated changes and the system motion preference in a window.
+[`sequence`](/en/sdk/std/ui/animation/effects/#item-sequence) plays two linear segments in order. The total duration is 80 + 120 = 200 ms. [`sampleEffect`](/en/sdk/std/ui/animation/effects/#item-sampleEffect) accepts a fraction of that duration from 0 to 1. At 0.2, 40 ms have passed, halfway through the growth. At 0.4 the scale reaches 1.25. The test checks the calculation and node construction. Test repeated changes and the system motion preference in a window.
 
 ## Express button feedback in a style
 
@@ -42,11 +42,11 @@ Run `teyra test main.te`. The test checks the resulting node properties. To see 
 
 ## Test motion over time
 
-Pass the total number of passes to [`motionSequence`](/en/sdk/api/std/ui/animation/composition/#item-motionSequence). With two alternating passes the second half brings the value back to its start. Durations are in milliseconds.
+Pass the total number of passes to [`motionSequence`](/en/sdk/std/ui/animation/composition/#item-motionSequence). With two alternating passes the second half brings the value back to its start. Durations are in milliseconds.
 
 <<< @/../examples/motion-time-test.te{te}
 
-[`FramePacer`](/en/sdk/api/std/ui/animation/perf/#item-FramePacer) takes monotonic timestamps in microseconds. The second test simulates a two-interval pause. A single callback covers two steps and increments `coalescedFrames` by one. For an actual measurement, feed host timestamps to `advanceMicros` and inspect `stats()`. `Hz120` sets a target cadence.
+[`FramePacer`](/en/sdk/std/ui/animation/perf/#item-FramePacer) takes monotonic timestamps in microseconds. The second test simulates a two-interval pause. A single callback covers two steps and increments `coalescedFrames` by one. For an actual measurement, feed host timestamps to `advanceMicros` and inspect `stats()`. `Hz120` sets a target cadence.
 
 ## Deliver changes to a renderer
 
@@ -56,4 +56,4 @@ A custom renderer can keep objects across frames with `retainedScene`. Use nonze
 
 The consumer receives a single value of `0.75`. If a surface is temporarily unavailable, return `Err` from the `consumeChanges` callback to leave the queue available for retry. Use `takeChanges` when ready to own the entire batch and its delivery. Avoid mutating the scene while a callback is reading the changes.
 
-[Scene and manual clock](/en/sdk/api/std/ui/scene/) · [Animated images](/en/sdk/ui/images/)
+[Scene and manual clock](/en/sdk/std/ui/scene/) · [Animated images](/en/sdk/ui/images/)

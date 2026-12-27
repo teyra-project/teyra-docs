@@ -13,7 +13,7 @@
 
 <<< @/../examples/main/widget-retry-test.te{te}
 
-[ExtensionProcess](/sdk/api/std/system/extensions/#item-extensionProcess) хранит состояние локально. В счётчик ревизий входят и действия, поэтому берите следующую ревизию от текущего `state()`. Для передачи хосту сохраните результат `widgetTimelineJson`. Он содержит ID виджета, время, ревизию и значения строк. Обработчики действий и подписи доступности задайте отдельно в описании виджета.
+[ExtensionProcess](/sdk/std/system/extensions/#item-extensionProcess) хранит состояние локально. В счётчик ревизий входят и действия, поэтому берите следующую ревизию от текущего `state()`. Для передачи хосту сохраните результат `widgetTimelineJson`. Он содержит ID виджета, время, ревизию и значения строк. Обработчики действий и подписи доступности задайте отдельно в описании виджета.
 
 ## Доставить нажатие
 
@@ -27,9 +27,9 @@
 
 | Задача | API и граница ответственности |
 | --- | --- |
-| Подготовить пакет | [nativeWidgetTarget](/sdk/api/std/system/extensions/platform/#item-nativeWidgetTarget) формирует описание цели. Установку, подпись и запуск обеспечивает хост. |
-| Передать данные | [appGroupStore](/sdk/api/std/system/extensions/host/#item-appGroupStore) моделирует обмен в памяти. Для установленного приложения используйте `nativeAppGroupWrite` и `nativeAppGroupRead`. |
-| Обновить виджет Apple | [nativeWidgetReload](/sdk/api/std/system/extensions/platform/#item-nativeWidgetReload) отправляет уведомление Darwin. Обработчик на стороне расширения должен запросить обновление. |
-| Собрать строки Android | [remoteViewsDocument](/sdk/api/std/system/extensions/host/#item-remoteViewsDocument) создаёт XML с текстовыми строками. Для публикации подключите провайдер приложения. |
+| Подготовить пакет | [nativeWidgetTarget](/sdk/std/system/extensions/platform/#item-nativeWidgetTarget) формирует описание цели. Установку, подпись и запуск обеспечивает хост. |
+| Передать данные | [appGroupStore](/sdk/std/system/extensions/host/#item-appGroupStore) моделирует обмен в памяти. Для установленного приложения используйте `nativeAppGroupWrite` и `nativeAppGroupRead`. |
+| Обновить виджет Apple | [nativeWidgetReload](/sdk/std/system/extensions/platform/#item-nativeWidgetReload) отправляет уведомление Darwin. Обработчик на стороне расширения должен запросить обновление. |
+| Собрать строки Android | [remoteViewsDocument](/sdk/std/system/extensions/host/#item-remoteViewsDocument) создаёт XML с текстовыми строками. Для публикации подключите провайдер приложения. |
 
-Вызов `close()` завершает локальный сеанс. Для новой сессии создайте другой экземпляр. Проверьте [возможности хоста](/sdk/api/std/system/extensions/host/#item-extensionHostSupport) до выбора способа установки.
+Вызов `close()` завершает локальный сеанс. Для новой сессии создайте другой экземпляр. Проверьте [возможности хоста](/sdk/std/system/extensions/host/#item-extensionHostSupport) до выбора способа установки.

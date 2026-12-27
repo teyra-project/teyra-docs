@@ -14,15 +14,15 @@ Save the first file as `tests/prices-test.te`. The price and discount are intege
 
 <<< @/../examples/prices-test.te{te}
 
-The [`expect`](/en/sdk/api/std/testing/#item-expect) call takes the result of `discounted` and creates an `Expectation<int>`. Its [`toBe`](/en/sdk/api/std/testing/#item-Expectation.toBe) method compares that value with `1000`. This pins down one specific calculation. For a calendar, it helps to check a single rule over many inputs, including dates before 1970.
+The [`expect`](/en/sdk/std/testing/#item-expect) call takes the result of `discounted` and creates an `Expectation<int>`. Its [`toBe`](/en/sdk/std/testing/#item-Expectation.toBe) method compares that value with `1000`. This pins down one specific calculation. For a calendar, it helps to check a single rule over many inputs, including dates before 1970.
 
 Save the next file as `tests/calendar-property-test.te`. Converting a day number to a date and back should return the original number.
 
 <<< @/../examples/calendar-property-test.te{te}
 
-1. [`intGen`](/en/sdk/api/std/testing/property/#item-intGen) returns a `Result<Gen<int>, string>`. The `?` operator extracts the generator. Its range includes both `-50000` and `50000`.
+1. [`intGen`](/en/sdk/std/testing/property/#item-intGen) returns a `Result<Gen<int>, string>`. The `?` operator extracts the generator. Its range includes both `-50000` and `50000`.
 2. The function `roundTrip` takes an `&int` and returns a `bool`. A failed date conversion returns `false`. The success arm compares two `i64` values.
-3. [`property<int>`](/en/sdk/api/std/testing/property/#item-property) pairs the predicate with a function to print a failing input. [`expectProperty`](/en/sdk/api/std/testing/property/#item-expectProperty) runs up to `128` iterations with `seed = 47`. The report counts this as one check in one test.
+3. [`property<int>`](/en/sdk/std/testing/property/#item-property) pairs the predicate with a function to print a failing input. [`expectProperty`](/en/sdk/std/testing/property/#item-expectProperty) runs up to `128` iterations with `seed = 47`. The report counts this as one check in one test.
 
 ## Run both tests and select one
 
@@ -86,7 +86,7 @@ On `main` with the coverage merge fix, run the two files together.
 teyra test tests --coverage --jobs 1 --coverage-report suite-coverage.json
 ~~~
 
-Both files should appear in `suite-coverage.json`. For each one, compare `line_hits`, `line_total`, `branch_hits` and `branch_total` with its individual report. To read a report in Teyra, use [`loadCoverageReport`](/en/sdk/api/std/testing/coverage/#item-loadCoverageReport).
+Both files should appear in `suite-coverage.json`. For each one, compare `line_hits`, `line_total`, `branch_hits` and `branch_total` with its individual report. To read a report in Teyra, use [`loadCoverageReport`](/en/sdk/std/testing/coverage/#item-loadCoverageReport).
 
 ::: warning Preview 6
 In `v0.106.0-preview.6` both tests pass, but merging this pair of files exits with status `1` and the message `coverage dump branch metadata changed between children`. Use the two separate calls above.
@@ -188,9 +188,9 @@ For completion and go-to-definition, an editor launches `teyra lsp --stdio`. The
 
 | Risk | Tool |
 | --- | --- |
-| Exported JSON changed shape | [Snapshots](/en/sdk/api/std/testing/snapshot/#item-expectJsonSnapshot) with sorted keys. Enable updates to create a baseline, then return to comparison mode |
-| A handler parsed a URL incorrectly | An [in-memory request](/en/sdk/api/std/testing/http/#item-mockRequest) and [app dispatch](/en/sdk/api/std/testing/http/#item-dispatchMockApp) |
-| A large array gained an extra copy | An [array clone guard](/en/sdk/api/std/testing/#item-beginNoArrayClones) with `--memory-check`. Assert the result after the measurement because `expect` itself calls `clone` |
+| Exported JSON changed shape | [Snapshots](/en/sdk/std/testing/snapshot/#item-expectJsonSnapshot) with sorted keys. Enable updates to create a baseline, then return to comparison mode |
+| A handler parsed a URL incorrectly | An [in-memory request](/en/sdk/std/testing/http/#item-mockRequest) and [app dispatch](/en/sdk/std/testing/http/#item-dispatchMockApp) |
+| A large array gained an extra copy | An [array clone guard](/en/sdk/std/testing/#item-beginNoArrayClones) with `--memory-check`. Assert the result after the measurement because `expect` itself calls `clone` |
 | An error left a partial state change | [Rollback and notification assertions](/en/sdk/state/reactivity/) |
 
-[Assertions](/en/sdk/api/std/testing/) · [Generators](/en/sdk/api/std/testing/property/) · [Coverage](/en/sdk/api/std/testing/coverage/)
+[Assertions](/en/sdk/std/testing/) · [Generators](/en/sdk/std/testing/property/) · [Coverage](/en/sdk/std/testing/coverage/)

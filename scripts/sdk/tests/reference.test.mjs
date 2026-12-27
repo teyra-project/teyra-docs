@@ -35,7 +35,7 @@ test('overloads keep different anchors and arity', () => {
   assert.notEqual(variantId(a.m, a.i, a.v), variantId(b.m, b.i, b.v));
   assert.match(a.plan.code, /split\(text, separator\);$/);
   assert.match(b.plan.code, /split\(text, separator, limit\);$/);
-  assert.match(apiHref('ru', 'std', 'text'), /\/sdk\/api\/std\/text\/$/);
+  assert.match(apiHref('ru', 'std', 'text'), /\/sdk\/std\/text\/$/);
 });
 
 test('ownership, static constructors, references and mutating calls', () => {

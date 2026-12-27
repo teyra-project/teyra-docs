@@ -1,6 +1,6 @@
 # Согласование соединения
 
-Перед отправкой медиа устройства обмениваются предложением (Offer), ответом (Answer) и сетевыми адресами для ICE. Для этого нужен канал связи между участниками. В простом приложении он уже есть, например [WebSocket](/sdk/network/websocket/). Для транспорта с POST и SSE у SDK есть [готовые функции](/sdk/api/std/webrtc/signaling/).
+Перед отправкой медиа устройства обмениваются предложением (Offer), ответом (Answer) и сетевыми адресами для ICE. Для этого нужен канал связи между участниками. В простом приложении он уже есть, например [WebSocket](/sdk/network/websocket/). Для транспорта с POST и SSE у SDK есть [готовые функции](/sdk/std/webrtc/signaling/).
 
 ## Удалить дубликаты
 
@@ -14,15 +14,15 @@
 
 | Задача | Модуль |
 | --- | --- |
-| Кодировать сообщения и проверять повторы в своём протоколе | [`std/webrtc/signaling`](/sdk/api/std/webrtc/signaling/) |
-| Разбирать встречные предложения, смену сети и истечение доступа | [`std/webrtc/signaling_session`](/sdk/api/std/webrtc/signaling_session/) |
-| Открыть нативный канал данных или дорожку | [`std/rtc/session`](/sdk/api/std/rtc/session/) |
+| Кодировать сообщения и проверять повторы в своём протоколе | [`std/webrtc/signaling`](/sdk/std/webrtc/signaling/) |
+| Разбирать встречные предложения, смену сети и истечение доступа | [`std/webrtc/signaling_session`](/sdk/std/webrtc/signaling_session/) |
+| Открыть нативный канал данных или дорожку | [`std/rtc/session`](/sdk/std/rtc/session/) |
 
 `RtcSignalSession` управляет переговорами в потоке владельца. Если оба участника прислали предложение одновременно, `Caller` сохраняет своё, а `Callee` принимает входящее. При обработке ответа сопоставляйте поколение предложения. После смены сети держите отдельный номер транспорта. В профиле `RelayOnly` срок действия TURN проверяется в **секундах**.
 
 ## Открыть канал данных
 
-Встроенный путь [`RtcSession`](/sdk/api/std/rtc/session/#item-RtcSession) использует [libdatachannel](/sdk/api/std/rtc/libdatachannel/). Проверьте наличие движка на [выбранной платформе](/sdk/api/std/rtc/native_artifact/). Таблица [доступных профилей](/sdk/api/std/webrtc/engine/matrix/) описывает состав SDK.
+Встроенный путь [`RtcSession`](/sdk/std/rtc/session/#item-RtcSession) использует [libdatachannel](/sdk/std/rtc/libdatachannel/). Проверьте наличие движка на [выбранной платформе](/sdk/std/rtc/native_artifact/). Таблица [доступных профилей](/sdk/std/webrtc/engine/matrix/) описывает состав SDK.
 
 1. Создайте стороны `Offerer` и `Answerer` с одинаковым идентификатором сеанса. На первой создайте канал и вызовите `beginOffer`.
 2. Обрабатывайте `poll` в потоке владельца до `gatheringComplete`. Передайте результат `takeOffer` второй стороне через свой канал связи.

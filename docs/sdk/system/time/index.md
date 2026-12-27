@@ -14,12 +14,12 @@
 
 <<< @/../examples/time-boundaries-test.te{te}
 
-* В нормализованной `Duration` доля секунды всегда неотрицательна. Чтобы получить интервал со знаком одним числом, читайте [totalNanoseconds](/sdk/api/std/time/#item-Duration.totalNanoseconds).
-* [addMonths](/sdk/api/std/time/#item-PlainDate.addMonths) ограничивает день последним днём целевого месяца. Для правила «всегда 31-го, если можно» вычисляйте очередную дату от исходной. При последовательном прибавлении месяца к 29 февраля получится 29 марта.
-* `Instant.equals` сравнивает моменты. `ZonedDateTime.equals` дополнительно сравнивает имена поясов. Чтобы сохранить числовое смещение из файла, используйте [OffsetDateTime](/sdk/api/std/time/format/#item-OffsetDateTime).
+* В нормализованной `Duration` доля секунды всегда неотрицательна. Чтобы получить интервал со знаком одним числом, читайте [totalNanoseconds](/sdk/std/time/#item-Duration.totalNanoseconds).
+* [addMonths](/sdk/std/time/#item-PlainDate.addMonths) ограничивает день последним днём целевого месяца. Для правила «всегда 31-го, если можно» вычисляйте очередную дату от исходной. При последовательном прибавлении месяца к 29 февраля получится 29 марта.
+* `Instant.equals` сравнивает моменты. `ZonedDateTime.equals` дополнительно сравнивает имена поясов. Чтобы сохранить числовое смещение из файла, используйте [OffsetDateTime](/sdk/std/time/format/#item-OffsetDateTime).
 
 ## Когда часы переводят
 
-Для местной встречи сохраните дату, время и идентификатор пояса. При создании [ZonedDateTime.fromLocal](/sdk/api/std/time/#item-ZonedDateTime.fromLocal) задайте `Disambiguation.Reject`, если пользователь должен уточнить время в пропущенном или повторённом интервале. Если встреча уже состоялась, зафиксируйте `instant()`. Для отображения гостю в другом городе используйте `withZone`.
+Для местной встречи сохраните дату, время и идентификатор пояса. При создании [ZonedDateTime.fromLocal](/sdk/std/time/#item-ZonedDateTime.fromLocal) задайте `Disambiguation.Reject`, если пользователь должен уточнить время в пропущенном или повторённом интервале. Если встреча уже состоялась, зафиксируйте `instant()`. Для отображения гостю в другом городе используйте `withZone`.
 
-[Правила TZif](/sdk/api/std/time/tz/) · [Локаль и форматирование](/sdk/system/localization/) · [Весь std/time](/sdk/api/std/time/)
+[Правила TZif](/sdk/std/time/tz/) · [Локаль и форматирование](/sdk/system/localization/) · [Весь std/time](/sdk/std/time/)

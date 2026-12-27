@@ -21,7 +21,7 @@ Create `orm-lookup-test.te` next to the first file and run `teyra test orm-looku
 3. `materializeCheckedSqliteRow` checks values against the projection. `decodeCheckedEntity<Note>` needs each public field of a single entity exactly once. For partial projections, read individual columns from the checked row.
 4. `Ok(null)` means the record is absent. Query and decoding failures propagate as `Err`. The `must` helper stops the test on failure.
 
-For joins, add a relation to the catalog and start with `checkedOrmQuery`. When loading children for many parents, consider [batch loading](/en/sdk/api/std/orm/provider_profiles/#item-planTypedRelationBatch) to avoid a query per parent.
+For joins, add a relation to the catalog and start with `checkedOrmQuery`. When loading children for many parents, consider [batch loading](/en/sdk/std/orm/provider_profiles/#item-planTypedRelationBatch) to avoid a query per parent.
 
 ## Create the table once
 
@@ -31,4 +31,4 @@ Save `orm-migration-test.te` beside `orm.te`. The test migrates an empty databas
 
 This test derives its checksum from a known plan. Before changing a real database, review `statementAt(i)`, `issueAt(i)` and `manifest()`, store the approved `checksum()` separately and supply it when applying the plan. Give a new change its own ID. If `executable()` returns `false`, review the issues and plan any necessary data movement manually.
 
-[Metadata](/en/sdk/api/std/orm/checked_metadata/) · [Catalog](/en/sdk/api/std/orm/checked_adapter/) · [Typed queries](/en/sdk/api/std/orm/provider_profiles/) · [Decoding](/en/sdk/api/std/orm/entity_decode/) · [Migration review](/en/sdk/api/std/orm/migration_review/) · [Drivers](/en/sdk/network/database/)
+[Metadata](/en/sdk/std/orm/checked_metadata/) · [Catalog](/en/sdk/std/orm/checked_adapter/) · [Typed queries](/en/sdk/std/orm/provider_profiles/) · [Decoding](/en/sdk/std/orm/entity_decode/) · [Migration review](/en/sdk/std/orm/migration_review/) · [Drivers](/en/sdk/network/database/)

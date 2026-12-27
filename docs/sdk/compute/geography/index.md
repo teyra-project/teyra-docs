@@ -4,7 +4,7 @@
 
 ## Сначала долгота, потом широта
 
-[`position`](/sdk/api/std/geo/#item-position) принимает долготу от −180 до 180 и широту от −90 до 90 градусов. `positionWithAltitude` добавляет высоту. Пример использует условный прямоугольник с отверстием и отдельно показывает упрощение линии маршрута.
+[`position`](/sdk/std/geo/#item-position) принимает долготу от −180 до 180 и широту от −90 до 90 градусов. `positionWithAltitude` добавляет высоту. Пример использует условный прямоугольник с отверстием и отдельно показывает упрощение линии маршрута.
 
 <<< @/../examples/geo-fence-test.te{te}
 
@@ -17,11 +17,11 @@
 
 | Что прислал источник | Чем читать |
 | --- | --- |
-| Только геометрию | [`parseGeometry`](/sdk/api/std/geo/#item-parseGeometry) |
-| Геометрию с описанием места | [`parseFeature`](/sdk/api/std/geo/#item-parseFeature) |
-| Набор объектов | [`parseFeatureCollection`](/sdk/api/std/geo/#item-parseFeatureCollection) |
-| Один из этих трёх вариантов | [`parse`](/sdk/api/std/geo/#item-parse) |
+| Только геометрию | [`parseGeometry`](/sdk/std/geo/#item-parseGeometry) |
+| Геометрию с описанием места | [`parseFeature`](/sdk/std/geo/#item-parseFeature) |
+| Набор объектов | [`parseFeatureCollection`](/sdk/std/geo/#item-parseFeatureCollection) |
+| Один из этих трёх вариантов | [`parse`](/sdk/std/geo/#item-parse) |
 
-Для внешних данных используйте варианты `Bounded` с [`GeoJsonLimits`](/sdk/api/std/geo/#item-GeoJsonLimits). Ограничивайте исходный текст, число координат и объём свойств. Проверяйте замыкание колец при ручном построении.
+Для внешних данных используйте варианты `Bounded` с [`GeoJsonLimits`](/sdk/std/geo/#item-GeoJsonLimits). Ограничивайте исходный текст, число координат и объём свойств. Проверяйте замыкание колец при ручном построении.
 
 Модуль работает с точками, линиями и полигонами, включая их варианты `Multi`. Проверки принадлежности выполняются на плоскости. `GeometryCollection` и прямоугольники, пересекающие антимеридиан с разворотом диапазона долгот, не поддерживаются.
