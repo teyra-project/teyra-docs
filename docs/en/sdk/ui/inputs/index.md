@@ -46,6 +46,14 @@ A user can pause after typing `12.`. Parsing a fractional part requires digits a
 
 A step of 2 from 9 would reach 11. The control stops at 10 and another `stepUp()` returns `Err`. Stepping down starts at the current value and gives 8. Typing 12 by hand when the maximum is 10 makes both steps unavailable. Keep the draft and explain the accepted range.
 
+### Decimal steps
+
+On `main` you can adjust the gain by 0.1 per press. Test the text as well as the number. An editor showing `0.30000000000000004` would be hard to use even if the calculation were close enough.
+
+<<< @/../examples/main/decimal-input-test.te{te}
+
+Stepping preserves up to nine decimal places. If a press would require rounding the step itself, that button is disabled. Calling the method returns `Err` and leaves the text unchanged. A person editing the field can still type a partial value such as `1.`. Preserve that draft until they finish typing.
+
 On Preview 6, `stepUp()` from `0.2` with a step of `0.1` returns `Err` while formatting the result. For tenths, you can store an integer count of tenths and convert to display units when presenting it.
 
 ## Preserve selection and in-progress input

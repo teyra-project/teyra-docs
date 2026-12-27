@@ -41,6 +41,16 @@ Validate the settings first. `COM4` and `desk-panel` are example names. This tes
 
 Serial plans accept 300–4,000,000 baud, 5–8 data bits, 1 or 2 stop bits and parity of `none`, `even` or `odd`. Individual drivers may support fewer combinations. An HID output report requires an ID from 0 to 255 and 1–4096 bytes of data.
 
+## Broadcast a BLE beacon on Windows
+
+A beacon can carry a format version and a sequence number in two bytes. Manufacturer-specific data needs a company identifier assigned to your organization. Pass it separately from the payload. [Windows reserves the local name sections](https://learn.microsoft.com/en-us/uwp/api/windows.devices.bluetooth.advertisement.bluetoothleadvertisementpublisher?view=winrt-26100) for the system, so on `main` publishing a name with `windowsBleAdvertisementPublisherStart` returns `Err`.
+
+<<< @/../examples/main/windows-ble-test.te{te}
+
+The test uses deliberately invalid IDs and leaves the radio off. To transmit, run `startBeacon` with your own ID on a thread where [WinRT is initialized](/sdk/api/std/interop/winrt/#item-roInitialize). The [publisher](/sdk/api/std/system/nearby/windows/#item-windowsBleManufacturerStart) accepts 1–27 payload bytes. While the radio is pending, `active()` returns `false`. The task loop stops this beacon after three seconds. If the screen closes earlier, call `close()` before leaving WinRT. Repeated calls are safe.
+
+To exchange data with a known device over [GATT](/sdk/api/std/system/nearby/windows/#item-windowsGattOpen), supply its 48-bit address and full service and characteristic UUIDs. On `main` the timeout of 100–60,000 ms applies separately to device lookup, each read and each write. The `transferred()` counter increases only on successful transfers. Subscriptions require a host event handler.
+
 ## Open a device
 
 | Target | Starting points |

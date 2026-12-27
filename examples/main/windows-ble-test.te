@@ -1,0 +1,17 @@
+import {
+    WindowsBleAdvertisement,
+    windowsBleAdvertisementPublisherStart,
+    windowsBleManufacturerStart
+} from "std/system/nearby/windows";
+import { expect } from "std/testing";
+
+fn startBeacon(companyId: int, sequence: u8): Result<WindowsBleAdvertisement, string> {
+    const payload = [u8(1), sequence];
+    return windowsBleManufacturerStart(companyId, &payload, 3000);
+}
+
+test "a beacon needs a 16-bit company ID and a supported data section" {
+    expect(startBeacon(-1, u8(42))).toBeErr();
+    expect(startBeacon(65536, u8(42))).toBeErr();
+    expect(windowsBleAdvertisementPublisherStart("Demo", 3000)).toBeErr();
+}

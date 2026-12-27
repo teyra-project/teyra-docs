@@ -1,0 +1,25 @@
+import { clone } from "std/memory";
+import { store } from "std/reactivity";
+import { expect } from "std/testing";
+import { TextEditor } from "std/ui/input";
+import { NumberInput } from "std/ui/kit/controls";
+
+test "keep the displayed gain and the parsed value in sync" {
+    const gain = store(TextEditor.make("0.2"));
+    const input = new NumberInput {
+        key: 40,
+        label: "Gain",
+        model: clone(gain),
+        min: 0.0,
+        max: 1.0,
+        step: 0.1
+    };
+
+    input.stepUp()?;
+    const draft = gain.get();
+    expect(draft.text()).toBe("0.3");
+    expect(input.parsedValue()?).toBe(0.3);
+
+    input.stepDown()?;
+    expect(input.parsedValue()?).toBe(0.2);
+}
