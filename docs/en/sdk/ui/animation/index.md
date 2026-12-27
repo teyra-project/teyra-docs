@@ -8,9 +8,25 @@
 
 ## Control motion
 
-Use the same tag only for the pair you want to match. The boundary `id` identifies the current state. Use `scope` for independent regions. For custom tuning, use `SharedTransitionStyle`. The `std/ui/animation/math` and `std/ui/animation/composition` modules provide springs and composition.
+The example uses three identifiers with different jobs.
 
-Test reduced motion, interrupted animations, and repeated transitions on the target host.
+| Property | What happens when the preview expands |
+| --- | --- |
+| `SharedTransitionBoundary.id` | Changes from `"preview"` to `"detail"`. The host sees two states of the same region. |
+| `SharedTransitionBoundary.scope` | Stays the same. Give independent galleries distinct stable strings. |
+| `SharedElement.tag` | Stays `"photo-1"`. One photo in each state should carry this tag. |
+
+[`UiMotion`](/en/sdk/api/std/ui/#item-UiMotion) uses `id` differently. Keep it stable to animate the same node. Supply `enter` and `exit` for appearance and removal. Set `initial={true}` to animate an entrance on the first frame. Change the `revision` string to replay the `change` effect when content changes.
+
+On Preview, `ThemeMotion.reduced` defaults to `false`. On `main` a new theme reads the host preference. Check that the new content is visible and usable right away with animations disabled.
+
+## Draw attention to a count change
+
+**On `main`.** Call `badge` with the current unread count as a string. Going from `"2"` to `"3"` changes `revision`. Rendering `"3"` again keeps the same revision.
+
+<<< @/../examples/main/ui-lesson-motion-test.te{te}
+
+[`sequence`](/en/sdk/api/std/ui/animation/effects/#item-sequence) plays two linear segments in order. The total duration is 80 + 120 = 200 ms. [`sampleEffect`](/en/sdk/api/std/ui/animation/effects/#item-sampleEffect) accepts a fraction of that duration from 0 to 1. At 0.2, 40 ms have passed, halfway through the growth. At 0.4 the scale reaches 1.25. The test checks the calculation and node construction. Test repeated changes and the system motion preference in a window.
 
 ## Express button feedback in a style
 

@@ -12,9 +12,25 @@ Place children directly inside a component such as `<Column>…</Column>`. Write
 
 Use stable, unique `key` values for interactive nodes. Use a record's identity in lists so focus and events follow the record. [Input](/en/sdk/ui/inputs/) and [dialogs](/en/sdk/ui/dialogs/) demonstrate interactive children.
 
+## Give each bookmark its own state
+
+Two Save buttons share behavior and keep separate values. Call `bookmark(key)` once per record. The returned `fn(): Node` retains its own `Store<bool>`. Call that function each time you need to rebuild the button.
+
+<<< @/../examples/ui-lesson-state-test.te{te}
+
+Save the example as `ui-lesson-state-test.te` and run `teyra test ui-lesson-state-test.te`. [`dispatch`](/en/sdk/api/std/ui/#item-dispatch) looks up an action by its `u64` key. Valid keys range from 1 through 2⁶³ − 1. Here `12` changes only the second bookmark. Calling `first()` and `second()` reads the stores again, so the test can check both captions without a window.
+
+| What happened | Result of `dispatch` |
+| --- | --- |
+| The handler ran | `Ok(true)`. Check the outcome in the model. |
+| No action for this key | `Ok(false)`. |
+| Two buttons have the requested key | `Err` before either handler runs. |
+
+Moving `store(false)` inside the returned function would reset the bookmark on each call. A single module-level store would give both buttons in the same [scope](/en/sdk/state/scopes/) a shared value. For a sortable list keep the functions by record ID.
+
 ## Pass props and reveal details on click
 
-**On main.** `Heading` takes typed props and gives `size` a default in its parameter list. `Card` reads the same store in the button label and a conditional child.
+**On `main`.** `Heading` takes typed props and gives `size` a default in its parameter list. `Card` reads the same store in the button label and a conditional child.
 
 <<< @/../examples/main/jsx-card-test.te{te}
 

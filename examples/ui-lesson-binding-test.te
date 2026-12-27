@@ -1,0 +1,27 @@
+import { createField, FieldOptions } from "std/forms";
+import { createScope, scoped, store } from "std/reactivity";
+import { expect } from "std/testing";
+import { bindTextField } from "std/ui/forms";
+import { TextEditor } from "std/ui/input";
+
+test "a name field receives committed edits and resets its editor" {
+    const scope = createScope();
+    const name = createField("Ana", new FieldOptions<string> {});
+    const model = store(TextEditor.make(""));
+    const binding = bindTextField(&name, &model, &scope)?;
+    const input = binding.input(5, "Name", null);
+    expect(scoped(&scope, () => input.model.get().text())).toBe("Ana");
+    scoped(&scope, () => model.update(editor => {
+        editor.preedit("!");
+    }))?;
+    expect(scoped(&scope, () => name.state.get())).toBe("Ana");
+    scoped(&scope, () => model.update(editor => {
+        editor.commit("!");
+    }))?;
+    expect(scoped(&scope, () => name.state.get())).toBe("Ana!");
+    binding.reset()?;
+    expect(scoped(&scope, () => input.model.get().text())).toBe("Ana");
+    expect(binding.close()).toBeTrue();
+    expect(binding.close()).toBeFalse();
+    scope.dispose()?;
+}

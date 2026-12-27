@@ -4,17 +4,17 @@ ComponentStyle.resolve | Подбирает правила из текущей �
 StyleValues.number | Читает число из подходящего правила с наивысшим приоритетом. При отсутствии правила берёт запасное значение или ноль. | Reads the highest-priority applicable numeric rule, defaulting to the supplied fallback or zero.
 StyleValues.color | Читает цвет как `u32`. При выходе за диапазон возвращает запасной цвет. | Reads a color as `u32` and uses the fallback for out-of-range values.
 StyleValues.flag | Получает логический флаг стиля для текущего состояния. По умолчанию выключен. | Reads a style switch for the current state. Defaults to off.
-UiMotion.render | Добавляет слой движения к дочернему дереву с учётом настройки уменьшенного движения. | Adds a motion layer to a subtree, respecting the reduced motion preference.
+UiMotion.render | Оборачивает узел эффектами входа и выхода. Сохраняйте `id`, а для повтора `change` меняйте строку `revision`. Для входа на первом кадре включите `initial`. | Wraps a node in enter and exit effects. Keep `id` stable and vary the `revision` string to replay `change`. Set `initial` for a first-frame entrance.
 inputRegion | Регистрирует у хоста поле ввода, его текст, границы и положение каретки. | Registers an input’s text, bounds and caret position with the host.
 inputFocused | Проверяет, владеет ли поле с этим ключом фокусом ввода. | Checks whether the field with this key owns input focus.
 UiTouchPan.begin | Запоминает начальную точку касания до выбора оси прокрутки. | Records the initial touch before choosing a scrolling axis.
 UiTouchPan.active | Показывает, выбрал ли жест ось после преодоления порога движения. | Reports whether movement has crossed the threshold and locked an axis.
 UiTouchPan.tap | Распознаёт нажатие, пока смещение меньше шести единиц и жест не захватил ось. | Recognizes a tap below six units of displacement before an axis is locked.
-UiTouchPan.drag | При смещении от шести единиц фиксирует ведущую ось и возвращает приращение вдоль неё. | Locks to the dominant axis at six units and returns incremental movement along it.
-ThemeProvider.render | Строит дочернее дерево с заданной темой и возвращает прежний контекст после вызова. | Builds the child tree under the supplied theme and restores the previous context afterward.
+UiTouchPan.drag | При смещении от начала на 6 пунктов выбирает ведущую ось, при равенстве — вертикальную. Первая дельта отсчитывается от начала, следующие — от предыдущей точки. | Locks to the dominant axis at a distance of 6 points from the start, choosing vertical on ties. The first delta is from the start, later ones from the previous point.
+ThemeProvider.render | Выполняет `children` с переданной темой целиком, затем восстанавливает прежнюю. Чтобы унаследовать часть родительской темы, заранее примените `themeWith`. | Runs `children` under the complete supplied theme, then restores the previous one. Apply `themeWith` first to retain parts of the parent theme.
 withUiColors | Временно подменяет цвета в копии текущей темы, сохраняя типографику и раскладку. | Temporarily overrides colors in a copy of the theme, keeping typography and layout.
-withUiTextScale | Применяет локальный множитель размера текста при создании элементов. Вне диапазона 0,5–4 берёт единицу. | Applies a local text multiplier while building widgets. Values outside 0.5 to 4 fall back to one.
-uiTextSize | Умножает базовый размер надписи на масштаб темы и локальный коэффициент текста. | Applies theme and local text scales to the base size of a custom label.
+withUiTextScale | На время вызова заменяет локальный масштаб текста. Коэффициент от 0,5 до 4 умножается на масштаб темы. За пределами диапазона используется 1. | Replaces the local text scale during the callback. Values from 0.5 to 4 multiply the theme scale. Out-of-range values default to 1.
+uiTextSize | Применяет масштаб темы и локальный множитель для собственного рисования. В JSX передавайте в `Text.size` базовый размер, чтобы не удвоить масштабирование. | Applies theme and local scales for custom drawing. Pass the base size to `Text.size` in JSX to avoid scaling twice.
 window | Открывает окно с обработчиком событий для собственного цикла рисования. | Opens a window with an event callback for custom drawing.
 clear | Заливает поверхность текущего кадра одним цветом перед отрисовкой содержимого. | Fills the frame surface with one color before painting content.
 rect | Рисует заполненный прямоугольник, ограничивая радиус половиной меньшей стороны. | Draws a filled rectangle, capping the radius at half its shorter side.
@@ -25,9 +25,9 @@ buttonRegion | Регистрирует прямоугольную област�
 buttonFocused | Проверяет фокус кнопки для отрисовки видимой рамки фокуса. | Checks a button’s focus to draw its keyboard focus ring.
 requestRedraw | Просит хост запланировать перерисовку, например после изменения данных вне дерева. | Asks the host for a redraw after an external change.
 paint | Рисует дерево от начальной точки в заданной ширине и возвращает занятую высоту. | Paints a tree at an origin with a width constraint and returns its height.
-dispatch | Ищет действие с заданным ключом в дереве и сообщает, удалось ли его обработать. | Looks up an action by key in a tree and reports whether it was handled.
+dispatch | Вызывает действие по ключу без окна. Возвращает `Ok(true)` при вызове, `Ok(false)` при отсутствии действия и `Err` при недопустимом или повторном ключе цели. | Invokes an action by key without a window. Returns `Ok(true)` when called, `Ok(false)` when no action exists and `Err` for an invalid or duplicate target key.
 mount | Открывает окно и связывает его с функцией, строящей дерево `Node`. | Opens a window backed by a view function returning a `Node` tree.
-styleFlags | Упаковывает шрифт, начертание, вес, межбуквенный интервал и высоту строки для измерения и рисования текста. | Packs font, decoration, weight, letter spacing and line height for text measurement and drawing.
+styleFlags | Кодирует шрифт и начертание для измерения и рисования. В перегрузке из семи аргументов задавайте межбуквенный интервал и высоту строки в пунктах после масштабирования. | Packs font and style for measuring and drawing. In the seven-argument overload supply letter spacing and line height in points after scaling.
 clip | Ограничивает последующее рисование прямоугольником. Для симметричного снятия ограничения используйте `withClip`. | Restricts subsequent drawing to a rectangle. Use `withClip` for balanced cleanup.
 unclip | Снимает последнее ограничение рисования, восстанавливая предыдущую область. | Removes the last clip, restoring the previous drawing region.
 withClip | Рисует внутри прямоугольника и снимает ограничение при выходе, включая возврат ошибки. | Runs a draw operation inside a rectangle and pops the clip even on an error result.
@@ -57,25 +57,25 @@ radioGroupRegion | Публикует описание группы перекл
 radioOptionRegion | Регистрирует отдельный вариант выбора под ключом его группы переключателей. | Registers an individual radio option under its group key.
 
 [std/ui]
-Text.render | Строит текстовый узел с учётом настроек типографики и стиля. | Builds a text node using typography and style settings.
-Button.render | Создаёт узел кнопки с подписью и действием для указанного ключа. | Creates a button node with a label and action for its key.
-TextInput.render | Создаёт узел ввода с моделью редактора и параметрами поля. | Builds an input node with its editor model and field settings.
+Text.render | Строит надпись с базовым размером `typography.body`. Размер заголовка задайте явно. При `maxLines = 0` число строк не ограничено. | Builds a label using `typography.body` as its base size. Set a heading size explicitly. `maxLines = 0` leaves the line count unlimited.
+Button.render | Создаёт кнопку с действием `onClick`. Для размера надписи выбирает первое заданное из `button.size`, `typography.label` и `typography.body`, если размер не указан явно. | Builds a button with an `onClick` action. An omitted label size falls back through `button.size`, `typography.label` and `typography.body`.
+TextInput.render | Создаёт поле ввода. Сохраняйте ключ и `Store<TextEditor>` между построениями, чтобы не потерять выделение и незавершённый ввод. | Builds a text field. Reuse its key and `Store<TextEditor>` between builds to preserve selection and input in progress.
 Column.render | Собирает дочерние узлы в вертикальный контейнер с отступами и выравниванием. | Arranges children in a vertical container with spacing and alignment.
 Row.render | Собирает дочерние узлы в горизонтальный контейнер с заданным распределением места. | Arranges children in a horizontal container with the specified space distribution.
 RichText.render | Создаёт единый текстовый узел из фрагментов с индивидуальным оформлением. | Builds a single text node from individually styled spans.
 Icon.render | Помещает векторную иконку в дерево интерфейса. | Places a vector icon in the UI tree.
-Scroll.render | Создаёт прокручиваемую область с заданной осью и дочерним содержимым. | Builds a scrollable viewport with a chosen axis and child content.
+Scroll.render | Создаёт область прокрутки. Для ручного управления по вертикали передавайте `offsetY` в пунктах и сохраняйте новое значение из `onScroll`. Для остальных осей оставьте `offsetY` равным `null`. | Builds a scroll viewport. To control vertical scrolling supply `offsetY` in points and save updates from `onScroll`. Leave `offsetY` at `null` for other axes.
 Custom.render | Добавляет в дерево элемент с собственными операциями рисования и обработки ввода. | Adds a custom drawing and input surface to the tree.
 Custom.setDisclosureAccessibility | Раскрывает для средств доступности роль переключателя раскрытия и состояние секции. | Exposes a disclosure control and its expanded state to accessibility services.
 Custom.setLinkAccessibility | Назначает собственному элементу роль ссылки и передаёт признак недоступности. | Marks a custom control as a link and records its disabled state.
 Custom.setMenuItemAccessibility | Помечает собственный узел как пункт меню с признаком доступности действия. | Marks a custom node as a menu item and exposes whether it can be activated.
-Checkbox.render | Создаёт узел флажка с подписью и текущей отметкой. | Builds a checkbox node with its label and checked state.
+Checkbox.render | Строит флажок с текущим `checked`. Передайте новое значение из `onChange` обратно модели. При `disabled` или `readOnly` флажок не переключается. | Builds a checkbox with the current `checked` value. Write the Boolean from `onChange` back to the model. The checkbox ignores toggles while `disabled` or `readOnly`.
 Popup.render | Превращает конфигурацию всплывающего содержимого в узел дерева. | Turns a popup configuration into a node in the UI tree.
 Dialog.render | Создаёт узел диалога, применяя оформление панели и содержимого. | Builds a dialog node with panel and content styling.
-Tabs.render | Строит переключатель вкладок с выделенным пунктом и обработчиком выбора. | Builds a tab strip with a highlighted item and selection handler.
-Slider.render | Создаёт ползунок для изменения значения в заданном диапазоне. | Builds a slider for adjusting a value within a range.
+Tabs.render | Строит вкладки с ключами `key + index`. Обработчик `onSelect` получает индекс с нуля. Передайте выбранный индекс обратно в `selected`. | Builds tabs with keys `key + index`. The `onSelect` handler receives a zero-based index. Feed the chosen index back through `selected`.
+Slider.render | Строит ползунок в диапазоне `min`–`max`, по умолчанию от 0 до 1. Положительный `step` задаёт шаг. При перетаскивании обновляйте значение через `onChange`, подтверждайте его через `onCommit`. | Builds a slider from `min` to `max`, defaulting to 0 through 1. A positive `step` sets the increment. Use `onChange` for drag updates and `onCommit` for the final value.
 requestFocus | Запрашивает клавиатурный фокус для элемента с заданным ключом. | Requests keyboard focus for a control identified by key.
-TextInput.displayText | Возвращает видимое представление значения редактора с учётом параметров отображения поля. | Reads the visible form of the editor value using the field’s display settings.
+TextInput.displayText | Читает текст с незавершённым вводом. В режиме `Password` возвращает маску. Для отправки возьмите подтверждённое значение из `TextEditor.text()`. | Reads text including composition in progress. Returns a mask in `Password` mode. Use `TextEditor.text()` for the committed value to submit.
 TextInput.handleEvent | Обрабатывает отдельное событие редактирования для поля и возвращает признак обработки. | Handles an editing event on this field and reports whether it was consumed.
 textInputSession | Создаёт объект учёта фокуса и ввода. Выделяйте одну сессию на окно. | Creates a focus and input tracker. Allocate one session per window.
 TextInputSession.dispatch | Доставляет событие нужному полю по ключу и учитывает потерю фокуса всем окном. | Routes an event by field key and handles window-wide focus loss.
@@ -101,12 +101,12 @@ devJsxChildren | Применяет изменение порядка фикси
 devJsxGroups | Переставляет группы детей из HMR целиком, сохраняя результаты условных вставок и массивов. | Reorders whole HMR child groups while preserving optional and array children as units.
 withUiViewport | Задаёт метрики окна на время построения представления или вложенного предпросмотра. | Sets window metrics while composing a view or nested preview.
 currentUiViewport | Возвращает размер и параметры текущего окна либо `null` вне контекста представления. | Reads the active window metrics or `null` outside a view context.
-currentUiAppearance | Читает вариант оформления окна. Без контекста возвращает `UiAppearance.Unknown`. | Reads the window appearance, returning `UiAppearance.Unknown` without a viewport.
+currentUiAppearance | Возвращает `UiAppearance` активного окна или `Unknown` без контекста. Перед вызовом `themeForAppearance` сопоставьте результат с `KitAppearance`. | Returns the active window’s `UiAppearance` or `Unknown` without a context. Map it to `KitAppearance` before calling `themeForAppearance`.
 UiRenderer.pointerCaptureAt | Находит ключ видимой области захвата указателя под точкой. Ноль означает отсутствие цели. | Finds the visible pointer capture key at a point. Zero means no target.
 UiRenderer.visibleButtonBounds | Возвращает границы полностью видимой, ничем не перекрытой кнопки из последнего принятого кадра. | Returns the bounds of a fully visible, unobscured button in the last accepted frame.
-SharedElement.render | Помечает поддерево для сопоставления по тегу между состояниями одной границы перехода. | Tags a subtree for matching across states of a transition boundary.
-withScrollScope | Разделяет положение прокрутки по владельцу, например по идентификатору записи навигации. | Separates scroll positions by owner, such as a navigation entry ID.
-SharedTransitionBoundary.render | Создаёт область поиска пар для перехода между состояниями дочернего дерева. | Creates a matching boundary for transitions between child tree states.
+SharedElement.render | Помечает узел для перехода. Сохраняйте `tag` в обоих состояниях и присваивайте его только одному элементу внутри каждой области. | Marks a node for a transition. Keep `tag` the same across both states and assign it to one element per region in each state.
+withScrollScope | Разделяет автоматически сохранённые позиции прокрутки по `owner`. Два экрана с одинаковым ключом списка могут помнить разные позиции. | Separates automatically remembered scroll positions by `owner`. Two screens with the same list key can retain different offsets.
+SharedTransitionBoundary.render | Объединяет узлы для общего перехода. Сохраняйте `scope` для всей области и меняйте `id` при смене её состояния. | Groups nodes for a shared transition. Keep `scope` stable for the region and change `id` when its state changes.
 sharedTransitionBoundary | Оборачивает готовое дерево в границу перехода с идентификатором состояния и именованной областью. | Wraps a tree in a transition boundary with a state ID and named scope.
 SharedUiNode.child | Возвращает копию содержимого под слоями движения и общих переходов. | Returns a copy of the content beneath motion and shared transition layers.
 SharedUiNode.mapChild | Преобразует содержимое, сохраняя слои перехода, либо передаёт ошибку преобразования. | Transforms the child while preserving transition layers, propagating transformation errors.
@@ -125,7 +125,7 @@ UiRenderer.pinchCaptureAt | Находит область, которая при
 
 [std/ui/theme]
 currentTheme | Возвращает тему текущего контекста. Если провайдера нет, создаёт стандартную тему. | Reads the theme in the current context, constructing a default theme outside a provider.
-withTheme | Устанавливает тему только на время вызова функции, например для вложенного предпросмотра. | Installs a theme for the duration of a callback, for instance a nested preview.
+withTheme | Устанавливает копию темы на время вызова и возвращает результат функции. Узлы, построенные до вызова, сохраняют прежние настройки. | Installs a copy of the theme for the callback and returns its result. Previously built nodes retain their original settings.
 Theme.kitTokens | Извлекает из полной темы набор цветов, который нужен компонентам UI Kit. | Extracts the color tokens consumed by UI kit components from a full theme.
 Theme.resolve | Находит цвет по типизированному токену, например `ThemeToken.Focus` для рамки фокуса. | Resolves a typed token such as `ThemeToken.Focus` to a color.
 Theme.resolveNamed | Ищет цвет по имени токена из конфигурации. Неизвестное имя даёт ошибку. | Looks up a configuration token by name and reports unknown names.
@@ -134,11 +134,11 @@ Theme.checkContrast | Проверяет одну пару токенов на �
 Theme.auditContrast | Проверяет восемь пар цветов темы по заданной политике. Посмотрите `passed()` даже при `Ok`. | Audits eight theme color pairs against a policy. Inspect `passed()` even on `Ok`.
 ThemeSpacing.points | Масштабирует отступ относительно базовой единицы 8. При единице 4 величина уменьшается вдвое. | Scales spacing against a base unit of 8. A unit of 4 halves the requested distance.
 ThemeSpacing.marginOr | Выбирает явный внешний отступ, общий или по сторонам, либо отступ темы при `null`. | Uses a uniform or per-edge margin when supplied, falling back to theme spacing on `null`.
-ThemeMotion.duration | Пересчитывает миллисекунды по множителю темы. При уменьшенном движении возвращает ноль. | Scales milliseconds by the theme motion factor, returning zero for reduced motion.
+ThemeMotion.duration | Умножает миллисекунды на `scale` от 0 до 1 и отбрасывает дробную часть. При `reduced` или неположительной длительности возвращает 0. | Multiplies milliseconds by `scale` from 0 to 1 and drops the fractional part. Returns 0 for `reduced` motion or a nonpositive duration.
 theme | Создаёт согласованную светлую, тёмную или высококонтрастную тему из набора предустановок. | Creates a coordinated light, dark or high-contrast theme from a preset.
-themeForAppearance | Выбирает предустановку по светлому или тёмному режиму и запросу повышенной контрастности. | Chooses a preset from a light or dark appearance and the high-contrast flag.
+themeForAppearance | Выбирает один из четырёх вариантов темы по `KitAppearance.Light` или `KitAppearance.Dark` и отдельному флагу высокой контрастности. | Chooses one of four presets from `KitAppearance.Light` or `KitAppearance.Dark` and a separate high-contrast flag.
 themeFromKit | Собирает полную тему из токенов UI Kit и проверяет допустимость значений. | Builds a full theme from kit tokens and checks their values.
-themeWith | Применяет проверяемые переопределения к копии базовой темы. Удобно для локального варианта. | Applies validated overrides to a copy of a base theme for a local variation.
+themeWith | Копирует базовую тему и проверяет изменения. Указанная секция заменяется целиком. Например, новый `ThemeTypography` только с `caption` вернёт `body` к 16. | Copies the base theme and validates changes. Each supplied section replaces the entire section. A `ThemeTypography` with only `caption` resets `body` to 16.
 themeTokenName | Возвращает строковое имя токена для настроек и отчётов о контрасте. | Gets the token’s string name for settings and contrast reports.
 themeTokenFromName | Разбирает имя цвета темы в `ThemeToken`, возвращая ошибку для неизвестного имени. | Parses a theme color name into a `ThemeToken`, rejecting unknown names.
 standardContrastPolicy | Задаёт порог 4,5 для обычного текста и 3 для крупного текста, графики и индикаторов фокуса. | Sets 4.5 for normal text and 3 for large text, non-text graphics and focus indicators.
@@ -184,17 +184,17 @@ StyleTimeline.sample | Вычисляет значение свойства по
 [std/ui/application]
 snapshot | Читает доступные сведения о приложении, версии и исполняемом файле. Состав полей зависит от платформы. | Reads available app, version and executable information. Fields vary by platform.
 formatWindowsFileVersion | Разбирает два слова версии файла Windows в четыре числа, разделённые точками. | Turns two Windows file version words into four dot-separated components.
-UIApplication.on | Регистрирует слушателя одного события жизненного цикла. Слушатели вызываются в порядке регистрации. | Registers a lifecycle listener for one event. Listeners run in registration order.
-UIApplication.rendererView | Адаптирует представление приложения к функции размера окна, возвращающей только логическое дерево узлов. | Adapts the app view to a window-size function returning just the logical node tree.
+UIApplication.on | Добавляет обработчик события. При повторной регистрации предыдущие обработчики сохраняются и вызываются по порядку. Настраивайте их при создании приложения. | Adds an event listener. Repeated registration keeps previous listeners and invokes them in order. Register them when creating the application.
+UIApplication.rendererView | Возвращает функцию построения дерева по размеру окна. Для `UiPositionedView` оставляет только `node`. Чтобы сохранить геометрию и переходы, используйте `rendererContent`. | Returns a view function of window size. For a `UiPositionedView` it keeps only `node`. Use `rendererContent` to retain bounds and transitions.
 UIApplication.rendererContent | Подготавливает функцию содержимого для хоста, сохраняя границы и обработчики переходов. | Prepares the host content function while preserving positioned bounds and transition hooks.
 CompactTitleBar.render | Резервирует место под компактную строку заголовка и элементы управления окном. | Reserves space for a compact title bar and window controls.
 currentTitleBarInset | Сообщает высоту, которую оконные элементы занимают внутри содержимого, либо ноль при системной рамке. | Reads the height used by window controls inside content, or zero with system decorations.
 currentTitleBarLeadingInset | Возвращает отступ в начале панели для размещения содержимого рядом с системными кнопками. | Reports the leading space needed to place toolbar content beside native buttons.
-UIApplication.start | Запускает приложение и возвращает код завершения, который можно передать из `main`. | Runs the app and returns an exit code suitable for returning from `main`.
+UIApplication.start | Запускает настольное окно и возвращает 0 при успехе или 1 при ошибке. На мобильных устройствах приложение запускает нативный пакет. | Starts a desktop window and returns 0 on success or 1 on failure. Mobile platforms launch the app through its native package.
 UIApplicationNavigation.inScope | Выполняет операцию в области модели, обслуживающей текущую навигацию приложения. | Runs an operation in the model scope used by the application navigation host.
 UIApplicationNavigation.goBack | Обрабатывает системный запрос возврата в той же области, что и экраны роутера. | Handles a system back request in the same scope as the route views.
-runUiApplication | Запускает платформенный хост с конфигурацией и обработчиками жизненного цикла приложения. | Starts the platform host with the supplied application settings and lifecycle callbacks.
-UIApplication.dispatchLifecycle | Доставляет событие жизненного цикла из хоста обработчикам приложения и учитывает настройку уменьшенного движения. | Delivers a host lifecycle event to application callbacks and accounts for the reduced motion preference.
+runUiApplication | Запускает настольное приложение в области его навигации, если она задана. При потере фокуса окна приходит `Inactive`, при возврате — `Active`. | Runs the desktop app in its navigation scope when supplied. The window receives `Inactive` when it loses focus and `Active` when it regains focus.
+UIApplication.dispatchLifecycle | Передаёт событие от хоста обработчикам. На `Started` и `Active` обновляет местное время. Явный флаг `reducedMotion` применяется до вызова обработчиков. | Delivers a host event to listeners. Refreshes local time on `Started` and `Active` and applies an explicit `reducedMotion` flag before invoking listeners.
 applicationMetadata | Читает строку по ключу из метаданных пакета приложения. Неподдерживаемая цель возвращает `Ok(null)`. | Looks up a string in app bundle metadata. Targets without bundle metadata return `Ok(null)`.
 [std/ui/preview]
 preview | Запускает сценарий в собственной области для показа состояния модели без открытия окна. | Starts a scenario in its own scope to preview a model without opening a window.
@@ -238,16 +238,16 @@ TextForm.group | Проверяет набор ключей для повтор�
 TextForm.changed | Проверяет отличие текста от начальных значений или переданного снимка полей. | Compares the current text against initial values or a supplied field snapshot.
 TextForm.watch | Отслеживает изменения текстов формы. Перемещение курсора само по себе не вызывает обработчик. | Observes form text changes. Moving the caret alone does not trigger the callback.
 bindTextInput | Связывает поле с моделью ввода и событиями без сброса выделения при повторной отрисовке. | Binds a field to input state and events without resetting selection on rerender.
-bindCheckbox | Подготавливает значение отметки и обработчик изменения для логического поля формы. | Prepares checked state and a change handler for a Boolean field.
-bindSlider | Адаптирует числовое поле к значению и обработчику ползунка. | Adapts a numeric field to the slider’s value and change handler.
-bindTextField | Синхронизирует строковое поле и редактор в указанной области. Сохраните привязку на время жизни поля. | Synchronizes a string field and editor in the supplied scope. Retain the binding for the field lifetime.
+bindCheckbox | Связывает `Field<bool>` с `checked` и обработчиком изменения. В JSX укажите `field`. Обработчик пишет в область, в которой создана привязка. | Binds a `Field<bool>` to `checked` and a change callback. Pass `field` in JSX. The callback writes to the scope that created the binding.
+bindSlider | Берёт значение ползунка из `Field<float>` и возвращает обработчик записи в поле. Диапазон `min`–`max` и `step` задайте у самого ползунка. | Reads a slider value from a `Field<float>` and returns a callback that writes to the field. Set `min`, `max` and `step` on the slider itself.
+bindTextField | Берёт исходный текст из поля, затем синхронизирует поле и подтверждённые правки редактора внутри одной области. Создайте привязку один раз и сохраните до закрытия. | Starts with the field’s text, then synchronizes the field and committed editor changes within one scope. Create the binding once and retain it until closure.
 TextFieldBinding.closed | Проверяет, закрыта ли привязка или её область. | Checks whether the binding or its owning scope is closed.
-TextFieldBinding.close | Завершает синхронизацию редактора с полем и освобождает подписки. | Stops synchronizing the editor and field and releases subscriptions.
+TextFieldBinding.close | Останавливает обмен между полем и редактором. Первый вызов снимает подписки и возвращает `true`, повторный возвращает `false`. | Stops synchronization between the field and its editor. The first call releases subscriptions and returns `true`. Later calls return `false`.
 TextFieldBinding.blur | Сообщает полю о потере фокуса в привязанной области. | Sends focus loss to the field in its bound scope.
 TextFieldBinding.reset | Возвращает связанное поле и редактор к исходному состоянию. | Resets the bound field and editor to their initial state.
 TextFieldBinding.validate | Запускает асинхронную проверку связанного поля в его области. | Starts asynchronous validation of the bound field in its own scope.
 TextFieldBinding.input | Строит поле ввода с ключом, подписью и необязательным действием отправки. | Builds an input with a key, label and optional submit action.
-TextFieldBinding.inputWith | Создаёт привязанный ввод с явными флагами недоступности и режима чтения. | Builds the bound input with explicit disabled and read-only flags.
+TextFieldBinding.inputWith | Создаёт поле с ограничениями. `readOnly` позволяет получить фокус, `disabled` отключает поле. Оба режима блокируют правки и вызов `submit`. | Builds a restricted field. `readOnly` keeps it focusable and `disabled` disables it. Both suppress editing and the `submit` callback.
 
 [std/ui/input]
 TextEditor.make | Создаёт редактор с указанным текстом и кареткой в конце. | Creates an editor with the given text and caret at the end.
@@ -262,12 +262,12 @@ TextEditor.selectionStart | Возвращает меньшую из двух п
 TextEditor.selectionEnd | Возвращает бо́льшую позицию выделения, исключённую из выбранного диапазона. | Gets the larger, exclusive endpoint of the selected range.
 TextEditor.selectedText | Извлекает выделенный фрагмент подтверждённого текста. | Extracts the selected portion of committed text.
 TextEditor.displayText | Вычисляет видимый текст с учётом промежуточного ввода и помеченного диапазона. | Computes visible text including tentative edits and the marked range.
-TextEditor.select | Задаёт направленное выделение. Обе позиции UTF-16 должны лежать на границах графем. | Sets a directed selection with both UTF-16 offsets on grapheme boundaries.
+TextEditor.select | Задаёт направленное выделение и отменяет незавершённый ввод. Оба смещения должны указывать на границы графем в единицах UTF-16, иначе вернётся `Err`. | Sets a directed selection and cancels composition. Both offsets must land on grapheme boundaries in UTF-16 units or the call returns `Err`.
 TextEditor.selectAll | Выделяет весь текст и отменяет текущую композицию. | Selects all text and cancels the active composition.
 TextEditor.setText | Заменяет текст, ставит каретку в конец и сбрасывает историю и композицию. | Replaces text, moves the caret to the end and clears history and composition.
 TextEditor.preedit | Обновляет видимый фрагмент IME до подтверждения ввода. | Updates the visible IME fragment before commitment.
 TextEditor.cancelComposition | Отбрасывает промежуточные изменения метода ввода. | Discards tentative input method edits.
-TextEditor.enableHistory | Включает ограниченную историю последующих правок для отмены и повтора. | Enables bounded undo and redo history for subsequent edits.
+TextEditor.enableHistory | Начинает записывать правки для отмены. Лимит — 128 правок и 262 144 единицы UTF-16 удалённого и добавленного текста. Одна слишком большая правка очищает историю. | Starts recording edits for undo. History holds up to 128 edits and 262,144 UTF-16 units of deleted and inserted text. A single oversized edit clears history.
 TextEditor.clearHistory | Очищает обе очереди истории, сохраняя текущий текст. | Clears both edit stacks while keeping the current text.
 TextEditor.canUndo | Проверяет наличие записанных изменений для отмены. | Checks for recorded edits available to undo.
 TextEditor.canRedo | Проверяет наличие отменённых правок для повторного применения. | Checks for undone edits available to redo.

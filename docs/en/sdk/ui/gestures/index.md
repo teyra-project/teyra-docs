@@ -2,7 +2,15 @@
 
 `std/ui`, `std/ui/animation/gesture` · Capabilities depend on the host.
 
-Bind a standard action to `Button.onClick` so mouse, touch, and keyboard can activate it. For custom tracking use `Button.onPointer`, including completion and cancellation. A secondary mouse action needs verification on the target desktop host.
+Bind a standard action to `Button.onClick` so mouse, touch, and keyboard can activate it. For custom tracking supply `Button.onPointer: fn(&Event, &Canvas): bool`. On mobile this handler also owns short taps. Keep `onClick` for keyboard and assistive activation.
+
+## Tell a tap from a drag
+
+1. On `PointerDown` save [`UiTouchPan.begin(x, y)`](/en/sdk/api/std/ui/#item-UiTouchPan.begin). Keep the button key stable throughout the gesture.
+2. On `PointerMove` pass current coordinates to `drag`. From (0, 0) to (3, 4) the distance is 5, so both deltas are zero. At (8, 4) the pan locks horizontally and returns (8, 0). At (10, 12) the next delta is (2, 0).
+3. On `PointerUp` invoke the button action only if `tap(x, y)` returns `true`. On `PointerCancel` clear temporary state without invoking the action.
+
+The threshold is 6 logical points. After the axis locks, returning to the starting point no longer counts as a tap.
 
 ## Open actions on a long press
 

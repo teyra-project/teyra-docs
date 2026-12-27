@@ -1,0 +1,29 @@
+import { form } from "std/forms";
+import { createScope, scoped } from "std/reactivity";
+import { expect } from "std/testing";
+import {
+    Checkbox,
+    Node,
+    dispatch,
+    uiKey
+} from "std/ui";
+
+const preferences = form({
+    alerts: false
+});
+
+fn option(): Node => (
+    <Checkbox field={preferences.fields.alerts} key="settings/alerts" label="Send alerts" />
+);
+
+test "a choice belongs to the settings page that rendered it" {
+    const page = createScope();
+    const choice = scoped(&page, option);
+    const key = uiKey("settings/alerts");
+    expect(dispatch(&choice, key)?).toBeTrue();
+    expect(scoped(&page, () => preferences.values.alerts)).toBeTrue();
+    expect(preferences.values.alerts).toBeFalse();
+    page.dispose()?;
+    const _ = dispatch(&choice, key)?;
+    expect(preferences.values.alerts).toBeFalse();
+}

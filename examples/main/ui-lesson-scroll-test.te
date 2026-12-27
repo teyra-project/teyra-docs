@@ -1,0 +1,38 @@
+import { expect } from "std/testing";
+import { toString } from "std/text";
+import { Node, ScrollPosition, Text } from "std/ui";
+import { virtualListPositions, virtualListWithLayout } from "std/ui/kit/virtual";
+import { VirtualRow, virtualLayout } from "std/ui/layout/virtual";
+
+fn row(item: &VirtualRow): Result<Node, string> => Ok(<Text value={toString(item.key)} />);
+
+fn moved(y: float): ScrollPosition => new ScrollPosition {
+    key: 50,
+    offsetX: 0.0,
+    offsetY: y,
+    viewportWidth: 240.0,
+    viewportHeight: 80.0,
+    contentWidth: 240.0,
+    contentHeight: 200.0
+};
+
+test "reset forgets earlier scroll events, including late arrivals" {
+    const positions = virtualListPositions();
+    const rows = virtualLayout([11, 12, 13, 14, 15], 40.0)?;
+    const list = virtualListWithLayout(50, 80.0, &rows, &positions, 40.0, row, {})?;
+    match &list {
+        Node.Scroll(scroll) => {
+            scroll.onScroll(moved(45.0));
+            expect(positions.offset(50, &rows)).toBe(45.0);
+            expect(positions.offset(51, &rows)).toBe(0.0);
+            const sorted = virtualLayout([14, 11, 12, 13, 15], 40.0)?;
+            expect(positions.offset(50, &sorted)).toBe(85.0);
+            positions.reset();
+            scroll.onScroll(moved(60.0));
+            expect(positions.offset(50, &rows)).toBe(0.0);
+        },
+        _ => {
+            panic("expected a scroll viewport");
+        }
+    }
+}

@@ -1,0 +1,43 @@
+import { store } from "std/reactivity";
+import { expect } from "std/testing";
+import {
+    Button,
+    Column,
+    Node,
+    dispatch
+} from "std/ui";
+
+fn bookmark(key: u64): fn(): Node {
+    const saved = store(false);
+    return () => (
+        <Button
+            key={key}
+            value={saved.get() ? "Remove" : "Save"}
+            onClick={() => {
+                match saved.set(!saved.get()) {
+                    Ok(_) => {},
+                    Err(message) => {
+                        panic(message);
+                    }
+                }
+            }}
+        />
+    );
+}
+
+fn caption(node: &Node): string => match &node {
+    Node.Button(button) => button.value,
+    _ => panic("expected a button")
+};
+
+test "two bookmarks keep separate state between renders" {
+    const first = bookmark(11);
+    const second = bookmark(12);
+    const page = <Column>{first()}{second()}</Column>;
+    expect(dispatch(&page, 12)?).toBeTrue();
+    expect(caption(first())).toBe("Save");
+    expect(caption(second())).toBe("Remove");
+    expect(dispatch(&page, 13)?).toBeFalse();
+    const duplicate = <Column>{first()}{first()}</Column>;
+    expect(dispatch(&duplicate, 11)).toBeErr();
+}

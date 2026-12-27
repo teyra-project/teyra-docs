@@ -27,8 +27,8 @@ AppShell.semantics | Описывает состав заполненных об
 AspectRatio.build | Строит контейнер, высота которого вычисляется по ширине и соотношению сторон. | Builds a container whose width and aspect ratio determine its height.
 AspectRatio.validate | Проверяет ширину, пропорцию и допустимость вычисленной высоты. | Checks width, aspect ratio and the resulting height.
 AspectRatio.semantics | Описывает ширину и пропорции области содержимого. | Describes width and proportions of the content area.
-Autocomplete.build | Строит поле ввода со списком подходящих к тексту вариантов. | Builds a text field with suggestions matching the query.
-Autocomplete.validate | Проверяет от 1 до 128 вариантов, подпись, модель и выбранное значение. | Checks 1 to 128 suggestions, the label, model and selected value.
+Autocomplete.build | Показывает под полем первые 32 подходящие подсказки в порядке списка. Ищет по началу `label` без учёта регистра. | Shows up to 32 matching suggestions below the field in list order. Matches the beginning of each `label` ignoring case.
+Autocomplete.validate | Проверяет от 1 до 128 вариантов с уникальными ключами и значениями. Текст запроса ограничен 512 единицами UTF-16. | Checks 1 to 128 options with unique keys and values. Query text is limited to 512 UTF-16 units.
 Autocomplete.semantics | Описывает введённый запрос, текущий выбор и видимые подсказки. | Describes typed query, selection and visible suggestions.
 Avatar.build | Строит аватар с обозначением пользователя и его присутствия. | Builds a user avatar with a presence indicator.
 Avatar.validate | Проверяет наличие видимого символа в имени, размер аватара и границу. | Checks name for a non-whitespace grapheme, avatar size and border.
@@ -62,9 +62,9 @@ Code.validate | Проверяет длину кода от 1 до 4096 един
 Collapse.build | Строит область, показывающую содержимое при раскрытии. | Builds a collapsible region showing content when open.
 Collapse.validate | Проверяет ограничение в 128 дочерних узлов, размеры и отступы области. | Checks the 128-child limit, region dimensions and spacing.
 Collapse.semantics | Описывает открытое состояние сворачиваемой области и её содержимое. | Describes expansion state and collapsible content.
-ColorInput.build | Строит редактор шестнадцатеричного цвета с необязательным образцом. | Builds a hexadecimal color editor with an optional swatch.
+ColorInput.build | Строит редактор цвета с ключом `key`. По умолчанию рядом появляется образец с ключом `key + 1`. Выключите `showSwatch`, чтобы его скрыть. | Builds a color editor at `key`. By default a swatch appears beside it at `key + 1`. Turn off `showSwatch` to hide it.
 ColorInput.validate | Проверяет ключи, подпись, подсказку и размеры поля и образца. | Checks keys, label, placeholder and field and swatch dimensions.
-ColorInput.semantics | Описывает текст цвета из модели и доступность образца. | Describes color draft and swatch availability.
+ColorInput.semantics | Проверяет черновик. При ошибке формата возвращает `valid = false` и `color = null`. При успехе в `color` лежит упакованный ARGB. | Checks the draft. A malformed value yields `valid = false` and `color = null`. Otherwise `color` contains packed ARGB.
 ColorPicker.build | Строит сетку образцов для выбора одного цвета из палитры. | Builds a swatch grid for choosing one palette color.
 ColorPicker.validate | Проверяет от 1 до 32 образцов, число колонок, активный и выбранный цвет. | Checks 1 to 32 swatches, column count, active and selected colors.
 ColorPicker.semantics | Описывает варианты палитры с фокусом и текущим выбором. | Describes palette options with focus and selection.
@@ -104,9 +104,9 @@ HueSlider.semantics | Описывает текущий оттенок, шаг �
 Indicator.build | Строит цветной маркер рядом с текстовой подписью. | Builds a colored marker next to a label.
 Indicator.validate | Проверяет подпись до 128 единиц UTF-16 и размер маркера от 4 до 24 точек. | Checks label up to 128 UTF-16 units and marker size of 4 to 24 points.
 Indicator.semantics | Описывает подпись, цвет и размер маркера. | Describes marker label, color and size.
-JsonInput.build | Строит редактор JSON с обратной связью при разборе текста. | Builds a JSON editor with parsing feedback.
+JsonInput.build | Строит редактор JSON. Включите `showError`, чтобы вывести сообщение парсера под полем с отдельным ключом `key + 1`. По умолчанию сообщение скрыто. | Builds a JSON editor. Enable `showError` for a parser message below the field at `key + 1`. The message is hidden by default.
 JsonInput.validate | Проверяет параметры поля и ограничение черновика в 16 384 единицы UTF-16. | Checks field settings and the 16,384 UTF-16 unit draft limit.
-JsonInput.semantics | Описывает длину черновика, признак корректности и ошибку разбора. | Describes draft length, validity and parse error.
+JsonInput.semantics | Возвращает `valid` и сообщение `error` для черновика. При длине свыше 16 384 единиц UTF-16 вызов вернёт `Err` ещё до разбора. | Returns `valid` and the draft’s `error` message. A draft longer than 16,384 UTF-16 units returns `Err` before parsing.
 Kbd.build | Строит стилизованную клавишу для пояснения сочетаний клавиш. | Builds a keycap for documenting keyboard shortcuts.
 Kbd.validate | Проверяет длину подписи от 1 до 32 единиц UTF-16 и кегль от 8 до 64 точек. | Checks label length of 1 to 32 UTF-16 units and font size from 8 to 64 points.
 List.build | Строит маркированный или нумерованный список строк с дополнительным текстом. | Builds a bulleted or ordered list with optional secondary text.
@@ -135,9 +135,9 @@ Notification.semantics | Описывает содержимое, тон, вид
 NumberFormatter.build | Строит текст целого числа с разделителями групп, префиксом и суффиксом. | Builds an integer label with digit grouping, prefix and suffix.
 NumberFormatter.validate | Проверяет длину разделителя до 4 и длины префикса и суффикса до 64 единиц UTF-16. | Checks separator up to 4 and affixes up to 64 UTF-16 units.
 NumberFormatter.semantics | Описывает итоговое строковое представление числа. | Describes formatted number text.
-NumberInput.build | Строит числовое поле с кнопками уменьшения и увеличения значения. | Builds a numeric editor with decrement and increment buttons.
-NumberInput.validate | Проверяет настройки поля, шаг и границы. Для введённого значения проверьте `semantics().inRange` после обработки результата. | Checks field settings, step and bounds. Inspect `inRange` in the semantics result for the actual input.
-NumberInput.semantics | Описывает корректность числа, попадание в диапазон и доступность кнопок шага. | Describes number validity, range membership and availability of step actions.
+NumberInput.build | Строит три элемента с соседними ключами. Кнопка уменьшения получает `key`, редактор — `key + 1`, кнопка увеличения — `key + 2`. | Builds three controls with consecutive keys. The decrement button uses `key`, the editor `key + 1` and the increment button `key + 2`.
+NumberInput.validate | Проверяет настройки и положительный шаг. Явная ширина должна быть не меньше `2 * buttonWidth + 2 * gap + 64`. Для проверки самого числа используйте `semantics`. | Checks settings and a positive step. Explicit width must be at least `2 * buttonWidth + 2 * gap + 64`. Use `semantics` to check the draft itself.
+NumberInput.semantics | Разделяет успешный разбор `valid` и попадание в диапазон `inRange`. Если хотя бы один флаг ложен, оба шага недоступны. | Separates successful parsing (`valid`) from range membership (`inRange`). Both step actions are unavailable when either flag is false.
 OverflowList.build | Строит ограниченный ряд элементов с указателем количества скрытых. | Builds a bounded row with a count of hidden items.
 OverflowList.validate | Проверяет до 128 элементов и предел видимых элементов от 1 до 64. | Checks up to 128 items and a visible limit from 1 to 64.
 Pagination.build | Строит переключатель страниц с нумерацией от единицы. | Builds a page selector with one-based page numbers.
@@ -183,9 +183,9 @@ RingProgress.semantics | Описывает заполнение кольца, �
 SegmentedControl.build | Строит ряд или колонку сегментов с одиночным выбором. | Builds a row or column of segments with a single selection.
 SegmentedControl.validate | Проверяет от 1 до 32 вариантов, выбранный сегмент, ориентацию и размеры. | Checks 1 to 32 choices, current segment, orientation and geometry.
 SegmentedControl.semantics | Описывает ориентацию, фокус и выбор среди сегментов. | Describes segment orientation, focus and selection.
-Select.build | Строит раскрывающийся список одного значения с обработкой ошибок через `Result`. | Builds a single selection popup with errors returned via `Result`.
+Select.build | Строит список выбора с проверкой настроек. Закрытый элемент занимает 32 пункта по высоте. При раскрытии добавляется `menuGap + optionHeight * options.length`. | Builds a validated single-choice list. Its collapsed height is 32 points. Opening it adds `menuGap + optionHeight * options.length`.
 Select.validate | Проверяет до 256 вариантов, уникальность значений и наличие выбранного значения. | Checks up to 256 options, value uniqueness and membership of the current selection.
-Select.semantics | Описывает открытие списка, выбранный и активный варианты. | Describes popup visibility, selected value and active option.
+Select.semantics | Различает выбранное значение и фокус навигации. У каждого варианта есть `selected`, а `focused` отмечает активный пункт только в открытом списке. | Distinguishes selection from keyboard focus. Each option has `selected`, while `focused` marks the active option only in an open list.
 SemiCircleProgress.build | Строит полукруговую шкалу выполнения с центральным текстом. | Builds a semicircular progress gauge with center text.
 SemiCircleProgress.validate | Проверяет значение шкалы, размер, толщину дуги и надпись. | Checks gauge value, size, arc thickness and text.
 SemiCircleProgress.semantics | Описывает значение, подпись и параметры полукруговой шкалы. | Describes value, label and semicircle geometry.
@@ -230,9 +230,9 @@ Tree.build | Строит дерево из видимых строк с отс�
 Tree.validate | Проверяет ключи, подпись, до 128 видимых строк и их геометрию. | Checks keys, label, up to 128 visible rows and their geometry.
 Tree.semantics | Описывает доступные узлы и активную строку дерева. | Describes available nodes and the active tree row.
 TreeSelect.build | Строит раскрывающийся выбор из иерархического набора вариантов. | Builds a popup selector for hierarchical options.
-Typography.build | Строит текст с настроенными весом, высотой строки и межбуквенным интервалом. | Builds text with weight, line height and tracking settings.
-Typography.validate | Проверяет вес 100–900, неотрицательную высоту строки и допустимость интервала букв. | Checks weight from 100 to 900, nonnegative line height and supported letter spacing.
-Typography.semantics | Описывает вариант типографики, текст и параметры начертания. | Describes typography variant, content and font traits.
+Typography.build | Строит `Text` по роли. Без явного размера `Heading2` берёт `typography.heading` или 24 пункта, `Heading1` — в 1,25 раза больше. | Builds `Text` by role. With no explicit size `Heading2` uses `typography.heading` or 24 points and `Heading1` uses 1.25 times that size.
+Typography.validate | Проверяет от 1 до 4096 единиц UTF-16, явный размер от 8 до 96 и `maxLines` от 0 до 128. В `main` вес должен быть 100–900, интервал — от −8 до 7,9375 пункта. | Checks 1 to 4,096 UTF-16 units, an explicit size from 8 to 96 and `maxLines` from 0 to 128. On `main` weight must be 100–900 and tracking −8 to 7.9375 points.
+Typography.semantics | Возвращает роль и фактический размер после масштабирования. Для `Code` без явного шрифта выбирается `typography.monospace`. | Returns the role and resolved size after scaling. `Code` uses `typography.monospace` unless you choose a font explicitly.
 UnstyledButton.build | Строит интерактивную кнопку без предустановленного декора. | Builds an interactive button without preset decoration.
 UnstyledButton.validate | Проверяет ключ, подпись от 1 до 256 единиц UTF-16 и размеры кнопки. | Checks key, label of 1 to 256 UTF-16 units and button size.
 UnstyledButton.semantics | Описывает роль кнопки, метку и возможность активации. | Describes button role, label and availability.
@@ -258,8 +258,8 @@ controlledRating | Принимает число выбранных делени
 storeRating | Читает и обновляет число выбранных делений оценки через переданное хранилище. | Reads and updates the numeric rating through the supplied store.
 controlledSegment | Принимает выбранный сегмент извне и передаёт изменения в `onChange`. | Takes the selected segment from the caller and forwards edits to `onChange`.
 storeSegment | Читает и обновляет выбранный сегмент через переданное хранилище. | Reads and updates the selected segment through the supplied store.
-controlledSelect | Принимает текущее значение списка извне и передаёт изменения в `onChange`. | Takes the selected list value from the caller and forwards edits to `onChange`.
-storeSelect | Читает и обновляет текущее значение списка через переданное хранилище. | Reads and updates the selected list value through the supplied store.
+controlledSelect | Передаёт в список текущее значение или `null`. Сохраните строку из `onChange` у владельца и подставьте её при следующем построении. | Supplies the current choice or `null`. Store the string received in `onChange` in the owner and pass it back on the next build.
+storeSelect | Связывает выбор с хранилищем строки, допускающим `null` при отсутствии выбора. Храните состояние раскрытия отдельно в `SelectState`. | Binds the choice to a nullable string store. Use `null` for no selection. Keep the open state separately in `SelectState`.
 controlledSplitter | Принимает долю ширины первой панели извне и передаёт изменения в `onChange`. | Takes the first pane’s width ratio from the caller and forwards edits to `onChange`.
 storeSplitter | Читает и обновляет долю ширины первой панели через переданное хранилище. | Reads and updates the first pane’s width ratio through the supplied store.
 controlledSpoiler | Принимает признак раскрытия текста извне и передаёт изменения в `onChange`. | Takes the text expansion flag from the caller and forwards edits to `onChange`.
@@ -276,8 +276,8 @@ MenuState.activeIndex | Возвращает индекс активной ко�
 MultiSelectState.activeIndex | Читает индекс активной строки при навигации по списку с множественным выбором. | Reads the active row index while navigating a multiple selection list.
 NumberFormatter.formattedValue | Форматирует целое число с заданными префиксом, суффиксом и группировкой цифр. | Formats an integer with the configured affixes and digit grouping.
 NumberInput.parsedValue | Разбирает текст в число. Для проверки границ поля используйте также `inRange` из `semantics`. | Parses the draft as a number. Also inspect `inRange` in `semantics` to check field bounds.
-NumberInput.stepDown | Уменьшает значение на шаг с ограничением снизу. Возвращает ошибку, если шаг невозможен. | Decreases by one step, clamping to the minimum and reporting when no step is possible.
-NumberInput.stepUp | Увеличивает значение на шаг с ограничением сверху. Возвращает ошибку, если шаг невозможен. | Increases by one step, clamping to the maximum and reporting when no step is possible.
+NumberInput.stepDown | Вычитает шаг, останавливаясь на `min`. Возвращает `Err` при недоступном шаге, в том числе если исходное число уже за пределами диапазона. | Subtracts one step and stops at `min`. Returns `Err` when stepping is unavailable, including when the starting value is already out of range.
+NumberInput.stepUp | Прибавляет шаг вплоть до `max`. Например, шаг 2 от 9 при максимуме 10 даёт 10. Ещё один вызов вернёт `Err`. | Adds one step up to `max`. For example, stepping by 2 from 9 with a maximum of 10 gives 10. A further call returns `Err`.
 PhoneInput.parsed | Проверяет формат введённого номера и возвращает каноническую запись с количеством цифр. | Checks the phone draft and returns its canonical spelling and digit count.
 PinInputState.activeIndex | Возвращает индекс активной ячейки кода. | Gets the active code cell index.
 PinInputState.focused | Показывает, находится ли ввод кода в фокусе. | Reports whether the code entry is focused.
@@ -302,9 +302,9 @@ colorPickerState | Задаёт начальную позицию активно
 formatIntegerNumber | Разделяет цифры целого числа на тройки справа, сохраняя знак. Пустая строка отключает группировку. | Groups integer digits in threes from the right and preserves the sign. An empty separator disables grouping.
 menuState | Инициализирует активный пункт меню заданным индексом. | Initializes menu navigation at the supplied item index.
 multiSelectState | Создаёт состояние навигации по вариантам множественного выбора. | Initializes option navigation for a multiselect.
-parseColorInput | Разбирает `#RRGGBB` или `#RRGGBBAA`. В упакованном `argb` байт прозрачности расположен первым. | Parses `#RRGGBB` or `#RRGGBBAA`. The packed `argb` puts alpha first.
-parseNumberInput | Читает десятичное число в пределах ±10⁹ с точкой и до девяти знаков дробной части. | Parses a decimal within ±10⁹ using a decimal point and up to nine fractional digits.
-parsePhoneInput | Разбирает международную запись с плюсом и до 15 цифр. Убирает разрешённые разделители. | Parses an international number starting with plus and up to 15 digits, removing allowed separators.
+parseColorInput | Разбирает `#RRGGBB` или `#RRGGBBAA`. Без `AA` непрозрачность равна 255. В упакованном `argb` этот байт стоит первым. | Parses `#RRGGBB` or `#RRGGBBAA`. Alpha defaults to 255 when `AA` is omitted. The packed `argb` puts that byte first.
+parseNumberInput | Разбирает десятичное число в пределах ±10⁹ с необязательным минусом, до 15 цифр до точки и до 9 после. Принимает `.5`, отклоняет `1.`, `1,5` и `1e2`. | Parses a decimal within ±10⁹ with an optional minus, up to 15 integer digits and up to 9 fractional digits. Accepts `.5` and rejects `1.`, `1,5` and `1e2`.
+parsePhoneInput | Требует `+` и от 1 до 15 цифр ASCII, первая ненулевая. Удаляет допустимые разделители и возвращает `canonical` и число цифр. | Requires `+` followed by 1 to 15 ASCII digits with a nonzero first digit. Removes valid separators and returns `canonical` and the digit count.
 pinInputState | Выбирает исходную ячейку для навигации по цифрам кода. | Selects the initial cell for code digit navigation.
 radioGroupState | Создаёт отдельное состояние клавиатурного фокуса группы переключателей. | Initializes independent keyboard focus state for a radio group.
 rangeSliderState | Задаёт начальный активный ограничитель и состояние перетаскивания диапазона. | Sets the active range thumb and initializes drag tracking.

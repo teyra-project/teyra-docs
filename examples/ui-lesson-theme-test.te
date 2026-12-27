@@ -1,0 +1,51 @@
+import { expect } from "std/testing";
+import {
+    Node,
+    Text,
+    ThemeTypography,
+    UiAppearance,
+    currentUiAppearance,
+    withTheme,
+    withUiTextScale
+} from "std/ui";
+import {
+    KitAppearance,
+    ThemeOverrides,
+    themeForAppearance,
+    themeWith
+} from "std/ui/theme";
+
+fn label(): Node => <Text value="Delayed" />;
+
+test "a local warning keeps the reader's type size" {
+    const light = currentUiAppearance() == UiAppearance.Light;
+    const mode: KitAppearance = light ? KitAppearance.Light : KitAppearance.Dark;
+    let reader = themeForAppearance(mode, false);
+    reader.typography.body = 20.0;
+    reader.typography.caption = 15.0;
+    const tint = new ThemeOverrides {
+        text: reader.warning
+    };
+
+    const warning = themeWith(&reader, &tint)?;
+    const node = withTheme(&warning, () => withUiTextScale(1.25, label));
+    match &node {
+        Node.Text(text) => {
+            expect(text.color).toBe(reader.warning);
+            expect(text.size).toBe(25.0);
+        },
+        _ => {
+            panic("expected a label");
+        }
+    }
+
+    const dense = new ThemeOverrides {
+        typography: new ThemeTypography {
+            caption: 12.0
+        }
+    };
+
+    const small = themeWith(&reader, &dense)?;
+    expect(small.typography.body).toBe(16.0);
+    expect(reader.typography.body).toBe(20.0);
+}

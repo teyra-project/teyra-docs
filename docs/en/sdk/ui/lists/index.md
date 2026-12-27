@@ -10,7 +10,11 @@ Use `Scroll` when content can exceed the window. Give the scrolling region a bou
 
 <<< @/../examples/scroll.te{te}
 
-For large collections, watch how many rows are built at once. Give interactive rows stable identities and perform network and file reads in the model.
+To open at the latest message, omit `offsetY` and set `stickToEnd={true}`. If the reader scrolls up, new messages stop moving the viewport until the reader returns to the end.
+
+For manual control choose `axis={ScrollAxis.Vertical}` and pass a nonnegative offset in points to `offsetY`. Save `position.offsetY` from `onScroll(position: ScrollPosition)` and pass it back on the next build. Passing zero every time sends the list back to the beginning after a scroll. Leave `offsetY` at `null` for `Horizontal` and `Both`.
+
+**On `main`.** To load pages, set `onEndReached` and an `edgeThreshold` in points. The host calls the handler after a successful paint when the viewport enters the edge region. If a short page leaves the end in view, change `endRevision` after the load succeeds to request another page. Clear the handler when no more data is available. Guard against duplicate requests in your model while a load is in flight.
 
 ## Build just the visible part of a gallery
 
@@ -29,5 +33,15 @@ Initially the first row is 60 points tall. Offset 65 shows the second row with a
 <<< @/../examples/row-anchor-test.te{te}
 
 `reconcile` preserves measurements by key. If a row disappeared, `offsetFor` returns an error. Choose a nearby row or use a saved absolute offset.
+
+## Return to the same record after sorting
+
+**On `main`.** Create [`virtualListPositions()`](/en/sdk/api/std/ui/kit/virtual/#item-virtualListPositions) once. Key `50` identifies the list and keys `11`–`15` identify records. The viewport is 80 points tall. The `overscanPoints` argument adds up to 40 points on each side to prepare adjacent rows.
+
+<<< @/../examples/main/ui-lesson-scroll-test.te{te}
+
+The test passes `onScroll` the same kind of `ScrollPosition` the host would send. Offset 45 is 5 points into record `12`. After sorting, two 40-point rows precede it, so the new offset is 85. Key `51` has separate history. If the record disappears, `positions.offset` falls back to the saved absolute offset.
+
+On account change, call [`reset()`](/en/sdk/api/std/ui/kit/virtual/#item-VirtualListPositions.reset) and rebuild the list. Even if the old handler receives offset 60 later, that value stays out of the cleared history.
 
 On `main` [`TimelineViewport`](/en/sdk/api/std/ui/kit/timeline/#item-TimelineViewport) offers two checks. `latest()` tells you whether the latest page is loaded. `followsLatest()` also checks that the reader is near its end. If the reader has scrolled up, let them finish reading and show a button to jump to new messages.

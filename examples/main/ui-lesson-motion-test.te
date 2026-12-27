@@ -1,0 +1,39 @@
+import { clone } from "std/memory";
+import { expect } from "std/testing";
+import {
+    Node,
+    Text,
+    UiMotion,
+    UiMotionEffect,
+    UiMotionPose
+} from "std/ui";
+import { sampleEffect, sequence, tween } from "std/ui/animation/effects";
+
+fn pulse(): Result<UiMotionEffect, string> {
+    const normal = new UiMotionPose {};
+
+    const large = new UiMotionPose {
+        scale: 1.25
+    };
+
+    const grow = tween(clone(normal), clone(large), 80);
+    return sequence([grow, tween(large, normal, 120)]);
+}
+
+export fn badge(count: string): Result<Node, string> {
+    const effect = pulse()?;
+    return Ok((
+        <UiMotion change={effect} id="unread" revision={clone(count)}>
+            <Text value={count} />
+        </UiMotion>
+    ));
+}
+
+test "the unread badge reaches its peak at 80 ms" {
+    const effect = pulse()?;
+    expect(effect.duration).toBe(200);
+    expect(sampleEffect(&effect, 0.2).scale).toBe(1.125);
+    expect(sampleEffect(&effect, 0.4).scale).toBe(1.25);
+    expect(sampleEffect(&effect, 1.0).scale).toBe(1.0);
+    expect(badge("3")).toBeOk();
+}

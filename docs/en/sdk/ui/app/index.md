@@ -2,11 +2,11 @@
 
 `std/ui/application` · Desktop, iOS, and Android through their application hosts.
 
-Put the shared app declaration in `src/application.te` and export `application(): UIApplication`. The `view` function produces a `Node` tree. You can use the default window dimensions with [responsive layout](/en/sdk/ui/layout/).
+Put the shared app declaration in `src/application.te` and export `application(): UIApplication`. For [responsive layout](/en/sdk/ui/layout/) use `view: fn(): Node` and `currentUiViewport()`. To receive dimensions directly, supply `fn(&WindowSize): Node`. The initial window defaults to 1000 × 700 logical points.
 
 ## Register lifecycle handlers
 
-`app.on(UIApplicationEvent.Started, handler)` starts work with the app. Register cancellation on `Terminating`. You can register multiple handlers for one event.
+Register `app.on(UIApplicationEvent.Started, handler)` while creating the application. The handler has type `fn(): void` and receives no arguments. Each call to `on` adds a listener. Registering inside `view` risks adding another copy on every rebuild.
 
 <<< @/../examples/counter.te{te}
 
@@ -31,6 +31,16 @@ Handlers added with `on` run in registration order. This test invokes `app.lifec
 
 <<< @/../examples/app-events-test.te{te}
 
-During a regular run the host delivers events. Use `Started` for initialization, `Background` to save state and `Active` to resume work. Release screen resources when their [scope](/en/sdk/state/scopes/) ends. If draft writes wait until `Terminating`, recent edits may go unsaved.
+## Choose when to save
 
-On main, `UIApplication.dispatchLifecycle` also updates system preferences before calling handlers. This is useful for custom hosts.
+On desktop `Started` arrives before window creation. The host sends `WindowMounted` when the window first starts. If the window fails to open, this handler never runs.
+
+| Event | What to do |
+| --- | --- |
+| `Inactive` and `Active` | Pause updates when the window loses focus and resume when it regains focus. These events can repeat. |
+| `Background` | Save pending changes on mobile. A desktop window losing focus receives `Inactive`. |
+| `WindowClosed` and `Terminating` | Release window resources, then finish application cleanup. |
+
+Save drafts as the user edits to limit data loss if the process ends unexpectedly. Tie each screen’s resources to its [scope](/en/sdk/state/scopes/).
+
+For a custom host, use [`rendererContent()`](/en/sdk/api/std/ui/application/#item-UIApplication.rendererContent) if `view` returns a `UiPositionedView` with bounds and transition hooks. `rendererView()` retains only the `Node` tree. On `main` send system events through [`dispatchLifecycle`](/en/sdk/api/std/ui/application/#item-UIApplication.dispatchLifecycle). It processes system preferences before calling listeners.

@@ -1,0 +1,24 @@
+import { store } from "std/reactivity";
+import { expect } from "std/testing";
+import { dispatch } from "std/ui";
+import { TextEditor } from "std/ui/input";
+import { NumberInput } from "std/ui/kit/controls";
+
+test "the last step stops at the limit" {
+    const copies = new NumberInput {
+        key: 40,
+        label: "Copies",
+        model: store(TextEditor.make("9")),
+        min: 1.0,
+        max: 10.0,
+        step: 2.0
+    };
+
+    const row = copies.build()?;
+    expect(dispatch(&row, 42)?).toBeTrue();
+    expect(copies.parsedValue()?).toBe(10.0);
+    expect(copies.semantics()?.canStepUp).toBeFalse();
+    expect(copies.stepUp()).toBeErr();
+    copies.stepDown()?;
+    expect(copies.parsedValue()?).toBe(8.0);
+}
