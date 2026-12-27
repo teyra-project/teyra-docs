@@ -58,7 +58,9 @@ function checkTests() {
   assert.equal(suite.summary.file_count, 2);
   assert.equal(suite.summary.passed_test_count, 2);
   assert.equal(suite.summary.failed_test_count, 0);
-  const titles = suite.files.flatMap(f => f.tests.map(t => t.title)).sort();
+  const tests = suite.files.flatMap(f => f.tests);
+  assert.deepEqual(tests.map(t => t.checks), [1, 1]);
+  const titles = tests.map(t => t.title).sort();
   assert.deepEqual(titles, ['discount reduces the total', 'epoch days survive a calendar round trip']);
 
   run(['test', 'tests', '-t', 'discount', '--report-json', 'discount.json']);
@@ -82,22 +84,27 @@ function checkTests() {
 function checkCoverage() {
   run(['test', price, '--coverage']);
   const report = json('.teyra/coverage/report.json');
-  assert.equal(report.tool, 'teyra-coverage');
   const checkFile = (data, path, name) => {
-    const source = data.files.find(f => basename(f.path) === basename(path));
+    assert.equal(data.tool, 'teyra-coverage');
+    const matches = data.files.filter(f => basename(f.path) === basename(path));
+    assert.equal(matches.length, 1, 'Expected one coverage entry for ' + path);
+    const [source] = matches;
     assert(source?.lines.some(line => line.function === name && line.hits > 0), 'Missing coverage for ' + name);
     assert(source.branch_hits > 0 && source.branch_hits <= source.branch_total);
-    return source;
+    return [source.line_hits, source.line_total, source.branch_hits, source.branch_total];
   };
-  const item = checkFile(report, price, 'discounted');
-  assert.deepEqual([item.line_hits, item.line_total, item.branch_hits, item.branch_total], [7, 8, 14, 30]);
+  const priceCounts = checkFile(report, price, 'discounted');
+  assert.deepEqual(priceCounts, [7, 8, 14, 30]);
+  run(['test', calendar, '--coverage', '--coverage-report', 'calendar-coverage.json']);
+  const calendarCounts = checkFile(json('calendar-coverage.json'), calendar, 'roundTrip');
+  assert.deepEqual(json('.teyra/coverage/report.json'), report);
   if (args.includes('--suite-coverage')) {
     run(['test', 'tests', '--coverage', '--jobs', '1', '--coverage-report', 'suite-coverage.json']);
     const merged = json('suite-coverage.json');
-    checkFile(merged, price, 'discounted');
-    checkFile(merged, calendar, 'roundTrip');
-    console.log('Checked single-file and merged coverage.');
-  } else console.log('Checked single-file coverage.');
+    assert.deepEqual(checkFile(merged, price, 'discounted'), priceCounts);
+    assert.deepEqual(checkFile(merged, calendar, 'roundTrip'), calendarCounts);
+    console.log('Checked two separate coverage reports and their merged counts.');
+  } else console.log('Checked two separate coverage reports.');
 }
 
 function checkArtifacts() {
@@ -110,8 +117,10 @@ function checkArtifacts() {
   assert.match(diagram, /n0 ==>\|owns~ note\| n1/);
   run(['graph', entry, '--format', 'json', '-o', 'ownership.json']);
   const graph = json('ownership.json');
+  assert.equal(graph.schema, 2);
   assert.deepEqual(graph.roots, ['main::Entry']);
   assert.deepEqual(graph.cycles, []);
+  assert.equal(graph.edges.find(e => e.field === 'label').mutable, false);
   assert.deepEqual(graph.edges.map(e => [e.from, e.field, e.kind, e.to, e.indirect]), [
     ['main::Entry', 'label', 'borrow', 'opaque:string', false],
     ['main::Entry', 'note', 'owns', 'main::Note', true],
