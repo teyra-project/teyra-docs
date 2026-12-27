@@ -1,0 +1,840 @@
+{
+  "std/system/permissions": {
+    "intro": [
+      "Узнайте статус доступа через `currentPermission` и запрашивайте разрешение в момент действия пользователя. Для собственного адаптера храните ответы отдельно в `ScopedPermissions` и наблюдайте за ними через `permissionSignal`.",
+      "Check access with `currentPermission` and prompt when the user starts an action. With a custom adapter, keep responses in `ScopedPermissions` and observe them through `permissionSignal`."
+    ],
+    "calls": {
+      "currentPermission": {
+        "returns": [
+          "Состояние без показа диалога. При ошибке чтения на телефоне возможно `Unknown`. Вне iOS и Android возвращается `NotApplicable`.",
+          "The current state without a prompt. A failed mobile lookup may yield `Unknown`. Other targets return `NotApplicable`."
+        ],
+        "params": {
+          "feature": [
+            "Возможность устройства, например `Permission.Camera` для камеры.",
+            "Device capability such as `Permission.Camera` for camera access."
+          ]
+        }
+      },
+      "requestPermission": {
+        "returns": [
+          "Токен для `cancelPermission`. Доступ проверяйте по состоянию в обработчике. При завершении текущей области запрос отменяется.",
+          "A token for `cancelPermission`. Check the state in the callback for the access decision. Disposing the current scope cancels the request."
+        ],
+        "params": {
+          "feature": [
+            "Возможность устройства, например `Permission.Camera` для камеры.",
+            "Device capability such as `Permission.Camera` for camera access."
+          ],
+          "done": [
+            "Получает состояние в исходной области при первом ответе. Адаптер может ответить до возврата из функции.",
+            "Receives the first answer in the original scope. The adapter can answer before the function returns."
+          ]
+        },
+        "errors": [
+          "Вне iOS и Android штатный адаптер возвращает `Unsupported`. Завершённая область, переполненная очередь и ошибка запуска также дают `Err`.",
+          "Outside iOS and Android the default adapter returns `Unsupported`. A disposed scope, full queue or launch error also yields `Err`."
+        ]
+      },
+      "requestPermissionWith": {
+        "returns": [
+          "Токен для `cancelPermission`. Доступ проверяйте по состоянию в обработчике. При завершении текущей области запрос отменяется.",
+          "A token for `cancelPermission`. Check the state in the callback for the access decision. Disposing the current scope cancels the request."
+        ],
+        "params": {
+          "feature": [
+            "Возможность устройства, например `Permission.Camera` для камеры.",
+            "Device capability such as `Permission.Camera` for camera access."
+          ],
+          "done": [
+            "Получает состояние в исходной области при первом ответе. Адаптер может ответить до возврата из функции.",
+            "Receives the first answer in the original scope. The adapter can answer before the function returns."
+          ],
+          "backend": [
+            "Обработчики запроса и отмены. Встроенный идентификатор запроса получает адаптер, а приложение хранит полный токен.",
+            "Host request and cancellation handlers. The adapter gets a request slot and the caller keeps the full token."
+          ]
+        },
+        "errors": [
+          "`Cancelled` для завершённой области, `Unavailable` при 1024 ожидающих запросах или ошибка запуска от адаптера.",
+          "`Cancelled` for a disposed scope, `Unavailable` at 1,024 pending requests, or the adapter’s launch error."
+        ]
+      },
+      "cancelPermission": {
+        "returns": [
+          "Снимает ожидающий запрос и передаёт отмену адаптеру. Поздний ответ игнорируется, повторная отмена безопасна.",
+          "Removes the pending request and asks the adapter to cancel. Late replies are ignored and repeated cancellation is safe."
+        ],
+        "params": {
+          "token": [
+            "Полный токен из `requestPermission` или `requestPermissionWith`.",
+            "The full token from `requestPermission` or `requestPermissionWith`."
+          ]
+        }
+      },
+      "scopedPermissions": {
+        "returns": [
+          "Пустая таблица разрешений со своим списком подписчиков. Вызов не открывает системный диалог.",
+          "An empty permission registry with its own listeners. Creating it opens no system prompt."
+        ]
+      },
+      "ScopedPermissions.feature": {
+        "returns": [
+          "Дескриптор одного разрешения, связанный с этой таблицей. Можно читать его состояние и подписаться до первого запроса.",
+          "A handle to one feature in this registry. You can read it or subscribe before the first request."
+        ],
+        "params": {
+          "name": [
+            "Имя возможности длиной от 1 до 128 единиц UTF-16 без `NUL`. Сохраняйте регистр.",
+            "Case-sensitive feature name of 1 to 128 UTF-16 code units without `NUL`."
+          ]
+        },
+        "errors": [
+          "`InvalidOptions`, если имя пустое, слишком длинное или содержит `NUL`.",
+          "`InvalidOptions` for an empty or oversized name or an embedded `NUL`."
+        ]
+      },
+      "ScopedPermissions.set": {
+        "returns": [
+          "`true` после записи новой ревизии и уведомления подписчиков. Повтор прежнего значения даёт `false` без уведомления.",
+          "`true` after recording a new revision and notifying listeners. Repeating the previous value returns `false` without notification."
+        ],
+        "params": {
+          "feature": [
+            "Имя возможности длиной от 1 до 128 единиц UTF-16 без `NUL`. Сохраняйте регистр.",
+            "Case-sensitive feature name of 1 to 128 UTF-16 code units without `NUL`."
+          ],
+          "state": [
+            "Состояние, полученное от системы или заданное для теста.",
+            "State reported by the host or supplied for a test."
+          ]
+        },
+        "errors": [
+          "`InvalidOptions`, если имя пустое, слишком длинное или содержит `NUL`.",
+          "`InvalidOptions` for an empty or oversized name or an embedded `NUL`."
+        ]
+      },
+      "ScopedPermissions.state": {
+        "returns": [
+          "Для неизвестного корректного имени возвращает `NotRequested`, для недопустимого — `Unknown`. Обе начальные ревизии равны `0`.",
+          "An unseen valid name returns `NotRequested`. Invalid names return `Unknown`. Both start at revision `0`."
+        ],
+        "params": {
+          "feature": [
+            "Имя возможности длиной от 1 до 128 единиц UTF-16 без `NUL`. Сохраняйте регистр.",
+            "Case-sensitive feature name of 1 to 128 UTF-16 code units without `NUL`."
+          ]
+        }
+      },
+      "ScopedPermissions.snapshot": {
+        "returns": [
+          "Массив сохранённых записей. Простое чтение отсутствующего ключа его сюда не добавляет.",
+          "An array of stored records. Reading an absent key does not add it to this list."
+        ]
+      },
+      "ScopedPermissions.watch": {
+        "returns": [
+          "Подписка на будущие изменения. Сохраните её для вызова `cancel`.",
+          "A subscription to future changes. Keep it to call `cancel`."
+        ],
+        "params": {
+          "feature": [
+            "Имя возможности длиной от 1 до 128 единиц UTF-16 без `NUL`. Сохраняйте регистр.",
+            "Case-sensitive feature name of 1 to 128 UTF-16 code units without `NUL`."
+          ],
+          "body": [
+            "Получает запись после изменения состояния. Для начального значения отдельно вызовите `state`.",
+            "Receives a record after a change. Read `state` separately to get the initial value."
+          ]
+        },
+        "errors": [
+          "`InvalidOptions`, если имя пустое, слишком длинное или содержит `NUL`.",
+          "`InvalidOptions` for an empty or oversized name or an embedded `NUL`."
+        ]
+      },
+      "ScopedPermissions.clear": {
+        "returns": [
+          "Число удалённых подписок. Очищает также все записи и их ревизии.",
+          "The number of subscriptions removed. Also clears all records and revisions."
+        ]
+      },
+      "ScopedPermission.feature": {
+        "returns": [
+          "Имя, с которым дескриптор был создан.",
+          "The feature name originally used to create the handle."
+        ]
+      },
+      "ScopedPermission.state": {
+        "returns": [
+          "Запись с актуальным состоянием и ревизией. До первого изменения это `NotRequested` с ревизией `0`.",
+          "A record with the current state and revision. Before the first change it holds `NotRequested` at revision `0`."
+        ]
+      },
+      "ScopedPermission.watch": {
+        "returns": [
+          "Подписка на будущие изменения. Сохраните её для вызова `cancel`.",
+          "A subscription to future changes. Keep it to call `cancel`."
+        ],
+        "params": {
+          "body": [
+            "Получает запись после изменения состояния. Для начального значения отдельно вызовите `state`.",
+            "Receives a record after a change. Read `state` separately to get the initial value."
+          ]
+        }
+      },
+      "ScopedPermission.request": {
+        "returns": [
+          "Идентификатор запроса мобильного хоста. При ответе адаптера обновляет таблицу перед передачей результата хосту.",
+          "A mobile host request ID. When the adapter responds, the registry is updated before forwarding the answer to the host."
+        ],
+        "params": {
+          "host": [
+            "Мобильный хост, который отслеживает запрос.",
+            "Mobile host tracking this prompt."
+          ],
+          "requestId": [
+            "Идентификатор, по которому хост сопоставляет запрос и ответ.",
+            "ID used by the host to match a request and its reply."
+          ],
+          "backend": [
+            "Адаптер запроса и отмены для текущей платформы.",
+            "Platform adapter for requesting and cancelling permission."
+          ]
+        },
+        "errors": [
+          "Передаёт ошибку запуска из `SdkHost.promptPermission`.",
+          "Propagates a launch error from `SdkHost.promptPermission`."
+        ]
+      },
+      "permissionSignal": {
+        "returns": [
+          "Доступный только для чтения сигнал с начальным состоянием. При завершении области подписка автоматически снимается.",
+          "A read-only signal initialized with the current state. Disposing the scope removes the subscription."
+        ],
+        "params": {
+          "permission": [
+            "Отслеживаемое разрешение из `ScopedPermissions.feature`.",
+            "Feature handle from `ScopedPermissions.feature` to observe."
+          ],
+          "scope": [
+            "Область реактивности, которой принадлежат сигнал и подписка.",
+            "Reactive scope that owns the signal and subscription."
+          ]
+        },
+        "errors": [
+          "`Cancelled`, если область уже завершена.",
+          "`Cancelled` if the scope has already been disposed."
+        ]
+      },
+      "PermissionSubscription.active": {
+        "returns": [
+          "`true`, пока обработчик зарегистрирован в таблице.",
+          "`true` while the callback remains registered."
+        ]
+      },
+      "PermissionSubscription.cancel": {
+        "returns": [
+          "`true` при снятии действующей подписки. Повторный вызов возвращает `false`.",
+          "`true` when removing an active listener. A repeated call returns `false`."
+        ]
+      }
+    }
+  },
+  "std/system/documents": {
+    "intro": [
+      "Сформируйте запрос на выбор файлов, передайте его адаптеру и храните выданные права до закрытия сервиса. Для следующего запуска сохраните закладку и перепроверьте доступ у системы.",
+      "Build a picker request, send it to the adapter and track access until you close the service. Save a bookmark for the next launch and recheck access with the operating system."
+    ],
+    "calls": {
+      "mediaFileRequest": {
+        "returns": [
+          "Проверенный запрос с фильтрами расширений и MIME. Перед декодированием проверьте содержимое выбранного файла.",
+          "A validated request with extension and MIME filters. Inspect the selected file contents before decoding."
+        ],
+        "params": {
+          "maximumItems": [
+            "`1` открывает выбор одного файла, `2…32` разрешает несколько.",
+            "`1` requests a single file, `2…32` enables multiple selection."
+          ],
+          "images": [
+            "Добавить расширения изображений и `image/*`.",
+            "Include image extensions and `image/*`."
+          ],
+          "videos": [
+            "Добавить `mp4`, `mov` и `video/*`.",
+            "Include `mp4`, `mov` and `video/*`."
+          ]
+        },
+        "errors": [
+          "Ошибка, если оба флага выключены или лимит вне диапазона `1…32`.",
+          "Fails when both flags are off or the limit falls outside `1…32`."
+        ]
+      },
+      "documentService": {
+        "returns": [
+          "Пустой реестр доступов. Первый выбор получает ревизию `1`.",
+          "An empty access registry. The first selected item gets revision `1`."
+        ],
+        "params": {
+          "backend": [
+            "Адаптер диалога, возвращающий выбор, отмену или ошибку.",
+            "Dialog adapter reporting a selection, cancellation or error."
+          ]
+        }
+      },
+      "DocumentService.pick": {
+        "returns": [
+          "По одной записи `Active` на выбранный путь в исходном порядке. Отмена пользователем даёт `Ok([])`.",
+          "One `Active` record per selected path in selection order. User cancellation yields `Ok([])`."
+        ],
+        "params": {
+          "request": [
+            "Параметры выбора. Для `MultiFile` задайте от 2 до 32 элементов, для остальных режимов ровно один.",
+            "Picker configuration. Use 2 to 32 items for `MultiFile` and exactly one for all other modes."
+          ]
+        },
+        "errors": [
+          "Ошибка адаптера, закрытие сервиса, неверный запрос, дубли путей или превышение лимита. При ошибке новые записи не добавляются.",
+          "Adapter failures, service closure, an invalid request, duplicate paths or too many items fail without adding new records."
+        ]
+      },
+      "DocumentService.active": {
+        "returns": [
+          "Копии записей `Active` и `Stale`. Для устаревших закладок запросите обновление у платформы.",
+          "Copies of `Active` and `Stale` records. Ask the platform to renew stale bookmarks."
+        ]
+      },
+      "DocumentService.revoke": {
+        "returns": [
+          "Помечает все открытые и устаревшие записи для этого пути как `Revoked`. Возвращает `true`, если изменилась хотя бы одна запись.",
+          "Marks active and stale records for this path as `Revoked`. Returns `true` if any record changed."
+        ],
+        "params": {
+          "path": [
+            "Полный путь или URI документа из результата выбора.",
+            "Full path or document URI from the picker result."
+          ]
+        },
+        "errors": [
+          "Недопустимый путь даёт `Err`, отсутствующая запись — `Ok(false)`.",
+          "An invalid path yields `Err`. No matching record yields `Ok(false)`."
+        ]
+      },
+      "DocumentService.close": {
+        "returns": [
+          "Число записей, переведённых в `Closed`. Повторное закрытие даёт `0`. Для нового выбора создайте новый сервис.",
+          "Number of records moved to `Closed`. Closing again returns `0`. Create another service for a new selection."
+        ]
+      },
+      "validateDocumentPicker": {
+        "returns": [
+          "`Ok(null)` позволяет передать запрос адаптеру. Диалог пока не открывается.",
+          "`Ok(null)` means the request can go to the adapter. No dialog opens yet."
+        ],
+        "params": {
+          "value": [
+            "Параметры выбора. Для `MultiFile` задайте от 2 до 32 элементов, для остальных режимов ровно один.",
+            "Picker configuration. Use 2 to 32 items for `MultiFile` and exactly one for all other modes."
+          ]
+        },
+        "errors": [
+          "Проверяет заголовок, лимит, начальный каталог, имя файла и до 16 фильтров. У каждого фильтра должно быть от 1 до 32 расширений и MIME-типов суммарно.",
+          "Validates the title, limit, initial directory, file name and up to 16 filters. Each filter needs 1 to 32 extensions and MIME types in total."
+        ]
+      },
+      "validateDocumentSelection": {
+        "returns": [
+          "`Ok(null)` для 1–32 разных корректных путей и допустимой закладки, если она задана.",
+          "`Ok(null)` for 1–32 distinct valid paths and an optional valid bookmark."
+        ],
+        "params": {
+          "value": [
+            "Ответ адаптера об успешном выборе. Отмену обрабатывайте отдельно.",
+            "Successful selection from the adapter. Handle cancellation separately."
+          ]
+        },
+        "errors": [
+          "Отклоняет пустую выборку, относительные пути, сегменты `..`, дубли и некорректные закладки.",
+          "Rejects an empty selection, relative paths, `..` segments, duplicates and malformed bookmarks."
+        ]
+      },
+      "documentPlatformSupport": {
+        "returns": [
+          "Сведения о поставляемых адаптерах выбора и сохранения прав. Проверьте доступность окна или сессии до открытия диалога.",
+          "Capabilities of the bundled picker and bookmark adapters. Check for an available host window or session before opening a dialog."
+        ],
+        "params": {
+          "platform": [
+            "Ключ целевой ОС, например `ios` или `windows`. Для неизвестной платформы флаги выключены.",
+            "Target OS key such as `ios` or `windows`. Unknown platforms get all flags cleared."
+          ]
+        }
+      },
+      "documentBookmarkJson": {
+        "returns": [
+          "Строка JSON со схемой `1`. Сохраняйте её как данные доступа к документу.",
+          "A schema `1` JSON string. Treat it as document access data when storing it."
+        ],
+        "params": {
+          "value": [
+            "Данные закладки с идентификатором приложения, путём и временем создания в миллисекундах.",
+            "Bookmark payload with the app ID, path and creation time in milliseconds."
+          ]
+        },
+        "errors": [
+          "Отклоняет пустой идентификатор, неверный путь или закладку, отрицательное время и слишком большой результат.",
+          "Rejects an empty ID, invalid path or bookmark, negative creation time and oversized output."
+        ]
+      },
+      "parseDocumentBookmark": {
+        "returns": [
+          "Проверенные поля закладки. Перед восстановлением сопоставьте `applicationId` с текущим приложением.",
+          "Validated bookmark fields. Compare `applicationId` with the current app before restoring."
+        ],
+        "params": {
+          "text": [
+            "JSON, полученный из `documentBookmarkJson`.",
+            "JSON produced by `documentBookmarkJson`."
+          ]
+        },
+        "errors": [
+          "Отсутствующее поле, неизвестная схема, повреждённая закладка или превышенный размер дают `Err`.",
+          "Missing fields, an unknown schema, corrupt bookmark or excessive input size return `Err`."
+        ]
+      },
+      "restoreDocumentAccess": {
+        "returns": [
+          "Снимок с ревизией `1`. При `revoked = true` это `Ok` со статусом `Revoked`, иначе `Active`. Метод сам не запрашивает права у ОС.",
+          "A snapshot at revision `1`. With `revoked = true` it returns `Ok` with state `Revoked`, otherwise `Active`. It does not query the OS for access."
+        ],
+        "params": {
+          "envelope": [
+            "Данные закладки с идентификатором приложения, путём и временем создания в миллисекундах.",
+            "Bookmark payload with the app ID, path and creation time in milliseconds."
+          ],
+          "nowMillis": [
+            "Текущее время в миллисекундах по тем же часам, что и `createdAtMillis`.",
+            "Current time in milliseconds on the same clock as `createdAtMillis`."
+          ],
+          "revoked": [
+            "Результат проверки отзыва прав на стороне платформы.",
+            "Whether the platform reported that access was revoked."
+          ]
+        },
+        "errors": [
+          "Ошибка при неверных данных или времени создания в будущем.",
+          "Fails on invalid bookmark data or a creation time in the future."
+        ]
+      },
+      "renewDocumentAccess": {
+        "returns": [
+          "Новая запись `Active` по тому же пути с ревизией на единицу больше.",
+          "A new `Active` snapshot for the same path with its revision incremented."
+        ],
+        "params": {
+          "value": [
+            "Снимок доступа к одному выбранному документу.",
+            "Access snapshot for one selected document."
+          ],
+          "freshBookmark": [
+            "Свежая закладка от нативного адаптера.",
+            "Fresh bookmark returned by the native adapter."
+          ],
+          "nowMillis": [
+            "Текущее время в миллисекундах по тем же часам, что и `createdAtMillis`.",
+            "Current time in milliseconds on the same clock as `createdAtMillis`."
+          ]
+        },
+        "errors": [
+          "Для `Revoked` заново откройте выбор. Закрытая запись, неверная закладка или отрицательное время также дают ошибку.",
+          "Pick the document again for `Revoked`. A closed record, invalid bookmark or negative time also fails."
+        ]
+      },
+      "closeDocumentAccess": {
+        "returns": [
+          "Копия со статусом `Closed` и следующей ревизией. Замените ею прежний снимок.",
+          "A copy marked `Closed` at the next revision. Replace the previous snapshot with this result."
+        ],
+        "params": {
+          "value": [
+            "Снимок доступа к одному выбранному документу.",
+            "Access snapshot for one selected document."
+          ]
+        }
+      },
+      "markDocumentAccessStale": {
+        "returns": [
+          "Копия со статусом `Stale` и следующей ревизией.",
+          "A copy marked `Stale` at the next revision."
+        ],
+        "params": {
+          "value": [
+            "Снимок доступа к одному выбранному документу.",
+            "Access snapshot for one selected document."
+          ]
+        },
+        "errors": [
+          "Допускается только переход из `Active`.",
+          "Only an `Active` snapshot can become stale."
+        ]
+      }
+    }
+  },
+  "std/json": {
+    "intro": [
+      "Разберите текст в `Json` и выбирайте способ чтения по смыслу данных. Метод `get` отличает пропущенное поле от `null`. Для необязательной настройки подойдёт `intOr`. Большие целые читайте через `asI64`.",
+      "Parse text into `Json` and choose a reader for each field. Use `get` to distinguish a missing key from `null`, `intOr` for optional settings and `asI64` for large integers."
+    ],
+    "calls": {
+      "parse": {
+        "returns": [
+          "Одно значение `Json`. Числа сохраняются как исходный текст, поэтому большие целые можно прочитать точно.",
+          "A single `Json` value. Numbers keep their original text so large integers can be read exactly."
+        ],
+        "params": {
+          "text": [
+            "Полный документ. Разрешены пробелы вокруг значения.",
+            "One complete document. Surrounding whitespace is allowed."
+          ]
+        },
+        "errors": [
+          "Синтаксическая ошибка содержит позицию в единицах UTF-16. Лимиты составляют 128 уровней вложенности и 1 000 000 значений.",
+          "Syntax errors include a UTF-16 offset. The parser allows up to 128 levels of nesting and 1,000,000 values."
+        ]
+      },
+      "stringify": {
+        "returns": [
+          "Компактный JSON с экранированными строками, исходным порядком полей и сохранённым написанием чисел.",
+          "Compact JSON with escaped strings, original field order and preserved numeric spelling."
+        ],
+        "params": {
+          "value": [
+            "Корень документа. Одиночное число, строка или `null` тоже допустимы.",
+            "Document root. A single number, string or `null` is valid too."
+          ]
+        },
+        "errors": [
+          "Ошибка для неверного текста числа, вложенности свыше 128 или более 1 000 000 значений.",
+          "Fails on malformed number text, nesting beyond 128 or over 1,000,000 values."
+        ]
+      },
+      "number": {
+        "returns": [
+          "Узел `Json.Number` с исходным текстом числа.",
+          "A `Json.Number` node preserving the supplied spelling."
+        ],
+        "params": {
+          "value": [
+            "Один числовой литерал JSON без кавычек, например `3.0e-4`.",
+            "One unquoted JSON number literal such as `3.0e-4`."
+          ]
+        },
+        "errors": [
+          "Отклоняет неверный формат и лишние символы после числа.",
+          "Rejects invalid syntax and trailing characters."
+        ]
+      },
+      "integer": {
+        "returns": [
+          "Узел `Json.Number` с точной десятичной записью целого.",
+          "A `Json.Number` node with an exact decimal integer representation."
+        ],
+        "params": {
+          "value": [
+            "Знаковое 32-битное число для записи в JSON.",
+            "Signed 32-bit integer to encode."
+          ]
+        }
+      },
+      "real": {
+        "returns": [
+          "Узел с числом для передачи через JSON.",
+          "A numeric node for JSON output."
+        ],
+        "params": {
+          "value": [
+            "Конечное вещественное число.",
+            "Finite floating-point number."
+          ]
+        },
+        "errors": [
+          "Значения `NaN` и бесконечность нельзя записать числом JSON.",
+          "JSON numbers cannot represent `NaN` or infinity."
+        ]
+      },
+      "Json.get": {
+        "returns": [
+          "Копия значения поля, включая `Ok(Json.Null)` для явного `null`.",
+          "A copy of the field value, including `Ok(Json.Null)` for explicit `null`."
+        ],
+        "params": {
+          "key": [
+            "Точное имя поля на текущем уровне. При повторе ключа поиск берёт последнее значение.",
+            "Exact field name at the current level. Lookup uses the last occurrence of a duplicate key."
+          ]
+        },
+        "errors": [
+          "Различайте `MissingKey` и `NotObject`. Ошибка содержит путь с экранированием `~` и `/`.",
+          "Distinguish `MissingKey` from `NotObject`. The error path escapes `~` and `/`."
+        ]
+      },
+      "Json.has": {
+        "returns": [
+          "`true` даже для явно заданного `null`. Для других типов и отсутствующего ключа возвращает `false`.",
+          "`true` even for an explicit `null`. Non-objects and missing keys yield `false`."
+        ],
+        "params": {
+          "key": [
+            "Точное имя поля на текущем уровне. При повторе ключа поиск берёт последнее значение.",
+            "Exact field name at the current level. Lookup uses the last occurrence of a duplicate key."
+          ]
+        }
+      },
+      "Json.getOrNull": {
+        "returns": [
+          "При отсутствии поля или у значения другого типа возвращает `null` языка. Явный `null` в документе остаётся `Json.Null`.",
+          "A missing field or non-object returns language-level `null`. An explicit JSON null remains `Json.Null`."
+        ],
+        "params": {
+          "key": [
+            "Точное имя поля на текущем уровне. При повторе ключа поиск берёт последнее значение.",
+            "Exact field name at the current level. Lookup uses the last occurrence of a duplicate key."
+          ]
+        }
+      },
+      "Json.fieldOrNull": {
+        "returns": [
+          "Для пропуска, явного `null` и значения другого типа возвращает один и тот же `Json.Null`. Для различения используйте `get`.",
+          "Missing fields, explicit nulls and non-object receivers all yield `Json.Null`. Use `get` to tell them apart."
+        ],
+        "params": {
+          "key": [
+            "Точное имя поля на текущем уровне. При повторе ключа поиск берёт последнее значение.",
+            "Exact field name at the current level. Lookup uses the last occurrence of a duplicate key."
+          ]
+        }
+      },
+      "Json.intOr": {
+        "returns": [
+          "Целое поле в диапазоне `int`. При дробной записи, экспоненте или переполнении возвращает запасное значение.",
+          "An integer field in `int` range. Fractional spelling, an exponent or overflow selects the default."
+        ],
+        "params": {
+          "key": [
+            "Точное имя поля на текущем уровне. При повторе ключа поиск берёт последнее значение.",
+            "Exact field name at the current level. Lookup uses the last occurrence of a duplicate key."
+          ],
+          "fallback": [
+            "Значение для отсутствующего поля, `null`, несовместимого типа или чтения у другого значения вместо объекта.",
+            "Default for a missing field, `null`, a type mismatch or a non-object receiver."
+          ]
+        }
+      },
+      "Json.boolOr": {
+        "returns": [
+          "Логическое поле либо заданное значение. Строка `\"true\"` не преобразуется в логическое значение.",
+          "The boolean field or the supplied default. The string `\"true\"` is never coerced to a boolean."
+        ],
+        "params": {
+          "key": [
+            "Точное имя поля на текущем уровне. При повторе ключа поиск берёт последнее значение.",
+            "Exact field name at the current level. Lookup uses the last occurrence of a duplicate key."
+          ],
+          "fallback": [
+            "Значение для отсутствующего поля, `null`, несовместимого типа или чтения у другого значения вместо объекта.",
+            "Default for a missing field, `null`, a type mismatch or a non-object receiver."
+          ]
+        }
+      },
+      "Json.textOr": {
+        "returns": [
+          "Копия строки поля или указанная замена. Пустая строка остаётся пустой.",
+          "A copy of the string field or the supplied default. An empty string stays empty."
+        ],
+        "params": {
+          "key": [
+            "Точное имя поля на текущем уровне. При повторе ключа поиск берёт последнее значение.",
+            "Exact field name at the current level. Lookup uses the last occurrence of a duplicate key."
+          ],
+          "fallback": [
+            "Значение для отсутствующего поля, `null`, несовместимого типа или чтения у другого значения вместо объекта.",
+            "Default for a missing field, `null`, a type mismatch or a non-object receiver."
+          ]
+        }
+      },
+      "Json.items": {
+        "returns": [
+          "Копия массива поля. Возвращает `[]`, если поля нет, оно другого типа или получатель не объект.",
+          "An owned copy of the array field. Returns `[]` for a missing field, a type mismatch or a non-object receiver."
+        ],
+        "params": {
+          "key": [
+            "Точное имя поля на текущем уровне. При повторе ключа поиск берёт последнее значение.",
+            "Exact field name at the current level. Lookup uses the last occurrence of a duplicate key."
+          ]
+        }
+      },
+      "Json.asInt": {
+        "returns": [
+          "Точное целое в диапазоне от `-2147483648` до `2147483647`.",
+          "An exact integer from `-2147483648` through `2147483647`."
+        ],
+        "errors": [
+          "`TypeMismatch` для других типов, включая строки с цифрами. Дробь, экспонента и выход за диапазон дают `InvalidNumber`.",
+          "`TypeMismatch` for other types, including quoted digits. A fraction, exponent or overflow yields `InvalidNumber`."
+        ]
+      },
+      "Json.asI64": {
+        "returns": [
+          "Знаковое 64-битное число без округления через `float`. Например, `9007199254740993` сохраняет младший бит.",
+          "A signed 64-bit integer without a floating-point round trip. For example, `9007199254740993` retains its low bit."
+        ],
+        "errors": [
+          "`TypeMismatch` для других типов, включая строки с цифрами. Дробь, экспонента и выход за диапазон дают `InvalidNumber`.",
+          "`TypeMismatch` for other types, including quoted digits. A fraction, exponent or overflow yields `InvalidNumber`."
+        ]
+      },
+      "Json.asFloat": {
+        "returns": [
+          "Число с плавающей точкой. Дроби и экспонента допустимы. Длинный идентификатор может округлиться.",
+          "A floating-point number. Fractions and exponents are allowed. A long numeric ID may be rounded."
+        ],
+        "errors": [
+          "`TypeMismatch` для других типов, `InvalidNumber` при ошибке разбора числа.",
+          "`TypeMismatch` for other types, `InvalidNumber` if the number cannot be parsed."
+        ]
+      },
+      "Json.asString": {
+        "returns": [
+          "Копия текста строки без кавычек JSON.",
+          "A copy of the decoded string without JSON quotes."
+        ],
+        "errors": [
+          "Для остальных вариантов, включая `Json.Null`, возвращает `TypeMismatch`.",
+          "Other variants, including `Json.Null`, yield `TypeMismatch`."
+        ]
+      },
+      "Json.asBool": {
+        "returns": [
+          "Значение литерала `true` или `false`.",
+          "The value of the literal `true` or `false`."
+        ],
+        "errors": [
+          "Числа, строки и другие варианты дают `TypeMismatch`.",
+          "Numbers, strings and other variants yield `TypeMismatch`."
+        ]
+      },
+      "Json.asArray": {
+        "returns": [
+          "Копия всех элементов в исходном порядке, включая `null`.",
+          "A copy of every item in order, including `null`."
+        ],
+        "errors": [
+          "`NotArray` для другого типа значения.",
+          "`NotArray` for any other type."
+        ]
+      },
+      "Json.asObject": {
+        "returns": [
+          "Копия пар ключ-значение в исходном порядке. Повторы сохраняются.",
+          "A copy of the entries in original order, including duplicates."
+        ],
+        "errors": [
+          "`NotObject` для другого типа значения.",
+          "`NotObject` for any other type."
+        ]
+      },
+      "Json.checkRecordKeys": {
+        "returns": [
+          "`Ok(true)`, если все переданные поля известны и уникальны. Обязательные поля и типы значений проверяйте отдельно.",
+          "`Ok(true)` if all supplied fields are known and unique. Check required fields and value types separately."
+        ],
+        "params": {
+          "expected": [
+            "Допустимые имена полей текущего объекта, не более 4096.",
+            "Allowed names at this object level, up to 4,096."
+          ]
+        },
+        "errors": [
+          "Отклоняет неожиданные и повторные ключи, превышение лимита 4096 и значения других типов.",
+          "Rejects unexpected or duplicate keys, more than 4,096 entries and non-object values."
+        ]
+      },
+      "Json.checkProjectionKeys": {
+        "returns": [
+          "`Ok(true)` для объекта с уникальными полями. Позволяет прочитать часть данных и пропустить неизвестные поля.",
+          "`Ok(true)` for an object with distinct fields. You can then read a subset and ignore unknown fields."
+        ],
+        "errors": [
+          "Отклоняет повторные ключи, более 4096 записей и значения других типов.",
+          "Rejects duplicate keys, more than 4,096 entries and non-object values."
+        ]
+      },
+      "Json.at": {
+        "returns": [
+          "Копия элемента по указанной позиции, включая явный `Json.Null`.",
+          "A copy of the requested item, including an explicit `Json.Null`."
+        ],
+        "params": {
+          "index": [
+            "Позиция с нуля. Отрицательные индексы отсчитываются с конца, `-1` означает последний элемент.",
+            "Zero-based position. Negative indices count from the end, with `-1` selecting the last item."
+          ]
+        },
+        "errors": [
+          "`NotArray` при другом типе значения, `IndexOutOfBounds` при выходе за границы.",
+          "`NotArray` for other types, `IndexOutOfBounds` for an invalid position."
+        ]
+      },
+      "Json.getIndex": {
+        "returns": [
+          "Тот же результат и правила индексации, что у `at`.",
+          "The same result and indexing rules as `at`."
+        ],
+        "params": {
+          "index": [
+            "Позиция с нуля. Отрицательные индексы отсчитываются с конца, `-1` означает последний элемент.",
+            "Zero-based position. Negative indices count from the end, with `-1` selecting the last item."
+          ]
+        },
+        "errors": [
+          "`NotArray` при другом типе значения, `IndexOutOfBounds` при выходе за границы.",
+          "`NotArray` for other types, `IndexOutOfBounds` for an invalid position."
+        ]
+      },
+      "Json.atOrNull": {
+        "returns": [
+          "Копия элемента или `null` при выходе за границы или обращении к другому типу.",
+          "A copy of the item, or `null` for an out-of-range index or a non-array receiver."
+        ],
+        "params": {
+          "index": [
+            "Позиция с нуля. Отрицательные индексы отсчитываются с конца, `-1` означает последний элемент.",
+            "Zero-based position. Negative indices count from the end, with `-1` selecting the last item."
+          ]
+        }
+      },
+      "Json.asIntText": {
+        "returns": [
+          "Результат `asInt` с текстовым описанием ошибки для функций с `Result<…, string>`.",
+          "The result of `asInt` with a text error for callers returning `Result<…, string>`."
+        ],
+        "errors": [
+          "При ошибке остаётся только сообщение. Для получения кода используйте `asInt`.",
+          "Only the message survives a failure. Use `asInt` for the error kind."
+        ]
+      },
+      "Json.asFloatText": {
+        "returns": [
+          "Результат `asFloat` с текстовым описанием ошибки для функций с `Result<…, string>`.",
+          "The result of `asFloat` with a text error for callers returning `Result<…, string>`."
+        ],
+        "errors": [
+          "При ошибке остаётся только сообщение. Для получения кода используйте `asFloat`.",
+          "Only the message survives a failure. Use `asFloat` for the error kind."
+        ]
+      }
+    }
+  }
+}
