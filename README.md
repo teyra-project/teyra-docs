@@ -14,6 +14,26 @@ pnpm run check
 
 After installation the site builds offline from the saved SDK data in `data/`. The check runs reference tests, checks API coverage and inspects the generated site in `dist/`. Rebuild after editing the source. Use `pnpm run dev` while writing and `pnpm run preview` to serve the build under `/teyra-language/`. The release server supplies `install.sh`, `install.ps1` and `releases/` separately.
 
+## Look up an SDK declaration offline
+
+Search the saved SDK data without building the site or running Teyra. Use `module#name` for an exact export, a module path for its declarations, or a free query for names, signatures and descriptions. Preserve case when names differ only in capitalization. For example, `std/bytes#byteParts` selects the function and `std/bytes#ByteParts` selects the struct. Quote queries that contain spaces or parentheses.
+
+~~~sh
+node scripts/sdk/lookup.mjs 'std/ui/kit/controls#NumberInput.stepUp' --version main
+pnpm run lookup:api stepUp --lang en --limit 3
+node scripts/sdk/lookup.mjs 'std/text#split' --version preview --json
+node scripts/sdk/lookup.mjs 'std/text' --limit 5
+node scripts/sdk/lookup.mjs --help
+~~~
+
+The defaults are both SDK versions, Russian and five results. Select a release with `--version main` or `--version preview`, a language with `--lang ru` or `--lang en`, and a positive result count with `--limit N`. Each overload has its own result and documentation anchor. A signature shared by both versions lists both source locations.
+
+For scripts, use `node scripts/sdk/lookup.mjs … --json` or `pnpm --silent run lookup:api … --json`. The report includes the total match count before limiting and a `results` array. Each entry includes the declaration, localized description, documentation URL and a `sources` map keyed by edition. Use its `ref`, `file` and `line` in the matching SDK checkout. Compiler built-ins may have no source file.
+
+For callable exports, `import` and `call` show usage. The optional `example` comes from a compiler check. The `checkedRef` and `checkedTarget` fields identify the `main` revision and target used for that check, even for signatures shared with Preview. Native callbacks are marked with `nativeCallback`. The `test` field contains an excerpt from the pinned `main` revision when available. It is `null` for Preview-only queries. The command validates the same catalog, annotations and saved checks as the reference site.
+
+Exit status 0 means a match or help, 1 means no match (`results: []` in JSON), and 2 means invalid arguments or inconsistent SDK data. Diagnostics go to standard error.
+
 ## Verify the book
 
 Use a desktop Teyra compiler with its matching standard library and native toolchain. These shell examples assume sibling directories for a built `main` checkout and an unpacked `v0.106.0-preview.6` release. Adjust the paths for your machine.
