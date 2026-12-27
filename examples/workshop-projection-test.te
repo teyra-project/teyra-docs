@@ -1,5 +1,5 @@
 import { expect } from "std/testing";
-import { Field, Pick, ReturnType, TypeEquals } from "std/types";
+import { Field, HasField, ParameterMode, Pick, ReturnType, TypeEquals } from "std/types";
 
 struct Parcel {
     id: int;
@@ -20,4 +20,6 @@ test "a label preserves the city and parcel id" {
     expect(city).toBe("Oslo");
     expect(label.id).toBe(7);
     expect(same<TypeEquals<City, string>>()).toBeTrue();
+    expect(same<HasField<Label, "internalNote">>()).toBeFalse();
+    expect(same<TypeEquals<ParameterMode<typeof toLabel, 0>, "read">>()).toBeTrue();
 }
