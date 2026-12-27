@@ -30,7 +30,7 @@ if (input) {
   adjust();
   narrow.addEventListener('change', adjust);
   input.parentElement.hidden = false;
-  let localIndex;
+  let localIndex, bestMatch;
   function indexDeclarations() {
     const symbols = [], details = [];
     for (const { target, name } of labels) {
@@ -48,6 +48,8 @@ if (input) {
     localIndex ??= indexDeclarations();
     const hits = find(localIndex.modules, localIndex.details, { query: input.value });
     const found = new Map(hits.map(([, name, id]) => [name, id]));
+    const best = hits.find(([, name]) => name !== null);
+    bestMatch = best && labels.find(row => row.name === best[1])?.link;
     let visible = 0;
     for (const { link, target, name } of labels) {
       link.hidden = !found.has(name);
@@ -59,7 +61,7 @@ if (input) {
     empty.hidden = visible > 0;
   });
   input.addEventListener('keydown', event => {
-    if (event.key === 'Enter') tree.querySelector('[data-jump]:not([hidden])')?.click();
+    if (event.key === 'Enter') (bestMatch ?? tree.querySelector('[data-jump]:not([hidden])'))?.click();
     if (event.key === 'Escape' && !input.value) input.blur();
   });
   tree.addEventListener('click', event => {

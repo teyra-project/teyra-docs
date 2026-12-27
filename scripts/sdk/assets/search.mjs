@@ -27,13 +27,32 @@ function argumentsOf(source) {
   return args;
 }
 
-function parseQuery(query) {
-  const source = normalize(query.trim());
-  const qualified = source.match(/^((?:std|native|compiler)\/[\w/-]+)(?:[.#]|::)(?:item-)?(?=[\w$])/u);
-  const path = qualified ? qualified[1] + ' ' + source.slice(qualified[0].length) : source;
-  const call = path.match(/^((?:[\w/-]+\s+)?[\p{L}_$][\p{L}\p{N}_$.]*)\s*\((.*)\)$/u);
-  const terms = (call ? call[1] : path).split(/\s+/).filter(Boolean);
-  return { terms, scope: qualified?.[1], combined: terms.join(' '), args: call ? argumentsOf(call[2]) : null };
+function parseQuery(query, modules) {
+  const raw = query.trim().replace(/\s*,\s*/g, ',');
+  const source = lower(raw);
+  // A dot may belong to a module (native.ios), a member or the separator.
+  // Explicit # and :: win, otherwise take the longest real module prefix.
+  const explicit = source.match(/^((?:std|native|compiler)\/[\w./-]+)(?:#|::)(?:item-)?/u);
+  let scope = explicit?.[1];
+  if (!scope && /^(std|native|compiler)\//.test(source) && source.includes('.')) {
+    for (const [path] of modules) {
+      const candidate = lower(path);
+      if (source === candidate) {
+        scope = undefined;
+        break;
+      }
+      if (candidate.length > (scope?.length ?? 0) && source.startsWith(candidate + '.')) scope = candidate;
+    }
+  }
+  const offset = explicit?.[0].length ?? (scope ? scope.length + 1 : 0);
+  const path = scope ? scope + ' ' + raw.slice(offset) : raw;
+  const call = path.match(/^((?:[\w./-]+\s+)?[\p{L}_$][\p{L}\p{N}_$.]*)\s*\((.*)\)$/u);
+  const words = (call ? call[1] : path).split(/\s+/).filter(Boolean);
+  const terms = words.map(lower);
+  return {
+    terms, scope, combined: terms.join(' '), spelling: words.at(-1),
+    args: call ? argumentsOf(lower(call[2])) : null,
+  };
 }
 
 // An empty pair of parentheses is also common shorthand for a function name.
@@ -57,15 +76,15 @@ function detail(row) {
 }
 
 export function find(modules, details, { query, kind, version, target }) {
-  const { terms, combined, args, scope } = parseQuery(query);
-  const groups = Array.from({ length: args ? 10 : 6 }, () => []);
+  const { terms, combined, args, scope, spelling } = parseQuery(query, modules);
+  const groups = Array.from({ length: args ? 20 : 12 }, () => []);
   for (const [row, [path, symbols]] of modules.entries()) {
     const module = lower(path);
     if (scope && module !== scope) continue;
     const entries = details?.[row];
     if (!args && (!kind || kind === 'module') && includes(module, terms) &&
         symbols.some(s => s[3].some(v => accepts(v, version, target)))) {
-      groups[module === combined ? 0 : module.startsWith(combined) ? 1 : 2].push([path, null, null]);
+      groups[module === combined ? 0 : module.startsWith(combined) ? 2 : 4].push([path, null, null]);
     }
     if (kind === 'module') continue;
     for (const [i, [symbol, type, anchor, variants]] of symbols.entries()) {
@@ -99,7 +118,8 @@ export function find(modules, details, { query, kind, version, target }) {
       }
       if (!chosen) continue;
       const bucket = args?.length ? chosen.fit * 2 + chosen.score : chosen.score;
-      groups[bucket].push(chosen.result);
+      const sameCase = (exact && symbol === spelling) || (member && symbol.slice(symbol.lastIndexOf('.') + 1) === spelling);
+      groups[bucket * 2 + (sameCase ? 0 : 1)].push(chosen.result);
     }
   }
   return groups.flat();

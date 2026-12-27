@@ -236,3 +236,45 @@ test('equally specific typed notes fail instead of depending on file order', () 
       /Ambiguous notes for std\/demo#add\(x,y\) at sdk.txt:2 and sdk.txt:3/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('exact paths, case-sensitive twins and dotted platform modules resolve to the right anchor', () => {
+  const entry = (name, type = 'function') => [name, type, 'item-' + name, [[3, 1, '']]];
+  const data = [
+    ['std/bytes', [entry('ByteParts', 'struct'), entry('byteParts')]],
+    ['std/mock', [entry('linux.open'), entry('open')]],
+    ['std/mock.linux', [entry('open'), entry('Channel.read')]],
+  ];
+  const first = query => find(data, null, { query })[0]?.slice(0, 2);
+  assert.deepEqual(first('std/mock.linux'), ['std/mock.linux', null]);
+  for (const separator of ['.', '#', '#item-', '::']) {
+    assert.deepEqual(first('std/mock.linux' + separator + 'open'), ['std/mock.linux', 'open']);
+    assert.deepEqual(first('std/mock.linux' + separator + 'Channel.read(fd)'), ['std/mock.linux', 'Channel.read']);
+  }
+  assert.deepEqual(first('std/mock#linux.open'), ['std/mock', 'linux.open']);
+  for (const spelling of ['byteParts', 'ByteParts']) {
+    assert.equal(first(spelling)?.[1], spelling);
+    assert.equal(first('std/bytes#' + spelling)?.[1], spelling);
+  }
+  assert.equal(find(data, null, { query: 'BYTEPARTS' }).length, 2);
+  assert.equal(first('std/missing#open'), undefined);
+});
+
+test('search supports every dotted module and every case collision in the real catalog', () => {
+  const entry = item => [item.name, item.variants[0].kind, item.name, [[3, 1, '']]];
+  for (const m of catalog.modules) {
+    const symbols = m.api.map(entry);
+    const names = new Set();
+    const overlap = new Set();
+    for (const item of m.api) {
+      const folded = item.name.toLowerCase();
+      if (names.has(folded)) overlap.add(folded);
+      names.add(folded);
+    }
+    for (const [name] of symbols) {
+      if (!m.path.includes('.') && !overlap.has(name.toLowerCase())) continue;
+      const query = m.path + '#' + name;
+      const hit = find([[m.path, symbols]], null, { query })[0];
+      assert.equal(hit?.[1], name, query);
+    }
+  }
+});
