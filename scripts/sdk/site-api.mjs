@@ -4,6 +4,7 @@ import { gunzipSync } from 'node:zlib';
 import { data as snapshot } from './snapshot.mjs';
 import { pageLink, sdk, book } from '../../docs/.vitepress/sections.mjs';
 import { site } from '../../landing/src/site.mjs';
+import { syntaxArticle, syntaxIntros } from './render-syntax.mjs';
 import { libraries, parentPaths, libraryDescriptions } from './libraries.mjs';
 import { groupFor, guideFor } from './groups.mjs';
 
@@ -210,13 +211,14 @@ function breadcrumbs(locale, path) {
 // Show everyday imports first on broad facades without pushing the first
 // program down by several screens. All other names keep catalog order.
 const shortcuts = {
-  'std/ui': ['application', 'kit', 'animation', 'router'],
+  'std/ui': ['application', 'kit', 'styles', 'router', 'animation', 'theme'],
   'std/ui/kit': ['controls', 'form', 'date_picker', 'bottom_sheet'],
-  'std/net': ['fetch', 'websocket', 'http', 'tcp'],
+  'std/net': ['fetch', 'websocket', 'routes', 'tcp'],
   'std/system': ['permissions', 'battery', 'windows', 'media_library'],
   'std/db': ['sqlite', 'postgresql', 'mysql', 'mongodb'],
   'std/orm': ['relational', 'typed_fields', 'migrations', 'postgres_queries'],
-  'std/ml': ['tensor', 'train', 'onnx', 'llama'],
+  'std/ml': ['tensor', 'models', 'train', 'onnx'],
+  'std/console': ['command', 'commands', 'cli', 'prompt'],
 };
 
 function childList(locale, path, context, open = false) {
@@ -228,7 +230,8 @@ function childList(locale, path, context, open = false) {
     const node = context.tree.nodes.get(name);
     const first = context.scenarios?.byModule.get(name)?.[0];
     const summary = context.scenarios?.contracts.get(name)?.intro;
-    const label = language(first?.question ?? summary, locale) ?? (node.package
+    const label = node.syntax ? (ru ? 'Синтаксис · ' : 'Syntax · ') + node.syntax.name :
+      language(first?.question ?? summary, locale) ?? (node.package
       ? (ru ? 'Объявлений' : 'Declarations') + ' · ' + node.symbols
       : (ru ? 'Подмодулей' : 'Submodules') + ' · ' + node.count);
     return '<li><a href="' + apiHref(locale, ...name.split('/')) + '"><code>' + escape(name) +
@@ -256,6 +259,14 @@ function otherGuides(locale, path, context, exclude) {
 
 function directoryPage(locale, path, context) {
   const ru = locale === 'ru';
+  const extension = context.tree.syntax[path];
+  if (extension) {
+    const records = context.scenarios.byImport.get(path) ?? [];
+    const article = syntaxArticle(locale, path, extension, records,
+      key => apiHref(locale, ...key.split('/')), childList(locale, path, context) + otherGuides(locale, path, context));
+    return shell(locale, path.split('/'), path, '<div class="sdk-cards sdk-directory">' + breadcrumbs(locale, path) +
+      article + '</div>', language(syntaxIntros[extension.name], locale).replaceAll('\x60', ''));
+  }
   const intro = language(context.descriptions[path], locale);
   const note = ru ? 'Для импорта выберите полный путь к модулю.' : 'Choose a complete module path for your import.';
   const examples = context.scenarios.all.filter(r => r.module.startsWith(path + '/'));
@@ -487,7 +498,11 @@ export async function renderReference(dist) {
     }
   }
   for (const {path} of catalog.modules) associate(path, guideFor(path, groupFor(path)).join('/'));
-  for (const {module, guide} of context.scenarios.all) if (guide) associate(module, 'sdk/' + guide);
+  for (const { module, guide, imports } of context.scenarios.all) {
+    if (!guide) continue;
+    associate(module, 'sdk/' + guide);
+    for (const key of imports.keys()) if (context.tree.syntax[key]) associate(key, 'sdk/' + guide);
+  }
   const output = join(dist, assetFolder);
   await mkdir(output, { recursive: true });
   const assets = join(import.meta.dirname, 'assets');

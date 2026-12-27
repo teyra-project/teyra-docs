@@ -101,9 +101,26 @@ function validateContract(m, entry, path) {
   }
 }
 
+// The same program may use several SDK libraries. Keep one source and record
+// each explicit import so every library can link back to the complete workflow.
+export function scenarioImports(record) {
+  const result = new Map();
+  for (const {code} of [record, ...(record.companions ?? [])]) {
+    for (const [, list, path] of code.matchAll(/^\s*import\s+\{([^}]+)\}\s+from\s+["']((?:std|native)\/[\w./-]+)["']/gm)) {
+      const names = result.get(path) ?? new Set();
+      for (const specifier of list.split(',')) {
+        const name = specifier.trim().split(/\s+as\s+/)[0];
+        if (/^\w+$/.test(name)) names.add(name);
+      }
+      result.set(path, names);
+    }
+  }
+  return result;
+}
+
 export function readScenarios(catalog, root = defaultRoot) {
   const modules = new Map(catalog.modules.map(m => [m.path, m]));
-  const contracts = new Map(), byModule = new Map(), byGuide = new Map(), all = [];
+  const contracts = new Map(), byModule = new Map(), byGuide = new Map(), byImport = new Map(), all = [];
   for (const [file, data] of records(root, 'contracts')) for (const [path, entry] of Object.entries(data)) {
     const m = modules.get(path);
     requireValue(m && !contracts.has(path), file, 'missing or repeated module ' + path);
@@ -134,9 +151,14 @@ export function readScenarios(catalog, root = defaultRoot) {
     const example = { ...record, code, guide, companions: companionFiles(root, record.file, code), id: recipeId(record.file), main: record.file.startsWith('main/') };
     add(byModule, record.module, example);
     if (guide) add(byGuide, guide, example);
+    example.imports = scenarioImports(example);
+    for (const key of example.imports.keys()) {
+      if (!byImport.has(key)) byImport.set(key, []);
+      byImport.get(key).push(example);
+    }
     all.push(example);
   }
-  return { contracts, byModule, byGuide, all };
+  return { contracts, byModule, byGuide, byImport, all };
 }
 
 export function taskIndex(scenarios) {

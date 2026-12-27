@@ -35,3 +35,16 @@ test('all standard library sections have a short summary in both languages', () 
     assert.ok(tree.nodes.get(name).children.length);
   }
 });
+
+test('syntax imports include inherited controls and required fields without pretending to be callable modules', () => {
+  const tree = loadLibraries();
+  const input = tree.nodes.get('std/ui/styles');
+  assert.ok(input.syntax.exports.includes('animation'));
+  assert.equal(input.package, false);
+  assert.ok(input.children.includes('std/ui/styles/animation'));
+  assert.equal(input.syntax.groups.Panel.fields.gap, 'size');
+  assert.equal(input.syntax.groups.Button.parts.label.color, 'color');
+  assert.equal(tree.syntax['std/net/packets'].groups.Bits.fields.width, 'bitWidth!');
+  assert.equal(tree.syntax['std/net/routes'].groups.Post.fields.path, 'routePath!');
+  assert.equal(tree.syntax['std/ml/models'].groups.Linear.fields.output, 'chainOut!');
+});

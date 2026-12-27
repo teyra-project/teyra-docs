@@ -144,6 +144,14 @@ for (const canonical of expected) {
       assert(body.includes('href="' + apiHref(locale, ...key.split('/')) + '"'), 'Missing submodule ' + key);
     }
     assert(lib.package === body.includes('data-declarations'), 'Unexpected import on directory ' + path);
+    if (lib.syntax) {
+      const cases = scenarios.byImport.get(lib.path);
+      assert(cases?.length && body.includes('class="syntax-tag"'), 'Missing grammar or program ' + path);
+      const ids = collectIds(body);
+      assert(ids.length === new Set(ids).size, 'Duplicate syntax anchor ' + path);
+      for (const record of cases) assert(ids.includes(record.id), 'Missing syntax example ' + record.file);
+      for (const name of Object.keys(lib.syntax.groups)) assert(ids.includes('item-' + name), 'Missing grammar group ' + name);
+    }
   }
   const indexed = apiModules.get(path);
   if (indexed) {

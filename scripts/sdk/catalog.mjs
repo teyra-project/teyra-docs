@@ -3,6 +3,7 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { gzipSync } from 'node:zlib';
+import { readSyntaxPackages } from './syntax-index.mjs';
 import { intrinsicAliases, intrinsics, unbacked } from './intrinsics.mjs';
 
 export const targets = [
@@ -488,7 +489,7 @@ export function generateCatalog({ preview, source, previewNative, extractor, tem
     }
     if (refs.length) entry.typeImports = refs;
   }
-  const payload = { version, revision, targets, modules: entries };
+  const payload = { version, revision, targets, modules: entries, syntax: readSyntaxPackages(source) };
   mkdirSync(dirname(output), { recursive: true });
   writeFileSync(output, gzipSync(JSON.stringify(payload)));
   const report = {

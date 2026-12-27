@@ -1,0 +1,759 @@
+{
+  "revision": "936a545aaf6f4c8f1bc90ee4a03deab5c462a999",
+  "syntax": {
+    "std/ui/styles": {
+      "name": "style",
+      "kind": "groups",
+      "exports": [
+        "animation"
+      ],
+      "groups": {
+        "Pressable": {
+          "fields": {
+            "radius": "size",
+            "padding": "size",
+            "width": "size",
+            "height": "size",
+            "gap": "size",
+            "borderWidth": "size",
+            "background": "color",
+            "color": "color",
+            "border": "color",
+            "opacity": "opacity",
+            "scale": "float",
+            "rotation": "float",
+            "translateX": "float",
+            "translateY": "float"
+          },
+          "states": [],
+          "animate": [],
+          "parts": {}
+        },
+        "Button": {
+          "fields": {
+            "radius": "size",
+            "padding": "size",
+            "width": "size",
+            "height": "size",
+            "size": "size",
+            "focusWidth": "size",
+            "flex": "size",
+            "background": "color",
+            "color": "color",
+            "focusColor": "color",
+            "fontWeight": "size",
+            "lineHeight": "size",
+            "letterSpacing": "float",
+            "bold": "bool",
+            "italic": "bool",
+            "opacity": "opacity",
+            "x": "float",
+            "y": "float",
+            "scale": "size"
+          },
+          "states": [
+            "hover",
+            "focused",
+            "focusVisible",
+            "pressed",
+            "loading",
+            "disabled"
+          ],
+          "animate": [
+            "background",
+            "color",
+            "focusColor",
+            "focusWidth",
+            "radius",
+            "scale",
+            "opacity",
+            "x",
+            "y"
+          ],
+          "parts": {
+            "label": {
+              "color": "color",
+              "size": "size",
+              "bold": "bold",
+              "italic": "italic",
+              "fontWeight": "fontWeight",
+              "letterSpacing": "letterSpacing",
+              "lineHeight": "lineHeight"
+            },
+            "focus": {
+              "color": "focusColor",
+              "width": "focusWidth"
+            },
+            "surface": {
+              "background": "background",
+              "radius": "radius",
+              "padding": "padding"
+            }
+          }
+        },
+        "Text": {
+          "fields": {
+            "size": "size",
+            "width": "size",
+            "flex": "size",
+            "color": "color",
+            "fontWeight": "size",
+            "lineHeight": "size",
+            "letterSpacing": "float",
+            "bold": "bool",
+            "italic": "bool",
+            "opacity": "opacity"
+          },
+          "states": [],
+          "animate": [
+            "color",
+            "opacity"
+          ],
+          "parts": {}
+        },
+        "Checkbox": {
+          "fields": {
+            "radius": "size",
+            "size": "size",
+            "width": "size",
+            "flex": "size",
+            "focusWidth": "size",
+            "color": "color",
+            "accent": "color",
+            "boxColor": "color",
+            "focusColor": "color",
+            "markColor": "color",
+            "disabledColor": "color",
+            "fontWeight": "size",
+            "lineHeight": "size",
+            "letterSpacing": "float",
+            "bold": "bool",
+            "italic": "bool"
+          },
+          "states": [
+            "hover",
+            "focused",
+            "focusVisible",
+            "checked",
+            "pressed",
+            "readOnly",
+            "disabled"
+          ],
+          "animate": [
+            "color",
+            "accent",
+            "boxColor",
+            "focusColor",
+            "markColor",
+            "focusWidth",
+            "radius"
+          ],
+          "parts": {
+            "label": {
+              "color": "color",
+              "size": "size",
+              "bold": "bold",
+              "italic": "italic",
+              "fontWeight": "fontWeight",
+              "letterSpacing": "letterSpacing",
+              "lineHeight": "lineHeight"
+            },
+            "indicator": {
+              "background": "boxColor",
+              "accent": "accent",
+              "radius": "radius"
+            },
+            "mark": {
+              "color": "markColor"
+            },
+            "focus": {
+              "color": "focusColor",
+              "width": "focusWidth"
+            }
+          }
+        },
+        "TextInput": {
+          "fields": {
+            "size": "size",
+            "width": "size",
+            "flex": "size",
+            "padding": "size",
+            "radius": "size",
+            "focusWidth": "size",
+            "color": "color",
+            "background": "color",
+            "placeholderColor": "color",
+            "selectionColor": "color",
+            "focusColor": "color",
+            "opacity": "opacity"
+          },
+          "states": [
+            "hover",
+            "focused",
+            "focusVisible",
+            "empty",
+            "readOnly",
+            "disabled"
+          ],
+          "animate": [
+            "color",
+            "background",
+            "placeholderColor",
+            "selectionColor",
+            "focusColor",
+            "focusWidth",
+            "radius",
+            "opacity"
+          ],
+          "parts": {
+            "placeholder": {
+              "color": "placeholderColor"
+            },
+            "selection": {
+              "background": "selectionColor"
+            },
+            "focus": {
+              "color": "focusColor",
+              "width": "focusWidth"
+            },
+            "input": {
+              "color": "color",
+              "size": "size",
+              "padding": "padding"
+            },
+            "surface": {
+              "background": "background",
+              "radius": "radius"
+            }
+          }
+        },
+        "Row": {
+          "fields": {
+            "padding": "size",
+            "gap": "size",
+            "radius": "size",
+            "width": "size",
+            "height": "size",
+            "flex": "size",
+            "maxWidth": "size",
+            "borderWidth": "size",
+            "widthPercent": "size",
+            "background": "color",
+            "border": "color"
+          },
+          "states": [],
+          "animate": [
+            "background",
+            "border",
+            "borderWidth",
+            "radius"
+          ],
+          "parts": {}
+        },
+        "Column": {
+          "fields": {
+            "padding": "size",
+            "gap": "size",
+            "radius": "size",
+            "width": "size",
+            "height": "size",
+            "flex": "size",
+            "maxWidth": "size",
+            "borderWidth": "size",
+            "widthPercent": "size",
+            "background": "color",
+            "border": "color",
+            "minWidth": "size"
+          },
+          "states": [],
+          "animate": [
+            "background",
+            "border",
+            "borderWidth",
+            "radius",
+            "background",
+            "border",
+            "borderWidth",
+            "radius"
+          ],
+          "parts": {}
+        },
+        "Dialog": {
+          "fields": {
+            "width": "size",
+            "padding": "size",
+            "gap": "size",
+            "radius": "size",
+            "margin": "size",
+            "borderWidth": "size",
+            "background": "color",
+            "border": "color",
+            "dim": "color"
+          },
+          "states": [],
+          "animate": [
+            "background",
+            "border",
+            "borderWidth",
+            "radius",
+            "dim"
+          ],
+          "parts": {
+            "backdrop": {
+              "background": "dim"
+            },
+            "panel": {
+              "background": "background",
+              "radius": "radius",
+              "padding": "padding",
+              "border": "border",
+              "borderWidth": "borderWidth",
+              "gap": "gap"
+            }
+          }
+        },
+        "Panel": {
+          "fields": {
+            "padding": "size",
+            "gap": "size",
+            "radius": "size",
+            "width": "size",
+            "height": "size",
+            "flex": "size",
+            "maxWidth": "size",
+            "borderWidth": "size",
+            "widthPercent": "size",
+            "background": "color",
+            "border": "color",
+            "minWidth": "size"
+          },
+          "states": [],
+          "animate": [
+            "background",
+            "border",
+            "borderWidth",
+            "radius",
+            "background",
+            "border",
+            "borderWidth",
+            "radius"
+          ],
+          "parts": {}
+        },
+        "Select": {
+          "fields": {
+            "size": "size",
+            "optionHeight": "size",
+            "menuGap": "size",
+            "triggerPadding": "size",
+            "width": "size",
+            "flex": "size",
+            "background": "color",
+            "border": "color",
+            "color": "color",
+            "disabledColor": "color",
+            "accent": "color",
+            "focusColor": "color",
+            "activeColor": "color",
+            "contentBackground": "color",
+            "itemBackground": "color",
+            "itemColor": "color"
+          },
+          "states": [
+            "focused",
+            "expanded",
+            "selected",
+            "active",
+            "disabled",
+            "readOnly"
+          ],
+          "animate": [
+            "background",
+            "border",
+            "color",
+            "accent",
+            "focusColor",
+            "contentBackground",
+            "itemBackground",
+            "itemColor"
+          ],
+          "parts": {
+            "trigger": {
+              "background": "background",
+              "border": "border",
+              "color": "color",
+              "padding": "triggerPadding",
+              "size": "size"
+            },
+            "content": {
+              "background": "contentBackground",
+              "gap": "menuGap"
+            },
+            "item": {
+              "background": "itemBackground",
+              "color": "itemColor",
+              "height": "optionHeight"
+            },
+            "mark": {
+              "color": "accent"
+            },
+            "focus": {
+              "color": "focusColor"
+            }
+          }
+        }
+      },
+      "profile": "selectors"
+    },
+    "std/ui/styles/animation": {
+      "name": "animation",
+      "kind": "record",
+      "exports": [],
+      "groups": {
+        "animation": {
+          "fields": {
+            "x": "float",
+            "y": "float",
+            "scale": "size",
+            "radius": "size",
+            "focusWidth": "size",
+            "borderWidth": "size",
+            "opacity": "opacity",
+            "background": "color",
+            "color": "color",
+            "focusColor": "color",
+            "placeholderColor": "color",
+            "selectionColor": "color",
+            "border": "color",
+            "dim": "color",
+            "accent": "color",
+            "boxColor": "color",
+            "markColor": "color"
+          },
+          "states": [],
+          "animate": [],
+          "parts": {}
+        }
+      },
+      "profile": "keyframes"
+    },
+    "std/ui/motion": {
+      "name": "motion",
+      "kind": "groups",
+      "exports": [],
+      "groups": {
+        "Spring": {
+          "fields": {
+            "stiffness": "size!",
+            "damping": "size!",
+            "mass": "size",
+            "velocity": "float"
+          },
+          "states": [],
+          "animate": [],
+          "parts": {}
+        },
+        "Timing": {
+          "fields": {
+            "duration": "size!",
+            "delay": "size"
+          },
+          "states": [],
+          "animate": [],
+          "parts": {}
+        },
+        "Fade": {
+          "fields": {
+            "duration": "size!",
+            "delay": "size",
+            "from": "opacity",
+            "to": "opacity"
+          },
+          "states": [],
+          "animate": [],
+          "parts": {}
+        },
+        "Slide": {
+          "fields": {
+            "duration": "size!",
+            "delay": "size",
+            "x": "float",
+            "y": "float"
+          },
+          "states": [],
+          "animate": [],
+          "parts": {}
+        }
+      }
+    },
+    "std/console/commands": {
+      "name": "command",
+      "kind": "groups",
+      "exports": [],
+      "groups": {
+        "Flag": {
+          "fields": {
+            "defaultValue": "bool",
+            "help": "string",
+            "short": "short"
+          },
+          "states": [],
+          "animate": [],
+          "parts": {}
+        },
+        "Option": {
+          "fields": {
+            "defaultValue": "string",
+            "help": "string",
+            "short": "short",
+            "required": "bool"
+          },
+          "states": [],
+          "animate": [],
+          "parts": {}
+        },
+        "Port": {
+          "fields": {
+            "defaultValue": "port",
+            "help": "string",
+            "short": "short"
+          },
+          "states": [],
+          "animate": [],
+          "parts": {}
+        },
+        "Integer": {
+          "fields": {
+            "defaultValue": "int",
+            "help": "string",
+            "short": "short",
+            "required": "bool"
+          },
+          "states": [],
+          "animate": [],
+          "parts": {}
+        },
+        "Argument": {
+          "fields": {
+            "help": "string",
+            "defaultValue": "string",
+            "required": "bool",
+            "repeatable": "bool"
+          },
+          "states": [],
+          "animate": [],
+          "parts": {}
+        },
+        "Command": {
+          "fields": {
+            "help": "string"
+          },
+          "states": [],
+          "animate": [],
+          "parts": {}
+        },
+        "Prompt": {
+          "fields": {
+            "label": "string!",
+            "help": "string",
+            "defaultValue": "string",
+            "required": "bool",
+            "secret": "bool"
+          },
+          "states": [],
+          "animate": [],
+          "parts": {}
+        },
+        "Confirm": {
+          "fields": {
+            "label": "string!",
+            "defaultValue": "bool"
+          },
+          "states": [],
+          "animate": [],
+          "parts": {}
+        }
+      }
+    },
+    "std/net/server": {
+      "name": "server",
+      "kind": "record",
+      "exports": [],
+      "groups": {
+        "server": {
+          "fields": {
+            "port": "port",
+            "host": "string",
+            "prefix": "string",
+            "maxBodyBytes": "positive",
+            "timeoutMs": "positive",
+            "cors": "bool"
+          },
+          "states": [],
+          "animate": [],
+          "parts": {}
+        }
+      }
+    },
+    "std/net/routes": {
+      "name": "routes",
+      "kind": "groups",
+      "exports": [],
+      "groups": {
+        "Get": {
+          "fields": {
+            "path": "routePath!",
+            "summary": "string"
+          },
+          "states": [],
+          "animate": [],
+          "parts": {}
+        },
+        "Post": {
+          "fields": {
+            "path": "routePath!",
+            "summary": "string"
+          },
+          "states": [],
+          "animate": [],
+          "parts": {}
+        },
+        "Put": {
+          "fields": {
+            "path": "routePath!",
+            "summary": "string"
+          },
+          "states": [],
+          "animate": [],
+          "parts": {}
+        },
+        "Patch": {
+          "fields": {
+            "path": "routePath!",
+            "summary": "string"
+          },
+          "states": [],
+          "animate": [],
+          "parts": {}
+        },
+        "Delete": {
+          "fields": {
+            "path": "routePath!",
+            "summary": "string"
+          },
+          "states": [],
+          "animate": [],
+          "parts": {}
+        }
+      }
+    },
+    "std/ml/models": {
+      "name": "model",
+      "kind": "groups",
+      "exports": [],
+      "groups": {
+        "Linear": {
+          "fields": {
+            "input": "chainIn!",
+            "output": "chainOut!",
+            "bias": "bool"
+          },
+          "states": [],
+          "animate": [],
+          "parts": {}
+        },
+        "Dropout": {
+          "fields": {
+            "rate": "opacity!"
+          },
+          "states": [],
+          "animate": [],
+          "parts": {}
+        },
+        "ReLU": {
+          "fields": {},
+          "states": [],
+          "animate": [],
+          "parts": {}
+        },
+        "Softmax": {
+          "fields": {
+            "axis": "int"
+          },
+          "states": [],
+          "animate": [],
+          "parts": {}
+        }
+      }
+    },
+    "std/net/packets": {
+      "name": "packet",
+      "kind": "groups",
+      "exports": [],
+      "groups": {
+        "Bytes": {
+          "fields": {
+            "length": "positive!"
+          },
+          "states": [],
+          "animate": [],
+          "parts": {}
+        },
+        "U8": {
+          "fields": {},
+          "states": [],
+          "animate": [],
+          "parts": {}
+        },
+        "U16": {
+          "fields": {
+            "bigEndian": "bool"
+          },
+          "states": [],
+          "animate": [],
+          "parts": {}
+        },
+        "U32": {
+          "fields": {
+            "bigEndian": "bool"
+          },
+          "states": [],
+          "animate": [],
+          "parts": {}
+        },
+        "Bits": {
+          "fields": {
+            "width": "bitWidth!"
+          },
+          "states": [],
+          "animate": [],
+          "parts": {}
+        },
+        "Align": {
+          "fields": {
+            "bytes": "alignment!"
+          },
+          "states": [],
+          "animate": [],
+          "parts": {}
+        },
+        "Padding": {
+          "fields": {
+            "length": "positive!"
+          },
+          "states": [],
+          "animate": [],
+          "parts": {}
+        },
+        "U64": {
+          "fields": {
+            "bigEndian": "bool"
+          },
+          "states": [],
+          "animate": [],
+          "parts": {}
+        }
+      }
+    }
+  }
+}

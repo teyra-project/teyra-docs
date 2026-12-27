@@ -4,11 +4,12 @@ import { resolve } from 'node:path';
 import { selectedData } from '../../scripts/sdk/snapshot.mjs';
 import { groupFor, guideFor } from '../../scripts/sdk/groups.mjs';
 import { libraries, libraryDescriptions } from '../../scripts/sdk/libraries.mjs';
+import { syntaxIntros } from '../../scripts/sdk/render-syntax.mjs';
 import { readScenarios, taskIndex } from '../../scripts/sdk/recipes.mjs';
 import { book, sdk } from './sections.mjs';
 
 export default {
-  watch: ['../../data/libraries.json', '../../scripts/sdk/libraries.mjs', '../../data/recipes/*.json', '../../data/contracts/*.json', '../../data/sdk-current.json.gz', '../../data/sdk-api.json.gz', '../../scripts/sdk/groups.mjs', './sections.mjs'],
+  watch: ['../../data/syntax-packages.json', '../../data/libraries.json', '../../scripts/sdk/libraries.mjs', '../../data/recipes/*.json', '../../data/contracts/*.json', '../../data/sdk-current.json.gz', '../../data/sdk-api.json.gz', '../../scripts/sdk/groups.mjs', './sections.mjs'],
   load() {
     const dir = selectedData(resolve('data'), process.env.TEYRA_DOC_DATA);
     const catalog = JSON.parse(gunzipSync(readFileSync(resolve(dir, 'sdk-api.json.gz'))));
@@ -41,8 +42,14 @@ export default {
       if (!modules[route].length) throw new Error('Guide has no API ' + route);
     }
     const tree = libraries(catalog);
+    const descriptions = libraryDescriptions(tree);
+    const syntax = {};
+    for (const [path, entry] of Object.entries(tree.syntax)) {
+      descriptions[path] = syntaxIntros[entry.name];
+      syntax[path] = [entry.name, ...entry.exports, ...Object.keys(entry.groups)];
+    }
     return {
-      tasks, modules, roots: tree.roots, directories: tree.sections, descriptions: libraryDescriptions(tree),
+      tasks, modules, roots: tree.roots, descriptions, syntax, directories: tree.sections.filter(path => !syntax[path]),
       targets: catalog.targets,
       total: catalog.modules.length,
       release: catalog.version,

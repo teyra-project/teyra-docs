@@ -12,7 +12,7 @@ const t = (ru, english) => en.value ? english : ru;
 const locale = computed(() => en.value ? 'en' : 'ru');
 const link = (path, hash = '') => withBase(pageLink(locale.value, 'sdk', ...path.split('/'))) + (hash ? '#' + hash : '');
 const kinds = {
-  module: ['Модули', 'Modules'], function: ['Функции', 'Functions'], method: ['Методы', 'Methods'],
+  module: ['Модули', 'Modules'], syntax: ['Синтаксис', 'Syntax'], function: ['Функции', 'Functions'], method: ['Методы', 'Methods'],
   event: ['События', 'Events'], struct: ['Структуры', 'Structs'], enum: ['Перечисления', 'Enums'],
   type: ['Типы', 'Types'], constant: ['Константы', 'Constants'], interface: ['Интерфейсы', 'Interfaces'],
   macro: ['Макросы', 'Macros'], entity: ['Сущности', 'Entities'], variable: ['Переменные', 'Variables'],
@@ -27,11 +27,18 @@ const tasks = computed(() => !kind.value && q.value ? findTasks(data.tasks, q.va
   version: version.value, os: target.value.split('-')[0],
 }) : []);
 const sections = computed(() => {
-  if (!q.value.trim() || version.value || target.value || kind.value) return [];
   const value = q.value.trim().toLowerCase();
-  return [...data.roots.std, ...data.roots.native, ...data.directories.filter(name => name.split('/').length > 2)].filter(path =>
-    path.toLowerCase().includes(value) || data.descriptions[path]?.some(label => label.toLowerCase().includes(value)));
+  if (!value && kind.value !== 'syntax' || kind.value && !['module','syntax'].includes(kind.value)) return [];
+  const base = (version.value || target.value || kind.value) ? [] :
+    [...data.roots.std, ...data.roots.native, ...data.directories.filter(name => name.split('/').length > 2)];
+  const grammar = version.value === 'preview' ? [] : Object.keys(data.syntax);
+  const score = path => path === value || data.syntax[path]?.includes(value) ? 0 : path.startsWith(value) ? 1 : 2;
+  return [...base, ...grammar].filter(path =>
+    path.toLowerCase().includes(value) || data.syntax[path]?.some(key => key.toLowerCase() === value) ||
+    data.descriptions[path]?.some(label => label.toLowerCase().includes(value)))
+    .sort((a, b) => score(a) - score(b));
 });
+
 const cache = new Map();
 function load(path) {
   if (!cache.has(path)) cache.set(path, fetch(withBase('/assets/sdk/' + path + '.json'))
@@ -78,6 +85,7 @@ async function search() {
   error.value = false;
   busy.value = searching.value;
   if (!searching.value) return;
+  if (kind.value === 'syntax') { busy.value = false; return; }
   const targetIndex = data.targets.findIndex(([os, arch]) => os + '-' + arch === target.value);
   const options = { query: q.value.trim(), kind: kind.value, version: ({main:2, preview:1})[version.value],
     target: targetIndex < 0 ? 0 : 1 << targetIndex };
@@ -174,7 +182,7 @@ onUnmounted(() => {
       <section v-if="sections.length">
         <h3>{{ t('Разделы', 'Libraries') }}</h3>
         <ul class="sdk-results">
-          <li v-for="path in sections" :key="path"><a :href="link(path)" target="_self">{{ path }}<small>{{ data.descriptions[path]?.[en?1:0] }}</small></a></li>
+          <li v-for="path in sections" :key="path"><a :href="link(path)" target="_self">{{ path }}<small>{{ data.descriptions[path]?.[en?1:0]?.replaceAll('`', '') }}</small></a></li>
         </ul>
       </section>
       <section v-if="tasks.length">

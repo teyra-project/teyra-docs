@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { readScenarios, sourceFor } from '../recipes.mjs';
+import { readScenarios, sourceFor, scenarioImports } from '../recipes.mjs';
 
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), 'teyra-case-'));
@@ -56,4 +56,14 @@ test('reject absent translations, repeated links, escaping paths and linked file
   }
   symlinkSync(join(root, 'examples', recipe.file), join(root, 'examples/symlink.te'));
   assert.throws(() => sourceFor(root, 'symlink.te'), /links/);
+});
+
+test('associate the imported name through aliases and companion files, including syntax packages', () => {
+  const imports = scenarioImports({
+    code: 'import { a, b as localName } from "std/demo";\nimport { other } from "./other";',
+    companions: [{ code: "import {\n    animation\n} from 'std/ui/styles/animation';" }],
+  });
+  assert.deepEqual([...imports.keys()], ['std/demo', 'std/ui/styles/animation']);
+  assert.deepEqual([...imports.get('std/demo')], ['a', 'b']);
+  assert.deepEqual([...imports.get('std/ui/styles/animation')], ['animation']);
 });

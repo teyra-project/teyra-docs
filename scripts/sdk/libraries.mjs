@@ -1,12 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { resolve } from 'node:path';
+import { syntaxFor } from './syntax-index.mjs';
 import { selectedData } from './snapshot.mjs';
 import { pageLink } from '../../docs/.vitepress/sections.mjs';
 
-export const sectionOf = path => path.split('/').slice(0, 2).join('/');
 export const parentOf = path => path.slice(0, path.lastIndexOf('/'));
-export const isLibraryPage = s => /^(?:en\/)?sdk\/(?:std|native)\//.test(s);
 export const parentPaths = path => {
   const parts = path.split('/');
   return Array.from({length: parts.length - 2}, (_, i) => parts.slice(0, i + 2).join('/'));
@@ -30,14 +29,19 @@ export function libraries(catalog) {
     if (!nodes.has(path)) nodes.set(path, { path, children: [], count: 0, symbols: 0, package: false });
     return nodes.get(path);
   };
-  for (const { path, api } of catalog.modules) {
+  const syntax = syntaxFor(catalog);
+  const extensions = Object.keys(syntax).map(path => ({ path, syntax: syntax[path] }));
+  for (const { path, api, syntax: grammar } of [...catalog.modules, ...extensions]) {
     if (!/^(?:std|native)\/[\w.-]+(?:\/[\w.-]+)*$/.test(path) || path.split('/').some(p => p === '..' || p === '.')) {
       throw new Error('Unknown SDK import ' + path);
     }
     const item = node(path);
-    if (item.package) throw new Error('Repeated SDK import ' + path);
-    item.package = true;
-    item.symbols = api.length;
+    if (item.package || item.syntax) throw new Error('Repeated SDK import ' + path);
+    if (grammar) item.syntax = grammar;
+    else {
+      item.package = true;
+      item.symbols = api.length;
+    }
     for (const key of [...parentPaths(path), path]) node(key).count++;
   }
   const sorted = [...nodes.keys()].sort((a, b) => a.localeCompare(b, 'en'));
@@ -50,7 +54,7 @@ export function libraries(catalog) {
     if (nodes.has(parent)) nodes.get(parent).children.push(key);
     else roots[parent].push(key);
   }
-  return { nodes, sections, roots };
+  return { nodes, sections, roots, syntax };
 }
 
 export function loadLibraries() {
