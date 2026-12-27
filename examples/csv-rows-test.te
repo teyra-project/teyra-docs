@@ -1,0 +1,31 @@
+import { CsvError, CsvOptions, CsvRow, reader, writeRows } from "std/data/csv";
+import { expect, fail } from "std/testing";
+
+fn checkCsv(): Result<null, CsvError> {
+    const options = new CsvOptions { hasHeader: true };
+    const rows = [["id", "label"], ["1", "tea, milk"], ["2", "line\nbreak"]];
+    const text = writeRows(rows, options)?;
+    let input = reader(text, options)?;
+    const label = input.headerIndex("label");
+    expect(label).toBe(1);
+    expect(input.headerIndex("missing")).toBe(-1);
+
+    match input.next()? {
+        row: CsvRow => { expect(row.at(label) ?? "").toBe("tea, milk"); },
+        null => { fail("missing first row"); }
+    }
+    match input.next()? {
+        row: CsvRow => { expect(row.at(label) ?? "").toBe("line\nbreak"); },
+        null => { fail("missing second row"); }
+    }
+    expect(input.next()? == null).toBeTrue();
+    expect(input.rowsRead()).toBe(3);
+    return Ok(null);
+}
+
+test "a quoted line break belongs to one CSV field" {
+    match checkCsv() {
+        Ok(_) => {},
+        Err(error) => { fail(error.rule); }
+    }
+}

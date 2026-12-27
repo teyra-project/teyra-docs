@@ -1,0 +1,17 @@
+import {
+    SipClientTransaction, SipTickAction, SipTransactionKind, SipTransactionState,
+} from "std/sip/transaction";
+import { expect } from "std/testing";
+
+test "the caller decides when to send" {
+    let call = SipClientTransaction.make(
+        SipTransactionKind.InviteClient, 500, 4000, i64(0)
+    )?;
+    expect(call.tick(i64(499))?.action).toBe(SipTickAction.Wait);
+    const retry = call.tick(i64(500))?;
+    expect(retry.action).toBe(SipTickAction.RetransmitRequest);
+    expect(retry.nextDeadlineMs).toBe(i64(1500));
+    expect(call.onResponse(180, i64(700))?).toBe(SipTransactionState.Proceeding);
+    expect(call.onResponse(200, i64(900))?).toBe(SipTransactionState.Completed);
+    expect(call.acknowledge(i64(950))?).toBe(SipTransactionState.Confirmed);
+}

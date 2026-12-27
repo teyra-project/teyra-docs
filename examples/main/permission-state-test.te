@@ -1,0 +1,28 @@
+import { createScope, scoped } from "std/reactivity";
+import {
+    PermissionState,
+    permissionSignal,
+    scopedPermissions
+} from "std/system/permissions";
+import { expect } from "std/testing";
+
+test "camera controls follow the permission in this session" {
+    const session = createScope();
+    const registry = scopedPermissions();
+    const camera = registry.feature("camera") else return Err("invalid feature");
+    const status = permissionSignal(camera, session) else return Err("invalid scope");
+
+    expect(scoped(session, () => status.get()) == PermissionState.NotRequested).toBeTrue();
+
+    const changed = registry.set("camera", PermissionState.Granted) else return Err("grant failed");
+    expect(changed).toBeTrue();
+    expect(scoped(session, () => status.get()) == PermissionState.Granted).toBeTrue();
+
+    const same = registry.set("camera", PermissionState.Granted) else return Err("grant failed");
+    expect(same).toBeFalse();
+
+    const revoked = registry.set("camera", PermissionState.Revoked) else return Err("revoke failed");
+    expect(revoked).toBeTrue();
+    expect(scoped(session, () => status.get()) == PermissionState.Revoked).toBeTrue();
+    session.dispose()?;
+}

@@ -1,0 +1,24 @@
+import { expect } from "std/testing";
+import {
+    SensorDeliveryResult,
+    SensorQueuePolicy,
+    normalizeRate,
+    sensorSession
+} from "std/ui/sensor_policy";
+
+test "keep the latest reading and reset the time base after a pause" {
+    const rate = normalizeRate(16)?;
+    expect(rate.effectiveMs).toBe(20);
+    expect(rate.hz).toBe(50.0);
+
+    let session = sensorSession();
+    const queue = new SensorQueuePolicy { capacity: 1, coalesce: true };
+    expect(session.start()?).toBeTrue();
+    expect(session.deliver(queue, 10.0)?.result).toBe(SensorDeliveryResult.Accepted);
+    expect(session.deliver(queue, 11.0)?.result).toBe(SensorDeliveryResult.Coalesced);
+    expect(session.deliver(queue, 9.0)?.result).toBe(SensorDeliveryResult.Rejected);
+    expect(session.pause()?).toBeTrue();
+    expect(session.resume()?).toBeTrue();
+    expect(session.deliver(queue, 1.0)?.result).toBe(SensorDeliveryResult.Accepted);
+    expect(session.stop()?).toBeTrue();
+}

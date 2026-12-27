@@ -1,0 +1,25 @@
+import { expect } from "std/testing";
+import {
+    RtcFeedback, RtcTwccStatus, encodeRtcTwcc, parseRtcFeedback, rtcFeedbackLossPermille
+} from "std/rtc/rtcp_feedback";
+
+fn arrival(sequence: int, micros: i64): RtcTwccStatus => new RtcTwccStatus {
+    sequence: sequence, received: micros > 0, large: false, deltaUs: 0, arrivalUs: micros
+};
+
+test "one missing packet in four" {
+    const rows = [
+        arrival(87, 64000),
+        arrival(88, 64500),
+        arrival(89, 0),
+        arrival(90, 65000)
+    ];
+    const bytes = encodeRtcTwcc(1, 42, 87, &rows, 1, 0)?;
+    match parseRtcFeedback(&bytes)? {
+        RtcFeedback.Twcc(report) => {
+            expect(report.received).toBe(3);
+            expect(rtcFeedbackLossPermille(&report)).toBe(250);
+        },
+        RtcFeedback.Remb(_) => { panic("unexpected bitrate report"); }
+    }
+}

@@ -1,0 +1,11 @@
+import { expect } from "std/testing";
+import { normalize } from "std/text";
+import { boundaries, count } from "std/text/unicode/grapheme";
+
+test "one visible character may occupy several code units" {
+    const text = "é🚲";
+    expect(text.length).toBe(4);
+    expect(count(text)).toBe(2);
+    expect(boundaries(text)).toEqual([0, 2, 4]);
+    expect(normalize(text)).toBe("é🚲");
+}

@@ -1,0 +1,33 @@
+import {
+    NotificationInterruption, NotificationRequest, NotificationScheduleOutcome,
+    notificationIntervalTrigger, notificationScheduler
+} from "std/notifications/schedule";
+import { expect } from "std/testing";
+
+test "a late completion cannot cancel a newer reminder" {
+    const scheduler = notificationScheduler();
+    let reminder = new NotificationRequest {
+        identifier: "break",
+        title: "Tea",
+        body: "The kettle is ready",
+        categoryId: null,
+        channelId: null,
+        sound: true,
+        badge: null,
+        interruption: NotificationInterruption.Active,
+        trigger: notificationIntervalTrigger(120, false)?,
+        expiresAtMillis: null,
+        actions: []
+    };
+
+    const first = scheduler.schedule(&reminder, 1000)?;
+    reminder.body = "Start a new timer";
+    const next = scheduler.schedule(&reminder, 2000)?;
+
+    expect(next.outcome).toBe(NotificationScheduleOutcome.Updated);
+    expect(scheduler.complete("break", first.generation)).toBeErr();
+    expect(scheduler.pendingCount()).toBe(1);
+    expect(scheduler.complete("break", next.generation)?).toBeTrue();
+    expect(scheduler.pendingCount()).toBe(0);
+    expect(scheduler.complete("break", next.generation)?).toBeFalse();
+}

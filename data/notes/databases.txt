@@ -1,0 +1,285 @@
+
+[std/db/core]
+acknowledgeCommit | Отмечает подтверждённую фиксацию в локальном состоянии транзакции. Повторный переход отклоняется. | Record provider-confirmed commit in local transaction state. A repeated transition fails.
+failCommit | Учитывает известный отказ или неопределённый исход фиксации без автоматического повтора записи. | Record a known failure or uncertain commit outcome without automatically retrying a write.
+acknowledgeRollback | Отмечает подтверждённый откат только для заведомо активной транзакции. | Record a confirmed rollback only for a transaction known to be active.
+validateParameters | Проверяет, что позиции SQL-параметров идут подряд с нуля в порядке массива. | Check that SQL parameter positions are contiguous and zero-based in array order.
+[std/db/query]
+defaultQueryLimits | Возвращает стандартные ограничения построителя SELECT. | Get the default bounds for SELECT construction.
+validQueryLimits | Проверяет допустимые пределы размера запроса, полей и параметров. | Check query size, column and parameter limits.
+compileSelect | Строит SELECT для SQLite или PostgreSQL, возвращая SQL и привязываемые значения отдельно. | Build a SQLite or PostgreSQL SELECT with separate SQL text and bound values.
+[std/db/sqlite]
+open | Открывает или создаёт базу SQLite по пути. Для временной базы передайте `:memory:`. | Open or create a SQLite database at a path. Use `:memory:` for an ephemeral database.
+prepare | Компилирует SQL в выражение SQLite. После работы вызовите finalize. | Compile SQL into a SQLite statement. Call finalize when done.
+bind | Привязывает значения к подготовленному выражению по позициям с нуля. | Bind values to a prepared statement in zero-based parameter order.
+step | Продвигает выражение на один шаг и возвращает Row со строкой или Done в конце. | Step a statement and return Row for a result or Done at completion.
+finalize | Освобождает подготовленное выражение SQLite и связанные с ним данные. | Release the SQLite statement and its associated resources.
+close | Закрывает соединение SQLite после освобождения открытых выражений. | Close a SQLite connection after finalizing open statements.
+begin | Начинает транзакцию на этом соединении SQLite. | Begin a transaction on this SQLite connection.
+commit | Фиксирует текущую транзакцию SQLite. | Commit the current SQLite transaction.
+rollback | Отменяет изменения открытой транзакции SQLite. | Roll back changes in the open SQLite transaction.
+setSqliteBusyTimeout | Задаёт, сколько миллисекунд SQLite ждёт освобождения занятой базы. | Set how long SQLite waits in milliseconds for database contention to clear.
+interruptSqlite | Просит SQLite прервать выполняемую операцию на соединении. | Ask SQLite to interrupt work in progress on a connection.
+sqliteStatementMetrics | Читает число запусков, шагов виртуальной машины, сортировок и байты открытого выражения. | Read run, VM step, sort and memory counters for a live statement.
+prepareSqliteUntil | Ограничивает подготовку выражения абсолютным сроком по монотонным часам в наносекундах. | Bound statement preparation by an absolute monotonic deadline in nanoseconds.
+stepSqliteUntil | Выполняет шаг SQLite с контролем монотонного срока в наносекундах. | Step SQLite under a monotonic deadline in nanoseconds.
+sqlite_teyra_deadline_progress | Служебный обработчик SQLite для прерывания по сроку. Контекст должен указывать на запись драйвера. | SQLite progress callback for deadline interruption. Its context must point to driver-owned registration data.
+sqliteExecutionStats | Суммирует подготовки, выполнения и шаги соединения вместе с признаком точности счётчиков. | Read connection-wide prepare, execution and step counts with a flag indicating whether they are exact.
+[std/db/postgresql]
+connect | Открывает соединение PostgreSQL через libpq по строке подключения. | Open a PostgreSQL connection through libpq using a connection string.
+connectWithLimits | Открывает соединение с явными ограничениями объёма запросов и результатов. | Connect with explicit bounds on query and result sizes.
+query | Выполняет параметризованный запрос и возвращает строки и метаданные результата PostgreSQL. | Execute a parameterized query and return PostgreSQL rows and result metadata.
+queryByHandle | Выполняет параметризованный запрос через заимствованный дескриптор соединения. | Run a parameterized query through a borrowed connection handle.
+queryAsync | Ведёт запрос через цикл готовности ввода-вывода и возвращает Future с результатом. | Drive a query through the I/O readiness loop and return its result future.
+queryAsyncUntil | Ограничивает асинхронный запрос PostgreSQL абсолютным монотонным сроком. | Run an asynchronous PostgreSQL query under an absolute monotonic deadline.
+begin beginByHandle | Открывает транзакцию PostgreSQL. Выполняйте её запросы через то же соединение. | Begin a PostgreSQL transaction. Run its queries on the same connection.
+commit commitByHandle | Запрашивает фиксацию текущей транзакции PostgreSQL и сообщает результат. | Request commit of the current PostgreSQL transaction and report the outcome.
+rollback rollbackByHandle | Откатывает активную транзакцию на данном соединении PostgreSQL. | Roll back the active transaction on this PostgreSQL connection.
+close | Освобождает соединение PostgreSQL с учётом выполняемой асинхронной работы. | Close the PostgreSQL connection accounting for in-flight asynchronous work.
+copyPostgresTextOut | Выгружает результат текстового COPY из PostgreSQL в массив блоков байтов. | Export PostgreSQL text COPY output as a sequence of byte chunks.
+copyPostgresTextIn | Передаёт блоки текстовых строк в PostgreSQL через COPY. | Import text row chunks into PostgreSQL through COPY.
+copyPostgresTextInAsync | Читает блоки у источника и асинхронно передаёт их в COPY до указанного срока. | Stream source chunks into COPY asynchronously under a deadline.
+copyPostgresTextOutAsync | Асинхронно передаёт блоки COPY приёмнику и возвращает отчёт о передаче. | Stream COPY output to a sink asynchronously and return a transfer receipt.
+resetPostgresConnection | Подготавливает соединение к повторному использованию. Неопределённый исход транзакции препятствует сбросу. | Reset a connection for reuse. An unknown transaction outcome prevents reset.
+openPostgresNotifications | Открывает отдельный приёмник уведомлений PostgreSQL для именованного канала. | Open a dedicated PostgreSQL notification receiver for a channel.
+PgNotificationReceiver.next | Ожидает уведомление в цикле ввода-вывода и возвращает null при истечении интервала ожидания. | Wait for a notification through the I/O loop and return null on timeout.
+PgNotificationReceiver.close | Прекращает приём уведомлений и освобождает соединение слушателя. | Stop receiving notifications and release the listening connection.
+[std/db/sqlite/pool]
+openSqlitePool | Создаёт пул SQLite с заданным числом соединений. | Create a SQLite pool with a fixed connection capacity.
+tryAcquireSqliteLease | Пытается занять свободное соединение SQLite без ожидания. Можно задать срок действия аренды. | Try to reserve an idle SQLite connection without waiting, optionally supplying a lease deadline.
+releaseSqliteLease | Проверяет поколение аренды и готовит соединение SQLite к повторному использованию. | Check the lease generation and reset the SQLite connection for reuse.
+closeSqlitePool | Закрывает соединения пула SQLite и делает ранее выданные аренды недействительными. | Close the SQLite pool connections and invalidate outstanding leases.
+querySqliteLease | Выполняет параметризованный запрос на закреплённом соединении SQLite. | Execute a parameterized query on a leased SQLite connection.
+beginSqliteLease | Начинает транзакцию на время аренды соединения SQLite. | Begin a transaction on a leased SQLite connection.
+commitSqliteLease | Фиксирует транзакцию на том же соединении пула SQLite. | Commit a transaction on the same leased SQLite connection.
+rollbackSqliteLease | Откатывает транзакцию на арендованном соединении SQLite. | Roll back a transaction on the leased SQLite connection.
+[std/db/postgresql/pool]
+openPostgresPool | Создаёт пул PostgreSQL с заданным числом соединений. | Create a PostgreSQL pool with a fixed connection capacity.
+tryAcquirePostgresLease | Пытается занять свободное соединение PostgreSQL без ожидания. Можно задать срок действия аренды. | Try to reserve an idle PostgreSQL connection without waiting, optionally supplying a lease deadline.
+releasePostgresLease | Проверяет поколение аренды и готовит соединение PostgreSQL к повторному использованию. | Check the lease generation and reset the PostgreSQL connection for reuse.
+closePostgresPool | Закрывает соединения пула PostgreSQL и делает ранее выданные аренды недействительными. | Close the PostgreSQL pool connections and invalidate outstanding leases.
+queryPostgresLease | Выполняет параметризованный запрос на закреплённом соединении PostgreSQL. | Execute a parameterized query on a leased PostgreSQL connection.
+beginPostgresLease | Начинает транзакцию на время аренды соединения PostgreSQL. | Begin a transaction on a leased PostgreSQL connection.
+commitPostgresLease | Фиксирует транзакцию на том же соединении пула PostgreSQL. | Commit a transaction on the same leased PostgreSQL connection.
+rollbackPostgresLease | Откатывает транзакцию на арендованном соединении PostgreSQL. | Roll back a transaction on the leased PostgreSQL connection.
+queryPostgresLeaseAsync | Выполняет асинхронный запрос с сохранением исключительного доступа к арендованному соединению. | Run a query asynchronously while keeping the leased connection reserved.
+postgresPoolStats | Показывает загрузку пула, доступные и выведенные из работы соединения. | Inspect pool usage, available connections and retired slots.
+replenishPostgresPool | Восстанавливает ёмкость пула, открывая соединения взамен выведенных из работы. | Refill retired pool slots by opening replacement connections.
+
+[std/db/duckdb]
+defaultDuckDbLimits | Задаёт исходные ограничения на параметры, строки, столбцы и объём данных результата. | Start with the driver’s bounds on parameters, rows, columns and result bytes.
+DuckDbColumnType.name | Даёт имя типа столбца для схемы результата или диагностического сообщения. | Display the column type in a result schema or a conversion error.
+*.isOpen | Проверяет, можно ли ещё обращаться к ресурсу {owner} через этот дескриптор. | Check whether the shared {owner} handle has been closed.
+DuckDb.path | Возвращает путь, с которым открыли базу. | Recover the path supplied when the database was opened.
+DuckDb.version duckDbVersion | Возвращает разобранную версию библиотеки, загруженной для этой базы. | Read the parsed version of the library loaded for this database.
+DuckDb.connectionCount | Показывает, сколько соединений ещё мешают закрыть базу. | Count live connections that prevent the database from closing.
+DuckDb.capabilities duckDbCapabilities | Показывает, какие операции поддерживает загруженная библиотека DuckDB. | Inspect operations supported by the loaded DuckDB provider.
+DuckDbConnection.statementCount | Показывает число подготовленных запросов, для которых ещё нужен `finalize`. | Count prepared statements still awaiting `finalize` before disconnecting.
+DuckDbConnection.appenderCount | Показывает, сколько объектов пакетной записи ещё нужно закрыть. | Count appenders that must be closed before disconnecting.
+DuckDbConnection.transactionState | Позволяет отличить активную транзакцию от незавершённого восстановления после ошибки. | Inspect transaction state when deciding how to recover after a failed operation.
+DuckDbConnection.inTransaction | Проверяет наличие транзакции перед началом следующей. | Check for a transaction before attempting to start another.
+DuckDbStatement.parameterCount | Возвращает число параметров, которое должен содержать набор для `bind`. | Find the exact parameter count expected by `bind`.
+DuckDbAppender.rowCount | Считает принятые строки, включая ещё не сброшенные из буфера. | Count rows accepted by the appender, including buffered rows.
+openDuckDb | Открывает базу через установленную libduckdb с обычными ограничениями на результаты. | Open a database through the installed libduckdb with default result bounds.
+openDuckDbWithLimits | Открывает базу с собственными пределами для запросов и чтения результатов. | Open a database with application limits on queries and returned data.
+openDuckDbFrom | Загружает libduckdb по явно заданному доверенному пути и открывает базу с указанными лимитами. | Load libduckdb from an explicit trusted path and open a database with custom limits.
+closeDuckDb | Закрывает базу после отключения всех соединений. Повторное закрытие допустимо. | Close the database once all connections are gone. Repeated closes are harmless.
+connect | Создаёт соединение с отдельным состоянием транзакции для последовательного выполнения SQL. | Create a connection with its own transaction state for serial SQL execution.
+disconnect | Закрывает соединение. Сначала завершите транзакцию, запросы и пакетную запись. | Disconnect after resolving the transaction and closing statements and appenders.
+interrupt | Просит DuckDB прервать выполняемую на соединении операцию. | Ask DuckDB to interrupt work in progress on the connection.
+prepare | Компилирует SQL в повторно используемый запрос. После работы вызовите `finalize`. | Prepare SQL for repeated execution. Release the statement with `finalize`.
+bind | Привязывает все параметры к запросу за один раз. Позиции в массиве начинаются с нуля. | Bind the complete set of parameters using zero-based positions.
+clearBindings | Убирает прежние значения перед повторным использованием подготовленного запроса. | Clear previously bound values before reusing the prepared statement.
+execute | Синхронно выполняет подготовленный запрос и считывает результат в пределах заданных лимитов. | Execute a prepared statement synchronously and materialize its bounded result.
+finalize | Освобождает подготовленный запрос и снимает его с учёта на соединении. | Release a prepared statement and remove it from the connection’s live count.
+begin | Открывает транзакцию, чтобы применить несколько команд как одно изменение. | Start a transaction to group multiple commands into one change.
+commit | Запрашивает фиксацию изменений активной транзакции в DuckDB. | Ask DuckDB to commit changes made in the active transaction.
+rollback | Отменяет изменения текущей транзакции на соединении DuckDB. | Roll back changes in the current DuckDB transaction.
+createAppender | Открывает пакетную запись в таблицу без отдельного `INSERT` для каждой строки. | Open a table appender to avoid a separate `INSERT` per row.
+appendRow | Добавляет одну строку из типизированных значений в порядке столбцов таблицы. | Append one row of typed values in table column order.
+flushAppender | Передаёт накопленные строки в DuckDB и оставляет объект открытым для новых строк. | Flush buffered rows to DuckDB while keeping the appender open.
+closeAppender | Завершает запись и освобождает объект. Проверьте результат на ошибки последнего сброса. | Finish and release the appender. Check the result for final flush errors.
+DuckDbResult.columnCount | Возвращает ширину результата, даже если выборка пуста. | Read the number of result columns even for an empty selection.
+DuckDbResult.rowCount | Возвращает число строк, доступных по индексам от нуля. | Count materialized rows available by zero-based index.
+DuckDbResult.column | Возвращает имя и тип столбца по индексу от нуля. | Look up a column’s name and type by zero-based index.
+DuckDbResult.rowAt | Получает целую строку по индексу с проверкой границ. | Retrieve an entire result row with bounds checking.
+DuckDbResult.valueAt | Читает ячейку как `SqlValue`, в том числе когда значение равно SQL NULL. | Read a cell as a tagged `SqlValue`, including SQL NULL.
+DuckDbResult.isNull | Проверяет ячейку на SQL NULL перед вызовом типизированного метода чтения. | Test a cell for SQL NULL before calling a typed accessor.
+DuckDbResult.booleanAt | Читает логическое значение по индексам строки и столбца. Возвращает ошибку для NULL и несовместимого типа. | Read a boolean at the given row and column. NULL and type mismatches return an error.
+DuckDbResult.intAt | Читает знаковое целое по индексам строки и столбца. Возвращает ошибку для NULL и несовместимого типа. | Read a signed integer at the given row and column. NULL and type mismatches return an error.
+DuckDbResult.uintAt | Читает беззнаковое целое по индексам строки и столбца. Возвращает ошибку для NULL и несовместимого типа. | Read an unsigned integer at the given row and column. NULL and type mismatches return an error.
+DuckDbResult.floatAt | Читает число с плавающей точкой по индексам строки и столбца. Возвращает ошибку для NULL и несовместимого типа. | Read a floating-point number at the given row and column. NULL and type mismatches return an error.
+DuckDbResult.textAt | Читает текст по индексам строки и столбца. Возвращает ошибку для NULL и несовместимого типа. | Read text at the given row and column. NULL and type mismatches return an error.
+DuckDbResult.blobAt | Читает двоичные данные по индексам строки и столбца. Возвращает ошибку для NULL и несовместимого типа. | Read a binary blob at the given row and column. NULL and type mismatches return an error.
+duckDbProviderAvailable | Проверяет, найдена ли совместимая libduckdb в стандартных расположениях. | Check the default locations for a compatible libduckdb.
+duckDbProviderVersion | Читает строку версии найденной библиотеки без открытия базы. | Inspect the discovered provider’s version without opening a database.
+probeDuckDbProvider | Проверяет совместимость конкретной библиотеки по доверенному пути и сообщает её версию. | Probe the library at a trusted path for compatibility and return its version.
+[std/db/clickhouse]
+defaultClickHouseLimits | Задаёт исходные пределы HTTP-запроса и размера выборки ClickHouse. | Get the default bounds for ClickHouse HTTP requests and result sets.
+newClickHouseClient | Проверяет адрес и лимиты клиента. Каждая операция создаёт отдельный HTTP-запрос. | Validate endpoint and limits for a client that sends an independent HTTP request per operation.
+queryJsonEachRow | Выполняет параметризованный запрос и разбирает каждую строку ответа как отдельный JSON. | Run a parameterized query and decode each response line as one JSON row.
+runCommand | Выполняет SQL-команду, для которой не требуется разбирать таблицу результатов. | Execute a SQL command that does not need a tabular response.
+insertJsonEachRow | Отправляет строки JSON в перечисленные столбцы таблицы и возвращает их количество. | Insert JSON rows into the listed table columns and get the row count.
+queryJsonEachRowCompressedUntil | Запрашивает строки JSON со сжатием в пределах общего срока и возвращает статистику обмена. | Fetch JSON rows with compression under a deadline and inspect transfer statistics.
+runClickHouseCompressedUntil | Отправляет сжатую SQL-команду с абсолютным сроком в наносекундах. | Submit a compressed SQL command under an absolute nanosecond deadline.
+insertJsonEachRowCompressedUntil | Пакетно вставляет строки JSON со сжатием и ограничением времени операции. | Batch insert JSON rows with compression and a deadline for the operation.
+queryJsonEachRowCompressedWithIdUntil | Назначает запросу идентификатор, по которому его можно отменить с другого запроса. | Give a compressed query an ID so another request can cancel it.
+cancelClickHouseQueryUntil | Посылает серверу запрос на отмену по `queryId` и возвращает строки ответа сервера. | Request cancellation by `queryId` and return the server’s response rows.
+[std/db/clickhouse/compression]
+clickHouseCompressionVersion | Проверяет доступность библиотеки сжатия для HTTP и возвращает её версию. | Check the HTTP compression provider and report its version.
+compressClickHouseDeflate | Сжимает тело запроса ClickHouse в формате deflate с ограничением объёма. | Encode a ClickHouse request body with deflate under byte limits.
+decompressClickHouseDeflate | Распаковывает тело ответа deflate с ограничением размера результата. | Inflate a deflate response while enforcing the output size limit.
+
+[std/db/mongodb]
+defaultMongoLimits | Возвращает стандартный предел размера сообщения MongoDB. | Start with the driver’s default MongoDB message size limit.
+connectMongoIPv4 | Открывает соединение по IPv4 и узнаёт возможности сервера через `hello`. | Connect over IPv4 and discover server capabilities through `hello`.
+executeMongoCommand | Синхронно отправляет BSON-команду и получает ответ. Одновременно соединение обслуживает одну команду. | Send one BSON command synchronously and read its reply. The connection handles one command at a time.
+closeMongoConnection | Запрашивает закрытие соединения и освобождение транспорта после текущей операции. | Request connection shutdown and release the transport after in-flight work.
+makeMongoSessionId | Копирует ровно 16 байт UUID для идентификатора логического сеанса. | Copy exactly 16 UUID bytes into a logical session identifier.
+MongoConnection.supportsSessions | Проверяет, объявил ли сервер срок жизни логического сеанса при подключении. | Check whether the server advertised a logical session timeout during the handshake.
+executeMongoCommandInSession | Выполняет команду с идентификатором логического сеанса вне явной транзакции. | Send a command with a logical session ID outside an explicit transaction.
+cloneMongoTransaction | Копирует дескриптор с тем же сеансом, соединением и номером транзакции. | Copy the handle while keeping the same connection, session and transaction number.
+beginMongoTransaction | Резервирует соединение для транзакции с новым положительным номером. Первая команда запускает её на сервере. | Reserve the connection with a new positive transaction number. The first command starts the server transaction.
+executeMongoTransactionCommand | Посылает команду в рамках действующей транзакции с её номером и сеансом. | Submit a command with the active transaction’s session and number.
+commitMongoTransaction | Запрашивает фиксацию транзакции с обычными условиями подтверждения записи. | Commit the transaction with the driver’s default write acknowledgement policy.
+commitMongoTransactionWithWriteConcern | Задаёт требуемое подтверждение записи и время его ожидания в миллисекундах при фиксации. | Specify write concern and the acknowledgement timeout in milliseconds when committing.
+abortMongoTransaction | Прерывает текущую транзакцию и запрашивает отмену её изменений. | Abort the transaction to discard uncommitted changes.
+validateMongoCommandStatus | Проверяет поле `ok` в документе ответа и переводит отказ сервера в ошибку клиента. | Inspect the reply’s `ok` field and turn server rejection into a client error.
+executeMongoCommandAsync | Отправляет одну команду через цикл ввода-вывода с общим сроком ожидания ответа. | Run one command through the I/O loop under a single reply deadline.
+executeMongoCommandInSessionAsync | Выполняет команду сеанса через цикл ввода-вывода до заданного срока. | Schedule a session command on the I/O loop with a deadline.
+MongoConnection.sameServer | Сравнивает известные идентификаторы процессов из `hello`. Без обоих идентификаторов возвращает `false`. | Compare process IDs learned from `hello`. Missing either ID yields `false`.
+connectMongoIPv4Until | Ограничивает общим сроком подключение по IPv4 и начальный обмен с сервером. | Bound the IPv4 connection and initial server handshake by a single deadline.
+executeMongoCommandUntil | Ограничивает синхронную отправку команды и получение ответа общим сроком. | Limit synchronous command submission and response reading to one deadline.
+[std/db/mongodb/aggregate]
+defaultMongoAggregateLimits | Задаёт начальные ограничения конвейера агрегации и пакета результатов. | Get initial limits for aggregation pipelines and result batches.
+aggregateFirstBatch | Выполняет конвейер агрегации коллекции и возвращает первый пакет с идентификатором курсора. | Run an aggregation pipeline and return the first batch with its cursor ID.
+getMoreAggregateBatch | Запрашивает следующий пакет указанного курсора агрегации. Нулевой курсор означает конец. | Fetch the next aggregation batch. A zero cursor ID marks exhaustion.
+killAggregateCursor | Освобождает курсор на сервере при досрочном завершении чтения. | Release a server cursor when stopping before the last batch.
+[std/db/mongodb/change_stream]
+MongoChangeStream.resumeToken | Возвращает последний известный непрозрачный документ для возобновления потока или `null`. | Get the latest opaque BSON resume token, or `null` if none is available.
+MongoChangeStream.isClosed | Показывает, завершена ли подписка на изменения коллекции. | Check whether the collection change stream has closed.
+openMongoChangeStream | Открывает поток изменений коллекции и возвращает поток вместе с первым пакетом событий. | Open a collection change stream and receive both the stream and its first batch.
+nextMongoChangeBatch | Ждёт очередной пакет событий до заданного срока. Проверяйте признаки завершения и инвалидирования. | Await another batch under a deadline. Check the completion and invalidation flags.
+closeMongoChangeStream | Закрывает курсор через соединение с тем же процессом сервера и сообщает результат очистки. | Close the cursor through a connection to the same server process and inspect the cleanup outcome.
+[std/db/mongodb/collection]
+findFirst | Читает первый подходящий документ. При отсутствии совпадений возвращает `null`. | Read the first matching document or return `null` if there is no match.
+insertOne | Вставляет один BSON-документ и проверяет ответ сервера об ошибках записи. | Insert one BSON document and check the reply for write errors.
+deleteOne | Удаляет не более одного совпадения и сообщает, был ли документ удалён. | Delete at most one match and report whether a document was removed.
+updateOne | Меняет один документ. С флагом `upsert` допускает вставку при отсутствии совпадения. | Update one document. Enable `upsert` to allow insertion when no document matches.
+[std/mongodb/bson]
+defaultBsonLimits | Задаёт пределы размера и вложенности BSON для локального кодека. | Get size and nesting bounds for the standalone BSON codec.
+encodeBson | Сериализует типизированные поля документа в BSON в пределах лимитов кодека. | Encode typed document fields as BSON under the supplied limits.
+decodeBson | Разбирает байты BSON в типизированный документ и проверяет границы вложенных значений. | Parse BSON bytes into a typed document and validate nested value boundaries.
+[std/mongodb/opmsg]
+defaultOpMsgLimits | Возвращает максимальный размер сообщения для стандартной конфигурации OP_MSG. | Get the default maximum size of an OP_MSG wire message.
+crc32cOpMsg | Вычисляет контрольную сумму CRC-32C для проверки целостности байтов сообщения. | Calculate the CRC-32C checksum of message bytes for an integrity check.
+encodeOpMsg | Формирует пакет OP_MSG из заголовка и тела BSON для передачи по сети. | Frame a header and BSON body as an OP_MSG packet for transport.
+decodeOpMsg | Отличает неполный буфер от ошибки и готового сообщения с числом прочитанных байтов. | Distinguish incomplete input from invalid bytes or a complete message with its consumed length.
+
+[std/db/mysql]
+defaultMysqlLimits | Задаёт исходные пределы размера пакетов, авторизации, текста SQL и выборки MySQL. | Get the initial packet, login, SQL and result set limits for MySQL.
+validMysqlLimits | Проверяет согласованность лимитов перед созданием сеанса MySQL. | Validate the limits together before creating a MySQL session.
+newMysqlPacketDecoder | Создаёт декодер с буфером для пакетов, которые могут приходить по частям. | Create a bounded decoder for MySQL packets split across transport reads.
+parseMysqlPacket | Разбирает отдельный пакет с номером последовательности и проверяет размер полезной нагрузки. | Decode one packet’s sequence number and payload with a size check.
+feedMysqlPackets | Добавляет очередной блок байтов, выдаёт готовые пакеты и оставляет неполный хвост в декодере. | Feed more bytes, emit complete packets and keep any partial tail in the decoder.
+encodeMysqlPacket | Формирует классический пакет MySQL с длиной, номером последовательности и полезной нагрузкой. | Frame a classic MySQL packet with length, sequence number and payload.
+mysqlHasCapability | Проверяет флаг возможности при согласовании протокола с сервером. | Test a capability flag during client and server negotiation.
+parseMysqlHandshake | Извлекает версию, возможности и данные для входа из приветствия сервера. | Read version, capabilities and login challenge from the server greeting.
+parseMysqlAuthSwitchRequest | Читает запрос сервера на смену способа аутентификации в процессе входа. | Decode a server request to switch authentication plugins during login.
+parseMysqlAuthMoreData | Разбирает дополнительный шаг аутентификации после первого ответа клиента. | Decode a follow-up authentication step after the initial client response.
+encodeMysqlHandshakeResponse | Кодирует согласованные флаги и данные входа для отправки серверу. | Encode negotiated flags and login fields for the handshake response.
+mysqlNativePasswordScramble | Формирует клиентский ответ на вызов для плагина `mysql_native_password`. | Produce the login challenge response for the `mysql_native_password` plugin.
+mysqlCachingSha2PasswordScramble | Формирует первый ответ клиента для входа через `caching_sha2_password`. | Produce the initial login response for `caching_sha2_password`.
+mysqlAuthResponse | Выбирает поддерживаемый способ ответа по имени плагина, полученному от сервера. | Select a supported login response method by the server’s plugin name.
+parseMysqlOkPacket | Читает число затронутых строк, идентификатор вставки и статус из пакета OK. | Read affected rows, insert ID and server status from an OK packet.
+parseMysqlEofPacket | Читает статус и предупреждения из пакета EOF, завершающего часть выборки. | Read warnings and status from an EOF packet at a result set boundary.
+parseMysqlErrPacket | Извлекает код и описание ошибки из ответа MySQL ERR. | Decode the error code and description in a MySQL ERR response.
+parseMysqlCommandResult | Собирает результат команды из пакетов с учётом согласованного режима окончания выборки. | Assemble a command result from packets using the negotiated EOF convention.
+newMysqlSession | Инициализирует состояние протокола для входа через предоставленный приложением транспорт. | Set up protocol state for login over a transport supplied by the application.
+defaultMysqlClientConfig | Подготавливает конфигурацию входа с указанными учётными данными и стандартными параметрами протокола. | Build a login configuration from credentials and default protocol settings.
+loginMysql | Ведёт обмен приветствиями и аутентификацию через реализацию `MysqlTransport` приложения. | Drive greeting and authentication through the application’s `MysqlTransport`.
+queryMysql | Выполняет текстовую SQL-команду в открытом сеансе через заданный транспорт. | Execute a text SQL command over the supplied transport in an authenticated session.
+MysqlTransport.read | Реализуйте чтение очередной порции данных транспорта в пределах `maxBytes`. | Implement a transport read of up to `maxBytes` bytes for the protocol driver.
+MysqlTransport.write | Передаёт подготовленные байты протокола через транспорт приложения или сообщает о сбое. | Write the supplied protocol bytes to the application transport or report failure.
+[std/db/otel]
+DbOtel.postgres | Создаёт обёртку телеметрии для одной цели PostgreSQL. Обычные вызовы драйвера остаются без трассировки. | Configure tracing for one PostgreSQL target. Direct driver calls remain uninstrumented.
+DbOtel.mysql | Создаёт обёртку телеметрии для одной цели MySQL. Обычные вызовы драйвера остаются без трассировки. | Configure tracing for one MySQL target. Direct driver calls remain uninstrumented.
+DbOtel.sqlite | Создаёт обёртку телеметрии для одной цели SQLite. Обычные вызовы драйвера остаются без трассировки. | Configure tracing for one SQLite target. Direct driver calls remain uninstrumented.
+DbOtel.redis | Создаёт обёртку телеметрии для одной цели Redis. Обычные вызовы драйвера остаются без трассировки. | Configure tracing for one Redis target. Direct driver calls remain uninstrumented.
+DbOtel.mongodb | Создаёт обёртку телеметрии для одной цели MongoDB. Обычные вызовы драйвера остаются без трассировки. | Configure tracing for one MongoDB target. Direct driver calls remain uninstrumented.
+DbOtel.system | Возвращает имя системы БД, которое попадёт в атрибут `db.system`. | Read the database identifier used for the `db.system` span attribute.
+DbOtel.config | Возвращает настройки трассировки выбранной базы, включая политику записи текста запросов. | Inspect the target’s tracing options, including statement capture policy.
+dbErrorClassName | Сопоставляет вид ошибки драйвера со стабильным именем для группировки в телеметрии. | Map a driver error kind to a stable name for grouping telemetry.
+dbOutcomeName | Различает в телеметрии отказ до отправки, известный сбой и неизвестный исход операции. | Label a failure as not submitted, known failure or unknown outcome in telemetry.
+mysqlErrorClassName | Возвращает стабильное имя класса ошибки протокола MySQL для атрибутов трассировки. | Get the stable MySQL protocol error class for tracing attributes.
+DbOtel.postgresQuery | Трассирует синхронный параметризованный запрос PostgreSQL и возвращает исходный результат драйвера. | Trace a synchronous parameterized PostgreSQL query and preserve its driver result.
+DbOtel.postgresQueryAsync | Измеряет асинхронный запрос PostgreSQL вплоть до получения результата или отмены. | Trace an asynchronous PostgreSQL query through completion or cancellation.
+DbOtel.postgresQueryAsyncUntil | Трассирует асинхронный запрос PostgreSQL с общим сроком выполнения. | Trace a deadline-bound PostgreSQL query on the I/O loop.
+DbOtel.postgresBegin | Трассирует начало транзакции PostgreSQL и сохраняет исходный результат драйвера. | Trace PostgreSQL transaction begin while preserving the original driver result.
+DbOtel.postgresCommit | Трассирует фиксацию транзакции PostgreSQL и сохраняет исходный результат драйвера. | Trace PostgreSQL transaction commit while preserving the original driver result.
+DbOtel.postgresRollback | Трассирует откат транзакции PostgreSQL и сохраняет исходный результат драйвера. | Trace PostgreSQL transaction rollback while preserving the original driver result.
+DbOtel.sqliteBegin | Трассирует начало транзакции SQLite и сохраняет исходный результат драйвера. | Trace SQLite transaction begin while preserving the original driver result.
+DbOtel.sqliteCommit | Трассирует фиксацию транзакции SQLite и сохраняет исходный результат драйвера. | Trace SQLite transaction commit while preserving the original driver result.
+DbOtel.sqliteRollback | Трассирует откат транзакции SQLite и сохраняет исходный результат драйвера. | Trace SQLite transaction rollback while preserving the original driver result.
+DbOtel.mysqlQuery | Записывает интервал выполнения текстового запроса MySQL через заданный транспорт. | Record a span for a MySQL text query on the supplied transport.
+DbOtel.sqlitePrepare | Измеряет подготовку SQL в SQLite отдельно от чтения строк. | Trace SQLite preparation separately from row retrieval.
+DbOtel.sqlitePrepareUntil | Трассирует подготовку запроса SQLite с проверкой предельного срока. | Trace the preparation of a SQLite statement under a deadline.
+DbOtel.sqliteStep | Записывает один шаг выполнения SQLite, включая получение строки или завершение. | Trace one SQLite step that yields a row or reaches completion.
+DbOtel.sqliteStepUntil | Измеряет один шаг SQLite с ограничением времени выполнения. | Measure a single deadline-bound SQLite step.
+DbOtel.redisCommandInPlace | Трассирует команду на заимствованном клиенте Redis. В трассировку попадает только имя команды. | Trace one command on a borrowed Redis client, capturing only the command name.
+DbOtel.redisCommandInPlaceUntil | Трассирует команду Redis с ограничениями размера запроса и срока ответа. | Trace a Redis command with request size and reply deadline bounds.
+DbOtel.redisExecute | Трассирует команду Redis и при успехе возвращает клиент вместе с ответом. | Trace a Redis command and recover the client alongside a successful reply.
+DbOtel.redisPipeline | Записывает интервал выполнения пакета команд Redis с общими лимитами. | Record a span for a bounded batch of pipelined Redis commands.
+DbOtel.redisPipelineUntil | Трассирует пакет команд Redis с общим сроком ожидания ответов. | Trace a Redis pipeline under a single deadline for the batch.
+DbOtel.mongoCommand | Измеряет одну BSON-команду MongoDB и регистрирует класс ошибки при отказе. | Measure one MongoDB command and record the error class on failure.
+DbOtel.mongoCommandInSession | Трассирует BSON-команду в логическом сеансе MongoDB. | Trace a BSON command inside a MongoDB logical session.
+DbOtel.mongoBeginTransaction | Трассирует начало транзакции MongoDB с указанным сеансом и номером. | Trace the start of a numbered transaction in a MongoDB session.
+DbOtel.mongoCommitTransaction | Трассирует фиксацию транзакции MongoDB и учитывает неопределённый исход. | Trace a MongoDB commit, including an unknown outcome on failure.
+DbOtel.mongoCommitTransactionWithWriteConcern | Измеряет фиксацию MongoDB с явными условиями и сроком подтверждения записи. | Measure MongoDB commit with explicit write concern and acknowledgement timeout.
+DbOtel.mongoAbortTransaction | Трассирует отмену транзакции MongoDB и сохраняет результат драйвера. | Trace a MongoDB transaction abort and preserve the driver’s outcome.
+
+[std/db/redis/client]
+defaultPipelineLimits | Задаёт исходные пределы числа команд и объёма данных в пакете Redis. | Get the default command count and byte bounds for a Redis pipeline.
+connectRedis | Открывает блокирующее соединение Redis с разрешением имени узла. | Open a blocking Redis connection with host name resolution.
+closeRedis | Закрывает TCP-соединение клиента Redis и прекращает работу с ним. | Close the Redis client’s TCP connection after use.
+defaultRedisPushQueueLimits | Возвращает ограничения числа и размера ожидающих сообщений RESP3 Push. | Get the default count and size bounds for pending RESP3 push messages.
+newRedisPushQueue | Создаёт пустую очередь незапрошенных сообщений RESP3 с заданными лимитами. | Create an empty bounded queue for unsolicited RESP3 push messages.
+queueRedisPush | Проверяет тип и размер кадра Push перед добавлением в очередь. | Validate a push frame’s type and cost before adding it to the queue.
+takeRedisPushQueue | Забирает все накопленные сообщения Push и освобождает место в очереди. | Drain pending push messages and reset queue usage.
+executeInPlace | Посылает одну команду с ограничением размера и читает ответ через изменяемую ссылку на клиент. | Send one size-bounded command and read its reply through a mutable client reference.
+execute | Принимает владение клиентом и при успехе возвращает его вместе с ответом. При ошибке закрывает соединение. | Take ownership of the client and return it with the reply on success. A failure closes the connection.
+takePushes | Забирает сообщения RESP3 Push, поступившие при ожидании обычных ответов клиента. | Retrieve RESP3 push messages received while the client waited for ordinary replies.
+authenticateRedis | Выполняет AUTH с именем пользователя ACL и паролем в виде байтов. | Authenticate with a Redis ACL user name and password supplied as bytes.
+authenticateRedisDefault | Выполняет AUTH для пользователя по умолчанию с одним паролем. | Send the password-only AUTH form for the default user.
+executePipeline | Отправляет несколько команд одним пакетом и собирает ответы в порядке команд. | Send a batch of commands and collect replies in command order.
+defaultRedisSubscriptionLimits | Задаёт стандартные пределы каналов и кадров для подписки Redis Pub/Sub. | Get the channel and frame bounds used for Redis Pub/Sub subscriptions.
+subscribeRedis | Передаёт свежее соединение без ожидающих данных подписке на указанные каналы. | Transfer a fresh connection with no pending data to a subscription for the listed channels.
+pollRedisSubscription | Читает очередное событие подписки, включая подтверждения сервера и сообщения каналов. | Poll the next subscription event, including acknowledgements and channel messages.
+cancelRedisSubscription | Посылает `UNSUBSCRIBE` один раз. Продолжайте читать подтверждения через `pollRedisSubscription`. | Send `UNSUBSCRIBE` once. Continue polling for the server’s acknowledgements.
+closeRedisSubscription | Закрывает выделенное соединение подписки без ожидания подтверждений. | Close the dedicated subscription connection without waiting for acknowledgements.
+executeInPlaceUntil | Ограничивает запись команды и чтение ответа единым монотонным сроком. | Apply one monotonic deadline to the command write and reply read.
+executePipelineUntil | Задаёт общий срок для отправки всего пакета Redis и чтения его ответов. | Bound the entire pipeline write and all reply reads by one deadline.
+connectRedisIPv4Until | Подключается к IPv4-адресу Redis до указанного срока без разрешения DNS. | Connect to a Redis IPv4 address under a deadline without a DNS lookup.
+[std/db/redis/pipeline]
+defaultDrainLimits | Задаёт исходные ограничения буфера, числа кадров и декодирования каждого кадра. | Get initial bounds on the input buffer, frame count and individual frame decoding.
+drain | Разбирает доступные кадры из буфера, разделяя ответы и сообщения Push. Сохраните непрочитанный хвост. | Drain buffered frames into replies and pushes. Retain the unconsumed suffix for the next read.
+drainReplies | Останавливается после нужного числа ответов и сохраняет порядок чередования с сообщениями Push. | Stop at the requested reply count while preserving interleaved push events in order.
+[std/db/redis/resp]
+defaultLimits | Задаёт ограничения размеров и вложенности для разбора RESP. | Get default size and nesting limits for RESP decoding.
+parseWithLimits | Разбирает один кадр RESP с лимитами и различает ошибку и нехватку данных. | Decode one bounded RESP frame and distinguish invalid input from incomplete data.
+parse | Разбирает первый кадр RESP из входного буфера со стандартными ограничениями. | Parse the first RESP frame from a buffer under default limits.
+encodeCommand | Упаковывает массив двоичных аргументов в команду Redis с явной длиной каждого аргумента. | Encode binary command arguments as a length-delimited Redis request.
+[std/db/redis/streams]
+defaultRedisStreamLimits | Возвращает стандартные пределы команды, числа полей и записей потока Redis. | Get default Redis stream bounds for command bytes, field pairs and entries.
+parseRedisStreamId | Делит идентификатор записи Redis на миллисекунды и номер внутри миллисекунды. | Split a Redis stream ID into milliseconds and a sequence number.
+addRedisStream | Добавляет запись через XADD с явным или автоматическим идентификатором и возвращает присвоенный ID. | Append fields with XADD using an explicit or automatic ID and get the assigned ID.
+decodeRedisStreamEntries | Проверяет структуру ответа XRANGE и разбирает идентификаторы и пары полей каждой записи. | Validate an XRANGE reply and decode entry IDs and field pairs under limits.
+rangeRedisStream | Читает до `count` записей через XRANGE между выбранными границами потока. | Read up to `count` entries between the selected stream bounds with XRANGE.
+[std/db/redis/topology]
+redisClusterSlot | Вычисляет слот кластера для двоичного ключа с учётом непустой метки в фигурных скобках. | Compute a binary key’s cluster slot, honoring a nonempty hash tag in braces.
+parseRedisRedirect | Разбирает перенаправление MOVED или ASK. Для обычного сообщения возвращает `null`. | Decode a MOVED or ASK redirect, returning `null` for an unrelated message.
+executeRedisClusterSingleKey | Выполняет команду с одним ключом, следуя ограниченному числу перенаправлений кластера. | Execute a single-key command and follow a bounded number of cluster redirects.
+discoverRedisSentinelPrimary | Запрашивает у Sentinel адрес текущего основного узла по имени сервиса. | Ask Sentinel for the current primary endpoint of a named service.
+executeRedisClusterCommand | Проверяет слоты ключей по индексам аргументов и выполняет команду с ограничением перенаправлений. | Check the slots of indexed key arguments and execute the command with bounded redirects.
+connectRedisSentinelPrimary | Находит основной узел и подключается к нему с раздельными учётными данными для Sentinel и Redis. | Discover and connect to the primary using separate Sentinel and Redis credentials.
+redisTopologyNativeCommands | Перечисляет команды, для которых модуль кластера знает расположение ключей. | List commands with key layouts understood by the topology adapter.

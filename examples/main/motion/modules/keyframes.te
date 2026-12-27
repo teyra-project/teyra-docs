@@ -1,0 +1,18 @@
+import { animation } from "std/ui/styles";
+
+export animation pulse {
+    duration: 200ms;
+    easing: linear;
+
+    0% {
+        scale: 1;
+    }
+
+    50% {
+        scale: 0.94;
+    }
+
+    100% {
+        scale: 1;
+    }
+}

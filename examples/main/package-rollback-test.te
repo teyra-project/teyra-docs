@@ -1,0 +1,38 @@
+import { expect } from "std/testing";
+import {
+    AppIdentity, DistributionMode, SigningIdentity, StagedUpdate, UpdateChannel,
+    UpdateManifest, UpdateState
+} from "std/system/install";
+
+test "a failed check leaves the package staged" {
+    const app = new AppIdentity {
+        bundleId: "org.example.editor",
+        version: "1.0",
+        build: "42",
+        signing: SigningIdentity.Unsigned
+    };
+    const release = new UpdateManifest {
+        version: "1.1",
+        minOs: "14.0",
+        channel: UpdateChannel.Stable,
+        sizeBytes: i64(3),
+        sha256: "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        signature: "test-only",
+        rollbackVersion: "1.0"
+    };
+    let job = match StagedUpdate.make(app, release, DistributionMode.Unpackaged, "14.4") {
+        Ok(value) => value,
+        Err(error) => { return Err(error.message); }
+    };
+    expect(job.requiresRollbackSlot()).toBeTrue();
+    expect(job.verify(true, false)).toBeErr();
+    expect(job.state()).toBe(UpdateState.Staged);
+    expect(job.activate(true)).toBeErr();
+
+    expect(job.verify(true, true)).toBeOk();
+    expect(job.rollback(false)).toBeErr();
+    expect(job.state()).toBe(UpdateState.Verified);
+    expect(job.activate(true)).toBeOk();
+    expect(job.rollback(true)).toBeOk();
+    expect(job.state()).toBe(UpdateState.RolledBack);
+}

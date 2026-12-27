@@ -1,0 +1,71 @@
+import {
+    Gpu,
+    GpuBackend,
+    GpuColorAttachmentDesc,
+    GpuError,
+    GpuLoadOp,
+    GpuOptions,
+    GpuRenderPassDesc,
+    GpuSelection,
+    GpuStoreOp,
+    GpuTextureDesc,
+    GpuTextureFormat,
+    GpuTextureUsage
+} from "std/gpu";
+import { nullProvider } from "std/gpu/internal/null";
+import { installProviders, resetProviders } from "std/gpu/internal/registry";
+import { expect } from "std/testing";
+
+fn checked<T>(result: Result<T, GpuError>): T => match result {
+    Ok(value) => value,
+    Err(error) => panic(error.message)
+};
+
+test "clear a small offscreen image and read the first pixel" {
+    installProviders([nullProvider()]);
+    defer {
+        resetProviders();
+    }
+
+    const gpu = checked(Gpu.open(new GpuOptions {
+        selection: GpuSelection.Require(GpuBackend.Null)
+    }));
+    defer {
+        gpu.close();
+    }
+
+    const format = GpuTextureFormat.Rgba8Unorm;
+    const target = checked(gpu.createTexture(new GpuTextureDesc {
+        width: 8,
+        height: 4,
+        format: format,
+        usage: [GpuTextureUsage.ColorAttachment, GpuTextureUsage.CopySource]
+    }));
+    const pass = checked(gpu.createRenderPass(new GpuRenderPassDesc {
+        color: [new GpuColorAttachmentDesc {
+            format: format,
+            load: GpuLoadOp.Clear,
+            store: GpuStoreOp.Store,
+            clearRed: 1.0,
+            clearGreen: 0.0,
+            clearBlue: 0.0,
+            clearAlpha: 1.0
+        }]
+    }));
+
+    let commands = checked(gpu.beginCommandBuffer());
+    checked(commands.beginRenderPass(&pass, &target));
+    checked(commands.endRenderPass());
+    const fence = checked(commands.finish());
+    checked(fence.wait(u64(1_000_000_000)));
+
+    const pixels = checked(target.read(u32(0), u32(0)));
+    expect(pixels.length).toBe(128);
+    expect(int(pixels[0])).toBe(255);
+    expect(int(pixels[1])).toBe(0);
+    expect(int(pixels[2])).toBe(0);
+    expect(int(pixels[3])).toBe(255);
+    fence.close();
+    pass.close();
+    target.close();
+}

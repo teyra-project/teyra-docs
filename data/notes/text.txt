@@ -1,0 +1,119 @@
+
+[std/regex]
+compile | Проверяет шаблон и подготавливает его для повторного поиска без флагов. Ошибку синтаксиса можно показать до чтения данных. | Validates a pattern and prepares repeated searches with no flags. Report syntax errors before processing the data.
+compileWithFlags | Включает режимы `i`, `m`, `s` и `u` для регистра, многострочности, точки и Unicode. Повторный или неизвестный флаг даёт ошибку. | Sets `i`, `m`, `s` and `u` for case, multiline, dot-all and Unicode matching. Duplicate or unknown flags fail.
+Regex.find | Находит первое совпадение или возвращает `null`. Начало и конец измеряются в единицах UTF-16. | Returns the first match or `null`. Start and end offsets count UTF-16 units.
+Regex.findFrom | Начинает поиск с заданной позиции UTF-16 и отделяет неверное смещение от отсутствия совпадений. | Starts at a supplied UTF-16 offset and distinguishes an invalid position from no match.
+Regex.test | Проверяет, существует ли хотя бы одно совпадение, когда позиции и группы не нужны. | Checks for any match when offsets and captured groups are unnecessary.
+Match.text | Извлекает полное совпадение по сохранённым границам. Передайте исходную строку поиска. | Extracts the whole match using its stored bounds. Pass the original search text.
+Match.groupCount | Считает захватывающие группы шаблона без группы 0, обозначающей всё совпадение. | Counts capturing groups excluding group 0, which denotes the entire match.
+Match.group | Возвращает захват по номеру или имени. Номер 0 соответствует всему совпадению. Отсутствующий захват даёт `null`. | Retrieves a capture by index or name. Index 0 is the whole match. An absent capture yields `null`.
+Capture.text | Вырезает текст конкретной захваченной группы из исходной строки. | Extracts this captured group’s text from the original input.
+Regex.findAll | Возвращает непересекающиеся совпадения в порядке появления, сохраняя границы каждого. | Returns nonoverlapping matches in input order with bounds for each one.
+Regex.replace | Заменяет первое совпадение буквальным текстом. Для подстановки групп используйте `replaceTemplate`. | Replaces the first match with literal text. Use `replaceTemplate` for captured groups.
+Regex.replaceAll | Заменяет все непересекающиеся совпадения одной буквальной строкой. | Replaces all nonoverlapping matches with one literal string.
+Regex.replaceTemplate | Формирует замену первого совпадения по шаблону с подстановками захватов, например `$1`. | Expands captured groups such as `$1` in a template for the first replacement.
+Regex.replaceAllTemplate | Подставляет захваты каждого совпадения в общий шаблон замены. | Expands the replacement template with each match’s own captures.
+Regex.replaceWith | Вычисляет замену первого совпадения функцией, получающей границы и исходную строку. | Computes the first replacement from a match and the original input.
+Regex.replaceAllWith | Вызывает функцию отдельно для каждого совпадения и собирает результат. | Calls a function for each match and assembles the resulting text.
+Regex.tryReplaceWith | Заменяет первое совпадение через функцию, способную вернуть типизированную ошибку. | Replaces the first match using a callback that can return a typed error.
+Regex.tryReplaceAllWith | Вычисляет замены по порядку и прерывает обработку при первой ошибке функции. | Computes replacements in order and stops at the first callback error.
+defaultRegexLimits | Возвращает бюджеты шагов, кадров, времени, размера входа и числа совпадений для ограниченного поиска. | Supplies step, frame, time, input size and match count budgets for bounded searches.
+compileBounded | Проверяет ограничения и компилирует выражение для поиска с явными бюджетами выполнения. | Validates limits and compiles a pattern for searches with explicit execution budgets.
+BoundedRegex.find | Ищет первое совпадение с лимитами. `Ok(null)` означает отсутствие совпадения, `Err` — прекращение поиска по лимиту. | Finds the first match under limits. `Ok(null)` means no match and `Err` reports a limit stop.
+BoundedRegex.findFrom | Ищет с указанной позиции UTF-16 и возвращает ошибку при выходе за установленные ограничения. | Starts at a UTF-16 offset and reports when a search bound is exceeded.
+BoundedRegex.test | Проверяет наличие совпадения, отдельно сообщая об исчерпании бюджета поиска. | Tests for a match while reporting exhausted search budgets separately.
+BoundedRegex.findAll | Собирает совпадения с ограничениями числа результатов, входа и работы поиска. | Collects matches under result count, input size and execution limits.
+
+[std/text/highlight]
+highlight | Разбирает исходный текст на лексемы для локальной подсветки выбранного языка без запуска кода. | Tokenizes source for local highlighting in the selected language without executing code.
+highlightWithOptions | Создаёт лексемы с переданными ограничениями и настройками подсветки. | Tokenizes source under supplied highlighting options and limits.
+monoHighlightTheme | Создаёт монохромную тему для вывода, где цветовая разметка нежелательна. | Creates a monochrome theme for output that should avoid color.
+defaultHighlightTheme | Возвращает стандартную тему оформления лексем для первого отображения кода. | Gets the built-in token theme for an initial code rendering.
+validateHighlightTheme | Проверяет описание темы перед генерацией стилей или цветного текста. | Validates a theme before generating styles or colored output.
+themeStyle | Находит стиль указанного вида лексемы или возвращает `null` при отсутствии правила. | Looks up a token kind’s style or returns `null` when no rule exists.
+themeCss | Превращает проверенную тему в CSS для HTML-разметки подсветки. | Converts a validated theme to CSS for highlighted HTML.
+renderPlain | Собирает исходный текст из лексем без управляющих последовательностей и тегов. | Reassembles source from tokens without added control sequences or tags.
+renderAnsi | Формирует цветной вывод лексем для терминала с поддержкой ANSI. | Renders token colors for an ANSI-capable terminal.
+renderHtml | Строит HTML-представление подсвеченного исходника с заданной темой. | Creates highlighted HTML from tokens and the chosen theme.
+
+[std/text/locale]
+lowerCase | Применяет правила нижнего регистра выбранной локали, например для турецкой `I`. | Applies locale-specific lowercase mappings, for example Turkish `I`.
+upperCase | Переводит строку в верхний регистр по явно указанным языковым правилам. | Converts text to uppercase using explicitly selected language rules.
+
+[std/text/slug]
+defaultOptions | Возвращает настройки формирования фрагмента URL с сохранением букв разных письменностей в режиме Unicode. | Supplies default URL slug settings with Unicode letters retained across scripts.
+slugify | Нормализует заголовок, приводит к нижнему регистру и объединяет слова выбранным разделителем с проверкой размера. | Normalizes and lowercases a title, joining words with the selected separator under size limits.
+
+[std/text/unicode/case]
+mapCase | Выбирает внутреннее преобразование регистра Unicode. Коды 0, 1 и 2 задают нижний регистр, верхний регистр и свёртку регистра. | Selects a Unicode case mapping. Codes 0, 1 and 2 mean lowercasing, uppercasing and case folding.
+[std/text/unicode/grapheme]
+count | Считает видимые графемные кластеры, объединяя последовательности базовых знаков и модификаторов. | Counts grapheme clusters, grouping sequences of base characters and modifiers.
+boundaries | Возвращает границы графем в единицах UTF-16 от начала до конца строки для нарезки без разрыва кластера. | Returns UTF-16 grapheme boundaries from start to end for slicing without splitting a cluster.
+[std/text/unicode/normalization]
+normalize | Применяет форму нормализации Unicode с кодом 0–3 для NFC, NFD, NFKC и NFKD соответственно. В прикладном коде есть `std/text.normalize`. | Applies Unicode normalization codes 0–3 for NFC, NFD, NFKC and NFKD respectively. Application code can use `std/text.normalize`.
+
+[std/text/regex/unicode_binary]
+binaryPropertyId | Находит селектор логического свойства Unicode по его имени для компиляции класса символов. | Resolves a binary Unicode property name to the selector used to compile a character class.
+binaryPropertyRangeCount | Возвращает число интервалов кодовых точек с указанным свойством. | Counts code point ranges having the selected property.
+binaryPropertyRanges | Читает элемент плоской таблицы границ свойства. Начало и конец каждой пары идут подряд. | Reads a flat property range boundary. Each pair stores the start followed by the end.
+
+[std/text/regex/unicode_category_data]
+regexCategoryAllBits | Возвращает маску всех поддерживаемых общих категорий Unicode для операций над множествами. | Gets the mask of all supported Unicode general categories for set operations.
+regexCategoryMask | Преобразует имя категории Unicode в битовую маску для проверки принадлежности. | Maps a Unicode category name to a bit mask for membership tests.
+regexCategoryBit | Возвращает бит общей категории заданной кодовой точки Unicode. | Reads the general category bit for a Unicode code point.
+
+[std/text/regex/unicode_scripts]
+scriptPropertyId | Выбирает по имени письменности селектор диапазонов для регулярного выражения. | Resolves a script name to the range selector used by the regex engine.
+scriptPropertyRangeCount | Считает интервалы кодовых точек, относящихся к выбранной письменности. | Counts code point ranges belonging to the selected script.
+scriptPropertyRanges | Возвращает одну границу диапазона письменности. Используйте два последовательных индекса для пары начало–конец. | Reads a script range boundary. Use two consecutive indices for a start and end pair.
+
+[std/text/regex/unicode_fold_data]
+regexFoldMappings | Читает исходную кодовую точку или её свёртку по плоскому индексу. | Reads a code point or its folded value by flat index.
+regexFoldMappingsCount | Число записей в таблице приведения регистра в поиске. Ограничивает поиск по строкам. | Returns the row count for regex case folding to bound a lookup.
+regexFoldMappingsWidth | Шаг между строками таблицы приведения регистра в поиске равен 2. Умножьте номер строки на этот шаг. | Returns the stride (2) for regex case folding. Multiply the row number by this value to find its start.
+regexFoldGroups | Читает свёртку, смещение или длину группы в `regexFoldMembers` по плоскому индексу. | Reads a folded value, offset or group length in `regexFoldMembers` by flat index.
+regexFoldGroupsCount | Число записей в таблице групп эквивалентных символов. Ограничивает поиск по строкам. | Returns the row count for fold equivalence groups to bound a lookup.
+regexFoldGroupsWidth | Шаг между строками таблицы групп эквивалентных символов равен 3. Умножьте номер строки на этот шаг. | Returns the stride (3) for fold equivalence groups. Multiply the row number by this value to find its start.
+regexFoldMembers | Читает кодовую точку из группы эквивалентности для поиска без учёта регистра по плоскому индексу. | Reads one equivalent code point for case-insensitive matching by flat index.
+regexFoldMembersCount | Число записей в таблице членов групп регистра. Ограничивает поиск по строкам. | Returns the row count for case fold group members to bound a lookup.
+regexFoldMembersWidth | Шаг между строками таблицы членов групп регистра равен 1. Умножьте номер строки на этот шаг. | Returns the stride (1) for case fold group members. Multiply the row number by this value to find its start.
+regexFoldWordPoints | Читает символ, который после свёртки входит в класс `\w` по плоскому индексу. | Reads a code point that folds into the `\w` class by flat index.
+regexFoldWordPointsCount | Число записей в таблице дополнительных знаков слова. Ограничивает поиск по строкам. | Returns the row count for extra word characters to bound a lookup.
+regexFoldWordPointsWidth | Шаг между строками таблицы дополнительных знаков слова равен 1. Умножьте номер строки на этот шаг. | Returns the stride (1) for extra word characters. Multiply the row number by this value to find its start.
+[std/text/unicode/case_data]
+caseValues | Читает кодовую точку из последовательности, на которую указывает `caseMappings` по плоскому индексу. | Reads a code point in the output sequence located by `caseMappings` by flat index.
+caseValuesCount | Число записей в таблице результатов смены регистра. Ограничивает поиск по строкам. | Returns the row count for case conversion outputs to bound a lookup.
+caseValuesWidth | Шаг между строками таблицы результатов смены регистра равен 1. Умножьте номер строки на этот шаг. | Returns the stride (1) for case conversion outputs. Multiply the row number by this value to find its start.
+caseMappings | Читает код символа, одно из трёх смещений в `caseValues` или соответствующую длину по плоскому индексу. | Reads a code point, one of three offsets into `caseValues` or a corresponding length by flat index.
+caseMappingsCount | Число записей в таблице правил изменения регистра. Ограничивает поиск по строкам. | Returns the row count for case mappings to bound a lookup.
+caseMappingsWidth | Шаг между строками таблицы правил изменения регистра равен 7. Умножьте номер строки на этот шаг. | Returns the stride (7) for case mappings. Multiply the row number by this value to find its start.
+caseCased | Читает начало или конец диапазона символов со свойством Cased по плоскому индексу. | Reads a start or end point of a Cased range by flat index.
+caseCasedCount | Число записей в таблице диапазонов символов с регистром. Ограничивает поиск по строкам. | Returns the row count for cased character ranges to bound a lookup.
+caseCasedWidth | Шаг между строками таблицы диапазонов символов с регистром равен 2. Умножьте номер строки на этот шаг. | Returns the stride (2) for cased character ranges. Multiply the row number by this value to find its start.
+caseIgnorable | Читает границу диапазона знаков, которые можно пропустить при поиске контекста регистра по плоскому индексу. | Reads a boundary of a range skipped when finding the case context by flat index.
+caseIgnorableCount | Число записей в таблице диапазонов Case_Ignorable. Ограничивает поиск по строкам. | Returns the row count for Case_Ignorable ranges to bound a lookup.
+caseIgnorableWidth | Шаг между строками таблицы диапазонов Case_Ignorable равен 2. Умножьте номер строки на этот шаг. | Returns the stride (2) for Case_Ignorable ranges. Multiply the row number by this value to find its start.
+[std/text/unicode/grapheme_data]
+graphemeRanges | Читает начало, конец или класс разрыва графем в этом диапазоне по плоскому индексу. | Reads the start, end or grapheme break class of the range by flat index.
+graphemeRangesCount | Число записей в таблице правил границ графем. Ограничивает поиск по строкам. | Returns the row count for grapheme break ranges to bound a lookup.
+graphemeRangesWidth | Шаг между строками таблицы правил границ графем равен 3. Умножьте номер строки на этот шаг. | Returns the stride (3) for grapheme break ranges. Multiply the row number by this value to find its start.
+pictographicRanges | Читает границу или признак пиктограммы для разбора последовательностей с ZWJ по плоскому индексу. | Reads a boundary or pictographic flag for parsing ZWJ sequences by flat index.
+pictographicRangesCount | Число записей в таблице диапазонов пиктограмм. Ограничивает поиск по строкам. | Returns the row count for extended pictographic ranges to bound a lookup.
+pictographicRangesWidth | Шаг между строками таблицы диапазонов пиктограмм равен 3. Умножьте номер строки на этот шаг. | Returns the stride (3) for extended pictographic ranges. Multiply the row number by this value to find its start.
+incbRanges | Читает границу или класс для определения связок букв в индийских письменностях по плоскому индексу. | Reads a boundary or break class for finding conjuncts in Indic scripts by flat index.
+incbRangesCount | Число записей в таблице диапазонов Indic_Conjunct_Break. Ограничивает поиск по строкам. | Returns the row count for Indic_Conjunct_Break ranges to bound a lookup.
+incbRangesWidth | Шаг между строками таблицы диапазонов Indic_Conjunct_Break равен 3. Умножьте номер строки на этот шаг. | Returns the stride (3) for Indic_Conjunct_Break ranges. Multiply the row number by this value to find its start.
+[std/text/unicode/normalization_data]
+decompValues | Читает кодовую точку по индексу, вычисленному через `decompositions` по плоскому индексу. | Reads a code point at an index obtained through `decompositions` by flat index.
+decompValuesCount | Число записей в таблице последовательностей разложения. Ограничивает поиск по строкам. | Returns the row count for decomposition outputs to bound a lookup.
+decompValuesWidth | Шаг между строками таблицы последовательностей разложения равен 1. Умножьте номер строки на этот шаг. | Returns the stride (1) for decomposition outputs. Multiply the row number by this value to find its start.
+decompositions | Читает код символа, смещение или длину его канонического либо совместимого разложения по плоскому индексу. | Reads a code point, offset or length for canonical or compatibility decomposition by flat index.
+decompositionsCount | Число записей в таблице правил разложения. Ограничивает поиск по строкам. | Returns the row count for decomposition rules to bound a lookup.
+decompositionsWidth | Шаг между строками таблицы правил разложения равен 5. Умножьте номер строки на этот шаг. | Returns the stride (5) for decomposition rules. Multiply the row number by this value to find its start.
+classes | Читает код символа или его класс для канонического упорядочения диакритики по плоскому индексу. | Reads a code point or its class for canonical ordering of combining marks by flat index.
+classesCount | Число записей в таблице комбинирующих классов. Ограничивает поиск по строкам. | Returns the row count for combining classes to bound a lookup.
+classesWidth | Шаг между строками таблицы комбинирующих классов равен 2. Умножьте номер строки на этот шаг. | Returns the stride (2) for combining classes. Multiply the row number by this value to find its start.
+compositions | Читает первую или вторую кодовую точку пары либо результат их композиции по плоскому индексу. | Reads one of the two input code points or their composed code point by flat index.
+compositionsCount | Число записей в таблице канонической композиции. Ограничивает поиск по строкам. | Returns the row count for canonical composition to bound a lookup.
+compositionsWidth | Шаг между строками таблицы канонической композиции равен 3. Умножьте номер строки на этот шаг. | Returns the stride (3) for canonical composition. Multiply the row number by this value to find its start.

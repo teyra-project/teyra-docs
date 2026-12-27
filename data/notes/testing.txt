@@ -1,0 +1,135 @@
+
+[std/testing]
+countCheck | Регистрирует одну проверку из собственного помощника в счётчике теста. | Credits a custom assertion helper with one check in the test report.
+checkCount | Показывает, сколько проверок уже выполнил текущий тестовый процесс. | Reads the number of checks recorded in the current test process.
+beginTestReport | Переключает отправку записей тестового раннера на открытый дескриптор. | Routes test runner records to an open file descriptor.
+openTestReportFile | Создаёт новый файл отчёта на Windows и направляет в него сообщения процесса. Закройте полученный дескриптор через `closeTestReportFile`. | Creates a new Windows report file and routes test records to it. Release its descriptor with `closeTestReportFile`.
+closeTestReportFile | Отключает отправку отчётов и закрывает дескриптор файла теста на Windows. | Disables reporting and closes the Windows test report descriptor.
+finishTest | Передаёт раннеру итоговое число выполненных проверок. | Sends the final check count to the test runner.
+failTest | Записывает сообщение об ошибке в протокол раннера или в стандартный поток ошибок. Сам вызов продолжает выполнение. | Reports an error to the runner or to standard error. Execution continues after the call.
+fail | Немедленно завершает текущий тест с заданным объяснением. | Ends the current test immediately with the supplied failure message.
+expect | Копирует проверяемое значение и даёт доступ к проверкам равенства, границ и вариантов результата. | Copies the observed value for equality, bounds and result assertions.
+allocationCount | В сборке с `--memory-check` считает выделения памяти и успешные перераспределения с начала процесса. | Counts allocations and successful reallocations since process start under `--memory-check`.
+liveAllocationCount | Считает ещё не освобождённые выделения памяти, чтобы сравнить состояние до и после операции. Нужен `--memory-check`. | Counts outstanding allocations for before-and-after comparisons under `--memory-check`.
+beginNoAllocations | Открывает в тесте с `--memory-check` участок, где любое выделение памяти считается ошибкой. | Starts a region where any allocation fails the test under `--memory-check`.
+endNoAllocations | Закрывает участок контроля выделений, открытый `beginNoAllocations`. | Ends the allocation guard opened by `beginNoAllocations`.
+expectNoAllocations | Выполняет функцию под контролем выделений. Используйте с `--memory-check` для проверки горячего пути. | Runs a callback under an allocation guard. Use with `--memory-check` to test a hot path.
+stringCloneCount | Показывает число копирований строк, зарегистрированных при `--memory-check`. | Reads the string clone count collected by `--memory-check`.
+beginNoStringClones | Включает контроль непредвиденных копий строк на участке теста с `--memory-check`. | Guards a test region against unexpected string clones under `--memory-check`.
+endNoStringClones | Завершает участок, в котором запрещено копирование строк. | Ends the region guarded against string clones.
+arrayCloneCount | Показывает накопленное число копирований массивов при `--memory-check`. | Reads the cumulative array clone count under `--memory-check`.
+beginNoArrayClones | Запрещает копирование массивов до парного вызова `endNoArrayClones` при `--memory-check`. | Guards against array clones until `endNoArrayClones` under `--memory-check`.
+endNoArrayClones | Завершает контроль копирования массивов на текущем участке теста. | Ends the current array clone guard.
+Expectation.toBe Expectation.toEqual | Сравнивает с ожидаемым значением. Массивы проверяет по длине, порядку и значениям элементов, включая вложенные массивы. | Checks equality. Arrays must match in length, order and element values, including nested arrays.
+Expectation.toBeTrue | Требует, чтобы результат логического выражения был `true`. | Asserts that a Boolean expression evaluated to `true`.
+Expectation.toBeFalse | Требует, чтобы результат логического выражения был `false`. | Asserts that a Boolean expression evaluated to `false`.
+Expectation.toBeNull | Проверяет отсутствие значения в nullable-выражении. | Checks that a nullable expression has no value.
+Expectation.toBeGreaterThan | Проверяет строгую нижнюю границу. Значение на самой границе провалит тест. | Checks an exclusive lower bound. A value exactly at the limit fails.
+Expectation.toBeGreaterThanOrEqual | Проверяет, что значение достигает заданного минимума. | Asserts that the value reaches the specified minimum.
+Expectation.toBeLessThan | Проверяет строгую верхнюю границу. Равенство пределу считается ошибкой. | Checks an exclusive upper bound. Equality with the limit fails.
+Expectation.toBeLessThanOrEqual | Проверяет, что значение укладывается в указанный максимум. | Asserts that the value stays within the specified maximum.
+Expectation.toHaveLength | Сравнивает длину строки или массива с ожидаемой. | Compares a string or array length with the expected count.
+Expectation.toContain | Ищет подстроку в строке или равный элемент в массиве. | Asserts that a string contains a substring or an array contains an equal element.
+Expectation.toBeOk | Проверяет успешную ветку `Result`. При ошибке завершает тест, в том числе для структурированных ошибок. | Asserts the success branch of a `Result`. An error fails the test, including when the error payload is a record.
+Expectation.toBeErr | Проверяет, что операция вернула `Err`. Удобно для невалидного ввода и отказов. | Asserts that an operation returned `Err`, for example when exercising invalid input.
+
+[std/testing/coverage]
+coverageSet | Создаёт набор ручных счётчиков для сценариев, покрытие которых отмечает сам тест. | Starts a set of counters for scenarios instrumented by the test itself.
+CoverageSet.define | Регистрирует имя и ожидаемое число попаданий. Повторное объявление имени считается ошибкой. | Registers a name and its expected hit total. Duplicate declarations fail.
+CoverageSet.hitBy | Добавляет указанное число попаданий, отклоняя превышение объявленного предела. | Records a batch of hits and rejects an increment that would exceed the declared total.
+CoverageSet.hit | Засчитывает одно попадание в ранее объявленный счётчик. | Records one hit on a previously declared counter.
+CoverageSet.counter | Находит счётчик по имени и возвращает `null` для неизвестного сценария. | Looks up a counter by name and returns `null` for an unknown scenario.
+CoverageSet.reset | Обнуляет попадания, сохраняя имена и пределы для следующего прогона. | Clears hit counts and preserves names and limits for the next run.
+CoverageSet.report | Фиксирует текущие значения счётчиков и их суммы для отчёта. | Takes a snapshot of the current counters and their totals.
+CoverageReport.percent | Вычисляет процент зарегистрированных попаданий от объявленного общего числа. | Computes the percentage of the declared total reached by recorded hits.
+CoverageReport.text | Выводит значения ручных счётчиков и общий итог в виде текста. | Renders manual counter values and totals as text.
+loadCoverageReport | Читает отчёт инструментированной сборки для анализа строк и ветвлений. | Loads an instrumented build report for line and branch analysis.
+NativeCoverageReport.linePercent | Вычисляет долю выполненных строк кода в процентах. | Computes the percentage of instrumented lines that ran.
+NativeCoverageReport.branchPercent | Вычисляет долю пройденных ветвей в процентах. | Computes the percentage of instrumented branches taken.
+NativeCoverageReport.text | Формирует текстовую сводку покрытия кода по данным раннера. | Renders a text summary of runner-collected code coverage.
+
+[std/testing/fake]
+fake | Создаёт генератор воспроизводимых тестовых данных. Одинаковый seed и порядок вызовов повторяют последовательность. | Creates a repeatable test data stream. Reuse the seed and call order to reproduce the sequence.
+fakeWithLocale | Выбирает словарь тестовых данных по локали. Поддерживается `en`, остальные метки дают `Err`. | Selects a test-data dictionary by locale. Only `en` is supported, other tags return `Err`.
+Fake.locale | Возвращает метку словаря, из которого берутся имена и слова. | Returns the locale tag of the name and word dictionary.
+Fake.firstName | Выбирает имя для тестовой записи пользователя. | Picks a given name for a user fixture.
+Fake.lastName | Выбирает фамилию для тестовой записи пользователя. | Picks a family name for a user fixture.
+Fake.name | Собирает полное имя из двух слов, разделённых пробелом. | Combines a given and family name with one space.
+Fake.email | Создаёт тестовый адрес в одном из доменов `example.com`, `example.net` и `example.org`. | Creates a test address at `example.com`, `example.net` or `example.org`.
+Fake.uuid | Формирует воспроизводимую строку формата UUID v4 для тестовых идентификаторов. | Produces a repeatable UUID v4 string for fixture IDs.
+Fake.date | Выбирает календарную дату с 1970 по 2099 год включительно. | Picks a calendar date from 1970 through 2099.
+Fake.dateIso | Возвращает тестовую дату в формате `YYYY-MM-DD` для текстовых полей. | Produces a sample date as `YYYY-MM-DD` for text fields.
+Fake.word | Выбирает одно слово из тестового словаря. | Picks one word from the fixture dictionary.
+Fake.lorem | Строит текст из указанного числа слов, проверяя допустимый размер. | Builds sample text from the requested number of words after checking its size.
+Fake.number | Выбирает целое в заданных границах включительно. Перепутанные границы дают `Err`. | Picks an integer in an inclusive range. Reversed bounds produce `Err`.
+Fake.floatNumber | Проверяет границы и генерирует дробное число для тестовых измерений. | Validates the bounds and produces a floating-point value for simulated measurements.
+Fake.bool | Генерирует следующее логическое значение для тестового флага. | Draws the next Boolean for a sample flag.
+Fake.digits | Генерирует строку заданной длины из цифр, сохраняя ведущие нули. | Generates a digit string of the requested length, preserving leading zeros.
+Fake.pick | Выбирает одно значение из непустого набора вариантов. Пустой массив даёт `Err`. | Selects one value from the available choices. An empty array yields `Err`.
+
+[std/testing/http]
+mockRequest | Собирает запрос HTTP/1.1 из метода, адреса, заголовков и байтов тела для вызова обработчика в тесте. | Builds an HTTP/1.1 request from method, target, headers and body bytes for a handler test.
+mockRequestText | Кодирует строку тела в UTF-8 и создаёт тестовый запрос без заголовков. | Encodes the body as UTF-8 and creates a test request with no headers.
+mockResponse | Готовит ответ с заданным статусом, заголовками и байтами для подмены сервера. | Creates a response fixture with the supplied status, headers and body bytes.
+mockTextResponse | Собирает ответ `text/plain` с телом в UTF-8. | Creates a `text/plain` response with a UTF-8 body.
+invokeMock | Вызывает обработчик в памяти и проверяет корректность ответа без открытия сокета. | Invokes a handler in memory and validates its response without opening a socket.
+dispatchMockApp | Пропускает тестовый запрос через `App.dispatch`, включая маршрутизацию приложения. | Sends a fixture through `App.dispatch` to exercise application routing.
+dispatchMockRouter | Проверяет обработку запроса самим роутером в текущем процессе. | Exercises the router’s request handler in the current process.
+httpRecorder | Создаёт изолированную запись обменов HTTP с заданным пределом. Копии разделяют запись и позицию чтения. | Creates a bounded HTTP transcript. Copies share its contents and read cursor.
+HttpRecorder.capacity CurlMock.capacity | Показывает предельное число пар запросов и ответов в этой записи. | Returns the maximum number of request and response pairs in this transcript.
+HttpRecorder.count | Возвращает число уже записанных обменов, включая воспроизведённые. | Counts all recorded exchanges, including those already replayed.
+HttpRecorder.remaining CurlMock.remaining | Считает обмены от текущей позиции до конца записи. | Counts exchanges left from the current replay position.
+HttpRecorder.record CurlMock.record | Добавляет пару запроса и ответа в конец записи. При достижении лимита возвращает ошибку. | Appends a request and response pair. Returns an error when the transcript is full.
+HttpRecorder.replay | Выдаёт следующий ответ при совпадении метода, цели запроса и байтов тела. При расхождении позиция сохраняется. | Replays the next response if method, target and body bytes match. A mismatch leaves the cursor in place.
+HttpRecorder.reset CurlMock.reset | Возвращает позицию воспроизведения к первому обмену, сохраняя записанные данные. | Rewinds to the first exchange while preserving the transcript.
+HttpRecorder.summary | Строит краткую сводку обменов, опуская содержимое тел и значения заголовков. | Summarizes exchanges while omitting bodies and header values.
+curlMock | Создаёт ограниченную очередь ответов для проверки кода, использующего транспорт `CurlRequest`. | Creates a bounded response transcript for code using a `CurlRequest` transport.
+curlMockResponse | Готовит тестовый ответ клиента по коду статуса и строке тела. | Builds a client response fixture from a status code and text body.
+CurlMock.replay | Сравнивает метод, URL и байты тела с очередной записью и возвращает связанный ответ либо `CurlError`. | Checks method, URL and body bytes against the next entry and returns its response or a `CurlError`.
+CurlMock.handler | Возвращает функцию транспорта, которая читает ответы из этой записи. Её можно передать тестируемому клиенту. | Returns a transport function backed by this transcript for injection into a client under test.
+
+[std/testing/property]
+validatePropertyConfig | Проверяет лимиты генерации и упрощения контрпримеров перед запуском прогона. | Checks generation and shrinking limits before running a property.
+deriveSeed | Получает воспроизводимое начальное состояние для конкретного номера испытания. | Derives a repeatable seed for a particular trial index.
+Rng.seeded | Инициализирует поток псевдослучайных данных для повторяемого теста. | Starts a pseudorandom stream for a reproducible test.
+Rng.nextU64 | Продвигает генератор и возвращает очередное 64-битное слово. | Advances the generator and returns the next 64-bit word.
+Rng.nextBool | Использует один бит очередного значения для выбора между `true` и `false`. | Uses a bit of the next draw to choose between `true` and `false`.
+Rng.nextInt | Выбирает целое с обеими границами включительно. При `max <= min` возвращает `min`. | Draws an integer including both endpoints. Returns `min` if `max <= min`.
+Rng.nextFloat | Генерирует дробь от нуля включительно до единицы исключительно. | Draws a fraction from zero inclusive to one exclusive.
+Rng.nextFloatIn | Масштабирует очередную дробь к указанному диапазону. При `max <= min` возвращает `min`. | Scales the next fraction to the requested range. Returns `min` when `max <= min`.
+Rng.chance | Генерирует логический исход с заданной в процентах вероятностью `true`. | Draws a Boolean with a specified percentage chance of `true`.
+generator | Объединяет создание входных значений и поиск более простых контрпримеров для собственного типа. | Pairs sample generation with shrinking to test a custom type.
+Gen.generate | Создаёт очередной образец из переданного потока случайных чисел. | Draws a sample using the supplied random stream.
+Gen.shrink | Предлагает более простые варианты входа для локализации причины сбоя. | Proposes simpler inputs to help isolate a failure.
+intGen | Создаёт генератор целых с проверкой границ и упрощением неудачных примеров. | Creates a shrinkable integer generator with validated bounds.
+floatGen | Строит генератор дробных значений в допустимом диапазоне для проверки численных свойств. | Creates a bounded floating-point generator for numeric properties.
+boolGen | Генерирует логические значения и предлагает `false` при упрощении `true`. | Generates Boolean inputs and offers `false` when shrinking `true`.
+stringGenWithAlphabet | Строит генератор строк из заданных символов с ограничением длины. | Constructs a length-bounded string generator from a supplied alphabet.
+defaultStringAlphabet | Возвращает набор латинских букв, цифр, пробела, подчёркивания и дефиса для `stringGen`. | Returns the letters, digits, space, underscore and hyphen used by `stringGen`.
+stringGen | Создаёт генератор строк переменной длины со стандартным алфавитом. | Generates variable-length strings using the default alphabet.
+bytesGen | Создаёт генератор байтовых массивов с заданным максимумом длины. | Produces byte arrays up to the specified length.
+arrayGen | Генерирует массивы из генератора элементов и ограничивает их длину. | Builds length-limited arrays with a supplied element generator.
+optionalGen | Добавляет к генератору вероятность появления `null`, заданную в процентах. | Adds a specified percentage chance of `null` to a generator.
+record2 | Собирает записи из двух генераторов и извлекает оба поля для упрощения контрпримера. | Builds records from two generators and extracts the fields for shrinking.
+record3 | Собирает записи из трёх генераторов и извлекает три поля для упрощения контрпримера. | Builds records from three generators and extracts the fields for shrinking.
+property | Описывает инвариант и способ показать нарушившее его значение в отчёте. | Pairs an invariant with a renderer for failing inputs.
+Property.holds | Проверяет инвариант на одном переданном значении. | Tests the invariant on one supplied sample.
+Property.show | Представляет образец в текстовой форме, выбранной автором свойства. | Renders a sample with the property’s custom formatter.
+PropertyFailure.report | Описывает найденный контрпример и данные для повторения сбоя. | Describes the counterexample and the details needed to reproduce it.
+checkProperty | Выполняет серию испытаний и возвращает исход, включая ошибку настроек или упрощённый контрпример. | Runs trials and returns an outcome including invalid configuration or a reduced counterexample.
+expectProperty | Выполняет проверку свойства как утверждение теста и завершает тест при неудаче. | Runs a property as an assertion and fails the enclosing test on an unsuccessful outcome.
+
+[std/testing/snapshot]
+defaultSnapshotConfig | Задаёт хранение эталонов в `tests/__snapshots__` и выбирает режим сравнения или обновления. | Configures `tests/__snapshots__` and selects comparison or update mode.
+snapshotConfig | Назначает каталог эталонов и разрешает или запрещает их перезапись. | Sets the snapshot directory and controls whether updates are allowed.
+snapshotUpdateFromEnvironment | Читает `TEYRA_UPDATE_SNAPSHOTS`. Значения `1` и `true` разрешают обновление, если передать результат в конфигурацию. | Reads `TEYRA_UPDATE_SNAPSHOTS`. Pass the result into the configuration to enable updates for `1` or `true`.
+snapshotName | Проверяет, что имя эталона является одним допустимым компонентом пути ASCII. | Ensures a snapshot name is a single valid ASCII path component.
+snapshotPath | Проверяет имя и собирает путь к файлу `.snap` в выбранной директории. | Validates the name and builds a `.snap` path under the configured directory.
+stableText | Приводит переводы строк к LF, удаляет пробелы и табуляцию в конце строк и нормализует финальный перевод строки. | Normalizes line endings to LF, trims trailing spaces and tabs per line and normalizes the final newline.
+canonicalJson | Форматирует JSON с сортировкой ключей и без завершающего перевода строки. | Pretty-prints JSON with sorted object keys and no final newline.
+stableJson | Форматирует JSON с сортировкой ключей и приводит результат к правилам `stableText`. | Applies `stableText` normalization to JSON with sorted object keys.
+snapshotDiff | Показывает различия строк. Для больших входных данных ограничивает вывод контекстом первого расхождения. | Produces a line diff. Large inputs show context around the first mismatch.
+ensureSnapshotDirectory | Создаёт каталог эталонов вместе с отсутствующими родительскими папками. | Creates the snapshot directory and missing parents.
+compareSnapshot | Сверяет содержимое с файлом и возвращает результат. Создание и замена доступны только в режиме обновления. | Compares content with a file and returns the outcome. Only update mode creates or replaces snapshots.
+expectSnapshot | Проверяет текст по эталону как утверждение теста с показом различий. | Asserts against a text snapshot and reports differences on failure.
+expectJsonSnapshot | Проверяет JSON по эталону со стабильным порядком ключей. | Checks JSON against a snapshot with a stable key order.

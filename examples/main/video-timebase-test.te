@@ -1,0 +1,11 @@
+import { FfmpegTimeBase, rescaleTimestamp } from "std/media/ffmpeg";
+import { expect } from "std/testing";
+
+test "convert nanoseconds to a 90 kHz clock without overflowing" {
+    const ns = new FfmpegTimeBase { numerator: 1, denominator: 1000000000 };
+    const ticks = new FfmpegTimeBase { numerator: 1, denominator: 90000 };
+    const tenDays: i64 = 864000000000000;
+
+    expect(rescaleTimestamp(tenDays, &ns, &ticks)?).toBe(i64(77760000000));
+    expect(rescaleTimestamp(-1000, &ns, &ticks)?).toBe(i64(0));
+}

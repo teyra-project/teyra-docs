@@ -1,0 +1,28 @@
+import {
+    MediaMetadata, MediaSessionBackend, PlaybackState, mediaSessionController
+} from "std/system/media_session";
+import { expect } from "std/testing";
+
+test "a pause preserves the current position" {
+    const track = new MediaMetadata {
+        title: "Evening walk",
+        artist: "Field recordings",
+        album: null,
+        durationMillis: i64(90000),
+        artworkUri: null
+    };
+    const backend = new MediaSessionBackend {
+        publish: snapshot => Ok(null),
+        clear: () => Ok(null)
+    };
+    const player = mediaSessionController(backend, &track, i64(0))?;
+    player.play()?;
+    player.seek(i64(45000))?;
+    player.pause()?;
+    expect(player.snapshot().state).toBe(PlaybackState.Paused);
+    expect(player.snapshot().positionMillis).toBe(i64(45000));
+
+    player.stop()?;
+    expect(player.snapshot().positionMillis).toBe(i64(0));
+    expect(player.close()?).toBe(1);
+}

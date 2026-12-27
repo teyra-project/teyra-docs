@@ -1,0 +1,19 @@
+import { expect } from "std/testing";
+import {
+    GalleryCheckStatus,
+    GalleryFlow,
+    galleryConformanceRun
+} from "std/system/gallery/conformance";
+
+test "a skipped permission prompt stays visible in the report" {
+    let run = galleryConformanceRun("macos")?;
+    run.record("camera", GalleryFlow.Capture, GalleryCheckStatus.Skipped, "No device")?;
+    run.record("tray", GalleryFlow.Tray, GalleryCheckStatus.Passed, "Restored")?;
+    run.close();
+
+    const report = run.report();
+    expect(report.passed).toBe(1);
+    expect(report.skipped).toBe(1);
+    expect(report.failed).toBe(0);
+    expect(report.deviceEvidenceOutstanding).toBeTrue();
+}

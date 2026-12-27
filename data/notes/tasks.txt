@@ -1,0 +1,240 @@
+
+[std/tasks]
+currentTaskGroup | Возвращает группу, в которую попадут новые задачи в этом контексте, либо `null` вне группы. | Reads the group inherited by new tasks in this context, or `null` outside a group.
+withTasks | Создаёт группу для асинхронного тела и ждёт дочерние задачи перед выдачей результата. | Runs an async body in a fresh group and waits for child tasks before delivering its result.
+withTasksMove | Переносит замыкание в новую группу и ждёт завершения работы группы перед возвратом результата. | Moves a closure into a fresh group and waits for the group before delivering the result.
+withTasksResult | При успехе тела ждёт группу, а при `Err` отменяет оставшиеся задачи и передаёт ошибку. | Joins the group on success or cancels remaining work and propagates a body error.
+withTasksResultMove | Принимает замыкание во владение и отменяет группу, если тело вернуло `Err`. | Takes ownership of the callback and cancels the group when its body returns `Err`.
+sleep | Создаёт ожидание таймера в миллисекундах по монотонным часам планировщика. | Creates a millisecond timer future using the scheduler’s monotonic clock.
+deferred | Создаёт пару из управляемого источника результата и доступного через `future()` ожидания. Подходит для адаптации обратного вызова. | Creates a manually resolved result with a `future()` observer, useful for adapting a callback.
+spawn | Ставит вычисление в кооперативный планировщик и возвращает `Future` результата. Длительная синхронная работа займёт исполнитель. | Queues a computation on the cooperative scheduler and returns its future. Long synchronous work occupies the executor.
+spawnMove | Передаёт замыкание во владение планировщику и возвращает будущее значение вычисления. | Moves the closure into the scheduler and returns a future for its result.
+spawnStep | Регистрирует пошаговую задачу. Возвращайте `Pending` для ожидания пробуждения, `Yield` для уступки очереди и `Ready` для завершения. | Schedules a state machine. Return `Pending` to await a wake, `Yield` to give up the current turn and `Ready` to finish.
+spawnStepMove | Переносит функцию шага в задачу, которой управляют состояния `Step`. | Transfers a step callback into a task driven by `Step` states.
+spawnPoll | Создаёт задачу с функцией опроса. Значение `true` сообщает планировщику о завершении. | Creates a task driven by a poll function. Returning `true` signals completion.
+spawnPollMove | Переносит функцию опроса во владение задачи. Функция сообщает о завершении логическим значением. | Moves a Boolean completion poller into its task.
+hasReadyTasks | Проверяет, есть ли задачи, которые можно опросить прямо сейчас. | Checks whether the scheduler has runnable tasks now.
+hasPendingTasks | Проверяет наличие незавершённых задач, в том числе ожидающих пробуждения. | Checks for unfinished tasks including those waiting to be woken.
+currentTaskId | Возвращает идентификатор выполняемой задачи либо `null` за пределами опроса задачи. | Returns the running task ID or `null` outside a task poll.
+triggerTaskId | Читает доступный планировщику идентификатор задачи-инициатора для трассировки причин вызова. | Reads the triggering task ID when available for tracing scheduling relationships.
+currentTask | Даёт дескриптор выполняемой задачи, например для регистрации пробуждения. Вне задачи возвращает `null`. | Obtains the running task handle for uses such as wake registration. Returns `null` outside a task.
+runReady | Выполняет до указанного числа опросов готовых задач и возвращает фактическое число выполненных опросов. | Polls runnable tasks up to a budget and returns the actual number of polls.
+nextSleepDeadline | Возвращает ближайший срок таймера в монотонных наносекундах или `null`. Помогает внешнему циклу выбрать время ожидания. | Finds the nearest sleep deadline in monotonic nanoseconds or `null` so an outer event loop can choose its wait.
+Task.id | Извлекает идентификатор дескриптора задачи для сопоставления событий. | Reads the task handle’s ID for correlating events.
+Task.wake | Просит планировщик снова опросить задачу после поступления события. | Requests another task poll after an event becomes available.
+Task.onFinish | Регистрирует обработчик завершения задачи и возвращает функцию снятия регистрации. | Installs a task-finish hook and returns an unregister callback.
+Task.onFinishMove | Переносит обработчик завершения в задачу и возвращает функцию снятия регистрации. | Transfers a finish hook into the task and returns an unregister callback.
+Task.pending | Проверяет, остаётся ли задача незавершённой. | Checks whether the task is still unfinished.
+Task.cancel | Запрашивает отмену задачи и сообщает, принял ли планировщик запрос. | Requests task cancellation and reports whether the scheduler accepted it.
+TaskGroup.make | Создаёт группу для совместного ожидания или отмены связанных задач. | Creates a group for joining or cancelling related tasks together.
+TaskGroup.makeBounded | Создаёт группу с пределом одновременно принятых через `trySpawn` операций. | Creates a group with an active-work limit for `trySpawn` admission.
+TaskGroup.run | Назначает группу текущей на время выполнения функции, чтобы новые задачи вступали в неё. | Makes this the current group for a callback so newly spawned tasks join it.
+TaskGroup.detached | Скрывает текущую группу во время вызова, чтобы работа внутри не ожидала собственную группу. | Masks group membership for a callback, useful for work that must observe a group from outside.
+TaskGroup.pending | Считает незавершённых участников, зарегистрированных в группе. | Counts outstanding members registered with the group.
+TaskGroup.activeBounded | Считает занятые места ограниченного запуска через `trySpawn`. | Counts occupied bounded admission slots for `trySpawn`.
+TaskGroup.isClosed | Проверяет, перешла ли группа в закрытое состояние. | Checks whether the group reached its closed state.
+TaskGroup.trySpawn | Пытается принять работу сразу. При закрытии или исчерпании лимита возвращает ошибку допуска. | Attempts immediate admission and reports a closed group or exhausted capacity.
+TaskGroup.join | Закрывает вход для внешней работы и возвращает ожидание завершения группы. Ожидайте его вне самой группы. | Closes external admission and returns a group completion future. Await it from outside the group.
+TaskGroup.cancel | Закрывает группу и запрашивает отмену её участников. Для ожидания очистки используйте `cancelAndDrain`. | Closes the group and requests cancellation of members. Use `cancelAndDrain` to wait for cleanup.
+TaskGroup.drain | Прекращает внешний приём и ждёт освобождения кадров задач. Вызывайте из кода вне группы. | Stops external admission and waits for task frames to retire. Call from outside the group.
+TaskGroup.cancelAndDrain | Отменяет участников и ждёт фактического освобождения их кадров, включая отложенную очистку. | Cancels members and waits for their frames to retire, including deferred cleanup.
+CancellationSource.make | Создаёт независимый источник отмены, который можно передать операциям через токен. | Creates an independent cancellation source whose token can be passed to operations.
+CancellationSource.from | Создаёт источник, связанный с родительским токеном для распространения отмены вниз. | Creates a source that follows cancellation from a parent token.
+CancellationSource.child | Выделяет дочерний источник для отмены части работы независимо от родителя. | Creates a child source so one branch can be cancelled independently of its parent.
+CancellationSource.token | Получает наблюдаемую сторону источника, которую можно передать исполнителю работы. | Returns the observing side of a source for a worker to monitor.
+CancellationSource.cancel | Запускает распространение отмены со стандартной причиной. | Propagates cancellation with the default reason.
+CancellationSource.cancelWith | Сохраняет явную причину отмены и уведомляет связанных наблюдателей и потомков. | Records an explicit cancellation reason and notifies observers and descendants.
+CancellationSource.complete | Завершает источник и отсоединяет его от родителя. Ожидания без причины отмены переходят в состояние отменённых. | Retires the source and detaches it from its parent. Wait futures without a cancellation reason become cancelled.
+CancellationToken.isCancelled | Проверяет сигнал отмены между этапами длительной операции. | Checks the cancellation signal between steps of a long operation.
+CancellationToken.reason | Возвращает причину отмены или `null`, пока отмена не запрошена. | Retrieves the reason or `null` if cancellation has not been requested.
+CancellationToken.inspectReason | Передаёт доступную причину по ссылке и показывает, был ли вызван обработчик. | Lends the recorded reason to a callback and reports whether it ran.
+CancellationToken.registerWake | Будит указанную задачу при изменении состояния токена и возвращает функцию снятия регистрации. | Arranges to wake a task when the token settles and returns an unregister function.
+CancellationToken.wait | Позволяет асинхронно дождаться причины отмены без опроса в цикле. | Waits asynchronously for a cancellation reason without a polling loop.
+ownFuture | Привязывает дочернюю операцию к текущей задаче. Её завершение запрашивает отмену ещё активного потомка. | Attaches a child operation to the current task. Parent completion requests cancellation of an unfinished child.
+Future.cancel | Пробует перевести активное ожидание в состояние отмены и остановить связанную задачу. | Attempts to cancel a pending future and stop its associated task.
+Future.task | Возвращает связанную задачу, если она назначена этому результату. | Retrieves the producer task when one is associated with this future.
+Future.isCancelled | Проверяет, завершилось ли ожидание отменой. | Checks whether the future settled by cancellation.
+Future.poll | Сразу различает `Ready`, `Pending` и `Cancelled`. При ожидании регистрирует текущую задачу для пробуждения. | Distinguishes `Ready`, `Pending` and `Cancelled` immediately, registering the current task for a wake when pending.
+Future.inspect | Даёт обработчику ссылку на готовый результат и возвращает `false`, если значения пока или уже нет. | Lends a ready result to a callback and returns `false` if no value is available.
+Future.ready | Создаёт уже завершённое ожидание из имеющегося значения, например для тестового обработчика. | Wraps an available value in an already-completed future, useful for test handlers.
+Future.readyMove | Переносит значение в сразу завершённое ожидание. | Moves a value into an immediately ready future.
+Future.map | После готовности преобразует результат по ссылке и возвращает новое ожидание. Отмена входа распространяется на результат. | Transforms a borrowed ready value into a new future. Input cancellation propagates to the result.
+Future.mapMove | Переносит функцию преобразования в новое ожидание, сохраняя доступ к исходному. | Moves the mapping function into a new future, keeping the source accessible.
+Future.mapOwned | Забирает исходное ожидание во владение. Отмена преобразования также останавливает ещё активный источник. | Consumes the source future. Cancelling the mapping also stops a pending producer.
+Deferred.future | Возвращает наблюдаемую сторону отложенного результата для передачи потребителю. | Gets the observing side of a deferred result for a consumer.
+Deferred.resolve | Завершает ожидание значением. Повторная попытка после завершения или отмены возвращает `false`. | Completes a future with a value. A later attempt after completion or cancellation returns `false`.
+Deferred.resolveMove | Передаёт значение во владение отложенному результату и сообщает, удалось ли его завершить. | Moves a value into the deferred result and reports whether completion succeeded.
+Deferred.cancel | Отменяет незавершённый результат и уведомляет наблюдателей. | Cancels a pending deferred result and notifies observers.
+Deferred.bindTask | Связывает ещё не завершённый результат с одной задачей для согласованного завершения и отмены. | Attaches a pending result to a single task to coordinate completion and cancellation.
+
+[std/tasks/errgroup]
+ErrGroup.make | Объединяет асинхронные операции с общим типом ошибки и сигналом отмены. | Groups asynchronous operations with one error type and a shared cancellation signal.
+ErrGroup.makeWith | Создаёт группу, в которую передаётся отмена родительского токена. | Creates an error group that follows a parent cancellation token.
+ErrGroup.makeBounded | Ограничивает количество одновременно принятых операций и проверяет допустимость лимита. | Caps concurrent admissions and checks that the limit is valid.
+ErrGroup.go | Принимает операцию до начала `wait`. Первая ошибка сигнализирует отмену остальным через их токены. | Admits work before `wait` starts. The first error signals siblings through their tokens.
+ErrGroup.wait | Прекращает приём и ждёт участников, возвращая первую ошибку. Ожидайте вне группы. | Closes admission and waits for members, returning the first error. Await from outside the group.
+ErrGroup.signal | Даёт токен отмены группы для передачи зависимым операциям. | Returns the group cancellation token for dependent operations.
+ErrGroup.isCancelled | Проверяет, получил ли общий токен сигнал отмены. | Checks whether the shared token received a cancellation signal.
+ErrGroup.active | Считает ещё выполняющиеся операции группы. | Counts operations still running in the group.
+ErrGroup.isClosed | Проверяет, прекратился ли приём новых операций через `go`. | Checks whether new submissions through `go` have stopped.
+ErrGroup.abort | Явно отменяет общий токен и оставшиеся задачи, когда кооперативного завершения недостаточно. | Explicitly cancels the shared token and remaining tasks when cooperative shutdown is insufficient.
+
+[std/tasks/idle_driver]
+registerIdleDriver | Назначает обработчик простоя исполнителя и возвращает дескриптор, которым можно снять именно эту регистрацию. | Installs an executor idle callback and returns a handle that can remove that specific registration.
+registerIdleDriverWithCleanup | Добавляет к обработчику простоя однократную очистку при отключении или остановке исполнителя. | Installs an idle driver with one-time cleanup on removal or executor shutdown.
+IdleDriverRegistration.active | Проверяет, обслуживает ли исполнитель ещё эту регистрацию. | Checks whether this registration is still installed on the executor.
+IdleDriverRegistration.close | Отсоединяет текущую регистрацию, оставляя чужие регистрации нетронутыми. | Removes this registration without affecting another installed driver.
+installIdleDriver | Пытается установить обработчик простоя, возвращая только признак успеха. | Attempts to install an idle callback and returns only a success flag.
+clearIdleDriver | Отсоединяет установленный обработчик простоя и запускает связанную очистку. | Detaches the installed idle driver and invokes its cleanup.
+idleProgress | Делает шаг при пустой очереди. Положительный код просит повторить опрос, ноль означает остановку прогресса, отрицательный передаёт ожидание таймеру. | Advances an idle executor. A positive result retries ready work, zero means stalled and a negative result delegates to the timer wait.
+
+[std/tasks/retry]
+RetryPolicy.make | Создаёт политику повторов по числу попыток и правилу пауз без ограничения общего времени. | Creates an attempt and backoff policy without a total time budget.
+RetryPolicy.makeBounded | Задаёт лимиты времени в миллисекундах для одной попытки и всей серии. Значение `-1` снимает соответствующий лимит. | Sets per-attempt and overall time budgets in milliseconds. A budget of `-1` disables that limit.
+RetryPolicy.withBudgets | Возвращает копию политики с проверенными новыми пределами времени. | Returns a policy copy with validated replacement time budgets.
+RetryPolicy.withTimeoutHandling | Выбирает, разрешён ли повтор после исчерпания времени отдельной попытки. | Chooses whether an individual attempt timeout can trigger a retry.
+RetryPolicy.withObserver | Подключает наблюдение за номером неудачной попытки и рассчитанной паузой до следующей. | Observes each failed attempt number and the computed delay before retrying.
+RetryPolicy.delaysMs | Возвращает до запуска расписание из `maxAttempts − 1` пауз в миллисекундах. | Previews the `maxAttempts − 1` planned delays in milliseconds.
+retry | Выполняет асинхронную операцию с проверкой типа ошибки, лимита попыток и времени. | Runs an asynchronous operation under retryability, attempt and time limits.
+retryWithClock | Подставляет собственные неубывающие часы в миллисекундах для воспроизводимых проверок лимитов. | Supplies a custom nondecreasing millisecond clock for reproducible budget checks.
+retryWithSignal | Добавляет к часам токен отмены. Сигнал прерывает текущую операцию или паузу между попытками. | Adds a cancellation token to a clock-driven retry. Its signal stops the current attempt or backoff sleep.
+
+[std/tasks/singleflight]
+SingleFlight.make | Создаёт координатор с ограничением числа разных ключей в работе. Одновременные запросы одного ключа делят результат. | Creates a coordinator with a limit on distinct in-flight keys. Concurrent requests for one key share the result.
+SingleFlight.call | Запускает вычисление для ключа или присоединяется к текущему. После завершения следующий вызов снова выполняет работу. | Starts or joins work for a key. After completion the next call runs fresh work.
+SingleFlight.doWithSignal | Позволяет отменить одного ожидающего, сохраняя общее вычисление для оставшихся потребителей. | Lets one waiter cancel while preserving the shared producer for other consumers.
+SingleFlight.close | Закрывает приём и освобождает незавершённые операции по активным ключам. | Closes admission and retires outstanding operations for active keys.
+SingleFlight.active | Считает занятые ключи независимо от числа ожидающих каждый результат. | Counts active keys independently of the number of waiters on each result.
+SingleFlight.capacity | Возвращает предел одновременно обрабатываемых разных ключей. | Returns the maximum number of distinct keys allowed in flight.
+SingleFlight.isClosed | Проверяет, прекратился ли приём запросов по ключу. | Checks whether the coordinator has stopped accepting keyed work.
+
+[std/tasks/bounded_admission]
+BoundedAdmission.unbounded | Создаёт счётчик допуска без верхней границы для группы задач. | Creates a task group admission counter without a concurrency cap.
+BoundedAdmission.bounded | Проверяет предел параллельных запусков и создаёт счётчик свободных мест. | Validates a concurrency limit and creates a slot counter.
+BoundedAdmission.active | Показывает, сколько мест учитывает счётчик допуска. | Reads the number of places tracked as active by the admission counter.
+BoundedAdmission.reserve | Проверяет наличие места для запуска и резервирует его при положительном решении. | Attempts to reserve a place for new work and returns the admission decision.
+BoundedAdmission.release | Возвращает занятое место после завершения работы. | Returns a reserved slot after the work completes.
+AdmissionTicket.value | Читает числовой идентификатор заявки для связи с внешней очередью. | Reads the numeric ticket ID for correlation with an external queue.
+AdmissionTicket.equals | Сравнивает идентификаторы двух заявок. | Checks whether two admission tickets carry the same ID.
+AdmissionGate.make | Создаёт ограничитель с отдельными пределами активных и ожидающих заявок. Политика выбирает немедленный отказ или очередь. | Creates a gate with separate active and waiting limits. The policy selects rejection or queuing.
+AdmissionGate.capacity | Возвращает максимальное число одновременно активных заявок. | Returns the maximum number of concurrent active tickets.
+AdmissionGate.queueCapacity | Возвращает предел длины очереди ожидания. | Reads the configured wait queue limit.
+AdmissionGate.policy | Показывает, как поступать при занятии всех активных мест. | Reads the policy applied when every active slot is occupied.
+AdmissionGate.active | Считает заявки, уже занявшие места для выполнения. | Counts admitted tickets holding active slots.
+AdmissionGate.waiting | Показывает длину очереди до следующего продвижения заявок. | Counts queued tickets awaiting promotion.
+AdmissionGate.isClosed | Проверяет, отключён ли приём новых заявок. | Checks whether new admissions have stopped.
+AdmissionGate.tryAcquire | Пытается занять место или встать в очередь согласно политике. Уже ожидающие заявки сохраняют приоритет. | Attempts admission or queuing under the policy. Existing waiters keep priority.
+AdmissionGate.pump | Переводит ожидающих в активные по порядку и возвращает их заявки. Вызывайте после освобождения мест. | Promotes waiters in order and returns their tickets. Call after freeing capacity.
+AdmissionGate.release | Освобождает место по активной заявке. Для запуска следующей вызовите `pump`. | Frees an active ticket’s slot. Call `pump` to admit the next waiter.
+AdmissionGate.cancel | Снимает ожидающую или активную заявку и сообщает, какое состояние было отменено. | Cancels an active or waiting ticket and reports which state was removed.
+AdmissionGate.state | Проверяет текущий статус заявки без изменения очереди. | Queries ticket status without changing the queue.
+AdmissionGate.close | Запрещает новые заявки и возвращает отменённую очередь. Активные заявки остаются у исполнителей. | Stops admission and returns the cancelled waiting tickets. Active tickets remain with their owners.
+AdmissionGate.stats | Снимает показатели загрузки, допуска и отказов для мониторинга очереди. | Snapshots load, admission and rejection counters for queue monitoring.
+
+[std/tasks/sleep_registry]
+SleepTimer.value | Возвращает идентификатор таймера для сопоставления с событием истечения. | Reads a timer ID for matching an expiration to its registration.
+SleepTimer.equals | Проверяет, совпадают ли идентификаторы таймеров. | Compares timer IDs for equality.
+SleepDeadlineRegistry.make | Создаёт реестр без фиксированного лимита, раздельно учитывающий таймеры и сроки задач. | Creates an uncapped registry tracking timers and task deadlines separately.
+SleepDeadlineRegistry.makeBounded | Ограничивает суммарное число публичных таймеров и записей планировщика. | Caps the combined number of public timers and scheduler entries.
+SleepDeadlineRegistry.insert | Регистрирует срок пробуждения по идентификатору задачи. | Tracks a wake deadline by task ID.
+SleepDeadlineRegistry.remove | Снимает срок пробуждения задачи по её идентификатору. | Removes a task wake deadline by ID.
+SleepDeadlineRegistry.minimum | Находит ближайший срок среди задач и таймеров или возвращает `null` для пустого реестра. | Finds the earliest task or timer deadline, returning `null` for an empty registry.
+SleepDeadlineRegistry.size | Возвращает суммарное число записей обоих видов. | Counts both types of registry entries together.
+SleepDeadlineRegistry.capacity | Возвращает установленный предел общего числа записей. | Reads the configured limit on total entries.
+SleepDeadlineRegistry.timerCount | Считает ожидающие публичные таймеры отдельно от сроков задач. | Counts pending public timers separately from task deadlines.
+SleepDeadlineRegistry.taskCount | Считает сроки, принадлежащие задачам планировщика. | Counts deadlines owned by scheduler tasks.
+SleepDeadlineRegistry.isClosed | Проверяет, прекращена ли регистрация новых таймеров. | Checks whether new timer registration has stopped.
+SleepDeadlineRegistry.close | Закрывает приём таймеров. Для извлечения уже созданных используйте `drain`. | Closes timer admission. Use `drain` to retrieve existing timers.
+SleepDeadlineRegistry.scheduleAt | Регистрирует таймер с абсолютным сроком на шкале часов вызывающего кода. | Registers a timer at an absolute deadline on the caller’s clock.
+SleepDeadlineRegistry.scheduleIn | Вычисляет срок по переданным текущему времени и задержке с проверкой переполнения. | Schedules a delay relative to a supplied clock reading with overflow checking.
+SleepDeadlineRegistry.hasTimer | Проверяет, остаётся ли таймер в очереди ожидания. | Checks whether a timer remains queued.
+SleepDeadlineRegistry.cancel | Удаляет зарегистрированный таймер по дескриптору и сообщает ошибку для неизвестного таймера. | Removes a timer by handle and reports an error for an unknown timer.
+SleepDeadlineRegistry.drainDue | Извлекает таймеры со сроком до `now` включительно. При равенстве сроков сохраняет порядок регистрации. | Removes timers due at or before `now` in deadline order, preserving insertion order for ties.
+SleepDeadlineRegistry.drain | Извлекает все публичные таймеры по сроку, оставляя сроки задач их обработчикам завершения. | Removes all public timers in deadline order, leaving task deadlines to task cleanup hooks.
+SleepDeadlineRegistry.stats | Собирает размеры очередей и накопленные показатели работы таймеров. | Collects queue sizes and cumulative timer statistics.
+
+[std/tasks/loans]
+AsyncLoanRegistry.make | Создаёт служебный реестр связей между асинхронными кадрами. Сам по себе реестр не даёт права заимствовать значение через `await`. | Creates the runtime registry of async frame relationships. Registry entries alone cannot authorize a borrow across `await`.
+AsyncLoanRegistry.begin | Начинает регистрацию дочернего кадра относительно владельца для проверки порядка конструирования. | Starts registering a child frame under its owner to track construction order.
+AsyncLoanRegistry.link | Связывает созданную запись с идентификатором задачи и возвращает действия для планировщика. | Binds a frame entry to its task ID and returns actions for the scheduler.
+AsyncLoanRegistry.armSpawn | Подготавливает запись дочернего кадра к наблюдению запуска из родительской задачи. | Arms the child record for a spawn observed under its parent task.
+AsyncLoanRegistry.observeSpawn | Сопоставляет наблюдаемый запуск планировщика с ожидающей записью конструктора. | Matches a scheduler spawn event to a pending construction record.
+AsyncLoanRegistry.confirmSpawn | Подтверждает соответствие дочерней записи реально запущенной задаче. | Confirms the association between a child record and the task that started.
+AsyncLoanRegistry.finishConstruction | Завершает фазу создания кадра и выдаёт отложенные действия по его состоянию. | Completes frame construction and returns deferred state actions.
+AsyncLoanRegistry.cancel | Переводит запись задачи в состояние отмены и возвращает план действий для среды выполнения. | Records logical task cancellation and returns the runtime’s action plan.
+AsyncLoanRegistry.canResume | Проверяет, разрешает ли текущая фаза записи возобновление кадра. | Checks whether the record’s phase permits frame resumption.
+AsyncLoanRegistry.awaitReady | Проверяет, может ли владелец завершить ожидание дочернего кадра. | Checks whether an owner can complete its wait for a child frame.
+AsyncLoanRegistry.releaseAwait | Отсоединяет уже уничтоженный дочерний кадр и возвращает его запись в свободный список. | Detaches an already destroyed child and frees its registry entry.
+AsyncLoanRegistry.abortAfterDestroy | Завершает прерванное создание дочернего кадра после его уничтожения и выдаёт действия по очистке. | Finishes an aborted construction after child destruction and returns cleanup actions.
+AsyncLoanRegistry.beforeDestroy | Отмечает начало уничтожения кадра, чтобы исключить его повторное возобновление. | Marks frame destruction as starting to prevent further resumption.
+AsyncLoanRegistry.afterDestroy | Учитывает завершённое уничтожение и вычисляет, какие зависимые кадры можно обработать дальше. | Records completed destruction and derives the next actions for dependent frames.
+AsyncLoanRegistry.assertEmpty | Проверяет инвариант отсутствия оставшихся записей заимствований перед остановкой. Нарушение вызывает панику. | Asserts that no loan records remain before shutdown and panics on violation.
+AsyncLoanRegistry.shutdown | Закрывает реестр среды выполнения и проверяет, что все записи освобождены. | Closes the runtime registry and asserts that all records have been released.
+AsyncLoanRegistry.used | Считает записи кадров, ещё занимающие место в реестре. | Counts frame records still occupying registry slots.
+AsyncLoanRegistry.logicalPending | Фильтрует задачи по логическому состоянию записи. Для окончательного решения планировщик также проверяет нативную задачу. | Filters task liveness by logical registry state. The scheduler also checks native task state.
+AsyncLoanRegistry.closed | Показывает, началась ли остановка реестра кадров. | Reports whether the frame registry has begun shutdown.
+LoanToken.value | Читает составной идентификатор выданного права на место в реестре. | Reads the packed identifier of an issued lease.
+LoanToken.index | Выделяет номер места для сопоставления с ресурсом во внешней таблице. | Extracts the slot index for a corresponding resource table.
+LoanToken.generation | Читает поколение выдачи, позволяющее отличить старое право от нового на то же место. | Reads the generation distinguishing a stale lease from a later one on the same slot.
+LoanBook.make | Создаёт таблицу временно выдаваемых мест фиксированной ёмкости. Время передаёт вызывающий код. | Creates a fixed-capacity lease table driven by a caller-supplied clock.
+LoanBook.borrow | Занимает место до абсолютного срока, проверяя его относительно `now`. | Reserves a slot with an absolute deadline checked against `now`.
+LoanBook.borrowFor | Занимает место на период от `now` и проверяет переполнение при расчёте срока. | Leases a slot for a duration relative to `now` with deadline overflow checking.
+LoanBook.borrowOpen | Выдаёт место без срока истечения. Освободите его явно через `release`. | Reserves a slot without a deadline. Release it explicitly with `release`.
+LoanBook.release | Возвращает место, отличая своевременный возврат от просроченного и отклоняя устаревший токен. | Reclaims a slot, distinguishes late returns and rejects stale tokens.
+LoanBook.expire | Освобождает просроченные места на момент `now` и возвращает их число. Вызывайте явно при продвижении часов. | Reclaims expired slots at `now` and returns their count. Call explicitly as time advances.
+LoanBook.deadline | Возвращает срок действующей выдачи или `null` для бессрочной. Ошибка означает неверный токен. | Returns a live lease deadline or `null` for an open-ended lease. Invalid tokens produce an error.
+LoanBook.isActive | Проверяет, принадлежит ли место ещё этому токену и поколению. | Checks whether the slot is still leased to this token and generation.
+LoanBook.capacity | Возвращает общее число мест в таблице. | Reads the table’s total slot count.
+LoanBook.active | Считает занятые и ещё не возвращённые места. | Counts leases still held in the table.
+LoanBook.available | Показывает число свободных мест до следующей выдачи. | Reports the number of currently free slots.
+LoanBook.isClosed | Проверяет, остановлена ли выдача новых мест. | Checks whether new leases have been disabled.
+LoanBook.close | Останавливает новые выдачи. Уже выданные токены остаются до освобождения или истечения. | Stops new leases while outstanding tokens await release or expiration.
+LoanBook.stats | Собирает число выдач, возвратов, истечений и отказов вместе с текущей загрузкой. | Summarizes borrows, returns, expirations and rejections alongside current utilization.
+LoanBook.withLease | Занимает место на время вызова, даёт функции токен по ссылке и возвращает место после неё. | Reserves a slot, lends the token to a callback and releases the slot after it returns.
+
+[std/tasks/workers]
+ScalarWorker.join | Дожидается завершения нативного потока и освобождает его ресурсы. После отмены результата этот шаг всё ещё нужен. | Waits for native thread termination and releases its resources. Joining is still required after cancelling a result.
+ScalarWorker.poll | Проверяет готовность без ожидания и забирает результат завершившегося потока. | Probes completion without waiting and collects a finished worker’s result.
+ScalarWorker.cancel | Помечает результат для отбрасывания. Нативный код может продолжать работу до `join`. | Marks a result for discard. Native code may continue to run until joined.
+withScalarWorker | Запускает изолированное скалярное вычисление, даёт функции дескриптор и дожидается потока перед возвратом. | Starts an isolated scalar computation, lends the worker to a callback and joins before returning.
+withScalarWorkerAsync | Поддерживает асинхронное тело на основном исполнителе, пока отдельный поток занят скалярным вычислением. | Runs an asynchronous owner-side body while a separate thread performs scalar work.
+withScalarWorkerOnLoop | Связывает завершение скалярной работы с указанным циклом ввода-вывода. | Integrates scalar worker completion with a supplied I/O loop.
+assertSend | Требует от компилятора доказать возможность передачи `T` между потоками и возвращает то же значение. | Requires compile-time proof that `T` can be sent between threads and returns the value unchanged.
+assertSync | Проверяет ограничение `Sync` при компиляции. Для допустимого типа результат равен `true`. | Checks the `Sync` bound at compile time and returns `true` for an accepted type.
+WorkerPool.make | Создаёт пул с отдельными пределами числа работающих потоков и длины очереди. | Creates a pool with separate worker concurrency and queue limits.
+WorkerPool.submit | Принимает скалярное задание и возвращает дескриптор для наблюдения или отмены. | Submits scalar work and returns a ticket for observation or cancellation.
+WorkerPool.poll | Собирает результаты завершённых работ, обновляет очередь и возвращает число завершений. | Collects finished work, advances the queue and returns the completion count.
+WorkerPool.cancel | Снимает ожидающее задание по дескриптору или помечает активный результат для отбрасывания. | Removes a queued ticket or marks an active worker’s result for discard.
+WorkerPool.active | Показывает число работ, занявших потоки пула. | Counts jobs currently occupying worker slots.
+WorkerPool.queued | Считает задания, ожидающие свободное место в пуле. | Counts jobs waiting for a worker slot.
+WorkerPool.closed | Проверяет, прекратил ли пул приём заданий. | Checks whether the pool has stopped accepting jobs.
+WorkerPool.shutdown | Закрывает приём, отменяет очередь и дожидается освобождения активных работников. | Stops admission, cancels queued work and joins running workers.
+WorkerPool.awaitTicket | Асинхронно ждёт указанное задание, продвигая пул до получения результата или ошибки. | Asynchronously waits for a ticket while advancing the pool until a result or error is available.
+WorkerTicket.id | Извлекает номер задания для сопоставления с записями пула. | Reads a job ID for correlation with pool records.
+WorkerTicket.state | Показывает текущее состояние задания, включая готовый результат, отмену или ошибку. | Reads current job state, including completion, cancellation and failure.
+WorkerTicket.pending | Проверяет, ожидает ли задание запуска или завершения. | Reports whether the job is queued or still running.
+ManagedMailbox.attach | Получает почтовый ящик работника по адресу, полученному при запуске. Используйте только адрес текущего задания. | Attaches to the mailbox address supplied at worker startup. Use only the current job’s address.
+allocateWorkerBuffer | Выделяет память для ответа через выделенный заданию слот. Заполняйте её в пределах указанной длины до выхода из обработчика. | Allocates a reply in the job’s buffer slot. Write only within the requested length during the callback.
+transformWorkerBytes | Адаптирует преобразование байтов к точке входа работника. Используйте локальные данные потока и ограничьте ответ 64 МиБ. | Adapts a byte transform to a worker entry point. Use thread-local inputs and keep output within 64 MiB.
+transformWorkerBuffer | Даёт обработчику входные байты, параметры и слот для прямой записи результата в буфер работника. | Supplies input bytes, options and a reply slot for writing a worker result directly.
+runByteWorker | Передаёт до 64 МиБ данных отдельному работнику и возвращает ответ в разделяемом массиве байтов. | Sends up to 64 MiB to a dedicated worker and returns the response in a shared byte array.
+withByteWorkerReply | Позволяет разобрать ответ по указателю и длине, пока память ответа принадлежит заданию. Не сохраняйте указатель за пределами функции. | Lends the reply pointer and length for immediate decoding. Keep the pointer within the consumer callback.
+ManagedMailbox.sendToWorker ManagedWorker.send | Передаёт текст из владельца работнику через входящий слот его почтового ящика. | Sends text from the owner to the worker’s incoming mailbox slot.
+ManagedMailbox.receiveFromWorker ManagedWorker.receive | Забирает текстовый ответ работника на стороне владельца. | Reads a worker’s text reply on the owner side.
+ManagedMailbox.sendTextsToWorker ManagedWorker.sendTexts | Упаковывает несколько строк в одно сообщение от владельца работнику. | Packs several strings into one owner-to-worker message.
+ManagedMailbox.receiveTextsFromWorker ManagedWorker.receiveTexts | Распаковывает ответ работника в массив строк на стороне владельца. | Decodes a worker response into an array of strings on the owner side.
+ManagedMailbox.receiveFromOwner | Читает на стороне работника текст, присланный владельцем. | Reads an owner-supplied text message on the worker side.
+ManagedMailbox.sendToOwner | Передаёт текстовый ответ из работника его владельцу. | Sends a text response from a worker to its owner.
+ManagedMailbox.receiveTextsFromOwner | Извлекает на стороне работника группу строк из одного сообщения владельца. | Unpacks multiple strings from one incoming owner message on the worker side.
+ManagedMailbox.sendTextsToOwner | Отправляет несколько строк в одном ответе владельцу. | Sends several strings to the owner as a single reply.
+ManagedMailbox.requestService | Отправляет владельцу запрос к именованному сервису с текстовой нагрузкой. | Requests a named owner-side service with a text payload.
+ManagedMailbox.receiveServiceResponse | Разбирает ответ владельца на ранее отправленный сервисный запрос. | Decodes the owner’s reply to an earlier service request.
+HostServices.make | Создаёт таблицу функций, которые работник может запросить у владельца. | Creates a table of functions that a worker can request from its owner.
+HostServices.register | Закрепляет обработчик за именем сервиса на стороне владельца. | Registers an owner-side handler under a service name.
+HostServices.contains | Проверяет, зарегистрирован ли обработчик с указанным именем. | Checks whether a named service handler is registered.
+HostServices.serve | Обрабатывает один запрос от работника. Пустой входной слот возвращает ошибку. | Handles one worker service request. An empty incoming slot is an error.
+HostServices.serveOnce | Пробует обслужить один запрос и возвращает `Ok(false)` при отсутствии сообщения. | Attempts one service request and returns `Ok(false)` when no message is available.
+ManagedWorker.make | Запускает работника с собственным почтовым ящиком для обмена сообщениями. | Starts a worker with a dedicated mailbox for message exchange.
+ManagedWorker.mailbox | Возвращает дескриптор канала обмена с этим работником. | Retrieves the mailbox handle for this worker.
+ManagedWorker.close | Закрывает почтовый ящик работника. Для ожидания завершения потока вызовите `join`. | Closes the worker’s mailbox. Call `join` to wait for thread termination.
+ManagedWorker.join | Дожидается потока и возвращает его итоговое состояние с освобождением ресурсов. | Waits for thread termination, releases resources and returns the final worker state.

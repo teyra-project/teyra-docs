@@ -1,0 +1,28 @@
+import { PushDeliveryStatus, PushMessage, PushProviderKind, pushQueue, pushRetryPolicy }
+from "std/notifications/push/core";
+import { expect } from "std/testing";
+
+test "retry one installation only after its deadline" {
+    const queue = pushQueue(8, 32)?;
+    const retry = pushRetryPolicy(3, 100, 1000)?;
+    const message = new PushMessage {
+        messageId: "invoice-17",
+        installationId: "tablet",
+        provider: PushProviderKind.Fcm,
+        payload: "{\"screen\":\"inbox\"}",
+        collapseId: null,
+        expiresAtMillis: 60000
+    };
+
+    const accepted = queue.enqueue(&message, 1000)?;
+    const repeat = queue.enqueue(&message, 1001)?;
+    expect(accepted.queued).toBeTrue();
+    expect(repeat.status).toBe(PushDeliveryStatus.Duplicate);
+
+    const next = queue.failed("invoice-17", "tablet", PushDeliveryStatus.Retry, &retry, 1100)?;
+    expect(next.delayMillis).toBe(u64(200));
+    expect(queue.due(1299)).toHaveLength(0);
+    expect(queue.due(1300)).toHaveLength(1);
+    expect(queue.delivered("invoice-17", "tablet")?).toBeTrue();
+    expect(queue.pendingCount()).toBe(0);
+}

@@ -1,0 +1,25 @@
+import { Json } from "std/json";
+import { expect } from "std/testing";
+import { utf8 } from "std/text";
+import {
+    SessionError, SessionErrorKind, defaultVerifyOptions, issue, verify,
+} from "std/web/session";
+
+fn must<T>(result: Result<T, SessionError>): T => match result {
+    Ok(value) => value,
+    Err(error) => panic(error.message),
+};
+
+test "the expiry second is already outside the session" {
+    // Test vector only. Load the real key from a secret store.
+    const key = utf8("0123456789abcdef0123456789abcdef")?;
+    const data = Json.Object([]);
+    const token = must(issue("draft-42", null, &data, &key, i64(100), i64(60)));
+
+    const session = must(verify(&token, &key, i64(159), defaultVerifyOptions()));
+    expect(session.payload.sessionId).toBe("draft-42");
+    match verify(&token, &key, i64(160), defaultVerifyOptions()) {
+        Ok(_) => panic("expired session was accepted"),
+        Err(error) => { expect(error.kind).toBe(SessionErrorKind.Expired); },
+    }
+}

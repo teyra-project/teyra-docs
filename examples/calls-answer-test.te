@@ -1,0 +1,20 @@
+import { expect } from "std/testing";
+import { CallMultiDeviceCoordinator, MultiDeviceOutcome, MultiDeviceReason } from "std/calls/multi_device";
+
+test "an answer on the laptop stops ringing on the phone" {
+    let calls = CallMultiDeviceCoordinator.make();
+    const phone = calls.registerDevice("phone")?;
+    const laptop = calls.registerDevice("laptop")?;
+    calls.open("meeting", "caller", ["phone", "laptop"], 1000, 61000)?;
+
+    const inbox = calls.pendingDeliveries("phone");
+    expect(inbox[0].reason).toBe(MultiDeviceReason.Ring);
+    calls.ack("phone", inbox[0].sequence)?;
+    const won = calls.answer("meeting", "laptop", laptop.tokenGeneration, 1100)?;
+    expect(won.outcome).toBe(MultiDeviceOutcome.Accepted);
+    const update = calls.pendingDeliveries("phone");
+    expect(update[0].reason).toBe(MultiDeviceReason.StopRinging);
+    const late = calls.answer("meeting", "phone", phone.tokenGeneration, 1101)?;
+    expect(late.outcome).toBe(MultiDeviceOutcome.AlreadyAnswered);
+    const _ = calls.close();
+}

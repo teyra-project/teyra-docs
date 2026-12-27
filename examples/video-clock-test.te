@@ -1,0 +1,17 @@
+import { mediaTimeMicros, videoClock, VideoFrameAction } from "std/media/video/clock";
+import { expect } from "std/testing";
+
+test "a seek invalidates outstanding frames" {
+    let clock = videoClock(0, 1000000)?;
+    clock.setPaused(false, 1000000)?;
+    const generation = clock.generation();
+    const pts = mediaTimeMicros(3, 1, 30)?;
+
+    const early = clock.schedule(generation, pts, 1080000, 5000)?;
+    expect(early.action).toBe(VideoFrameAction.Wait);
+    expect(early.delayMicros).toBe(i64(20000));
+
+    clock.seek(0, 1090000)?;
+    const previous = clock.schedule(generation, pts, 1100000, 5000)?;
+    expect(previous.action).toBe(VideoFrameAction.DropStale);
+}

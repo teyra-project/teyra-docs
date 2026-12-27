@@ -1,0 +1,82 @@
+import { clone } from "std/memory";
+import { canonicalize } from "std/fs";
+import { TempOptions, createDirectory } from "std/fs/temp";
+import { expect } from "std/testing";
+import { fromUtf8, utf8 } from "std/text";
+import {
+    TransferChunk, TransferDescriptor, TransferDirection, TransferSink, TransferSource,
+    TransferState, parseTransferCheckpoint, runTransfer, transferController, transferNoRetry
+} from "std/system/transfers";
+import {
+    TransferPublishMode, TransferSpool, TransferSpoolOpen, withTransferSpool
+} from "std/system/transfers/posix";
+
+fn target(file: &TransferSpool): TransferSink => new TransferSink {
+    append: (offset, data) => {
+        const stored = file.append(offset, data)?;
+        return Ok(null);
+    },
+    checkpoint: text => file.writeCheckpoint(text),
+    publish: () => {
+        const moved = file.publish("report.txt", TransferPublishMode.CreateNew)?;
+        if !moved { return Err("report already exists"); }
+        return Ok(null);
+    },
+    discard: () => file.discard()
+};
+
+test "resume a file from a durable checkpoint" {
+    const directory = createDirectory(new TempOptions {})?;
+    defer { const _ = directory.cleanup(); }
+    const root = canonicalize(directory.path())?;
+    const job = new TransferDescriptor {
+        identifier: "report",
+        direction: TransferDirection.Download,
+        source: "https://example.test/report",
+        destination: "report.txt",
+        totalBytes: u64(11),
+        offsetBytes: u64(0),
+        etag: "v1",
+        digestSha256: "b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9",
+        retry: transferNoRetry(),
+        state: TransferState.Pending,
+        attempts: 0,
+        nextAttemptMillis: i64(0),
+        lastError: null
+    };
+    const remote = new TransferSource {
+        read: (offset, maximum) => {
+            const bytes = utf8("hello world")?;
+            const end = offset == u64(0) ? 5 : bytes.length;
+            return Ok(new TransferChunk {
+                data: bytes.slice(int(offset), end),
+                totalBytes: u64(bytes.length),
+                etag: "v1",
+                eof: end == bytes.length
+            });
+        }
+    };
+    withTransferSpool<null>(&root, "report", TransferSpoolOpen.Create, file => {
+        const first = transferController(&job, i64(100))?;
+        const part = runTransfer(&first, clone(remote), target(file), _ => {}, 1)?;
+        expect(part.state).toBe(TransferState.Paused);
+        expect(file.identity()?.length).toBe(u64(5));
+        return Ok(null);
+    })?;
+
+    withTransferSpool<null>(&root, "report", TransferSpoolOpen.Resume, file => {
+        const json = file.readCheckpoint()? ?? return Err("checkpoint missing");
+        const saved = parseTransferCheckpoint(&json, i64(200))?;
+        const next = transferController(&saved, i64(200))?;
+        const prefix = file.read(u64(0), int(saved.offsetBytes))?;
+        next.hashChunk(&prefix)?;
+        const result = runTransfer(&next, clone(remote), target(file), _ => {}, 1)?;
+        expect(result.state).toBe(TransferState.Completed);
+        expect(result.chunks).toBe(1);
+
+        const published = file.destinationIdentity("report.txt")? ?? return Err("report missing");
+        const bytes = file.readDestination("report.txt", &published, u64(0), 11)?;
+        expect(fromUtf8(&bytes)?).toBe("hello world");
+        return Ok(null);
+    })?;
+}

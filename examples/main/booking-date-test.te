@@ -1,0 +1,39 @@
+import { clone } from "std/memory";
+import { expect } from "std/testing";
+import { PlainDate, PlainTime } from "std/time";
+import { Node } from "std/ui";
+import {
+    DatePicker,
+    DateTimeField,
+    datePickerState,
+    timePickerState
+} from "std/ui/kit/date_picker";
+
+test "booking dates include both ends of the range" {
+    const arrival = PlainDate.make(2028, 2, 28)?;
+    const departure = PlainDate.make(2028, 3, 1)?;
+    const calendar = datePickerState({
+        value: clone(arrival),
+        minimum: arrival,
+        maximum: clone(departure),
+        locale: "en-GB"
+    })?;
+
+    const picker: Node = <DatePicker key={22} state={clone(calendar)} />;
+    expect(calendar.select(PlainDate.make(2028, 2, 29)?)?).toBeTrue();
+    expect(calendar.select(departure)?).toBeTrue();
+    expect(calendar.visibleMonth().month()).toBe(3);
+    expect(calendar.select(departure)?).toBeFalse();
+    expect(calendar.select(PlainDate.make(2028, 3, 2)?)).toBeErr();
+    calendar.clear();
+    expect(calendar.value.get() == null).toBeTrue();
+}
+
+test "opening a wheel preserves the existing time" {
+    const initial = PlainTime.make(10, 17, 23, 0)?;
+    let wheel = timePickerState(&initial, 5, "en-GB")?;
+    expect(wheel.choose(DateTimeField.Minute, wheel.minuteIndex)).toBeFalse();
+    expect(wheel.value.compare(initial)).toBe(0);
+    expect(wheel.choose(DateTimeField.Hour, 11)).toBeTrue();
+    expect(wheel.value.second()).toBe(0);
+}

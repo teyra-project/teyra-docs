@@ -1,0 +1,19 @@
+import { OrientationLock, scopedOrientation } from "std/system/screen_orientation";
+import { expect } from "std/testing";
+
+test "a landscape preview can return to sensor orientation" {
+    const preview = scopedOrientation();
+    const measured = preview.updateFromGravity(0.0, -1.0, 0.0) else return Err("gravity");
+    expect(measured).toBeTrue();
+    expect(preview.isLandscape()).toBeFalse();
+
+    const locked = preview.setLock(OrientationLock.Landscape) else return Err("lock");
+    expect(locked).toBeTrue();
+    const layout = preview.reading();
+    expect(layout.effective == layout.derived).toBeFalse();
+    expect(preview.rotation()).toBe(90);
+
+    const restored = preview.setLock(OrientationLock.Unlocked) else return Err("unlock");
+    expect(restored).toBeTrue();
+    expect(preview.orientation() == layout.derived).toBeTrue();
+}

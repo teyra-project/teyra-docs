@@ -1,0 +1,46 @@
+import { SchemaError, schemaOf } from "std/schema";
+import { SchemaValue, validateText } from "std/schema_value";
+import { expect, fail } from "std/testing";
+
+@derive(Schema)
+struct Address {
+    city: string;
+    street: string;
+}
+
+@derive(Schema)
+struct Delivery {
+    address: Address;
+    amount: int;
+}
+
+test "a partial record still checks the contents of nested records" {
+    const patch = schemaOf<Delivery>().partial();
+    match patch.validate("{\"amount\":2}") {
+        Ok(_) => {},
+        Err(error) => { fail(error.message); }
+    }
+    expect(patch.validate("{\"address\":{\"city\":\"Riga\"}}")).toBeErr();
+}
+
+fn checkNote(): Result<null, SchemaError> {
+    const note = SchemaValue.string().nullable().optional();
+    const shape = SchemaValue.object().field("note", note)?;
+    const empty = validateText("{}", shape)?;
+    const explicit = validateText("{\"note\":null}", shape)?;
+    const filled = validateText("{\"note\":\"gift\"}", shape)?;
+    expect(empty.get("note")).toBeErr();
+    expect(explicit.getOrNull("note") != null).toBeTrue();
+    expect(filled.textOr("note", "")).toBe("gift");
+
+    expect(validateText("{\"note\":2}", shape)).toBeErr();
+    expect(validateText("{\"typo\":1}", shape)).toBeErr();
+    return Ok(null);
+}
+
+test "optional and nullable are independent" {
+    match checkNote() {
+        Ok(_) => {},
+        Err(error) => { fail(error.message); }
+    }
+}

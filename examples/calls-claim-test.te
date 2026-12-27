@@ -1,0 +1,26 @@
+import { expect } from "std/testing";
+import { close, open } from "std/db/sqlite";
+import {
+    CallAnswerDecision,
+    claimCallAnswer,
+    endCallInvitation,
+    initializeCallArbitration,
+    openCallInvitation
+} from "std/calls/arbitration";
+
+test "SQLite decides which device answered first" {
+    let db = match open(":memory:") {
+        Ok(connection) => connection,
+        Err(error) => panic(error.message)
+    };
+    defer {
+        const _ = close(db);
+    }
+
+    initializeCallArbitration(db)?;
+    openCallInvitation(db, "meeting", "host", ["phone", "tablet"], 100, 200)?;
+    expect(claimCallAnswer(db, "meeting", "phone", 120)?).toBe(CallAnswerDecision.Won);
+    expect(claimCallAnswer(db, "meeting", "tablet", 121)?).toBe(CallAnswerDecision.AnsweredElsewhere);
+    expect(claimCallAnswer(db, "meeting", "phone", 122)?).toBe(CallAnswerDecision.AlreadyWon);
+    expect(endCallInvitation(db, "meeting", "host")?).toBeTrue();
+}

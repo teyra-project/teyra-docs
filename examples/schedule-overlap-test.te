@@ -1,0 +1,40 @@
+import {
+    CronSchedule,
+    ScheduleError,
+    ScheduleOptions,
+    ScheduleOverlapPolicy,
+    ScheduledRun,
+    Scheduler
+} from "std/schedule";
+import { expect } from "std/testing";
+import { TzZone } from "std/time/tz";
+
+fn minuteJobs(): Result<null, ScheduleError> {
+    const everyMinute = CronSchedule.parse("* * * * *", TzZone.utc())?;
+    const schedule = Scheduler.makeDefault()?;
+    schedule.add("report", everyMinute, new ScheduleOptions {
+        overlap: ScheduleOverlapPolicy.Queue,
+        maxQueue: 1
+    }, 0)?;
+
+    const first = schedule.tick(60)?;
+    expect(first.runs.length).toBe(1);
+    expect(schedule.tick(120)?.queued).toBe(1);
+    expect(schedule.tick(180)?.skipped).toBe(1);
+
+    match schedule.complete(first.runs[0].sequence)? {
+        next: ScheduledRun => {
+            expect(next.scheduledAt).toBe(i64(120));
+            expect(schedule.complete(next.sequence)? == null).toBeTrue();
+        },
+        null => panic("expected a queued run")
+    }
+    return Ok(null);
+}
+
+test "one active report and one waiting report bound the backlog" {
+    match minuteJobs() {
+        Ok(_) => {},
+        Err(error) => panic(error.rule)
+    }
+}

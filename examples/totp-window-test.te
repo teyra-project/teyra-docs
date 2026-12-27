@@ -1,0 +1,30 @@
+import { bytes } from "std/crypto/random";
+import {
+    OtpClock, OtpError, OtpReplayCache, defaultOtpConfig, otpReplayCache,
+    totpWithClock, verifyTotpWithClockAndReplay,
+} from "std/security/otp";
+import { expect } from "std/testing";
+
+fn must<T>(result: Result<T, OtpError>): T => match result {
+    Ok(value) => value,
+    Err(error) => panic(error.rule),
+};
+
+test "reject a second use of the same time step" {
+    const secret = bytes(32)?;
+    const config = defaultOtpConfig();
+    const clock = OtpClock.fixed(i64(90000));
+    let used = must(otpReplayCache(4));
+    const code = must(totpWithClock(&secret, &clock, &config));
+    const first = must(verifyTotpWithClockAndReplay<OtpReplayCache>(
+        &secret, &clock, &code, &config, 0, &mut used,
+    ));
+    expect(first.valid).toBeTrue();
+    expect(first.counter).toBe(u64(3));
+
+    const again = must(verifyTotpWithClockAndReplay<OtpReplayCache>(
+        &secret, &clock, &code, &config, 0, &mut used,
+    ));
+    expect(again.valid).toBeFalse();
+    expect(again.replayed).toBeTrue();
+}

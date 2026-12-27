@@ -1,0 +1,12 @@
+import { openPython, PythonValue } from "std/interop/python";
+
+export fn factorial(library: &string, n: i64): Result<i64, string> {
+    const engine = openPython(library)?;
+    defer { engine.close(); }
+
+    const result = engine.call("math", "factorial", [PythonValue.Integer(n)])?;
+    return match result {
+        PythonValue.Integer(value) => Ok(value),
+        _ => Err("expected an integer")
+    };
+}

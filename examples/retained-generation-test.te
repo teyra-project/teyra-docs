@@ -1,0 +1,15 @@
+import { expect } from "std/testing";
+import { RetainedCallbackGeneration } from "std/retained_callback_registration";
+
+test "old callbacks keep their code alive" {
+    const generation = RetainedCallbackGeneration.make();
+    const ticket = generation.admit()?;
+    expect(generation.live()).toBe(1);
+    expect(generation.retire()).toBeErr();
+    expect(generation.admit()).toBeErr();
+
+    expect(ticket.release()).toBeTrue();
+    expect(ticket.release()).toBeFalse();
+    generation.retire()?;
+    expect(generation.retired()).toBeTrue();
+}

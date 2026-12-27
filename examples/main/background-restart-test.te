@@ -1,0 +1,54 @@
+import { expect } from "std/testing";
+import {
+    BackgroundConditions, BackgroundConstraints, BackgroundJob, BackgroundJobState,
+    BackgroundNetwork, BackgroundPower, BackgroundPriority,
+    backgroundJobJson, backgroundScheduler, parseBackgroundJob
+} from "std/system/background";
+
+test "recover a catalogue refresh interrupted by a restart" {
+    const start = i64(1800000000000);
+    const update = new BackgroundJob {
+        identifier: "dev.example.catalogue",
+        kind: "refresh",
+        payload: "{}",
+        intervalSeconds: 0,
+        deadlineMillis: null,
+        constraints: new BackgroundConstraints {
+            network: BackgroundNetwork.Unmetered,
+            power: BackgroundPower.Any,
+            deviceIdle: false
+        },
+        priority: BackgroundPriority.Utility,
+        maxAttempts: 2,
+        attempts: 0,
+        state: BackgroundJobState.Pending,
+        nextRunMillis: start + i64(100),
+        lastError: null
+    };
+    const queue = backgroundScheduler([], start)?;
+    queue.validateSchedule(&update, start)?;
+    expect(queue.add(&update, start)?).toBeTrue();
+    let conditions = new BackgroundConditions {
+        networkAvailable: true,
+        unmetered: false,
+        charging: false,
+        batteryNotLow: true,
+        deviceIdle: false
+    };
+
+    const blocked = queue.dispatch(&conditions, start + i64(100), 1)?;
+    expect(blocked.jobs.length).toBe(0);
+
+    conditions.unmetered = true;
+    const batch = queue.dispatch(&conditions, start + i64(150), 1)?;
+    expect(batch.jobs.length).toBe(1);
+    const saved = backgroundJobJson(&batch.jobs[0], start + i64(150))?;
+
+    const next = backgroundScheduler([], start + i64(200))?;
+    const recovered = parseBackgroundJob(&saved, start + i64(200))?;
+    expect(next.restore([recovered], start + i64(200))?).toBe(1);
+    const retry = next.dispatch(&conditions, start + i64(200), 1)?;
+    expect(retry.jobs.length).toBe(1);
+    expect(next.complete(&retry.jobs[0].identifier, start + i64(210))?).toBeTrue();
+    expect(next.pendingCount()).toBe(0);
+}

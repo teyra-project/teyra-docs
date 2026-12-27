@@ -1,0 +1,44 @@
+
+[std/geo]
+defaultLimits | Даёт исходные ограничения размеров GeoJSON, числа координат, глубины и работы упрощения. | Supplies default GeoJSON size, coordinate, nesting and simplification limits.
+position | Создаёт точку в градусах. Сначала передайте долготу от −180 до 180, затем широту от −90 до 90. | Builds a position in degrees. Supply longitude from −180 to 180 first, then latitude from −90 to 90.
+positionWithAltitude | Добавляет к долготе и широте конечное значение высоты и отмечает его наличие. | Adds a finite altitude to longitude and latitude and marks it present.
+GeoPosition.distanceTo | Возвращает расстояние до другой точки по поверхности сферы в метрах. | Calculates spherical surface distance to another position in meters.
+haversine | Вычисляет расстояние между двумя точками в метрах по формуле гаверсинусов. Высота в расчёт не входит. | Computes great-circle distance in meters with the haversine formula, ignoring altitude.
+GeoPosition.equals | Проверяет точное совпадение координат с учётом высоты и признака её наличия. | Compares exact coordinates including altitude and its presence flag.
+parse | Определяет тип документа GeoJSON и возвращает геометрию, объект или коллекцию. | Detects a GeoJSON document kind and returns geometry, a feature or a collection.
+parseBounded | Разбирает документ GeoJSON в пределах заданного объёма данных и сложности. | Parses a GeoJSON document under caller-supplied size and complexity limits.
+parseGeometry | Ожидает геометрию GeoJSON верхнего уровня и проверяет структуру координат. | Reads a top-level GeoJSON geometry and validates its coordinate structure.
+parseGeometryBounded | Читает геометрию с заданными ограничениями входа, глубины и числа координат. | Reads geometry with explicit input, nesting and coordinate limits.
+parseFeature | Извлекает один объект GeoJSON Feature с его свойствами и геометрией. | Reads one GeoJSON Feature with its properties and geometry.
+parseFeatureBounded | Проверяет Feature, включая заданные пределы размеров геометрии и свойств. | Reads a Feature with explicit geometry and property size limits.
+parseFeatureCollection | Разбирает GeoJSON FeatureCollection с обычными пределами числа объектов. | Decodes a GeoJSON FeatureCollection with standard feature limits.
+parseFeatureCollectionBounded | Ограничивает всю коллекцию при чтении, включая суммарное число координат. | Bounds a collection during parsing including the total coordinate count.
+stringifyGeometry | Сериализует проверенную геометрию в компактный GeoJSON. | Serializes a validated geometry to compact GeoJSON.
+stringifyGeometryBounded | Кодирует геометрию с проверкой пользовательских ограничений. | Encodes a geometry subject to custom limits.
+stringifyFeature | Формирует GeoJSON Feature, включая свойства объекта. | Writes a GeoJSON Feature including its properties.
+stringifyFeatureBounded | Проверяет Feature по заданным лимитам и формирует текст GeoJSON. | Enforces custom Feature limits while serializing GeoJSON.
+stringifyFeatureCollection | Формирует компактный документ GeoJSON из коллекции объектов. | Writes a compact GeoJSON document for a feature collection.
+stringifyFeatureCollectionBounded | Сериализует коллекцию с учётом ограничений числа объектов и размера документа. | Serializes a collection with explicit feature count and document size bounds.
+stringifyDocument | Выбирает сериализацию по варианту документа GeoJSON. | Chooses serialization by GeoJSON document variant.
+GeoGeometry.typeName | Возвращает имя вида геометрии в поле `type` формата GeoJSON. | Reports the GeoJSON `type` name for a geometry.
+GeoGeometry.bounds | Строит охватывающий прямоугольник по крайним значениям долготы и широты. | Builds the bounding rectangle from longitude and latitude extrema.
+GeoPosition.bounds | Создаёт прямоугольник нулевой ширины и высоты с центром в указанной точке. | Creates a zero-width, zero-height rectangle at a single position.
+GeoBounds.isEmpty | Проверяет, перевёрнут ли один из диапазонов. Границы одной точки считаются непустыми. | Detects an inverted range. A single-point box is nonempty.
+GeoBounds.width | Возвращает разницу долгот в градусах. | Returns the longitude span in degrees.
+GeoBounds.height | Возвращает разницу широт в градусах. | Returns the latitude span in degrees.
+GeoBounds.center | Вычисляет точку посередине диапазонов широты и долготы. | Averages the latitude and longitude limits to get the center.
+GeoBounds.contains | Проверяет принадлежность точки прямоугольнику, включая его границы. | Tests whether a position lies in the rectangle including its edges.
+GeoBounds.containsBounds | Проверяет полное вложение непустого прямоугольника в текущий. | Tests full containment of another nonempty rectangle.
+GeoBounds.intersects | Ищет общие точки двух прямоугольников, включая касание границ. | Checks whether two rectangles overlap or touch.
+GeoBounds.expand | Возвращает расширенную копию границ, включающую переданную точку. | Returns a copy of the bounds extended to include a point.
+pointInPolygon | Проверяет попадание в многоугольник с отверстиями. Точки на границах колец входят в область. | Tests a polygon with holes. Points on ring boundaries count as inside.
+pointInGeometry | Выбирает проверку принадлежности для точки, линии, многоугольника или составного варианта. | Checks membership for points, lines, polygons and their multi-geometry variants.
+simplifyLineString | Убирает промежуточные вершины с заданным допуском в градусах, сохраняя концы линии. | Removes intermediate vertices with a degree tolerance while keeping line endpoints.
+simplifyLineStringBounded | Упрощает ломаную с ограничением числа координат и шагов алгоритма. | Simplifies a polyline under coordinate and algorithm step limits.
+simplifyGeometry | Упрощает линии и кольца геометрии с допуском в градусах. | Simplifies geometry lines and rings with a tolerance in degrees.
+simplifyGeometryBounded | Применяет упрощение с ограничениями на всю геометрию и число шагов. | Bounds simplification across the geometry and total work steps.
+validateGeometry | Проверяет собранную вручную геометрию, в том числе число координат и замыкание колец. | Checks manually constructed geometry including coordinate counts and ring closure.
+validateGeometryBounded | Проверяет форму и размеры геометрии по заданным пределам. | Checks geometry shape and size against custom limits.
+validateFeature | Проверяет корректность Feature перед передачей другому компоненту. | Validates a constructed Feature before passing it on.
+validateFeatureBounded | Проверяет свойства и геометрию объекта в пределах переданного бюджета. | Validates properties and geometry under the supplied limits.

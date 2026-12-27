@@ -1,0 +1,202 @@
+import { callForm, callKey, importFor, isFunction, paramPrefix, typeIndex } from './call-examples.mjs';
+import { noteFor, readNotes, coverage } from './annotations.mjs';
+import { allProbes } from './probes.mjs';
+import { loadTestExamples } from './test-examples.mjs';
+import { loadChecks } from './check-calls.mjs';
+
+export const escape = value => String(value)
+  .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+export const id = name => 'item-' + Array.from(name, char => /[A-Za-z0-9_.-]/.test(char) ? char : '~' + char.codePointAt(0).toString(16)).join('');
+export const repository = 'https://github.com/teyra-project/teyra';
+export const sourceUrl = (ref, file, line) =>
+  repository + '/blob/' + encodeURIComponent(ref) + '/' + file.split('/').map(encodeURIComponent).join('/') + '#L' + Number(line);
+
+const labels = {
+  ru: {
+    callback: 'Вызов со стороны нативного кода', callbackNote: 'Это точка входа для платформы. Пример показывает порядок аргументов. Вызывает её нативный хост с действующим контекстом.',
+    rawNote: 'Перед вызовом проверьте требования к адресам, времени жизни данных и потоку выполнения.',
+    signature: 'Сигнатура', usage: 'Пример вызова', fromTest: 'В тестах SDK', context: 'Открыть пример',
+    receiver: 'Получатель', inputs: 'Параметры', returns: 'Результат', after: 'После await', errors: 'Ошибка',
+    read: 'чтение', write: 'изменение', move: 'передача владения', value: 'по значению',
+    optional: 'по умолчанию', generic: 'Параметры типа', checked: 'Типы проверены', more: 'Типы и вызов',
+    compiler: 'Встроенная функция', contract: 'Метод интерфейса', native: 'Нативная функция',
+    unsafe: 'Требует unsafe', property: 'Свойство', copy: 'Копировать', copied: 'Скопировано',
+    ok: 'При успехе', noReturn: 'Вызов не возвращает управление.', without: 'Без возвращаемого значения.',
+    params: 'Параметры заданы в сигнатуре.', async: 'Внутри async-функции.', propagate: 'Знак ? передаёт ошибку вызывающей функции с тем же типом ошибки.',
+    retry: 'Фрагмент не прошёл изолированную проверку типов для выбранной цели. Проверьте вызов в своём проекте.',
+    full: 'Пример с типами входных данных', source: 'Комментарий в исходнике (EN)', overload: 'Вариант',
+  },
+  en: {
+    callback: 'Call from native code', callbackNote: 'This is a platform entry point. The example shows argument order. The native host supplies the live context and invokes it.',
+    rawNote: 'Verify address, lifetime and threading requirements before using this operation.',
+    signature: 'Signature', usage: 'Example call', fromTest: 'From the SDK tests', context: 'View in context',
+    receiver: 'Receiver', inputs: 'Parameters', returns: 'Return type', after: 'After await', errors: 'Error',
+    read: 'read', write: 'mutable', move: 'ownership transfer', value: 'by value',
+    optional: 'default', generic: 'Type parameters', checked: 'Type-checked', more: 'Types and usage',
+    compiler: 'Built-in', contract: 'Interface method', native: 'Native function',
+    unsafe: 'Requires unsafe', property: 'Property', copy: 'Copy', copied: 'Copied',
+    ok: 'On success', noReturn: 'Control never returns to the caller.', without: 'No return value.',
+    params: 'Inputs are defined in the signature.', async: 'Inside an async function.', propagate: 'The ? operator propagates a failure to a caller with the same error type.',
+    retry: 'This isolated example did not pass type checking for the selected target. Verify the call in your project.',
+    full: 'Example with typed inputs', source: 'Source comment', overload: 'Overload',
+  },
+};
+
+export function inline(text) {
+  return text.split(/(`[^`\n]+`)/g).map((piece, index) =>
+    index % 2 ? '<code>' + escape(piece.slice(1, -1)) + '</code>' : escape(piece)).join('');
+}
+
+const keywords = new Set('import export fn from let const as struct interface enum type alias async await native unsafe dyn move mut self if else for return new match true false null is never void'.split(' '));
+const primitive = /^(?:int|float|bool|string|[iuf]\d+|[iu]size)$/;
+export function highlight(code, lookup) {
+  const tokens = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\/[^\n]*|\b[A-Za-z_]\w*\b|\b\d+(?:\.\d+)?\b/g;
+  let pointer = 0;
+  const out = [];
+  for (const { 0: token, index } of code.matchAll(tokens)) {
+    out.push(escape(code.slice(pointer, index)));
+    const text = escape(token);
+    const ref = lookup && /^[A-Z]/.test(token) && lookup(token);
+    if (ref) out.push(`<a href="${escape(ref)}">${text}</a>`);
+    else {
+      const color = /^['"]/.test(token) ? 'str' : keywords.has(token) ? 'kw'
+        : token.startsWith('//') ? 'comment' : /^[0-9]/.test(token) ? 'num'
+        : primitive.test(token) || /^[A-Z]/.test(token) ? 'type' : '';
+      out.push(color ? '<span class="te-' + color + '">' + text + '</span>' : text);
+    }
+    pointer = index + token.length;
+  }
+  return out.join('') + escape(code.slice(pointer));
+}
+
+export function codeBlock(code, locale, title, extra = '', lookup) {
+  const t = labels[locale];
+  return `<div class="snippet"><div class="code-head"><span>${escape(title)}</span>${extra}<button type="button" data-copy data-done="${t.copied}" hidden>${t.copy}</button></div><pre class="signature" tabindex="0"><code>${highlight(code, lookup)}</code></pre></div>`;
+}
+
+export function prepare(catalog, link) {
+  const rules = readNotes();
+  const info = coverage(catalog, rules);
+  if (!info.calls || info.signatures !== info.calls || info.missing.size || info.unused.length) {
+    throw new Error('Update SDK annotations before building. Missing ' + info.missing.size + ', unused ' + info.unused.length +
+      ', invalid signatures ' + (info.calls - info.signatures) + '. Run pnpm run check:api for details.');
+  }
+  const typeOf = typeIndex(catalog);
+  const programs = loadTestExamples(catalog);
+  const checks = loadChecks(catalog);
+  if (checks.total !== info.calls || checks.exceptions.length) {
+    throw new Error('Incomplete SDK type checks. Run pnpm run check:calls before publishing.');
+  }
+  const failed = new Set(checks.exceptions);
+  const names = new Map(catalog.modules.map(m => [m.path, new Set(m.api.map(i => i.name))]));
+  const data = new WeakMap();
+  const probes = allProbes(catalog);
+  for (const m of catalog.modules) for (const item of m.api) for (const v of item.variants) {
+    if (!isFunction(v)) continue;
+    const probe = probes.next().value;
+    if (!probe || probe.module !== m.path || probe.signature !== v.signature || probe.symbol !== item.name) throw new Error('Probe index mismatch');
+    const key = callKey(m, item, v);
+    const plan = callForm(m, item, v);
+    if (!plan.code?.trim()) throw new Error('Empty call ' + m.path + '.' + item.name);
+    data.set(v, { plan, probe, note: noteFor(rules, m, item, v), sample: programs.examples[key], checked: !failed.has(probe.name) });
+  }
+  const lookup = (locale, m, v) => word => {
+    const pair = typeOf(m, v, word);
+    if (!pair || !names.get(pair[0])?.has(pair[1])) return;
+    const [path, name] = pair;
+    return (path === m.path ? '' : link(locale, ...path.split('/'))) + '#' + id(name);
+  };
+  return { data, programs, info, checks, lookup, byPath: new Map(catalog.modules.map(m => [m.path, m])) };
+}
+
+export function typedSample(probe) {
+  // This view only uses real types. Compiler-only structural witnesses and
+  // fixtures never appear in the reader's example.
+  if (/\bDemo[A-Z]/.test(probe.source)) return;
+  const imports = new Map();
+  for (const [local, [path, name]] of probe.imports) {
+    if (!imports.has(path)) imports.set(path, []);
+    imports.get(path).push(name === local ? local : name + ' as ' + local);
+  }
+  const lines = [...imports].map(([path, names]) => 'import { ' + names.join(', ') + ' } from "' + path + '";');
+  let signature = probe.source.replace('check' + probe.name, 'example');
+  if (/^.{96}/.test(signature)) {
+    const start = signature.indexOf('(');
+    const end = signature.indexOf(' {\n');
+    const close = signature.lastIndexOf(')', end);
+    if (end > 0 && close > start) {
+      const params = signature.slice(start + 1, close);
+      let balanced = 0;
+      let split = '';
+      for (let i = 0; i < params.length; i++) {
+        const ch = params[i];
+        if ('<({['.includes(ch)) balanced++;
+        if ('>)}]'.includes(ch)) balanced--;
+        split += ch;
+        if (!balanced && ch === ',') {
+          split += '\n    ';
+          if (params[i + 1] === ' ') i++;
+        }
+      }
+      if (!balanced && split.includes('\n')) {
+        signature = signature.slice(0, start + 1) + '\n    ' + split + '\n' + signature.slice(close);
+      }
+    }
+  }
+  return [...lines, '', signature].join('\n').trim();
+}
+
+export function renderCall(locale, m, item, v, catalog, context) {
+  const t = labels[locale];
+  const { plan: p, probe, note, sample, checked } = context.data.get(v);
+  const call = v.call;
+  const lookup = context.lookup(locale, m, v);
+  const type = text => '<code>' + highlight(text, lookup) + '</code>';
+  const row = (key, detail) => '<dt>' + key + '</dt><dd>' + detail + '</dd>';
+  const tags = [call.contract && t.contract, call.builtin && t.compiler, call.native && t.native,
+    call.unsafe && t.unsafe, p.property && t.property].filter(Boolean);
+  const parts = [];
+  if (tags.length) parts.push('<div class="api-tags">' + tags.map(x => '<span class="api-tag">' + x + '</span>').join('') + '</div>');
+  parts.push('<p class="purpose">' + inline(note[locale]) + '</p>');
+  parts.push(codeBlock(v.signature, locale, t.signature, '', lookup));
+  const details = [];
+  const parameters = [...(call.ownerTypes ?? []), ...call.generics];
+  if (parameters.length) details.push(row(t.generic, parameters.map(a => '<code>' + escape(a) + '</code>').join(', ')));
+  for (const input of p.inputs) {
+    const name = '<code>' + escape(input.name) + '</code>';
+    const prefix = paramPrefix[input.mode];
+    const param = type(prefix + (input.receiver && call.contract ? 'dyn ' : '') + input.type);
+    const fallback = input.default === undefined ? '' : ' · ' + t.optional + ' <code>' + highlight(input.default) + '</code>';
+    const mode = input.receiver ? t.receiver + ', ' + t[input.mode] : t[input.mode];
+    details.push(row(name, param + ' <span class="muted">' + mode + fallback + '</span>'));
+  }
+  const out = p.property && !p.property.read ? 'void' : p.result;
+  const result = type(out) + (out === 'void' ? ' ' + t.without : out === 'never' ? ' ' + t.noReturn : '');
+  details.push(row(t.returns, result));
+  if (p.wait && p.result !== p.returned) details.push(row(t.after, type(p.returned)));
+  if (p.error) {
+    details.push(row(t.ok, type(p.ok)));
+    details.push(row(t.errors, type(p.error)));
+  }
+  parts.push('<dl class="api-types">' + details.join('') + '</dl>');
+  const imported = importFor(m, item, v);
+  const code = [imported, p.code].filter(Boolean).join('\n\n');
+  const check = checked ? '<span class="passed" title="' + escape(probe.target) + '">' + t.checked + '</span>' : '';
+  if (call.native || call.unsafe) parts.push('<p class="call-note">' + (call.native ? t.callbackNote : t.rawNote) + '</p>');
+  parts.push(codeBlock(code, locale, call.native ? t.callback : t.usage, check));
+  const hints = [p.wait && t.async, p.error && t.propagate].filter(Boolean);
+  if (hints.length) parts.push('<p class="api-origin">' + hints.join(' ') + '</p>');
+  if (!checked) parts.push('<p class="warning">' + t.retry + '</p>');
+  const full = checked && !call.native && typedSample(probe);
+  if (full && (p.inputs.length || p.wait || p.error || parameters.length)) {
+    parts.push('<details class="typed"><summary>' + t.full + '</summary>' + codeBlock(full, locale, t.full) + '</details>');
+  }
+  if (sample) {
+    const href = sourceUrl(catalog.revision, sample.file, sample.line);
+    parts.push(codeBlock(sample.code, locale, t.fromTest, '<a href="' + href + '">' + t.context + ' ↗</a>'));
+  }
+  if (v.doc && v.doc.trim() !== note.en) {
+    parts.push('<details class="source-note"><summary>' + t.source + '</summary><p class="api-doc" lang="en">' + inline(v.doc) + '</p></details>');
+  }
+  return parts.join('');
+}

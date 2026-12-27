@@ -1,0 +1,25 @@
+import { openSqlitePushStore, SqlitePushStoreOptions } from "std/notifications/push/backend/sqlite";
+import { PushMessage, PushProviderKind } from "std/notifications/push/core";
+import { expect } from "std/testing";
+
+test "observe the same outbox through two handles" {
+    const options = new SqlitePushStoreOptions {};
+    const store = openSqlitePushStore(":memory:", &options)?;
+    defer { const _ = store.close(); }
+
+    const outbox = store.outbox();
+    const message = new PushMessage {
+        messageId: "comment-3",
+        installationId: "phone",
+        provider: PushProviderKind.Apns,
+        payload: "{}",
+        collapseId: null,
+        expiresAtMillis: null
+    };
+
+    const saved = outbox.enqueue(&message, 50)?;
+    expect(saved.queued).toBeTrue();
+    expect(store.pendingCount()).toBe(1);
+    expect(store.outbox().delivered("comment-3", "phone")?).toBeTrue();
+    expect(outbox.pendingCount()).toBe(0);
+}

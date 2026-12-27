@@ -1,0 +1,40 @@
+import {
+    ZipArchive,
+    ZipCompressionMethod,
+    ZipEntry,
+    ZipError,
+    ZipWriteEntry,
+    ZipWriter,
+    defaultLimits,
+    defaultWriteOptions
+} from "std/archive/zip";
+import { expect, fail } from "std/testing";
+
+fn checkEntry(): Result<null, ZipError> {
+    const limits = defaultLimits();
+    let writer = ZipWriter.make(defaultWriteOptions(), limits)?;
+    const file = new ZipWriteEntry {
+        name: "images/logo.bin",
+        data: [u8(1), u8(2)],
+        method: ZipCompressionMethod.Stored
+    };
+    writer.add(file)?;
+    expect(writer.add(file)).toBeErr();
+    const bytes = writer.build()?;
+    const archive = ZipArchive.parse(bytes, limits)?;
+    expect(archive.entryCount()).toBe(1);
+    match archive.entryByName("images/logo.bin") {
+        entry: ZipEntry => {
+            expect(archive.readEntry(entry)?).toEqual([u8(1), u8(2)]);
+        },
+        null => { fail("missing logo"); }
+    }
+    return Ok(null);
+}
+
+test "look up one ZIP member in memory" {
+    match checkEntry() {
+        Ok(_) => {},
+        Err(error) => { fail(error.message); }
+    }
+}

@@ -1,0 +1,34 @@
+import {
+    LlamaCancellation,
+    LlamaError,
+    LlamaGenerateOptions,
+    LlamaGenerateResult,
+    LlamaModel,
+    defaultContextOptions,
+    defaultTokenizeOptions
+} from "std/ml/llama";
+
+export fn complete(
+    path: &string,
+    prompt: &string,
+    cancel: &LlamaCancellation
+): Result<LlamaGenerateResult, LlamaError> {
+    const model = LlamaModel.load(path)?;
+    defer {
+        const _ = model.close();
+    }
+
+    const tokens = model.tokenize(prompt, defaultTokenizeOptions())?;
+    const context = model.createContext(defaultContextOptions())?;
+    defer {
+        const _ = context.close();
+    }
+
+    const options = new LlamaGenerateOptions { maxTokens: 32 };
+    const generation = context.beginGeneration(&tokens, &options)?;
+    defer {
+        const _ = generation.close();
+    }
+
+    return generation.generate(cancel);
+}

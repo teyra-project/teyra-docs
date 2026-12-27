@@ -1,0 +1,10 @@
+
+import { expect } from "std/testing";
+import { environment } from "std/platform";
+
+test "check the exact Node return type" {
+    const compiler = environment("TEYRA_EXAMPLE_COMPILER")? ?? "";
+    const value = i64(9007199254740993);
+    expect(echoId(&compiler, value, true)?).toBe(value);
+    expect(echoId(&compiler, value, false)).toBeErr();
+}

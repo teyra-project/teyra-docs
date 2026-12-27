@@ -1,0 +1,18 @@
+import { mean, median, quantile, StatsError, varianceSample } from "std/math/stats";
+import { expect, fail } from "std/testing";
+
+fn checkLatency(samples: &float[]): Result<null, StatsError> {
+    expect(median(samples)?).toBe(10.0);
+    expect(mean(samples)?).toBe(32.0);
+    expect(quantile(samples, 0.75)?).toBe(32.5);
+    expect(varianceSample([8.0])).toBeErr();
+    return Ok(null);
+}
+
+test "one slow request changes the mean more than the median" {
+    const latencyMs = [8.0, 10.0, 10.0, 100.0];
+    match checkLatency(latencyMs) {
+        Ok(_) => {},
+        Err(error) => { fail(error.message); }
+    }
+}

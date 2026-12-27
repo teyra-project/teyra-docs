@@ -1,0 +1,25 @@
+import { parse } from "std/json";
+import { read, share, write } from "std/memory";
+import {
+    PushNotificationOpen, PushProviderKind, onPushNotificationOpen, publishPushNotificationOpen
+} from "std/notifications/push/core";
+import { expect } from "std/testing";
+
+test "route a cold-start notification exactly once" {
+    const route = share("");
+    const data = parse("{\"screen\":\"inbox\"}")?;
+    onPushNotificationOpen(null);
+    defer { onPushNotificationOpen(null); }
+
+    expect(publishPushNotificationOpen(PushProviderKind.Fcm, "letter-1", &data)).toBeTrue();
+
+    onPushNotificationOpen((open: &PushNotificationOpen): void => {
+        const target = open.data.textOr("screen", "");
+        if target == "inbox" {
+            write(route, current => { current = "inbox"; });
+        }
+    });
+
+    expect(read(route, current => current)).toBe("inbox");
+    expect(publishPushNotificationOpen(PushProviderKind.Fcm, "letter-1", &data)).toBeFalse();
+}

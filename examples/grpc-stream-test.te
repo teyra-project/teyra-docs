@@ -1,0 +1,42 @@
+import { encodeMessage } from "std/grpc/message_envelope";
+import {
+    GrpcMessageStreamError, GrpcMessageStreamLimits, GrpcStreamMessage, makeGrpcMessageDecoder,
+} from "std/grpc/message_stream";
+import { clone } from "std/memory";
+import { expect } from "std/testing";
+
+fn must<T>(result: Result<T, GrpcMessageStreamError>): T => match result {
+    Ok(value) => value,
+    Err(_) => panic("invalid gRPC stream"),
+};
+
+fn payload(value: GrpcStreamMessage | null): u8[] => match value {
+    message: GrpcStreamMessage => clone(&message.payload),
+    null => panic("missing message"),
+};
+
+test "one queue slot can decode two messages without dropping the second" {
+    const limits = new GrpcMessageStreamLimits { maxQueuedMessages: 1 };
+    const decoder = must(makeGrpcMessageDecoder(&limits));
+    const first = encodeMessage([u8(42)])?;
+    const second = encodeMessage([u8(7), u8(9)])?;
+    let frame: u8[] = [];
+    for (let i = 0; i < first.length; i += 1) {
+        frame.push(first[i]);
+    }
+    for (let i = 0; i < second.length; i += 1) {
+        frame.push(second[i]);
+    }
+
+    expect(must(decoder.feed(&frame))).toBeFalse();
+    expect(decoder.bufferedWireBytes()).toBe(0);
+    const offset = must(decoder.feedSome(&frame));
+    expect(offset).toBe(first.length);
+    expect(payload(must(decoder.next()))).toEqual([u8(42)]);
+
+    expect(must(decoder.feedSomeAt(&frame, offset))).toBe(second.length);
+    const _ = must(decoder.finish());
+    expect(payload(must(decoder.next()))).toEqual([u8(7), u8(9)]);
+    expect(decoder.messageCount()).toBe(2);
+    expect(decoder.bufferedWireBytes()).toBe(0);
+}

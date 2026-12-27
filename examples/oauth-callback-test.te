@@ -1,0 +1,38 @@
+import {
+    OAuth2AuthorizationRequest, OAuth2Error, OAuth2ErrorKind,
+    authorizationUrl, createPkce, parseAuthorizationRedirect,
+    stateFromBytes, validateAuthorizationResponse, validateRedirectUri,
+} from "std/auth/oauth2";
+import { bytes } from "std/crypto/random";
+import { expect } from "std/testing";
+
+fn must<T>(result: Result<T, OAuth2Error>): T => match result {
+    Ok(value) => value,
+    Err(error) => panic(error.rule),
+};
+
+test "only accept the callback for the pending authorization" {
+    const state = must(stateFromBytes(bytes(24)?));
+    const pkce = must(createPkce(bytes(32)?));
+    const request = new OAuth2AuthorizationRequest {
+        endpoint: "https://id.example.com/authorize",
+        clientId: "notes",
+        redirectUri: "https://notes.example.com/sign-in",
+        scopes: ["openid"],
+        state: state,
+        pkce: pkce,
+    };
+    must(validateRedirectUri("https://notes.example.com/sign-in", &request.redirectUri));
+    const url = must(authorizationUrl(&request));
+    expect(url.includes("code_challenge_method=S256")).toBeTrue();
+    expect(url.includes("code_verifier=")).toBeFalse();
+
+    const redirect = request.redirectUri + "?code=demo&iss=https%3A%2F%2Fid.example.com&state=" + request.state;
+    const reply = must(parseAuthorizationRedirect(&redirect));
+    const issuer = "https://id.example.com";
+    expect(must(validateAuthorizationResponse(&reply, &request.state, issuer))).toBe("demo");
+    match validateAuthorizationResponse(&reply, "different-attempt", issuer) {
+        Err(error) => expect(error.kind).toBe(OAuth2ErrorKind.StateMismatch),
+        Ok(_) => panic("unexpected authorization"),
+    }
+}

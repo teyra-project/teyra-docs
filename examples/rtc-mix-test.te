@@ -1,0 +1,27 @@
+import { expect } from "std/testing";
+import { RtcMcuMixer, RtcMcuLimits, RtcWavRecording } from "std/webrtc/server/mcu";
+
+test "two mono tracks mix into one PCM block" {
+    const limits = new RtcMcuLimits {
+        maxParticipants: 2,
+        frameSamples: 2,
+        channels: 1,
+        maxFrameBytes: 4
+    };
+    let mixer = RtcMcuMixer.make(&limits, u32(0))?;
+    const host = mixer.join("host")?;
+    const guest = mixer.join("guest")?;
+    mixer.setGain("guest", guest.generation, 128)?;
+    mixer.push("host", host.generation, u64(0), [100, 0, 200, 0])?;
+    mixer.push("guest", guest.generation, u64(0), [20, 0, 40, 0])?;
+    const mixed = mixer.mix()?;
+    if mixed == null {
+        panic("expected audio");
+    }
+
+    expect(mixed.pcmS16Le).toBe([110, 0, 220, 0]);
+    let recorder = RtcWavRecording.make(48000, 1, 1024)?;
+    recorder.append(&mixed)?;
+    expect(recorder.finish()?.length).toBe(48);
+    expect(mixer.close()).toBe(2);
+}

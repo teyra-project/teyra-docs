@@ -1,0 +1,14 @@
+import { expect } from "std/testing";
+import { Theme, contrastPasses, rgb, standardContrastPolicy } from "std/ui/theme";
+
+test "reject a palette with invisible text" {
+    const white = rgb(255, 255, 255)?;
+    const ink = rgb(26, 28, 34)?;
+    const policy = standardContrastPolicy();
+    expect(contrastPasses(ink, white, policy.normalText)).toBeTrue();
+
+    const broken = new Theme { text: white, surface: white };
+    const report = broken.auditContrast(policy)?;
+    expect(report.passed()).toBeFalse();
+    expect(report.failedCount() > 0).toBeTrue();
+}

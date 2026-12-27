@@ -1,0 +1,26 @@
+import { MetricLabel, Metrics, MetricsError } from "std/observability/metrics";
+import { expect } from "std/testing";
+
+fn must<T>(result: Result<T, MetricsError>): T => match result {
+    Ok(value) => value,
+    Err(_) => panic("invalid metric"),
+};
+
+test "latency buckets include their upper bound" {
+    const registry = must(Metrics.makeDefault());
+    const latency = must(registry.histogram(
+        "latency_ms",
+        [MetricLabel.text("route", "/notes")],
+        [10.0, 100.0],
+    ));
+    must(latency.observe(10.0));
+    must(latency.observe(35.0));
+    must(latency.observe(120.0));
+
+    const buckets = latency.bucketCounts();
+    expect(buckets[0]).toBe(u64(1));
+    expect(buckets[1]).toBe(u64(2));
+    expect(latency.count()).toBe(u64(3));
+    expect(latency.sum()).toBe(165.0);
+    expect(registry.seriesCount()).toBe(1);
+}

@@ -1,0 +1,26 @@
+import { read, share, write } from "std/memory";
+import { expect } from "std/testing";
+import { Column, Node } from "std/ui";
+import { UIApplication, UIApplicationEvent } from "std/ui/application";
+
+fn page(): Node => <Column />;
+
+test "handlers run in registration order and only for their event" {
+    const log = share("");
+    let app = new UIApplication { title: "Reader", view: page };
+    app.on(UIApplicationEvent.Started, () => {
+        write(log, text => { text += "open "; });
+    });
+    app.on(UIApplicationEvent.Started, () => {
+        write(log, text => { text += "load "; });
+    });
+    app.on(UIApplicationEvent.Terminating, () => {
+        write(log, text => { text += "close"; });
+    });
+
+    app.lifecycle(UIApplicationEvent.Started);
+    app.lifecycle(UIApplicationEvent.WindowMounted);
+    expect(read(log, text => text)).toBe("open load ");
+    app.lifecycle(UIApplicationEvent.Terminating);
+    expect(read(log, text => text)).toBe("open load close");
+}

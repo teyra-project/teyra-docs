@@ -1,0 +1,34 @@
+import { expect } from "std/testing";
+import {
+    SignalEnvelope,
+    SignalKind,
+    SignalReceiverState,
+    acceptSignal,
+    decodeSignal,
+    encodeSignal
+} from "std/webrtc/signaling";
+
+fn candidate(sequence: int): SignalEnvelope => new SignalEnvelope {
+    version: 1,
+    sessionId: "call-7",
+    sequence: sequence,
+    issuedAtMs: 10,
+    expiresAtMs: 100,
+    kind: SignalKind.Candidate,
+    payload: "candidate:1 1 udp 2122260223 192.0.2.1 5000 typ host"
+};
+
+test "a repeated candidate advances the cursor exactly once per sequence" {
+    const start = SignalReceiverState.make("call-7");
+    const first = candidate(1);
+    const wire = encodeSignal(&first)?;
+    const decoded = decodeSignal(&wire, 11)?;
+    const delivery = acceptSignal(&start, &decoded, 11)?;
+    expect(delivery.deliver).toBeTrue();
+
+    const second = candidate(2);
+    const duplicate = acceptSignal(&delivery.state, &second, 12)?;
+    expect(duplicate.deliver).toBeFalse();
+    expect(duplicate.state.lastSequence).toBe(2);
+    expect(decodeSignal(&wire, 100)).toBeErr();
+}

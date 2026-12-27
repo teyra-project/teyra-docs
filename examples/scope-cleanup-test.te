@@ -1,0 +1,22 @@
+import { createScope } from "std/reactivity";
+import { share, read, write } from "std/memory";
+import { expect } from "std/testing";
+
+test "a session owns only the cleanup actions still registered" {
+    const session = createScope();
+    const active = share(2);
+
+    const detach = session.onCleanup(() => {
+        write(active, count => { count -= 1; });
+    });
+    session.onCleanup(() => {
+        write(active, count => { count -= 1; });
+    });
+
+    detach();
+    expect(read(active, n => n)).toBe(2);
+    session.dispose()?;
+    expect(read(active, n => n)).toBe(1);
+    session.dispose()?;
+    expect(read(active, n => n)).toBe(1);
+}

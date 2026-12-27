@@ -1,0 +1,140 @@
+
+[std/collections]
+len | Узнаёт длину строки или коллекции без обхода элементов. Для строки считает кодовые единицы UTF-16. | Gets a collection or string length without iterating. String length counts UTF-16 code units.
+push | Добавляет один элемент в конец массива. | Appends one element to the end of the array.
+pop | Извлекает последний элемент, уменьшая длину массива. У пустого массива возвращает `null`. | Removes and returns the last element, or `null` if the array is empty.
+shift | Извлекает первый элемент и сдвигает остальные к началу. Для пустого массива возвращает `null`. | Removes the first element and shifts the rest toward the front. Returns `null` on an empty array.
+at | Читает элемент с проверкой границ. Индекс `-1` указывает на последний элемент, недопустимый индекс даёт `BoundsError`. | Reads an element with bounds checking. Index `-1` means the last element. An invalid position produces `BoundsError`.
+pushMove | Переносит один элемент в конец массива. Используйте, когда исходное значение больше не нужно. | Moves an element to the end of the array when the original value is no longer needed.
+pushAll | Дописывает копии элементов другого массива, сохраняя его для дальнейшей работы. | Appends copies of another array’s elements while keeping the source available.
+pushAllMove | Переносит все элементы второго массива в конец первого и потребляет второй массив. | Appends all elements by moving them out of the second array, consuming it.
+reserve | Заранее выделяет место для нужного числа элементов. Длина массива остаётся прежней. | Reserves room for the requested number of elements without changing the array length.
+capacity | Показывает, сколько элементов помещается в текущем буфере до следующего расширения. | Reports how many elements fit in the current allocation before it must grow.
+clear | Удаляет все элементы из массива, чтобы заполнить его заново. | Removes every element so the array can be filled again.
+swap | Обменивает элементы по двум индексам, не переставляя остальные. | Exchanges the elements at two indices while leaving the others in place.
+move | Перемещает элемент на другую позицию, сдвигая промежуточные элементы. Оба индекса должны быть в пределах массива. | Moves an element to a different position, shifting intervening elements. Both indices must be in bounds.
+reverse | Переворачивает порядок элементов на месте. | Reverses the array in place.
+slice | Копирует диапазон в новый массив. Правая граница исключается, отрицательные границы отсчитываются от конца. | Copies a range into a new array. The end is exclusive and negative bounds count from the end.
+concat | Возвращает массив из двух последовательностей, сохраняя порядок элементов обеих. | Concatenates two arrays in order, preserving the order within each input.
+fill | Заполняет массив или выбранный диапазон одним значением. Индекс `end` в диапазон не входит. | Fills the array or a selected range with one value. The end index is exclusive.
+copyWithin | Копирует диапазон в другую позицию того же массива. Диапазоны могут пересекаться. | Copies a range to another position within the same array. The source and destination may overlap.
+splice | Вырезает элементы начиная со `start`, при необходимости вставляет замену и возвращает удалённые элементы. | Removes elements starting at `start`, optionally inserts replacements and returns the removed elements.
+replaceRange | Заменяет `count` элементов новой последовательностью. Возвращённые старые элементы можно сохранить для отмены. | Replaces `count` elements with a new sequence. The old elements are returned for uses such as undo.
+insert | Вставляет значение перед выбранной позицией, сдвигая хвост массива вправо. | Inserts a value at a position and shifts the following elements to the right.
+unshift | Добавляет элемент в начало массива, сдвигая прежний первый элемент на вторую позицию. | Prepends a value, moving the previous first element to the second position.
+includes | Проверяет присутствие значения. Можно задать позицию, с которой начнётся поиск. | Tests whether a value occurs in the array, optionally starting at a given position.
+indexOf | Ищет первое вхождение значения и возвращает его индекс либо `-1`. | Finds the first occurrence of a value and returns its index or `-1`.
+lastIndexOf | Ищет значение справа налево. Возвращает индекс найденного элемента либо `-1`. | Searches from right to left and returns the matching index or `-1`.
+toReversed | Возвращает элементы в обратном порядке. Подходит для цепочки преобразований. | Returns the elements in reverse order as a value for the next transformation.
+toSpliced | Возвращает массив после удаления или замены диапазона. Результат содержит оставшиеся и вставленные элементы. | Returns the resulting array after removing or replacing a range, including the retained and inserted elements.
+with | Возвращает массив с заменой одного элемента по индексу. Отрицательный индекс отсчитывается с конца. | Returns the array with one position replaced. A negative index counts from the end.
+sort | Стабильно сортирует массив на месте. Можно задать сравнение, возвращающее отрицательное число, ноль или положительное число. | Sorts in place, preserving the order of ties. A custom comparison returns a negative number, zero or a positive number.
+sortBy | Сортирует на месте по ключу или функции сравнения. При выборе ключа вычисляет его один раз для каждого элемента. | Sorts in place by a key selector or comparator. The key overload evaluates the selector once per element.
+toSorted | Возвращает отсортированный массив. Равные элементы сохраняют взаимный порядок. | Returns a sorted array, preserving the relative order of equal elements.
+toSortedBy | Возвращает массив, упорядоченный парным сравнением элементов. Подходит для составных критериев. | Returns an array ordered by a pairwise comparison, useful for multi-field ordering.
+trySort | Сортирует на месте с проверяемым сравнением. При первом `Err` останавливается и сохраняет исходный порядок. | Sorts in place with a fallible comparator. The first `Err` stops comparisons and leaves the original order intact.
+tryToSorted | Возвращает упорядоченный массив либо первую ошибку сравнения. | Returns the sorted array or the first comparison error.
+join | Собирает строки в одну, вставляя между ними разделитель. По умолчанию использует запятую. | Joins strings with a separator between adjacent items. The default separator is a comma.
+map | Строит новый массив из результатов преобразования каждого элемента в исходном порядке. | Builds a new array from the transformed elements in their original order.
+filter | Оставляет элементы, прошедшие проверку. Предикат вида `value is U` также сужает тип результата. | Keeps matching elements. A `value is U` predicate also narrows the result type.
+filterMap | За один проход преобразует элементы и отбрасывает результаты `null`. | Maps elements and drops `null` results in a single pass.
+partition | Делит массив на `matching` и `rest` по условию, сохраняя порядок внутри обеих групп. | Splits elements into `matching` and `rest` in a single pass, preserving order in each group.
+reduce | Слева направо сводит элементы к одному значению. Для пустого массива возвращает `initial`. | Folds elements from left to right into a single value. An empty array yields `initial`.
+reduceRight | Сворачивает массив от последнего элемента к первому, начиная с `initial`. | Folds the array from last to first, starting with `initial`.
+forEach | Вызывает функцию для каждого элемента по порядку, например для записи строк в поток. | Runs a callback for each element in order, for example to write rows to a stream.
+some | Проверяет, подходит ли хотя бы один элемент. Завершает обход при первом совпадении. | Tests whether any element matches and stops at the first match.
+every | Проверяет все элементы до первого несовпадения. Для пустого массива возвращает `true`. | Tests all elements until the first mismatch. Returns `true` for an empty array.
+find | Находит первый подходящий элемент или возвращает `null`. Предикат может уточнить тип найденного значения. | Finds the first matching element or returns `null`. A type predicate can narrow the result.
+findIndex | Возвращает индекс первого элемента, для которого выполнено условие, либо `-1`. | Returns the index of the first matching element or `-1`.
+findLast | Идёт от конца массива до первого совпадения. Возвращает найденный элемент либо `null`. | Searches backward for a match and returns the element or `null`.
+findLastIndex | Возвращает последний индекс, подходящий под условие, либо `-1`. | Returns the last matching index or `-1`.
+flat | Собирает элементы вложенных массивов в один массив, снимая один уровень вложенности. | Flattens one level of nested arrays into a single array.
+flatMap | Преобразует каждый элемент в массив и соединяет полученные массивы по порядку. | Maps each element to an array and concatenates the results in order.
+uniqueBy | Удаляет дубликаты по ключу, сохраняя первое появление каждого ключа. | Keeps the first occurrence of each key and discards later duplicates.
+mergeBy | Объединяет две страницы без повторов по ключу. Первое вхождение выигрывает даже внутри одной страницы. | Merges two pages by key. The first occurrence wins, including duplicates within either page.
+associateBy keyBy indexBy | Строит индекс по вычисленному ключу. Для повторного ключа сохраняет последнее значение на позиции первого вхождения. | Indexes elements by a computed key. Repeated keys keep the last value at the first insertion position.
+groupBy | Собирает в `Map` массивы элементов с одинаковым ключом в порядке их появления. | Groups elements into a `Map` of arrays, preserving encounter order within each group.
+minBy | Возвращает первый элемент с наименьшим ключом или `null`, если массив пуст. | Returns the first element with the minimum key or `null` on empty input.
+maxBy | Возвращает первый элемент с наибольшим ключом или `null`, если массив пуст. | Returns the first element with the maximum key or `null` on empty input.
+keys | Создаёт итератор индексов от нуля до длины массива на момент вызова. | Iterates over indices from zero up to the array length recorded at creation.
+values | Создаёт итератор по снимку элементов. Поздние изменения массива не меняют этот обход. | Iterates over a snapshot of the elements, independent of subsequent array edits.
+entries | Перебирает снимок массива парами из индекса и значения. | Iterates over a snapshot as index and value pairs.
+
+[std/iterators]
+map | Лениво преобразует каждый запрошенный элемент. Промежуточный массив для всего потока не нужен. | Transforms each item on demand without building an array for the stream.
+filter | При каждом запросе пропускает элементы до первого совпадения с условием. | Skips items until the next one that matches the predicate is requested.
+filterMap | Лениво преобразует значения и пропускает результаты `null`. Подходит для разбора потока с пропусками. | Lazily transforms items and skips `null` results, useful when parsing a sparse stream.
+flatMap | Выдаёт элементы массивов, полученных от функции, как единую последовательность. | Yields items from the arrays returned by a callback as a single sequence.
+take | Ограничивает поток первыми `count` значениями. Полезно, когда источник может быть бесконечным. | Limits the stream to its first `count` values, useful for a potentially infinite source.
+drop | Пропускает первые `count` значений и выдаёт оставшиеся. | Skips the first `count` values and yields the remaining items.
+enumerate | Добавляет к каждому элементу его порядковый номер с нуля. | Pairs each item with its zero-based position.
+zip | Попарно объединяет два итератора. Останавливается, когда один из источников исчерпан. | Pairs two iterators element by element, stopping at the shorter input.
+chunks | Делит поток на непересекающиеся массивы положительного размера `size`. Последний может оказаться короче. | Splits the stream into disjoint arrays of positive size `size`. The last chunk may be shorter.
+windows | Выдаёт только полные окна длины `size` со сдвигом на один элемент. Размер должен быть положительным. | Yields complete sliding windows of positive size `size`, advancing by one item each time.
+peekable | Добавляет возможность просмотреть следующий элемент, сохранив его для `next`. | Adds one-item lookahead and keeps the inspected item for `next`.
+collect | Собирает оставшиеся значения итератора в массив. Используйте в конце цепочки ленивых операций. | Collects the remaining values into an array at the end of a lazy pipeline.
+fold | Потребляет итератор и обновляет накопитель на каждом шаге, начиная с `initial`. | Consumes the iterator and updates an accumulator on each step, starting with `initial`.
+tryFold | Сводит поток к одному значению до исчерпания источника или первой ошибки. | Reduces a stream to one value, stopping at exhaustion or the first error.
+find | Возвращает первый подходящий элемент в оставшейся последовательности либо `null`. | Returns the first match in the remaining stream or `null`.
+position | Считает от текущего положения до первого совпадения. При отсутствии совпадений возвращает `-1`. | Returns the first matching index relative to the current position, or `-1` for no match.
+any | Возвращает `true` при первом совпадении, не читая остаток потока. | Returns `true` at the first match without pulling the remaining items.
+all | Возвращает `false` при первом нарушении условия. Для пустого потока условие выполнено. | Returns `false` on the first mismatch. An empty stream passes.
+count | Исчерпывает итератор, чтобы подсчитать оставшиеся элементы без создания массива. | Exhausts the iterator to count remaining items without collecting them.
+minByKey | За один проход находит первый элемент с наименьшим ключом. Пустой поток даёт `null`. | Finds the first item with the minimum key in one pass, or `null` on empty input.
+maxByKey | За один проход находит первый элемент с наибольшим ключом. Пустой поток даёт `null`. | Finds the first item with the maximum key in one pass, or `null` on empty input.
+Iterator.next | Сдвигает итератор на один шаг. `Iteration.Item(null)` можно отличить от завершения `Iteration.Done`. | Advances one step. `Iteration.Item(null)` is distinct from `Iteration.Done`.
+MapIterator.next | Запрашивает один исходный элемент и возвращает результат преобразования. | Pulls one source item and yields its transformed value.
+FilterIterator.next | Ищет следующее значение, которое пропустит фильтр. | Pulls until an item passes the predicate or the source ends.
+FilterMapIterator.next | Пропускает пустые результаты и выдаёт следующее преобразованное значение. | Skips absent results and yields the next present transformed value.
+FlatMapIterator.next | Берёт следующий элемент текущего массива, переходя к новому массиву по мере необходимости. | Takes the next item from the current array, fetching another array when needed.
+TakeIterator.next | Выдаёт очередной элемент, пока не достигнут предел количества. | Pulls the next item until the configured limit has been reached.
+DropIterator.next | При первом вызове пропускает заданный префикс и далее выдаёт по одному значению. | Skips the prefix on the first call and yields one remaining value at a time.
+EnumerateIterator.next | Возвращает следующую пару из счётчика и элемента. | Returns the next pair of index and item.
+ZipIterator.next | Берёт по одному элементу из каждого источника для следующей пары. | Pulls one item from each source to form the next pair.
+ChunkIterator.next | Собирает очередную порцию в отдельный массив, включая неполную последнюю порцию. | Collects the next chunk as an owned array, including a short final chunk.
+WindowIterator.next | Сдвигает окно и выдаёт массив, только если удалось заполнить его целиком. | Advances the window and yields an array only if it is full.
+PeekableIterator.next | Возвращает отложенное при просмотре значение или запрашивает следующее у источника. | Consumes the buffered lookahead item or pulls the next one from the source.
+PeekableIterator.peek | Показывает следующий элемент без его потребления. При типе с `null` для точной проверки конца используйте `next`. | Inspects the next item without consuming it. Use `next` to distinguish a nullable item from end of input.
+
+[std/collections/iteration]
+IndexIterator.next | Продвигает счётчик и выдаёт следующий индекс до границы, зафиксированной при создании. | Advances through indices up to the limit captured when the iterator was created.
+EntryIterator.next | Выдаёт индекс и копию элемента из снимка. Позиция сдвигается на один шаг. | Returns the index and a copy of the snapshot element, advancing by one.
+ArrayIterator.next | Возвращает очередной элемент снимка. `Item(null)` отличается от конца обхода `Done`. | Reads the next snapshot element. `Item(null)` is distinct from the end marker `Done`.
+*.collect | Потребляет {owner} и собирает в массив оставшуюся часть последовательности, пропуская уже выданные элементы. | Consumes {owner} and builds an array of the remaining sequence, skipping elements already yielded.
+
+[std/maps]
+Map.make | Создаёт пустой словарь с сохранением порядка вставки. Начальное значение для хеширования выбирается при первой записи. | Creates an empty insertion-ordered map. The hash seed is chosen on first insertion.
+Set.make | Создаёт множество для удаления повторов с сохранением порядка появления элементов. | Creates a set that deduplicates values in order of first appearance.
+*.makeSeeded | Задаёт начальное значение хеширования при создании {owner}, например для воспроизводимого теста. | Creates {owner} with an explicit hash seed, useful for repeatable tests.
+*.makeBy | Задаёт правила хеширования и сравнения для {owner}. Равным по `equal` значениям нужен одинаковый хеш. | Supplies custom hashing and equality for {owner}. Values considered equal must produce the same hash.
+*.size | Считает текущие элементы {owner}, исключая удалённые записи и свободные ячейки. | Counts live entries in {owner}, excluding deleted entries and spare capacity.
+Map.capacity | Возвращает число корзин таблицы. Рост может начаться до заполнения всех корзин. | Reports the number of hash buckets. The table can grow before every bucket is occupied.
+*.reserve | Готовит {owner} к указанному общему числу элементов. Отрицательный размер вызывает `panic`. | Prepares {owner} for the requested total entry count. A negative size triggers `panic`.
+Map.has | Проверяет наличие ключа. Полезно, когда сохранённым значением тоже может быть `null`. | Checks key membership even when a stored value can itself be `null`.
+Set.has | Проверяет принадлежность значения множеству по его правилам равенства. | Tests membership using the set’s equality rule.
+Map.get | Возвращает копию значения или `null` при отсутствии ключа. Для правки на месте используйте `update`. | Returns a copy of the value or `null` for a missing key. Use `update` to edit in place.
+Map.set | Записывает пару или заменяет значение существующего ключа, сохраняя его место в порядке обхода. | Stores a pair or replaces an existing value without changing its iteration position.
+Map.setMove | Передаёт владение ключом и значением словарю. Подходит, когда обе переменные больше не нужны. | Transfers ownership of both key and value to the map when the caller is done with them.
+Map.insert | Записывает значение в любом случае. Возвращает `true` для нового ключа и `false` при замене. | Always writes the value. Returns `true` for a new key and `false` for a replacement.
+*.clear | Удаляет все записи {owner}, оставляя пустой контейнер с прежними правилами сравнения. | Removes all entries from {owner}, keeping the empty container and its equality policy.
+*.compact | Перестраивает {owner} после большого числа удалений, устраняя пустоты между оставшимися записями. | Rebuilds {owner} after many deletions to close gaps between surviving entries.
+Map.remove | Извлекает значение и убирает ключ. Пропущенный ключ даёт `null`. | Removes the key and returns its value, or `null` if the key was absent.
+Map.delete | Удаляет ключ и сообщает, была ли в словаре такая запись. | Deletes a key and reports whether an entry was present.
+Map.keys | Создаёт массив ключей в порядке вставки, например для обхода с последующим удалением. | Takes an insertion-ordered snapshot of keys, useful when an iteration will delete entries.
+Map.values | Копирует значения в порядке ключей, сохраняя повторы. | Copies the values in key insertion order, retaining duplicates.
+Map.entries | Собирает пары ключ–значение в массив в порядке добавления ключей. | Collects key–value pairs into an array in key insertion order.
+Map.forEach | Передаёт обработчику сначала значение, затем ключ по ссылке. Обходит словарь без создания массива пар. | Passes the value first and the key second by reference, avoiding an intermediate array of pairs.
+Map.update | Даёт обработчику изменяемую ссылку на найденное значение. При отсутствии ключа пропускает вызов и возвращает `false`. | Lets the callback edit an existing value in place. A missing key skips the callback and returns `false`.
+Map.iterator | Создаёт итератор снимка пар. Последующие изменения словаря не меняют этот снимок. | Iterates a snapshot of the pairs, isolated from later map changes.
+Set.add | Добавляет значение один раз и возвращает `true`, если множество выросло. | Adds a value once and reports whether the set grew.
+Set.addMove | Потребляет значение при добавлении, в том числе при совпадении с существующим элементом. | Consumes the supplied value when inserting it, including when it matches an existing element.
+Set.delete | Удаляет элемент по значению и сообщает, был ли он в множестве. | Removes a value and reports whether it was in the set.
+Set.values | Возвращает массив уникальных элементов в порядке вставки. | Returns the distinct elements in insertion order.
+Set.union | Строит множество всех элементов двух множеств без повторов. | Builds a set containing every element from either input once.
+Set.intersection | Оставляет в новом множестве общие элементы обоих входов. | Builds a new set containing the elements shared by both inputs.
+Set.difference | Выбирает элементы текущего множества, которых нет в `other`. | Selects values from this set that are absent from `other`.
+Set.symmetricDifference | Выбирает элементы, присутствующие ровно в одном из двух множеств. | Selects values that occur in exactly one of the two sets.
+Set.isSubsetOf | Проверяет, входит ли каждый элемент текущего множества в `other`. | Checks whether every member of this set belongs to `other`.
+Set.isSupersetOf | Проверяет, содержит ли текущее множество все элементы `other`. | Checks whether this set includes every member of `other`.
+Set.isDisjointFrom | Проверяет, что у множеств нет общих элементов, без построения пересечения. | Tests for a lack of common elements without building the intersection.
+Set.iterator | Создаёт итератор независимого снимка значений множества. | Creates an iterator over an independent snapshot of the set’s values.

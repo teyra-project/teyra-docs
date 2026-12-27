@@ -1,0 +1,24 @@
+import { clone } from "std/memory";
+import { Pool, PoolError } from "std/mem/pool";
+import { expect, fail } from "std/testing";
+
+fn reuseSlot(): Result<null, PoolError> {
+    const entries = Pool<string>.make(1)?;
+    const first = entries.acquire("alpha")?;
+    expect(entries.acquire("beta")).toBeErr();
+    expect(entries.release(clone(first))?).toBe("alpha");
+
+    const second = entries.acquire("beta")?;
+    expect(second.slot()).toBe(first.slot());
+    expect(entries.get(first)).toBeErr();
+    expect(entries.release(second)?).toBe("beta");
+    expect(entries.available()).toBe(1);
+    return Ok(null);
+}
+
+test "an old pool handle cannot read a recycled entry" {
+    match reuseSlot() {
+        Ok(_) => {},
+        Err(error) => { fail(error.rule); }
+    }
+}

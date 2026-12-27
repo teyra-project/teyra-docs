@@ -1,0 +1,21 @@
+import { audioRoute, audioSession, AudioSessionAction } from "std/media/audio/session";
+import { expect } from "std/testing";
+
+test "switch headphones while an audio queue is live" {
+    const speakers = audioRoute(1, "Speakers", 2, "Mic", 48000, 2)?;
+    let session = audioSession(&speakers, 480)?;
+    const half = session.observeQueue(240 * 2 * 4, false, false)?;
+    expect(half.writableFrames).toBe(240);
+    expect(session.writable(240)?).toBeTrue();
+
+    const headset = audioRoute(3, "Headset", 2, "Mic", 44100, 2)?;
+    const event = session.observeRoute(&headset);
+    expect(event.action == AudioSessionAction.Reconfigure).toBeTrue();
+    expect(session.writable(1)?).toBeFalse();
+
+    const reset = session.reconfigure(44100, 2, 441)?;
+    expect(reset.writableFrames).toBe(441);
+    session.close()?;
+    const late = session.observeRoute(&speakers);
+    expect(late.action == AudioSessionAction.Closed).toBeTrue();
+}

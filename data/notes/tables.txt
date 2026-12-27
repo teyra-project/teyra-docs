@@ -1,0 +1,171 @@
+
+[std/data/csv]
+defaultLimits | Задаёт стандартный бюджет на ввод CSV, число записей, столбцов и размер полей. | Supplies default bounds for CSV input, record and column counts and field size.
+defaultOptions | Выбирает запятую, чтение без заголовка, допустимый BOM и окончание строк CRLF при записи. | Selects a comma delimiter, no header, optional BOM and CRLF on output.
+readerBytes | Проверяет входной UTF-8 и создаёт читатель CSV для последовательного разбора записей. | Validates UTF-8 bytes and creates a CSV reader for incremental record parsing.
+reader | Открывает CSV из строки. При `hasHeader` сразу забирает первую запись в заголовок. | Opens CSV text and consumes the first record as a header when `hasHeader` is enabled.
+readAll | Собирает все строки данных в массив. Для разбора по одной записи используйте `reader`. | Collects all data rows into an array. Use `reader` for one record at a time.
+CsvReader.next | Разбирает следующую запись с учётом кавычек и переносов строк. Конец данных обозначен `Ok(null)`. | Parses one record respecting quoted line breaks. End of input yields `Ok(null)`.
+CsvReader.header | Копирует сохранённую строку заголовка либо возвращает `null`, если она отсутствует. | Copies the saved header row or returns `null` if none was read.
+CsvReader.headerIndex | Находит первый столбец с точным именем. Если заголовок или имя отсутствует, возвращает `-1`. | Finds the first column with the exact name. A missing name or header gives `-1`.
+CsvReader.rowsRead | Считает прочитанные записи вместе с заголовком. Перенос внутри кавычек остаётся частью одной записи. | Counts consumed records including the header. A line break inside quotes stays within a single record.
+CsvRow.at | Читает поле по индексу с нуля. Пустое поле даёт пустую строку, отсутствующее — `null`. | Reads a zero-based field. An empty field gives an empty string and a missing field gives `null`.
+CsvRow.count | Возвращает фактическое число полей строки для сверки с заголовком. | Counts actual fields in a row so it can be checked against the header.
+writer | Создаёт накопитель CSV с выбранными разделителем, окончанием строк и ограничениями. | Starts a CSV writer with the selected delimiter, line endings and limits.
+CsvWriter.row | Добавляет строку, заключая поля с разделителями, кавычками или переводами строк в кавычки. | Appends a row, quoting fields containing delimiters, quotes or line breaks.
+CsvWriter.rowsWritten | Считает уже записанные строки CSV, включая заголовок, если вы записали его через `row`. | Counts CSV records already written, including any header supplied through `row`.
+CsvWriter.finish | Собирает накопленные строки в готовый текст CSV. | Assembles accumulated rows into CSV text.
+writeRow | Кодирует одну запись с экранированием полей и настроенным окончанием строки. | Encodes one record with field escaping and the configured line ending.
+writeRows | Превращает массив строк в CSV за один вызов. При необходимости поместите имена столбцов в первую строку. | Encodes a row array as CSV in one call. Include column names in the first row if needed.
+[std/data/dataframe]
+defaultLimits | Задаёт исходные ограничения таблицы, включая размер результата соединения. | Supplies initial table limits, including the size of a join result.
+intColumn | Создаёт именованный столбец знаковых 64-битных чисел, например объёмов продаж. | Creates a named column of signed 64-bit integers such as units sold.
+floatColumn | Строит числовой столбец с плавающей точкой. NaN и бесконечности отклоняются при создании. | Creates a floating-point column, rejecting NaN and infinities during construction.
+boolColumn | Создаёт логический столбец для отбора строк по признаку. | Creates a boolean column for selecting rows by a flag.
+stringColumn | Создаёт текстовый столбец для меток, ключей группировки или соединения. | Creates a text column for labels, grouping keys or joins.
+Column.kind | Возвращает вариант данных столбца для выбора типизированного доступа. | Identifies the column kind so you can choose a typed accessor.
+Column.length | Считает значения столбца для сверки длин перед созданием таблицы. | Counts column values for checking lengths before assembling a table.
+fromColumns | Создаёт таблицу из столбцов одинаковой длины и проверяет имена и лимиты. | Builds a table from equal-length columns while checking names and default limits.
+fromColumnsBounded | Проверяет столбцы по переданным ограничениям и закрепляет эти ограничения за таблицей. | Validates columns against explicit limits and carries those limits into the table.
+aggregation | Описывает операцию, входной столбец и имя результата для `groupBy`. Пустое имя входа у `Count` считает строки. | Specifies the operation, input and output name for `groupBy`. An empty input name with `Count` counts rows.
+DataFrame.rowCount | Возвращает число строк после текущей выборки или группировки. | Reports the number of rows in the current selection or aggregation.
+DataFrame.columnCount | Считает столбцы для перебора с помощью `columnAt`. | Counts columns for iteration with `columnAt`.
+DataFrame.limits | Копирует бюджет, применяемый к таблице и результатам операций над ней. | Copies the limits enforced on this table and its operation results.
+DataFrame.columnNames | Возвращает имена столбцов в текущем порядке, например для заголовка CSV. | Returns column names in table order, useful for a CSV header.
+DataFrame.column | Ищет столбец по имени. Отсутствующему столбцу соответствует `null`. | Finds a column by name, returning `null` when absent.
+DataFrame.columnAt | Извлекает столбец по индексу с проверкой границ таблицы. | Retrieves a column by index with a table bounds check.
+DataFrame.valueAt | Читает ячейку по строке и имени столбца как вариант `DataFrameValue` для обработки разных типов. | Reads a row and named column as a `DataFrameValue` variant for handling mixed column types.
+DataFrame.intAt | Проверяет координаты и читает ячейку целочисленного столбца как `i64`. | Checks the coordinates and reads a signed `i64` cell.
+DataFrame.floatAt | Возвращает значение ячейки вещественного столбца, сообщая ошибку несовместимого типа. | Returns a floating-point cell and reports a mismatched column type.
+DataFrame.boolAt | Читает логическое значение ячейки по номеру строки и имени столбца. | Reads a boolean cell by row number and column name.
+DataFrame.stringAt | Извлекает текстовую ячейку с проверкой типа столбца и индекса строки. | Retrieves a text cell after checking the column type and row index.
+DataFrame.select | Создаёт таблицу из перечисленных столбцов в запрошенном порядке. | Projects the listed columns into a new table in the requested order.
+DataFrame.filterRows DataFrame.filter | Оставляет строки, которым соответствует `true` в маске. Нужен один флаг на строку. | Keeps rows marked `true` in a mask with one flag per row.
+DataFrame.filterInt | Отбирает строки по сравнению целочисленного столбца со значением `i64`. | Selects rows by comparing an integer column to an `i64` value.
+DataFrame.filterFloat | Фильтрует строки по сравнению вещественного столбца с заданным числом. | Filters rows by comparing a floating-point column to the supplied number.
+DataFrame.filterString | Сравнивает значения текстового столбца с образцом по выбранной операции. | Selects rows by comparing a text column to a string using the chosen operator.
+DataFrame.filterBool | Оставляет строки с указанным значением логического признака. | Keeps rows where a boolean column equals the requested flag.
+DataFrame.sortBy DataFrame.sort | Устойчиво сортирует по одному столбцу. При равных значениях сохраняет прежний порядок строк. | Sorts by one column, preserving previous row order for ties.
+DataFrame.limit DataFrame.head | Берёт первые `count` строк или всю таблицу, если строк меньше. | Takes the first `count` rows or the whole table if it is shorter.
+DataFrame.tail | Берёт последние `count` строк с сохранением их порядка. | Takes up to `count` trailing rows in their original order.
+DataFrame.groupBy | Группирует строки по ключам в порядке первого появления и вычисляет суммы, количества или средние. | Groups rows by keys in first-seen order and computes sums, counts or means.
+DataFrame.join | Соединяет таблицы по равенству пары ключей. Повторы создают все сочетания совпавших строк в пределах `maxJoinPairs`. | Performs an inner equality join on two key columns. Duplicates produce every matching pair up to `maxJoinPairs`.
+
+[std/data/arrow]
+defaultLimits | Ограничивает построение и проверку массивов, полей, пакетов и уровней вложенности Arrow. | Supplies initial limits on Arrow arrays, fields, batches and nesting levels.
+validateSchema | Проверяет поля, метаданные и вложенные типы схемы в пределах выбранных лимитов. | Checks schema fields, metadata and nested types under the requested limits.
+validateArray | Проверяет длину, смещения, битовую карту действительных элементов и границы буферов массива. | Checks array length, offsets, validity bitmap and buffer bounds.
+validateBatch ArrowRecordBatch.validate | Сверяет столбцы пакета со схемой и заявленным числом строк. | Checks batch columns against the schema and declared row count.
+validateTable ArrowTable.validate | Проверяет пакеты таблицы на соответствие общей схеме и лимитам. | Validates table batches against their shared schema and resource limits.
+recordBatch | Собирает проверенный пакет из схемы и массивов одинаковой длины. | Constructs a validated record batch from a schema and equal-length arrays.
+table | Объединяет совместимые пакеты записей в таблицу с одной схемой. | Groups compatible record batches into a table with a common schema.
+nullArray | Создаёт массив пустых значений заданной длины с типом `Null`. | Constructs an array of the requested length containing only `Null` values.
+listArray | Описывает списки смещениями в дочернем массиве. Проверьте переданные буферы через `validateArray`. | Describes lists by offsets into a child array. Check the supplied buffers with `validateArray`.
+structArray | Собирает массив структур из полей, их дочерних массивов и общей карты присутствия. | Assembles a struct array from fields, child arrays and a parent validity bitmap.
+sliceArray | Выбирает диапазон, пересчитывает число пропусков и копирует буферы с новым логическим смещением. | Selects a range, recomputes its null count and copies buffers with an updated logical offset.
+ArrowType.name | Возвращает имя типа данных Arrow для описания столбца. | Reports the Arrow data type name for describing a column.
+ArrowType.bitWidth | Показывает число бит на простое значение. Для типов без фиксированной разрядности возвращает ноль. | Reports the bit width of a primitive value, or zero for types without a fixed bit width.
+ArrowType.sameAs | Сравнивает типы, включая поля вложенных списков и структур. | Compares data types including the fields of nested lists and structs.
+ArrowField.metadataValue | Ищет значение метаданных одного поля по ключу, например единицу измерения. | Looks up field-level metadata such as a measurement unit by key.
+ArrowField.sameAs | Сравнивает имя, тип, допуск пропусков и метаданные полей. | Compares field names, types, nullability and metadata.
+ArrowSchema.metadataValue | Возвращает значение метаданных всей схемы по ключу либо `null`. | Retrieves a schema-level metadata value by key or returns `null`.
+ArrowSchema.fieldIndex ArrowRecordBatch.columnIndex | Находит позицию столбца по имени. Отсутствующему имени соответствует `-1`. | Finds a column position by name, returning `-1` if absent.
+ArrowSchema.field | Извлекает описание именованного поля со сведениями о типе и допустимости пропусков. | Retrieves a named field with its type and nullability.
+ArrowSchema.sameAs | Сопоставляет метаданные и упорядоченные поля двух схем. | Compares schema metadata and the ordered fields of two schemas.
+ArrowArrayBuilder.make | Создаёт построитель плоского массива. Для вложенных типов есть `listArray` и `structArray`. | Starts a flat array builder. Use `listArray` and `structArray` for nested types.
+ArrowArrayBuilder.count | Считает добавленные позиции, включая пропуски. | Counts appended positions, including nulls.
+ArrowArrayBuilder.appendNull | Добавляет пропуск и обновляет битовую карту присутствия. | Appends a null slot and updates the validity bitmap.
+ArrowArrayBuilder.appendBoolean | Записывает логическое значение в битовый столбец. | Appends a boolean to a bit-packed column.
+ArrowArrayBuilder.appendInt | Записывает знаковое целое после проверки диапазона выбранной разрядности. | Appends a signed integer after checking the chosen width's range.
+ArrowArrayBuilder.appendUint | Проверяет вместимость выбранного беззнакового типа перед добавлением числа. | Checks the selected unsigned type's range before appending a number.
+ArrowArrayBuilder.appendFloat | Записывает число с точностью, выбранной типом столбца — 16, 32 или 64 бита. | Stores a floating-point value at the column's 16-, 32- or 64-bit precision.
+ArrowArrayBuilder.appendString | Кодирует строку в UTF-8 и сохраняет границу значения в таблице смещений. | Encodes a string as UTF-8 and records the value boundary in the offsets.
+ArrowArrayBuilder.appendBinary | Добавляет двоичное значение переменной длины и обновляет смещения байтов. | Appends a variable-length binary value and updates byte offsets.
+ArrowArrayBuilder.build | Получает массив с копиями заполненных буферов. Для столбца без пропусков карта присутствия может быть пустой. | Produces an array with copied buffers. A column without nulls may have an empty validity bitmap.
+ArrowArray.isNull | Проверяет наличие пропуска по логическому индексу с учётом смещения среза. | Tests a logical position for null, accounting for the slice offset.
+ArrowArray.booleanAt | Извлекает логический бит по индексу после проверки типа и наличия значения. | Reads a packed boolean bit after checking its type and presence.
+ArrowArray.intAt | Читает знаковый элемент с расширением до `i64`. Сначала проверьте возможный пропуск. | Reads a signed element widened to `i64`. Check for nulls first.
+ArrowArray.uintAt | Читает беззнаковое целое заданной разрядности как `u64`. | Reads an unsigned element of the declared width as `u64`.
+ArrowArray.floatAt | Преобразует элемент вещественного столбца в `float` для вычислений. | Converts the indexed floating-point element to `float` for arithmetic.
+ArrowArray.stringAt | Декодирует байтовый диапазон одного значения UTF-8 по смещениям. | Decodes one UTF-8 string using its byte offsets.
+ArrowArray.binaryAt | Копирует диапазон байтов соответствующей двоичной ячейки. | Copies the byte range of a single binary cell.
+ArrowArray.listAt | Возвращает срез дочернего массива, соответствующий одному элементу-списку. | Returns the child array slice that represents one list value.
+ArrowArray.structAt | Выбирает структуру на заданной позиции для доступа к её полям по индексу. | Selects a struct at the given row for indexed access to its fields.
+ArrowArray.valueAt | Читает значение произвольного типа как вариант `ArrowValue`, включая `Null`. | Reads any element as an `ArrowValue` variant, including `Null`.
+ArrowStructValue.count | Считает дочерние поля структуры. | Counts child fields of the struct.
+ArrowStructValue.child | Копирует целиком столбец выбранного дочернего поля. Для одной позиции используйте `value`. | Copies the complete child column for a field. Use `value` for the current row.
+ArrowStructValue.value | Извлекает значение выбранного поля в текущей строке структуры. | Retrieves the selected field's value at the current struct row.
+ArrowRecordBatch.column | Извлекает столбец пакета по индексу с проверкой границ. | Retrieves a batch column by index with a bounds check.
+ArrowRecordBatch.columnByName | Находит массив пакета по имени поля схемы или сообщает ошибку поиска. | Retrieves the batch array named by a schema field or reports a lookup failure.
+ArrowTable.rowCount | Суммирует количество строк во всех пакетах таблицы. | Sums the row counts of all batches in the table.
+ArrowTable.batch | Копирует пакет таблицы по проверенному индексу с нуля. | Copies a table batch at a checked zero-based index.
+schemaToJson | Сериализует имена, типы и метаданные схемы Arrow в JSON. | Serializes Arrow field names, types and schema metadata as JSON.
+schemaToJsonBounded | Проверяет схему и ограничивает размер её JSON-представления. | Checks the schema and caps its JSON representation.
+schemaFromJson | Восстанавливает схему Arrow из JSON-представления этого модуля. | Restores an Arrow schema from this module's JSON representation.
+schemaFromJsonBounded | Читает JSON-описание схемы с ограничениями на размер, поля и вложенность. | Reads a JSON schema description under size, field and depth limits.
+batchMetadata | Снимает схему, число строк и характеристики буферов столбцов для диагностики. | Collects schema, row count and column buffer information for diagnostics.
+batchMetadataBounded | Проверяет пакет в рамках бюджета и строит описание столбцов и числа пропусков. | Validates a batch under a budget and describes its columns and null counts.
+batchMetadataToJson | Превращает готовые метаданные пакета в JSON без передачи самих ячеек. | Encodes prepared batch metadata as JSON, omitting cell contents.
+batchToJson | Сохраняет только описание пакета и его буферов. Сами строки в JSON не входят. | Saves the batch layout and buffer metadata only. The JSON omits row values.
+batchToJsonBounded | Выводит метаданные пакета в JSON с проверкой лимитов для входа и результата. | Exports batch metadata as JSON while checking input and output limits.
+batchFromJson | Восстанавливает `ArrowBatchMetadata` из JSON. Для доступа к ячейкам нужны исходные массивы. | Restores `ArrowBatchMetadata` from JSON. Reading the cells requires the original arrays.
+batchFromJsonBounded | Проверяет и декодирует метаданные пакета с ограничениями на объём и сложность. | Validates and decodes batch metadata under size and complexity limits.
+
+[std/data/parquet]
+defaultLimits | Готовит ограничения на размер файла, строки, столбцы и порции данных Parquet. | Supplies initial Parquet file size, row, column and batch limits.
+defaultReaderOptions | Создаёт настройки чтения с исходными лимитами для изменения перед открытием файла. | Prepares reader options with default limits to adjust before opening a file.
+defaultWriterOptions | Создаёт настройки записи с защитой существующего файла от перезаписи. | Creates writer settings with overwriting disabled by default.
+providerAvailable | Проверяет доступность совместимой библиотеки DuckDB, от которой зависит модуль Parquet. | Checks for a compatible DuckDB library required by the Parquet module.
+providerVersion | Запрашивает версию используемой библиотеки DuckDB для диагностики среды. | Queries the loaded DuckDB version for runtime diagnostics.
+probeProvider | Проверяет интерфейс DuckDB по указанному пути и читает версию. Передавайте путь к доверенной библиотеке. | Checks the DuckDB interface at the supplied path and reads its version. Use a trusted library path.
+validateSchema | Проверяет поддерживаемые плоские типы столбцов, имена и ограничения схемы Parquet. | Checks supported flat column types, names and schema limits.
+ParquetType.name | Возвращает имя типа столбца Parquet для описания структуры файла. | Reports the Parquet column type name for describing the file layout.
+ParquetType.sameAs | Сопоставляет два типа, включая параметры десятичных чисел. | Compares two types including decimal parameters.
+ParquetType.decimal | Задаёт точность от 1 до 38 цифр и масштаб от нуля до точности. | Defines a decimal with 1 to 38 digits of precision and a scale from zero to that precision.
+ParquetField.sameAs | Сверяет имя, тип данных и допустимость пропуска для двух полей. | Compares two fields by name, data type and nullability.
+ParquetSchema.columnCount | Считает плоские столбцы в схеме до формирования пакета. | Counts flat schema columns before constructing a batch.
+ParquetSchema.fieldIndex | Ищет индекс столбца по точному имени и возвращает `-1` при отсутствии. | Finds a column index by exact name and returns `-1` on a miss.
+ParquetSchema.field | Возвращает описание поля по имени или `null`, если столбца нет. | Reads a field definition by name or returns `null` for a missing column.
+ParquetSchema.sameAs | Проверяет совпадение последовательностей полей перед передачей пакетов. | Compares ordered field definitions before exchanging batches.
+ParquetReader.open | Открывает файл и загружает данные в память с исходными лимитами. Порции затем читаются через `readBatch`. | Opens a file and materializes its data in memory under default limits for subsequent `readBatch` calls.
+ParquetReader.openWithLimits | Загружает файл Parquet с явным бюджетом на размер файла и объём данных. | Loads a Parquet file with explicit file and data budgets.
+ParquetReader.openWithOptions | Применяет параметры чтения перед загрузкой поддерживаемых столбцов в память. | Applies reader settings before loading supported columns into memory.
+ParquetReader.schema | Возвращает описание столбцов открытого набора для сопоставления с моделью приложения. | Retrieves the opened dataset's column definitions for matching to an application model.
+ParquetReader.rowCount | Сообщает общее число загруженных строк независимо от текущей позиции чтения. | Reports the total loaded row count independently of the current position.
+ParquetReader.columnCount | Показывает число столбцов в открытом наборе данных. | Reports how many columns the opened dataset contains.
+ParquetReader.remaining | Считает строки, которые ещё можно получить через `readBatch`. | Counts the rows still available through `readBatch`.
+ParquetReader.isOpen | Проверяет состояние читателя перед запросом следующей порции. | Checks whether the reader is open before requesting another batch.
+ParquetReader.readBatch | Выдаёт не более запрошенного числа оставшихся строк и сдвигает позицию в загруженных данных. | Returns up to the requested number of remaining rows and advances through the in-memory data.
+ParquetReader.close | Освобождает загруженные столбцы и сбрасывает позицию чтения. | Releases loaded columns and resets the cursor.
+ParquetWriter.create | Готовит запись по заданной схеме, отклоняя занятое имя файла. | Starts a writer for the given schema, rejecting an existing file.
+ParquetWriter.createWithOptions | Выбирает политику перезаписи и ограничения данных перед созданием сеанса записи. | Selects overwrite policy and data bounds when starting a writer session.
+ParquetWriter.writeBatch | Добавляет строки с проверкой столбцов в порядке схемы. Поле `index` само по себе их не переставляет. | Adds rows in schema column order. The `index` field alone does not reorder the columns.
+ParquetWriter.finish | Формирует файл, проверяет лимит его размера и закрывает сеанс при успехе. | Produces the file, checks its size limit and closes the session on success.
+ParquetWriter.isOpen | Проверяет, остался ли открытым сеанс записи. | Checks whether the writer session is still open.
+ParquetWriter.isFinished | Отличает успешный вызов `finish` от закрытия незавершённой записи. | Distinguishes successful `finish` from closing an unfinished writer.
+ParquetWriter.close | Освобождает ресурсы сеанса. Для получения готового файла сначала вызовите `finish`. | Releases session resources. Call `finish` first to produce the completed file.
+[std/data/avro]
+defaultLimits | Создаёт бюджет для разбора схемы Avro и обхода значений, включая глубину и размер. | Supplies the starting budget for Avro schema and value traversal, including depth and size.
+parseSchema | Читает схему Avro из JSON с поддержкой именованных типов и ссылок между ними. | Reads an Avro schema from JSON, including named types and references.
+parseSchemaBounded | Разбирает JSON-схему Avro с явными ограничениями на размер, глубину и объём работы. | Parses Avro schema JSON with explicit limits on size, depth and work.
+AvroSchema.namedType | Находит объявление по полному имени типа или возвращает `null`. | Looks up a type declaration by its full name or returns `null`.
+encode | Кодирует одно значение по схеме Avro в двоичном формате без файлового контейнера. | Encodes one value using Avro binary encoding without an object container file.
+encodeBounded | Кодирует значение по схеме с проверкой структуры и заданного бюджета выходных байтов. | Encodes a value under a schema with structural checks and an explicit output budget.
+decode | Читает одно двоичное значение по схеме записи и отклоняет лишние байты в конце. | Decodes one binary value with its writer schema and rejects trailing bytes.
+decodeBounded | Проверяет и декодирует двоичные данные Avro в рамках переданных лимитов. | Checks and decodes Avro binary data within explicit limits.
+checkEvolution | Проверяет, может ли схема чтения принять значения схемы записи, возвращая диагностику несовместимости. | Checks whether a reader schema can resolve values from the writer schema, reporting incompatibility.
+canRead | Быстро отвечает на вопрос о совместимости в направлении от `writer` к `reader`. Для причины ошибки есть `checkEvolution`. | Reports compatibility from `writer` to `reader` as a boolean. Use `checkEvolution` for diagnostics.
+AvroRecordValue.field | Возвращает значение поля по позиции в записи или `null` за её границами. | Retrieves the field at a record position or returns `null` outside its range.
+AvroValue.asBoolean | Извлекает логический вариант Avro с проверкой типа. | Checks and extracts an Avro boolean.
+AvroValue.asInt | Читает вариант Avro `int` для 32-битного целого. | Reads the Avro `int` variant for a 32-bit integer.
+AvroValue.asLong | Извлекает 64-битное целое из варианта Avro `long`. | Extracts a signed 64-bit number from the Avro `long` variant.
+AvroValue.asFloat | Читает значение варианта Avro одинарной точности. | Reads the single-precision Avro float variant.
+AvroValue.asDouble | Читает значение варианта Avro двойной точности. | Reads the double-precision Avro variant.
+AvroValue.asString | Извлекает строковое значение Avro для текстовой обработки. | Retrieves an Avro string for text processing.
+AvroValue.asBytes | Получает массив байтов переменной длины из варианта `bytes`. | Extracts a variable-length array from the `bytes` variant.
+AvroValue.asRecord | Предоставляет запись для чтения полей в порядке объявления в схеме. | Retrieves a record for field access in schema declaration order.
+AvroValue.asEnum | Возвращает числовой индекс символа перечисления в схеме. | Returns the enum symbol's numeric index in the schema.
+AvroValue.asArray | Извлекает последовательность значений Avro для обхода элементов. | Retrieves a sequence of Avro values for iteration.
+AvroValue.asMap | Читает набор пар строковых ключей и значений Avro. | Extracts text keys paired with their Avro values.
+AvroValue.asFixed | Извлекает байты значения `fixed`, размер которого задаёт схема. | Retrieves bytes from a `fixed` value whose size is specified by its schema.
+AvroValue.asUnion | Возвращает выбранную ветку объединения и связанное значение для дальнейшего разбора. | Retrieves the selected union branch and its value for further decoding.

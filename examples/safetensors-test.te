@@ -1,0 +1,37 @@
+import {
+    SafetensorsDType,
+    SafetensorsError,
+    SafetensorsTensor,
+    SafetensorsTensorInfo,
+    encodeSafetensors,
+    parseSafetensors
+} from "std/ml/safetensors";
+import { expect } from "std/testing";
+
+fn checked<T>(result: Result<T, SafetensorsError>): T => match result {
+    Ok(value) => value,
+    Err(error) => panic(error.message)
+};
+
+test "load one named tensor under a byte budget" {
+    const mask = new SafetensorsTensor {
+        name: "mask",
+        dtype: SafetensorsDType.U8,
+        shape: [2, 2],
+        data: [1, 0, 0, 1]
+    };
+    const bytes = checked(encodeSafetensors([mask], []));
+    const file = checked(parseSafetensors(&bytes));
+    const info = match file.tensor("mask") {
+        found: SafetensorsTensorInfo => found,
+        null => panic("missing mask")
+    };
+
+    expect(file.dataStart()).toBe(8 + file.headerBytes());
+    expect(checked(info.elementCount())).toBe(u64(4));
+    expect(checked(file.copyTensorBytes(&info, 4))).toEqual([1, 0, 0, 1]);
+    match file.copyTensorBytes(&info, 3) {
+        Err(error) => expect(error.rule.length > 0).toBe(true),
+        Ok(_) => panic("budget exceeded")
+    }
+}

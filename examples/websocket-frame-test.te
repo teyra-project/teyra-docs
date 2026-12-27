@@ -1,0 +1,25 @@
+import { EndpointRole, Frame, FrameDecoder, Opcode, encodeFrame } from "std/net/websocket";
+import { expect } from "std/testing";
+import { utf8 } from "std/text";
+
+test "a frame can arrive in two reads" {
+    const frame = new Frame {
+        fin: true,
+        opcode: Opcode.Text,
+        payload: utf8("Hi")?,
+    };
+    const bytes = encodeFrame(&frame, EndpointRole.Server, null)?;
+    let decoder = FrameDecoder.make(EndpointRole.Client, 64)?;
+    decoder.feed(bytes.slice(0, 1))?;
+    expect(decoder.next()? == null).toBeTrue();
+    expect(decoder.finish()).toBeErr();
+
+    decoder.feed(bytes.slice(1, bytes.length))?;
+    match decoder.next()? {
+        incoming: Frame => {
+            expect(incoming.payload).toEqual([u8(72), u8(105)]);
+        },
+        null => panic("Missing frame"),
+    }
+    decoder.finish()?;
+}

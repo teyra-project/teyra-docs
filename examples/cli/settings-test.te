@@ -1,0 +1,25 @@
+import { SchemaCliError, TypedCliOutcome } from "std/schema/cli";
+import { expect, fail } from "std/testing";
+import { Settings, commandLine } from "./settings";
+
+fn runChecks(): Result<null, SchemaCliError> {
+    const spec = commandLine()?;
+    expect(spec.parseJson<Settings>("{}")?.port).toBe(8080);
+    expect(spec.parseJson<Settings>("{\"extra\":1}")).toBeErr();
+    match spec.parseArgs<Settings>(["-p", "9000"])? {
+        TypedCliOutcome.Parsed(options) => { expect(options.port).toBe(9000); },
+        _ => { fail("expected parsed arguments"); }
+    }
+    match spec.parseArgs<Settings>(["--help"])? {
+        TypedCliOutcome.Help(text) => { expect(text.length > 0).toBeTrue(); },
+        _ => { fail("expected help"); }
+    }
+    return Ok(null);
+}
+
+test "one declaration feeds both CLI and JSON" {
+    match runChecks() {
+        Ok(_) => {},
+        Err(error) => { fail(error.message); }
+    }
+}

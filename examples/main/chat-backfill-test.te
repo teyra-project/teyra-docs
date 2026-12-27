@@ -1,0 +1,33 @@
+import { validChatText } from "std/chat/broker";
+import { SqliteChatLogOptions, openSqliteChatLog } from "std/chat/sqlite_log";
+import { TempOptions, createDirectory } from "std/fs/temp";
+import { join } from "std/path";
+import { expect } from "std/testing";
+
+test "a smaller replay page does not rewind the delivered cursor" {
+    const folder = createDirectory(new TempOptions { prefix: "chat-history-" })?;
+    defer { const _ = folder.cleanup(); }
+    const root = folder.path();
+    const options = new SqliteChatLogOptions {
+        path: join(&root, "chat.sqlite")?,
+        channel: "team",
+        consumer: "archive",
+    };
+
+    let log = openSqliteChatLog(&options)?;
+    expect(validChatText("💡", 4, false)).toBeTrue();
+    expect(validChatText("💡!", 4, false)).toBeFalse();
+    const _ = log.append("editor", "💡")?;
+    const last = log.append("editor", "next")?;
+    const batch = log.receive(2)?;
+    expect(batch.frames.length).toBe(2);
+    log.close();
+
+    let reopened = openSqliteChatLog(&options)?;
+    const retry = reopened.receive(1)?;
+    expect(retry.frames[0].seq).toBe(batch.frames[0].seq);
+    expect(reopened.pendingCount()?).toBe(2);
+    reopened.ack(last)?;
+    expect(reopened.pendingCount()?).toBe(0);
+    reopened.close();
+}

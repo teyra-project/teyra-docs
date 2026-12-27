@@ -1,0 +1,30 @@
+import { expect } from "std/testing";
+import { RtcEndpointLimits, RtcEndpointRole, RtcServerEndpoint } from "std/webrtc/server/endpoint";
+
+test "resume a partially processed queue" {
+    const limits = new RtcEndpointLimits {
+        maxPeers: 2, maxQueuedItems: 8, maxQueuedBytes: 1024, maxMessageBytes: 256
+    };
+    let server = RtcServerEndpoint.make(&limits)?;
+    const admission = server.admit("speaker", "meeting", RtcEndpointRole.Publisher)?;
+    const token = admission.peer.token;
+    const generation = admission.peer.generation;
+    server.enqueueData(token, generation, 1, [1])?;
+    server.enqueueData(token, generation, 1, [2])?;
+
+    const result = server.drainData(token, generation, 2, item => {
+        if item.payload[0] == 2 {
+            return Err("storage unavailable");
+        }
+
+        return Ok(true);
+    });
+    expect(result).toBeErr();
+    expect(server.stats().deliveredData).toBe(u64(1));
+    expect(server.stats().queuedData).toBe(1);
+
+    const retry = server.drainData(token, generation, 2, item => Ok(item.payload[0] == 2))?;
+    expect(retry.delivered).toBe(1);
+    expect(retry.remaining).toBe(0);
+    expect(server.close()).toBe(i64(0));
+}

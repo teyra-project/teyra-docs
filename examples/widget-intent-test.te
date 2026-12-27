@@ -1,0 +1,51 @@
+import { expect } from "std/testing";
+import {
+    ExtensionActionOutcome, IntentDefinition, IntentParameter, IntentParameterType,
+    IntentRequest, IntentValue
+} from "std/system/extensions";
+import { IntentDeliveryPort, intentHost } from "std/system/extensions/host";
+
+test "only the current widget can open a build" {
+    const definition = new IntentDefinition {
+        identifier: "build",
+        title: "Show build",
+        actionId: "open",
+        parameters: [
+            new IntentParameter {
+                name: "number",
+                kind: IntentParameterType.Integer,
+                required: true,
+                description: null
+            }
+        ]
+    };
+    const port = new IntentDeliveryPort {
+        deliver: (request, generation, cold) => Ok(u64(11))
+    };
+    const host = intentHost(&definition, port)?;
+    const tap = new IntentRequest {
+        intentId: "build",
+        source: "widget",
+        appGeneration: u64(3),
+        values: [
+            new IntentValue {
+                name: "number",
+                integer: 42,
+                text: null,
+                date: null,
+                uri: null,
+                boolean: null
+            }
+        ]
+    };
+
+    const old = host.accept(&tap, u64(4), false)?;
+    expect(old.outcome).toBe(ExtensionActionOutcome.Rejected);
+    expect(host.delivered()).toBe(0);
+    const accepted = host.accept(&tap, u64(3), true)?;
+    expect(accepted.outcome).toBe(ExtensionActionOutcome.ColdStart);
+    expect(accepted.token).toBe(u64(11));
+    const routes = host.consume(1)?;
+    expect(routes.length).toBe(1);
+    expect(host.close()).toBe(0);
+}

@@ -1,0 +1,33 @@
+import { expect } from "std/testing";
+import { JobLease, JobRequest, JobsError, JobsPolicy, openJobQueue } from "std/jobs";
+import { sqliteJobBackend } from "std/jobs/sqlite";
+
+fn clearCompleted(): Result<null, JobsError> {
+    const policy = new JobsPolicy {};
+    const backend = sqliteJobBackend(":memory:", policy)?;
+    const queue = openJobQueue(backend, policy, () => i64(0))?;
+    defer {
+        queue.close();
+    }
+
+    const job = queue.enqueue(new JobRequest { kind: "index" })?;
+    match queue.claim()? {
+        lease: JobLease => {
+            expect(lease.job.id).toBe(job.id);
+            queue.ack(lease)?;
+        },
+        null => panic("expected a job")
+    }
+
+    const waiting = queue.enqueue(new JobRequest { kind: "notify" })?;
+    expect(queue.prune(0, 10)?).toBe(1);
+    expect(queue.get(waiting.id)? != null).toBeTrue();
+    return Ok(null);
+}
+
+test "pruning at time zero keeps unclaimed work" {
+    match clearCompleted() {
+        Ok(_) => {},
+        Err(error) => panic(error.rule)
+    }
+}

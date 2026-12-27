@@ -1,0 +1,36 @@
+import { App, Response } from "std/app";
+import { OtelDeps, OtelHttp, OtelHttpConfig, OtelHttpError, OtelMemoryExporter } from "std/app_otel";
+import { encodeHex } from "std/encoding";
+import { HttpHeader, HttpRequest } from "std/http1_request";
+import { expect } from "std/testing";
+
+fn must<T>(result: Result<T, OtelHttpError>): T => match result {
+    Ok(value) => value,
+    Err(error) => panic(error.rule),
+};
+
+test "follow one trace through the request handler" {
+    const sink = must(OtelMemoryExporter.make(8));
+    const deps = OtelDeps.fixed(u64(100), "unit-test").withExporter(sink.exporter());
+    const telemetry = must(OtelHttp.make(new OtelHttpConfig {}, deps));
+    const app = App.make("notes")
+        .use(telemetry.plugin())
+        .get("/notes", _ctx => Response.text("ok"));
+
+    const parent = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01";
+    const response = app.dispatch(new HttpRequest {
+        method: "GET",
+        target: "/notes?page=2",
+        version: "HTTP/1.1",
+        headers: [new HttpHeader { name: "traceparent", value: parent }],
+        body: [],
+        keepAlive: false,
+    });
+
+    expect(response.status).toBe(200);
+    expect(sink.count()).toBe(1);
+    const span = sink.spans()[0];
+    expect(span.name).toBe("GET /notes");
+    expect(encodeHex(&span.traceId)).toBe("4bf92f3577b34da6a3ce929d0e0e4736");
+    expect(encodeHex(&span.parentSpanId)).toBe("00f067aa0ba902b7");
+}

@@ -1,0 +1,19 @@
+import { read, share, write } from "std/memory";
+import { HostEvent, HostPermissionBackend, HostPhase, sdkHost } from "std/system/host/mobile";
+import { expect } from "std/testing";
+
+test "termination cancels a camera prompt once" {
+    const host = sdkHost(HostPhase.Active);
+    const cancelled = share(u64(0));
+    const permissions = new HostPermissionBackend {
+        request: (feature, requestId, resolve) => Ok(null),
+        cancel: id => {
+            write(cancelled, last => { last = id; });
+        }
+    };
+    expect(host.promptPermission("camera", u64(17), &permissions)).toBeOk();
+    expect(host.snapshot().pendingPermissions).toBe(1);
+    expect(host.dispatch(HostEvent.Terminate)).toBeOk();
+    expect(read(cancelled, last => last)).toBe(u64(17));
+    expect(host.snapshot().pendingPermissions).toBe(0);
+}

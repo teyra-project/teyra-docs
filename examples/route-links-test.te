@@ -1,0 +1,24 @@
+import { parseLocation, parseQueryLocation, queryLocationUrl } from "std/router";
+import { Params } from "std/routing/params";
+import { compilePath } from "std/routing/pattern";
+import { expect, fail } from "std/testing";
+
+test "a typed part validates the input and preserves its spelling" {
+    const path = compilePath("/books/:id<uint>")?;
+    match path.parse("/books/42", true)? {
+        params: Params => {
+            expect(params.get("id") ?? "").toBe("42");
+            expect(path.build(params)?).toBe("/books/42");
+        },
+        null => { fail("route did not match"); }
+    }
+    expect(path.parse("/books/-1", true)? == null).toBeTrue();
+    expect(path.parse("/books/2/reviews", true)? == null).toBeTrue();
+}
+
+test "preserve repeated keys, a bare flag and an empty value" {
+    const url = "/books?tag=art&tag=science&flag&empty=#results";
+    expect(parseLocation(url)).toBeErr();
+    const location = parseQueryLocation(url)?;
+    expect(queryLocationUrl(location)?).toBe(url);
+}

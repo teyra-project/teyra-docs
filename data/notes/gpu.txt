@@ -1,0 +1,372 @@
+
+[std/gpu]
+Gpu.open | Подбирает устройство по требованиям и открывает выбранный бэкенд. Для обязательного ускорителя укажите `Require`. | Selects a device against the requirements and opens its backend. Use `Require` for a mandatory accelerator.
+Gpu.probe | Возвращает решение и причины отсева кандидатов без долгоживущего устройства. Автоматический выбор может запускать замеры. | Reports the selection and rejection reasons without keeping a device open. Automatic selection may run benchmarks.
+Gpu.info GpuDevice.info | Возвращает снимок сведений об адаптере, драйвере и выбранном графическом API для отчёта об окружении. | Returns an adapter, driver and backend snapshot for an environment report.
+Gpu.backend GpuDevice.backend | Возвращает вариант `GpuBackend` для выбора совместимого расширения или пути выполнения. | Returns the `GpuBackend` variant for extension selection or execution branching.
+Gpu.backendName GpuDevice.backendName | Даёт текстовое имя графического API для журнала или панели диагностики. | Gets the display name of the graphics API for logs or diagnostics.
+Gpu.adapterName | Читает имя выбранного адаптера для показа фактического устройства в настройках. | Reads the selected adapter name to display the actual device in settings.
+Gpu.driverVersion | Возвращает строку версии драйвера, которую сообщил провайдер при открытии. | Gets the driver version string reported by the provider at startup.
+Gpu.tier | Возвращает уровень возможностей устройства для выбора набора графических эффектов. | Reports the device capability tier for choosing an effects preset.
+Gpu.features GpuDevice.features | Возвращает доступные функции устройства, например вычислительные шейдеры и буферы хранения. | Lists device features such as compute shaders and storage buffers.
+Gpu.limits GpuDevice.limits | Возвращает пределы размеров текстур, буферов и таблиц привязок перед выделением ресурсов. | Reports limits for textures, buffers and binding layouts before allocation.
+Gpu.selectionSource | Объясняет, как выбран бэкенд, например по замеру, требованию пользователя или записи кэша. | Identifies the selection source, such as a benchmark, explicit requirement or cache hit.
+Gpu.benchmarkScoreMicros | Возвращает результат стартового замера в микросекундах. При выборе без замера возможен ноль. | Reads the startup benchmark score in microseconds. Selection without a measurement may report zero.
+Gpu.isClosed | Проверяет, закрыто ли общее устройство и можно ли ещё создавать ресурсы. | Checks whether the shared device has closed before attempting new allocations.
+Gpu.device | Даёт доступ к характеристикам уже открытого устройства без повторной инициализации драйвера. | Provides access to the open device’s properties without initializing the driver again.
+Gpu.memoryReport | Сводит данные провайдера о бюджете, занятой и зарезервированной видеопамяти в байтах. | Summarizes provider-reported memory budget, usage and reservations in bytes.
+Gpu.waitIdle | Дожидается завершения работы устройства, например перед перестройкой набора ресурсов. | Waits for device work to complete, for example before replacing resources.
+Gpu.close | Закрывает устройство вместе со всеми оставшимися ресурсами. Повторный вызов безопасен. | Closes the device and all remaining resources. Repeated calls are harmless.
+Gpu.createBuffer | Выделяет буфер указанного размера в байтах. Для обмена с CPU заранее укажите `MapRead` или `MapWrite`. | Allocates a byte buffer. Include `MapRead` or `MapWrite` for host access.
+Gpu.createTexture | Проверяет размер, формат, уровни детализации и использование текстуры перед созданием на устройстве. | Checks extent, format, mip levels and usage before creating the device texture.
+Gpu.importVideoFrame | Импортирует поддерживаемую нативную видеоповерхность для чтения на GPU. При отсутствии импорта вернёт ошибку. | Imports a supported native video surface for GPU reads. Returns an error if the provider lacks frame import.
+Gpu.createSampler | Создаёт правила фильтрации и адресации координат для чтения текстуры в шейдере. | Creates filtering and coordinate addressing rules for sampling a texture in a shader.
+Gpu.createShader GpuShader.fromBundle | Проверяет пакет шейдеров и выбирает из него стадии для текущего бэкенда. | Validates a shader bundle and selects stages matching the active backend.
+Gpu.createPipeline | Создаёт графический или вычислительный конвейер. Проверяет стадии, слоты и ненулевой хеш схемы. | Creates a graphics or compute pipeline after checking stages, slots and any nonzero layout hash.
+Gpu.createBindGroup | Объединяет ресурсы этого устройства по уникальным слотам. Для `SampledTexture` нужны текстура и семплер. | Groups same-device resources by unique slot. A `SampledTexture` binding requires both a texture and a sampler.
+Gpu.createRenderPass | Описывает загрузку, очистку и сохранение цветовых вложений. Саму цель задаёт `beginRenderPass`. | Defines load, clear and store actions for color attachments. Supply the target at `beginRenderPass`.
+Gpu.createSurface | Создаёт поверхность положительного размера в пределах возможностей устройства. Для выдачи кадров вызовите `configure`. | Creates a positive-sized surface within device limits. Call `configure` to obtain a swapchain.
+Gpu.beginCommandBuffer | Открывает запись внеэкранных или вычислительных команд. Для кадра поверхности используйте `acquire`. | Starts recording offscreen or compute commands. For a surface frame use `acquire`.
+GpuSurface.capabilities | Перечисляет допустимые форматы, цветовые пространства, режимы показа и число изображений. | Lists supported formats, color spaces, presentation modes and image counts.
+GpuSurface.extent GpuSwapchain.extent | Читает текущие ширину и высоту {owner} в пикселях для обновления области вывода. | Reads the current pixel width and height of {owner} for updating the viewport.
+GpuSurface.format | Возвращает формат цветовой цели для создания совместимого прохода отрисовки. | Reports the color target format for building a compatible render pass.
+GpuSurface.isClosed | Проверяет срок действия поверхности, включая закрытие родительского устройства. | Checks whether the surface or its parent device has closed.
+GpuSurface.swapchain | Возвращает действующую цепочку показа либо `null` до настройки или после закрытия. | Returns the active swapchain or `null` before configuration or after closure.
+GpuSurface.configure | Применяет параметры показа и возвращает новую цепочку. Предыдущая цепочка теряет силу. | Applies presentation settings and returns a new swapchain. The previous chain expires.
+GpuSurface.resize GpuSwapchain.resize | Изменяет размер поверхности. Получите новую цветовую цель перед следующим кадром. | Resizes the surface. Acquire a fresh color target for the next frame.
+GpuSurface.close | Освобождает нативную поверхность и закрывает связанную цепочку показа. | Releases the native surface and closes its associated swapchain.
+GpuSwapchain.acquire | Получает изображение и командный буфер для кадра с таймаутом в наносекундах. | Acquires an image and its frame command buffer with a nanosecond timeout.
+GpuSwapchain.colorTarget | Возвращает временную текстуру последнего полученного кадра. Следующий `acquire` заменяет её. | Returns the borrowed texture for the last acquired frame. The next `acquire` replaces it.
+GpuSwapchain.present | Передаёт завершённый через `finish` кадр на показ и сообщает фактический размер и признак `suboptimal`. | Presents a frame submitted with `finish` and reports its dimensions and `suboptimal` flag.
+GpuSwapchain.close | Отсоединяет цепочку и освобождает текущую цель. Поверхность можно настроить заново. | Detaches the swapchain and retires its target. The surface can be configured again.
+
+[std/gpu]
+GpuCommandBuffer.isFinished | Проверяет, завершена ли запись. Фактическое исполнение проверяйте по `GpuFence`. | Checks whether recording has ended. Inspect the `GpuFence` for device completion.
+GpuCommandBuffer.beginRenderPass | Начинает графический проход в совместимой цветовой текстуре. Вложенные проходы запрещены. | Begins a graphics pass into a compatible color texture. Passes cannot nest.
+GpuCommandBuffer.endRenderPass | Заканчивает графический проход перед копированием, новым проходом или отправкой команд. | Ends a graphics pass before a copy, another pass or submission.
+GpuCommandBuffer.beginComputePass | Открывает вычислительный проход для установки конвейера и запуска рабочих групп. | Opens a compute pass for selecting a pipeline and dispatching workgroups.
+GpuCommandBuffer.endComputePass | Завершает запись вычислительного прохода, оставляя буфер открытым для последующих команд. | Ends a compute pass while leaving the command buffer open for more work.
+GpuCommandBuffer.setPipeline | Привязывает к текущему проходу конвейер соответствующего вида с того же устройства. | Binds a same-device pipeline of the correct kind for the active pass.
+GpuCommandBuffer.setBindGroup | Привязывает ресурсы после выбора конвейера. Проверяет их срок жизни и совпадение слотов и типов. | Binds resources after pipeline selection. Checks lifetimes, slot numbers and binding kinds.
+GpuCommandBuffer.draw | Записывает отрисовку последовательного диапазона вершин для заданного числа экземпляров. | Records a draw over a contiguous vertex range for a given instance count.
+GpuCommandBuffer.drawIndexed | Записывает индексированную отрисовку с начальным индексом, сдвигом вершин и диапазоном экземпляров. | Records an indexed draw with a first index, base vertex and instance range.
+GpuCommandBuffer.dispatch | Запускает сетку вычислительных групп по трём осям. Каждая размерность должна быть положительной. | Dispatches a three-dimensional grid of compute workgroups. Each count must be positive.
+GpuCommandBuffer.copyBufferToTexture | Загружает прямоугольную область из буфера в слой и уровень текстуры с явным шагом строки в байтах. | Uploads a buffer region into a texture layer and mip level with an explicit row stride in bytes.
+GpuCommandBuffer.copyTextureToBuffer | Копирует область заданного уровня и слоя в буфер. Для чтения на CPU дождитесь завершения команд. | Copies a region of one mip and layer to a buffer. Wait for completion before host reads.
+GpuCommandBuffer.finish | Отправляет записанные команды и возвращает маркер завершения. Сначала закройте активный проход. | Submits recorded commands and returns a completion fence. End the active pass first.
+GpuCommandBuffer.close | Отменяет запись без отправки. В `main` после отмены можно снова получить кадр цепочки. | Discards the recording without submission. On `main` the swapchain can then acquire a new frame.
+GpuBuffer.size | Читает размер буфера в байтах. Закрытый дескриптор даёт ноль. | Reads the buffer size in bytes. A closed handle reports zero.
+GpuBuffer.write | Записывает байты по смещению в буфер с `MapWrite`, проверяя границы диапазона. | Writes bytes at an offset into a `MapWrite` buffer after checking the range.
+GpuBuffer.read | Копирует диапазон байтов буфера с `MapRead`. Незавершённые команды могут вернуть `NotReady`. | Copies a byte range from a `MapRead` buffer. Outstanding commands can cause `NotReady`.
+GpuBuffer.close | Освобождает буфер и делает привязки с этим дескриптором недействительными. | Releases the buffer and invalidates bindings that refer to its handle.
+GpuTexture.width | Возвращает ширину базового уровня текстуры в пикселях. | Reports the width of the base texture level in pixels.
+GpuTexture.height | Возвращает высоту базового уровня текстуры в пикселях. | Reports the height of the base texture level in pixels.
+GpuTexture.depth | Возвращает глубину базового уровня объёмной текстуры в текселях. | Reports the depth of the base level of a volume texture in texels.
+GpuTexture.format | Возвращает формат текселей для выбора способа декодирования считанных байтов. | Reports the texel format for interpreting readback bytes.
+GpuTexture.read | Читает байты уровня и слоя текстуры с `CopySource` после завершения работы GPU. | Reads a mip level and array layer of a `CopySource` texture after device completion.
+GpuTexture.close | Закрывает дескриптор и освобождает принадлежащую ему текстуру. Заимствованной целью управляет цепочка показа. | Closes the handle and frees an owned texture. The swapchain manages borrowed targets.
+GpuSampler.close | Освобождает семплер после последних команд с зависящими от него привязками. | Releases the sampler after the last commands that depend on its bindings.
+GpuShader.close | Освобождает модуль шейдера, когда он больше не нужен конвейерам устройства. | Releases the shader module when device pipelines no longer need it.
+GpuPipeline.kind | Различает графический и вычислительный конвейер при выборе прохода. | Distinguishes graphics and compute pipelines when choosing a pass.
+GpuPipeline.close | Удаляет конвейер устройства после завершения команд, в которых он использовался. | Releases the device pipeline after the commands that used it have completed.
+GpuBindGroup.close | Освобождает группу привязок. Сами буферы, текстуры и семплеры имеют собственное время жизни. | Releases the binding group. Buffers, textures and samplers have separate lifetimes.
+GpuRenderPass.close | Освобождает описание прохода, сохраняя отдельно созданные текстуры. | Releases the pass description while retaining separately allocated textures.
+GpuFence.serial | Читает номер отправки для сопоставления с записанными операциями. Закрытый маркер даёт ноль. | Gets the submission serial for correlating recorded work. A closed fence reports zero.
+GpuFence.isSignaled | Без ожидания проверяет, завершилась ли соответствующая отправка команд. | Polls for completion of this submission without waiting.
+GpuFence.status | Различает ожидание, завершение и ошибку. В `main` закрытый маркер даёт `Error`. | Distinguishes pending, signaled and failed work. A closed fence reports `Error` on `main`.
+GpuFence.wait | Ожидает отправку с таймаутом в наносекундах. Истечение срока возвращает `Err` с видом `Timeout`. | Waits for a submission with a nanosecond timeout. Expiry returns `Err` of kind `Timeout`.
+GpuFence.close | Освобождает маркер завершения без ожидания или отмены работы на GPU. | Releases the completion handle without waiting for or cancelling GPU work.
+
+[std/gpu/d3d12]
+D3D12Availability.name | Возвращает текстовое имя статуса Direct3D 12 для диагностики доступности. | Formats the Direct3D 12 availability status for diagnostic output.
+D3D12.available | Проверяет, доступен ли провайдер Direct3D 12 в текущем окружении Windows. | Checks whether the current Windows environment has an available Direct3D 12 provider.
+D3D12.status | Различает готовность провайдера и причины недоступности. Вне Windows возвращает `UnsupportedPlatform`. | Distinguishes provider readiness from unavailability. Outside Windows returns `UnsupportedPlatform`.
+D3D12.reason | Получает объяснение статуса провайдера для сообщения пользователю или журнала. | Reads a human-readable explanation of provider status for UI or logs.
+D3D12.attach | Подключается к единственному активному устройству D3D12. При нескольких устройствах возвращает `InvalidState`. | Attaches to the sole active D3D12 device. Multiple active devices cause `InvalidState`.
+D3D12Context.active | Проверяет, остался ли подключённый контекст в реестре открытых устройств. | Checks that the attached context is still registered as active.
+D3D12Context.adapter | Читает сведения об адаптере активного устройства через провайдер D3D12. | Queries the adapter backing the active D3D12 device.
+D3D12Context.caps | Читает возможности Direct3D 12 для выбора совместимого графического конвейера. | Reads Direct3D 12 capabilities to select a compatible pipeline.
+D3D12Context.memory | Выбирает локальный или нелокальный сегмент и запрашивает его бюджет и использование. | Selects local or non-local memory and queries its budget and usage.
+D3D12Context.createHeap | Выделяет кучу D3D12 с заданным размером, выравниванием и типом памяти. | Allocates a D3D12 heap with the given size, alignment and memory type.
+D3D12Context.createBufferInHeap | Размещает буфер по нулевому смещению в открытой куче того же контекста. Учитывайте пересечение при повторном размещении. | Places a buffer at offset zero in an open heap of this context. Reusing the same heap can alias storage.
+D3D12Context.resourceHandle | Зарезервирован для доступа к нативному ресурсу `GpuBuffer`. Сейчас всегда возвращает `BackendUnavailable`. | Reserved for accessing the native resource behind a `GpuBuffer`. Currently always returns `BackendUnavailable`.
+D3D12Heap.close | Освобождает кучу и обнуляет её дескриптор. Сначала закройте размещённые в ней буферы. | Releases the heap and zeros its handle. Close placed buffers first.
+D3D12BufferView.close | Освобождает размещённый буфер, сохраняя отдельное владение кучей. | Releases a placed buffer while leaving its heap under separate ownership.
+D3D12Heap.closed D3D12BufferView.closed | Проверяет, вызван ли `close` для данного экземпляра {owner}. | Checks whether `close` has been called on this {owner} instance.
+D3D12Heap.native D3D12BufferView.native | Читает нативный дескриптор {owner} без передачи владения. После закрытия значение равно нулю. | Reads the native {owner} handle without transferring ownership. Closing sets it to zero.
+[std/gpu/metal]
+Metal.available | Проверяет наличие совместимой библиотеки провайдера Metal на поддерживаемой системе Apple. | Checks for a compatible Metal provider library on supported Apple systems.
+Metal.fromGpu Metal.attach | Подключает расширение к открытому устройству Metal. Для другого бэкенда возвращает `BackendMismatch`. | Attaches the extension to an open Metal device. Other backends cause `BackendMismatch`.
+[std/gpu/opengl]
+OpenGL.fromGpu OpenGL.attach | Получает представление уже открытого устройства OpenGL и сохраняет его идентичность для ресурсов. | Obtains a view of an existing OpenGL device and preserves its resource identity.
+OpenGL.available | Пробует создать и закрыть временный контекст CGL. Проверка доступна на macOS. | Tries to create and release a temporary CGL context. This probe is available on macOS.
+OpenGL.capabilities | Читает профиль, строку GLSL и пределы временного пробного контекста, сохраняя выбор бэкенда. | Reads the profile, GLSL version and limits of a temporary probe context without changing selection.
+OpenGLContext.capabilities | Повторяет пробу во временном контексте. Возвращает `null`, если исходное устройство уже закрыто. | Repeats the temporary context probe. Returns `null` if the underlying device is closed.
+OpenGLContext.createBufferPersistent | Делегирует выделение в `Gpu.createBuffer`. Постоянное отображение в адресное пространство CPU пока не предоставляется. | Delegates to `Gpu.createBuffer`. Persistent host mapping is currently unavailable.
+[std/gpu/vulkan]
+Vulkan.fromGpu | Подключает расширение к существующему устройству Vulkan без создания второго экземпляра API. | Attaches to the existing Vulkan device without creating a second API instance.
+Vulkan.providerStatus | Диагностирует загрузчик, версии заголовков и наличие средств валидации без открытия устройства. | Reports loader and header versions and validation support without opening a device.
+VulkanContext.validationEnabled | Проверяет флаг валидации в возможностях выбранного устройства Vulkan. | Reads the validation flag from the selected Vulkan device’s features.
+VulkanContext.framesInFlight | Возвращает максимальное число кадров в работе для планирования промежуточных буферов. | Reports the maximum number of frames in flight for sizing intermediate buffers.
+VulkanContext.rawDevice VulkanContext.rawQueue VulkanContext.rawInstance | Запрашивает прямой доступ к Vulkan через переносимое устройство. В этой версии всегда возвращает `UnsupportedFeature`. | Requests a raw Vulkan handle through the portable device. This version always returns `UnsupportedFeature`.
+
+[std/gpu/metal]
+MetalContext.backend | Возвращает бэкенд открытого устройства при работе через {owner}. | Reads the backend of the device attached to {owner}.
+MetalContext.features | Читает флаги возможностей исходного устройства для выбора доступных операций. | Reads the underlying device’s feature flags to choose supported operations.
+MetalContext.isClosed | Проверяет, закрыт ли исходный `Gpu`, от которого зависит {owner}. | Checks whether the underlying `Gpu` for {owner} has closed.
+MetalContext.backendName | Читает название графического API подключённого устройства для журнала. | Reads the attached device’s graphics API name for logging.
+MetalContext.adapterName | Возвращает имя адаптера, на котором открыт {owner}. | Reads the name of the adapter behind {owner}.
+MetalContext.driverVersion | Возвращает версию драйвера для диагностики проблем совместимости шейдеров. | Reports the driver version for diagnosing shader compatibility.
+MetalContext.info | Читает сведения об исходном устройстве через подключённый {owner}. | Reads the original device information through the attached {owner}.
+MetalContext.limits | Получает аппаратные пределы открытого устройства перед созданием буферов и текстур. | Reads the open device’s hardware limits before allocating buffers and textures.
+
+[std/gpu/opengl]
+OpenGLContext.backend | Возвращает бэкенд открытого устройства при работе через {owner}. | Reads the backend of the device attached to {owner}.
+OpenGLContext.features | Читает флаги возможностей исходного устройства для выбора доступных операций. | Reads the underlying device’s feature flags to choose supported operations.
+OpenGLContext.isClosed | Проверяет, закрыт ли исходный `Gpu`, от которого зависит {owner}. | Checks whether the underlying `Gpu` for {owner} has closed.
+
+[std/gpu/vulkan]
+VulkanContext.backend | Возвращает бэкенд открытого устройства при работе через {owner}. | Reads the backend of the device attached to {owner}.
+VulkanContext.features | Читает флаги возможностей исходного устройства для выбора доступных операций. | Reads the underlying device’s feature flags to choose supported operations.
+VulkanContext.isClosed | Проверяет, закрыт ли исходный `Gpu`, от которого зависит {owner}. | Checks whether the underlying `Gpu` for {owner} has closed.
+VulkanContext.backendName | Читает название графического API подключённого устройства для журнала. | Reads the attached device’s graphics API name for logging.
+VulkanContext.adapterName | Возвращает имя адаптера, на котором открыт {owner}. | Reads the name of the adapter behind {owner}.
+VulkanContext.driverVersion | Возвращает версию драйвера для диагностики проблем совместимости шейдеров. | Reports the driver version for diagnosing shader compatibility.
+VulkanContext.info | Читает сведения об исходном устройстве через подключённый {owner}. | Reads the original device information through the attached {owner}.
+VulkanContext.limits | Получает аппаратные пределы открытого устройства перед созданием буферов и текстур. | Reads the open device’s hardware limits before allocating buffers and textures.
+
+[std/gpu/internal/benchmark]
+runBenchmark | Измеряет медианное время отправки и ожидания внеэкранного кадра в пределах бюджета запуска. | Measures median submit-and-wait time for an offscreen workload within a startup budget.
+[std/gpu/internal/cache]
+DecisionCache.make | Создаёт ограниченный кэш решений о выборе GPU в текущем процессе. | Creates a bounded in-process cache of GPU selection decisions.
+DecisionCache.lookup | Ищет решение по ключу конфигурации и обновляет счётчик попаданий или промахов. | Looks up a configuration key and increments the hit or miss counter.
+DecisionCache.store | Сохраняет решение или заменяет запись с тем же ключом с учётом вместимости кэша. | Saves a decision or replaces the same key within cache capacity.
+DecisionCache.clear | Удаляет решения, сохраняя накопленную статистику обращений. | Clears cached decisions while preserving cumulative lookup statistics.
+DecisionCache.size | Считает решения, которые кэш хранит в данный момент. | Counts selection decisions currently retained in the cache.
+DecisionCache.hits | Показывает число успешных поисков ранее сохранённого решения. | Reports the number of successful decision lookups.
+DecisionCache.misses | Считает обращения без подходящей записи для оценки пользы кэширования. | Counts lookups with no matching entry to evaluate cache effectiveness.
+DecisionCache.stores | Считает операции сохранения, включая обновления существующего ключа. | Counts store operations including replacements of an existing key.
+decisionCacheKey | Учитывает параметры выбора, версии приложения, драйвера, замера и профили кандидатов при формировании ключа. | Keys a decision by selection options, app, driver and benchmark versions and candidate profiles.
+[std/gpu/internal/null]
+nullProvider | Создаёт программный провайдер для воспроизводимых проверок без графического устройства. | Creates a software provider for deterministic tests without a graphics device.
+nullProviderFor | Задаёт тестовому провайдеру идентичность адаптера, ограничения, возможности и признак программного рендера. | Configures a test provider’s adapter identity, limits, capabilities and software flag.
+simulatedProvider | Имитирует заданный бэкенд для проверки правил выбора без загрузки его нативного драйвера. | Simulates a backend to exercise selection policy without loading its native driver.
+[std/gpu/internal/opengl]
+probeOpenGL | Открывает пробный контекст CGL, читает профиль и закрывает контекст. При неудаче `available` ложно. | Creates a temporary CGL context, reads the profile and disposes it. Failure clears `available`.
+openGLProvider | Собирает обработчики пробы и открытия OpenGL для реестра бэкендов. | Builds OpenGL probe and open callbacks for the backend registry.
+[std/gpu/internal/registry]
+registeredProviders | Возвращает снимок провайдеров платформы либо явно установленного тестового набора. | Returns a snapshot of platform providers or the explicitly installed test set.
+installProviders | Заменяет общий реестр копией списка для управляемого теста. Восстановите его через `resetProviders`. | Replaces the shared registry with a copy for controlled tests. Restore it with `resetProviders`.
+resetProviders | Восстанавливает провайдеры текущей платформы и программный запасной вариант. | Restores platform providers and the software fallback.
+providerFor | Находит первый зарегистрированный провайдер бэкенда или возвращает `null`. | Finds the first registered provider for a backend or returns `null`.
+[std/gpu/internal/select]
+select | Проверяет требования, применяет политику и при необходимости сверяет кэш или сравнивает замеры кандидатов. | Checks requirements, applies the policy and consults cached results or compares measurements as needed.
+selectedCandidate | Находит запись выбранного бэкенда среди результатов пробы, если выбор состоялся. | Retrieves the selected backend’s probe record when a selection exists.
+[std/gpu/internal/shader_bundle]
+parseBundle | Проверяет заголовок, контрольную сумму, порядок и границы записей пакета шейдеров перед чтением. | Checks the shader bundle header, checksum, record order and bounds before decoding.
+encodeBundle | Кодирует артефакты с хешем схемы. Отсортируйте уникальные пары цели и стадии заранее. | Encodes artifacts with a layout hash. Supply unique target and stage pairs in sorted order.
+selectForBackend | Выбирает артефакты совместимого формата. Для отсутствующей аппаратной цели возвращает ошибку. | Selects compatible artifacts. A missing hardware target returns an error.
+stageMask | Объединяет стадии шейдера в маску. Вершина даёт 1, фрагмент 2, вычисление 4. | Combines shader stages into a mask with vertex bit 1, fragment bit 2 and compute bit 4.
+[std/gpu/internal/types]
+providerBackendName | Переводит внутренний идентификатор бэкенда в имя для диагностики выбора. | Formats the internal backend identifier for selection diagnostics.
+providerBackendRank | Назначает бэкенду стабильный приоритет для разрешения ничьей при выборе устройства. | Assigns a stable backend priority for device selection ties.
+providerTierRank | Переводит уровни от `Baseline` до `Advanced` в числа от 0 до 2 для сравнения. | Maps `Baseline` through `Advanced` to ranks 0 through 2 for comparison.
+providerTarget | Возвращает номер целевого формата пакета шейдеров. Программный провайдер получает 0. | Returns the shader bundle target number. The software provider uses zero.
+providerTargetName | Переводит номер формата шейдера в имя для сообщения о несовместимости. | Translates a shader target number into a name for compatibility errors.
+requirementFailure | Возвращает имя неудовлетворённого требования или пустую строку при совместимости. | Reports an unmet requirement by name, or an empty string for a compatible profile.
+emptyProviderCommand | Инициализирует команду заданного вида с пустыми полями до заполнения параметров. | Initializes an empty command of the requested kind before setting parameters.
+cloneProfile | Создаёт отдельную копию профиля для сохранения в результатах пробы. | Makes an independent copy of a profile for the probe results.
+selectionPolicyName | Даёт строковое обозначение политики для диагностики и ключа кэша. | Formats the selection policy for diagnostics and caching.
+selectionTarget | Извлекает целевой бэкенд `Prefer` или `Require`, иначе возвращает `null`. | Extracts the `Prefer` or `Require` backend, otherwise returns `null`.
+emptyProviderFeatures | Создаёт набор возможностей без заявленных дополнительных функций. | Initializes a capability set with optional features disabled.
+emptyProviderLimits | Создаёт исходный набор лимитов до чтения свойств адаптера. | Initializes limits before querying the adapter.
+emptyProviderProfile | Создаёт начальный профиль указанного бэкенда для заполнения результатом пробы. | Starts a backend profile to populate with probe results.
+[std/gpu/internal/validation]
+checkedRange | Проверяет, помещается ли диапазон в ресурс, без сложения смещения и размера с риском переполнения. | Checks range containment without overflowing an offset-plus-size sum.
+checkedProduct | Умножает неотрицательные размеры и возвращает `null` при отрицательном аргументе или переполнении `int`. | Multiplies nonnegative dimensions and returns `null` for a negative operand or `int` overflow.
+mipCountFor | Считает возможные уровни при последовательном делении максимального измерения пополам с учётом лимита SDK. | Counts mip levels by halving the largest dimension up to the SDK cap.
+validSampleCount | Принимает значения 1, 2, 4 и 8. Поддержку конкретного режима проверяйте у устройства. | Accepts 1, 2, 4 or 8 samples. Verify device support separately.
+validMipCount | Проверяет, что запрошено от одного уровня до допустимой длины цепочки для заданных размеров. | Checks for at least one mip and at most the chain length supported by the extent.
+alignUp | Округляет смещение вверх до кратного выравниванию. Оставьте запас для сложения в `u64`. | Rounds an offset up to an alignment multiple. Leave room for the addition in `u64`.
+timeoutMillis | Переводит наносекунды в целые миллисекунды в пределах от 1 до 60 000. | Converts nanoseconds to whole milliseconds clamped to 1 through 60,000.
+timeoutMicros | Переводит наносекунды в целые микросекунды в пределах от 1 до 60 000 000. | Converts nanoseconds to whole microseconds clamped to 1 through 60,000,000.
+
+[std/gpu/internal/d3d12]
+d3d12ProviderAvailable | Проверяет готовность провайдера D3D12 для включения в список кандидатов. | Checks D3D12 provider readiness for backend candidacy.
+d3d12ProviderStatus | Возвращает типизированное состояние пробы D3D12, включая неподдерживаемую платформу. | Reports typed D3D12 probe status, including unsupported platforms.
+d3d12ProviderReason | Описывает результат проверки среды D3D12 для журнала запуска. | Describes the D3D12 environment probe result for startup logs.
+d3d12Provider | Создаёт запись провайдера Direct3D 12 для реестра Windows. | Builds the Windows registry entry for the Direct3D 12 provider.
+d3d12ActiveDeviceCount | Считает активные устройства, чтобы обнаружить неоднозначное подключение расширения D3D12. | Counts active devices to detect ambiguous D3D12 extension attachment.
+d3d12AttachContext | Возвращает идентификатор единственного активного контекста либо ноль при неоднозначности или отсутствии. | Returns the sole active context ID, or zero for none or many.
+d3d12ContextActive | Ищет живой контекст по идентификатору перед обращением к устройству. | Checks for a live context ID before accessing its device.
+d3d12ContextDevice | Извлекает нативный дескриптор устройства активного контекста D3D12. | Looks up the native device handle of an active D3D12 context.
+d3d12ContextQueue | Читает дескриптор очереди команд, принадлежащей контексту Direct3D 12. | Retrieves the command queue handle owned by the Direct3D 12 context.
+d3d12ContextAdapter | Запрашивает данные физического адаптера, связанного с контекстом D3D12. | Queries the physical adapter associated with a D3D12 context.
+d3d12ContextCaps | Запрашивает поддерживаемые функции устройства через нативный провайдер. | Queries supported device features through the native provider.
+d3d12ContextMemory | Читает статистику выбранного сегмента видеопамяти данного контекста. | Reads memory statistics for the selected segment of this context.
+d3d12CreateHeap | Создаёт нативную кучу заданного типа и размера с учётом выравнивания и флагов. | Creates a native heap with the requested type, size, alignment and flags.
+d3d12CreateBufferInHeap | Размещает буфер в заданном диапазоне кучи и назначает начальное состояние ресурса. | Places a buffer in the specified heap range and sets its initial resource state.
+d3d12DestroyHeap | Освобождает дескриптор кучи после удаления размещённых ресурсов. | Releases a heap handle after its placed resources have been destroyed.
+d3d12DestroyBuffer | Освобождает нативный буфер, созданный в куче D3D12. | Releases a native buffer placed in a D3D12 heap.
+[std/gpu/internal/metal]
+metalStatusKind | Переводит числовой статус ABI Metal в вид ошибки Teyra для обработки в коде. | Maps a Metal ABI status code to a Teyra error kind for programmatic handling.
+metalStatusName | Даёт текстовое имя статуса нативного вызова Metal для диагностики. | Names a native Metal status code for diagnostic output.
+MetalProvider.isOpen MetalDevice.isOpen MetalQueue.isOpen MetalTexture.isOpen MetalBuffer.isOpen MetalSampler.isOpen | Проверяет наличие открытого дескриптора {owner} перед нативным вызовом. | Checks for an open {owner} handle before a native call.
+MetalProvider.abiVersion | Показывает версию двоичного интерфейса загруженной библиотеки Metal. | Reports the ABI version of the loaded Metal library.
+MetalProvider.lastError | Копирует последнее сообщение нативного провайдера, пока библиотека открыта. | Copies the last native provider message while the library is open.
+MetalProvider.createDevice | Открывает устройство через загруженный провайдер и получает исходные ограничения. | Opens a device through the loaded provider and reads its initial limits.
+MetalProvider.close | Выгружает библиотеку после уничтожения зависимых устройств, очередей и ресурсов. | Unloads the library after dependent devices, queues and resources are destroyed.
+MetalQueue.waitIdle | Дожидается завершения ранее переданных этой очереди команд. | Waits for previously submitted work on this queue to finish.
+MetalQueue.destroy | Освобождает очередь перед уничтожением устройства Metal. | Releases the queue before destroying the Metal device.
+MetalDevice.name | Читает имя выбранного устройства Metal для панели диагностики. | Reads the selected Metal device name for diagnostics.
+MetalDevice.maxBufferBytes | Ограничивает размер отдельного буфера при планировании выделения в байтах. | Reports the single-buffer byte limit for allocation planning.
+MetalDevice.maxThreadsPerThreadgroup | Возвращает максимальное число потоков в одной группе вычислений. | Reports the maximum thread count for one compute threadgroup.
+MetalDevice.unifiedMemory | Показывает, используют ли CPU и GPU общую физическую память. | Reports whether CPU and GPU share physical memory.
+MetalDevice.supportsFamily | Проверяет поддержку семейства GPU по его числовому коду Metal. | Tests support for a GPU family by its numeric Metal identifier.
+MetalDevice.recommendedMaxWorkingSetBytes | Запрашивает рекомендованный размер набора активных данных на GPU в байтах. | Queries the recommended maximum GPU working set in bytes.
+MetalDevice.currentAllocatedBytes | Считывает текущий объём выделенных на устройстве ресурсов в байтах. | Reads the device’s current allocation total in bytes.
+MetalDevice.maxThreadgroupMemoryBytes | Сообщает предел локальной памяти для одной группы потоков в байтах. | Reports the local memory byte limit for one threadgroup.
+MetalDevice.supportsSampleCount | Проверяет аппаратную поддержку запрошенного числа образцов сглаживания. | Checks device support for the requested multisample count.
+MetalDevice.waitIdle | Ждёт завершения работы устройства перед освобождением зависимых ресурсов. | Waits for the device to become idle before dependent resources are freed.
+MetalDevice.createQueue | Создаёт очередь команд с меткой для поиска в инструментах разработчика. | Creates a command queue with a label for developer tools.
+MetalDevice.destroy | Освобождает устройство после закрытия очередей и выделенной на нём памяти. | Releases the device after its queues and allocations have been closed.
+MetalBuffer.size | Считывает размер нативного буфера в байтах для проверки смещений. | Reads the native buffer length in bytes for checking offsets.
+MetalBuffer.storageMode MetalTexture.storageMode | Возвращает режим хранения {owner} для выбора способа доступа со стороны CPU. | Retrieves the storage mode of {owner} for choosing a CPU access strategy.
+MetalBuffer.write | Копирует байты CPU в доступную для записи область буфера по заданному смещению. | Copies host bytes into a writable buffer region at the specified offset.
+MetalBuffer.read | Копирует указанный диапазон доступного CPU буфера в массив байтов. | Copies a host-readable buffer range into a byte array.
+MetalBuffer.destroy MetalTexture.destroy MetalSampler.destroy | Освобождает нативный объект {owner} до закрытия его устройства. | Releases the native {owner} before closing its parent device.
+MetalTexture.width | Возвращает ширину текстуры Metal в текселях на базовом уровне. | Reads the base Metal texture width in texels.
+MetalTexture.height | Возвращает высоту текстуры Metal в текселях на базовом уровне. | Reads the base Metal texture height in texels.
+MetalTexture.depth | Возвращает глубину трёхмерной текстуры Metal на базовом уровне. | Reads the base depth of a 3D Metal texture.
+MetalTexture.format | Даёт код пиксельного формата для интерпретации данных текстуры. | Reads the pixel format code for interpreting texture data.
+MetalTexture.write | Загружает байты прямоугольной области или объёма в указанный срез и уровень текстуры. | Uploads a rectangle or volume of bytes into the requested texture slice and mip.
+MetalTexture.read | Копирует ограниченную координатами область среза и уровня текстуры на CPU. | Copies a bounded region of a texture slice and mip level to the host.
+MetalDevice.createBuffer | Создаёт буфер Metal с заданным объёмом памяти, режимом хранения и меткой. | Allocates a Metal buffer with a byte length, storage mode and label.
+MetalDevice.createTexture | Создаёт текстуру Metal по описанию размеров, формата и способа использования. | Creates a Metal texture from its dimensions, format and usage descriptor.
+MetalDevice.createSampler | Создаёт именованный объект фильтрации и адресации для выборок текстуры. | Creates a labeled filtering and addressing state for texture sampling.
+openMetalProviderAt | Загружает библиотеку Metal по явному пути и проверяет её ABI и символы. | Loads a Metal provider at an explicit path and verifies ABI and symbols.
+openMetalProvider | Ищет библиотеку Metal с учётом `TEYRA_METAL_LIBRARY` и стандартных путей загрузки. | Searches for a Metal library using `TEYRA_METAL_LIBRARY` and standard loader locations.
+metalProvider | Создаёт адаптер Metal для использования в переносимом реестре GPU. | Builds the Metal adapter for the portable GPU registry.
+metalProviderAvailable | Проверяет доступность провайдера Metal без передачи библиотеки вызывающему коду. | Tests Metal provider availability without handing the library to the caller.
+
+[std/gpu/internal/vulkan_barrier]
+vulkanStateStage | Подбирает маску стадий конвейера для синхронизации заданного состояния ресурса. | Maps a resource state to pipeline stage flags for synchronization.
+vulkanStateAccess | Подбирает маску операций чтения и записи для барьера памяти Vulkan. | Maps the state to the read and write access flags for a Vulkan memory barrier.
+vulkanStateLayout | Переводит состояние изображения в код раскладки Vulkan для перехода между операциями. | Maps an image state to the Vulkan layout used between operations.
+recordBarrierBatch | Записывает подготовленные барьеры в командный буфер в порядке пакета. | Records the prepared barriers into a command buffer in batch order.
+[std/gpu/internal/vulkan_features]
+vulkanFailure | Создаёт ошибку Vulkan с категорией, правилом диагностики и сообщением. | Builds a Vulkan failure with a category, diagnostic rule and message.
+vulkanFailureFeature | Дополняет диагностическую ошибку именем требуемой функции устройства. | Adds the required device feature name to a diagnostic failure.
+VulkanFailure.text | Форматирует ошибку Vulkan для текстового журнала с контекстом сбоя. | Formats a Vulkan failure and its context for text logging.
+vulkanFailureKind | Сопоставляет код состояния нативного провайдера с категорией ошибки SDK. | Converts a native provider status code into an SDK failure category.
+vulkanFeatures | Раскрывает битовую маску Vulkan в именованные флаги возможностей. | Expands a Vulkan bit mask into named feature flags.
+vulkanFeatureMask | Упаковывает флаги требуемых функций в маску для нативного провайдера. | Packs feature flags into a bit mask for the native provider.
+vulkanMissingFeatures | Перечисляет отсутствующие функции из запроса для объяснения отказа в выборе устройства. | Lists requested features the device lacks to explain its rejection.
+vulkanLimits | Преобразует массив числовых пределов ABI в типизированные ограничения устройства. | Converts an ABI array of numeric limits into typed device limits.
+vulkanProperties | Разбирает набор свойств адаптера из массива, возвращённого нативным провайдером. | Decodes device properties from the native provider’s array representation.
+[std/gpu/internal/vulkan_loader]
+vulkanCheck | Проверяет код завершения вызова и при ошибке читает сообщение провайдера или запасной текст. | Checks a call status and returns the provider diagnostic or fallback text on failure.
+vulkanFailureFrom | Формирует ошибку по коду ABI, правилу и последнему сообщению нативного слоя. | Combines an ABI status, rule and the latest native diagnostic into a failure.
+vulkanCheckFeature | Проверяет результат вызова и связывает ошибку с требуемой функцией Vulkan. | Checks a call result and attributes failure to a specific Vulkan feature.
+VulkanProvider.api | Предоставляет таблицу загруженных функций ABI. Используйте её только при открытом провайдере. | Exposes the loaded ABI function table. Use it only while the provider is open.
+VulkanProvider.info | Читает информацию о выбранном устройстве Vulkan для диагностики адаптера. | Reads the selected Vulkan device information for adapter diagnostics.
+VulkanProvider.features | Возвращает флаги возможностей открытого устройства для ветвления по функциям GPU. | Reads feature flags of the open device for GPU capability checks.
+VulkanProvider.limits | Возвращает пределы выделения ресурсов и запуска команд Vulkan. | Returns limits for Vulkan resource allocation and command execution.
+VulkanProvider.properties | Возвращает свойства физического устройства, прочитанные при открытии. | Returns physical device properties captured at startup.
+VulkanProvider.providerInfo | Показывает версии провайдера и наличие средств диагностики загрузчика. | Reports provider versions and loader diagnostic capabilities.
+VulkanProvider.validation | Показывает, включена ли валидация при создании данного провайдера. | Reports whether validation was enabled for this provider.
+VulkanProvider.closed | Проверяет общее состояние провайдера перед операциями с зависимыми ресурсами. | Checks shared provider lifetime before using dependent resources.
+VulkanProvider.deviceToken | Читает внутренний идентификатор устройства в библиотеке провайдера. Для Vulkan API существует `nativeDevice`. | Reads the provider’s device token. Use `nativeDevice` for the Vulkan API handle.
+VulkanProvider.instanceToken | Возвращает внутренний идентификатор экземпляра в библиотеке провайдера. | Returns the provider library’s internal instance token.
+VulkanProvider.nativeDevice | Возвращает заимствованный дескриптор логического устройства Vulkan или ноль после закрытия. | Returns the borrowed Vulkan logical device handle or zero after closure.
+VulkanProvider.nativeQueue | Даёт нативный дескриптор очереди провайдера. Согласуйте использование с отправкой команд SDK. | Gives the provider’s native queue handle. Coordinate its use with SDK submissions.
+VulkanProvider.nativeInstance | Даёт заимствованный дескриптор экземпляра Vulkan на время жизни провайдера. | Borrows the native Vulkan instance handle for the provider’s lifetime.
+openProviderAt | Открывает библиотеку по явному пути и создаёт контекст Vulkan с проверкой запрошенных функций. | Opens a library at a specific path and creates a Vulkan context after checking requested features.
+openProvider | Перебирает стандартные пути библиотеки Vulkan и возвращает первый успешно открытый провайдер. | Searches default library paths and returns the first Vulkan provider that opens successfully.
+VulkanProvider.waitIdle | Ждёт окончания работы устройства перед изменением или освобождением ресурсов. | Waits for device work to complete before changing or freeing resources.
+VulkanProvider.close | Освобождает устройство, экземпляр и библиотеку Vulkan. Сначала закройте зависимые ресурсы. | Releases the Vulkan device, instance and library. Close dependent resources first.
+probeProviderAt | Проверяет загрузчик и функции диагностики конкретной библиотеки без постоянного устройства. | Probes a specific library for loader and diagnostic support without keeping a device.
+probeProvider | Ищет доступную библиотеку провайдера и возвращает сведения о поддержке Vulkan. | Looks for an available provider library and reports Vulkan support.
+[std/gpu/internal/vulkan_provider]
+vulkanProvider | Создаёт адаптер Vulkan для переносимого реестра GPU. | Constructs a Vulkan adapter for the portable GPU registry.
+vulkanDefaultVertexSpv | Возвращает готовый вершинный шейдер SPIR-V для базового графического прохода. | Returns a prebuilt SPIR-V vertex shader for a basic graphics pass.
+vulkanDefaultFragmentSpv | Возвращает байты штатного фрагментного шейдера SPIR-V. | Returns the built-in SPIR-V fragment shader bytes.
+vulkanDefaultComputeSpv | Возвращает байты штатного вычислительного шейдера для проверки запуска Vulkan. | Returns built-in compute shader bytecode for exercising Vulkan dispatch.
+
+[std/gpu/internal/vulkan_resources]
+VulkanResource.kind | Определяет, какой объект Vulkan хранит универсальный дескриптор ресурса. | Identifies which Vulkan object a generic resource handle represents.
+VulkanResource.closed | Проверяет, доступен ли ресурс для дальнейших операций после освобождения. | Checks whether the resource has been closed before further use.
+VulkanResource.size | Возвращает размер в байтах, записанный при создании ресурса, для проверки диапазона буфера. | Reads the recorded byte size for checking buffer ranges.
+VulkanResource.format | Возвращает код формата изображения для совместимого представления или прохода. | Reports the image format code for view or pass compatibility.
+VulkanResource.width | Читает сохранённую ширину изображения в пикселях. | Reads the recorded image width in pixels.
+VulkanResource.height | Читает сохранённую высоту изображения в пикселях. | Reads the recorded image height in pixels.
+VulkanResource.depth | Читает глубину изображения для расчёта объёма копирования. | Reads image depth for computing a copy volume.
+VulkanResource.mipLevels | Возвращает количество уровней детализации для выбора диапазона представления текстуры. | Reports the mip count for selecting a texture view range.
+VulkanResource.arrayLayers | Считает слои массива изображений, доступные для создания представлений. | Reports the array layer count available for image views.
+VulkanResource.sampleCount | Возвращает число образцов на пиксель для согласования вложений прохода. | Reports samples per pixel for matching pass attachments.
+VulkanResource.close | Освобождает ресурс с учётом его вида и владения. Изображения цепочки показа остаются у владельца. | Releases a resource according to kind and ownership. Swapchain images remain owned by their chain.
+createBuffer | Выделяет Vulkan-буфер с маской операций и выбором доступности памяти для CPU. | Allocates a Vulkan buffer with usage flags and optional host visibility.
+VulkanResource.write | Копирует массив байтов в доступный CPU буфер по смещению. | Copies bytes to a host-visible buffer at the given offset.
+VulkanResource.read | Возвращает копию запрошенного диапазона байтов доступного CPU буфера. | Copies the requested byte range out of a host-visible buffer.
+createTexture | Создаёт изображение с заданными размерами, форматом, уровнями, слоями и назначением. | Creates an image with the given extent, format, mip levels, layers and usage.
+VulkanResource.createView | Выделяет представление диапазона уровней и слоёв существующего изображения. | Creates a view over a range of mips and layers of an existing image.
+VulkanResource.layout | Читает отслеживаемую раскладку изображения для следующего барьера перехода. | Reads the tracked image layout for the next transition barrier.
+readTexture | Переносит один уровень и слой текстуры Vulkan в массив байтов на CPU. | Reads one Vulkan texture mip and layer back to a host byte array.
+createSampler | Настраивает фильтры увеличения, уменьшения и выбора уровней детализации для выборки текстуры. | Configures magnification, minification and mip filtering for texture sampling.
+createShader | Создаёт шейдерный модуль Vulkan из байтов SPIR-V. | Creates a Vulkan shader module from SPIR-V bytes.
+createDescriptorLayout | Описывает слоты ресурсов записями по четыре слова `u32`. Допустимо от 1 до 64 записей. | Defines resource slots in four-word `u32` records. Accepts 1 through 64 records.
+createGraphicsPipeline | Связывает вершинную и фрагментную стадии с совместимым проходом и схемой ресурсов. | Links vertex and fragment stages with a compatible render pass and resource layout.
+createComputePipeline | Создаёт вычислительный конвейер из модуля шейдера и имени точки входа. | Builds a compute pipeline from a shader module and an entry point name.
+createRenderPass | Создаёт описание прохода для указанных форматов вложений, числа образцов и операций загрузки и сохранения. | Describes a pass by attachment formats, sample count and load and store operations.
+createFramebuffer | Связывает проход с конкретными вложениями и размером кадра. | Associates a pass with concrete attachments and framebuffer dimensions.
+createDescriptorPool | Резервирует места для наборов дескрипторов с отдельными лимитами по видам ресурсов. | Reserves descriptor sets with separate counts for each resource type.
+createDescriptorSet | Выделяет из пула набор дескрипторов по указанной схеме. | Allocates a descriptor set from a pool using the supplied layout.
+VulkanResource.writeUniform | Устанавливает диапазон буфера констант в привязку набора дескрипторов. | Points a descriptor binding at a uniform buffer range.
+VulkanResource.writeStorage | Устанавливает диапазон буфера хранения в привязку набора дескрипторов. | Points a descriptor binding at a storage buffer range.
+VulkanResource.writeTexture | Привязывает текстуру вместе с семплером для чтения из шейдера. | Binds a texture and sampler together for shader reads.
+VulkanResource.writeStorageTexture | Привязывает изображение хранения для прямого доступа из шейдера. | Binds a storage image for direct shader access.
+createCommandPool | Создаёт пул для выделения командных буферов устройства Vulkan. | Creates a pool for allocating Vulkan command buffers.
+createCommandBuffer | Получает новый командный буфер из открытого пула. | Allocates a new command buffer from an open pool.
+commandBegin | Начинает запись команд перед проходом, копированием или барьерами. | Starts recording commands before a pass, copy or barrier.
+commandEnd | Завершает запись командного буфера перед его отправкой в очередь. | Ends command buffer recording before submission to a queue.
+commandReset | Сбрасывает завершённый буфер для новой записи. Дождитесь завершения предыдущей отправки. | Resets a command buffer for recording again. Wait for the previous submission first.
+cmdBeginRenderPass | Записывает начало прохода в указанный кадровый буфер с параметрами очистки. | Begins a recorded render pass on the given framebuffer with clear values.
+cmdEndRenderPass | Записывает завершение графического прохода перед последующей работой. | Records the end of a graphics pass before subsequent work.
+cmdBindGraphicsPipeline | Выбирает графический конвейер для последующих команд рисования. | Selects the graphics pipeline for subsequent draw commands.
+cmdBindComputePipeline | Выбирает вычислительный конвейер перед запуском рабочих групп. | Selects a compute pipeline before workgroup dispatch.
+cmdBindDescriptorSet | Устанавливает набор привязок в графическую или вычислительную точку привязки. | Binds a descriptor set to the graphics or compute bind point.
+cmdPushConstants | Записывает небольшую порцию констант по смещению для заданных стадий шейдера. | Pushes a small byte range at an offset for the specified shader stages.
+cmdSetViewport | Определяет преобразование нормализованных координат в область кадра и диапазон глубины. | Maps normalized coordinates to a framebuffer region and depth range.
+cmdSetScissor | Ограничивает область записи пикселей прямоугольником отсечения. | Limits pixel writes to a scissor rectangle.
+cmdBindVertexBuffer | Указывает источник вершин и смещение данных в буфере. | Specifies the vertex data source and its buffer offset.
+cmdBindIndexBuffer | Устанавливает источник, смещение и формат индексов вершин. | Sets the source, offset and element type of vertex indices.
+cmdDraw | Записывает команду рисования указанного диапазона вершин и экземпляров. | Records a draw over a range of vertices and instances.
+cmdDrawIndexed | Использует привязанный индексный буфер и сдвиг вершин для отрисовки экземпляров сетки. | Uses the bound index buffer and vertex offset to draw mesh instances.
+cmdDispatch | Записывает запуск вычислительного шейдера для трёхмерной сетки рабочих групп. | Records a compute dispatch over a three-dimensional workgroup grid.
+cmdCopyBuffer | Копирует указанное число байтов между двумя диапазонами буферов. | Copies the requested byte count between two buffer ranges.
+cmdCopyBufferToTexture | Загружает область буфера в заданный слой и уровень изображения с учётом шага строк. | Uploads a buffer region to an image layer and mip with explicit row pitch.
+cmdCopyTextureToBuffer | Записывает копирование прямоугольной области изображения в буфер с заданным смещением. | Records a copy of an image region into a buffer at the requested offset.
+cmdBarrierBuffer | Согласует обращения двух стадий конвейера к диапазону одного буфера. | Synchronizes access between pipeline stages for one buffer range.
+cmdBarrierTexture | Записывает переход раскладки и синхронизацию выбранных уровней и слоёв изображения. | Transitions image layout and synchronizes a range of mips and layers.
+cmdBarrierGlobal | Синхронизирует доступ к памяти между заданными стадиями сразу для всех затронутых ресурсов. | Synchronizes memory access between stages across affected resources.
+cmdDebugLabel | Открывает именованную область команд с цветовой меткой для отладчика GPU. | Starts a named command region with a color for GPU debugging tools.
+cmdDebugLabelEnd | Закрывает последнюю область, открытую через `cmdDebugLabel`. | Ends the most recent region opened by `cmdDebugLabel`.
+createFence | Создаёт маркер завершения для ожидания на CPU с заданным начальным состоянием. | Creates a fence for host waits with the requested initial signal state.
+createSemaphore | Создаёт семафор для согласования получения изображения, исполнения и показа. | Creates a semaphore to coordinate image acquisition, execution and presentation.
+fenceWait | Ждёт сигнал маркера в пределах указанного числа наносекунд. | Waits for a fence signal up to the given nanosecond timeout.
+fenceReset | Сбрасывает сигнал перед повторным использованием маркера в очереди. | Clears a fence signal before the next queue submission.
+submit | Отправляет записанный командный буфер и привязывает маркер завершения для CPU. | Submits a recorded command buffer with a fence for host completion.
+submitPresent | Отправляет команды с ожиданием входного семафора и сигналом для показа. Отдельно вызовите `swapchainPresent`. | Submits commands with a wait semaphore and a signal for presentation. Call `swapchainPresent` separately.
+createQueryPool | Резервирует заданное количество ячеек запросов, например для отметок времени GPU. | Allocates a set of query slots, for example for GPU timestamps.
+cmdResetQueryPool | Записывает сброс диапазона ячеек перед повторным измерением. | Records a reset of a range of query slots before reuse.
+cmdWriteTimestamp | Записывает отметку времени GPU в выбранную ячейку на указанной стадии. | Records a GPU timestamp in the chosen slot at a specified stage.
+queryResults | Читает результаты диапазона запросов как 64-битные числа. Для времени учитывайте период таймера. | Reads 64-bit results for a query range. For timestamps account for the device tick period.
+createPipelineCache | Создаёт нативный кэш Vulkan для повторного использования работы при создании конвейеров. | Creates a native Vulkan cache for reusing pipeline creation work.
+pipelineCacheBytes | Извлекает двоичные данные кэша конвейеров для сохранения. | Extracts the pipeline cache bytes for persistence.
+createMetalSurface | Связывает нативный слой Metal с поверхностью Vulkan для вывода в окно Apple. | Wraps a native Metal layer as a Vulkan surface for an Apple window.
+surfaceSupported | Проверяет возможность показа на этой поверхности для выбранного физического устройства. | Checks presentation support for the specified physical device and surface.
+createSwapchain | Создаёт цепочку изображений поверхности с выбранными форматом, цветовым пространством и режимом показа. | Creates a surface swapchain with a format, color space and presentation mode.
+swapchainInfo | Возвращает восемь слов. Первые шесть содержат формат, цветовое пространство, режим, ширину, высоту и число изображений. | Returns eight words. The first six give format, color space, present mode, width, height and image count.
+swapchainAcquire | Ожидает свободное изображение и возвращает пару из индекса и признака неоптимальной конфигурации. | Acquires an image and returns its index followed by the suboptimal flag.
+swapchainPresent | Передаёт изображение на показ после сигнала семафора. В `Ok(true)` требуется пересмотреть конфигурацию. | Presents an image after a semaphore signal. `Ok(true)` indicates a suboptimal configuration.
+swapchainTexture | Оборачивает изображение цепочки во временную текстуру. Закрытие обёртки сохраняет исходное изображение. | Borrows a swapchain image as a texture. Closing this wrapper leaves the original image intact.

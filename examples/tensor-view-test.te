@@ -1,0 +1,16 @@
+import { cpuTensorFromF32 } from "std/ml/tensor";
+import { expect } from "std/testing";
+
+test "a transposed view keeps the original storage" {
+    const rows = cpuTensorFromF32([2, 3], [1.0, 2.0, 3.0, 4.0, 5.0, 6.0])?;
+    const columns = rows.transpose(0, 1)?;
+    expect(columns.sharesStorage(&rows)).toBe(true);
+    expect(columns.at([1, 0])?).toBe(f32(2.0));
+    expect(columns.reshape([6])).toBeErr();
+
+    const packed = columns.contiguous()?;
+    const line = packed.reshape([6])?;
+    expect(line.sharesStorage(&rows)).toBe(false);
+    expect(line.at([1])?).toBe(f32(4.0));
+    expect(line.copyF32Values(5)).toBeErr();
+}

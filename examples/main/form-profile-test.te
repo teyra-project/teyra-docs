@@ -1,0 +1,29 @@
+import { fieldType, form, group } from "std/forms";
+import { expect } from "std/testing";
+import { trim } from "std/text";
+
+test "editing a profile keeps server errors separate" {
+    const name = fieldType<string>()
+        .normalize(value => trim(value))
+        .validate(value => value.length < 2 ? ["Too short"] : []);
+    const profile = form({
+        person: group({
+            first: name.create(""),
+            last: name.create("")
+        }),
+        publicName: false
+    });
+
+    profile.setValues({ publicName: true });
+    profile.values.person.first = "  Ada ";
+    profile.values.person.last = "Lovelace";
+    expect(profile.values.person.first).toBe("Ada");
+
+    profile.setErrors({ person: { first: "Already taken" } });
+    expect(profile.firstError ?? "").toBe("Already taken");
+    profile.clearErrors();
+
+    profile.fields.person.reset()?;
+    expect(profile.values.person.first).toBe("");
+    expect(profile.values.publicName).toBeTrue();
+}

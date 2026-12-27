@@ -1,0 +1,26 @@
+import { TextStyle } from "std/console/term";
+import { TuiBuffer, TuiDiff, TuiError, TuiLimits } from "std/console/tui";
+import { expect } from "std/testing";
+
+fn editCell(): Result<null, TuiError> {
+    const limits = new TuiLimits {};
+    const normal = new TextStyle {};
+    let buffer = TuiBuffer.make(8, 1, limits)?;
+    buffer.write(0, 0, "Jobs: 1", normal, 8)?;
+    const before = buffer.snapshot();
+
+    buffer.set(6, 0, "2", normal)?;
+    const after = buffer.snapshot();
+    const updates = TuiDiff.make(before, after, limits)?;
+    expect(updates.count()).toBe(1);
+    expect(updates.changes()[0].x).toBe(6);
+    expect(TuiDiff.make(after, after, limits)?.isEmpty()).toBeTrue();
+    return Ok(null);
+}
+
+test "only the counter needs repainting" {
+    match editCell() {
+        Ok(_) => {},
+        Err(error) => panic(error.message)
+    }
+}

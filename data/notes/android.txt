@@ -1,0 +1,151 @@
+
+[native/android/JNI]
+withEnvironment | Устанавливает заимствованный `JNIEnv` для синхронного вызова на текущем потоке. | Scope a borrowed `JNIEnv` to a synchronous operation on the current thread.
+withJNIHost | Передаёт обработчику доступ к активному JNI-окружению на время вызова. | Lend access to the active JNI environment for the duration of a callback.
+withBorrowedAndroidContext | Делает объект Android доступным как текущий контекст внутри синхронного блока. | Make a borrowed Android object the current context inside a synchronous block.
+withJNIEnvironmentAddress | Предоставляет адрес окружения JNI на время нативного вызова. Не сохраняйте его для другого потока. | Borrow the JNI environment address for a native call. Keep it on the calling thread.
+jniSlot | Получает адрес функции по индексу таблицы JNI. Для вызова нужна соответствующая нативная сигнатура. | Look up a JNI table entry by index. Its native call signature must match the entry.
+jniChecked | Проверяет наличие исключения Java после операции и связывает ошибку с её именем. | Check for a pending Java exception after a JNI operation and attach the operation name to an error.
+jniFindClass | Ищет класс по внутреннему имени JVM и возвращает локальную ссылку. | Find a class by its internal JVM name and return a local reference.
+jniMember | Ищет идентификатор метода или поля по имени и дескриптору JVM, используя заданную функцию поиска JNI. | Look up a method or field ID by name and JVM descriptor through a specific JNI lookup slot.
+jniDeleteLocal | Досрочно освобождает локальную ссылку JNI, например в цикле обхода объектов. | Release a local JNI reference early, for instance while iterating over objects.
+jniString | Создаёт локальную Java-строку для передачи текста Teyra через JNI. | Create a local Java string to pass Teyra text through JNI.
+jniReadString | Копирует текст из действующей ссылки на Java-строку в строку Teyra. | Copy text from a valid Java string reference into a Teyra string.
+jniRequireMainLooper | Проверяет, что операция интерфейса выполняется на главном потоке Android. | Require the Android main looper before a UI operation.
+jniCurrentContext | Возвращает заимствованный контекст, установленный в текущей области JNI. | Read the borrowed context installed in the current JNI scope.
+withActivity | Ограничивает время жизни доступа к Android Activity телом переданного обработчика. | Scope a borrowed Android Activity to the supplied callback.
+currentActivity | Возвращает Activity текущего вызова Android или ошибку при отсутствии подходящего контекста. | Access the current Android Activity or report a missing Activity context.
+Activity.finish | Просит Android завершить текущую Activity. | Ask Android to finish the current Activity.
+Activity.recreate | Запрашивает пересоздание Activity для повторного применения её конфигурации. | Ask Android to recreate the Activity so it can reapply its configuration.
+Activity.installSystemBackCallback | Связывает системное действие «Назад» с токеном хоста и поколением Activity. | Register system back handling for a host token and Activity generation.
+SystemBackCallback.close | Отменяет регистрацию системной кнопки «Назад» и освобождает связанные ссылки. | Unregister the system back callback and release its references.
+Activity.performHaptic | Запрашивает тактильный отклик указанного стиля у окна Activity. | Request a haptic response of the supplied style from the Activity window.
+Activity.setKeepScreenOn | Управляет флагом `FLAG_KEEP_SCREEN_ON` окна на время показа Activity. | Toggle the window’s `FLAG_KEEP_SCREEN_ON` flag while the Activity is visible.
+Activity.checkSelfPermission | Проверяет одно разрешение Android без показа системного диалога. | Check one Android permission without displaying a system prompt.
+Activity.requestPermission | Возвращает `true` при уже выданном разрешении. После `false` дождитесь результата для `requestId`. | Return `true` for an existing grant. On `false` wait for the response matching `requestId`.
+Activity.strongBiometricAvailability | Запрашивает поддержку сильной биометрии. Само подтверждение пользователя выполняется отдельно. | Query strong biometric availability. User authentication is a separate operation.
+Activity.makeBiometricCallback | Создаёт локальный обработчик для конкретного запроса, хоста и поколения Activity. | Create a local biometric callback bound to a request, host and Activity generation.
+Activity.registerBiometricCallbackNatives | Регистрирует нативные методы сгенерированного класса обратного вызова в текущем кадре JNI. | Register the generated callback class’s native methods in the live JNI frame.
+Activity.probeBiometricFailedCallback | Проверяет загрузку обработчика и связь с JNI через тестовое уведомление о неудачной попытке. | Probe callback class loading and JNI dispatch with a nonterminal authentication failure event.
+staticIntField | Читает статическое целочисленное поле указанного Java-класса. | Read a static integer field from the named Java class.
+staticStringField | Копирует значение статического строкового поля Java-класса. | Copy the value of a static Java string field.
+staticStringMethod | Вызывает статический Java-метод с одним строковым аргументом и строковым результатом. | Invoke a static Java method taking one string and returning a string.
+Activity.beginBiometricKeyCreation | Запускает системное подтверждение для создания защищённого ключевого конверта. Сохраните запрос до `finish` или `cancel`. | Start system confirmation to create a protected key envelope. Keep the prompt until `finish` or `cancel`.
+Activity.beginBiometricKeyOpen | Запрашивает биометрическое подтверждение для открытия ранее сохранённого ключевого конверта. | Request biometric confirmation to open a previously stored key envelope.
+BiometricKeyPrompt.finish | Завершает запрос, сверяя токен хоста, номер операции и поколение Activity с ответом. | Complete a prompt by matching the host token, request ID and Activity generation to the response.
+BiometricKeyPrompt.cancel | Отменяет незавершённый запрос биометрии и освобождает его ссылки. | Cancel a pending biometric prompt and release its references.
+Activity.vaultEncrypt | Шифрует данные ключом AndroidKeyStore для данного псевдонима и возвращает конверт для хранения. | Encrypt data with the alias’s AndroidKeyStore key and return an envelope for storage.
+Activity.vaultDecrypt | Открывает конверт по псевдониму, вектору и шифротексту. Отсутствие ключа и ошибка проверки различимы. | Open an envelope by alias, IV and ciphertext. Missing keys and authentication failures have distinct outcomes.
+Activity.vaultRead | Читает сохранённый конверт в текстовом виде без расшифровки. | Read stored envelope text without decrypting it.
+Activity.vaultWrite | Синхронно сохраняет текст конверта под заданным псевдонимом в настройках приложения. | Commit the envelope text under its alias in application preferences synchronously.
+Activity.vaultRemove | Удаляет сохранённый конверт. Значение `false` означает, что записи уже не было. | Remove a stored envelope. A `false` result means the entry was already absent.
+Activity.vaultHasEntry | Проверяет, есть ли в хранилище запись с данным псевдонимом. | Check for a stored vault entry under this alias.
+Activity.vaultHasKey | Проверяет наличие ключа в AndroidKeyStore независимо от наличия конверта. | Check for an AndroidKeyStore key independently of any stored envelope.
+Activity.vaultDeleteKey | Удаляет ключ указанного псевдонима. Сначала удалите или перенесите связанные с ним данные. | Delete the key for this alias. Remove or migrate its dependent data first.
+Activity.shortcutCapacity | Возвращает системный лимит ярлыков для Activity. | Get the system shortcut capacity for the Activity.
+Activity.installShortcut | Добавляет динамический ярлык запуска Activity с заданным идентификатором и подписью. | Add a dynamic launcher shortcut with the given ID and label for this Activity.
+Activity.removeShortcut | Удаляет динамический ярлык запуска по его нативному идентификатору. | Remove a dynamic launcher shortcut by native ID.
+Activity.intentFlag | Читает логический параметр из Intent текущей Activity. | Read a Boolean extra from the Activity’s current Intent.
+defaultLocaleTag | Возвращает языковую метку локали Android по умолчанию. | Read the language tag of the default Android locale.
+defaultTimeZoneId | Получает идентификатор часового пояса Android по умолчанию. | Get the default Android time zone identifier.
+Activity.installedApplication | Считывает сведения об установленном пакете текущего приложения. | Query the installed package details of the current application.
+localeReader | Создаёт средство чтения локали, получающее JNI-окружение заново при каждом обращении. | Create a locale reader that looks up the JNI environment on each call.
+AndroidLocaleReader.read | Получает актуальные настройки локали и часового пояса на потоке, подключённом к JVM. | Read current locale and time zone settings on a thread attached to the JVM.
+Activity.mountWebTextPreview | Встраивает WebView для экранированного текста с отключёнными скриптами и заданными размерами. | Mount a sized WebView for escaped text with scripts disabled.
+AndroidWebTextPreview.loadText | Заменяет отображаемый текст, экранируя его перед передачей в WebView. | Replace the visible text, escaping it before loading the WebView.
+AndroidWebTextPreview.close | Убирает представление и освобождает его глобальную ссылку на главном потоке. | Remove the view and release its global reference on the main thread.
+withAndroidWebTextPreview | Даёт хосту синхронный доступ к заимствованным указателям WebView и JNI. | Give the host synchronous access to borrowed WebView and JNI pointers.
+mountAndroidWebTextPreviewWithHost | Даёт хосту установить обработчик документа перед первой загрузкой экранированного текста. | Let the host install a document callback before the first escaped text load.
+loadAndroidWebTextPreviewDocument | Обновляет отображаемый текст и связывает его с заданным адресом документа. | Load new preview text under the supplied document URL.
+
+[native/android/jni_calls]
+jniArguments | Формирует буфер JNI для передачи до 16 аргументов вызову семейства `Call…MethodA`. Освободите буфер после вызова. | Pack up to 16 arguments for a JNI `Call…MethodA` call. Release the buffer when done.
+javaStringBounded | Проверяет длину Java-строки в единицах UTF-16 до копирования в Teyra. | Check a Java string’s UTF-16 length before copying it into Teyra.
+javaGlobal | Создаёт глобальную ссылку для объекта, который должен пережить текущий кадр JNI. Завершите владение через `javaDeleteGlobal`. | Retain an object across JNI frames with a global reference. Release it with `javaDeleteGlobal`.
+javaLocal | Создаёт локальную ссылку, удерживающую объект на время работы в текущем кадре. | Pin an object in the current frame with a local reference.
+javaDeleteGlobal | Освобождает глобальную ссылку, ранее полученную через `javaGlobal`. | Release a global reference previously retained by `javaGlobal`.
+javaSame | Проверяет, указывают ли две JNI-ссылки на один объект Java. | Test whether two JNI references identify the same Java object.
+javaApplicationClass | Загружает класс приложения через загрузчик классов Android-контекста. | Load an application class through the Android context’s class loader.
+javaObject | Вызывает метод экземпляра Java, требуя непустой объект в результате. Возвращает локальную ссылку. | Call an instance method that must return an object. The returned reference is local.
+javaObjectNullable | Вызывает метод Java с допустимым результатом `null`. Перед использованием проверьте указатель. | Call a Java method that may return `null`. Check the pointer before use.
+javaStaticObject | Вызывает статический метод по имени и дескриптору и возвращает локальную ссылку на результат. | Invoke a static method by name and descriptor and return a local reference to its result.
+javaStaticInt | Вызывает статический Java-метод с целочисленным результатом `int`. | Invoke a static Java method returning an `int`.
+javaStaticVoid | Передаёт аргументы статическому Java-методу без возвращаемого значения и проверяет исключения JNI. | Call a static Java method returning void and check for JNI exceptions.
+javaStaticObjectField | Читает статическое поле ссылочного типа, заданного дескриптором JVM. | Read a static object field of the type given by the JVM descriptor.
+javaIntField | Читает целочисленное поле экземпляра Java по имени. | Read a named integer field on a Java object.
+javaVoid | Вызывает метод объекта без возвращаемого значения и проверяет состояние JNI. | Invoke a void instance method and check JNI status.
+javaInt | Передаёт типизированные аргументы методу экземпляра с результатом Java `int`. | Call a Java instance method returning `int` with typed arguments.
+javaFloat | Получает число одинарной точности от метода Java с результатом `float`. | Read a single-precision value from a Java instance method returning `float`.
+javaBoolean | Переводит логический результат Java-метода в `bool`. | Convert a Java instance method’s Boolean result to `bool`.
+javaLong | Возвращает значение Java `long` как `i64` без сужения до 32 бит. | Return a Java `long` as `i64` without narrowing to 32 bits.
+[native/android/Links]
+receiveAndroidLink | Ставит URL из события запуска Android в очередь приложения. | Queue a URL received from an Android launch event.
+receiveAndroidShortcut | Разбирает идентификатор выбранного ярлыка приложения и передаёт его в очередь действий. | Decode the selected app shortcut ID and queue it for action handling.
+pollAndroidLink | Извлекает очередную ссылку или возвращает `null` при пустой очереди. | Pop the next link or return `null` when none is pending.
+pollAndroidHotkey | Извлекает числовой идентификатор нажатого ярлыка. Ноль означает отсутствие события. | Pop the selected shortcut ID. Zero indicates no pending action.
+registerAndroidHotkey | Регистрирует действие как динамический ярлык запуска Android с ненулевым идентификатором. | Register a nonzero action ID as a dynamic Android launcher shortcut.
+installAndroidShortcut | Устанавливает ярлык запуска с подписью до 64 единиц UTF-16 и сообщает результат установки. | Install a launcher shortcut with a label of up to 64 UTF-16 units and report installation status.
+unregisterAndroidHotkey | Удаляет динамический ярлык, связанный с идентификатором действия. | Remove the dynamic shortcut associated with an action ID.
+disposeAndroidLinks | Освобождает состояние входящих ссылок и действий Android. | Dispose of the Android link and shortcut event state.
+[native/android/MediaSession]
+pollAndroidMedia | Извлекает ожидающее событие медиасеанса по токену на потоке владельца. | Poll a media session’s pending event by token on its owner thread.
+vsdk_android_media_command | Ставит команду системного проигрывателя в очередь по токену из обратного вызова JNI. | Queue a system transport command by session token from the JNI callback.
+vsdk_android_media_seek | Передаёт запрошенную Android позицию воспроизведения в очередь медиасеанса. | Queue an Android seek request for the indicated media session.
+createAndroidMediaSession | Создаёт системный медиасеанс с токеном владельца и названием канала. | Create a system media session with its owner token and channel name.
+androidMediaUpdateMetadata | Обновляет название, исполнителя, альбом и длительность воспроизведения в миллисекундах. | Publish title, artist, album and duration in milliseconds to Android.
+androidMediaUpdateState | Синхронизирует состояние воспроизведения, позицию в миллисекундах и скорость с Android. | Synchronize playback state, position in milliseconds and speed with Android.
+releaseAndroidMediaSession | Освобождает системный медиасеанс, связанный с токеном. | Release the system media session associated with this token.
+[native/android/NDK]
+android_get_device_api_level | Определяет версию API Android на устройстве для выбора доступных нативных вызовов. | Read the device’s Android API level before choosing native calls.
+android_looper_for_thread | Получает указатель на цикл обработки событий текущего потока, если он существует. | Get the current thread’s event looper pointer if present.
+android_looper_add_fd | Регистрирует дескриптор и маску событий в цикле Android с идентификатором или обработчиком. | Register a descriptor and event mask with the Android looper using an ID or callback.
+android_looper_remove_fd | Прекращает наблюдение цикла Android за файловым дескриптором. | Remove a file descriptor from the Android looper’s watch set.
+android_event_fd | Создаёт `eventfd` с начальным счётчиком и флагами для пробуждения обработчика событий. | Create an `eventfd` with an initial counter and flags to wake an event loop.
+android_read | Читает до `count` байт из дескриптора в выделенный вызывающим кодом буфер. | Read up to `count` bytes from a descriptor into caller-allocated memory.
+android_write | Записывает данные из нативного буфера и возвращает фактическое число байтов или код ошибки. | Write a native buffer and return the actual byte count or an error indicator.
+android_close_fd | Закрывает файловый дескриптор и возвращает системный статус операции. | Close a file descriptor and return the system status.
+android_errno_pointer | Получает адрес `errno` текущего потока для чтения причины ошибки нативного вызова. | Obtain the current thread’s `errno` address to inspect a native call failure.
+android_log_write | Отправляет в журнал Android текст с выбранным уровнем и меткой. | Send a tagged message to the Android log at the supplied priority.
+[native/android/os]
+Build.MODEL | Читает обозначение модели устройства, заданное производителем. | Read the manufacturer’s device model designation.
+Build.MANUFACTURER | Получает имя производителя оборудования из сведений о сборке Android. | Get the hardware manufacturer from Android build information.
+Build.BRAND | Возвращает торговую марку устройства из `Build.BRAND`. | Read the device brand reported in `Build.BRAND`.
+Build.DEVICE | Получает системное кодовое имя устройства. | Read the system device code name.
+Version.SDK_INT | Читает числовой уровень API запущенной версии Android. | Read the numeric API level of the running Android system.
+Version.RELEASE | Возвращает строку версии Android для отображения пользователю. | Read the Android release string for display.
+Version.INCREMENTAL | Читает внутренний номер сборки Android для диагностики версии системы. | Read the incremental Android build identifier for diagnostics.
+[native/android/sensors]
+isAvailable | Проверяет наличие датчика заданного типа для пакета Android. | Probe the requested sensor type for an Android application package.
+open | Открывает поток событий датчика Android с запрошенным интервалом в миллисекундах. | Open an Android sensor stream with the requested interval in milliseconds.
+SensorStream.pause | Приостанавливает получение событий датчика, сохраняя поток. | Suspend sensor events while retaining the stream.
+SensorStream.resume | Возобновляет работу датчика с ранее выбранным интервалом. | Resume sensor delivery at the previously selected interval.
+SensorStream.poll | Извлекает доступное показание датчика или `null`, если данных пока нет. | Retrieve a pending sensor sample or `null` if none is available.
+SensorStream.close | Останавливает датчик и освобождает его очередь событий. | Stop the sensor and release its event queue.
+[native/android/Widgets]
+vsdk_android_tile_clicked | Фиксирует нажатие плитки быстрых настроек из обратного вызова Android. | Record a Quick Settings tile click from the Android callback.
+pollAndroidTileClick | Извлекает число накопленных нажатий плитки для обработки в приложении. | Drain the number of pending tile clicks for the application to process.
+installAndroidTileCallback | Связывает метод плитки Android с нативным обработчиком нажатий через JNI. | Register the native tile click handler on the Android service through JNI.
+updateAndroidAppWidgets | Передаёт заголовок и текст для обновления виджетов приложения Android. | Publish a title and body for the Android app’s widgets.
+writeAndroidAppGroup | Сохраняет строку по ключу для обмена данными приложения с виджетом Android. | Save a keyed string for sharing between the Android app and its widget.
+readAndroidAppGroup | Читает значение, которым приложение делится с виджетом. При отсутствии ключа возвращает `null`. | Read a value shared with the widget, returning `null` if the key is missing.
+deliverAndroidIntent | Передаёт действие, данные и полезную нагрузку механизму Intent приложения. | Deliver an action, data and payload through the application’s Intent mechanism.
+[native/ui/android/context]
+failCurrentAndroidDrawing | Помечает текущую отрисовку Android как завершившуюся ошибкой. | Mark the current Android drawing operation as failed.
+withoutAndroidDrawing | Временно убирает доступ к активному контексту рисования на время вызова. | Suspend access to the active drawing context for the duration of a call.
+currentAndroidDrawMetrics | Возвращает размеры и плотность активной области отрисовки. | Read the active drawing area’s dimensions and density.
+currentAndroidClips | Снимает копию действующих прямоугольных ограничений рисования. | Snapshot the active rectangular drawing clips.
+withCurrentAndroidCanvas | Даёт обработчику доступ к текущему Canvas на время синхронного рисования. | Lend the current Canvas to a synchronous drawing callback.
+pushAndroidClip | Добавляет прямоугольную область отсечения в стек текущего кадра. | Push a rectangular clip onto the current frame’s stack.
+popAndroidClip | Снимает последнее ограничение области рисования. | Pop the most recent drawing clip.
+pushAndroidRenderTarget | Перенаправляет отрисовку текущего кадра в переданный Canvas и сохраняет предыдущее состояние. | Redirect the current frame to a supplied Canvas while retaining the previous target.
+popAndroidRenderTarget | Восстанавливает предыдущую цель, проверяя соответствие кадра и Canvas. | Restore the previous target after checking the frame and Canvas identity.
+validateAndroidDrawing | Проверяет состояние текущего прохода отрисовки перед его продолжением. | Validate the state of the current drawing pass before continuing.
+withAndroidDrawContext | Устанавливает контекст кадра Android с представлением, Canvas и метриками на время работы обработчика. | Scope an Android frame’s view, Canvas and display metrics to a drawing callback.
+
+[native/android/jni_calls]
+newJavaObject | Ищет класс по имени, вызывает конструктор с заданным дескриптором и возвращает локальную ссылку на экземпляр. | Find a class by name, invoke its constructor by descriptor and return a local instance reference.
+newJavaObjectOfClass | Вызывает конструктор уже найденного Java-класса, например загруженного через контекст приложения. | Invoke a constructor on a previously resolved Java class, such as one loaded through the app context.
+
+[native/android/jni_calls]
+javaDouble | Вызывает метод экземпляра Java, возвращающий `double`. Передайте дескриптор с результатом `D`, например `()D` для широты. Исключение Java возвращается как `Err`. | Call a Java instance method that returns `double`. Use a signature ending in `D`, such as `()D` for latitude. Java exceptions become `Err`.
+javaStringArray | Копирует массив строк в Java `String[]`. Передайте локальную ссылку в метод в том же кадре JNI и затем вызовите `jniDeleteLocal`, в том числе при ошибке. | Copy strings into a Java `String[]`. Pass the local reference to a method in the same JNI frame, then call `jniDeleteLocal` even if the method fails.

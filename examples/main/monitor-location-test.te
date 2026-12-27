@@ -1,0 +1,23 @@
+import { LocationAccuracy, LocationPermission } from "std/system/location";
+import { LocationProviderPort, locationProvider } from "std/system/location/platform";
+import { expect } from "std/testing";
+
+test "a foreground tracking button starts and stops one monitor" {
+    const port = new LocationProviderPort {
+        requestPermission: background => Ok(LocationPermission.AuthorizedWhenInUse),
+        start: plan => Ok(u64(27)),
+        stop: token => token == 27 ? Ok(null) : Err("unknown watch"),
+        monitor: zone => Err("no geofences"),
+        stopMonitoring: token => Err("no geofences")
+    };
+    let map = locationProvider("macos", LocationAccuracy.TenMeters, port)?;
+
+    map.requestPermission(false)?;
+    const token = map.start(false, 25.0)?;
+    expect(token).toBe(u64(27));
+    map.pause()?;
+    map.resume()?;
+    expect(map.stop()?).toBeTrue();
+    expect(map.stop()?).toBeFalse();
+    expect(map.close()?).toBe(0);
+}

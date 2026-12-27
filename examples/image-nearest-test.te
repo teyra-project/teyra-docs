@@ -1,0 +1,18 @@
+import { make } from "std/media/image_transform";
+import { expect } from "std/testing";
+
+test "double the width without blending colors" {
+    const redBlue: u8[] = [255, 0, 0, 255, 0, 0, 255, 255];
+    const strip = match make(2, 1, &redBlue) {
+        Ok(image) => image,
+        Err(error) => panic(error.message),
+    };
+    const output = match strip.resizeNearest(4, 1) {
+        Ok(image) => image,
+        Err(error) => panic(error.message),
+    };
+    expect(output.rgba.length).toBe(16);
+    expect(output.rgba[4]).toBe(u8(255));
+    expect(output.rgba[8]).toBe(u8(0));
+    expect(output.rgba[10]).toBe(u8(255));
+}

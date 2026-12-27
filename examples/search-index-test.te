@@ -1,0 +1,25 @@
+import { FullTextIndex, SearchError, SearchQuery, defaultLimits, levenshtein } from "std/search";
+import { expect } from "std/testing";
+
+fn must<T>(result: Result<T, SearchError>): T => match result {
+    Ok(value) => value,
+    Err(error) => panic(error.message),
+};
+
+test "phrase order matters, and an edit budget admits a typo" {
+    const limits = defaultLimits();
+    let notes = must(FullTextIndex.make(&limits));
+    must(notes.insert(u64(12), "Night sky"));
+    must(notes.insert(u64(7), "Sky at night"));
+
+    const exact = new SearchQuery { phrase: "night sky" };
+    const hits = must(notes.search(&exact));
+    expect(hits.length).toBe(1);
+    expect(hits[0].document).toBe(u64(12));
+
+    const typo = new SearchQuery { terms: ["nigth"], fuzzy: 2 };
+    const suggestions = must(notes.search(&typo));
+    expect(suggestions.length).toBe(2);
+    expect(suggestions[0].document).toBe(u64(7));
+    expect(must(levenshtein("night", "nigth", 2))).toBe(2);
+}

@@ -1,0 +1,253 @@
+
+[std/orm/checked_adapter]
+makeCheckedOrmCatalog | Сверяет явные сопоставления таблиц, полей и связей со схемами сущностей, выданными компилятором. | Check explicit table, field and relation mappings against compiler-issued entity schemas.
+compileCheckedJoinSelect | Проверяет проекции и связь, затем строит параметризованный SELECT с метаданными столбцов. | Validate the relation and projections, then build a parameterized SELECT with column metadata.
+compileCheckedInsert | Сверяет присваивания с целевой сущностью и формирует INSERT с отдельными параметрами. | Check assignments against the target entity and build an INSERT with separate parameters.
+compileCheckedUpdate | Готовит UPDATE по проверенным полям. Требуется хотя бы одно условие отбора. | Compile an UPDATE from checked fields. At least one predicate is required.
+compileCheckedDelete | Готовит DELETE для отображённой таблицы и отклоняет пустой список условий. | Prepare a DELETE for the mapped table and reject an empty predicate list.
+planCheckedRelationBatch | Разбивает загрузку связанных строк по группе ключей на запросы в пределах лимитов. | Split related-row loading for a set of keys into queries that fit the configured bounds.
+planCheckedManyToManyBatch | Планирует пакетное чтение через промежуточную таблицу со стороны указанных ключей. | Plan a batched read across a junction table from the specified source side.
+planCheckedOneToOneBatch | Планирует загрузку не более одной связанной строки на исходный ключ с выбранной стороны связи. | Plan a batch with at most one related row per source key from the chosen side.
+compileCheckedPostgresMutation | Готовит изменение данных с проверкой полей, предикатов и параметров диалекта PostgreSQL. | Compile a mutation after checking mapped fields, predicates and PostgreSQL-specific options.
+compileCheckedPostgresExpressionSelect | Собирает параметризованный SELECT для PostgreSQL из проверяемых выражений над целевой сущностью. | Build a parameterized PostgreSQL SELECT from checked expressions over the target entity.
+compileCheckedPostgresExpressionMutation | Использует выражения PostgreSQL в присваиваниях и условиях изменения данных. | Compile a PostgreSQL mutation using expressions for assignments and conditions.
+OrmPostgresExpression.call | Описывает вызов поддерживаемой функции PostgreSQL с выражениями в качестве аргументов. | Build a supported PostgreSQL function call with expression arguments.
+OrmPostgresExpression.cast | Описывает приведение SQL-выражения к выбранному типу PostgreSQL. | Build a cast of a SQL expression to a PostgreSQL target type.
+OrmPostgresExpression.interval | Создаёт выражение интервала из количества и единицы времени для расчётов с датами. | Build an interval from an amount and time unit for date arithmetic.
+OrmPostgresCondition.compare | Соединяет два SQL-выражения оператором сравнения для условия запроса. | Compare two SQL expressions with the selected predicate operator.
+OrmPostgresCondition.membership | Описывает условие IN или NOT IN для выражения и списка значений. | Form an IN or NOT IN predicate over an expression and a list of values.
+OrmPostgresExpressionAssignment.make | Связывает целевое поле с выражением, которое вычислит сервер при записи. | Assign a server-evaluated expression to a target field for a write.
+OrmPostgresExpressionOrder.make | Задаёт сортировку по результату выражения и её направление. | Choose an expression and direction for ordering rows.
+[std/orm/checked_metadata]
+entitySchema | Получает созданную компилятором схему конкретной специализации `entity`, включая типы полей. | Obtain the compiler-issued schema and field types of a concrete `entity` specialization.
+CheckedEntitySchema.entityType | Возвращает дескриптор конкретного типа сущности для проверки соответствия в каталоге. | Read the concrete entity type descriptor for catalog validation.
+CheckedEntitySchema.entityIdentity | Идентифицирует декларацию сущности, общую для её специализаций. | Identify the underlying entity declaration shared by its specializations.
+CheckedEntitySchema.specializationIdentity | Различает конкретные варианты обобщённой сущности при выборе полей или связей. | Distinguish concrete instances of a generic entity when resolving fields or relations.
+CheckedEntitySchema.modulePath | Возвращает путь модуля, в котором объявлена сущность. | Locate the module declaring this entity.
+CheckedEntitySchema.genericArguments | Возвращает дескрипторы фактических типов, подставленных в обобщённую сущность. | Inspect the concrete type arguments used to specialize a generic entity.
+CheckedEntitySchema.fields | Копирует метаданные полей для проверки имён, типов и доступности при отображении. | Copy field metadata to check names, types and visibility during mapping.
+CheckedEntitySchema.sameStore | Проверяет, выданы ли дескрипторы обеих схем одним хранилищем типов. | Check whether both schemas use descriptors from the same type store.
+EntitySchemaId.key | Возвращает назначенный приложением ключ схемы без номера версии. | Read the application-defined schema key independently of its version.
+EntitySchemaId.version | Возвращает положительный номер версии зарегистрированной схемы. | Read the registered schema’s positive version number.
+EntitySchemaId.identity | Объединяет ключ и версию в переносимый идентификатор схемы для миграций. | Read the portable identity combining schema key and version for migrations.
+RegisteredEntitySchema.id | Получает версионированный идентификатор записи реестра. | Obtain the versioned ID of a schema registration.
+RegisteredEntitySchema.schema | Извлекает проверенную схему, связанную с записью реестра. | Retrieve the checked schema associated with the registration.
+EntitySchemaRegistry.make | Создаёт пустой реестр соответствий версионированных ключей и типов сущностей. | Start an empty registry mapping versioned keys to entity types.
+EntitySchemaRegistry.length | Возвращает число зарегистрированных сочетаний ключа и версии. | Count registered key and version pairs.
+EntitySchemaRegistry.register | Связывает схему с ключом приложения и положительной версией, проверяя конфликты типов. | Register a schema under an application key and positive version while checking for type conflicts.
+[std/orm/clickhouse]
+checkedAnalyticsTable | Связывает схему сущности с базой и таблицей ClickHouse и проверяет идентификаторы. | Map an entity schema to validated ClickHouse database and table identifiers.
+checkedAnalyticsColumn | Сопоставляет типизированное поле сущности с физическим столбцом ClickHouse. | Map a typed entity field to a physical ClickHouse column.
+analyticsEqual | Создаёт фильтр равенства со значением типа выбранного поля. | Create an equality filter whose value matches the selected field type.
+compileAnalyticsGroupCount | Готовит запрос подсчёта строк по группам с фильтрами и пределом числа групп. | Compile a filtered count by group with a cap on the number of groups.
+AnalyticsCountPlan.statement | Возвращает SQL для подсчёта групп отдельно от значений параметров. | Inspect the group count SQL separately from bound parameters.
+AnalyticsCountPlan.parameters | Извлекает параметры ClickHouse для подготовленного запроса группировки. | Recover ClickHouse parameters for the compiled grouping query.
+executeAnalyticsGroupCount | Выполняет план группировки и возвращает типизированные ключи с числом строк в каждой группе. | Execute the grouping plan and return typed keys with per-group row counts.
+decodeAnalyticsGroupCount | Проверяет строки уже полученного ответа по плану группировки и извлекает ключи и счётчики. | Decode an existing response against the grouping plan into keys and counts.
+analyticsBatchColumn | Подготавливает набор значений одного типизированного столбца для пакетной вставки. | Prepare a column of typed values for a batch insert.
+compileAnalyticsInsert | Проверяет согласованность столбцов и их длин перед сборкой пакета для ClickHouse. | Check column compatibility and lengths before constructing a ClickHouse insert batch.
+AnalyticsInsertPlan.rowCount | Показывает число записей в подготовленном пакете вставки. | Inspect how many records the insert batch contains.
+AnalyticsInsertPlan.columnCount | Считает столбцы, включённые в пакет вставки ClickHouse. | Count the columns included in the ClickHouse insert batch.
+executeAnalyticsInsert | Отправляет подготовленный пакет ClickHouse и возвращает число вставляемых строк. | Submit the checked ClickHouse batch and get its row count.
+executeAnalyticsGroupCountCompressedUntil | Выполняет подсчёт групп со сжатием и сроком ответа, сохраняя показатели обмена. | Run a compressed group count under a deadline and keep its transfer metrics.
+executeAnalyticsInsertCompressedUntil | Отправляет пакет со сжатием до указанного срока и возвращает число строк и статистику. | Send a compressed insert under a deadline and return the row count and transfer statistics.
+[std/orm/entity_decode]
+decodeCheckedEntity | Восстанавливает объект из строки, содержащей ровно по одному значению каждого открытого поля одной сущности. | Construct an entity from a row containing each public field of the same owner exactly once.
+decodeCheckedEntities | Проверяет и преобразует набор строк в массив объектов одного типа, сохраняя порядок строк. | Check and decode rows into an array of entities of the same type in row order.
+
+[std/orm/migration_review]
+reviewSchemaMigration | Сравнивает две схемы SQLite или PostgreSQL и отделяет исполнимые добавления от изменений, требующих ручного решения. | Compare SQLite or PostgreSQL snapshots and separate executable additions from changes requiring review.
+ReviewedMigrationPlan.source | Извлекает снимок, с которого должно начинаться применение плана. | Get the schema snapshot expected before applying this plan.
+ReviewedMigrationPlan.target | Возвращает желаемое состояние схемы для проверки после миграции. | Read the target schema for verification after migration.
+ReviewedMigrationPlan.dialect | Указывает диалект SQL, для которого сформирован план проверки. | Identify the SQL dialect used to prepare the reviewed plan.
+ReviewedMigrationPlan.executable | Показывает, можно ли передать план механизму миграций без ручного разрешения проблем. | Check whether the plan can run through the history API without unresolved issues.
+ReviewedMigrationPlan.issueCount | Считает изменения, требующие отдельного решения перед применением. | Count proposed changes requiring attention before application.
+ReviewedMigrationPlan.issueAt | Получает по индексу описание проблемы, затронутый объект и возможное предложение SQL. | Look up an issue, its affected object and any proposed SQL by index.
+ReviewedMigrationPlan.statementCount | Возвращает число подготовленных для просмотра SQL-команд. | Count the SQL statements prepared for review.
+ReviewedMigrationPlan.statementAt | Читает одну SQL-команду по индексу, не выполняя её. | Read one indexed SQL statement for review without executing it.
+ReviewedMigrationPlan.manifest | Возвращает воспроизводимое текстовое описание плана для сверки и хранения. | Get the deterministic text representation of the plan for comparison and storage.
+ReviewedMigrationPlan.checksum | Возвращает контрольную сумму манифеста, которую можно сверить с одобренной версией плана. | Get the manifest checksum for comparison with the approved plan.
+[std/orm/migrations]
+planSchemaMigration | Строит план добавления таблиц и допускающих NULL столбцов SQLite по двум снимкам схемы. | Plan additive SQLite changes between snapshots, including new tables and nullable columns.
+MigrationPlan.stepAt | Получает типизированный шаг миграции, чтобы отличить создание таблицы от добавления столбца. | Inspect a typed migration step to distinguish table creation from adding a column.
+applySqliteMigrationPlan | Применяет подготовленные изменения схемы на соединении SQLite и возвращает отчёт о шагах. | Apply a prepared SQLite schema plan and report the steps taken.
+compareSqliteMigrationSnapshot | Сравнивает ожидаемый снимок с реальной схемой SQLite и возвращает найденные расхождения. | Compare an expected snapshot with the live SQLite schema and report drift.
+planSchemaMigrationWithForeignKeys | Учитывает ограничения внешних ключей при подготовке добавлений к схеме SQLite. | Include foreign key constraints when planning additive SQLite schema changes.
+validateMigrationSnapshot | Проверяет допустимость имён, типов, ограничений и размеров снимка до построения плана. | Validate names, column types, constraints and snapshot bounds before planning.
+[std/orm/postgres_migrations std/orm/migrations]
+*.length | Возвращает количество шагов подготовленной миграции. | Count the steps in this prepared migration.
+*.statementAt | Возвращает SQL выбранного шага миграции для проверки до исполнения. | Inspect the SQL for one migration step before applying it.
+[std/orm/postgres_drift std/orm/postgres_schema_inspect std/orm/migrations]
+*.matches | Показывает, совпадает ли проверенная схема базы с ожидаемым снимком. | Check whether the inspected database schema matches the expected snapshot.
+*.differenceCount | Считает обнаруженные расхождения структуры базы с ожидаемой схемой. | Count detected differences from the expected schema.
+*.differenceAt | Возвращает подробности конкретного расхождения схемы по индексу от нуля. | Read the details of a schema difference by zero-based index.
+[std/orm/mongodb_document]
+makeCheckedMongoDocumentMapping | Проверяет соответствие полей сущности ключам документа BSON. | Check the mapping between entity fields and BSON document keys.
+encodeCheckedMongoDocument | Строит BSON-документ из значений, проверенных по описанию полей. | Encode values into a BSON document using the checked field mapping.
+decodeCheckedMongoDocument | Читает значения BSON по заданному отображению и проверяет их типы. | Read and type-check BSON field values according to the supplied mapping.
+CheckedMongoDocumentMapping.fieldCount | Считает поля, участвующие в отображении сущности на документ. | Count fields included in the entity-to-document mapping.
+CheckedMongoDocumentMapping.documentKeyAt | Получает физическое имя ключа BSON по индексу отображения. | Look up the physical BSON key at a mapping index.
+decodeCheckedMongoEntity | Восстанавливает объект конкретного типа из документа BSON с проверкой схемы владельца полей. | Reconstruct a typed entity from BSON after checking field ownership against the schema.
+[std/orm/postgres_drift]
+comparePostgresMigrationSnapshot | Сверяет снимок миграции с метаданными активной схемы PostgreSQL без изменения таблиц. | Compare a migration snapshot with the current PostgreSQL schema metadata in read-only mode.
+[std/orm/postgres_schema_inspect]
+comparePostgresSchemaSnapshot | Проверяет физические столбцы и ограничения PostgreSQL, включая составные первичные и внешние ключи. | Inspect physical PostgreSQL columns and constraints, including composite primary and foreign keys.
+[std/orm/postgres_migration_review_history]
+statusPostgresReviewedMigration | Ищет запись о согласованной миграции в истории PostgreSQL по идентификатору. | Look up an approved migration by ID in PostgreSQL history.
+applyPostgresReviewedMigration | Сверяет согласованную сумму плана и применяет миграцию PostgreSQL с учётом истории выполнения. | Check the approved checksum and apply a PostgreSQL migration against its recorded history.
+[std/orm/sqlite_migration_history]
+statusSqliteReviewedMigration | Возвращает запись истории SQLite по идентификатору миграции или `null`, если записи ещё нет. | Read a SQLite migration history entry by ID, returning `null` for an unrecorded migration.
+applySqliteReviewedMigration | Проверяет согласованную сумму плана и различает первое и повторное применение миграции SQLite. | Verify the approved checksum and distinguish new SQLite migrations from previously applied ones.
+[std/orm/postgres_migrations]
+PostgresMigrationPlan.manifest | Сериализует план PostgreSQL для сравнения с записью выполненной миграции. | Serialize the PostgreSQL plan for comparison with a recorded migration.
+planPostgresSchemaMigration | Планирует добавления к схеме PostgreSQL по текущему и целевому снимкам. | Plan additive PostgreSQL changes between current and target schema snapshots.
+applyPostgresMigrationPlan | Выполняет подготовленный план PostgreSQL в транзакции и возвращает результат применения. | Execute the prepared PostgreSQL plan in a transaction and receive its application receipt.
+statusPostgresMigration | Проверяет состояние записи об идентификаторе миграции в PostgreSQL. | Inspect the recorded status of a PostgreSQL migration ID.
+applyPostgresMigrationOnce | Сверяет идентификатор и план с историей, чтобы не применять одну миграцию дважды. | Match the ID and plan against migration history to avoid applying a migration twice.
+planPostgresSchemaMigrationWithForeignKeys | Строит план миграции PostgreSQL по снимкам с явными ограничениями внешних ключей. | Generate a PostgreSQL migration from snapshots carrying explicit foreign key constraints.
+postgresMigrationForeignKeyName | Получает воспроизводимое имя ограничения внешнего ключа PostgreSQL из идентификатора связи. | Derive a deterministic PostgreSQL foreign key constraint name from a relation ID.
+[std/orm/postgres_queries]
+definePostgresOrmQueries | Разбирает текст с секциями `-- orm ` в каталог именованных запросов PostgreSQL. | Parse sections headed by `-- orm ` into a catalog of named PostgreSQL queries.
+postgresOrmFragment | Выбирает фрагмент SQL по имени в каталоге для последующей компоновки. | Select a named SQL fragment from the catalog for composition.
+composePostgresOrm | Объединяет упорядоченные фрагменты SQL в один объект для компиляции. | Combine ordered SQL fragments into a single statement for compilation.
+emptyPostgresOrmFragment | Создаёт пустой фрагмент для отсутствующей необязательной части запроса. | Supply an empty fragment when an optional query clause is absent.
+postgresOrmParameter | Превращает индекс параметра от нуля в позиционную ссылку PostgreSQL, начиная с `$1`. | Convert a zero-based parameter position to a PostgreSQL placeholder starting at `$1`.
+postgresOrmIdentifier | Проверяет один идентификатор PostgreSQL и заключает его в двойные кавычки для компоновки SQL. | Validate a single PostgreSQL identifier and quote it for SQL composition.
+compilePostgresOrmQuery | Сверяет позиционные ссылки со значениями и возвращает SQL с отдельным массивом параметров. | Match placeholders to their values and return SQL with a separate parameter array.
+[std/orm/relational]
+validateOrmCatalog | Проверяет таблицы, отображения полей и связи в явном реляционном каталоге. | Validate tables, field mappings and relations in an explicit relational catalog.
+compileJoinSelect | Планирует выборку через одну связь с проверкой столбцов, условий и ограничений результата. | Compile a selection across one relation with checked columns, predicates and result bounds.
+dynamicOrmProjection | Описывает выбираемое поле по имени и стороне соединения, известным во время выполнения. | Select a field by a runtime name and join side.
+dynamicOrmFilter | Формирует условие для выбранной стороны соединения со значением `SqlValue`. | Build a runtime filter for one side of a join using a `SqlValue`.
+dynamicOrmOrder | Задаёт порядок строк по выбранному во время выполнения полю и стороне связи. | Specify an ordering by a runtime field name and relation side.
+compileDynamicJoinSelect | Проверяет динамически выбранные поля по каталогу и генерирует параметризованный JOIN. | Resolve runtime field choices against the catalog and generate a parameterized JOIN.
+
+[std/orm/standard_profiles]
+sqliteScalarOrmProfile | Создаёт профиль скалярных типов SQLite, включая варианты с NULL. Используйте дескриптор из того же хранилища типов. | Set up SQLite scalar rules, including nullable variants, using a descriptor from the same type store.
+postgresScalarOrmProfile | Создаёт профиль скалярных полей PostgreSQL, включая поддержку `u64` и его варианта с NULL. | Set up PostgreSQL scalar rules, including unsigned 64-bit values and their nullable form.
+[std/orm/provider_profiles]
+makeOrmProviderProfile | Объединяет диалект, правила хранения типов и возможности провайдера для конкретного хранилища типов. | Combine a dialect, storage rules and provider capabilities for one type store.
+requireOrmProviderUse | Проверяет, разрешено ли использовать тип в выбранной операции, и возвращает соответствующее правило хранения. | Look up the storage rule and check whether it allows the requested use of a type.
+makeCheckedOrmProviderCatalog | Сверяет каталог сущностей с правилами типов и возможностями выбранной базы данных. | Validate entity mappings against the chosen database’s type rules and features.
+compileProviderJoinSelect | Компилирует выборку по связи с учётом диалекта и ограничений проверенного каталога. | Compile a joined select under the checked catalog’s dialect and limits.
+checkedOrmField | Связывает константный ключ с открытым полем указанной сущности и проверяет его по схеме. | Bind a constant key to a public entity field and verify it against the schema.
+CheckedOrmField.name | Возвращает имя поля в коде сущности до сопоставления со столбцом базы. | Get the source field name before mapping it to a physical column.
+CheckedOrmField.entityType CheckedOrmSchema.entityType | Возвращает дескриптор типа сущности для проверки принадлежности полей. | Read the entity type descriptor used to check field ownership.
+CheckedOrmField.valueType | Возвращает дескриптор типа значения выбранного поля с учётом допустимости `null`. | Inspect the field’s value type descriptor including nullability.
+CheckedOrmTypedFilter.fieldName | Показывает, по какому полю сущности отбираются строки. | Inspect which entity field the typed filter selects on.
+CheckedOrmTypedFilter.value | Возвращает преобразованное значение SQL для привязки в условии фильтра. | Get the converted SQL parameter value for the filter predicate.
+typedOrmFilter | Создаёт условие сравнения на выбранной стороне связи и проверяет тип значения поля. | Build a comparison on one side of a relation and check the field value type.
+typedOrmProjection | Проверяет, можно ли включить поле выбранной стороны соединения в результат. | Validate a field for inclusion in the result on the specified join side.
+typedOrmOrder | Задаёт проверенную сортировку по полю конкретной стороны связи. | Define a checked ordering on a field from a specific side of a relation.
+compileTypedProviderJoinSelect | Собирает параметризованный SELECT из типизированных столбцов, фильтров, сортировки и границ страницы. | Compile typed columns, filters, ordering and pagination into a parameterized SELECT.
+checkedOrmWriteTarget | Проверяет соответствие типа сущности схеме перед подготовкой операций записи. | Bind a write target to a schema after checking its entity type.
+typedOrmSet | Связывает поле с новым значением его типа для вставки или обновления. | Assign a value of the field’s type for an insert or update.
+typedOrmSetNull | Готовит присваивание SQL NULL полю, для которого оно разрешено. | Prepare a SQL NULL assignment to a nullable field.
+typedOrmWriteCompare | Отбирает строки для изменения с помощью типизированного сравнения по полю. | Restrict a write to rows matching a typed field comparison.
+typedOrmWriteNull | Добавляет условие IS NULL или IS NOT NULL для отбора изменяемых строк. | Restrict a write using an IS NULL or IS NOT NULL predicate.
+compileTypedOrmInsert | Создаёт параметризованную вставку из проверенной цели и набора присваиваний. | Compile a parameterized insert from a checked target and field assignments.
+compileTypedOrmUpdate | Создаёт UPDATE с типизированными присваиваниями и обязательными условиями выбора строк. | Compile an UPDATE with typed assignments and required row predicates.
+compileTypedOrmDelete | Создаёт DELETE для целевой сущности после проверки условий отбора строк. | Compile a DELETE after validating row predicates against the target entity.
+typedOrmBatchKeys | Проверяет и преобразует группу однотипных ключей для пакетной загрузки связанных записей. | Validate and convert a collection of same-type keys for batched relation loading.
+typedOrmBatchProjection | Проверяет, что поле можно вернуть при пакетной загрузке связи. | Check that a field can be returned in a batch relation query.
+planTypedRelationBatch | Планирует запросы по группе исходных ключей, чтобы загрузить связанные строки за несколько обращений. | Plan queries for a group of source keys to batch related-row retrieval.
+migrationSnapshotFromProviderCatalog | Строит ожидаемую схему миграции из явных сопоставлений проверенного каталога. | Build an expected migration snapshot from checked provider mappings.
+CheckedOrmCountPlan.query | Возвращает SQL и параметры подготовленного подсчёта строк или различных значений. | Get SQL and parameters for a row count or distinct count.
+compileTypedProviderCount | Готовит подсчёт числа строк сущности после применения проверенных фильтров. | Compile a row count over an entity with checked filters.
+decodeCheckedOrmCount | Проверяет, что запрос подсчёта вернул одну строку и один целочисленный счётчик. | Check that a count result contains a single row with one integer count.
+CheckedOrmGroupCountPlan.query | Извлекает параметризованный запрос подсчёта строк по группам. | Retrieve the parameterized query for counts per group.
+compileTypedProviderGroupCount | Группирует по выбранному полю и ограничивает число возвращаемых групп в плане подсчёта. | Compile counts grouped by a typed field with a cap on returned groups.
+decodeCheckedOrmGroupCount | Декодирует ключ и число строк каждой группы по метаданным плана. | Decode each group’s key and row count against the plan metadata.
+CheckedOrmBulkInsertPlan.query | Возвращает SQL и связанные параметры одной многострочной вставки. | Retrieve SQL and bound values for one multi-row insert.
+CheckedOrmBulkInsertPlan.entityIdentity CheckedOrmUpsertPlan.entityIdentity | Возвращает идентификатор целевой сущности подготовленной операции записи. | Identify the target entity of the prepared write operation.
+compileTypedOrmBulkInsert | Проверяет однородность набора строк и готовит одну многострочную вставку. | Check row compatibility and prepare one multi-row insert.
+CheckedOrmExplainPlan.query | Возвращает запрос EXPLAIN с сохранёнными параметрами исходной выборки. | Get the EXPLAIN query with the original selection’s parameter bindings.
+CheckedOrmExplainPlan.format | Уточняет ожидаемый формат плана выполнения для SQLite или PostgreSQL. | Determine which SQLite or PostgreSQL plan format to expect.
+compileTypedProviderExplainSelect | Оборачивает проверенную выборку в EXPLAIN для анализа плана выполнения. | Wrap a checked selection in the provider’s EXPLAIN form to inspect its execution plan.
+CheckedOrmUpsertPlan.query | Извлекает SQL и значения для вставки с обновлением при конфликте. | Retrieve SQL and parameters for insert with update on conflict.
+compileTypedOrmUpsert | Готовит вставку с отдельным набором изменений при конфликте по указанному ключу. | Plan an insert with separate update assignments on a conflict at the chosen key.
+compileTypedProviderGroupCountAtLeast | Применяет минимальный размер группы к запросу подсчёта строк по ключу. | Filter grouped counts to groups meeting a minimum row count.
+compileTypedProviderDistinctCount | Готовит запрос числа различных значений выбранного поля с учётом фильтров. | Compile a count of distinct values in a field after filtering.
+CheckedOrmExtremumPlan.query | Извлекает SQL и параметры выбора минимума или максимума. | Retrieve the SQL and parameters for a minimum or maximum query.
+compileTypedProviderExtremum | Готовит поиск минимального или максимального целого значения поля среди подходящих строк. | Compile the minimum or maximum integer field value across matching rows.
+decodeCheckedOrmExtremum | Проверяет результат агрегата и сохраняет `null`, когда экстремума нет. | Decode the aggregate and preserve `null` when there is no extremum.
+compileTypedProviderGroupCountOrdered | Готовит подсчёт групп с явной сортировкой, минимальным размером и ограничением выдачи. | Compile grouped counts with explicit ordering, a minimum group size and a result cap.
+compileTypedProviderRowNumber | Нумерует строки внутри каждой группы в порядке выбранного поля с пределом общего числа строк. | Plan row numbers within each partition ordered by a chosen field, with a total row bound.
+CheckedOrmRowNumberPlan.query | Извлекает SQL и параметры оконного запроса с нумерацией строк. | Retrieve SQL and parameters for the row-number window query.
+decodeCheckedOrmRowNumber | Читает ключи и ранги строк с проверкой соответствия оконному запросу. | Decode ranked rows and check them against the window query plan.
+executeCheckedSqliteBulkInsert | Выполняет одну подготовленную многострочную вставку на соединении SQLite. | Execute one checked multi-row insert on a SQLite connection.
+CheckedOrmPostgresBulkWriteBatchPlan.expectedRows | Возвращает общее ожидаемое число записанных строк для проверки пакета PostgreSQL. | Get the expected total row count for a PostgreSQL write batch.
+compileTypedOrmPostgresBulkWriteBatch | Объединяет проверенные планы вставки PostgreSQL в ограниченный пакет операций. | Group checked PostgreSQL insert plans into a bounded batch of writes.
+executeCheckedPostgresBulkWriteBatchAsync | Выполняет пакет вставок PostgreSQL через цикл ввода-вывода и возвращает число записанных строк. | Execute a PostgreSQL insert batch on the I/O loop and report rows written.
+
+[std/orm/provider_profiles]
+planTypedOneToOneBatch | Планирует чтение связи один к одному с ограничением в одну строку на исходный ключ. | Plan a one-to-one batch that permits at most one row per source key.
+migrationSnapshotFromProviderCatalogWithForeignKeyActions | Добавляет в снимок SQLite правила изменения и удаления строк по внешним ключам. | Include foreign key update and delete actions in a SQLite catalog snapshot.
+typedOrmForeignKeyPart | Соединяет дочернее и родительское поля в одну типизированную часть внешнего ключа. | Pair a child field with a parent field as one typed component of a foreign key.
+checkedOrmCompositeForeignKey | Проверяет составной внешний ключ и формирует описание ограничения для миграции. | Validate a composite foreign key and produce a migration constraint.
+typedOrmNullableBatchKeys | Подготавливает ключи пакетной выборки с сохранением позиций, для которых связь отсутствует. | Prepare optional batch keys while preserving source positions with no relation.
+planTypedManyToManyBatch | Планирует выборку через связующую таблицу по типизированным ключам выбранной стороны. | Plan a junction-table lookup from typed keys on the selected side.
+compileTypedProviderTopNPerGroup | Ограничивает число упорядоченных строк внутри каждой группы и общий размер результата. | Limit ranked rows per group and cap the total result size.
+typedOrmCompositeRelation | Связывает типы дочерней и родительской сущностей составным ключом с правилами обновления и удаления. | Connect child and parent types by a composite key with update and delete actions.
+CheckedOrmCompositeBatchPlan.sourceCount | Считает исходные позиции, которым потребуется сопоставить группы результата. | Count the input positions that will receive result groups.
+CheckedOrmCompositeBatchPlan.queryCount | Показывает число запросов, полученных после разбиения составных ключей на пакеты. | Count queries produced by batching the composite keys.
+CheckedOrmCompositeBatchPlan.queryAt | Читает один проверенный запрос пакета по индексу. | Retrieve a checked query from the batch by index.
+CheckedOrmCompositeBatchPlan.sourceKey | Возвращает канонический составной ключ исходной позиции или `null` при отсутствии ключа. | Get the canonical composite key at an input position or `null` for a missing key.
+CheckedOrmCompositeBatchPlan.sourceQuery | Показывает индекс запроса, обслуживающего исходный ключ, или `null`, если запрос не нужен. | Find the query index serving a source key, or `null` if no query is needed.
+CheckedOrmCompositeBatchPlan.groupingColumnCount | Указывает ширину ключа, по которому строки будут разбиты на группы. | Read how many columns make up the key used to group returned rows.
+CheckedOrmCompositeBatchPlan.atMostOne | Проверяет требование возвращать не более одной строки на группу. | Check whether each group is restricted to at most one row.
+CheckedOrmCompositeBatchPlan.dialect | Возвращает диалект запросов в подготовленном пакете составных ключей. | Identify the SQL dialect of this composite-key batch.
+canonicalOrmCompositeKey | Кодирует упорядоченный набор типизированных значений в единый ключ для группировки строк. | Encode ordered typed values as a single key for grouping rows.
+planTypedCompositeRelationBatch | Планирует пакетную загрузку по составному ключу в выбранном направлении связи. | Plan batched composite-key loading in the chosen relation direction.
+planTypedCompositeOneToOneBatch | Проверяет составную связь один к одному и ограничивает каждую группу одной записью. | Plan a composite one-to-one relation with at most one result per group.
+typedOrmCompositeManyToMany | Объединяет две составные связи с одной промежуточной сущностью в связь многие ко многим. | Join two composite relations through the same bridge entity to form a many-to-many relation.
+planTypedCompositeManyToManyBatch | Планирует пакетные переходы через связующую сущность по составным ключам. | Batch lookups across a bridge entity using composite keys.
+postgresMigrationSnapshotFromProviderCatalog | Получает ожидаемую схему PostgreSQL по проверенному каталогу провайдера. | Derive a PostgreSQL schema snapshot from a checked provider catalog.
+postgresMigrationSnapshotFromProviderCatalogWithForeignKeyActions | Получает снимок PostgreSQL с явно выбранными действиями по внешним ключам. | Derive a PostgreSQL snapshot with explicit foreign key actions.
+migrationSnapshotFromRegisteredProviderCatalog | Применяет зарегистрированные версии идентификаторов сущностей при построении переносимого снимка миграции. | Build a portable migration snapshot with registered versioned entity identities.
+migrationSnapshotFromRegisteredProviderCatalogWithForeignKeyActions | Включает в переносимый снимок зарегистрированные ключи схем и действия ссылочной целостности. | Include registered schema identities and referential actions in a portable snapshot.
+registeredOrmCompositeForeignKey | Привязывает составной внешний ключ к зарегистрированным идентификаторам дочерней и родительской схем. | Bind a composite foreign key to registered child and parent schema IDs.
+checkedOrmSchema | Сверяет конкретный тип сущности со схемой и открывает типизированный доступ к её полям. | Check a concrete entity type against its schema and enable typed field access.
+CheckedOrmSchema.field | Выбирает открытое поле по константному имени. Компилятор проверяет существование поля и выводит его тип. | Select a public field by constant name. The compiler checks the field and resolves its type.
+checkedOrmQuery | Начинает построение запроса от базовой сущности через именованную связь каталога. | Start a query from a base entity through a named catalog relation.
+checkedOrmSelect | Начинает типизированную выборку из одной сущности без соединения таблиц. | Start a typed single-entity selection without a join.
+CheckedOrmQuery.select | Возвращает запрос с ещё одним полем в проекции результата. | Return a query that includes one more field in its result projection.
+CheckedOrmQuery.where | Добавляет сравнение по полю с операндом именно того типа, который требует поле. | Add a comparison with an operand matching the selected field’s type.
+CheckedOrmQuery.orderBy | Добавляет поле и направление к списку критериев сортировки. | Append a typed field and direction to the sort criteria.
+CheckedOrmQuery.limit | Задаёт верхнюю границу числа возвращаемых строк. | Set the maximum number of rows to retrieve.
+CheckedOrmQuery.offset | Задаёт число пропускаемых строк. Для устойчивой разбивки на страницы укажите порядок. | Set the number of rows to skip. Specify an order for stable pagination.
+CheckedOrmQuery.compile | Проверяет собранный запрос и выдаёт SQL, параметры и описания столбцов результата. | Validate the assembled query and emit SQL, parameters and result column descriptors.
+compileProviderPostgresSelect | Компилирует выборку PostgreSQL с выбранным режимом блокировки строк. | Compile a PostgreSQL select with the requested row locking mode.
+compileProviderPostgresExpressionSelect | Проверяет выражения выборки PostgreSQL, режим блокировки и объект, на который она распространяется. | Validate PostgreSQL select expressions, row lock mode and lock target.
+[std/orm/result_decode]
+CheckedOrmMaterializedRow.length | Считает доступные значения в проверенной строке результата. | Count the values available in a checked result row.
+CheckedOrmMaterializedRow.column CheckedOrmMaterializedResult.column | Возвращает метаданные столбца проекции по индексу с проверкой границ. | Look up projected column metadata with bounds checking.
+CheckedOrmMaterializedRow.value | Извлекает значение SQL из проверенной строки по индексу столбца. | Read a SQL value by column index from a checked row.
+materializeCheckedSqliteRow | Сопоставляет ячейки одной строки SQLite с типами полей подготовленной выборки. | Match a SQLite row’s cells to the compiled projection’s field types.
+materializeCheckedPostgresRow | Преобразует строку PostgreSQL в типизированные ячейки по метаданным выборки. | Convert a PostgreSQL row to typed cells using projection metadata.
+prepareCheckedOrmExecution | Связывает проверенный запрос с ожидаемой формой результата до обращения к драйверу. | Bind a checked query to its expected result shape before calling a driver.
+CheckedOrmExecutionPlan.query | Извлекает SQL и параметры из плана выполнения. | Retrieve SQL and parameters from the execution plan.
+CheckedOrmExecutionPlan.columnCount | Возвращает ожидаемое число столбцов в каждой строке плана. | Read the number of columns expected in each row of this plan.
+CheckedOrmMaterializedResult.rowCount | Возвращает число строк в проверенном результате целиком. | Count all rows in the checked result set.
+CheckedOrmMaterializedResult.columnCount | Возвращает число столбцов в метаданных результата, включая пустую выборку. | Count result columns from metadata, including for an empty selection.
+CheckedOrmMaterializedResult.row | Возвращает проверенную строку по индексу от нуля. | Retrieve a checked row by zero-based index.
+executeCheckedSqliteResult | Выполняет план SQLite и загружает проверенные строки с ограничением их числа и объёма данных. | Execute a SQLite plan and materialize checked rows under row and payload limits.
+materializeCheckedPostgresResult | Проверяет уже полученный результат PostgreSQL по описанию столбцов скомпилированного запроса. | Check an existing PostgreSQL result against compiled column metadata.
+materializeCheckedPostgresExecution | Сопоставляет полученный ответ PostgreSQL с планом выполнения и лимитами результата. | Check an existing PostgreSQL response against an execution plan and result limits.
+executeCheckedPostgresResultAsync | Выполняет план PostgreSQL через цикл ввода-вывода и возвращает проверенный набор строк. | Run a PostgreSQL plan through an I/O loop and return checked rows.
+CheckedOrmRelationBatchGroup.rowCount | Считает строки, относящиеся к одной исходной позиции пакетного запроса. | Count rows associated with one source position in a relation batch.
+CheckedOrmRelationBatchGroup.row | Извлекает одну строку из группы связанных записей по индексу. | Read a single indexed row from a group of related records.
+CheckedOrmRelationBatchResult.sourceCount | Считает исходные позиции пакетной загрузки, включая группы без совпадений. | Count source positions in the batch, including groups with no matches.
+CheckedOrmRelationBatchResult.group | Возвращает группу строк, соответствующую исходному ключу на указанной позиции. | Get the rows associated with the source key at the requested position.
+executeCheckedSqliteRelationBatch | Загружает из SQLite связанные строки по группе ключей. | Fetch related rows for a batch of keys from SQLite.
+executeCheckedPostgresRelationBatch | Загружает из PostgreSQL связанные строки по группе ключей. | Fetch related rows for a batch of keys from PostgreSQL.
+executeCheckedPostgresRelationBatchAsync | Асинхронно загружает из PostgreSQL связанные строки по группе ключей через цикл ввода-вывода. | Fetch related rows for a batch of keys using the PostgreSQL I/O loop.
+executeCheckedSqliteManyToManyRelationBatch | Загружает из SQLite записи через промежуточную таблицу с группировкой по исходным ключам. | Fetch many-to-many rows through a junction table, grouped by source key from SQLite.
+executeCheckedPostgresManyToManyRelationBatch | Загружает из PostgreSQL записи через промежуточную таблицу с группировкой по исходным ключам. | Fetch many-to-many rows through a junction table, grouped by source key from PostgreSQL.
+executeCheckedPostgresManyToManyRelationBatchAsync | Асинхронно загружает из PostgreSQL записи через промежуточную таблицу с группировкой по исходным ключам через цикл ввода-вывода. | Fetch many-to-many rows through a junction table, grouped by source key using the PostgreSQL I/O loop.
+executeCheckedSqliteOneToOneRelationBatch | Загружает из SQLite не более одной связанной строки на каждый исходный ключ. | Fetch at most one related row per source key from SQLite.
+executeCheckedPostgresOneToOneRelationBatch | Загружает из PostgreSQL не более одной связанной строки на каждый исходный ключ. | Fetch at most one related row per source key from PostgreSQL.
+executeCheckedPostgresOneToOneRelationBatchAsync | Асинхронно загружает из PostgreSQL не более одной связанной строки на каждый исходный ключ через цикл ввода-вывода. | Fetch at most one related row per source key using the PostgreSQL I/O loop.
+executeCheckedSqliteCompositeBatch | Загружает из SQLite группы записей по подготовленному плану составных ключей. | Fetch groups of records from a compiled composite-key plan from SQLite.
+executeCheckedPostgresCompositeBatch | Загружает из PostgreSQL группы записей по подготовленному плану составных ключей. | Fetch groups of records from a compiled composite-key plan from PostgreSQL.
+executeCheckedPostgresCompositeBatchAsync | Асинхронно загружает из PostgreSQL группы записей по подготовленному плану составных ключей через цикл ввода-вывода. | Fetch groups of records from a compiled composite-key plan using the PostgreSQL I/O loop.

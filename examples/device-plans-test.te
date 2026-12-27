@@ -1,0 +1,12 @@
+import { hidReportPlan, serialIoPlan } from "std/system/nearby/platform";
+import { expect } from "std/testing";
+
+test "validate a serial console and a status LED report before opening devices" {
+    const serial = serialIoPlan("COM4", 115200, 8, 1, "none")?;
+    expect(serial.readBound).toBe(4096);
+    expect(serialIoPlan("COM4", 115200, 8, 3, "none")).toBeErr();
+
+    const led = hidReportPlan("desk-panel", 2, [1])?;
+    expect(led.reportId).toBe(2);
+    expect(hidReportPlan("desk-panel", 256, [1])).toBeErr();
+}

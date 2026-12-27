@@ -1,0 +1,286 @@
+
+[std/trace]
+Field.text | Создаёт именованное строковое поле для записи операции. | Creates a named string field for a span.
+Field.integer | Сохраняет знаковое целое в поле трассировки без преобразования в текст. | Preserves a signed integer as a typed span field.
+Field.unsigned | Создаёт поле трассировки для беззнакового значения, например количества байтов. | Creates an unsigned span field for quantities such as byte counts.
+Field.float | Создаёт числовое поле трассировки для дробного измерения. | Creates a floating-point span field for a measured quantity.
+Field.boolean | Записывает признак операции в виде логического поля. | Represents an operation flag as a boolean span field.
+SpanRecord.durationNanos | Вычисляет продолжительность завершённой операции в наносекундах. | Calculates the elapsed nanoseconds of a completed span.
+Span.disabled | Возвращает пустой объект для кода, где трассировка отключена, а рабочую функцию нужно выполнить. | Supplies a no-op span that still lets the application run its body.
+Span.isEnabled | Проверяет, ведётся ли запись операции, прежде чем вычислять дорогие поля. | Checks whether the span records data before computing expensive fields.
+Span.id | Возвращает локальный номер операции или ноль для отключённой трассировки. | Gets the local span ID, or zero for a disabled span.
+Span.parentId | Находит идентификатор родительской операции. У корневой операции родителя нет. | Reads the parent ID, yielding `null` for a root span.
+Span.name | Возвращает имя отслеживаемой операции. | Returns the traced operation's name.
+Span.level | Читает уровень детализации, выбранный при открытии операции. | Reads the level chosen when the span was created.
+Span.isClosed | Проверяет, завершена ли запись операции. Отключённый объект сразу считается закрытым. | Reports whether recording has finished. A disabled span counts as closed.
+Span.droppedFields | Считает поля, которые операция не смогла сохранить. | Counts fields the span could not retain.
+Span.fields | Возвращает копию накопленных типизированных полей операции. | Returns a copy of the typed fields accumulated on this span.
+Span.add | Добавляет проверенное поле к открытой операции и сообщает, принято ли оно. | Adds a checked field to an open span and reports whether it was accepted.
+Span.addText | Прикрепляет текстовое значение к текущей операции по ключу. | Attaches a keyed text value to this span.
+Span.addInteger | Добавляет знаковое целое, например код ответа, без ручной сборки поля. | Adds a signed integer such as a response code directly to a span.
+Span.addUnsigned | Прикрепляет беззнаковый счётчик к операции. | Attaches an unsigned quantity to the span.
+Span.addFloat | Добавляет дробное измерение к операции и сообщает о принятии поля. | Records a floating-point measurement and reports field admission.
+Span.addBoolean | Добавляет логический признак, например попадание в кэш. | Adds a boolean observation such as a cache hit.
+Span.close | Завершает измерение ровно один раз. Повторное закрытие даёт `false`. | Finalizes a span once. Closing it again returns `false`.
+Span.enter | Делает операцию текущей в контексте и возвращает объект для восстановления прежней операции. | Installs the span as current and returns a guard that restores the previous span.
+Span.inSpan | Выполняет синхронную функцию внутри операции, восстанавливает контекст и закрывает запись. | Runs a synchronous function under the span, restores the context and closes the span.
+Span.instrument | Запускает асинхронную операцию в контексте и связывает её время жизни и отмену с возвращённым `Future`. | Starts an operation under the span and ties its lifetime and cancellation to the returned `Future`.
+SpanGuard.isActive | Проверяет, осталось ли восстановить контекст после входа в операцию. | Checks whether the previous span context still needs restoring.
+SpanGuard.exit | Восстанавливает предыдущую операцию один раз. Саму запись завершайте через `close`. | Restores the prior context once. Close the span itself with `close`.
+Tracer.make | Создаёт трассировщик с уровнем, пределом параллельных операций, полей и сохранённых записей. | Configures a tracer with a level threshold and limits on active spans, fields and retained records.
+Tracer.makeDefault | Создаёт трассировщик с порогом `Info` и местом для 256 завершённых записей. | Creates a tracer starting at `Info` with room for 256 completed records.
+Tracer.enabled | Проверяет, достигает ли запрошенный уровень порога трассировщика. | Checks whether a requested level reaches the tracing threshold.
+Tracer.minLevel | Читает минимальный уровень записываемых операций. | Reads the minimum level for recorded spans.
+Tracer.activeSpans | Считает открытые операции, которые ещё не были закрыты. | Counts recorded spans still open.
+Tracer.closedSpans | Возвращает суммарное число завершений за время жизни трассировщика. | Reads the cumulative number of spans closed by this tracer.
+Tracer.droppedSpans | Считает завершения без сохранения при отключённом хранении записей. | Counts completions discarded when record retention is disabled.
+Tracer.retainedSpans | Считает завершённые записи, доступные сейчас в кольцевом буфере. | Counts finished span records currently held in the ring buffer.
+Tracer.start | Открывает операцию с полями и возвращает ошибку проверки параметров явно. | Starts a span with initial fields and exposes validation errors to the caller.
+Tracer.span | Открывает операцию уровня `Info` без начальных полей. | Starts an `Info` span with no initial fields.
+Tracer.spanAt | Создаёт операцию выбранного уровня с пустым списком полей. | Starts an empty span at the chosen level.
+Tracer.spanWith | Создаёт операцию с полями или возвращает отключённую запись при ошибке запуска. | Creates a span with initial fields, falling back to a disabled span on start failure.
+Tracer.records | Копирует сохранённые операции в порядке завершения с учётом кольцевого буфера. | Copies retained spans in completion order across ring-buffer wraparound.
+Tracer.lastRecord | Возвращает последнюю сохранённую запись или `null` для пустого буфера. | Returns the most recently retained record or `null` when empty.
+currentSpan | Возвращает операцию, установленную в текущем контексте исполнения. | Looks up the span installed in the current execution context.
+currentSpanId | Читает локальный идентификатор текущей операции для привязки журнала к трассировке. | Reads the current local span ID for correlating log entries.
+Label.text | Помечает ряд метрики строковым значением, например именем маршрута. | Labels a metric series with a string such as a route name.
+Label.integer | Помечает ряд знаковым целым числом. | Labels a metric series with a signed integer.
+Label.unsigned | Помечает ряд беззнаковым целым числом. | Labels a metric series with an unsigned integer.
+Label.float | Задаёт дробную метку для различения рядов метрики. | Supplies a floating-point label to distinguish metric series.
+Label.boolean | Разделяет ряды метрики по логическому признаку. | Splits metric series by a boolean flag.
+Counter.id | Читает присвоенный реестром идентификатор ряда счётчика. | Reads the registry-assigned counter series ID.
+Histogram.id | Возвращает идентификатор ряда распределения в локальном реестре. | Reads the histogram series ID in the local registry.
+Histogram.minimum | Возвращает минимум наблюдений или ноль до первой записи. | Returns the lowest observation or zero before the first sample.
+Histogram.maximum | Возвращает максимум наблюдений или ноль до первой записи. | Returns the highest observation or zero before the first sample.
+Histogram.mean | Вычисляет среднее по сумме и числу наблюдений. Для пустого ряда возвращает ноль. | Computes the mean from count and sum, yielding zero for an empty series.
+Metrics.counters | Снимает значения всех счётчиков локального реестра. | Snapshots all counters in the local registry.
+Metrics.histograms | Снимает агрегированные значения всех распределений реестра. | Snapshots the aggregates for every histogram in this registry.
+
+[std/trace std/observability/metrics]
+Counter.name | Возвращает имя метрики счётчика для снимка или экспорта. | Reads the counter metric name for reporting or export.
+Counter.labels | Копирует метки, отличающие этот ряд от других счётчиков с тем же именем. | Copies the labels distinguishing this series from counters with the same name.
+Counter.value | Возвращает накопленное беззнаковое значение счётчика. | Reads the current unsigned counter total.
+Counter.snapshot | Копирует значение счётчика вместе с именем и метками. | Snapshots a counter's value together with its name and labels.
+Counter.add | Прибавляет неотрицательное значение и возвращает итог с насыщением на максимуме `u64`. | Adds a nonnegative delta and returns the total, saturating at the `u64` maximum.
+Counter.increment | Увеличивает счётчик на единицу и возвращает новое значение. | Increments the counter by one and returns the new total.
+Histogram.name | Возвращает имя измеряемого распределения. | Reads the name assigned to this distribution.
+Histogram.labels | Возвращает копию меток ряда гистограммы. | Copies the labels for this histogram series.
+Histogram.count | Возвращает число принятых наблюдений. | Reports the number of accepted observations.
+Histogram.sum | Возвращает сумму принятых измерений для вычисления агрегатов. | Reads the sum of all accepted observations for aggregation.
+Histogram.snapshot | Сохраняет в одном значении метки и накопленную статистику распределения. | Captures the labels and current distribution statistics in a single value.
+Histogram.observe | Добавляет одно конечное значение и сообщает об ошибке при переполнении агрегата. | Adds one finite observation and reports aggregate overflow.
+Metrics.make | Проверяет конфигурацию и создаёт реестр с явным бюджетом числа рядов. | Validates configuration and creates a registry with an explicit series budget.
+Metrics.makeDefault | Создаёт локальный реестр метрик с исходными ограничениями. | Creates a local metrics registry with default bounds.
+Metrics.counter | Находит или регистрирует счётчик для пары из имени и набора меток. | Finds or registers a counter for a given name and label set.
+Metrics.histogram | Открывает ряд гистограммы для накопления статистики наблюдений. | Opens a histogram series to accumulate observation statistics.
+Metrics.seriesCount | Считает все занятые ряды реестра, включая разные метки одного имени. | Counts all series, including separate label sets under one name.
+Metrics.droppedSeries | Показывает число отказов при добавлении новых рядов из-за ограничения вместимости. | Reports new series requests refused due to capacity limits.
+Metrics.counterCount | Возвращает число зарегистрированных рядов счётчиков. | Counts registered counter series.
+Metrics.histogramCount | Возвращает число зарегистрированных рядов гистограмм. | Counts registered histogram series.
+[std/observability/metrics]
+MetricLabel.text | Создаёт строковую метку, например шаблон пути запроса. | Creates a string label such as a route template.
+MetricLabel.integer | Создаёт целочисленную метку со знаком для группировки измерений. | Creates a signed integer label for grouping observations.
+MetricLabel.unsigned | Создаёт метку с беззнаковым целым значением. | Creates a label with an unsigned integer value.
+MetricLabel.float | Создаёт числовую метку с дробным значением для ряда. | Creates a floating-point label for a series.
+MetricLabel.boolean | Создаёт логическую метку для двух вариантов измеряемого признака. | Creates a boolean label for a two-way distinction.
+Gauge.name | Возвращает имя метрики текущего состояния. | Reads the name of this gauge.
+Gauge.labels | Копирует метки ряда текущего значения. | Copies the labels that identify the gauge series.
+Gauge.value | Возвращает последнее значение измерителя, например число активных запросов. | Reads the current gauge value, such as the number of active requests.
+Gauge.set | Заменяет показание новым конечным значением. | Sets the gauge to a new finite value.
+Gauge.add | Прибавляет положительное или отрицательное изменение и возвращает новое показание. | Applies a positive or negative delta and returns the new reading.
+Gauge.snapshot | Снимает показание вместе с именем и метками ряда. | Snapshots the gauge value with its name and series labels.
+Histogram.minimum | Возвращает минимум измерений или `null` до первого наблюдения. | Returns the minimum measurement or `null` before the first observation.
+Histogram.maximum | Возвращает максимум измерений или `null` до первого наблюдения. | Returns the maximum measurement or `null` before the first observation.
+Histogram.buckets | Возвращает верхние границы накопительных диапазонов гистограммы. | Returns the upper bounds of cumulative histogram buckets.
+Histogram.bucketCounts | Для каждой границы возвращает число наблюдений, меньших или равных этой границе. | Counts observations at or below each upper bound.
+Metrics.gauge | Находит или создаёт ряд, значение которого может и расти, и уменьшаться. | Retrieves or creates a series whose value can rise or fall.
+Metrics.gaugeCount | Считает ряды текущих значений в реестре. | Counts registered gauge series.
+Metrics.snapshot | Собирает упорядоченный по именам и меткам снимок счётчиков, текущих значений и гистограмм. | Captures counters, gauges and histograms in deterministic name and label order.
+Metrics.exportJson | Собирает текущий снимок реестра и сразу сериализует его в JSON. | Captures and serializes the current registry as JSON in one call.
+MetricsSnapshot.toJson | Преобразует сохранённый снимок метрик в дерево JSON для дальнейшей обработки. | Converts a captured metrics snapshot to a JSON value for further processing.
+MetricsSnapshot.renderJson | Сериализует уже сохранённые метрики в текст JSON без повторного чтения реестра. | Renders a saved snapshot as JSON text without reading the registry again.
+defaultMetricsConfig | Возвращает настройки ограничений рядов, меток и диапазонов гистограммы для нового реестра. | Supplies default series, label and histogram bucket limits for a new registry.
+
+[std/observability/log]
+LogLevel.text | Возвращает имя уровня журнала в нижнем регистре для машинного формата. | Returns the lowercase log level name for structured output.
+LogCause.make | Создаёт описание причины ошибки по сообщению. | Builds an error cause from a message.
+LogCause.coded | Добавляет к сообщению причины стабильный код для группировки ошибок. | Associates a stable code with a cause message for error grouping.
+LogErrorInfo.make | Формирует структурированное описание ошибки по категории и сообщению. | Builds a structured error description from its kind and message.
+LogErrorInfo.coded | Создаёт описание ошибки со стабильным кодом для фильтрации в журнале. | Creates an error description with a stable code for log filtering.
+LogErrorInfo.withCode | Возвращает копию описания ошибки с указанным кодом. | Copies the error description with a specified code.
+LogErrorInfo.withCause | Добавляет причину в цепочку объяснений и возвращает обновлённую ошибку. | Returns a copy with another link in the error's cause chain.
+LogErrorInfo.withFrame | Прикладывает к копии ошибки сведения о месте в исходном коде. | Attaches a source location frame to a copy of the error.
+LogErrorInfo.withField | Возвращает описание ошибки с дополнительным типизированным полем. | Returns the error description with an additional typed field.
+LogField.text | Создаёт строковое поле, ключ которого можно проверить политикой скрытия. | Creates a text field whose key can be checked by the redaction policy.
+LogField.integer | Записывает знаковое целое как отдельное поле журнала. | Builds a signed integer field for structured logging.
+LogField.unsigned | Записывает беззнаковое целое без предварительного форматирования в строку. | Preserves an unsigned integer as a typed log value.
+LogField.float | Создаёт поле для дробного значения измерения. | Creates a floating-point log field for a measurement.
+LogField.boolean | Включает логический признак в запись журнала. | Adds a boolean flag to a structured record.
+LogField.json | Вкладывает JSON как одно поле. Скрытие по ключу применяется ко всему этому полю. | Embeds JSON as one field. Key-based redaction applies to the field as a whole.
+LogField.duration | Помечает целое число как длительность в миллисекундах для форматирования журнала. | Marks an integer as a duration in milliseconds for the log formatter.
+LogField.bytes | Помечает беззнаковое число как размер в байтах для форматирования. | Marks an unsigned value as a byte size for formatting.
+LogField.error | Прикрепляет структурированную ошибку с причинами и контекстом к записи. | Attaches a structured error with causes and context to a record.
+Theme.default | Возвращает цветовую схему с прописными обозначениями уровней для терминала. | Supplies a colored terminal theme with uppercase level labels.
+Theme.minimal | Использует короткие строчные метки уровней и стандартный цвет терминала. | Uses short lowercase level labels and the default terminal color.
+Theme.mono | Использует одноцветные прописные обозначения уровней. | Uses monochrome uppercase level indicators.
+Theme.level | Находит подпись и оформление выбранного уровня журнала. | Looks up the label and styling for a log level.
+LogEnvironment.fromPairs | Разбирает тестовый набор строк `NAME=value` для настройки терминального вывода. | Parses a supplied list of `NAME=value` entries for reproducible terminal rendering.
+LogEnvironment.detect | Читает параметры цвета и ширины из окружения и определяет, подключён ли stdout к терминалу. | Reads terminal color and width settings and checks whether stdout is a terminal.
+defaultRedaction | Включает стандартный список скрываемых ключей и замену значения на `[REDACTED]`. | Enables the default sensitive keys and the `[REDACTED]` replacement.
+defaultConfig | Возвращает настройки JSON-журнала с порогом `Info` и лимитами размера записи. | Supplies JSON logging defaults with an `Info` threshold and bounded record sizes.
+defaultPrettyOptions | Задаёт исходные параметры времени, цветов и выравнивания для чтения журнала в терминале. | Supplies time, color and alignment defaults for terminal output.
+LogClock.fixed | Возвращает часы с фиксированным значением миллисекунд для тестовых записей. | Provides a constant millisecond timestamp for deterministic log records.
+LogClock.system | Подключает системные часы Unix с разрешением в миллисекундах. | Reads Unix milliseconds from the host wall clock.
+LogSink.discard | Принимает готовую строку без вывода, позволяя тесту изучить саму запись. | Accepts lines without output so tests can inspect the returned record.
+LogSink.stdout | Направляет отформатированные строки в стандартный вывод. | Sends formatted lines to standard output.
+LogSink.stderr | Направляет журнал в поток ошибок, оставляя stdout для результата команды. | Sends logs to standard error, keeping stdout available for command results.
+LogRecord.level | Возвращает уровень, с которым запись прошла фильтрацию. | Reads the severity of the admitted record.
+LogRecord.message | Возвращает текст сообщения отдельно от структурированных полей. | Reads the message text separately from its structured fields.
+LogRecord.fields | Копирует подготовленные поля записи после применения политики скрытия. | Copies prepared fields after key-based redaction.
+LogRecord.timestampMillis | Читает время записи в миллисекундах по часам журнала. | Reads the record's millisecond timestamp from the logger's clock.
+LogRecord.sequence | Возвращает порядковый номер для различения записей с одинаковым временем. | Reads the sequence number to distinguish records with identical timestamps.
+LogRecord.redactedFields | Считает поля, значения которых заменены политикой скрытия. | Counts fields whose values were replaced by the redaction policy.
+LogRecord.scope | Читает имя области, из которой поступила запись. | Reads the logging scope that produced this record.
+LogRecord.toJson | Преобразует запись в дерево JSON с типизированными полями. | Converts the record to a JSON tree retaining typed fields.
+LogRecord.renderJson | Сериализует запись в JSON для передачи системе сбора журналов. | Serializes the record as JSON for a log collector.
+LogRecord.renderText | Строит простую текстовую строку из сообщения и полей. | Renders the message and fields as a plain text line.
+LogRecord.renderPretty | Оформляет запись для терминала по переданным настройкам без повторной отправки в журнал. | Formats a record for the terminal without emitting it to the sink again.
+Logger.make | Создаёт журнал с заданными ограничениями, часами и явным получателем строк. | Creates a logger with configured bounds, a clock and an explicit line sink.
+Logger.makeWithFallback | Подключает запасной получатель уведомления о сбое основной записи. Исходная строка ему не передаётся. | Adds a fallback sink that receives a primary sink failure notice without the original log line.
+Logger.makeDefault | Подключает выбранные часы и получателя к стандартным настройкам JSON-журнала. | Uses the supplied clock and sink with the default JSON logging policy.
+Logger.pretty | Настраивает терминальный вывод с выбранной темой, часами и потоком назначения. | Configures terminal logging with the chosen theme, clock and output sink.
+Logger.json | Создаёт JSON-журнал с явными лимитами полей, уровнем и политикой скрытия. | Creates a JSON logger with explicit field budgets, severity threshold and redaction.
+Logger.child | Производит дочерний журнал с вложенной областью и общими счётчиками. | Derives a nested logging scope sharing counters with its parent.
+Logger.childWith | Создаёт дочерний журнал с именованной областью и постоянными полями контекста. | Creates a child logger with a named scope and preset contextual fields.
+Logger.withFields | Возвращает производный журнал, добавляющий заданные поля к последующим записям. | Derives a logger that adds the supplied fields to later records.
+Logger.withFallback | Подключает к копии журнала запасной канал для уведомления о сбое записи. | Returns a derived logger with a backup sink for write failure notices.
+Logger.enabled | Проверяет порог уровня перед затратной подготовкой полей. | Checks the severity threshold before performing expensive field preparation.
+Logger.minLevel | Возвращает минимальный уровень сообщений, допускаемых журналом. | Reads the lowest severity accepted by this logger.
+Logger.format | Возвращает активный формат вывода журнала. | Reads the active output format.
+Logger.emitted | Считает записи, успешно переданные основному получателю. | Counts records successfully written to the primary sink.
+Logger.failures | Считает ошибки записи в основной поток журнала. | Counts primary sink write failures.
+Logger.fallbackFailures | Считает неудачные попытки сообщить о сбое запасному получателю. | Counts failures to write a notice to the fallback sink.
+Logger.scope | Возвращает область, добавляемую к новым записям журнала. | Reads the scope attached to new records from this logger.
+Logger.preset | Копирует постоянные поля контекста, настроенные для журнала. | Copies contextual fields preset on the logger.
+Logger.log | Фильтрует по уровню, проверяет и маскирует поля, затем пишет строку. Отфильтрованное сообщение даёт `Ok(null)`. | Filters by level, checks and redacts fields, then writes the line. Filtered messages yield `Ok(null)`.
+Logger.trace | Пишет наиболее подробное событие уровня `Trace`, если оно проходит порог. | Emits a fine-grained `Trace` event when allowed by the threshold.
+Logger.debug | Записывает отладочные значения уровня `Debug`. | Logs diagnostic details at `Debug` level.
+Logger.verbose | Пишет расширенные сведения о ходе операции с уровнем `Verbose`. | Reports detailed operation progress at `Verbose` level.
+Logger.info | Записывает обычное событие приложения уровня `Info`. | Records a normal application event at `Info` level.
+Logger.success | Записывает успешное завершение с отдельным уровнем `Success`. | Logs successful completion at the distinct `Success` level.
+Logger.warn | Сообщает о ситуации уровня `Warn`, требующей внимания. | Records a condition requiring attention at `Warn` level.
+Logger.error | Записывает сообщение и поля сбоя на уровне `Error`. | Logs a failure message and its fields at `Error` level.
+Logger.fatal | Пишет событие уровня `Fatal`. Решение о завершении процесса принимает вызывающий код. | Emits a `Fatal` record. The caller controls process termination.
+
+[std/observability/propagation]
+TraceParent.sampled | Читает младший бит флагов входящего заголовка `traceparent`. | Reads the sampling bit of the incoming `traceparent` header.
+defaultLimits | Возвращает исходные ограничения на передаваемые состояние трассировки и дополнительные поля. | Supplies default bounds for trace state and propagated baggage.
+validateLimits | Проверяет границы числа элементов и размера заголовков до разбора входящего контекста. | Checks member counts and header size limits before parsing an incoming context.
+parseTraceParent | Проверяет форму версии `00`, ненулевые идентификаторы и флаги родительской трассы. | Checks the version `00` layout, nonzero identifiers and incoming trace flags.
+formatTraceParent | Формирует каноническую строку `traceparent` из текстовых идентификаторов и флагов. | Builds a canonical `traceparent` header from text IDs and trace flags.
+parseTraceState | Разбирает ограниченный список `tracestate` и возвращает каноническую строку. | Validates bounded `tracestate` entries and returns a canonical string.
+parseBaggage | Читает дополнительные поля запроса с проверкой повторов и лимитов, сохраняя процентное кодирование. | Checks duplicate keys and limits while parsing baggage, preserving percent-encoded values.
+TraceContext.sampled | Показывает, выбрана ли текущая трасса для записи. | Reports whether this trace was selected for recording.
+TraceContext.traceParent | Формирует значение заголовка для продолжения этой трассы в следующем сервисе. | Builds the header value for continuing this trace in a downstream service.
+TraceContext.withSampling | Копирует контекст с другим решением о записи при прежних идентификаторах. | Copies this context with a different sampling decision and the same identifiers.
+isTraceId | Проверяет строку из 32 строчных шестнадцатеричных цифр и исключает нулевой идентификатор трассы. | Checks for 32 lowercase hexadecimal digits representing a nonzero trace ID.
+isSpanId | Проверяет строку из 16 строчных шестнадцатеричных цифр и исключает нулевой идентификатор операции. | Checks for 16 lowercase hexadecimal digits representing a nonzero span ID.
+current | Читает контекст трассы текущего запроса или возвращает `null` вне области. | Reads the current request's trace context, returning `null` outside the scope.
+with | Устанавливает контекст трассы на время вызова функции и восстанавливает прежний при выходе. | Installs a trace context for a function call and restores the previous one on exit.
+clear | Очищает текущую область трассировки до выхода из неё. В Preview не полагайтесь на очистку внутри `with`. | Clears the active trace for the rest of its scope. On Preview avoid relying on clearing inside `with`.
+[std/observability/otel]
+OtelAttribute.string | Создаёт строковый атрибут ресурса, операции или точки измерения. | Creates a text attribute for a resource, span or metric point.
+OtelAttribute.boolean | Создаёт логический атрибут для признака наблюдаемого события. | Creates a boolean attribute for an observed event flag.
+OtelAttribute.integer | Создаёт целочисленный атрибут с сохранением знака. | Creates a signed integer attribute without losing its numeric type.
+OtelAttribute.float | Задаёт атрибут с дробным значением измерения. | Creates a floating-point attribute for a measurement.
+OtelAttribute.bytes | Прикрепляет массив байтов как двоичный атрибут телеметрии. | Attaches a byte array as a binary telemetry attribute.
+OtelIds.isTraceId | Проверяет ненулевой идентификатор трассы длиной 16 байт. | Checks for a nonzero 16-byte trace ID.
+OtelIds.isSpanId | Проверяет ненулевой идентификатор операции длиной 8 байт. | Checks for a nonzero 8-byte span ID.
+OtelIds.traceId | Получает воспроизводимый идентификатор трассы по исходному значению и номеру последовательности. | Derives a repeatable trace ID from a seed and sequence number.
+OtelIds.spanId | Получает воспроизводимый идентификатор операции по исходному значению и номеру последовательности. | Derives a repeatable span ID from a seed and sequence number.
+OtelIds.traceHex traceIdText | Проверяет байты идентификатора трассы и переводит их в 32 шестнадцатеричные цифры. | Validates trace ID bytes and formats them as 32 hexadecimal digits.
+OtelIds.spanHex spanIdText | Проверяет байты идентификатора операции и переводит их в 16 шестнадцатеричных цифр. | Validates span ID bytes and formats them as 16 hexadecimal digits.
+defaultConfig | Возвращает исходные ограничения атрибутов, событий и измерений для модели телеметрии. | Supplies default telemetry model limits for attributes, events and observations.
+validateConfig | Проверяет диапазоны настроек модели до валидации конкретных данных. | Checks model configuration ranges before accepting telemetry.
+validateResource | Проверяет описание источника телеметрии и ограничения его атрибутов. | Checks the telemetry resource description and its attribute bounds.
+validateInstrumentationScope | Проверяет имя, версию и атрибуты библиотеки, создавшей телеметрию. | Validates the name, version and attributes of the emitting instrumentation scope.
+validateSpan | Проверяет идентификаторы, временной порядок, атрибуты, события и связи операции. | Checks span identifiers, time order, attributes, events and links.
+validateMetric | Сверяет вид метрики с точками данных, периодом агрегации и ограничениями значений. | Checks point families, aggregation temporality and value limits against the metric kind.
+[std/observability/otlp]
+OtlpClock.fixed | Подставляет фиксированное время в миллисекундах и пропускает реальные паузы между попытками в тестах. | Supplies a fixed millisecond reading and skips real retry sleeps in tests.
+OtlpExporter.make | Создаёт ограниченные очереди OTLP с явными HTTP-транспортом и часами для повторов. | Creates bounded OTLP queues with an injected HTTP transport and retry clock.
+OtlpExporter.closed | Проверяет, прекращён ли приём новых пакетов экспортером. | Checks whether the exporter has stopped accepting new batches.
+OtlpExporter.pendingTraceBatches | Считает ожидающие отправки пакеты трассировок. | Counts trace batches waiting to be sent.
+OtlpExporter.pendingMetricBatches | Считает ожидающие отправки пакеты метрик. | Counts metric batches waiting to be sent.
+OtlpExporter.pendingBytes | Возвращает суммарный объём закодированных данных обеих очередей. | Reads the combined encoded size of both pending queues.
+OtlpExporter.stats | Даёт накопленные показатели приёма, отправки и отказов экспорта. | Reports cumulative admission, delivery and export failure statistics.
+OtlpExporter.enqueueTrace | Проверяет и кодирует пакет операций, помещая его в очередь трассировок без немедленной отправки. | Validates and encodes a span batch for the trace queue without sending yet.
+OtlpExporter.enqueueMetric | Проверяет и сериализует пакет метрик для следующей отправки. | Checks and serializes a metric batch for the next flush.
+OtlpExporter.flush | Отправляет сначала трассы, затем метрики. При отказе оставляет неподтверждённый пакет в очереди. | Flushes traces before metrics, retaining an unacknowledged batch on failure.
+OtlpExporter.shutdown | Закрывает приём новых пакетов и пытается отправить всё оставшееся. | Stops accepting batches and attempts to flush all remaining data.
+encodeTraceRequest | Кодирует пакеты трасс в тело запроса OTLP Protobuf без сетевого обмена. | Encodes trace batches into an OTLP Protobuf request body without network I/O.
+encodeMetricRequest | Формирует тело OTLP Protobuf для отправки измерений собственным транспортом. | Encodes metrics into an OTLP Protobuf request body for a custom transport.
+[std/observability/sentry]
+SentryLevel.text | Возвращает строковое имя уровня для события Sentry. | Formats the severity for a Sentry event.
+SentryClock.fixed | Подставляет фиксированную миллисекунду и пропускает ожидание повторов в тестах. | Supplies a fixed millisecond timestamp and no-op retry waits for tests.
+SentryIds.isEventId | Проверяет ненулевой идентификатор события из 32 строчных шестнадцатеричных цифр. | Checks that the event ID contains 32 lowercase hexadecimal digits and is nonzero.
+SentryIds.eventId | Создаёт воспроизводимый идентификатор события из исходного значения и порядкового номера. | Derives a repeatable event ID from a seed and sequence number.
+SentryExporter.make | Создаёт очередь отправки событий с переданными настройками, транспортом и часами. | Creates an event queue with explicit configuration, transport and clock.
+SentryExporter.closed | Показывает, закрыт ли приём новых событий. | Reports whether the exporter has stopped accepting events.
+SentryExporter.pendingEvents | Считает события, ожидающие успешной отправки. | Counts events awaiting successful delivery.
+SentryExporter.pendingBytes | Считает байты конвертов, занимающих место в очереди. | Counts bytes held by queued envelopes.
+SentryExporter.stats | Возвращает показатели очереди и попыток доставки событий. | Returns queue and event delivery statistics.
+SentryExporter.enqueue | Подготавливает событие и добавляет его в ограниченную очередь экспорта. | Prepares one event for the bounded export queue.
+SentryExporter.flush | Отправляет конверты по порядку, удаляя каждый после успешного обмена. | Sends envelopes in order, removing each after a successful exchange.
+SentryExporter.shutdown | Прекращает приём новых событий и пытается доставить оставшиеся конверты. | Stops new events and attempts to deliver pending envelopes.
+encodeEvent | Проверяет и сериализует событие в текст JSON отдельно от транспорта. | Validates and serializes one event to JSON independently of transport.
+encodeEnvelope | Собирает конверт события с заголовками и временем отправки в миллисекундах. | Builds a Sentry envelope with headers and a millisecond send time.
+[std/observability/prometheus]
+defaultPrometheusConfig | Возвращает ограничения и параметры текстовой выдачи метрик. | Supplies bounds and formatting defaults for text exposition.
+render | Преобразует готовый снимок метрик в текст Prometheus без повторного чтения реестра. | Renders a metrics snapshot as Prometheus text without rereading the registry.
+renderMetrics | Снимает текущее состояние реестра и формирует текст для выдачи сборщику метрик. | Captures the registry and renders its current state for a metrics scraper.
+
+[std/app_otel]
+OtelIdsSource.system | Генерирует новые идентификаторы трасс и операций из системного источника случайных байтов. | Generates fresh trace and span IDs from system randomness.
+OtelIdsSource.fixed | Воспроизводит последовательность идентификаторов по начальному значению для тестирования. | Reproduces a sequence of IDs from a test seed.
+OtelDeps.system | Выбирает монотонные часы, системные идентификаторы и пустой обработчик экспорта. | Selects a monotonic clock, system IDs and a no-op exporter.
+OtelDeps.fixed | Фиксирует время в наносекундах и последовательность идентификаторов в тесте HTTP. | Pins the nanosecond clock and ID sequence for an HTTP test.
+OtelDeps.withExporter | Возвращает зависимости с выбранным обработчиком завершённых операций. | Returns dependencies configured to receive finished spans.
+OtelMemoryExporter.make | Создаёт хранилище с ограничением по числу операций. При заполнении новые записи пропускаются. | Sets a span limit. Once full, the buffer drops incoming spans.
+OtelMemoryExporter.exporter | Передайте этот обработчик в `withExporter`, чтобы читать результаты из памяти. | Pass this callback to `withExporter` to inspect spans in memory.
+OtelMemoryExporter.count | Показывает, сколько операций сейчас можно прочитать из буфера. | Counts spans currently available for inspection.
+OtelMemoryExporter.dropped | Считает пропуски из-за переполнения за всё время работы буфера. | Reports cumulative drops due to capacity limits.
+OtelMemoryExporter.spans | Копирует накопленные операции для проверки имён, связей и атрибутов. | Copies retained spans so tests can inspect names, parents and attributes.
+OtelMemoryExporter.clear | Освобождает место в буфере, сохраняя счётчик пропусков. | Frees buffer slots while retaining the dropped count.
+ratioDecision | Для одного идентификатора трассы и доли выборки всегда даёт одно и то же решение о записи. | Makes a stable sampling decision for a trace ID and ratio.
+SpanScope.setAttribute | Добавляет или заменяет атрибут открытой операции с учётом ограничений. | Adds or replaces an attribute on an open span within its limits.
+SpanScope.setName | Уточняет имя открытой операции, например после выбора шаблона маршрута. | Refines an open span name, for example after matching a route template.
+SpanScope.end | Завершает операцию с текущим временем и статусом `Unset`. Повторный вызов возвращает `false`. | Ends the span now with status `Unset`. A second call returns `false`.
+SpanScope.endWith | Завершает операцию с указанным статусом. Для ошибки можно записать `error.type`. | Ends with a status and an optional `error.type` on failure.
+SpanScope.endAt | Задаёт время окончания в наносекундах, ограничивая его снизу временем начала. | Ends at a supplied nanosecond timestamp clamped to the start time.
+SpanScope.traceId | Возвращает общий идентификатор цепочки вызовов для связи журналов разных сервисов. | Identifies the whole call chain for log correlation across services.
+SpanScope.spanId | Отличает эту операцию от остальных внутри одной трассы. | Identifies this particular operation within the trace.
+SpanScope.sampled | Показывает, выбрана ли операция для экспорта при завершении. | Checks if this span was selected for export on completion.
+SpanScope.closed | Проверяет завершение, в том числе когда экспорт пропущен. | Checks for completion even when export was skipped.
+SpanScope.exported | Показывает факт вызова обработчика. Доставку записи проверяйте у самого экспортёра. | Reports a callback invocation. Check the exporter itself for delivery.
+SpanScope.context | Копирует контекст для передачи идентификаторов дочерней операции. | Copies the context to pass trace identity to a child operation.
+OtelHttp.make | Проверяет настройки и связывает HTTP-метрики с часами, генератором идентификаторов и экспортом. | Validates settings and wires HTTP metrics to clock, ID and export dependencies.
+OtelHttp.makeDefault | Настраивает наблюдение с системными часами и отключённой отправкой операций. | Sets up instrumentation with a system clock and no outgoing span delivery.
+OtelHttp.config | Копирует действующие настройки выборки и ограничений. | Copies active sampling and limit settings.
+OtelHttp.metrics | Даёт доступ к общему реестру, в который можно добавить метрики приложения. | Exposes the live registry for adding application metrics.
+OtelHttp.snapshot | Снимает значения метрик на момент вызова для отчёта или теста. | Captures metric values at call time for reporting or tests.
+OtelHttp.stats | Возвращает счётчики запросов, переданных операций и сбоев инструментации. | Reports counts of requests, exported spans and instrumentation failures.
+OtelHttp.resource | Собирает атрибуты сервиса и SDK для ресурса OpenTelemetry. | Builds service and SDK attributes for an OpenTelemetry resource.
+OtelHttp.scope | Возвращает имя и версию модуля, от которого поступают HTTP-операции. | Supplies the HTTP instrumentation library name and version.
+OtelHttp.startSpan | Начинает именованную операцию в текущем контексте. Закройте её одним из методов `end`. | Starts a named span in the current context. Finish it with an end method.
+OtelHttp.databaseSpan | Начинает операцию обращения к базе с атрибутами из настроек запроса. | Starts a database span with attributes derived from the query options.
+OtelHttp.interceptor | Возвращает перехватчик для ручного включения трассировки в обработку запроса. | Supplies a dispatch interceptor for manually wiring request instrumentation.
+OtelHttp.plugin | Подключает учёт запросов и серверные операции через `App.use`. | Installs request metrics and server spans through `App.use`.
+OtelHttp.prometheusHandler | Формирует обработчик выдачи текущих метрик в формате Prometheus. | Builds a handler serving live metrics in Prometheus format.
+OtelHttp.metricsPlugin | Регистрирует GET-маршрут для сбора метрик по указанному пути. | Registers a GET endpoint at the supplied path for scraping metrics.
+currentTrace | Читает контекст активной трассы или возвращает `null` вне неё. | Reads the active trace context or returns `null` outside one.
+requestLogFields | Подготавливает поля корреляции запроса с трассой, исключая содержимое `baggage`. | Builds request log correlation fields without copying baggage.
+[std/app_otel_client]
+OtelClient.make | Проверяет настройки исходящих запросов и связывает их с общей трассировкой. | Validates outbound request settings and connects them to shared tracing.
+OtelClient.perform | Синхронно выполняет запрос через `CurlClient` с дочерней операцией и возвращает результат транспорта. | Runs a synchronous `CurlClient` request in a client span and returns the transport result.
+OtelClient.inject | Копирует запрос с заголовками трассы согласно политике клиента, без отправки. | Copies the request with trace headers according to client policy without sending it.

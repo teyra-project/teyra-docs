@@ -1,0 +1,15 @@
+import { FfmpegEncoderConfig, FfmpegTimeBase, planFfmpegEncoding } from "std/media/ffmpeg";
+import { expect } from "std/testing";
+
+test "a key frame every second at 30 fps" {
+    const config = new FfmpegEncoderConfig {
+        width: 320, height: 240,
+        pixelFormat: "yuv420p",
+        timeBase: new FfmpegTimeBase { numerator: 1, denominator: 30 },
+        maxOutputBytes: 1048576
+    };
+    const plan = planFfmpegEncoding(&config, 60, 30)?;
+    expect(plan.frames[29].keyframe).toBeFalse();
+    expect(plan.frames[30].keyframe).toBeTrue();
+    expect(plan.frames[59].pts).toBe(59);
+}

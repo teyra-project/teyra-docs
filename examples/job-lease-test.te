@@ -1,0 +1,50 @@
+import { expect } from "std/testing";
+import {
+    JobLease,
+    JobRequest,
+    JobsError,
+    JobsPolicy,
+    jobJsonPayload,
+    memoryJobBackend,
+    openJobQueue
+} from "std/jobs";
+
+fn reserveWork(): Result<null, JobsError> {
+    const policy = new JobsPolicy { maxAttempts: 3 };
+    const storage = memoryJobBackend(policy)?;
+    const jobs = openJobQueue(storage, policy, () => i64(1000))?;
+    defer {
+        jobs.close();
+    }
+
+    const request = new JobRequest {
+        kind: "thumbnail",
+        idempotencyKey: "photo-19-small",
+        payload: jobJsonPayload("{\"photo\":19}")?
+    };
+    const ticket = jobs.enqueue(request)?;
+    expect(jobs.enqueue(request)?.id).toBe(ticket.id);
+
+    const first = match jobs.claimAt(1000, 100)? {
+        lease: JobLease => lease,
+        null => panic("expected a job")
+    };
+    expect(jobs.claimAt(1099, 100)? == null).toBeTrue();
+
+    const retry = match jobs.claimAt(1101, 100)? {
+        lease: JobLease => lease,
+        null => panic("expected a retry")
+    };
+    expect(retry.token != first.token).toBeTrue();
+    expect(jobs.ackAt(first, 1102)).toBeErr();
+    jobs.ackAt(retry, 1102)?;
+    expect(jobs.stats()?.done).toBe(1);
+    return Ok(null);
+}
+
+test "an expired worker cannot acknowledge another worker's attempt" {
+    match reserveWork() {
+        Ok(_) => {},
+        Err(error) => panic(error.rule)
+    }
+}

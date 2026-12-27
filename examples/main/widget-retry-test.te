@@ -1,0 +1,42 @@
+import { expect } from "std/testing";
+import { utf8Length } from "std/text";
+import {
+    ExtensionState, SharedStateEnvelope, WidgetEntry, WidgetTimelineUpdate,
+    WidgetValue, extensionProcess, widgetBudget, widgetTimelineJson
+} from "std/system/extensions";
+
+test "retry a clock widget with a smaller payload" {
+    let budget = widgetBudget();
+    budget.maxSharedBytes = 256;
+    const clock = extensionProcess("clock", budget)?;
+
+    const label = "日".repeat(100);
+    expect(utf8Length(&label)?).toBe(300);
+    const large = new SharedStateEnvelope {
+        appGroup: "group.example.clock",
+        revision: u64(1),
+        payload: label
+    };
+    expect(clock.launch(large)).toBeErr();
+    expect(clock.state().state).toBe(ExtensionState.Unloaded);
+
+    const session = clock.launch(null)?;
+    const next = new WidgetTimelineUpdate {
+        widgetId: "clock",
+        revision: session.revision + u64(1),
+        updatedAtMillis: i64(1800000000000),
+        entries: [
+            new WidgetEntry {
+                identifier: "local",
+                value: WidgetValue.Text("09:30"),
+                accessibilityLabel: null,
+                actionId: null
+            }
+        ]
+    };
+    const json = widgetTimelineJson(&next)?;
+    expect(json.includes("09:30")).toBeTrue();
+    expect(clock.update(&next)).toBeOk();
+    expect(clock.update(&next)).toBeErr();
+    expect(clock.close()?).toBeTrue();
+}

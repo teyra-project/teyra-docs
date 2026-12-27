@@ -1,0 +1,40 @@
+import { DevStateStore } from "std/dev/state";
+import {
+    DevStateDescriptor,
+    DevStateKind,
+    DevStateSnapshot,
+    DevStateValue,
+    decodeDevState,
+    encodeDevState
+} from "std/dev/state_wire";
+import { expect } from "std/testing";
+import { toString } from "std/text";
+
+test "migrate an integer counter to a label without losing the old state on error" {
+    const state = DevStateStore.make(new DevStateSnapshot { entries: [] })?;
+    const count = new DevStateDescriptor {
+        key: "visits", version: 1, kind: DevStateKind.I32
+    };
+    const label = new DevStateDescriptor {
+        key: "visits", version: 2, kind: DevStateKind.Text
+    };
+
+    state.get(count, DevStateValue.I32(7))?;
+    const rejected = state.migrate(label, DevStateValue.Text(""), (entry, target) => {
+        return Err("missing formatter");
+    });
+    expect(rejected).toBeErr();
+    expect(state.snapshot().entries[0].version).toBe(u32(1));
+
+    state.migrate(label, DevStateValue.Text(""), (entry, target) => match &entry.value {
+        DevStateValue.I32(n) => Ok(DevStateValue.Text("Visits: " + toString(n))),
+        _ => Err("unexpected state")
+    })?;
+
+    const wire = encodeDevState(state.snapshot())?;
+    const restored = DevStateStore.make(decodeDevState(wire)?)?;
+    match restored.get(label, DevStateValue.Text(""))? {
+        DevStateValue.Text(value) => expect(value).toBe("Visits: 7"),
+        _ => panic("expected a label")
+    }
+}

@@ -1,0 +1,79 @@
+import {
+    Gpu,
+    GpuAccess,
+    GpuBackend,
+    GpuBinding,
+    GpuBindingKind,
+    GpuBindingLayout,
+    GpuBufferDesc,
+    GpuBufferUsage,
+    GpuError,
+    GpuOptions,
+    GpuPipelineDesc,
+    GpuPipelineKind,
+    GpuRequirements,
+    GpuSelection
+} from "std/gpu";
+import { BundleArtifact, ShaderBundle, encodeBundle } from "std/gpu/internal/shader_bundle";
+import { clone } from "std/memory";
+import { utf8 } from "std/text";
+
+const kernel = "#include <metal_stdlib>\n" +
+    "using namespace metal;\n" +
+    "kernel void add3(device uchar *data [[buffer(0)]], uint i [[thread_position_in_grid]]) {\n" +
+    "    if (i < 4) data[i] += 3;\n" +
+    "}\n";
+
+export fn makeKernel(): Result<u8[], string> {
+    const bytes = utf8(kernel)?;
+    const artifact = new BundleArtifact {
+        target: 1,
+        stage: 3,
+        entryPoint: "add3",
+        data: bytes
+    };
+    return encodeBundle(new ShaderBundle { layoutHash: u64(0), artifacts: [artifact] });
+}
+
+export fn addThree(bundle: &u8[]): Result<u8[], GpuError> {
+    const gpu = Gpu.open(new GpuOptions {
+        selection: GpuSelection.Require(GpuBackend.Metal),
+        requirements: new GpuRequirements { compute: true, storageBuffers: true }
+    })?;
+    defer {
+        gpu.close();
+    }
+
+    const shader = gpu.createShader(bundle)?;
+    const slot = u32(0);
+    const kind = GpuBindingKind.StorageBuffer;
+    const pipeline = gpu.createPipeline(new GpuPipelineDesc {
+        kind: GpuPipelineKind.Compute,
+        shader: shader,
+        bindings: [new GpuBindingLayout { slot: slot, kind: kind }]
+    })?;
+    let buffer = gpu.createBuffer(new GpuBufferDesc {
+        size: u64(4),
+        usage: [GpuBufferUsage.Storage, GpuBufferUsage.MapRead, GpuBufferUsage.MapWrite]
+    })?;
+    const values: u8[] = [1, 2, 3, 4];
+    buffer.write(u64(0), &values)?;
+    const binding = new GpuBinding {
+        slot: slot,
+        kind: kind,
+        access: GpuAccess.ReadWrite,
+        buffer: clone(buffer),
+        size: u64(4)
+    };
+    const group = gpu.createBindGroup([binding])?;
+
+    let commands = gpu.beginCommandBuffer()?;
+    commands.beginComputePass()?;
+    commands.setPipeline(&pipeline)?;
+    commands.setBindGroup(&group)?;
+    commands.dispatch(u32(1), u32(1), u32(1))?;
+    commands.endComputePass()?;
+    const fence = commands.finish()?;
+    fence.wait(u64(1_000_000_000))?;
+    return buffer.read(u64(0), u64(4));
+}

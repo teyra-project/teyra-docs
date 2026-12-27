@@ -1,0 +1,41 @@
+import { ClientRequest, Response, createClient } from "std/net/fetch";
+import { Schema } from "std/schema";
+import { Future } from "std/tasks";
+import { expect } from "std/testing";
+
+@derive(Schema)
+struct Note {
+    title: string;
+}
+
+fn offline(request: ClientRequest): Future<Result<Response, string>> {
+    const found = request.path == "/notes/1";
+    return Future<Result<Response, string>>.ready(Ok(new Response {
+        status: found ? 200 : 404,
+        headers: [],
+        body: found ? "{\"title\":\"Orbit\"}" : "",
+    }));
+}
+
+test "choose between a raw response and a decoded value" {
+    const api = createClient({
+        baseUrl: () => "https://example.org",
+        transport: offline,
+    });
+
+    const note = (await api.get<Note>("/notes/1"))?;
+    expect(note.title).toBe("Orbit");
+
+    const raw = (await api.send("GET", "/notes/2", ""))?;
+    expect(raw.ok()).toBeFalse();
+    expect(raw.status).toBe(404);
+    expect(await api.get<Note>("/notes/2")).toBeErr();
+
+    const exists = (await api.request(
+        "GET",
+        "/notes/2",
+        "",
+        (response: &Response) => Ok(response.ok())
+    ))?;
+    expect(exists).toBeFalse();
+}

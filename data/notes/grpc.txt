@@ -1,0 +1,170 @@
+
+[std/grpc/message_envelope]
+encodeMessage | Добавляет к несжатому сообщению пятибайтовый префикс gRPC. Полезная нагрузка ограничена 4 МиБ. | Adds a five-byte gRPC prefix to one uncompressed message with up to 4 MiB of payload.
+decodeMessage | Проверяет флаг сжатия и точную длину одного конверта, возвращая байты сообщения без заголовка. | Validates the compression flag and exact length of one envelope and extracts the payload.
+[std/grpc/message_stream]
+makeGrpcMessageDecoder | Создаёт потоковый декодер несжатых сообщений с раздельными лимитами очереди, буфера и всего потока. | Creates an incremental decoder for uncompressed messages with separate queue, buffer and stream limits.
+GrpcMessageDecoder.feed | Принимает весь фрагмент атомарно. При `Ok(false)` сохраните весь вход, освободите очередь и повторите. | Accepts a chunk atomically. On `Ok(false)` keep the entire input, drain the queue and retry.
+GrpcMessageDecoder.feedSome | Принимает доступный префикс и возвращает число использованных байтов. Ноль означает, что очередь нужно разгрузить. | Accepts a prefix and returns the bytes consumed. Zero on nonempty input means the queue must drain.
+GrpcMessageDecoder.feedSomeAt | Продолжает чтение с байтового смещения без копирования необработанного хвоста. Результат прибавьте к смещению. | Resumes at a byte offset without copying the unread suffix. Add the result to the offset.
+GrpcMessageDecoder.next | Извлекает готовое сообщение и число занятых им байтов потока. Когда полных сообщений нет, возвращает `null`. | Pops a complete message and its wire byte count. Returns `null` if no message is ready.
+GrpcMessageDecoder.finish | Закрывает вход и проверяет, что последний кадр завершён. Готовые сообщения ещё можно получить. | Closes input and rejects a truncated final frame. Queued messages remain readable.
+GrpcMessageDecoder.abort | Сбрасывает очередь и незавершённый кадр. Возвращает оставшееся число байтов для восстановления окна потока. | Discards the queue and any partial frame, returning the remaining stream-level flow-control credit in bytes.
+GrpcMessageDecoder.bufferedWireBytes | Считает удерживаемые байты потока вместе с префиксами сообщений. | Counts retained wire bytes including message prefixes.
+GrpcMessageDecoder.messageCount | Возвращает накопленное число полностью принятых сообщений, включая уже выданные. | Reports all completely received messages, including those already consumed.
+GrpcMessageDecoder.encodedBytes | Считает все принятые байты потока с начала декодирования. | Reports cumulative wire bytes admitted since decoding started.
+[std/grpc/health]
+newGrpcHealthRegistry | Создаёт реестр состояний сервисов. Пустое имя обозначает общее состояние сервера. | Builds a registry of service states. The empty name represents overall server health.
+setGrpcHealthStatus | Обновляет состояние сервиса и передаёт изменения наблюдателям. | Updates a service's health status and notifies its watchers.
+subscribeGrpcHealthWatch | Подписывает клиента на состояние сервиса с очередью на 16 обновлений и явной ошибкой переполнения. | Watches a service through a 16-update queue with explicit overflow reporting.
+tryNextGrpcHealthWatch | Проверяет ближайшее обновление статуса без ожидания события. | Polls the next status update without waiting for an event.
+nextGrpcHealthWatch | Асинхронно ждёт обновления статуса или завершения подписки. | Waits asynchronously for a status change or subscription termination.
+closeGrpcHealthWatchSubscription | Отсоединяет конкретную подписку от реестра и прекращает доставку статусов. | Detaches the specified subscription from its registry and ends status delivery.
+checkGrpcHealth | Читает текущий статус одного сервиса без подписки на дальнейшие изменения. | Reads one service's current status without creating a watch.
+listGrpcHealth | Возвращает снимок зарегистрированных сервисов и их статусов. | Snapshots the registered services and their current states.
+newGrpcHealthWatchState | Создаёт клиентское состояние наблюдения до первого ответа Health.Watch. | Initializes client-side state before the first Health.Watch reply.
+applyGrpcHealthWatchStatus | Применяет очередной статус к состоянию клиента и сообщает, изменилось ли значение. | Applies a new status to client state and reports whether the value changed.
+isGrpcHealthWatchServing | Проверяет, открыто ли наблюдение и получен ли статус готовности к обслуживанию. | Checks that the watch is open and the service is currently serving.
+closeGrpcHealthWatch | Помечает клиентское состояние закрытым, чтобы прекратить приём обновлений. | Marks the client-side watch state closed to further updates.
+[std/grpc/reflection/v1alpha]
+defaultGrpcReflectionLimits | Задаёт начальные ограничения размера запросов и ответов службы описания gRPC. | Supplies the default budgets for gRPC reflection requests and responses.
+validateGrpcReflectionLimits | Проверяет допустимость ограничений перед подключением службы описания. | Checks reflection budgets before enabling the service.
+newGrpcReflectionPool | Собирает поисковый индекс дескрипторов из проектов Protobuf для ответов на запросы о схеме. | Builds a searchable descriptor pool from Protobuf projects for schema inspection.
+decodeGrpcReflectionRequest | Декодирует ограниченный по размеру запрос к службе описания версии v1alpha. | Decodes a bounded v1alpha reflection request from its payload.
+resolveGrpcReflectionRequest | Ищет запрошенные сведения о схемах и сервисах в пуле дескрипторов. | Resolves the requested schema or service information against a descriptor pool.
+encodeGrpcReflectionResponse | Кодирует ответ вместе с исходным запросом в пределах бюджета выдачи. | Encodes the reply with its original request within the response budget.
+handleGrpcReflectionV1AlphaRequest | Разбирает, разрешает и кодирует один запрос описания для собственного транспорта. | Decodes, resolves and encodes a single reflection exchange for a custom transport.
+[std/grpc/reflection/v1alpha/live]
+serveGrpcReflection | Обслуживает запросы описания сервисов в двунаправленном потоке HTTP/2. | Serves reflection requests over a bidirectional HTTP/2 stream.
+[std/grpc/server_stream]
+makeGrpcServerStream | Привязывает HTTP/2-поток к методу gRPC с ограничениями направления, размера и крайнего срока. | Adapts an HTTP/2 stream to a gRPC call with direction, size and deadline constraints.
+GrpcServerStream.path | Возвращает путь вызванного метода для выбора обработчика. | Reads the requested method path for dispatch.
+GrpcServerStream.authority | Читает значение `:authority` для выбора виртуального сервиса. | Reads `:authority` for virtual service selection.
+GrpcServerStream.metadata | Возвращает копию входных метаданных вызова. | Returns a snapshot of incoming call metadata.
+GrpcServerStream.info | Даёт сведения нижележащего байтового потока для диагностики соединения. | Exposes the underlying byte stream information for connection diagnostics.
+GrpcServerStream.deadline | Возвращает абсолютный крайний срок вызова по монотонным часам в наносекундах. | Returns the call's absolute deadline in monotonic nanoseconds.
+GrpcServerStream.restrictDeadline | Сокращает срок вызова, сохраняя более раннее ограничение. Прошедшее время даёт `DeadlineExceeded`. | Tightens the deadline, keeping any earlier bound. An elapsed deadline yields `DeadlineExceeded`.
+GrpcServerStream.next | Асинхронно извлекает очередное сообщение запроса или `null` в конце входного потока. | Asynchronously reads the next request message or `null` at end of input.
+GrpcServerStream.unaryRequest | Принимает ровно одно сообщение запроса, проверяя отсутствие лишних сообщений. | Reads exactly one request and checks for extra messages.
+GrpcServerStream.start | Отправляет начальные метаданные ответа до первого сообщения. | Sends initial response metadata before the first message.
+GrpcServerStream.send | Передаёт байты одного ответа с проверкой допустимого размера сообщения. | Sends one response payload subject to the configured message limit.
+GrpcServerStream.finish | Завершает ответ кодом gRPC и заключительными метаданными. | Ends the response with a gRPC status and trailing metadata.
+GrpcServerStream.cancel | Прерывает незавершённый вызов, сбрасывает HTTP/2-поток и освобождает входную очередь. | Cancels an unfinished call, resets the HTTP/2 stream and clears buffered input.
+GrpcServerStream.discard | Освобождает непрочитанные данные и отменяет вызов, если тот ещё активен. | Releases unread data and cancels the call if still active.
+rejectGrpcServerStream | Возвращает ошибку gRPC без отправки тела ответа. Успешный статус здесь недопустим. | Rejects a stream with a gRPC error and no body. A success status is invalid here.
+validateGrpcServerResponseMetadata | Проверяет начальные и заключительные метаданные вместе с выбранным статусом перед отправкой. | Validates initial and trailing metadata together with the response status before sending.
+
+[std/grpc/unary_mapping]
+grpcStatusCodeNumber | Преобразует типизированный статус в число для поля `grpc-status`. | Converts a typed status into its numeric `grpc-status` code.
+makeUnaryRequest | Строит путь и тело одиночного вызова по описаниям сервиса и метода. | Builds the path and body of a unary call from service and method descriptors.
+makeUnaryRequestWithMetadata | Добавляет проверенные пользовательские метаданные к одиночному запросу. | Attaches checked application metadata to a unary request.
+makeServerStreamRequest | Подготавливает одно входное сообщение для метода с потоком ответов. | Prepares one input message for a server-streaming method.
+makeClientStreamRequest | Подготавливает начало вызова, в котором клиент последовательно отправит несколько сообщений. | Prepares a call that will accept a stream of client messages.
+makeBidiStreamRequest | Формирует начало двунаправленного вызова с заданными метаданными. | Builds the opening request for a bidirectional call with metadata.
+validateGrpcResponseMetadata | Проверяет заголовки, завершающие поля и статус ответа до разбора сообщения. | Validates response headers, trailers and status before decoding the message.
+decodeUnaryResponse | Возвращает байты единственного успешного ответа или строку с причиной ошибки. | Extracts a successful unary payload or reports a string error.
+decodeUnaryResponseTyped | Возвращает байты ответа с типизированной ошибкой вызова для разбора через `match`. | Extracts response bytes with typed call errors for pattern matching.
+decodeUnaryResponseTypedWithMetadata | Возвращает успешную нагрузку вместе с начальными и заключительными метаданными вызова. | Returns a successful payload with the call's initial and trailing metadata.
+decodeUnaryResponseDetailed | Сохраняет сведения об удалённом статусе внутри результата, отделяя их от ошибок формата ответа. | Preserves a remote status inside the outcome separately from malformed-response errors.
+[std/grpc/h2_unary]
+makeH2UnaryRequest | Формирует HTTP/2-запрос с идентификатором потока и адресатом для одного вызова gRPC. | Builds an HTTP/2 unary request with a stream ID and authority.
+makeH2UnaryRequestWithMetadata | Добавляет метаданные приложения при построении одиночного запроса HTTP/2. | Includes application metadata when building a unary HTTP/2 request.
+makeH2RequestFromMapping | Переносит подготовленный запрос gRPC в HTTP/2 со схемой `http`. | Maps a prepared gRPC request to HTTP/2 using the `http` scheme.
+makeH2TlsRequestFromMapping | Формирует заголовки запроса со схемой `https` для передачи по уже защищённому соединению. | Builds `https` request headers for an already secured HTTP/2 connection.
+decodeH2UnaryRequest | Проверяет путь и разбирает тело одиночного вызова со схемой `http`. | Checks the method path and decodes an `http` unary call.
+decodeH2TlsUnaryRequest | Проверяет одиночный запрос со схемой `https` по описанию метода gRPC. | Checks an `https` unary request against its gRPC method descriptor.
+decodeH2ServerStreamRequestUnbounded | Разбирает единственный входной конверт метода с потоком ответов. Бюджет выдачи задаётся отдельно. | Decodes the single input envelope of a server-streaming method. Response limits are set separately.
+mapH2ResponseToGrpc | Преобразует байтовые заголовки и тело HTTP/2 в представление для общего декодера gRPC. | Converts HTTP/2 header bytes and body to the common gRPC response representation.
+decodeH2UnaryResponse | Извлекает одно успешное сообщение из полного ответа HTTP/2. | Extracts a successful unary message from a complete HTTP/2 response.
+decodeH2UnaryResponseTypedWithMetadata | Возвращает сообщение и метаданные HTTP/2 с типизированной ошибкой вызова. | Returns message bytes and metadata from HTTP/2 with typed call errors.
+decodeH2UnaryResponseDetailed | Разбирает ответ HTTP/2 с сохранением удалённого статуса и подробностей ошибки. | Decodes HTTP/2 while preserving the remote status and error details.
+makeH2UnaryResponse | Строит успешный ответ HTTP/2 с одним сообщением и заключительным статусом gRPC. | Builds a successful HTTP/2 reply with one message and a terminal gRPC status.
+validateH2GrpcRequestHeaders | Проверяет заголовки и ожидаемую схему соединения до чтения тела, возвращая метаданные приложения. | Checks headers and the expected transport scheme before reading the body and returns application metadata.
+[std/grpc/h2_unary_engine std/grpc/h2c_client]
+encodeGrpcTimeoutMilliseconds | Кодирует тайм-аут от 1 до 86 400 000 миллисекунд для заголовка `grpc-timeout` с суффиксом `m`. | Encodes 1 to 86,400,000 milliseconds for `grpc-timeout` with the `m` suffix.
+encodeGrpcH2cHeaderBlock | Кодирует список заголовков в блок HPACK для отправки через HTTP/2. | Encodes headers into an HPACK block for HTTP/2 transmission.
+validateGrpcH2cContentLength | Проверяет допустимость `content-length` в секции и сверяет объявленный размер с длиной тела. | Checks whether `content-length` is valid in this section and compares it with body size.
+*.close | Закрывает одноразовый клиент и прерывает активный обмен, если тот ещё не завершён. | Closes the one-shot client and stops an active exchange if one remains.
+*.cancel | Запрашивает отмену вызова и сообщает, была ли она принята впервые. | Requests call cancellation and reports whether it was newly accepted.
+*.callUnary | Асинхронно отправляет один запрос и возвращает сообщение, заголовки и заключительные поля. | Sends a single request asynchronously and returns the message, headers and trailers.
+*.callUnaryWithTimeout | Выполняет один вызов с явным тайм-аутом в миллисекундах. | Runs one unary exchange with an explicit millisecond timeout.
+*.callUnaryDetailed | Сохраняет удалённый статус и его диагностику отдельно от ошибок транспорта. | Keeps remote status and diagnostics separate from transport errors.
+*.callUnaryDetailedWithTimeout | Ограничивает ожидание одиночного вызова с подробным результатом и удалённым статусом. | Bounds a detailed unary exchange while preserving the remote status.
+[std/grpc/h2_unary_engine]
+newGrpcH2UnaryClient | Передаёт байтовый транспорт во владение одноразового клиента HTTP/2 для схемы `http`. | Transfers a byte transport to a one-shot HTTP/2 client using the `http` scheme.
+newGrpcH2UnaryClientForTransport | Выбирает схему запроса по признаку защищённости уже открытого транспорта. | Selects the request scheme to match the security of the existing transport.
+GrpcH2ByteTransport.readSome | Задаёт асинхронное чтение порции байтов с лимитом и тайм-аутом. `null` означает конец ввода. | Defines a bounded asynchronous read with a timeout. `null` signals end of input.
+GrpcH2ByteTransport.writeAll | Задаёт асинхронную запись всего буфера в пределах тайм-аута. | Defines a timed asynchronous write of the entire buffer.
+GrpcH2ByteTransport.tryWriteControl | Пытается передать управляющие байты без ожидания завершения обычной записи. | Attempts a best-effort control write without waiting on a normal write.
+GrpcH2ByteTransport.abort | Требует прервать незавершённый ввод-вывод транспорта. | Requests interruption of outstanding transport I/O.
+GrpcH2ByteTransport.close | Задаёт освобождение ресурсов байтового транспорта после обмена. | Defines transport resource release after the exchange.
+[std/grpc/h2c_client]
+connectGrpcH2cIpv4 | Открывает одноразовый клиент HTTP/2 без TLS по адресу IPv4 и порту. | Connects a one-shot cleartext HTTP/2 client to an IPv4 address and port.
+
+[std/grpc/h2_bidi_live]
+validateGrpcBidiRequestHead | Проверяет начальные заголовки двунаправленного вызова до чтения сообщений. | Validates a bidirectional request head before reading messages.
+validateGrpcBidiStatusTrailers | Проверяет заключительные заголовки со статусом перед завершением двунаправленного вызова. | Checks terminal status trailers before ending a bidirectional exchange.
+defaultGrpcBidiStreamLimits | Возвращает исходные бюджеты сообщений и байтов обоих направлений. | Supplies default message and byte budgets for both directions.
+validateGrpcBidiStreamLimits | Проверяет диапазоны лимитов до создания двунаправленного потока. | Checks bounds before creating a bidirectional stream.
+newGrpcBidiStream | Адаптирует работающий двунаправленный поток HTTP/2 для обмена конвертами gRPC с ограничениями. | Adapts a live bidirectional HTTP/2 stream to bounded gRPC envelope exchange.
+validateGrpcBidiResponseHeaders | Проверяет начальные метаданные ответа до первой отправки. | Validates initial response metadata before the first write.
+GrpcBidiStream.nextRequestEnvelope | Асинхронно читает следующий полный конверт клиента или `null` после завершения отправки клиентом. | Reads the next complete client envelope or `null` after the client finishes writing.
+GrpcBidiStream.startResponse | Открывает направление ответа и отправляет начальные заголовки сервера. | Starts the response side and sends the server's initial headers.
+GrpcBidiStream.sendResponseEnvelope | Передаёт готовый конверт серверного сообщения в открытый поток ответа. | Sends a complete server message envelope on the open response stream.
+GrpcBidiStream.isRequestHalfClosed | Проверяет, закончил ли клиент посылать сообщения, сохраняя возможность читать ответы. | Checks whether the client has finished sending while it can still receive replies.
+GrpcBidiStream.isCancelled | Сообщает об отмене обмена для досрочной остановки обработки сообщений. | Reports cancellation so the producer can stop processing messages.
+GrpcBidiStream.finishResponse | Отправляет заключительные заголовки со статусом и завершает направление ответа. | Sends terminal status trailers and ends the response side.
+[std/grpc/h2_client_stream_live]
+defaultGrpcIncrementalClientStreamLimits | Задаёт стандартные ограничения при последовательном чтении клиентских сообщений. | Supplies default limits for reading client messages incrementally.
+newGrpcIncrementalClientStream | Оборачивает входящий поток HTTP/2 в последовательный источник конвертов gRPC. | Adapts incoming HTTP/2 data to a sequential gRPC envelope source.
+GrpcIncrementalClientStream.nextEnvelope | Собирает один конверт из порций данных. Дождитесь завершения чтения до следующего вызова. | Assembles one envelope from data chunks. Wait for each read before starting the next.
+GrpcIncrementalClientStream.isHalfClosed | Показывает, закончилась ли передача запроса со стороны клиента. | Reports whether the client has ended the request stream.
+[std/grpc/h2_server_stream]
+defaultGrpcServerStreamLimits | Возвращает лимиты по умолчанию для полностью буферизованного потока ответов. | Supplies defaults for a fully buffered server stream.
+makeH2ServerStreamRequest | Формирует ограниченный HTTP/2-запрос с одним сообщением для получения потока ответов. | Builds a bounded HTTP/2 request with one message for a server-streaming call.
+decodeH2ServerStreamRequest | Проверяет метод и лимиты HTTP/2-запроса, извлекая единственное входное сообщение. | Checks the method and request limits and extracts the single input message.
+makeH2ServerStreamResponse | Объединяет подготовленные сообщения в один буферизованный ответ HTTP/2 с метаданными. | Combines prepared messages into a buffered HTTP/2 response with metadata.
+decodeH2ServerStreamResponse | Разбирает весь поток из готового ответа, проверяя суммарный размер и число сообщений. | Decodes the entire buffered response with aggregate size and message count checks.
+[std/grpc/h2_server_stream_live]
+defaultGrpcIncrementalServerStreamLimits | Задаёт бюджеты отправки сообщений по мере их готовности. | Supplies default budgets for sending messages as they become available.
+newGrpcIncrementalServerStream | Подключает отправку конвертов к работающему потоку ответа HTTP/2. | Attaches incremental envelope writes to an active HTTP/2 response stream.
+GrpcIncrementalServerStream.sendEnvelope | Асинхронно отправляет один готовый конверт в пределах оставшегося бюджета. | Asynchronously sends one framed message within the remaining budget.
+GrpcIncrementalServerStream.awaitPeerCancellation | Ждёт отмены удалённой стороной, чтобы остановить производство данных. | Waits for the peer to cancel so the application can stop producing data.
+GrpcIncrementalServerStream.isCancelled | Проверяет текущую отмену удалённой стороной без ожидания. | Polls for peer cancellation without blocking.
+[std/grpc/h2_stream_client]
+openGrpcServerStream | Передаёт соединение во владение вызову, отправляет один запрос и открывает чтение потока ответов. | Transfers the connection to a call, sends one request and opens the response stream.
+openGrpcClientStream | Открывает на переданном соединении поток запросов клиента с единственным итоговым ответом. | Opens a stream of client requests with a single final response on the supplied connection.
+openGrpcBidiStream | Открывает двусторонний обмен на переданном соединении с метаданными и абсолютным сроком в наносекундах. | Opens a bidirectional exchange with metadata and an absolute deadline in nanoseconds.
+GrpcServerStreamCall.next | Получает сообщение от сервера или событие завершения с метаданными. | Receives a server message or a completion event with metadata.
+GrpcClientStreamCall.send | Передаёт очередное сообщение запроса, оставляя поток открытым. | Sends another request message while keeping the client stream open.
+GrpcClientStreamCall.finish | Завершает отправку запросов и ждёт итогового ответа сервера. | Ends the client request stream and awaits the final server response.
+GrpcBidiClientCall.next | Получает начальные метаданные, очередное сообщение или завершение двустороннего обмена. | Reads initial metadata, the next message or completion of the bidirectional call.
+GrpcBidiClientCall.send | Отправляет сообщение по двунаправленному потоку до закрытия записи. | Sends a message on the bidirectional call while the write side is open.
+GrpcBidiClientCall.halfClose | Завершает отправку сообщений клиента и позволяет дочитать ответы. | Finishes client writes while leaving the response side readable.
+*.close | Немедленно прекращает вызов и закрывает принадлежащее ему соединение. | Immediately stops the call and closes its owned connection.
+*.drained | Проверяет, завершилась ли очистка соединения после остановки. | Checks whether the connection has finished draining after shutdown.
+*.onClosed | Подписывает функцию на закрытие соединения и возвращает функцию отписки. | Subscribes to connection closure and returns an unsubscribe function.
+*.cancel | Пытается отправить `RST_STREAM(CANCEL)` до закрытия соединения и позволяет дождаться результата. | Attempts to flush `RST_STREAM(CANCEL)` before connection shutdown and lets the caller await the result.
+[std/grpc/h2_tls_transport]
+parseGrpcH2TlsSha256Fingerprint | Преобразует ровно 64 шестнадцатеричных символа без разделителей в 32 байта отпечатка. | Parses exactly 64 hexadecimal digits without separators into a 32-byte fingerprint.
+connectGrpcH2TlsIpv4 | Устанавливает TLS-соединение по IPv4 с проверкой имени сервера, отпечатка и согласованием HTTP/2. | Opens an IPv4 TLS connection with server name and fingerprint checks and HTTP/2 negotiation.
+connectGrpcH2MutualTlsIpv4 | Подключается по IPv4 с проверкой сервера и предъявлением клиентского удостоверения TLS. | Connects over IPv4 with server verification and a client TLS identity.
+GrpcH2TlsTransport.writeAll | Асинхронно записывает весь буфер в TLS-соединение. | Asynchronously writes the entire buffer to the TLS connection.
+GrpcH2TlsTransport.writeAllWithTimeout | Ограничивает время полной записи буфера в TLS-поток в миллисекундах. | Bounds a complete TLS write with a timeout in milliseconds.
+GrpcH2TlsTransport.readSome | Читает до указанного числа байтов из TLS-потока. `null` означает конец ввода. | Reads up to the given byte count from TLS. `null` signals end of input.
+GrpcH2TlsTransport.readSomeWithTimeout | Читает порцию данных с явным тайм-аутом в миллисекундах. | Reads a bounded chunk with an explicit timeout in milliseconds.
+GrpcH2TlsTransport.abort | Прерывает незавершённые операции сокета. После их завершения закройте транспорт. | Interrupts outstanding socket operations. Close the transport after they settle.
+GrpcH2TlsTransport.close | Освобождает сокет и контекст TLS. Для занятого или уже закрытого транспорта возвращает `false`. | Releases the socket and TLS context, returning `false` for a busy or already closed transport.
+[std/grpc/h2_tls_unary_client]
+connectGrpcH2TlsUnaryIpv4 | Создаёт клиент одного вызова HTTP/2 поверх TLS с проверкой закреплённого отпечатка сервера. | Creates a one-shot HTTP/2 client over TLS with server fingerprint pinning.
+connectGrpcH2MutualTlsUnaryIpv4 | Создаёт клиент одного вызова с взаимной аутентификацией TLS по IPv4. | Creates a one-shot client with mutual TLS over IPv4.
+callTypedGrpcH2TlsUnary | Кодирует типизированный запрос, выполняет один вызов и преобразует ответ в указанный тип. | Encodes a typed request, performs one call and decodes the response into the requested type.
+[std/grpc/web_unary]
+registerGrpcWebBinaryUnary | Регистрирует одиночный метод gRPC-Web для двоичных сообщений Protobuf на HTTP-роутере. | Registers a unary gRPC-Web route for binary Protobuf messages.
+registerGrpcWebBinaryUnaryWithOrigins | Подключает двоичный одиночный метод с явным списком допустимых источников браузера. | Installs a binary unary method with an explicit browser origin allowlist.
+registerGrpcWebUnary | Подключает один метод gRPC-Web с двоичным и текстовым представлением Protobuf. | Exposes one unary gRPC-Web method in binary and text Protobuf formats.
+registerGrpcWebUnaryWithOrigins | Включает оба формата одиночного вызова и проверку заданных источников браузера. | Enables both unary formats with explicit browser origin checks.
+bindGrpcWebTextServerStream | Создаёт обработчик текстового потока gRPC-Web поверх HTTP/2 для того же источника. | Builds a same-origin gRPC-Web text streaming handler over HTTP/2.
+bindGrpcWebTextServerStreamWithOrigins | Подключает текстовый поток ответов HTTP/2 с проверкой источников и предварительных запросов. | Builds an HTTP/2 text stream handler with origin checks and preflight support.
+bindGrpcWebHttp1TextServerStream | Создаёт обработчик текстового потока gRPC-Web с порционной передачей через HTTP/1.1. | Builds a gRPC-Web text stream handler using HTTP/1.1 chunked writes.
+bindGrpcWebHttp1TextServerStreamWithOrigins | Подключает текстовый поток HTTP/1.1 с явным списком допустимых источников и поддержкой предварительных запросов. | Binds HTTP/1.1 text streaming with an explicit origin allowlist and preflight support.

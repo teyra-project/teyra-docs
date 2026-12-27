@@ -1,0 +1,147 @@
+
+[std/ui/affine]
+Affine.valid | Проверяет шесть коэффициентов на попадание в допустимые границы. Для обратимости нужна также ненулевая величина определителя. | Checks the bounds of all six coefficients. Inversion also requires a nonzero determinant.
+Affine.point | Преобразует координаты точки, включая перенос по обеим осям. | Transforms a point, including translation on both axes.
+Affine.concat | Составляет преобразования так, что к точке сначала применяется `local`, затем текущее преобразование. | Composes transforms so `local` acts first and this transform acts second.
+Affine.inverse | Строит обратное преобразование для перевода координат указателя в локальную систему элемента. | Inverts the transform to map pointer coordinates into a control’s local space.
+Affine.begin | Помещает преобразование в стек активного контекста рисования и возвращает объект для снятия. | Pushes a transform onto the active drawing stack and returns a scope for popping it.
+AffineScope.close | Снимает последнее преобразование. Закрытие в неверном порядке возвращает ошибку. | Pops the most recent transform, rejecting out-of-order closure.
+withAffine | Применяет преобразование на время рисования и восстанавливает стек при возврате результата или ошибки. | Applies a drawing transform and restores the stack after a success or error result.
+[std/ui/animation/composition]
+motionSequence | Собирает от 1 до 256 шагов по времени. Задайте число проходов или −1 для бесконечного цикла. | Builds 1 to 256 timed steps. Supply the number of passes or −1 for an endless loop.
+sampleSequence | Вычисляет значение, номер прохода и признак завершения по времени от начала последовательности. | Samples the value, iteration and completion flag at time since sequence start.
+MotionSequence.initialValue MotionProgram.initialValue | Читает исходное значение до выполнения первого шага. | Reads the starting value before the first step runs.
+MotionSequence.isInfinite | Проверяет, будет ли последовательность повторяться без ограничения числа проходов. | Checks whether the sequence repeats without a pass limit.
+MotionSequence.isWithinRange | Проверяет исходное значение и цели всех шагов относительно включительных границ. | Checks the starting value and every target against inclusive bounds.
+MotionSequence.finalValue | Вычисляет конечное значение с учётом разворота проходов. У бесконечного цикла результатом будет ошибка. | Computes the endpoint accounting for alternating passes. An endless loop returns an error.
+MotionSequence.totalDurationMillis | Суммирует длительности всех проходов, проверяя переполнение и бесконечное повторение. | Totals all pass durations, checking for overflow and infinite repetition.
+motionTimingSegment | Задаёт движение к цели за указанное время по выбранной кривой. | Defines a timed move to a target using a selected easing function.
+motionSpringSegment | Задаёт пружину с начальной скоростью, частотой и допусками по положению и скорости. | Defines a spring with initial velocity, angular frequency and position and velocity tolerances.
+motionDecaySegment | Задаёт инерционное движение с начальной скоростью, торможением и необязательными пределами. | Defines inertial motion with initial velocity, drag and optional limits.
+motionProgram | Проверяет и соединяет во времени сегменты разного типа в одну программу движения. | Validates and joins different segment types into a single motion program.
+sampleMotionProgram | Возвращает состояние программы в заданную миллисекунду от её начала. | Samples program state at the specified milliseconds since start.
+MotionProgram.totalDurationMillis | Возвращает суммарное время сегментов программы в миллисекундах. | Returns the combined program segment duration in milliseconds.
+MotionProgram.finalValue | Вычисляет значение на конце последнего сегмента программы движения. | Computes the value at the end of the last motion segment.
+motionSpringFollowing | Продолжает движение пружиной, наследуя скорость предыдущего сегмента. | Continues motion with a spring inheriting velocity from the preceding segment.
+motionDecayFollowing | Переходит к затуханию со скоростью, оставшейся после предыдущего сегмента. | Starts decay using the velocity left by the previous segment.
+[std/ui/animation/math]
+CubicBezier.sample | Находит значение кривой Безье при указанной доле пройденного времени. | Evaluates a cubic easing curve at a fraction of elapsed time.
+ease | Преобразует линейный прогресс по выбранной функции плавности. | Maps linear progress through a chosen easing function.
+timing | Интерполирует два значения по прошедшему времени, длительности и кривой. | Interpolates between two values using elapsed time, duration and easing.
+interpolate | Переносит значение между шкалами с ограничением по крайним точкам. | Maps between ranges, clamping at the endpoints.
+interpolateWithExtrapolation | Интерполирует по заданным точкам с явной политикой для значений вне входной шкалы. | Interpolates between stops with an explicit policy for out-of-range inputs.
+springCriticalSample | Вычисляет положение и скорость критически затухающей пружины и проверяет условие остановки. | Samples a critically damped spring’s position and velocity and checks settling criteria.
+decaySample | Вычисляет инерционное движение до замедления ниже порога или достижения ограничения. | Samples inertial motion until speed falls below the threshold or a bound is reached.
+springCritical | Возвращает положение критически затухающей пружины для заданного времени и частоты. | Gets a critically damped spring position at a specified time and frequency.
+[std/ui/animation/effects]
+sequence | Располагает эффекты друг за другом с учётом задержек и длительностей. | Plays effects in order, accounting for each delay and duration.
+parallel | Объединяет эффекты с общим стартом. Смещения складываются, масштабы и непрозрачности перемножаются. | Combines effects from a common start, adding offsets and multiplying scales and opacities.
+stagger | Сдвигает начало каждого следующего эффекта на заданное число миллисекунд. | Offsets each successive effect start by a fixed number of milliseconds.
+repeat | Повторяет эффект заданное число раз с возможностью менять направление на каждом проходе. | Repeats an effect a finite number of times, optionally alternating direction.
+reverse | Меняет направление воспроизведения, сохраняя длительность и задержку эффекта. | Reverses playback while retaining effect duration and delay.
+tween | Строит эффект между двумя позами с изменением смещения, масштаба и непрозрачности. | Builds an effect between two poses, interpolating offsets, scale and opacity.
+sampleEffect | Вычисляет позу по прогрессу от 0 до 1. Задержку учитывает внешний проигрыватель. | Samples the pose at progress from 0 to 1. The caller handles the delay.
+motionTrigger | Подписывается на событие и увеличивает версию, по которой можно повторно запустить эффект. | Subscribes to an event and advances a revision that can restart an effect.
+MotionTrigger.revision | Возвращает реактивную версию триггера в виде строки для ключа запуска. | Reads the trigger’s reactive revision as a string for a playback key.
+MotionTrigger.cancel | Убирает подписку триггера на исходное событие. | Unsubscribes the trigger from its source event.
+
+[std/ui/animation/gesture]
+TransitionGestureState.accept | Принимает фазу жеста с проверкой сеанса и времени. Событие завершённого сеанса возвращает `Ok(false)`. | Validates a gesture phase against its session and time. Events from a released session return `Ok(false)`.
+TransitionPanState.sample | Переводит накопленное смещение в прогресс перехода, сохраняя достигнутое положение при смене размеров. | Converts cumulative pan translation to progress, preserving the presented position across resizes.
+mobileTransitionPolicy | Выбирает ось, направление, край и пороги для возврата, закрытия окна, смены вкладки или боковой панели. | Selects axis, direction, edge and thresholds for back, modal dismissal, tabs or a drawer.
+mobileTransitionStartAllowed | Проверяет начало жеста относительно края области с учётом безопасных отступов. | Tests a gesture origin against the configured edge and safe insets.
+mobileTransitionCommit | Решает, завершить ли переход при отпускании, по доле пути и направленной скорости. | Decides whether to complete the transition on release from progress and directional velocity.
+mobileTransitionGesture | Создаёт распознаватель с политикой для выбранного мобильного перехода. | Creates a recognizer with the policy for a particular mobile transition.
+MobileTransitionGesture.policy | Читает правила распознавания для согласования жеста с расположением экрана. | Reads recognition rules for matching a gesture to the screen layout.
+MobileTransitionGesture.progress | Возвращает текущую нормированную долю пути для показа интерактивного перехода. | Reads normalized travel for presenting an interactive transition.
+MobileTransitionGesture.session | Возвращает номер сеанса для сопоставления событий одного жеста. | Reads the session number for correlating events from one gesture.
+MobileTransitionGesture.active | Проверяет, отслеживает ли распознаватель начатый жест. | Checks whether the recognizer is currently tracking a gesture.
+MobileTransitionGesture.interruptions | Считает прерывания отслеживания для диагностики конкурирующих жестов. | Counts tracking interruptions for diagnosing competing gestures.
+MobileTransitionGesture.terminals | Читает число принятых завершающих событий распознавателя. | Reads the number of terminal events accepted by the recognizer.
+MobileTransitionGesture.pendingProgress | Читает сохранённый прогресс перед подтверждением или отменой перехода. | Reads held progress before the transition is committed or cancelled.
+MobileTransitionGesture.sample | Преобразует измерение хоста в событие перехода. Повторные уведомления могут дать `Ok(null)`. | Converts a host sample to a transition event. Duplicate notifications can yield `Ok(null)`.
+MobileTransitionGesture.reset | Сбрасывает прогресс после решения о переходе, сохраняя монотонную нумерацию сеансов. | Clears presented progress after the decision while keeping session IDs monotonic.
+[std/ui/animation/cost]
+validateCost | Проверяет диапазоны счётчиков времени и наличие описания источника замера. | Checks timing counters and the presence of the measurement source label.
+cpuUtilizationPercent | Делит процессорное время на длительность интервала в микросекундах и переводит в проценты. | Expresses CPU time as a percentage of a wall interval in microseconds.
+compositorUtilizationPercent | Вычисляет долю интервала, занятую работой композитора, в процентах. | Computes the percentage of an interval spent on compositor work.
+energyPerFrameNanoJoules | Делит приращение счётчика энергии на положительное число кадров с целочисленным округлением вниз. | Divides the energy delta by a positive frame count, rounding down to whole nanojoules.
+frameBudget | Складывает доли затрат ЦП и известного времени композитора в процентах от интервала кадра. | Adds CPU and optional compositor costs as percentages of the frame interval.
+costSummary | Формирует строку для журнала. Отсутствующие измерения помечает как `unknown`. | Formats one cost record for logs, marking missing measurements as `unknown`.
+nativeAnimationCost | Снимает доступные платформенные счётчики. Для затрат за интервал вычтите начальное измерение. | Reads available platform counters. Subtract the initial reading for interval costs.
+parsePowerType | Разбирает номер типа счётчика энергии из конфигурации подсистемы измерений. | Parses the energy counter type number from the performance monitoring configuration.
+parsePowerEventConfig | Извлекает код события счётчика энергии из строкового описания. | Extracts the energy event code from a textual counter description.
+parsePowerScale | Читает коэффициент пересчёта показаний аппаратного счётчика в единицы энергии. | Reads the factor converting hardware counter readings to energy units.
+[std/ui/animation/perf]
+refreshRate | Извлекает частоту в герцах из стандартного профиля или проверяет заданную частоту. | Resolves a standard refresh profile or checks a custom rate in hertz.
+refreshIntervalMicros | Делит миллион на частоту и возвращает целое число микросекунд в целевом интервале кадра. | Divides one million by the refresh rate to get a target interval in whole microseconds.
+framePacer | Создаёт счётчик шагов и статистики для меток времени от дисплея. | Builds a step counter and interval tracker for display timestamps.
+FramePacer.targetMicros | Возвращает целевой интервал между кадрами в микросекундах. | Reads the target frame interval in microseconds.
+FramePacer.report | Возвращает число шагов, опозданий, объединённых интервалов и максимальную паузу. | Reports steps, late callbacks, coalesced intervals and the longest gap.
+FramePacer.advanceMicros | Принимает монотонную метку и возвращает количество прошедших полных интервалов. Первая метка задаёт начало. | Accepts a monotonic timestamp and returns whole steps due. The first timestamp sets the baseline.
+FramePacer.acceptsInterval | Проверяет, отличается ли измеренный интервал от целевого не более чем на 5 %. | Checks whether a measured interval is within 5% of the target.
+animationFrameAdapter | Описывает источник кадров, предусмотренный для указанной платформы, и признаки его поддержки. | Describes the frame source and support flags for a platform.
+animationFrameProfile | Возвращает начальный профиль 60 Гц для поддерживаемого адаптера. Для фактической частоты нужны измерения. | Returns an initial 60 Hz profile for a supported adapter. Measure timestamps for the actual rate.
+FramePacer.stats | Рассчитывает частоту и статистику по фактически поступившим интервалам. | Computes the measured rate and interval statistics from received timestamps.
+FramePacer.recommendedProfile | Подбирает профиль, близкий к измеренной частоте, или предлагает пользовательскую частоту. | Suggests a standard profile close to the measured rate, or a custom frequency.
+[std/ui/animation/frame_source]
+tickFromTimestamp | Создаёт отметку кадра из неотрицательного времени в микросекундах, типа источника и номера. | Builds a tick from a nonnegative microsecond timestamp, source backend and sequence.
+nativeFrameSource | Открывает источник кадров с ожиданием со стороны клиента. На macOS используйте событие `Frame` окна. | Opens a pull-based frame source. On macOS use the window’s `Frame` event.
+NativeFrameSource.backend | Определяет механизм, от которого открытый источник получает кадры. | Identifies the backend supplying frames to this source.
+NativeFrameSource.next | Ожидает следующую отметку дисплея до заданного тайм-аута в миллисекундах. | Waits for the next display tick up to the given timeout in milliseconds.
+NativeFrameSource.close | Завершает получение отметок и освобождает ресурсы источника кадров. | Stops tick delivery and releases frame source resources.
+[std/ui/animation/graph]
+animationGraph | Создаёт сцену с общими часами, дорожками свойств и наблюдателями. | Creates a scene with a shared clock, property tracks and observers.
+AnimationGraph.animateSequence | Запускает последовательность шагов для одного свойства узла сцены. | Plays timed steps on one scene node property.
+AnimationGraph.animateDelayed | Удерживает текущее значение на время задержки, затем запускает последовательность или программу. | Holds the presented value for a delay before starting a sequence or program.
+AnimationGraph.animateParallel | Проверяет весь набор дорожек до изменения графа и запускает их с общим кадром начала. | Validates all tracks before changing the graph and starts them on a common frame.
+AnimationGraph.animateExit | Анимирует свойство и удаляет узел после завершения. Замена дорожки через `animateTo` отменяет удаление. | Animates a property and removes the node at completion. Replacing the track with `animateTo` cancels removal.
+AnimationGraph.animateProgram | Применяет программу из временных, пружинных и инерционных сегментов к свойству. | Applies a program of timed, spring and decay segments to a property.
+AnimationGraph.animateDecay | Запускает затухание скорости от заданного начального значения с необязательными границами движения. | Starts decay with the supplied initial velocity and optional position bounds.
+AnimationGraph.animateDecayContinuing | Наследует скорость прерванной пружины, инерции или программы. Без такой дорожки берёт переданную скорость. | Inherits velocity from an interrupted spring, decay or program, using the supplied speed otherwise.
+AnimationGraph.scene | Даёт доступ к сцене для создания узлов и чтения их свойств. | Accesses the scene for creating nodes and reading their properties.
+AnimationGraph.checkpoint | Сохраняет сцену, дорожки и часы перед операцией, которую может потребоваться отменить. | Captures scene, tracks and clock before a potentially reversible operation.
+AnimationGraph.restore | Восстанавливает граф из контрольной точки и обновляет оставшихся наблюдателей свойств. | Restores a graph checkpoint and updates surviving property observers.
+AnimationGraph.activeCount | Возвращает число дорожек, которые сейчас обслуживает граф. | Counts the tracks currently managed by the graph.
+AnimationGraph.needsFrame | Проверяет, требуется ли графу ещё один кадр от хоста. | Checks whether the graph requests another host frame.
+AnimationGraph.frameEpoch | Возвращает идентификатор непрерывной серии кадров или ноль, когда граф простаивает. | Reads the ID of a continuous frame request period, or zero while idle.
+AnimationGraph.now | Читает логическое время графа в миллисекундах. | Reads logical graph time in milliseconds.
+AnimationGraph.trackOwner | Связывает очистку анимаций по идентификатору с временем жизни владельца. | Binds animation cleanup by ID to an owner’s lifetime.
+AnimationGraph.set | Устанавливает значение свойства сцены сразу, без промежуточных кадров. | Applies a scene property immediately with no intermediate frames.
+AnimationGraph.animateTo | Плавно доводит свойство до цели за указанное время с учётом настроек движения. | Eases a property to its target over the given duration under the motion policy.
+AnimationGraph.animateSpringTo | Направляет свойство к цели пружиной с настраиваемой частотой и критериями остановки. | Drives a property toward a target with adjustable spring frequency and settling criteria.
+AnimationGraph.cancel | Снимает дорожку одного свойства, сохраняя другие анимации узла. | Removes one property track while leaving other node animations intact.
+AnimationGraph.cancelOwner | Отменяет дорожки и удаляет узлы указанного владельца из сцены. | Cancels tracks and removes scene nodes for the given owner ID.
+AnimationGraph.bindTarget | Анимирует свойство при изменении целевого сигнала и возвращает функцию отписки. | Animates a property as its target signal changes and returns an unsubscribe function.
+AnimationGraph.tick | Продвигает граф на заданное число миллисекунд и публикует изменения кадра. | Advances the graph by a millisecond delta and publishes frame changes.
+AnimationGraph.subscribeFrame | Подписывает владельца на кадры. Возвращаемая функция позволяет отписаться до освобождения владельца. | Registers a frame callback with an owner and returns a function for early unsubscribe.
+AnimationGraph.observeProperty | Создаёт сигнал свойства. После удаления узла или владельца сигнал хранит последнее значение. | Creates a property signal that retains its last value after node or owner disposal.
+[std/ui/animation/layout]
+uiAnimationClock | Связывает часы графа с событиями кадров в позиционированном представлении. | Couples the graph clock to frame events in a positioned view.
+UiAnimationClock.hooks | Предоставляет обработчики часов для подключения к переходам представления. | Provides clock callbacks for a view’s transition hooks.
+animatedLayout | Связывает прямоугольник раскладки с координатами и размером узла сцены. | Binds a layout rectangle to a scene node’s position and dimensions.
+AnimatedLayout.rect | Читает текущие реактивные координаты, ширину и высоту для размещения узла. | Reads current reactive coordinates, width and height for node placement.
+AnimatedLayout.moveTo | Анимирует изменение положения и размера до заданного прямоугольника. | Animates position and size to a destination rectangle.
+
+[std/ui/animation/exit_mount]
+uiExitMount | Создаёт менеджер переходов для ненулевого 63-битного идентификатора владельца. | Builds an enter and exit controller for a nonzero 63-bit owner ID.
+UiExitMount.watchCustom | Сохраняет визуальное представление удалённого `Custom` на время выхода без активных обработчиков ввода. | Retains the visual of a removed `Custom` during exit without live input handlers.
+UiExitMount.watchEnterCustom | Включает анимацию появления узла по ключу с начальным сдвигом по горизонтали. | Enables entrance motion for a keyed node from a horizontal offset.
+UiExitMount.activeCount | Возвращает число активных визуальных переходов этого представления. | Counts active visual transitions for this mount.
+UiExitMount.cancel | Останавливает переходы и освобождает удерживаемые визуальные элементы. | Stops transitions and releases retained visuals.
+UiExitMount.trackOwner | Связывает очистку визуальных переходов с освобождением владельца. | Ties visual transition cleanup to owner disposal.
+UiExitMount.hooks | Подготавливает обработчики кадров и раскладки для сохранения уходящих слоёв. | Prepares frame and layout hooks for retaining outgoing layers.
+mountWithExit | Открывает окно с позиционированным представлением и подключёнными анимациями выхода. | Mounts a positioned view with exit transitions attached.
+[std/ui/animation/retained]
+RetainedVisualRef.invalidate | Помечает снимок слоя устаревшим для обновления при отрисовке. | Marks the layer’s cached snapshot for refresh on paint.
+RetainedVisualRef.remove | Убирает сохранённый слой и делает его прежний дескриптор недействительным. | Removes the retained layer and retires its previous handle.
+RetainedVisualRef.animateTo | Запускает переход свойства сохранённого слоя к цели и запрашивает перерисовку. | Animates a retained layer property to a target and requests a redraw.
+RetainedVisualRef.captureBounds | Меняет непустую область захвата снимка и запрашивает обновление слоя. | Changes the nonempty snapshot capture rectangle and requests a layer refresh.
+RetainedVisuals.closed | Проверяет, завершена ли работа с набором сохранённых слоёв. | Checks whether the retained layer collection is closed.
+RetainedVisuals.count | Возвращает число активных сохранённых слоёв. | Counts the active retained layers.
+RetainedVisuals.add | Добавляет источник снимка и выдаёт дескриптор для обновления или удаления слоя. | Adds a snapshot source and returns a handle to refresh or remove its layer.
+RetainedVisuals.owner | Возвращает владельца времени жизни слоёв для регистрации связанной очистки. | Gets the layer lifetime owner for registering related cleanup.
+RetainedVisuals.wake | Просит окно отрисовать кадр, если набор слоёв ещё открыт. | Requests a window redraw while the layer collection is open.
+RetainedVisuals.paint | Рисует сохранённые слои явно, например в фоне, с защитой от повторного вывода за кадр. | Paints retained layers explicitly, for example in a background pass, avoiding double painting per frame.
+mountWithRetainedVisuals | Подключает к окну граф анимации и набор слоёв со снимками. Ввод остаётся в основном дереве. | Mounts an animation graph and snapshot layers in a window. Input stays in the logical tree.
+RetainedVisuals.lastError | Читает последнюю ошибку обработки сохранённых слоёв либо `null`. | Reads the most recent retained layer error or `null`.

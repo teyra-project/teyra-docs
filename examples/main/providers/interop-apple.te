@@ -1,0 +1,12 @@
+import { allocateClassObject, appleClass, initializeObject } from "std/interop/apple";
+
+export fn readEmptyString(): Result<string, string> {
+    const foundation = "/System/Library/Frameworks/Foundation.framework/Foundation";
+    const cls = appleClass(&foundation, "NSMutableString")?;
+    const allocated = (unsafe allocateClassObject(&cls, "alloc"))?;
+    defer { allocated.close(); }
+
+    const initialized = (unsafe initializeObject(&allocated, "init"))?;
+    defer { initialized.close(); }
+    return initialized.asText();
+}

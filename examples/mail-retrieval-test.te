@@ -1,0 +1,18 @@
+import { imapExamineCommand, serializeImapCommand } from "std/mail/imap";
+import { pop3UidlMessageCommand, serializePop3Command } from "std/mail/pop3";
+import { expect } from "std/testing";
+
+test "read-only mailbox and a persistent message ID" {
+    const open = imapExamineCommand("A0001", "Saved Items");
+    const line = match serializeImapCommand(&open) {
+        Ok(value) => value,
+        Err(error) => panic(error.rule),
+    };
+    expect(line).toBe("A0001 EXAMINE \"Saved Items\"\r\n");
+
+    const id = pop3UidlMessageCommand(3);
+    match serializePop3Command(&id) {
+        Ok(value) => { expect(value).toBe("UIDL 3\r\n"); },
+        Err(error) => { panic(error.rule); },
+    }
+}

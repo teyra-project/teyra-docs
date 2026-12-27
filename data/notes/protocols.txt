@@ -1,0 +1,184 @@
+
+[std/net/ftp]
+parseFtpReplyLine | Читает код и текст одной строки ответа FTP, различая начало и конец многострочного ответа. | Parse a single FTP reply line and its role in a multiline reply.
+parseFtpReply | Проверяет полноту ответа и объединяет строки с общим кодом FTP. | Validate a complete FTP reply and assemble the lines under its status code.
+FtpReply.text | Соединяет строки сообщения сервера переводами строки. | Join server reply text lines with newline characters.
+FtpReply.isMultiline | Определяет, использует ли ответ многострочную форму FTP. | Test for the FTP multiline reply form.
+FtpReply.isPreliminary | Распознаёт предварительный ответ 1xx, после которого нужен окончательный статус. | Recognize a preliminary 1xx reply that still needs a final status.
+FtpReply.isPositiveCompletion | Проверяет успешное завершение команды по коду 2xx. | Test for successful completion with a 2xx reply.
+FtpReply.isPositiveIntermediate | Распознаёт ответ 3xx, когда сервер ждёт продолжения последовательности команд. | Recognize a 3xx reply requiring a follow-up command.
+FtpReply.isTransientFailure | Отличает временный сбой 4xx для решения о повторе. | Identify a temporary 4xx failure when considering a retry.
+FtpReply.isPermanentFailure | Распознаёт отказ 5xx, при котором повтор той же команды обычно бессмыслен. | Recognize a 5xx rejection unlikely to succeed on an unchanged retry.
+ftpUserCommand | Готовит USER с именем для входа в сеанс FTP. | Build USER with the account name for FTP login.
+ftpPassCommand | Готовит PASS с паролем для шага входа. Для журналов применяйте `redactFtpCommand`. | Build PASS for the password step. Use `redactFtpCommand` for logs.
+ftpAcctCommand | Готовит ACCT, если сервер запросил дополнительную учётную запись. | Build ACCT when the server requests accounting information.
+ftpSystCommand | Готовит SYST для определения типа системы сервера. | Build SYST to query the server system type.
+ftpPwdCommand | Готовит PWD для получения текущего каталога. | Build PWD to query the current directory.
+ftpCwdCommand | Готовит CWD для смены каталога на сервере. | Build CWD to change the working directory.
+ftpTypeCommand | Готовит TYPE для выбора представления передаваемых данных. | Build TYPE to select the transfer representation.
+ftpPasvCommand | Готовит PASV для запроса пассивного адреса IPv4. | Build PASV to request a passive IPv4 endpoint.
+ftpEpsvCommand | Готовит EPSV для запроса порта на узле управляющего соединения. | Build EPSV to request a port on the control peer.
+ftpPortCommand | Готовит PORT с адресом активного канала IPv4. | Build PORT with an active IPv4 data endpoint.
+ftpEprtCommand | Готовит EPRT с семейством, адресом и портом активного канала. | Build EPRT with the active data address family, host and port.
+ftpRetrCommand | Готовит RETR для чтения удалённого файла. | Build RETR to retrieve a remote file.
+ftpStorCommand | Готовит STOR для записи файла с начала. | Build STOR to upload a file from the beginning.
+ftpAppeCommand | Готовит APPE для добавления данных в конец файла. | Build APPE to append data to a file.
+ftpDeleCommand | Готовит DELE для удаления удалённого файла. | Build DELE to remove a remote file.
+ftpRnfrCommand | Задаёт исходное имя первой командой переименования RNFR. | Build RNFR to supply the current name for a rename.
+ftpRntoCommand | Задаёт новое имя командой RNTO после подтверждения RNFR. | Build RNTO with the new name after RNFR is accepted.
+ftpMkdCommand | Готовит MKD для создания каталога. | Build MKD to create a directory.
+ftpRmdCommand | Готовит RMD для удаления каталога. | Build RMD to remove a directory.
+ftpListCommand | Готовит LIST для получения подробного списка файлов. | Build LIST to retrieve a detailed directory listing.
+ftpNlstCommand | Готовит NLST для получения списка имён без подробностей. | Build NLST to retrieve names only.
+ftpSizeCommand | Готовит SIZE для запроса размера файла. | Build SIZE to query a file's transfer size.
+ftpMdtmCommand | Готовит MDTM для запроса времени последней правки файла. | Build MDTM to look up a file's last modification time.
+ftpFeatCommand | Готовит FEAT для запроса доступных расширений сервера. | Build FEAT to list server extensions.
+ftpNoopCommand | Готовит NOOP для проверки ответа управляющего канала. | Build NOOP to check control channel responsiveness.
+ftpQuitCommand | Готовит QUIT для штатного завершения сеанса. | Build QUIT for an orderly end to the session.
+serializeFtpCommand | Проверяет аргументы и собирает строку команды FTP с завершающим CRLF. | Validate arguments and produce an FTP command line terminated by CRLF.
+serializeFtpCommandWithPolicy | Кодирует команду с заданными правилами допустимости путей. | Encode a command with an explicit pathname policy.
+redactFtpCommand | Строит представление команды со скрытыми чувствительными аргументами для журнала. | Format a command for logging with sensitive arguments redacted.
+parseFtpPasvReply | Извлекает адрес IPv4 и порт пассивного канала из ответа PASV. | Extract an IPv4 address and passive port from a PASV reply.
+parseFtpEpsvReply | Извлекает порт передачи из EPSV, где узел задан управляющим соединением. | Parse the EPSV data port for use with the control peer.
+parseFtpPortArgument | Разбирает шесть чисел PORT в адрес IPv4 и порт. | Decode six PORT numbers into an IPv4 host and port.
+buildFtpPortArgument | Кодирует IPv4 и две части порта для аргумента PORT. | Encode an IPv4 address and the two port octets for PORT.
+parseFtpEprtArgument | Разбирает семейство протокола, адрес и порт аргумента EPRT. | Parse the protocol family, address and port in EPRT.
+buildFtpEprtArgument | Формирует аргумент EPRT с разделителями полей. | Format a delimited EPRT endpoint argument.
+ftpStrictPassivePolicy | Запрещает частные и петлевые адреса пассивного канала. | Disallow private and loopback addresses for passive data connections.
+ftpPermissivePassivePolicy | Разрешает частные и петлевые адреса, сохраняя запрет зарезервированных адресов. | Permit private and loopback addresses while excluding reserved addresses.
+ftpDataAddressClass | Определяет класс адреса канала данных перед применением политики. | Classify a data endpoint before applying address policy.
+validateFtpDataAddress | Проверяет допустимость адреса данных по выбранной политике. | Check whether the chosen policy permits a data endpoint.
+ftpDataAddress | Собирает адрес передачи из пассивного ответа и сведений управляющего соединения. | Resolve the data endpoint from a passive reply and control connection metadata.
+parseFtpPwdPath | Извлекает путь в кавычках из текста ответа PWD. | Extract the quoted working directory from PWD reply text.
+parseFtpSizeText | Проверяет и преобразует десятичную строку размера в число байтов. | Parse a decimal file size into a byte count.
+parseFtpSizeReply | Проверяет статус SIZE и извлекает размер файла в байтах. | Validate a SIZE response and read the byte count.
+parseFtpModificationTimeText | Проверяет текст метки времени MDTM и возвращает значение в формате FTP. | Check an MDTM timestamp string and return the FTP timestamp.
+parseFtpModificationTimeReply | Проверяет статус MDTM и извлекает время изменения файла. | Validate an MDTM response and extract the file modification time.
+parseFtpFeatures | Извлекает список расширений из ответа FEAT. | Extract supported extensions from a FEAT reply.
+ftpDefaultClientOptions | Готовит параметры с разрешённым открытым каналом и строгой политикой пассивных адресов. | Allow plain control connections with strict passive endpoint defaults.
+ftpSecureClientOptions | Описывает уже защищённый транспорт с требованием TLS. Установку TLS выполняет адаптер. | Describe an already secured transport with mandatory TLS. The adapter establishes TLS.
+FtpSession.isAuthenticated | Проверяет, перешёл ли сеанс в состояние успешного входа. | Check whether the session reached its authenticated phase.
+FtpSession.isSecure | Возвращает признак защиты, указанный для транспорта сеанса. | Read the configured transport security flag for this session.
+ftpConnect | Подключает переданный управляющий транспорт и проверяет приветствие FTP. | Attach the supplied control transport and validate the FTP greeting.
+ftpLogin | Выполняет последовательность USER, PASS и при необходимости ACCT по ответам сервера. | Follow the USER, PASS and optional ACCT sequence dictated by server replies.
+ftpSyst | Запрашивает у сервера строку типа системы. | Request the server's system type string.
+ftpPwd | Запрашивает и разбирает текущий рабочий каталог FTP. | Request and parse the current FTP working directory.
+ftpCwd | Меняет текущий каталог открытого FTP-сеанса. | Change the working directory for this FTP session.
+ftpType | Выбирает представление данных для последующих передач. | Set the data representation for later transfers.
+ftpDelete | Выполняет удаление удалённого файла и проверяет ответ. | Delete a remote file and check the server reply.
+ftpRename | Переименовывает файл последовательностью RNFR и RNTO. | Rename a file through an RNFR and RNTO exchange.
+ftpMakeDirectory | Создаёт каталог на сервере и проверяет завершение команды. | Create a remote directory and check completion.
+ftpRemoveDirectory | Запрашивает удаление каталога и проверяет ответ сервера. | Request removal of a directory and verify the server response.
+ftpSize | Узнаёт у сервера размер файла для передачи. | Ask the server for a file's transfer size.
+ftpModificationTime | Запрашивает у сервера время последнего изменения файла. | Retrieve the remote file's modification timestamp.
+ftpFeatures | Получает список расширений, заявленных сервером FTP. | List the FTP extensions advertised by the server.
+ftpUsePort | Согласует активный адрес IPv4 командой PORT. | Negotiate an active IPv4 endpoint with PORT.
+ftpUseEprt | Согласует активный адрес данных расширенной командой EPRT. | Negotiate an active endpoint using the extended EPRT command.
+ftpOpenPassiveData | Запрашивает пассивный адрес, проверяет его и передаёт транспорту канала данных. | Request and validate a passive endpoint and pass it to the data transport.
+ftpBeginTransfer | Согласует пассивный канал и начинает передачу по выбранной команде. | Negotiate a passive data channel and begin the requested transfer.
+ftpFinishTransfer | Читает итоговый статус передачи после работы с каналом данных. | Read the final transfer status after using the data channel.
+ftpNoop | Проверяет доступность управляющего канала FTP командой NOOP. | Check control channel responsiveness with NOOP.
+ftpQuit | Завершает сеанс FTP и проверяет ответ на QUIT. | End the FTP session and check the QUIT reply.
+FtpControlTransport.connect | Подключает или подтверждает готовность предоставленного управляющего потока. | Attach or confirm readiness of the supplied control stream.
+FtpControlTransport.send | Передаёт целую команду FTP вместе с завершающим CRLF. | Send a complete FTP command including its terminating CRLF.
+FtpControlTransport.readLine | Читает одну строку ответа вместе с CRLF для парсера FTP. | Read a single reply line including CRLF for the FTP parser.
+FtpDataTransport.connect | Открывает соединение данных с согласованным узлом и портом. | Attach the data transport to the negotiated host and port.
+
+[std/net/ldap]
+defaultBerLimits | Задаёт ограничения BER для числа узлов, глубины и общего размера данных. | Get BER defaults for node count, nesting depth and total bytes.
+validateBerLimits | Проверяет допустимость границ кодирования и разбора BER. | Check whether the BER encoding and decoding limits are valid.
+berTagClass | Извлекает класс из старших битов тега BER. | Read the class from the high bits of a BER tag.
+berTagNumber | Возвращает номер однобайтового тега BER без битов класса и формы. | Get the single-octet tag number without class or form bits.
+berConstructed | Проверяет признак составного BER-элемента с дочерними значениями. | Check whether a BER tag denotes constructed content.
+berFrameLength | Определяет полную длину BER-элемента по заголовку до разбора полезных данных. | Determine the full BER element size from its header before decoding content.
+berDecode | Разбирает BER-элемент определённой длины с ограничением вложенности и числа узлов. | Decode one definite-length BER element under depth and node bounds.
+berEncode | Сериализует дерево BER в байты с проверкой ограничений размера. | Encode a BER tree into bytes while enforcing size bounds.
+berUniversalPrimitive | Создаёт простой элемент универсального класса BER из тега и байтов. | Construct a primitive universal BER element from a tag and bytes.
+berUniversalConstructed | Группирует дочерние элементы под универсальным составным тегом BER. | Group child elements under a constructed universal BER tag.
+berSequence | Оборачивает упорядоченный список полей в BER SEQUENCE. | Wrap an ordered field list in a BER SEQUENCE.
+berSet | Создаёт BER SET из набора дочерних элементов. | Wrap child elements in a BER SET.
+berOctetString | Сохраняет байты без текстового преобразования в BER OCTET STRING. | Store raw bytes in a BER OCTET STRING without text conversion.
+berNull | Формирует элемент NULL без данных. | Build a BER NULL element with no content.
+berBoolean | Кодирует логическое значение в элемент BOOLEAN. | Represent a boolean value as a BER BOOLEAN.
+berInteger | Создаёт знаковый целочисленный элемент BER INTEGER. | Create a signed BER INTEGER element.
+berEnumerated | Создаёт BER ENUMERATED для числового значения перечисления. | Wrap a numeric enumeration value in BER ENUMERATED.
+berContextPrimitive | Помечает байты контекстным тегом конкретного поля протокола. | Label raw field bytes with a context-specific primitive tag.
+berContextConstructed | Объединяет вложенные элементы под контекстным тегом поля. | Wrap nested elements under a constructed context-specific tag.
+berApplicationConstructed | Упаковывает поля операции в составной тег прикладного класса. | Wrap operation fields in a constructed application tag.
+berApplicationPrimitive | Создаёт простой элемент BER прикладного класса с указанными байтами. | Create a primitive application element from raw bytes.
+berReadInteger | Читает целое или перечисление BER в знаковое значение `i64`. | Decode a BER integer or enumeration into a signed `i64`.
+berReadBoolean | Проверяет форму BOOLEAN и извлекает логическое значение. | Check the BOOLEAN representation and extract its value.
+berReadOctetString | Извлекает байты из элемента OCTET STRING. | Extract bytes from an OCTET STRING element.
+berReadSequence | Проверяет тег SEQUENCE и выдаёт упорядоченные дочерние элементы. | Check for SEQUENCE and return its ordered children.
+ldapMessageId | Читает идентификатор сообщения LDAP для сопоставления с запросом. | Read an LDAP message ID to correlate a reply with a request.
+ldapFilterPresent | Строит условие наличия указанного атрибута в записи. | Match directory entries that have the given attribute.
+ldapFilterEquality | Задаёт фильтр точного соответствия атрибута переданному значению. | Build an equality assertion for an attribute and value.
+ldapFilterGreaterOrEqual | Ограничивает поиск нижней границей значения атрибута включительно. | Match attribute values at or above an inclusive lower bound.
+ldapFilterLessOrEqual | Ограничивает поиск верхней границей значения атрибута включительно. | Match attribute values at or below an inclusive upper bound.
+ldapFilterApprox | Запрашивает приблизительное сравнение по правилам сервера каталога. | Request approximate matching according to the directory server's rules.
+ldapFilterExtensible | Задаёт правило сравнения и участие атрибутов различительного имени. | Choose a matching rule and whether to include distinguished-name attributes.
+ldapFilterSubstrings | Собирает условие по началу, промежуточным фрагментам и концу значения. | Match an initial fragment, intermediate substrings and a final fragment.
+ldapFilterAnd | Требует выполнения всех вложенных фильтров. | Require all child filters to match.
+ldapFilterOr | Требует выполнения хотя бы одного вложенного фильтра. | Require at least one child filter to match.
+ldapFilterNot | Инвертирует условие вложенного фильтра LDAP. | Negate one LDAP filter condition.
+defaultLdapClientOptions | Возвращает исходные параметры сеанса и ограничения сообщений LDAP. | Get initial LDAP session options and message bounds.
+validateLdapClientOptions | Проверяет параметры LDAP и вложенные лимиты BER перед подключением. | Check LDAP options and nested BER limits before connecting.
+ldapResultCodeName | Возвращает символьное имя числового кода LDAP. | Look up the symbolic name of an LDAP result code.
+LdapResult.isSuccess | Проверяет успешность операции по коду LDAP в ответе сервера. | Check whether the LDAP server reported a successful operation.
+LdapResult.isReferral | Определяет, направляет ли ответ клиента к другой службе каталога. | Detect a reply referring the client to another directory.
+LdapResult.codeName | Извлекает читаемое имя кода из этого результата LDAP. | Get the readable code name for this LDAP result.
+ldapOpen | Проверяет настройки и запускает сеанс LDAP на переданном транспорте. | Validate options and initialize LDAP on the provided transport.
+LdapSession.bound | Проверяет, установлен ли контекст Bind текущего сеанса. | Check whether the current LDAP session has completed a bind.
+LdapSession.closed | Показывает, завершена ли работа с сеансом LDAP. | Check whether the LDAP session has ended.
+LdapSession.secure | Проверяет состояние защиты транспорта, связанного с сеансом. | Inspect the security state of the session transport.
+ldapSimpleBind | Отправляет LDAP Simple Bind для указанного DN и возвращает статус сервера. | Perform an LDAP simple bind for a distinguished name and return the server result.
+ldapSearch | Выполняет один запрос LDAP с указанной областью, атрибутами и фильтром. | Execute one LDAP query with the requested scope, attributes and filter.
+ldapUnbind | Посылает Unbind и завершает сеанс без ожидания ответа LDAP. | Send Unbind and mark the session closed without waiting for an LDAP reply.
+ldapClose | При необходимости завершает сеанс и закрывает транспорт. Повторный вызов допустим. | Unbind as needed and close the transport. Repeated calls are safe.
+ldapTcpTransport | Готовит транспорт LDAP по обычному TCP с таймаутом в миллисекундах. | Prepare a plain TCP LDAP transport with a millisecond timeout.
+ldapTlsProviderAvailable | Проверяет наличие поставщика TLS для защищённого подключения LDAP. | Check availability of a TLS provider for LDAP connections.
+probeLdapTlsProvider | Запрашивает версию библиотеки TLS по явному пути. | Probe the TLS library at an explicit path for its version.
+ldapTlsTransport | Готовит LDAP поверх TLS с указанным файлом доверенных сертификатов. | Configure LDAP over TLS with an explicit CA file.
+*.connect | Открывает канал {owner} для обмена сообщениями LDAP. | Open the {owner} channel for LDAP messages.
+*.writeAll | Передаёт все байты закодированного сообщения через {owner}. | Send all bytes of an encoded LDAP message through {owner}.
+*.readSome | Получает ограниченную порцию байтов LDAP из {owner}. | Read a bounded chunk of LDAP bytes from {owner}.
+*.close | Завершает ввод-вывод и освобождает ресурсы {owner}. | Stop I/O and release the resources held by {owner}.
+*.secure | Показывает, обеспечивает ли {owner} защищённый канал LDAP. | Check whether {owner} provides a secured LDAP channel.
+
+[std/net/ssh]
+defaultSshLimits | Возвращает исходные пределы размеров операций SSH и SFTP. | Get the default SSH and SFTP operation bounds.
+validateSshLimits | Проверяет допустимость лимитов ввода, вывода и списков каталогов. | Validate input, output and directory listing limits.
+defaultSshHostKeyOptions | Создаёт пустые настройки доверия. До подключения задайте файл известных узлов или отпечатки ключей. | Create empty trust settings. Provide a known-hosts file or fingerprints before connecting.
+validateSshHostKeyOptions | Проверяет наличие и формат источников доверия к ключу узла. | Validate the presence and format of host key trust settings.
+defaultSshClientOptions | Готовит параметры клиента с портом 22. Источник доверия к ключу задаётся отдельно. | Start a client configuration on port 22. Supply host key trust separately.
+validateSshClientOptions | Проверяет порт, таймаут, ограничения и политику ключей узла. | Check port, timeout, limits and host key policy together.
+validateSshHost | Проверяет допустимость имени узла SSH без подключения к нему. | Validate SSH host syntax without connecting.
+validateSshPath | Проверяет длину и допустимые символы пути перед передачей в библиотеку. | Check path length and characters before passing a path to the provider.
+validateSshPasswordAuth | Проверяет заполнение полей параметров входа по паролю без сетевого запроса. | Check the shape of password authentication settings offline.
+validateSshPublicKeyAuth | Проверяет параметры аутентификации по ключам, хранящимся в файлах. | Validate file-backed public key authentication settings.
+validateSshPublicKeyMemoryAuth | Проверяет размеры и состав параметров ключа, переданного в памяти. | Validate the fields and size bounds of in-memory key settings.
+providerAvailable | Проверяет доступность системной библиотеки libssh2. | Check whether libssh2 is available on this host.
+providerVersion | Возвращает версию загруженной библиотеки libssh2. | Read the version of the loaded libssh2 provider.
+probeProvider | Читает версию поставщика libssh2 по явно указанному пути. | Query the libssh2 provider version at an explicit path.
+connectSsh | Создаёт клиентский сеанс SSH с проверкой ключа узла и заданным способом входа. | Create an SSH session with host key verification and the specified authentication method.
+SshConnection.openSftp | Открывает файловую подсистему SFTP внутри действующего соединения. | Open an SFTP subsystem on the existing connection.
+SshConnection.close | Завершает соединение и освобождает дескриптор сеанса SSH. | End the connection and release its SSH session handle.
+defaultSshSftpOpenFlags | Выбирает чтение без создания и усечения файла. | Select read-only access without file creation or truncation.
+validateSshSftpOpenFlags | Проверяет совместимость флагов открытия файла до обращения к SFTP. | Check file open flag combinations before contacting SFTP.
+sftpFileKind | Определяет вид объекта файловой системы по битам атрибутов SFTP. | Classify a filesystem entry from SFTP permission bits.
+SshSftpSession.open | Открывает удалённый файл с выбранными флагами доступа и режимом создания. | Open a remote file with access flags and a creation mode.
+SshSftpFile.read | Читает не более заданного количества байтов. `null` обозначает конец файла. | Read up to the supplied capacity. A `null` result indicates EOF.
+SshSftpFile.write | Записывает буфер в открытый файл и возвращает число записанных байтов. | Write to an open SFTP file and return the byte count.
+SshSftpFile.stat | Читает атрибуты открытого файла по его дескриптору. | Read file attributes through the open SFTP handle.
+SshSftpFile.close | Освобождает дескриптор файла, сохраняя сеанс SFTP. | Release a file handle while retaining its SFTP session.
+SshSftpSession.stat | Читает атрибуты по пути, переходя по символической ссылке. | Read path attributes following symbolic links.
+SshSftpSession.lstat | Получает атрибуты самой символической ссылки по пути. | Read path attributes for the link itself.
+SshSftpSession.list | Запрашивает содержимое каталога с ограничением числа записей. | Read a directory with an explicit entry count bound.
+SshSftpSession.close | Закрывает файловую подсистему поверх соединения SSH. | Shut down the SFTP subsystem of an SSH connection.
+SshConnection.hostKeyType | Читает тип ключа, представленного узлом в текущем соединении. | Get the host key type presented on this connection.
+SshConnection.hostKeyFingerprint | Возвращает отпечаток ключа сервера текущего сеанса. | Get the fingerprint of the server key for this session.
+SshConnection.exec | Выполняет запрос exec открытого сеанса, ограничивая объём входа и результата. | Issue an exec request on the existing session with bounded input and output.
+parseSshSha256Fingerprint | Разбирает текстовый отпечаток SSH SHA-256 в байты. | Decode a textual SSH SHA-256 fingerprint into bytes.
+sshSha256Fingerprint | Форматирует отпечаток SHA-256 по байтам публичного ключа узла. | Format a SHA-256 fingerprint from raw host public key bytes.
+validateSshCommand | Проверяет ограничения длины и формата текста запроса exec. | Check length and text constraints for an exec request.
+defaultSshExecOptions | Возвращает начальные параметры выполнения запроса SSH exec. | Get the default options for an SSH exec request.

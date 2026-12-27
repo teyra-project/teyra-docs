@@ -1,0 +1,17 @@
+import { expect } from "std/testing";
+import {
+    MobileTransitionKind,
+    mobileTransitionCommit,
+    mobileTransitionPolicy,
+    mobileTransitionStartAllowed
+} from "std/ui/animation/gesture";
+
+test "back starts near the edge and responds to release velocity" {
+    const back = mobileTransitionPolicy(MobileTransitionKind.StackBack);
+    expect(mobileTransitionStartAllowed(back, 10.0, 390.0, 0.0, 0.0)?).toBeTrue();
+    expect(mobileTransitionStartAllowed(back, 160.0, 390.0, 0.0, 0.0)?).toBeFalse();
+
+    expect(mobileTransitionCommit(back, 0.2, 0.0)?).toBeFalse();
+    expect(mobileTransitionCommit(back, 0.2, 1.0)?).toBeTrue();
+    expect(mobileTransitionCommit(back, 0.7, -1.0)?).toBeFalse();
+}

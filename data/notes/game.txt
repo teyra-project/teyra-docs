@@ -1,0 +1,426 @@
+
+[std/game/math]
+clamp | Ограничивает значение замкнутым интервалом. При перепутанных границах возвращает ошибку. | Restricts a value to a closed interval. Reversed bounds return an error.
+lerp | Линейно смешивает два числа. При `amount` 0 получается первое, при 1 второе, за пределами интервала продолжается прямая. | Interpolates two numbers. An `amount` of 0 selects the first, 1 the second, and values outside the interval extrapolate.
+inverseLerp | Вычисляет долю пути от первого значения ко второму для заданного числа. Совпадающие границы дают ошибку. | Computes the fraction from the first value to the second at a given number. Equal endpoints are an error.
+smoothstep | Переводит положение между порогами в плавную кубическую кривую с горизонтальными касательными на концах. | Maps the position between thresholds to a smooth cubic curve with flat tangents at both ends.
+nearlyEqual | Сравнивает абсолютную разницу с неотрицательным допуском. При бесконечности или NaN возвращает `false`. | Compares absolute difference to a nonnegative tolerance. Returns `false` for infinity or NaN.
+nearlyZero | Проверяет, не превышает ли модуль числа заданный абсолютный допуск. | Tests whether the magnitude is within the supplied absolute tolerance of zero.
+degreesToRadians | Переводит угол из градусов в радианы для поворота вектора, матрицы или кватерниона. | Converts degrees to radians for vector, matrix or quaternion rotations.
+radiansToDegrees | Переводит радианы в градусы для подписей углов и ввода в редакторе. | Converts radians to degrees for angle labels and editor input.
+wrap | Циклически переносит значение в диапазон от `minimum` включительно до `maximum` исключительно. | Wraps a value into the interval from `minimum` inclusive to `maximum` exclusive.
+wrapAngle | Приводит угол в радианах к диапазону `[−π, π)`, например для расчёта кратчайшего поворота. | Reduces radians to `[−π, π)`, useful for calculating the shortest turn.
+Vec2.make Vec3.make Vec4.make | Создаёт {owner} из отдельных координат без изменения их масштаба. | Builds a {owner} from individual coordinates without rescaling them.
+Vec2.splat Vec3.splat Vec4.splat | Заполняет все координаты {owner} одним числом, например для равномерного масштаба. | Fills every {owner} coordinate with the same value, useful for uniform scaling.
+Vec2.isFinite Vec3.isFinite Vec4.isFinite | Проверяет отсутствие NaN и бесконечности во всех координатах {owner}. | Checks all {owner} coordinates for finite values, rejecting NaN and infinity.
+Vec2.lengthSquared Vec3.lengthSquared Vec4.lengthSquared | Суммирует квадраты координат {owner}. Удобно сравнивать длины без квадратного корня. | Sums squared {owner} coordinates to compare lengths without taking a square root.
+Vec2.length Vec3.length Vec4.length | Вычисляет евклидову длину {owner} в единицах его координат. | Computes the Euclidean length of {owner} in coordinate units.
+Vec2.add Vec3.add Vec4.add | Складывает соответствующие координаты, например чтобы применить смещение к позиции. | Adds matching coordinates, for example to apply a displacement to a position.
+Vec2.sub Vec3.sub Vec4.sub | Вычитает второй вектор из первого. Для двух точек результат направлен от второй к первой. | Subtracts the second vector from the first. For two points, the result points from the second to the first.
+Vec2.scale Vec3.scale Vec4.scale | Умножает все компоненты на общий коэффициент, например скорость на длительность кадра. | Multiplies all components by one factor, for example velocity by the frame duration.
+Vec2.multiply Vec3.multiply Vec4.multiply | Перемножает координаты попарно для независимого масштабирования по осям. | Multiplies matching coordinates for independent scaling along each axis.
+Vec2.divide Vec3.divide Vec4.divide | Делит соответствующие компоненты и возвращает ошибку, если хотя бы один делитель равен нулю. | Divides matching components and reports an error if any divisor is zero.
+Vec2.negate Vec3.negate Vec4.negate | Меняет знак каждой координаты, сохраняя длину и обращая направление. | Negates every coordinate, preserving length and reversing direction.
+Vec2.dot Vec3.dot Vec4.dot | Возвращает скалярное произведение. Для двух единичных векторов оно равно косинусу угла между ними. | Returns the dot product. For two unit vectors it equals the cosine of their angle.
+Vec2.distanceSquared Vec3.distanceSquared Vec4.distanceSquared | Вычисляет квадрат расстояния между точками для сравнения с квадратом радиуса. | Computes squared point distance for comparison with a squared radius.
+Vec2.distance Vec3.distance Vec4.distance | Возвращает прямое евклидово расстояние между двумя точками. | Returns the straight-line Euclidean distance between two points.
+Vec2.normalize Vec3.normalize Vec4.normalize | Возвращает единичный вектор в том же направлении. Нулевой вектор даёт ошибку длины. | Returns a unit vector in the same direction. A zero vector gives a length error.
+Vec2.lerp Vec3.lerp Vec4.lerp | Вычисляет линейную интерполяцию по каждой координате {owner} с общей долей пути. | Interpolates each {owner} coordinate linearly using one shared fraction.
+Vec2.min Vec3.min Vec4.min | Выбирает меньшую из каждой пары координат для нижней границы области. | Selects the smaller value from each coordinate pair to build a lower bound.
+Vec2.max Vec3.max Vec4.max | Выбирает большую из каждой пары координат для верхней границы области. | Selects the larger value from each coordinate pair to build an upper bound.
+Vec2.reflect Vec3.reflect Vec4.reflect | Отражает направление относительно поверхности с заданной ненулевой нормалью. Единичная длина нормали необязательна. | Reflects a direction across a surface with the supplied nonzero normal. The normal can have any nonzero length.
+Vec2.rotate | Поворачивает вектор в плоскости на угол в радианах. В системе с осью Y вверх положительное направление идёт против часовой стрелки. | Rotates a vector in the plane by radians. Positive rotation is counterclockwise with the Y axis pointing up.
+Vec3.cross | Строит перпендикуляр к обоим векторам по правилу правой руки. Для параллельных векторов результат нулевой. | Computes a perpendicular using the right-hand rule. Parallel vectors produce a zero vector.
+Vec3.rotate | Поворачивает вектор вокруг произвольной ненулевой оси на угол в радианах, нормализуя ось. | Rotates the vector by radians around an arbitrary nonzero axis, normalizing the axis internally.
+Mat3.identity Mat4.identity | Создаёт единичную матрицу {owner}, которая оставляет точку и направление неизменными. | Creates the {owner} identity matrix that leaves points and directions unchanged.
+Mat3.translation Mat4.translation | Создаёт матрицу параллельного переноса точек. При преобразовании направления перенос игнорируется. | Builds a point translation matrix. Vector transforms ignore the translation.
+Mat3.scale Mat4.scale | Задаёт масштаб по каждой оси относительно начала координат. Нулевой масштаб делает матрицу необратимой. | Sets each axis scale about the origin. A zero scale makes the matrix singular.
+Mat3.rotation | Задаёт поворот в плоскости вокруг начала координат на угол в радианах. | Builds a planar rotation about the origin from an angle in radians.
+Mat4.rotationX | Создаёт правосторонний поворот вокруг оси X на угол в радианах. | Builds a right-handed rotation around X from an angle in radians.
+Mat4.rotationY | Создаёт правосторонний поворот вокруг оси Y на угол в радианах. | Builds a right-handed rotation around Y from an angle in radians.
+Mat4.rotationZ | Создаёт правосторонний поворот вокруг оси Z на угол в радианах. | Builds a right-handed rotation around Z from an angle in radians.
+Mat4.axisAngle | Нормализует ось и строит матрицу поворота на заданное число радиан. Нулевая ось даёт ошибку. | Normalizes the axis and builds a rotation matrix from radians. A zero axis is an error.
+Mat3.isFinite Mat4.isFinite | Проверяет каждый коэффициент матрицы {owner} на NaN и бесконечность. | Checks every {owner} matrix coefficient for NaN and infinity.
+Mat3.determinant Mat4.determinant | Вычисляет определитель {owner}. Нулевой определитель указывает на вырожденное преобразование. | Computes the {owner} determinant. Zero indicates a singular transform.
+Mat3.multiply Mat4.multiply | Составляет преобразования для векторов-столбцов. В произведении `A.multiply(B)` первой действует матрица B. | Composes transforms for column vectors. In `A.multiply(B)` the B transform acts first.
+Mat3.transformPoint Mat4.transformPoint | Применяет преобразование к точке с учётом переноса и деления на однородную координату. | Transforms a point with translation and division by the homogeneous coordinate.
+Mat3.transformVector Mat4.transformVector | Применяет линейную часть матрицы к направлению, игнорируя перенос начала координат. | Applies the linear part of the matrix to a direction while ignoring translation.
+Mat3.transpose Mat4.transpose | Меняет местами строки и столбцы матрицы {owner}. | Exchanges the rows and columns of the {owner} matrix.
+Mat3.inverse Mat4.inverse | Строит обратное преобразование для возврата в исходную систему координат. Вырожденная матрица даёт ошибку. | Builds the inverse transform to map back to the original coordinates. A singular matrix returns an error.
+Quat.identity | Создаёт единичный кватернион без поворота. | Creates the identity quaternion representing no rotation.
+Quat.isFinite | Проверяет конечность скалярной части и трёх координат кватерниона. | Checks the scalar and three vector components for finite values.
+Quat.fromAxisAngle | Строит единичный кватернион поворота по ненулевой оси и углу в радианах. | Constructs a unit rotation quaternion from a nonzero axis and an angle in radians.
+Quat.multiply | Вычисляет произведение Гамильтона для последовательного применения поворотов. Порядок множителей важен. | Computes the Hamilton product to compose rotations. Operand order matters.
+Quat.normalize | Приводит кватернион к единичной длине перед применением поворота. Отклоняет нулевую длину. | Scales the quaternion to unit length before rotation. Rejects zero length.
+Quat.conjugate | Меняет знаки векторной части. Для единичного кватерниона получается обратный поворот. | Negates the vector part. For a unit quaternion this gives the inverse rotation.
+Quat.rotate | Поворачивает трёхмерный вектор единичным кватернионом с проверкой нормализации. | Rotates a 3D vector after checking that the quaternion is normalized.
+Quat.toMat4 | Строит матрицу поворота 4 × 4 из проверенного единичного кватерниона. | Builds a 4 × 4 rotation matrix from a checked unit quaternion.
+Quat.fromMat4 | Извлекает поворот из верхнего блока 3 × 3, игнорируя перенос. Масштаб, сдвиг осей и отражение отклоняются. | Extracts rotation from the upper 3 × 3 block, ignoring translation. Rejects scaling, shear and reflection.
+Quat.slerp | Интерполирует единичные кватернионы по кратчайшей дуге. У близких направлений использует нормализованную линейную интерполяцию. | Interpolates unit quaternions along the shortest arc. Uses normalized linear interpolation for nearly parallel orientations.
+Rect2.make | Создаёт прямоугольник по началу, ширине и высоте. Проверки попадания требуют неотрицательных размеров. | Creates a rectangle from its origin, width and height. Hit tests require nonnegative sizes.
+Aabb3.make | Задаёт ограничивающий параллелепипед по минимуму и максимуму каждой оси. | Defines an axis-aligned bounding box by minimum and maximum coordinates.
+Rect2.isFinite Aabb3.isFinite | Проверяет конечность всех координат и размеров {owner}. Порядок границ проверяется при пересечении. | Checks that all {owner} coordinates and dimensions are finite. Intersection checks also validate bound ordering.
+Rect2.center Aabb3.center | Вычисляет середину между противоположными углами {owner}. | Computes the midpoint between opposite corners of {owner}.
+Rect2.size Aabb3.size | Возвращает полные размеры {owner} по каждой оси. | Returns the full extent of {owner} along each axis.
+Rect2.contains Aabb3.contains | Проверяет, лежит ли точка внутри области или на её границе. | Checks whether a point lies inside the region or on its boundary.
+Rect2.intersects Aabb3.intersects | Проверяет пересечение областей. Касание границ также даёт `true`. | Tests regions for overlap. Touching boundaries also return `true`.
+Ray2.make Ray3.make | Задаёт начало и ненулевое направление луча, сохраняя исходную длину вектора. | Sets a ray origin and nonzero direction, preserving the original vector length.
+Ray2.isFinite Ray3.isFinite | Проверяет конечность координат начала и направления луча. | Checks that ray origin and direction coordinates are finite.
+Ray2.pointAt Ray3.pointAt | Вычисляет `origin + direction × t`. Параметр `t` равен пройденному расстоянию только для единичного направления. | Evaluates `origin + direction × t`. Parameter `t` measures distance only for a unit direction.
+Ray2.intersectsRect2 | Находит первое пересечение луча с прямоугольником. При старте внутри возвращает попадание с `t = 0`. | Finds the first ray hit on a rectangle. A ray starting inside hits at `t = 0`.
+Ray3.intersectsAabb | Находит первое попадание луча в осевой параллелепипед. Для начала внутри параметр равен нулю. | Finds the first ray hit on an axis-aligned box. An origin inside the box gives a zero parameter.
+Ray3.intersectsPlane | Вычисляет попадание в плоскость по точке и ненулевой нормали. Параллельный луч и пересечение позади начала дают промах. | Tests a plane given a point and nonzero normal. A parallel ray or an intersection behind the origin yields a miss.
+
+[std/game/ecs]
+defaultEcsLimits | Задаёт начальные пределы числа сущностей, типов компонентов, результатов запроса, систем, команд и записей об изменениях. | Provides initial caps on entities, component types, query results, systems, commands and change records.
+Entity.make | Собирает дескриптор из индекса и ненулевого поколения. Принадлежность живой сущности проверяется отдельно в мире. | Builds a handle from an index and a nonzero generation. The world separately validates the live entity.
+Entity.index | Возвращает номер слота. После удаления тот же номер может получить другая сущность. | Returns the slot index. A different entity may reuse this index after destruction.
+Entity.generation | Возвращает поколение слота для различения последовательно живших в нём сущностей. | Reads the slot generation to distinguish successive occupants of the same index.
+ComponentId.make | Проверяет идентификатор типа компонента в диапазоне от 1 до 1024. При регистрации дополнительно действует бюджет мира. | Checks a component type ID from 1 through 1,024. Registration also observes the world’s budget.
+ComponentId.value | Возвращает числовой код зарегистрированного или подготовленного типа компонента. | Returns the numeric code of a registered or proposed component type.
+World.make | Создаёт мир с проверенными пределами и независимым реестром столбцов компонентов. | Creates a world with validated limits and its own component column registry.
+World.limits | Копирует действующие ограничения мира для выбора размеров столбцов и буферов. | Copies the current world limits to help size columns and command buffers.
+World.entityCount | Считает живые сущности, исключая освобождённые слоты. | Counts live entities, excluding vacant slots.
+World.componentCount | Считает зарегистрированные столбцы компонентов вне зависимости от числа значений в них. | Counts registered component columns regardless of how many values they contain.
+World.changeCount | Возвращает число записей в текущем журнале до следующей выгрузки. | Reports how many records are currently available in the change log before draining.
+World.droppedChangeCount | Считает старые записи, вытесненные при переполнении журнала. Рост счётчика сигнализирует о пропуске изменений. | Counts old entries displaced by log overflow. An increase signals missed changes.
+World.tick | Возвращает порядковый номер последнего зарегистрированного изменения мира. | Returns the sequence number of the latest recorded world change.
+World.create | Создаёт сущность без компонентов, занимая свободный или новый слот, и записывает событие создания. | Creates an entity with no components in a free or new slot and records its creation.
+World.destroy | Удаляет сущность из всех столбцов, увеличивает поколение слота и освобождает его для повторного использования. | Removes an entity from every column, advances its slot generation and makes the slot reusable.
+World.isAlive | Сверяет индекс, занятость и поколение слота перед использованием сохранённого дескриптора. | Checks slot index, occupancy and generation before using a stored handle.
+World.has | Проверяет наличие компонента по зарегистрированному идентификатору. Устаревшая сущность или неизвестный тип дают ошибку. | Checks membership by registered component ID. Stale entities and unknown types produce errors.
+World.register | Регистрирует один типизированный столбец заданной вместимости под уникальным номером внутри мира. | Registers a typed column of the requested capacity under a unique ID in this world.
+World.attach | Проверяет принадлежность столбца миру и добавляет сущности значение. Повторное добавление занятого компонента отклоняется. | Checks that the column belongs to this world and adds a value. Reattaching an existing component is rejected.
+World.detach | После проверки столбца извлекает и удаляет компонент. Если компонента нет, возвращает `Ok(null)`. | Checks the column and removes the component, returning its value or `Ok(null)` when absent.
+World.component | Проверяет принадлежность столбца и читает копию компонента живой сущности, если он есть. | Checks column ownership and reads a copy of the live entity’s component if present.
+World.hasComponent | Проверяет наличие значения в типизированном столбце этого мира без чтения самого значения. | Checks membership in a typed column of this world without fetching the value.
+World.query | Выбирает сущности со всеми обязательными и без исключённых компонентов по возрастанию индекса. Список `optional` проверяется, но не отсекает результаты. | Selects entities with every required and no excluded component in ascending index order. The optional list is validated without filtering.
+World.changes | Возвращает снимок журнала, оставляя записи для других читателей. | Returns a snapshot of the log and leaves entries available to other readers.
+World.drainChanges | Забирает все накопленные записи и очищает текущий журнал. Счётчик вытеснений сохраняется. | Takes accumulated records and clears the current log. The dropped-entry counter is retained.
+ComponentStore.componentId | Возвращает идентификатор столбца для фильтров `World.query`. | Returns the column ID for use in `World.query` filters.
+ComponentStore.capacity | Возвращает предельное число значений в этом столбце. | Returns the maximum number of values this column can hold.
+ComponentStore.count | Считает сущности с данным компонентом в текущем состоянии мира. | Counts entities carrying this component in the current world state.
+ComponentStore.add | Копирует значение в столбец с сохранением порядка индексов и отмечает наличие компонента в мире. | Copies a value into the column in entity index order and marks the component present in the world.
+ComponentStore.remove | Забирает значение и снимает отметку компонента у сущности. При отсутствии значения возвращает `null` внутри `Ok`. | Takes the stored value and clears entity membership. An absent value gives `null` inside `Ok`.
+ComponentStore.get | Копирует значение для живой сущности. Отличает отсутствующий компонент от ошибочного дескриптора сущности. | Copies a live entity’s value and distinguishes a missing component from an invalid entity handle.
+ComponentStore.has | Проверяет, есть ли у живой сущности значение в этом столбце. | Tests whether a live entity has a value in this column.
+ComponentStore.entities | Копирует занятые дескрипторы по возрастанию индекса. Порядок соответствует `values` для того же состояния. | Copies occupied entity handles in ascending index order. This matches `values` at the same state.
+ComponentStore.values | Возвращает копии компонентов в порядке `entities`. Изменения копий остаются локальными. | Returns component copies in `entities` order. Changes to the copies stay local.
+ComponentStore.clear | Удаляет все значения столбца и возвращает их число, сохраняя регистрацию типа в мире. | Removes all column values and returns their count while keeping the type registered in the world.
+SystemPhase.label | Возвращает текстовое имя фазы для журнала выполнения систем. | Returns the phase label for system execution logs.
+Schedule.make | Создаёт пустое расписание с пределом от одной до 4096 систем. | Creates an empty schedule limited to between one and 4,096 systems.
+Schedule.count | Считает зарегистрированные системы во всех фазах расписания. | Counts registered systems across all schedule phases.
+Schedule.names | Перечисляет имена в порядке регистрации. Во время запуска расписание дополнительно учитывает фазы. | Lists system names in registration order. Execution also takes phases into account.
+Schedule.add | Регистрирует обработчик фазы под уникальным именем. Ему доступны мир и общий буфер отложенных команд. | Registers a phase callback under a unique name. It receives the world and shared deferred command buffer.
+Schedule.run | Выполняет системы по фазам и в порядке добавления внутри фазы. При ошибке сообщает имя системы. Команды применяет вызывающий код. | Runs systems by phase and registration order within a phase. Reports the failing system name. The caller applies deferred commands.
+CommandBuffer.make | Создаёт ограниченную очередь изменений для применения после обхода сущностей. | Creates a bounded queue of changes to apply after iterating over entities.
+CommandBuffer.count | Возвращает число записанных команд, ещё ожидающих применения. | Returns the number of recorded commands still awaiting application.
+CommandBuffer.spawn | Добавляет команду создания сущности. Новый дескриптор появится в результате успешного `apply`. | Queues entity creation. The new handle appears in the result of a successful `apply`.
+CommandBuffer.destroy | Откладывает удаление указанной сущности до применения буфера. | Defers destruction of the specified entity until buffer application.
+CommandBuffer.attach | Запоминает столбец, сущность и копию значения для отложенного добавления компонента. | Records a column, entity and value copy for deferred component attachment.
+CommandBuffer.detach | Ставит в очередь удаление компонента из заданного типизированного столбца. | Queues removal of a component from the specified typed column.
+CommandBuffer.clear | Отбрасывает ожидающие команды без изменения мира и возвращает число удалённых команд. | Discards pending commands without changing the world and returns the count dropped.
+CommandBuffer.apply | Выполняет команды по очереди и возвращает созданные сущности. При сбое уже применённые изменения сохраняются, ошибочная команда и хвост остаются в очереди. | Runs commands in order and returns spawned entities. On failure prior changes persist and the failing command and suffix stay queued.
+
+[std/game/asset]
+defaultAssetLimits | Задаёт верхние границы размера исходных и распакованных данных, числа пикселей, аудиокадров и размера кэша. | Supplies bounds on encoded and decoded bytes, pixels, audio frames and cache capacity.
+assetFormatForExtension | Сопоставляет расширение без точки с форматом без учёта регистра. Неизвестное расширение даёт `Binary`. | Maps an extension without a dot to a format case-insensitively. Unknown extensions yield `Binary`.
+assetKindForFormat | Относит формат к текстурам, звукам, шрифтам, атласам или произвольным байтам для выбора обработчика. | Classifies a format as texture, audio, font, atlas or binary data for dispatch.
+contentHash | Возвращает шестнадцатеричный SHA-256 исходных байтов для сравнения содержимого ресурсов. | Returns the hexadecimal SHA-256 of the original bytes for comparing asset contents.
+decodeAsset | Выбирает декодер по имени и проверяет ограничения на входные и выходные данные. Шрифты, атласы и произвольные файлы сохраняет в исходном виде. | Selects a decoder by name and checks input and output limits. Keeps fonts, atlases and binary files in encoded form.
+AssetId.make | Проверяет нормализованный относительный путь ресурса и извлекает имя и формат. Абсолютные пути и переходы к родителю отклоняются. | Checks a normalized relative asset path and derives its name and format. Rejects absolute paths and parent traversal.
+AssetId.path | Возвращает полный относительный путь с сохранённым регистром имени для ключа кэша. | Returns the full case-preserving relative path used as the cache key.
+AssetId.name | Возвращает последний сегмент пути вместе с исходным расширением. | Returns the last path component including the original extension.
+AssetId.extension | Выделяет расширение в нижнем регистре без точки. Если его нет, возвращает пустую строку. | Extracts the lowercase extension without its dot or returns an empty string when absent.
+AssetId.format | Возвращает предполагаемый по расширению формат до чтения данных. | Reports the format inferred from the extension before any data is read.
+AssetId.kind | Позволяет выбрать категорию обработки по пути до декодирования содержимого. | Gives the path-based processing category before decoding the bytes.
+AssetRecord.path | Возвращает путь, под которым декодированная запись хранится в кэше. | Returns the path used to store the decoded record in the cache.
+AssetRecord.metadata | Копирует описание ресурса с форматом, размерами и отпечатком содержимого. | Copies the asset description including format, sizes and content digest.
+AssetRecord.encoded | Копирует исходные байты файла для экспорта или повторной обработки. | Copies the original file bytes for export or reprocessing.
+AssetRecord.data | Копирует вариант данных ресурса, чтобы разобрать изображение, звук или исходный файл через `match`. | Copies the asset data variant for matching on decoded image, audio or original file contents.
+AssetRecord.decodedBytes | Возвращает размер распакованного представления, учтённый при декодировании. | Reports the decoded representation size accounted for during decoding.
+AssetRecord.byteSize | Складывает объём исходных и декодированных данных для расчёта доли записи в бюджете кэша. | Adds encoded and decoded byte counts to compute this entry’s share of the cache budget.
+AssetRecord.uploadTexture | Передаёт данные изображения предоставленному адаптеру загрузки и возвращает его числовой идентификатор текстуры. | Passes image data to the supplied uploader and returns its numeric texture handle.
+AssetRecord.uploadAudio | Передаёт декодированные отсчёты PCM звуковому адаптеру и возвращает назначенный им идентификатор. | Sends decoded PCM samples to the audio uploader and returns the ID it assigns.
+AssetRef.path | Возвращает относительное имя ресурса, закреплённого этой ссылкой. | Returns the relative asset name associated with this reference.
+AssetRef.isReleased | Проверяет, снято ли удержание через этот дескриптор или любую его копию. | Checks whether this handle or one of its aliases has released its pin.
+AssetRef.refCount | Возвращает число активных удержаний записи. После освобождения этого дескриптора возвращает ноль. | Reads the entry’s live pin count. A released handle reports zero.
+AssetRef.record | Читает запись по живой ссылке и отмечает её недавно использованной. | Reads the record through a live reference and refreshes its recency.
+AssetRef.release | Однократно снимает удержание для всех копий дескриптора. Запись с нулём ссылок остаётся в кэше до вытеснения. | Releases a pin once across all aliases. A zero-reference entry remains cached until evicted.
+AssetCache.make | Создаёт пустой LRU-кэш с проверенными лимитами на число записей и общий объём данных. | Creates an empty LRU cache with checked entry and byte limits.
+AssetCache.limits | Копирует текущие лимиты кэша и декодирования для настройки источника ресурсов. | Copies current cache and decoding limits for configuring asset sources.
+AssetCache.count | Считает все записи кэша, включая временно неиспользуемые. | Counts all cached records including idle entries.
+AssetCache.usedBytes | Показывает, сколько байт занимают закэшированные исходные и распакованные данные. | Reports the combined encoded and decoded bytes of cached records.
+AssetCache.has | Проверяет наличие пути без чтения источника и получения дополнительной ссылки. | Tests whether a path is cached without reading the source or acquiring another reference.
+AssetCache.refCount | Возвращает число активных удержаний по идентификатору ресурса. Нулевой счётчик допускает вытеснение. | Reports live pins for an asset ID. A zero count permits eviction.
+AssetCache.acquire | Получает отдельное удержание существующей записи и обновляет приоритет LRU. Отсутствующий путь даёт ошибку. | Pins an existing entry independently and refreshes LRU recency. A missing path is an error.
+AssetCache.load | Возвращает ссылку из кэша. Только при промахе вызывает источник с лимитом байт и декодирует ответ. | Returns a cached reference. Only on a miss does it call the source with a byte limit and decode the response.
+AssetCache.insert | Кладёт готовую запись и возвращает удерживающую ссылку. Заменить запись с живыми ссылками нельзя. | Inserts a prepared record and returns a pin. Entries with live references cannot be replaced.
+AssetCache.reload | Повторно читает существующий ресурс из источника, если все прежние ссылки освобождены. | Rereads an existing asset from its source once all previous references have been released.
+AssetCache.evict | Удаляет одну запись по пути. Отсутствие записи или активные ссылки дают ошибку. | Removes one entry by path. Missing or actively referenced entries are errors.
+AssetCache.evictUnused | Удаляет все записи без активных ссылок и возвращает их число. | Removes all entries with no live references and returns the count removed.
+AssetCache.clear | Очищает весь кэш одной операцией. Если хотя бы одна запись занята, кэш сохраняется целиком. | Clears the entire cache in one operation. A single pinned entry leaves the whole cache intact.
+
+[std/game/input]
+defaultInputLimits | Задаёт стандартные пределы очереди ввода и объёма обработки за один вызов `pump`. | Supplies default input queue and per-pump processing limits.
+keyModifiers | Разбирает битовую маску клавиш-модификаторов SDL в именованные признаки. | Decodes an SDL modifier mask into named flags.
+keyFromScancode | Сопоставляет физический скан-код SDL с клавишей Teyra независимо от раскладки. | Maps a physical SDL scancode to a Teyra key independently of keyboard layout.
+scancodeFromKey | Получает скан-код SDL для проверки состояния физической клавиши. | Gets the SDL scancode for querying the state of a physical key.
+mouseButtonFromCode | Преобразует числовой код кнопки мыши SDL в вариант `MouseButton`. | Maps an SDL mouse button number to a `MouseButton` variant.
+gamepadButtonFromCode | Сопоставляет код кнопки игрового контроллера с вариантом `GamepadButton` для обработки событий. | Maps a controller button code to a `GamepadButton` variant for event handling.
+gamepadAxisFromCode | Преобразует номер оси контроллера в именованную ось стика или курка. | Maps a controller axis number to a named stick or trigger axis.
+Input.open | Создаёт ограниченную очередь ввода для запущенной подсистемы событий SDL. Обновление очереди выполняет вызывающий код. | Creates a bounded input queue for an active SDL events subsystem. The caller drives event collection.
+Input.pending | Считает уже принятые, но ещё не прочитанные события в очереди Teyra. | Counts events collected into the Teyra queue that have yet to be read.
+Input.isClosed | Проверяет, закрыта ли общая очередь ввода через одну из её копий. | Checks whether any alias has closed the shared input queue.
+Input.gamepads | Возвращает снимок идентификаторов игровых контроллеров, известных этому обработчику. | Returns a snapshot of controller IDs tracked by this input handler.
+Input.close | Закрывает очередь и освобождает накопленные события. Завершение SDL остаётся за владельцем среды. | Closes the input queue and releases buffered events. The runtime owner remains responsible for SDL shutdown.
+Input.pump | Собирает события SDL и возвращает общий остаток очереди. При заполнении сохранённые события доступны через `next`. | Collects SDL events and returns the total pending count. If full, previously queued events remain readable through `next`.
+Input.push | Добавляет готовое событие с обычной проверкой лимита. Подходит для теста управления или воспроизведения записи. | Inserts a modeled event under the usual queue limit for deterministic testing or replay.
+Input.next | Удаляет и возвращает самое раннее событие либо `Ok(null)` для пустой очереди. | Removes and returns the oldest event or `Ok(null)` when the queue is empty.
+Input.clear | Удаляет ожидающие события из очереди Teyra и оставляет обработчик открытым. | Discards pending Teyra events and leaves the handler open.
+Input.keyDown | Проверяет текущее удержание физической клавиши через SDL. Для одиночного нажатия читайте события. | Queries SDL for a currently held physical key. Read events for individual presses.
+Input.mouse | Читает текущие координаты указателя и маску нажатых кнопок мыши. | Reads the current pointer position and mouse button mask.
+Input.modifiers | Получает состояние клавиш-модификаторов на момент запроса. | Reads modifier keys at the time of the query.
+[std/game/audio]
+defaultAudioConfig | Задаёт воспроизведение 48 кГц, стерео, S16LE с общей очередью до 1 МиБ и блоками до 256 КиБ. | Selects 48 kHz stereo S16LE playback with a 1 MiB queue and 256 KiB chunks.
+audioFormatCode | Возвращает код SDL для выбранного формата отсчёта PCM. | Returns the SDL code for the chosen PCM sample format.
+audioFormatBytes | Возвращает число байт в одном отсчёте одного канала. | Reports the byte width of one sample of one channel.
+AudioConfig.frameBytes | Умножает размер отсчёта на число каналов для проверки выравнивания PCM. | Multiplies sample width by channel count to check PCM frame alignment.
+AudioDevice.open | Открывает приостановленный поток воспроизведения с проверенными настройками. Подготовьте данные и вызовите `resume`. | Opens a paused playback stream with checked settings. Prime the queue and call `resume`.
+AudioDevice.isClosed | Показывает, закрыт ли общий поток игрового звука. | Reports whether the shared game audio stream is closed.
+AudioDevice.frameBytes | Возвращает размер полного кадра PCM в действующей конфигурации устройства. | Returns the size of a complete PCM frame for the active device configuration.
+AudioDevice.pendingBytes | Считает байты в очереди Teyra, ожидающие передачи в SDL. | Counts bytes waiting in Teyra for transfer to SDL.
+AudioDevice.paused | Проверяет у нативного потока, приостановлено ли воспроизведение. | Queries the native stream for paused playback.
+AudioDevice.queuedBytes | Складывает ещё не переданные байты Teyra и байты, уже поставленные в очередь SDL. | Adds bytes waiting in Teyra to bytes already queued in SDL.
+AudioDevice.availableBytes | Вычитает объём обеих очередей из общего лимита для выбора размера следующего блока. | Subtracts both queue sizes from the total limit for sizing the next chunk.
+AudioDevice.queue | Добавляет блок из полных кадров PCM в очередь Teyra и возвращает её новый размер в байтах. Для передачи вызовите `pump`. | Appends whole PCM frames to the Teyra queue and returns its new byte count. Call `pump` to transfer them.
+AudioDevice.pump | Переносит целые кадры из локальной очереди в поток SDL и возвращает число переданных байт. | Moves whole frames from the local queue to the SDL stream and returns bytes transferred.
+AudioDevice.clear | Очищает обе очереди звука, например перед переходом на другой фрагмент. | Empties both audio queues, for example before seeking to a different clip position.
+AudioDevice.pause | Приостанавливает воспроизведение с сохранением содержимого очереди. | Pauses playback while keeping queued audio.
+AudioDevice.resume | Запускает или возобновляет воспроизведение подготовленных данных из потока. | Starts or resumes playback of buffered stream data.
+AudioDevice.volume | Читает текущий коэффициент громкости потока игры. | Reads the current gain of the game playback stream.
+AudioDevice.setVolume | Меняет громкость игрового потока от 0 до 1, не затрагивая системную громкость. | Sets game stream gain from 0 through 1 without changing system volume.
+AudioDevice.close | Закрывает поток SDL и освобождает локальные данные воспроизведения. | Closes the SDL stream and releases local playback data.
+[std/game/render]
+color | Создаёт цвет из красного, зелёного, синего и альфа-канала по одному байту на компоненту. | Builds a color from red, green, blue and alpha, one byte per channel.
+rgb | Создаёт непрозрачный цвет с альфа-каналом 255 по трём компонентам RGB. | Builds an opaque color with alpha 255 from three RGB channels.
+rect | Задаёт прямоугольник отрисовки по началу и размерам без преобразования камерой. | Defines a drawing rectangle from origin and size before camera transforms.
+defaultWindowConfig | Возвращает настройки видимого окна 1280 × 720 с возможностью изменения размера. | Supplies settings for a visible, resizable 1280 × 720 window.
+Camera2D.make | Проверяет положение камеры и масштаб от 0,05 до 32. Положение задаёт начало видимой области мира. | Checks camera position and zoom from 0.05 to 32. The position sets the visible world origin.
+Camera2D.worldToScreen | Вычитает положение камеры из мировой точки и умножает разность на масштаб. | Subtracts the camera position from a world point and multiplies the difference by zoom.
+Camera2D.screenToWorld | Делит экранные координаты на масштаб и добавляет положение камеры для выбора объекта указателем. | Divides screen coordinates by zoom and adds the camera position for pointer picking.
+FrameTimer.make | Создаёт таймер с целевой частотой от 1 до 1000 кадров в секунду. Первый вызов `tick` задаст начало отсчёта. | Creates a timer targeting 1 through 1,000 frames per second. The first `tick` sets the origin.
+FrameTimer.targetFps | Возвращает целевую частоту, используемую для расчёта задержки между кадрами. | Reports the target frame rate used for computing frame delays.
+FrameTimer.frameIndex | В `main` показывает индекс следующего успешного кадра с нуля. В Preview 6 после первого кадра счётчик замирает на единице. | On `main` returns the zero-based index of the next successful frame. In Preview 6 the counter stalls at one after the first frame.
+FrameTimer.started | Показывает, принял ли таймер первую монотонную отметку времени. | Tells whether the timer has accepted its first monotonic timestamp.
+FrameTimer.tick | Принимает монотонное время в наносекундах. На первом кадре возвращает нулевой шаг, затем ограничивает шаг симуляции одной секундой. | Accepts monotonic nanoseconds. The first frame has zero delta and subsequent simulation deltas are capped at one second.
+FrameTimer.tickNow | Продвигает таймер по текущему значению монотонных часов системы. | Advances the timer using the current system monotonic clock.
+FrameTimer.delayNanos | Вычисляет оставшийся запас времени до следующего целевого кадра. По истечении срока возвращает ноль. | Computes the remaining time before the next target frame. Returns zero at or past the deadline.
+Renderer.open | Создаёт окно и связанный с ним 2D-рендерер на основе активной среды SDL. | Creates a window and associated 2D renderer using an active SDL runtime.
+Renderer.isClosed | Проверяет, завершена ли работа общего владельца окна и рендерера. | Checks whether the shared window and renderer owner has closed.
+Renderer.windowSize | Читает размеры в координатах окна для размещения элементов и обработки ввода. | Reads dimensions in window coordinates for layout and input handling.
+Renderer.outputSize | Читает фактическую ширину и высоту области рендеринга в пикселях. На плотном экране они могут отличаться от `windowSize`. | Reads actual rendering dimensions in pixels. On dense displays they can differ from `windowSize`.
+Renderer.rendererName | Возвращает имя выбранного драйвера SDL для диагностики аппаратного или программного рендера. | Returns the selected SDL driver name for diagnosing hardware or software rendering.
+Renderer.resize | Запрашивает изменение размеров окна и проверяет допустимость ширины и высоты. | Requests a window resize after validating width and height.
+Renderer.setTitle | Обновляет текст в заголовке уже открытого игрового окна. | Changes the title of an open game window.
+Renderer.show | Делает скрытое окно рендерера видимым. | Makes the hidden renderer window visible.
+Renderer.hide | Скрывает окно, сохраняя рендерер и его ресурсы. | Hides the window while retaining the renderer and its resources.
+Renderer.startTextInput | Включает получение текстового ввода для окна, например при наборе имени игрока. | Enables text input for the window, for example while entering a player name.
+Renderer.stopTextInput | Завершает сеанс ввода текста при выходе из редактирования. | Ends text input when editing finishes.
+Renderer.beginFrame | Начинает кадр и очищает его заданным цветом. Парный вызов `endFrame` покажет результат. | Starts a frame and clears it with the supplied color. Pair with `endFrame` to present it.
+Renderer.endFrame | Завершает текущий кадр и выводит накопленные команды рисования на экран. | Ends the active frame and presents the accumulated drawing commands.
+Renderer.inFrame | Проверяет, открыт ли сейчас кадр для команд рисования. | Checks whether a frame is currently accepting drawing commands.
+Renderer.clear | Повторно заливает текущий кадр указанным цветом перед дальнейшим рисованием. | Clears the current frame again with a specified color before further drawing.
+Renderer.drawRect | Рисует залитый прямоугольник с учётом текущей камеры. | Draws a filled rectangle through the current camera.
+Renderer.drawRectOutline | Обводит границу прямоугольника без заливки центра. | Draws a rectangle outline while leaving the interior untouched.
+Renderer.drawLine | Рисует отрезок между двумя точками мира через текущую камеру. | Draws a segment between two world points through the current camera.
+Renderer.setViewport | Выделяет прямоугольную область вывода с собственным началом координат. | Selects a rectangular viewport with its own drawing origin.
+Renderer.resetViewport | Возвращает область вывода к полному размеру цели рендера. | Restores the viewport to the full render target.
+Renderer.setClip | Ограничивает видимое рисование прямоугольником отсечения в области вывода. | Restricts visible drawing to a clipping rectangle in the viewport.
+Renderer.resetClip | Снимает ограничение прямоугольником отсечения для последующих команд. | Removes the clipping rectangle for subsequent drawing commands.
+Renderer.setCamera | Применяет положение и масштаб камеры к последующим мировым координатам. | Applies camera position and zoom to subsequent world coordinates.
+Renderer.camera | Копирует текущую камеру рендерера для обратного преобразования координат ввода. | Copies the active camera for mapping input coordinates back into the world.
+Renderer.resetCamera | Возвращает камеру к нулевому смещению и единичному масштабу для экранных элементов. | Restores zero camera offset and unit zoom for screen-space overlays.
+Renderer.worldToScreen | Преобразует точку мира текущей камерой рендерера с проверкой координат. | Maps a checked world point through the renderer’s current camera.
+Renderer.drawTexture | Переносит всю текстуру или выбранный участок в целевой прямоугольник с тонированием и отражением. | Draws the entire texture or a selected source region into a target rectangle with tint and flipping.
+Renderer.close | Освобождает рендерер и окно. Связанные с ним текстуры становятся непригодны для рисования. | Releases the renderer and window. Its associated textures become unusable for drawing.
+Texture.create | Загружает массив пикселей RGBA8 заданной ширины и высоты в конкретный рендерер. | Uploads an RGBA8 pixel array of the given dimensions into one renderer.
+Texture.createSolid | Создаёт одноцветную текстуру размером 1 × 1 для растягивания или тонирования. | Creates a 1 × 1 solid-color texture for stretching or tinting.
+Texture.width | Читает ширину текстуры в пикселях исходного изображения. | Reads the texture width in source pixels.
+Texture.height | Читает высоту текстуры в пикселях исходного изображения. | Reads the texture height in source pixels.
+Texture.isClosed | Проверяет состояние общего дескриптора текстуры перед повторным использованием. | Checks the shared texture handle’s closed state before reuse.
+Texture.update | Заменяет все пиксели RGBA8 с проверкой исходного размера и принадлежности рендереру. | Replaces all RGBA8 pixels after checking dimensions and renderer ownership.
+Texture.setFilter | Выбирает способ выборки пикселей при увеличении и уменьшении текстуры. | Selects pixel sampling behavior when scaling the texture up or down.
+Texture.close | Освобождает нативную текстуру и закрывает её для всех копий дескриптора. | Releases the native texture and closes it for all handle aliases.
+
+[std/game/sdl3]
+sdl3Available | Проверяет, нашёлся ли совместимый провайдер SDL3. Для диагностики ошибки запросите `sdl3Version`. | Tests whether a compatible SDL3 provider was found. Query `sdl3Version` for error details.
+sdl3Version | Читает версию загруженной SDL3 до создания окна или аудиопотока. | Reads the loaded SDL3 version before creating a window or audio stream.
+probeSdl3Provider | Проверяет загружаемость и версию конкретной библиотеки для диагностики установки. Штатный поиск остаётся прежним. | Checks a specific library’s loading and version for installation diagnostics. Standard provider lookup is unchanged.
+sdl3ProviderPath | Возвращает сохранённый путь найденного провайдера SDL3. До успешного выбора строка может быть пустой. | Returns the recorded path to the selected SDL3 provider. The string can be empty before successful selection.
+sdl3AudioDriver | Читает имя текущего звукового драйвера SDL. При отсутствии активного драйвера возвращает пустую строку. | Gets the current SDL audio driver name. Returns an empty string without an active driver.
+Sdl3Version.text | Собирает удобную для журнала запись версии SDL из трёх чисел через точку. | Formats the three SDL version numbers as a dotted string for logs.
+Sdl3Version.atLeast | Сравнивает версию SDL с минимальной по старшему, младшему номеру и номеру исправления. | Compares the SDL version to a minimum by major, minor and patch numbers.
+Sdl3.init | Запускает видео и события. Звук и контроллеры можно явно выбрать через `initWith`. | Starts video and events. Choose audio and controllers explicitly with `initWith`.
+Sdl3.initWith | Инициализирует от одной до пяти разных подсистем SDL и возвращает владельца для парного `quit`. | Initializes one to five distinct SDL subsystems and returns their owner for a matching `quit`.
+Sdl3.subsystems | Перечисляет выбранные при создании подсистемы по сохранённой маске. | Lists the subsystems selected at creation from the stored flag mask.
+Sdl3.has | Проверяет, активна ли среда и включена ли в ней указанная подсистема. | Tests that the runtime is active and the specified subsystem is enabled.
+Sdl3.active | Показывает, можно ли ещё использовать среду до вызова `quit`. | Reports whether this runtime remains active before `quit`.
+Sdl3.quit | Завершает выбранные подсистемы и закрывает среду для всех её копий. Сначала закройте дочерние ресурсы. | Shuts down selected subsystems and closes the runtime for every alias. Close child resources first.
+Sdl3.version | Читает версию провайдера с дополнительной проверкой, что эта среда ещё активна. | Reads the provider version while also checking that this runtime is active.
+Sdl3.lastError | Возвращает последнюю нативную диагностику SDL для уточнения ошибки операции. | Reads the latest native SDL diagnostic to investigate an operation failure.
+Sdl3.pumpEvents | Обновляет очередь событий и состояние устройств SDL без извлечения события из очереди. | Refreshes SDL events and device state without removing an event from the queue.
+Sdl3.pollEvent | Извлекает и разбирает одно нативное событие без ожидания. Если событий нет, возвращает `Ok(null)`. | Dequeues and parses one native event without waiting. Returns `Ok(null)` for an empty queue.
+Sdl3.keyDown | Читает состояние клавиши по физическому скан-коду из снимка SDL. | Reads the key state at a physical scancode from the SDL snapshot.
+Sdl3.mouseState | Запрашивает у SDL положение указателя и маску кнопок для текущего окна. | Requests the current window’s pointer position and button mask from SDL.
+Sdl3.modifiers | Возвращает битовую маску активных клавиш-модификаторов SDL. | Returns the SDL bit mask of active modifier keys.
+Sdl3.openAudioStream | Открывает поток устройства воспроизведения по коду формата PCM, числу каналов и частоте в герцах. | Opens a playback device stream from PCM format code, channel count and frequency in hertz.
+defaultWindowOptions | Задаёт изменяемое окно SDL размером 1280 × 720 с обычной рамкой. | Provides a resizable 1280 × 720 SDL window with standard borders.
+Sdl3Canvas.open | Создаёт окно SDL и привязанный рендерер с заданным заголовком и флагами окна. | Creates an SDL window and bound renderer with the supplied title and window flags.
+Sdl3Canvas.close | Освобождает окно и рендерер SDL, завершая доступ к их текстурам. | Releases the SDL window and renderer and ends access to their textures.
+Sdl3Canvas.closed | Проверяет, закрыт ли общий нативный холст. | Checks whether the shared native canvas is closed.
+Sdl3Canvas.size | Читает размеры в единицах окна SDL для сопоставления с координатами ввода. | Gets dimensions in SDL window units for matching input coordinates.
+Sdl3Canvas.outputSize | Возвращает фактический размер вывода рендерера в пикселях устройства. | Returns the actual renderer output size in device pixels.
+Sdl3Canvas.setTitle | Меняет текст заголовка нативного окна SDL. | Changes the title of the native SDL window.
+Sdl3Canvas.resize | Запрашивает новые ширину и высоту окна SDL. Для чтения результата вызовите `size`. | Requests new SDL window dimensions. Use `size` to read back the result.
+Sdl3Canvas.show | Показывает ранее скрытое нативное окно. | Shows a previously hidden native window.
+Sdl3Canvas.hide | Убирает окно с экрана без освобождения холста. | Hides the window while retaining the canvas.
+Sdl3Canvas.startTextInput | Включает доставку событий текстового ввода в это окно SDL. | Enables text input events for this SDL window.
+Sdl3Canvas.stopTextInput | Отключает доставку текстового ввода в окно SDL. | Disables text input delivery to the SDL window.
+Sdl3Canvas.rendererName | Возвращает имя нативного драйвера рисования, выбранного для холста. | Reports the native drawing driver selected for the canvas.
+Sdl3Canvas.setColor | Задаёт RGBA для последующих операций очистки, линий и прямоугольников. | Sets RGBA for subsequent clearing, line and rectangle operations.
+Sdl3Canvas.clear | Очищает текущую цель рисования цветом, установленным через `setColor`. | Clears the current drawing target with the color selected by `setColor`.
+Sdl3Canvas.present | Передаёт подготовленный кадр SDL для показа в окне. | Hands the prepared SDL frame over for presentation in the window.
+Sdl3Canvas.fillRect | Закрашивает область прямоугольника текущим цветом холста. | Fills a rectangle with the current canvas color.
+Sdl3Canvas.drawRect | Рисует только контур прямоугольника текущим цветом холста. Для заливки есть `fillRect`. | Strokes the rectangle with the current canvas color. Use `fillRect` for a solid interior.
+Sdl3Canvas.drawLine | Проводит отрезок между заданными координатами текущим цветом рисования. | Draws a segment between the given coordinates using the current draw color.
+Sdl3Canvas.setScale | Устанавливает независимые коэффициенты масштаба рисования по горизонтали и вертикали. | Sets independent horizontal and vertical drawing scales.
+Sdl3Canvas.setViewport | Задаёт область вывода SDL и начало координат для следующих команд. | Selects the SDL viewport and coordinate origin for following commands.
+Sdl3Canvas.resetViewport | Восстанавливает область вывода на весь размер цели рисования. | Restores a viewport covering the full drawing target.
+Sdl3Canvas.setClip | Ограничивает рисование внутри области вывода указанным прямоугольником. | Clips drawing inside the viewport to the specified rectangle.
+Sdl3Canvas.resetClip | Отключает прямоугольник отсечения, сохраняя текущую область вывода. | Disables rectangle clipping while retaining the viewport.
+Sdl3Canvas.createTexture | Выделяет нативную текстуру заданного размера. Загрузите пиксели вызовом `update`. | Allocates a native texture of the requested size. Supply pixels with `update`.
+Sdl3Canvas.drawTexture | Переносит указанный участок текстуры этого холста в прямоугольник назначения. | Copies a specified region of a texture owned by this canvas into the destination rectangle.
+Sdl3Canvas.drawTextureRotated | Рисует участок текстуры с углом SDL в градусах, центром поворота и флагами отражения. | Draws a texture region with an SDL angle in degrees, rotation center and flip flags.
+Sdl3Texture.width | Возвращает ширину выделенной SDL-текстуры в пикселях. | Returns the allocated SDL texture width in pixels.
+Sdl3Texture.height | Возвращает высоту выделенной SDL-текстуры в пикселях. | Returns the allocated SDL texture height in pixels.
+Sdl3Texture.closed | Проверяет, был ли уже закрыт общий владелец текстуры. | Checks whether the shared texture owner has closed.
+Sdl3Texture.close | Закрывает текстуру и освобождает её нативный ресурс, если холст ещё жив. | Closes the texture and frees its native resource when the canvas is still live.
+Sdl3Texture.setColor | Устанавливает цветовой множитель RGB для последующего вывода текстуры. | Sets RGB color modulation for subsequent texture rendering.
+Sdl3Texture.setAlpha | Умножает непрозрачность текстуры на заданное значение альфа-канала из 255. | Modulates texture opacity by the given alpha value out of 255.
+Sdl3Texture.setBlendMode | Выбирает режим смешивания по поддерживаемому коду SDL из набора 0, 1, 2, 4 и 8. | Selects a supported SDL blend mode code from 0, 1, 2, 4 and 8.
+Sdl3Texture.setScaleMode | Задаёт способ масштабирования текстуры по коду SDL от 0 до 2. | Sets texture scaling behavior using an SDL mode code from 0 through 2.
+Sdl3Texture.update | Загружает непрерывный массив RGBA8, полностью соответствующий размерам текстуры. | Uploads a packed RGBA8 array matching the entire texture dimensions.
+Sdl3AudioStream.close | Закрывает поток воспроизведения и освобождает нативную очередь звука. | Closes the playback stream and releases its native audio queue.
+Sdl3AudioStream.closed | Проверяет доступность дескриптора после возможного закрытия потока. | Checks whether the stream handle has been closed.
+Sdl3AudioStream.queuedBytes | Читает число байт, ожидающих обработки в нативном потоке SDL. | Reads the number of bytes awaiting processing in the native SDL stream.
+Sdl3AudioStream.put | Передаёт готовые байты PCM непосредственно в очередь нативного потока. | Submits prepared PCM bytes directly to the native stream queue.
+Sdl3AudioStream.clear | Удаляет данные, которые ещё ожидают воспроизведения в SDL. | Removes audio data still queued for playback in SDL.
+Sdl3AudioStream.pause | Приостанавливает потребление звуковых данных потоком устройства. | Pauses audio consumption by the device stream.
+Sdl3AudioStream.resume | Возобновляет обработку очереди звука на устройстве. | Resumes processing queued audio on the device.
+Sdl3AudioStream.paused | Запрашивает текущее состояние паузы на устройстве SDL. | Queries the current paused state of the SDL device.
+Sdl3AudioStream.gain | Возвращает линейный множитель громкости потока SDL. | Reads the SDL stream’s linear gain.
+Sdl3AudioStream.setGain | Устанавливает множитель громкости потока от 0 до 1, где 0 означает тишину. | Sets the stream gain from 0 to 1, with 0 yielding silence.
+
+[std/game/raylib]
+RaylibVersion.text | Преобразует номер версии raylib в строку из трёх чисел для отчёта о среде. | Formats a raylib version as three dotted numbers for runtime diagnostics.
+RaylibVersion.atLeast | Проверяет минимальную требуемую версию raylib с учётом всех трёх компонентов. | Checks a minimum required raylib version using all three components.
+RaylibCamera2D.make | Размещает мировую точку `target` в экранной позиции `offset` и задаёт поворот в градусах и масштаб. | Maps the world target to a screen offset and sets rotation in degrees and zoom.
+RaylibCamera3D.perspective | Создаёт перспективную камеру с положением, точкой наблюдения, направлением вверх и вертикальным углом обзора в градусах. | Creates a perspective camera from position, target, up vector and vertical field of view in degrees.
+RaylibCamera3D.orthographic | Создаёт камеру без уменьшения объектов с расстоянием. `fovy` задаёт высоту видимой области. | Creates a camera that preserves object scale with distance. `fovy` sets the visible vertical extent.
+raylibColor | Объединяет четыре восьмибитных канала RGBA в цвет для нативных команд рисования. | Packs four eight-bit RGBA channels into a color for native drawing commands.
+raylibRgb | Задаёт непрозрачный цвет raylib по трём восьмибитным компонентам. | Makes an opaque raylib color from three eight-bit components.
+raylibPoint | Объединяет две координаты точки, например центра круга, начала линии или смещения камеры. | Pairs two coordinates for a circle center, line endpoint or camera offset.
+raylibSize | Описывает ширину и высоту области окна или вывода. | Describes the width and height of a window or output area.
+raylibRect | Задаёт прямоугольник по положению и размерам для фигур и участков текстур. | Describes a rectangle by position and size for shapes and texture regions.
+raylibVector3 | Объединяет три координаты для объектов и направлений камеры в пространстве. | Combines three coordinates for scene objects and 3D camera directions.
+defaultRaylibWindowConfig | Возвращает настройки изменяемого окна 1280 × 720 с целью 60 кадров в секунду. | Supplies settings for a resizable 1280 × 720 window targeting 60 frames per second.
+raylibAvailable | Проверяет наличие совместимой библиотеки raylib до создания окна. | Tests for a compatible raylib library before opening a window.
+raylibVersion | Читает фактическую версию загруженной библиотеки raylib. | Reads the actual version of the loaded raylib library.
+raylibAbiVersion | Возвращает версию ABI, под которую подготовлены нативные объявления SDK. Загрузка библиотеки не требуется. | Reports the ABI version targeted by the SDK bindings without loading the library.
+probeRaylibProvider | Проверяет конкретную установку raylib по пути и возвращает обнаруженную версию либо причину отказа. | Probes a specific raylib library path and returns the detected version or reason for rejection.
+raylibProviderPath | Читает путь к провайдеру, найденному штатным загрузчиком процесса. | Reads the path found by the process-wide provider loader.
+raylibSetLogLevel | Настраивает порог сообщений нативного журнала raylib для процесса. | Sets the process-wide log threshold for native raylib messages.
+RaylibWindow.open | Создаёт игровое окно и графический контекст. Второе одновременное окно этого провайдера отклоняется. | Opens a game window and graphics context. A second concurrent window for this provider is rejected.
+RaylibWindow.isClosed | Проверяет, закрыли ли окно через одну из копий дескриптора. | Reports whether an alias has closed the window.
+RaylibWindow.isReady | Проверяет состояние владельца и готовность нативного окна к работе. | Checks both the owner state and native window readiness.
+RaylibWindow.shouldClose | Запрашивает у raylib сигнал завершения главного цикла окна. Освобождение ресурсов остаётся за приложением. | Queries raylib for a window exit request. The application remains responsible for releasing resources.
+RaylibWindow.setTitle | Меняет заголовок действующего окна после проверки текста. | Updates the active window title after checking the text.
+RaylibWindow.setSize | Задаёт новые размеры клиентской области открытого окна. | Requests new client dimensions for the open window.
+RaylibWindow.setTargetFps | Устанавливает целевую частоту от 1 до 1000 кадров в секунду. Фактическую частоту читайте через `fps`. | Sets a target from 1 to 1,000 frames per second. Read the measured rate with `fps`.
+RaylibWindow.size | Возвращает габариты экрана игры в координатах окна. | Reports game screen dimensions in window coordinates.
+RaylibWindow.renderSize | Возвращает размеры области рендеринга в физических пикселях, включая масштаб плотного экрана. | Reports rendering dimensions in physical pixels including high-DPI scaling.
+RaylibWindow.fps | Запрашивает у raylib текущую оценку фактической частоты кадров. | Reads raylib’s current estimate of actual frames per second.
+RaylibWindow.frameTime | Возвращает длительность последнего кадра в секундах для расчёта движения. | Reads the previous frame duration in seconds for motion updates.
+RaylibWindow.elapsedSeconds | Читает число секунд, прошедших с момента инициализации окна. | Reads elapsed seconds since window initialization.
+RaylibWindow.inFrame | Показывает, начат ли кадр, который ещё нужно завершить через `endFrame`. | Tells whether a frame is active and still requires `endFrame`.
+RaylibWindow.targetActive | Проверяет, направлены ли команды рисования во внеэкранную текстуру. | Checks whether drawing currently targets an offscreen texture.
+RaylibWindow.cameraMode | Различает активные режимы 2D, 3D и рисование без камеры. | Distinguishes active 2D, 3D and camera-free drawing.
+RaylibWindow.beginFrame | Открывает кадр и очищает фон перед командами рисования. Повторный вход до `endFrame` даёт ошибку. | Starts a frame and clears its background. Reentry before `endFrame` returns an error.
+RaylibWindow.endFrame | Завершает пакет команд и показывает кадр. Сначала завершите камеру и внеэкранную цель. | Finishes the draw batch and presents the frame. End camera and render target modes first.
+RaylibWindow.clear | Очищает текущую цель цветом, в том числе сразу после `beginTarget`. | Clears the current target with a color, including immediately after `beginTarget`.
+RaylibWindow.drawRect | Заполняет прямоугольник сплошным цветом внутри открытого кадра. | Fills a rectangle with a solid color during an open frame.
+RaylibWindow.drawRectOutline | Рисует границу прямоугольника с заданными толщиной и цветом. | Draws a rectangle border with the specified thickness and color.
+RaylibWindow.drawCircle | Заливает круг по центру и радиусу, например для маркера на карте. | Fills a circle given its center and radius, useful for a map marker.
+RaylibWindow.drawCircleOutline | Обводит окружность без закрашивания внутренней области. | Outlines a circle while preserving its interior.
+RaylibWindow.drawLine | Соединяет две точки отрезком заданной толщины и цвета. | Connects two points with a line of the specified thickness and color.
+RaylibWindow.drawText | Выводит строку стандартным шрифтом raylib в указанной позиции. | Draws a string in the default raylib font at the given position.
+RaylibWindow.measureText | Измеряет ширину строки стандартным шрифтом при выбранном размере без рисования. | Measures default-font text width at a given size without drawing.
+RaylibWindow.drawFps | Рисует встроенный счётчик кадров в выбранном месте экрана. | Draws the built-in frame counter at the selected screen position.
+RaylibWindow.drawTexture | Выводит целую текстуру в позиции с заданным цветовым множителем. Для исходного цвета передайте белый. | Draws the full texture at a position with color modulation. Use white to preserve the original color.
+RaylibWindow.drawTextureRegion | Выбирает участок атласа и масштабирует его до размера прямоугольника назначения. | Selects an atlas region and scales it to fit the destination rectangle.
+RaylibWindow.beginTarget | Переключает рисование в текстуру этого окна внутри кадра. Вложенные цели запрещены. | Switches drawing to this window’s render texture within a frame. Nested targets are rejected.
+RaylibWindow.endTarget | Завершает работу с текстурой и возвращает рисование в окно. Сначала выйдите из режима камеры. | Stops drawing into the texture and restores window rendering. Exit camera mode first.
+RaylibWindow.drawTarget | Рисует подготовленную цель с коррекцией вертикального направления текстуры. Рисование цели в саму себя запрещено. | Draws a completed target with vertical orientation correction. Drawing a target into itself is rejected.
+RaylibWindow.beginCamera2D | Включает преобразование мировых координат 2D до парного вызова `endCamera`. | Enables a 2D world transform until a matching `endCamera`.
+RaylibWindow.beginCamera3D | Включает заданную проекцию и положение камеры для пространственных команд текущего кадра. | Enables the selected projection and viewpoint for 3D commands in the current frame.
+RaylibWindow.endCamera | Завершает активный режим камеры и возвращает рисование в координатах текущей цели. | Ends the active camera mode and restores drawing in the current target’s coordinates.
+RaylibWindow.drawCube | Строит закрашенный параллелепипед по центру и размерам трёх осей в режиме 3D. | Draws a solid box from its center and three dimensions in 3D mode.
+RaylibWindow.drawCubeWires | Рисует рёбра объёма в режиме 3D, например для отладки границ столкновений. | Draws box edges in 3D mode for inspecting collision bounds.
+RaylibWindow.drawGrid | Рисует опорную сетку в режиме 3D с заданным числом делений и шагом. | Draws a reference grid in 3D mode with the specified subdivision count and spacing.
+RaylibWindow.keyDown | Проверяет удержание клавиши в текущем кадре для непрерывного управления. | Tests whether a key is held this frame for continuous controls.
+RaylibWindow.keyPressed | Выявляет переход клавиши в нажатое состояние для разового действия. | Detects the transition to a pressed key for a one-shot action.
+RaylibWindow.keyReleased | Выявляет отпускание клавиши именно в этом кадре. | Detects a key release during this frame.
+RaylibWindow.keyUp | Проверяет, находится ли клавиша в отпущенном состоянии независимо от момента отпускания. | Checks whether a key is currently up regardless of when it was released.
+RaylibWindow.mouse | Считывает текущие координаты указателя и состояние основных кнопок мыши. | Reads pointer coordinates and current primary mouse button states.
+RaylibWindow.mouseDown | Проверяет удержание выбранной кнопки мыши, например при перетаскивании. | Tests whether a mouse button is held, useful during a drag.
+RaylibWindow.mousePressed | Выявляет начало нажатия кнопки мыши в этом кадре. | Detects a mouse button press beginning this frame.
+RaylibWindow.mouseReleased | Выявляет отпускание кнопки мыши, например для завершения перетаскивания. | Detects a mouse button release, useful for ending a drag.
+RaylibWindow.mouseUp | Показывает, свободна ли выбранная кнопка мыши сейчас. | Reports whether the specified mouse button is currently up.
+RaylibWindow.mouseWheel | Читает изменение положения колеса за кадр для прокрутки или масштаба. | Reads the frame’s wheel delta for scrolling or zoom.
+RaylibWindow.gamepadAvailable | Проверяет доступность контроллера с указанным индексом перед чтением его кнопок и осей. | Checks that the indexed controller is available before reading buttons and axes.
+RaylibWindow.gamepadButtonDown | Проверяет, удерживается ли выбранная кнопка контроллера. | Tests whether the selected controller button is held.
+RaylibWindow.gamepadButtonPressed | Выявляет нажатие кнопки контроллера в текущем кадре. | Detects a controller button press during this frame.
+RaylibWindow.gamepadButtonReleased | Выявляет отпускание кнопки контроллера в текущем кадре. | Detects a controller button release during this frame.
+RaylibWindow.gamepadButtonUp | Читает текущее отпущенное состояние кнопки игрового контроллера. | Tests whether the controller button is currently up.
+RaylibWindow.gamepadAxis | Считывает аналоговое положение указанной оси контроллера для управления движением. | Reads the specified analog controller axis for motion input.
+RaylibWindow.close | Освобождает окно и графический контекст. Завершите кадр и закройте графические ресурсы заранее. | Releases the window and graphics context. Finish the frame and close graphics resources first.
+
+[std/game/raylib]
+RaylibTexture.load | Загружает в окно текстуру RGBA8. Длина массива должна быть ровно `width * height * 4` байт. | Uploads RGBA8 pixels to the window. Supply exactly `width * height * 4` bytes.
+RaylibTexture.loadSolid | Создаёт однотонную текстуру размером 1 × 1 для заливок и отладки материала. | Creates a one-pixel texture for solid fills and material tests.
+RaylibTexture.width RaylibRenderTarget.width | Возвращает ширину {owner} в пикселях для расчёта области отрисовки. | Returns the pixel width of {owner} for drawing bounds.
+RaylibTexture.height RaylibRenderTarget.height | Возвращает высоту {owner} в пикселях для расчёта области отрисовки. | Returns the pixel height of {owner} for drawing bounds.
+RaylibTexture.isClosed RaylibFont.isClosed RaylibRenderTarget.isClosed RaylibSound.isClosed RaylibAudio.isClosed | Проверяет, закрыли ли {owner} через любую ссылку на этот ресурс. | Checks whether any handle sharing this {owner} has closed it.
+RaylibTexture.update | Заменяет все пиксели текстуры буфером RGBA8 прежнего размера, сохраняя дескриптор. | Replaces all texels with a same-sized RGBA8 buffer while keeping the texture handle.
+RaylibTexture.setFilter | Выбирает способ выборки текселей при масштабировании спрайта. | Selects how to sample texels when scaling a sprite.
+RaylibTexture.close RaylibRenderTarget.close RaylibFont.close | Освобождает ресурс {owner} на GPU. Вызовите между кадрами до закрытия окна. | Releases the GPU resource for {owner}. Call between frames before closing the window.
+RaylibFont.load | Создаёт атлас символов из байтов шрифта и расширения `.ttf` или `.otf` под заданный кегль. | Builds a glyph atlas at the requested size from font bytes and the extension `.ttf` or `.otf`.
+RaylibFont.baseSize | Читает исходный размер атласа для отрисовки текста без масштабирования. | Reads the font’s base size for drawing at the atlas scale.
+RaylibFont.draw | Рисует текст шрифтом в текущем кадре с заданным размером, интервалом и цветом. | Draws text in the current frame with the specified size, character spacing and tint.
+RaylibFont.measure | Вычисляет размеры надписи без рисования. Передайте те же размер и интервал, что в `draw`. | Measures the text without drawing. Use the same size and spacing as in `draw`.
+RaylibRenderTarget.load | Выделяет буфер заданного размера для внеэкранного прохода через `beginTarget`. | Allocates an offscreen buffer of the specified size for a `beginTarget` pass.
+RaylibAudio.open | Инициализирует звуковое устройство для загрузки и воспроизведения эффектов. | Initializes the audio device for loading and playing sound effects.
+RaylibAudio.masterVolume | Читает общий коэффициент громкости устройства, например для настройки ползунка. | Reads the device-wide gain, for instance to initialize a volume slider.
+RaylibAudio.setMasterVolume | Устанавливает громкость всего устройства от 0 до 1, сохраняя относительные уровни звуков. | Sets device gain from 0 to 1 while preserving relative sound levels.
+RaylibAudio.close | Закрывает звуковое устройство после освобождения всех загруженных эффектов. | Shuts down the audio device after releasing the loaded effects.
+RaylibSound.load | Декодирует WAV из памяти и загружает короткий эффект на открытое устройство. | Decodes a WAV in memory and loads a short effect on the open device.
+RaylibSound.play | Запускает эффект с начала, например при попадании в цель. | Starts the effect from the beginning, for example on a hit.
+RaylibSound.stop | Останавливает эффект и сбрасывает позицию воспроизведения. | Stops the effect and resets its playback position.
+RaylibSound.pause | Приостанавливает эффект, сохраняя позицию для `resume`. | Pauses the effect and retains its position for `resume`.
+RaylibSound.resume | Продолжает приостановленный эффект с сохранённой позиции. | Continues a paused sound at its saved playback position.
+RaylibSound.isPlaying | Проверяет, играет ли эффект сейчас, чтобы избежать повторного запуска. | Checks whether the effect is currently playing to avoid retriggering it.
+RaylibSound.setVolume | Меняет громкость одного эффекта от 0 до 1 независимо от общей громкости. | Sets one effect’s gain from 0 to 1 independently of the master volume.
+RaylibSound.setPitch | Задаёт множитель высоты звука от 0,1 до 4. Значение 1 сохраняет исходную высоту. | Sets a pitch multiplier from 0.1 to 4. A value of 1 keeps the original pitch.
+RaylibSound.setPan | Распределяет звук между каналами от −1 слева через 0 в центре до 1 справа. | Pans the sound from −1 on the left through 0 at the center to 1 on the right.
+RaylibSound.close | Выгружает звуковой буфер до закрытия устройства. Повторное закрытие возвращает ошибку. | Unloads the sound buffer before device shutdown. Closing it twice returns an error.

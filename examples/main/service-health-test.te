@@ -1,0 +1,27 @@
+import { ServiceEndpoint, ServiceRegistration } from "std/service/discovery";
+import { HealthPolicy, HealthState, healthKey, healthMonitor } from "std/service/discovery/health";
+import { ServiceTarget } from "std/service/runtime";
+import { expect } from "std/testing";
+
+test "the last check must not outlive the registration" {
+    const endpoint = new ServiceEndpoint {
+        registration: new ServiceRegistration {
+            tenant: "docs",
+            service: "search",
+            version: 1,
+            instance: "replica-1",
+            target: ServiceTarget.UnixSocket("search.sock"),
+            expiresAt: i64(50),
+        },
+        revision: u64(1),
+    };
+    const monitor = healthMonitor(1)?;
+    const policy = new HealthPolicy { intervalMs: 20, timeoutMs: 10 };
+    const key = healthKey(&endpoint);
+    monitor.track(&endpoint, 45)?;
+    const checks = monitor.begin(45, &policy)?;
+    expect(checks[0].deadlineMs).toBe(i64(50));
+    expect(monitor.complete(&checks[0], true, 50, &policy)?).toBe(HealthState.Expired);
+    expect(monitor.available(&key, 50)).toBeFalse();
+    expect(monitor.nextDeadline() == null).toBeTrue();
+}

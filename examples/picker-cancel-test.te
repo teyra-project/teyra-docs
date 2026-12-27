@@ -1,0 +1,32 @@
+import {
+    DocumentPickerBackend,
+    DocumentPickerMode,
+    DocumentPickerRequest,
+    DocumentPickOutcome,
+    DocumentPickResult,
+    documentService
+} from "std/system/documents";
+import { expect } from "std/testing";
+
+test "cancelling a file picker leaves no document to process" {
+    const service = documentService(new DocumentPickerBackend {
+        pick: request => Ok(new DocumentPickResult {
+            outcome: DocumentPickOutcome.Cancelled,
+            selection: null
+        })
+    });
+    const request = new DocumentPickerRequest {
+        mode: DocumentPickerMode.OpenFile,
+        title: "Open report",
+        filters: [],
+        suggestedName: null,
+        startDirectory: null,
+        maximumItems: 1
+    };
+
+    const files = service.pick(&request)?;
+    expect(files).toHaveLength(0);
+    expect(service.active()).toHaveLength(0);
+    expect(service.close()).toBe(0);
+    expect(service.pick(&request)).toBeErr();
+}

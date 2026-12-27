@@ -1,0 +1,127 @@
+
+[std/data/cbor]
+tagged | Оборачивает одно значение CBOR числовым тегом, сохраняя его смысл за протоколом приложения. | Wraps one CBOR value with a numeric tag whose meaning the application protocol defines.
+CborTag.content | Извлекает вложенное значение, проверяя, что у тега ровно один элемент данных. | Retrieves the wrapped value after checking that the tag contains exactly one data item.
+CborValue.asTag | Извлекает номер тега и его полезные данные для дальнейшей интерпретации. | Extracts a tag and its payload for application interpretation.
+CborValue.asSimple | Читает код простого значения CBOR из соответствующего варианта. | Reads a CBOR simple value code from its dedicated variant.
+CborValue.asBytes | Копирует байтовую строку CBOR в массив без декодирования текста. | Copies a CBOR byte string into an array without text decoding.
+encodeWithOptions | Управляет каноническим представлением CBOR, политикой ключей и лимитами при кодировании. | Controls canonical CBOR representation, key handling and encoding limits.
+defaultOptions | Включает каноническую запись CBOR с отклонением повторных ключей по умолчанию. | Selects canonical CBOR encoding and duplicate-key rejection by default.
+[std/data/messagepack]
+MsgpackValue.asExt | Извлекает код пользовательского расширения и его байты для собственного декодера. | Extracts the application extension type and payload bytes for a custom decoder.
+MsgpackValue.asBinary | Читает двоичные данные MessagePack как массив байтов без преобразования в строку. | Reads MessagePack binary data as bytes without a text conversion.
+defaultOptions | Задаёт исходные ограничения декодера MessagePack и отклонение повторяющихся ключей. | Supplies initial MessagePack decoder bounds with duplicate keys rejected.
+[std/data/cbor]
+defaultLimits | Готовит лимиты размера, вложенности и количества элементов для CBOR. | Supplies size, nesting and item limits for CBOR.
+encodeBounded | Кодирует одно значение CBOR, проверяя переданные ограничения на дерево и размер результата. | Encodes a CBOR value subject to explicit tree and output size limits.
+encode | Создаёт детерминированное представление CBOR с сортировкой ключей по закодированным байтам. | Produces deterministic CBOR bytes with map keys ordered by their encoded representation.
+decodeWithOptions | Разбирает CBOR с выбранными лимитами и политикой повторяющихся ключей. | Decodes CBOR with custom bounds and duplicate-key handling.
+decodeBounded | Декодирует CBOR с явными ограничениями объёма и глубины вложенности. | Reads CBOR under explicit size and nesting bounds.
+decode | Разбирает двоичное значение CBOR с исходными лимитами, сохраняя различие текста и байтов. | Decodes a CBOR value under default limits, preserving the distinction between text and bytes.
+CborValue.asBoolean | Проверяет логический вариант CBOR и извлекает `bool`. | Checks the CBOR boolean variant and extracts a `bool`.
+CborValue.asInteger | Читает целое CBOR как `i64`. Слишком большое беззнаковое значение даёт ошибку диапазона. | Reads a CBOR integer as `i64`. Oversized unsigned values give a range error.
+CborValue.asUnsigned | Читает неотрицательное целое CBOR как `u64`, отклоняя отрицательные числа. | Reads a nonnegative CBOR integer as `u64`, rejecting negative values.
+CborValue.asFloat | Извлекает число именно из варианта CBOR с плавающей точкой. | Extracts a number from the floating-point variant of CBOR.
+CborValue.asString | Возвращает копию текстового значения CBOR после проверки его типа. | Checks and copies a CBOR text value.
+CborValue.asArray | Извлекает элементы массива CBOR для последовательного обхода. | Retrieves the elements of a CBOR array for iteration.
+CborValue.asMap | Извлекает пары ключей и значений CBOR, сохраняя тип каждого ключа. | Retrieves CBOR map entries with their key types preserved.
+CborValue.get | Ищет текстовый ключ в карте CBOR и возвращает `null` при отсутствии совпадения. | Looks up a text key in a CBOR map, returning `null` on a miss.
+[std/data/messagepack]
+defaultLimits | Готовит лимиты размера, вложенности и количества элементов для MessagePack. | Supplies size, nesting and item limits for MessagePack.
+encodeBounded | Кодирует одно значение MessagePack, проверяя переданные ограничения на дерево и размер результата. | Encodes a MessagePack value subject to explicit tree and output size limits.
+encode | Создаёт детерминированное представление MessagePack с сортировкой ключей по закодированным байтам. | Produces deterministic MessagePack bytes with map keys ordered by their encoded representation.
+decodeWithOptions | Разбирает MessagePack с выбранными лимитами и политикой повторяющихся ключей. | Decodes MessagePack with custom bounds and duplicate-key handling.
+decodeBounded | Декодирует MessagePack с явными ограничениями объёма и глубины вложенности. | Reads MessagePack under explicit size and nesting bounds.
+decode | Разбирает двоичное значение MessagePack с исходными лимитами, сохраняя различие текста и байтов. | Decodes a MessagePack value under default limits, preserving the distinction between text and bytes.
+MsgpackValue.asBoolean | Проверяет логический вариант MessagePack и извлекает `bool`. | Checks the MessagePack boolean variant and extracts a `bool`.
+MsgpackValue.asInteger | Читает целое MessagePack как `i64`. Слишком большое беззнаковое значение даёт ошибку диапазона. | Reads a MessagePack integer as `i64`. Oversized unsigned values give a range error.
+MsgpackValue.asUnsigned | Читает неотрицательное целое MessagePack как `u64`, отклоняя отрицательные числа. | Reads a nonnegative MessagePack integer as `u64`, rejecting negative values.
+MsgpackValue.asFloat | Извлекает число именно из варианта MessagePack с плавающей точкой. | Extracts a number from the floating-point variant of MessagePack.
+MsgpackValue.asString | Возвращает копию текстового значения MessagePack после проверки его типа. | Checks and copies a MessagePack text value.
+MsgpackValue.asArray | Извлекает элементы массива MessagePack для последовательного обхода. | Retrieves the elements of a MessagePack array for iteration.
+MsgpackValue.asMap | Извлекает пары ключей и значений MessagePack, сохраняя тип каждого ключа. | Retrieves MessagePack map entries with their key types preserved.
+MsgpackValue.get | Ищет текстовый ключ в карте MessagePack и возвращает `null` при отсутствии совпадения. | Looks up a text key in a MessagePack map, returning `null` on a miss.
+[std/data/toml]
+parse | Читает поддерживаемые таблицы, строки, числа и массивы TOML. Даты и массивы таблиц требуют другого представления. | Parses the supported TOML tables, strings, numbers and arrays. Dates and arrays of tables are outside this subset.
+TomlValue.asArray | Извлекает элементы TOML-массива, сохраняя вариант каждого значения. | Retrieves the items of a TOML array with each value's kind preserved.
+TomlValue.asTable | Извлекает пары имён и значений вложенной таблицы TOML. | Retrieves the named entries of a nested TOML table.
+[std/data/yaml]
+parse | Читает один документ поддерживаемого подмножества YAML со строковыми ключами, скалярами и коллекциями. | Parses a document in the supported YAML subset with text keys, scalars and collections.
+YamlValue.isNull | Отличает явно переданный YAML `null` от отсутствующего поля. | Distinguishes an explicit YAML `null` from a missing property.
+YamlValue.asSequence | Извлекает последовательность YAML с сохранением порядка элементов. | Retrieves a YAML sequence in its original item order.
+YamlValue.asMapping | Возвращает список текстовых ключей и значений YAML-отображения. | Retrieves the list of text keys and values in a YAML mapping.
+[std/data/toml]
+TomlDocument.get | Ищет точное имя в корне TOML. Для вложенного поля продолжите поиск в найденном значении. | Looks up an exact key in the TOML root. For nested fields, continue from the returned value.
+TomlValue.get | Ищет непосредственное дочернее значение TOML по имени, возвращая `null` при отсутствии ключа. | Looks up a direct child by name in TOML, returning `null` when the key is absent.
+TomlValue.asString | Извлекает строковый скаляр TOML с проверкой его типа. | Checks and extracts a TOML string scalar.
+TomlValue.asInteger | Читает целочисленный скаляр TOML как знаковое число `i64`. | Reads a TOML integer scalar as signed `i64`.
+TomlValue.asFloatText | Сохраняет текстовую запись дробного числа TOML для дальнейшего разбора без округления в `float`. | Retrieves the TOML floating-point spelling for parsing without rounding to `float`.
+TomlValue.asFloat | Проверяет запись дробного числа TOML и переводит её в `float` для вычислений. | Checks the TOML floating-point spelling and converts it to `float` for calculations.
+TomlValue.asBoolean | Извлекает логический скаляр TOML, отклоняя строку с похожим текстом. | Reads a TOML boolean scalar, rejecting a similar-looking text value.
+defaultLimits | Создаёт стандартные ограничения размеров документа TOML и его вложенных значений. | Supplies initial bounds on a TOML document and its nested values.
+parseBounded | Разбирает текст TOML с заданными ограничениями на объём и глубину документа. | Parses TOML under explicit document size and depth limits.
+stringify | Сериализует структуру документа в текст поддерживаемого подмножества TOML. | Serializes the document tree in the supported TOML subset.
+[std/data/yaml]
+YamlDocument.get | Ищет точное имя в корне YAML. Для вложенного поля продолжите поиск в найденном значении. | Looks up an exact key in the YAML root. For nested fields, continue from the returned value.
+YamlValue.get | Ищет непосредственное дочернее значение YAML по имени, возвращая `null` при отсутствии ключа. | Looks up a direct child by name in YAML, returning `null` when the key is absent.
+YamlValue.asString | Извлекает строковый скаляр YAML с проверкой его типа. | Checks and extracts a YAML string scalar.
+YamlValue.asInteger | Читает целочисленный скаляр YAML как знаковое число `i64`. | Reads a YAML integer scalar as signed `i64`.
+YamlValue.asFloatText | Сохраняет текстовую запись дробного числа YAML для дальнейшего разбора без округления в `float`. | Retrieves the YAML floating-point spelling for parsing without rounding to `float`.
+YamlValue.asFloat | Проверяет запись дробного числа YAML и переводит её в `float` для вычислений. | Checks the YAML floating-point spelling and converts it to `float` for calculations.
+YamlValue.asBoolean | Извлекает логический скаляр YAML, отклоняя строку с похожим текстом. | Reads a YAML boolean scalar, rejecting a similar-looking text value.
+defaultLimits | Создаёт стандартные ограничения размеров документа YAML и его вложенных значений. | Supplies initial bounds on a YAML document and its nested values.
+parseBounded | Разбирает текст YAML с заданными ограничениями на объём и глубину документа. | Parses YAML under explicit document size and depth limits.
+stringify | Сериализует структуру документа в текст поддерживаемого подмножества YAML. | Serializes the document tree in the supported YAML subset.
+[std/data/ini]
+IniDocument.find | Ищет секцию INI по имени с учётом регистра и возвращает `null` при отсутствии. | Looks up a case-sensitive INI section name and returns `null` on a miss.
+IniDocument.hasSection | Проверяет наличие именованной секции, в том числе пустой. | Tests whether a named section exists, including an empty one.
+IniDocument.get | Ищет строковое значение по имени секции и ключу за один вызов. | Looks up a string by section name and key in one call.
+IniDocument.globalEntries | Перечисляет пары ключей и значений, объявленные до первой секции. | Lists key and value pairs declared before the first section.
+IniSection.get | Ищет ключ внутри уже выбранной секции с учётом регистра. | Performs a case-sensitive key lookup within the selected section.
+defaultLimits | Создаёт исходные ограничения на объём INI, число секций и записей. | Supplies initial bounds on INI input size, sections and entries.
+parse | Читает INI с разделителями `=` и `:`. Повторные заголовки секций объединяются. | Reads INI with `=` or `:` separators. Repeated section headers are merged.
+parseBounded | Проверяет размер и структуру INI по переданным лимитам при разборе текста. | Checks INI size and structure against supplied limits during parsing.
+stringify | Собирает INI-текст из глобальных записей и именованных секций. | Renders global entries and named sections as INI text.
+[std/data/ini std/data/yaml]
+defaultOptions | Задаёт начальные лимиты и политику отказа при повторе ключа в {module}. | Supplies initial limits and rejects duplicate keys in {module} by default.
+parseWithOptions | Читает документ с заданными лимитами и политикой повторных ключей в {module}. | Parses a document with explicit limits and duplicate-key handling in {module}.
+
+[std/data/json5]
+defaultLimits | Возвращает ограничения размеров и вложенности для ввода JSON5. | Supplies input size and nesting bounds for JSON5.
+defaultOptions | Готовит параметры парсера JSON5 с отказом при NaN и бесконечности. | Prepares JSON5 parser settings that reject NaN and infinities by default.
+parseBytes | Декодирует UTF-8 и разбирает JSON5 со стандартными настройками в дерево `Json`. | Decodes UTF-8 and parses JSON5 into a `Json` tree with default settings.
+parseBytesWithOptions | Читает JSON5 из байтов с заданными ограничениями и политикой для неконечных чисел. | Reads JSON5 bytes with explicit bounds and non-finite number policy.
+parse | Разрешает комментарии, одинарные кавычки и завершающие запятые, возвращая обычное дерево `std/json`. | Accepts comments, single quotes and trailing commas, producing a regular `std/json` tree.
+parseBounded | Разбирает текст JSON5 с явными ограничениями на входные данные и структуру. | Parses JSON5 text under explicit input and structure limits.
+parseWithOptions | Разрешает выбрать политику обработки неконечных чисел. Замена их на `null` теряет исходное значение. | Selects how to handle non-finite numbers. Mapping them to `null` loses the original value.
+[std/data/jsonpath]
+defaultLimits | Задаёт начальные ограничения на выражение, обход дерева и число результатов JSONPath. | Supplies initial bounds for the JSONPath expression, traversal and result count.
+compile | Разбирает путь от корня `$` один раз для многократного применения к разным документам. | Parses a path from the `$` root once for reuse across documents.
+compileBounded | Подготавливает выражение JSONPath с ограничениями на его размер и сложность. | Prepares a JSONPath expression with explicit size and complexity limits.
+JsonPath.expression | Возвращает текст подготовленного пути для диагностики или ключа кэша. | Retrieves the compiled path's source for diagnostics or a cache key.
+evaluate | Применяет готовый путь к дереву JSON. Порядок совпадений сохраняется, повторные результаты возможны. | Evaluates a compiled path on a JSON tree, preserving order and possible duplicate matches.
+evaluateBounded | Вычисляет готовый запрос в пределах заданного бюджета обхода и выдачи. | Evaluates a compiled query under explicit traversal and output budgets.
+query | Выполняет разовый поиск по строке JSONPath и возвращает массив найденных значений. | Runs a one-off JSONPath expression and returns the matching values.
+queryBounded | Ограничивает и разбор выражения, и поиск значений для разового запроса. | Bounds both expression parsing and value selection for a one-off query.
+[std/data/xml]
+defaultLimits | Устанавливает начальные пределы объёма XML, глубины, числа узлов и атрибутов. | Supplies initial bounds on XML size, depth, nodes and attributes.
+defaultWriteOptions | Включает объявление XML и компактную запись. Отступы и окончание строки можно изменить. | Enables an XML declaration and compact output. Indentation and line endings are configurable.
+parseBytes | Читает XML из байтов UTF-8 с проверкой кодировки и ограничениями по умолчанию. | Reads UTF-8 XML bytes with encoding checks and default limits.
+parseBytesBounded | Читает XML из байтов с явным бюджетом на данные и дерево документа. | Parses XML bytes under an explicit input and document-tree budget.
+parse | Разбирает документ XML с одним корнем и пространствами имён. Объявления DTD отклоняются. | Parses a single-root XML document with namespaces. DTD declarations are rejected.
+parseBounded | Контролирует объём, глубину и число узлов при разборе текста XML. | Bounds size, depth and node count when parsing XML text.
+write | Формирует полный документ XML с заданными отступами, объявлением и ограничением выхода. | Renders a complete XML document with the chosen indentation, declaration and output limit.
+writeElement | Сериализует один элемент с потомками для встраивания в другой XML-документ. | Serializes an element and its descendants for inclusion in another XML document.
+element | Собирает именованный элемент из атрибутов и дочерних узлов с проверкой входных данных. | Constructs a named element from attributes and child nodes with input checks.
+attribute | Проверяет имя и значение, подготавливая атрибут для добавления к элементу. | Checks a name and value to prepare an attribute for an element.
+textNode | Создаёт текстовый узел, который при записи будет экранирован по правилам XML. | Creates a text node whose contents receive XML escaping during serialization.
+cdataNode | Помещает текст в узел CDATA для записи с сохранением символов разметки. | Wraps text as a CDATA node for output containing literal markup characters.
+commentNode | Формирует узел комментария для включения в список дочерних узлов. | Constructs a comment node to insert among an element's children.
+processingInstructionNode | Создаёт инструкцию обработки XML с отдельными целью и данными. | Constructs an XML processing instruction with separate target and data.
+document | Создаёт документ с переданным корневым элементом. | Builds a document around the supplied root element.
+XmlElement.appendChild | Добавляет подготовленный дочерний узел в конец содержимого элемента. | Appends a prepared node to the end of the element's content.
+XmlElement.appendText | Добавляет текст после существующих узлов, сохраняя порядок смешанного содержимого. | Appends text after existing nodes, preserving mixed content order.
+XmlElement.setAttribute | Заменяет одноимённый атрибут или добавляет его при отсутствии. | Replaces an attribute with the same name or adds a new one.
+XmlElement.findAttribute | Возвращает значение атрибута по точному имени либо `null`, если атрибут отсутствует. | Finds an attribute value by exact name, returning `null` if absent.
+XmlElement.childElements | Отбирает только непосредственные дочерние элементы, пропуская текст и комментарии. | Selects direct child elements, skipping text and comments.
+XmlDocument.findElement | Ищет элемент по URI пространства имён и локальному имени независимо от выбранного префикса. | Finds an element by namespace URI and local name regardless of its prefix.

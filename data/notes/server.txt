@@ -1,0 +1,240 @@
+
+[std/app]
+App.make | Создаёт именованное приложение в режиме `Production` с общей таблицей маршрутов. | Create a named application in `Production` mode with a shared route table.
+App.name | Возвращает заданное при создании имя приложения. | Read the name supplied when the application was created.
+Plugin.make | Создаёт именованный набор маршрутов и обработчиков для подключения к нескольким приложениям. | Build a named set of routes and hooks for use across applications.
+Plugin.name | Возвращает имя подключаемого набора маршрутов. | Get the registered plugin name.
+App.get Plugin.get | Регистрирует обработчик GET на указанном пути в {owner}. | Register a GET handler at the supplied path on {owner}.
+App.tryGet | Добавляет маршрут GET и сразу возвращает ошибку регистрации через `Result`. | Register a GET route with immediate failure reporting through `Result`.
+App.getJson | Регистрирует GET с проверкой входа и кодированием результата по схемам JSON. | Register a GET route with schema-based input decoding and JSON output.
+App.getJsonWith | Настраивает предел тела и параметры ответа типизированного JSON-маршрута GET. | Set body bounds and response options for a typed GET JSON route.
+App.getPath | Разбирает параметры пути GET в тип `Params` до входа в обработчик. | Decode GET path segments into `Params` before invoking the handler.
+App.getPathWith | Регистрирует GET с типизированными параметрами пути и явными настройками маршрута. | Register GET with typed path parameters and explicit route options.
+App.getQuery | Передаёт обработчику GET типизированные параметры запроса. | Give the GET handler typed query parameters.
+App.getPathQuery | Проверяет путь и параметры запроса GET, передавая их в этом порядке после контекста. | Decode the GET path and query in that order after the context.
+Client.get | Отправляет GET через выбранный транспорт клиента приложения и декодирует ответ. | Issue GET over the application client transport and decode the result.
+App.post Plugin.post | Регистрирует обработчик POST на указанном пути в {owner}. | Register a POST handler at the supplied path on {owner}.
+App.tryPost | Добавляет маршрут POST и сразу возвращает ошибку регистрации через `Result`. | Register a POST route with immediate failure reporting through `Result`.
+App.postJson | Регистрирует POST с проверкой входа и кодированием результата по схемам JSON. | Register a POST route with schema-based input decoding and JSON output.
+App.postJsonWith | Настраивает предел тела и параметры ответа типизированного JSON-маршрута POST. | Set body bounds and response options for a typed POST JSON route.
+App.postPath | Разбирает параметры пути POST в тип `Params` до входа в обработчик. | Decode POST path segments into `Params` before invoking the handler.
+App.postPathWith | Регистрирует POST с типизированными параметрами пути и явными настройками маршрута. | Register POST with typed path parameters and explicit route options.
+App.postQuery | Передаёт обработчику POST типизированные параметры запроса и разобранное тело JSON. | Give the POST handler typed query parameters followed by decoded JSON input.
+App.postPathQuery | Проверяет путь, параметры запроса и тело POST, передавая их в этом порядке после контекста. | Decode the POST path, query and body in that order after the context.
+Client.post | Отправляет POST через выбранный транспорт клиента приложения с типизированным телом и декодирует ответ. | Issue POST over the application client transport with typed input and decode the result.
+App.put Plugin.put | Регистрирует обработчик PUT на указанном пути в {owner}. | Register a PUT handler at the supplied path on {owner}.
+App.tryPut | Добавляет маршрут PUT и сразу возвращает ошибку регистрации через `Result`. | Register a PUT route with immediate failure reporting through `Result`.
+App.putJson | Регистрирует PUT с проверкой входа и кодированием результата по схемам JSON. | Register a PUT route with schema-based input decoding and JSON output.
+App.putJsonWith | Настраивает предел тела и параметры ответа типизированного JSON-маршрута PUT. | Set body bounds and response options for a typed PUT JSON route.
+App.putPath | Разбирает параметры пути PUT в тип `Params` до входа в обработчик. | Decode PUT path segments into `Params` before invoking the handler.
+App.putPathWith | Регистрирует PUT с типизированными параметрами пути и явными настройками маршрута. | Register PUT with typed path parameters and explicit route options.
+App.putQuery | Передаёт обработчику PUT типизированные параметры запроса и разобранное тело JSON. | Give the PUT handler typed query parameters followed by decoded JSON input.
+App.putPathQuery | Проверяет путь, параметры запроса и тело PUT, передавая их в этом порядке после контекста. | Decode the PUT path, query and body in that order after the context.
+Client.put | Отправляет PUT через выбранный транспорт клиента приложения с типизированным телом и декодирует ответ. | Issue PUT over the application client transport with typed input and decode the result.
+App.patch Plugin.patch | Регистрирует обработчик PATCH на указанном пути в {owner}. | Register a PATCH handler at the supplied path on {owner}.
+App.tryPatch | Добавляет маршрут PATCH и сразу возвращает ошибку регистрации через `Result`. | Register a PATCH route with immediate failure reporting through `Result`.
+App.patchJson | Регистрирует PATCH с проверкой входа и кодированием результата по схемам JSON. | Register a PATCH route with schema-based input decoding and JSON output.
+App.patchJsonWith | Настраивает предел тела и параметры ответа типизированного JSON-маршрута PATCH. | Set body bounds and response options for a typed PATCH JSON route.
+App.patchPath | Разбирает параметры пути PATCH в тип `Params` до входа в обработчик. | Decode PATCH path segments into `Params` before invoking the handler.
+App.patchPathWith | Регистрирует PATCH с типизированными параметрами пути и явными настройками маршрута. | Register PATCH with typed path parameters and explicit route options.
+App.patchQuery | Передаёт обработчику PATCH типизированные параметры запроса и разобранное тело JSON. | Give the PATCH handler typed query parameters followed by decoded JSON input.
+App.patchPathQuery | Проверяет путь, параметры запроса и тело PATCH, передавая их в этом порядке после контекста. | Decode the PATCH path, query and body in that order after the context.
+Client.patch | Отправляет PATCH через выбранный транспорт клиента приложения с типизированным телом и декодирует ответ. | Issue PATCH over the application client transport with typed input and decode the result.
+App.delete Plugin.delete | Регистрирует обработчик DELETE на указанном пути в {owner}. | Register a DELETE handler at the supplied path on {owner}.
+App.tryDelete | Добавляет маршрут DELETE и сразу возвращает ошибку регистрации через `Result`. | Register a DELETE route with immediate failure reporting through `Result`.
+App.deleteJson | Регистрирует DELETE с проверкой входа и кодированием результата по схемам JSON. | Register a DELETE route with schema-based input decoding and JSON output.
+App.deleteJsonWith | Настраивает предел тела и параметры ответа типизированного JSON-маршрута DELETE. | Set body bounds and response options for a typed DELETE JSON route.
+App.deletePath | Разбирает параметры пути DELETE в тип `Params` до входа в обработчик. | Decode DELETE path segments into `Params` before invoking the handler.
+App.deletePathWith | Регистрирует DELETE с типизированными параметрами пути и явными настройками маршрута. | Register DELETE with typed path parameters and explicit route options.
+App.deleteQuery | Передаёт обработчику DELETE типизированные параметры запроса и разобранное тело JSON. | Give the DELETE handler typed query parameters followed by decoded JSON input.
+App.deletePathQuery | Проверяет путь, параметры запроса и тело DELETE, передавая их в этом порядке после контекста. | Decode the DELETE path, query and body in that order after the context.
+Client.delete | Отправляет DELETE через выбранный транспорт клиента приложения и декодирует ответ. | Issue DELETE over the application client transport and decode the result.
+App.onRequest Plugin.onRequest | Добавляет входной обработчик {owner}. Верните ответ для досрочного завершения или `Ok(null)` для продолжения. | Add a request hook on {owner}. Return a response to finish early or `Ok(null)` to continue.
+App.onBeforeHandle Plugin.onBeforeHandle | Запускает проверку перед обработчиком совпавшего маршрута. | Run a check before the matched route handler.
+App.onAfterHandle Plugin.onAfterHandle | Позволяет заменить или дополнить успешный ответ обработчика маршрута. | Inspect and transform the successful route response.
+App.onError Plugin.onError | Добавляет преобразование ошибки HTTP в ответ приложения. | Register a hook to turn an HTTP error into an application response.
+App.group Plugin.group | Собирает маршруты {owner} под общим префиксом пути. | Group routes on {owner} under a shared path prefix.
+App.use Plugin.use | Подключает маршруты и обработчики переданного плагина к {owner}. | Mount the supplied plugin's routes and hooks on {owner}.
+App.instrument Plugin.instrument | Оборачивает обработку запроса перехватчиком, включая ранние ответы и ошибки. | Wrap request dispatch in an interceptor covering early responses and errors.
+App.stream Plugin.stream | Объявляет потоковый маршрут GET для обслуживания через потоковый интерфейс. | Register a GET route that produces a streaming response.
+App.fallback | Выбирает обработчик запроса, для которого не нашлось маршрута. | Set a fallback handler when no route matches.
+App.tryStream | Регистрирует потоковый GET-маршрут и сразу сообщает об ошибке. | Add a streaming GET route and report registration failure immediately.
+App.compile | Проверяет накопленные маршруты и кэширует готовый роутер или возвращает собранные ошибки. | Check registered routes and cache a compiled router or return the collected errors.
+App.dispatch | Обрабатывает запрос целиком в текущем процессе без открытия порта. | Dispatch a request in process and return its complete response without binding a port.
+App.dispatchStream | Выбирает обработчик запроса и возвращает потоковый ответ для поэтапного чтения. | Dispatch a request and obtain a streaming response for incremental consumption.
+App.listen | Привязывает сервер к адресу и обслуживает запросы до остановки, возвращая статистику. | Bind an address and serve requests until shutdown, returning server statistics.
+App.listenWith | Запускает сервер на адресе с явными параметрами приёма подключений. | Listen on an address with explicit connection handling options.
+App.listenOn | Использует уже привязанный слушающий TCP-сокет для запуска серверного цикла. | Run the server loop on a pre-bound TCP listener.
+App.listenWithShutdown | Запускает сервер с управляемой остановкой и возвращает отчёт о завершении запросов. | Serve an address with graceful shutdown settings and return a drain report.
+App.listenOnWithShutdown | Управляет завершением запросов на заранее созданном слушающем сокете. | Serve a pre-bound listener with a tracked graceful shutdown.
+App.localPort | Читает порт действующего сервера или 0 при отсутствии слушающего сокета. | Get the active listener port or zero when no listener is attached.
+App.shutdown | Останавливает приём подключений. Вариант со сроком ограничивает ожидание запросов в миллисекундах. | Stop accepting connections. The deadline overload bounds draining in milliseconds.
+App.drainStatus | Возвращает снимок состояния завершения активных запросов. | Take a snapshot of graceful shutdown progress.
+App.draining | Проверяет, находится ли сервер в режиме ожидания завершения запросов. | Check whether the server is draining active requests.
+App.inFlight | Возвращает текущее число учитываемых незавершённых запросов. | Get the number of tracked requests still in progress.
+App.serve | Возвращает задачу обслуживания TCP-сокета на переданном цикле ввода-вывода. | Return a serving future driven by the caller's listener and I/O loop.
+App.serveStream | Обслуживает запрос с потоковым ответом через слушающий сокет и цикл ввода-вывода. | Serve a streaming response through a listener and the supplied I/O loop.
+App.listenConcurrent | Запускает конкурентную обработку подключений по адресу с заданными ограничениями. | Bind and serve concurrent connections under the supplied bounds.
+App.listenOnConcurrent | Обслуживает несколько подключений на готовом слушающем сокете. | Serve concurrent connections on a pre-bound listener.
+App.serveConcurrent | Создаёт задачу конкурентного сервера для внешнего цикла ввода-вывода. | Create a concurrent server future for an externally driven I/O loop.
+App.listenWebSocket | Обслуживает обычные маршруты и путь перехода на WebSocket с переданным контекстом TLS. | Serve normal HTTP routes and a WebSocket upgrade path using the supplied TLS context.
+App.serveWebSocketOn | Подключает маршрут WebSocket к внешнему TLS-сокету и циклу ввода-вывода. | Serve a WebSocket upgrade path on an external TLS listener and I/O loop.
+App.environment | Показывает текущий режим окружения сервера. | Read the application's current environment.
+App.setEnvironment | Меняет режим окружения и сбрасывает готовый роутер, сохраняя объявления маршрутов. | Change environment and invalidate the compiled router while retaining route declarations.
+App.docs | Регистрирует страницы справочника и описание API на основе объявленных маршрутов. | Expose documentation pages and an API description built from registered routes.
+App.playground | Подключает интерактивную страницу выполнения запросов с выбранными ограничениями доступа. | Add an interactive request page with explicit access controls.
+App.routeJson | Подключает JSON-обработчик к именованной записи из спецификации `routes`. | Bind a JSON handler to a named entry in a `routes` specification.
+App.routePath | Выбирает метод и путь из `routes` и типизирует параметры пути обработчика. | Read method and path from `routes` and bind typed path parameters.
+App.resource | Создаёт стандартные маршруты списка, чтения, добавления, правки и удаления через `CrudOps`. | Map list, read, create, update and delete routes to `CrudOps`.
+App.resourceWith | Регистрирует операции CRUD и задаёт предел тела запроса для ресурса. | Expose CRUD operations with an explicit resource request body limit.
+App.typedRouteInfo | Находит типы входа, ответа и статус успеха типизированного маршрута по методу и пути. | Look up request and response types and the success status by method and route path.
+App.client | Создаёт типизированный клиент с локальной диспетчеризацией без сетевого соединения. | Create a typed in-process client that dispatches without a network connection.
+App.clientWith | Настраивает транспорт клиента, ограничения, заголовки и таймауты. | Configure client transport, limits, headers and timeouts.
+App.httpClient | Создаёт сетевой HTTP-клиент для `baseUrl` из настроек клиента. | Create an HTTP transport client using the configured `baseUrl`.
+Client.baseUrl | Возвращает базовый URL, выбранный при создании клиента. | Read the effective base URL chosen during client creation.
+Client.transport | Показывает, работает ли клиент внутри процесса или через HTTP. | Inspect whether the client uses in-process dispatch or HTTP.
+
+[std/app]
+Context.method | Заимствует метод входящего HTTP-запроса без копии строки. | Borrow the incoming HTTP method without copying it.
+Context.target | Читает исходную цель запроса, включая строку параметров. | Borrow the original request target including its query string.
+Context.version | Возвращает ссылку на версию HTTP входящего запроса. | Borrow the incoming request's HTTP version.
+Context.headers | Даёт доступ ко всем заголовкам запроса в исходном порядке. | Borrow all request headers in their received order.
+Context.body | Заимствует исходные байты тела без преобразования в строку. | Borrow the request body bytes without decoding text.
+Context.bodyLength | Возвращает фактический размер прочитанного тела в байтах. | Get the byte count of the received request body.
+Context.header | Читает первый заголовок с указанным именем без учёта регистра. | Return the first request header matching a case-insensitive name.
+Context.param | Читает параметр из шаблона пути, например `id` из `/notes/{id}`. | Read a route parameter such as `id` in `/notes/{id}`.
+Context.queryParam Context.queryValue | Ищет значение по имени в параметрах URL или возвращает `null`. | Look up a URL query parameter by name or return `null`.
+Context.bodyText | Декодирует тело как UTF-8. Некорректные байты дают ошибку HTTP 400. | Decode the body as UTF-8. Invalid bytes produce an HTTP 400 error.
+Context.bodyJson | Разбирает тело запроса как динамическое значение JSON. | Parse the request body into a dynamic JSON value.
+Context.paramInt | Требует целочисленный параметр пути и возвращает ошибку HTTP при неверном значении. | Require an integer path parameter or return an HTTP error.
+Context.queryInt | Извлекает обязательное целое число из строки запроса. | Read a required integer from the query string.
+Context.paramUuid | Проверяет и разбирает каноническую запись UUID из параметра пути. | Validate and parse a canonical UUID route parameter.
+HttpError.make | Создаёт ошибку ответа с HTTP-статусом, машинным кодом и сообщением. | Build a response error with HTTP status, machine code and message.
+HttpError.withDetails | Добавляет структурированные детали JSON и возвращает обновлённую ошибку. | Attach structured JSON details and return the updated error.
+HttpError.badRequest | Описывает ошибку входных данных со статусом HTTP 400. | Describe invalid input with HTTP status 400.
+HttpError.notFound | Создаёт ответ об отсутствии ресурса с кодом `NotFound` и статусом 404. | Describe a missing resource with code `NotFound` and status 404.
+HttpError.internal | Создаёт стандартную ошибку 500 с общим сообщением для клиента. | Create a standard 500 error with a generic client-facing message.
+AppError.message | Преобразует ошибку приложения в диагностический текст для вызывающего кода. | Format an application failure for caller diagnostics.
+Response.make Response.empty | Создаёт ответ с указанным статусом, пустыми заголовками и телом. | Build a response with the given status, no headers and an empty body.
+Response.text | Кодирует обычный текст в UTF-8 и задаёт тип `text/plain`. | Encode plain text as UTF-8 and set `text/plain`.
+Response.html | Создаёт ответ `text/html` из подготовленной разметки UTF-8. | Return prepared UTF-8 markup with the `text/html` content type.
+Response.json | Сериализует значение `Json` и оформляет его как ответ HTTP 200. | Serialize a `Json` value as an HTTP 200 JSON response.
+Response.jsonText | Проверяет синтаксис готового текста JSON и отправляет исходное представление. | Validate existing JSON text and use its original representation in the response.
+Response.bytes | Собирает HTTP-ответ из бинарного тела без преобразования в текст. | Build an HTTP response from a binary body without text conversion.
+Response.withHeader | Возвращает перемещённый ответ с добавленным или заменённым заголовком. | Consume and return the response after adding or replacing a header.
+Response.setHeader | Меняет первый одноимённый заголовок без учёта регистра либо добавляет новый на месте. | Update the first case-insensitive header match in place or append a new header.
+Response.withStatus | Заменяет статус, сохраняя тело и заголовки перемещённого ответа. | Replace the status while retaining the moved response body and headers.
+[std/app_docs]
+DocsTheme.default | Возвращает исходное оформление страницы документации приложения. | Get the default theme for the application's documentation page.
+buildDocs | Собирает комплект документации по сведениям о маршрутах и параметрам страницы. | Build documentation assets from route facts and page options.
+buildApiDocument | Формирует документ OpenAPI по маршрутам, моделям, серверам и описаниям операций. | Construct an OpenAPI document from routes, models, servers and operation metadata.
+validateDocsOptions | Проверяет настройки и адреса публикации документации приложения. | Validate settings and paths for serving application documentation.
+escapeHtml | Экранирует пользовательский текст для включения в содержимое HTML. | Escape plain text for inclusion in HTML content.
+escapeAttribute | Экранирует строку для значения атрибута HTML. | Escape a string for an HTML attribute value.
+validateFeaturePath | Проверяет путь служебной страницы и включает название функции в сообщение об ошибке. | Validate a feature page path using the supplied label in diagnostics.
+[std/app_docs_assets]
+designCss | Собирает базовые стили служебных страниц с заданными цветами, скруглением и масштабом текста. | Build shared page CSS with configurable colors, radius and font scale.
+docsPageCss | Возвращает стили интерфейса справочника маршрутов. | Get the CSS for the route documentation page.
+docsPageJs | Возвращает клиентский сценарий интерактивной страницы документации. | Get the browser script for interactive documentation.
+playgroundPageCss | Возвращает стили встроенного редактора запросов. | Get the CSS for the embedded request playground.
+playgroundPageJs | Возвращает код браузера для отправки запросов из редактора. | Get the browser script for submitting playground requests.
+[std/app_playground]
+isSensitiveHeader | Определяет, какие заголовки исключать из ссылок и экспортируемой истории запросов. | Identify sensitive headers to omit from shared links and history exports.
+validatePlaygroundOptions | Проверяет доступность редактора и его ограничения для выбранного окружения. | Check playground availability and bounds in the selected environment.
+parsePlaygroundCall | Разбирает локальный запрос редактора, проверяя путь, метод, число заголовков и размер тела. | Decode a local playground call with path, method, header count and body size checks.
+matchesRoute | Проверяет соответствие метода и пути опубликованным маршрутам приложения. | Match a method and path against recorded application routes.
+encodePlaygroundResponse | Собирает результат вызова для редактора со статусом, временем, заголовками и ограниченным телом. | Encode status, timing, headers and a bounded response body for the playground.
+tokenMatches | Сверяет переданный токен доступа к редактору с ожидаемым значением. | Compare a supplied playground access token with the configured value.
+buildPlaygroundPage | Генерирует HTML редактора по маршрутам с учётом окружения и удалённого доступа. | Generate playground HTML from routes, environment and remote access settings.
+[std/app_typed]
+schemaModels | Выводит модели OpenAPI из схемы входного типа и имени компонента. | Derive OpenAPI models from an input schema and component name.
+schemaIsNull | Проверяет, допускает ли маршрут форму входа `null` для отсутствующего тела. | Test for a `null` input schema used by routes without a body.
+decodeQuery | Разбирает параметры строки запроса в типизированную запись с проверкой схемы. | Decode query parameters into a schema-checked record.
+decodeParams | Приводит значения шаблона пути к типу параметров обработчика. | Convert captured path values into the handler's parameter type.
+queryParameters | Описывает скалярные поля типизированного запроса как параметры OpenAPI. | Describe scalar query fields as OpenAPI parameters.
+pathParameters | Формирует параметры OpenAPI из схемы и шаблона пути. | Build OpenAPI path parameters from a schema and route template.
+[std/http1_request]
+RequestLimits.defaults | Задаёт начальные ограничения для разбора HTTP-запросов. | Get the default bounds for parsing HTTP requests.
+RequestParser.make | Создаёт пошаговый парсер HTTP/1 с явными лимитами. | Create an incremental HTTP/1 request parser with explicit limits.
+RequestParser.default | Создаёт парсер запросов со штатными ограничениями. | Start a request parser with default limits.
+RequestParser.feed | Добавляет очередную порцию байтов HTTP к буферу разбора. | Append another chunk of HTTP input to the parse buffer.
+RequestParser.next | Забирает готовый запрос или возвращает `null` при неполном вводе. Следующий запрос остаётся в буфере. | Take one complete request or get `null` for partial input. Keep pipelined bytes for later.
+RequestParser.finish | Проверяет завершённость входных данных при закрытии соединения. | Check for incomplete HTTP input when the connection ends.
+[std/openapi]
+generateOpenApiProfile | Генерирует описание API с выбранным профилем, схемами и требованиями авторизации. | Generate the API definition for a profile with security schemes and requirements.
+
+[std/server]
+CrudListPolicy.make | Проверяет перечень разрешённых фильтров и полей сортировки списка ресурсов. | Validate the allowed filters and sort fields for a resource collection.
+parsePageQuery | Разбирает `limit` и `offset` из цели запроса для получения страницы списка. | Parse `limit` and `offset` from a request target for list pagination.
+decodeJsonBody | Ограничивает размер тела и декодирует JSON в тип `T` с ошибкой схемы при несоответствии. | Bound the body size and decode JSON as `T`, reporting schema mismatches.
+bodyLimitMiddleware | Создаёт обработчик, который отклоняет запросы с телом сверх заданного числа байтов. | Build middleware to reject request bodies above the byte limit.
+jsonSyntaxMiddleware | Проверяет размер и синтаксис JSON до выполнения маршрута. | Check JSON size and syntax before invoking the route.
+typedJsonMiddleware | Проверяет тело по схеме `T` для заданного пути и ограничивает объём данных. | Check bodies against schema `T` for a given path under a byte limit.
+Router.make | Создаёт пустую таблицу HTTP-маршрутов и обработчиков запросов. | Create an empty HTTP route and middleware table.
+Router.use | Добавляет общий синхронный обработчик в цепочку запросов. | Add synchronous middleware to the request pipeline.
+Router.add | Связывает метод и путь с обработчиком готового ответа HTTP. | Map a method and path to a complete HTTP response handler.
+Router.addStream | Объявляет маршрут, тело ответа которого производится по частям. | Register a route producing the response body in chunks.
+Router.dispatch | Сопоставляет запрос с таблицей маршрутов и возвращает готовый ответ в памяти. | Match an in-memory request against the routes and return a complete response.
+Router.dispatchStream | Направляет запрос в обработчик потокового ответа. | Dispatch a request to a streaming response handler.
+Router.serveOne | Обслуживает один запрос через TCP и возвращает обработанный запрос. | Serve one TCP request and return the handled request.
+Router.serveOneStream | Обрабатывает один запрос TCP с постепенной передачей тела ответа. | Serve one request over TCP while streaming the response body.
+CrudResource.make | Объединяет путь, схемы, ограничение тела и операции ресурса для маршрутизации CRUD. | Combine path, models, body limit and operations into a routable CRUD resource.
+CrudResource.makeWithAuthorization | Добавляет правила авторизации при создании ресурса CRUD. | Build a CRUD resource with an explicit authorization policy.
+CrudResource.handle | Выбирает операцию ресурса по запросу и формирует ответ HTTP. | Select the resource operation for a request and produce its HTTP response.
+Router.mountCrud | Подключает стандартные маршруты ресурса к роутеру. | Mount the resource's standard CRUD endpoints.
+Router.mountCrudWithList | Подключает CRUD со своим обработчиком списка, фильтрацией и сортировкой. | Mount CRUD with a custom list handler and filter and sort policy.
+Router.mountCrudWithCursor | Подключает CRUD с постраничной выдачей списка по курсору. | Mount CRUD with cursor-based collection pagination.
+CrudResource.openApiDocument | Строит модель OpenAPI для операций одного ресурса. | Build an OpenAPI description for a single resource's operations.
+Router.openApiDocument | Собирает описание OpenAPI для зарегистрированных маршрутов. | Assemble the OpenAPI description of registered routes.
+Router.openApiJson | Формирует JSON OpenAPI из таблицы маршрутов, заголовка и версии API. | Render the router's OpenAPI JSON with the supplied API title and version.
+generateOpenApi | Сериализует документ OpenAPI после проверки его содержимого. | Validate and serialize an OpenAPI document.
+Router.addAsync | Регистрирует маршрут, обработчик которого возвращает задачу ответа. | Register a route whose handler returns a response future.
+Router.dispatchAsync | Возвращает задачу обработки HTTP-запроса с асинхронными обработчиками. | Dispatch an HTTP request through async handlers and return the response future.
+Router.serveOneAsync | Принимает один запрос через цикл ввода-вывода и ожидает асинхронный ответ. | Accept one request on the I/O loop and await an asynchronous response.
+Router.serveKeepAliveAsync | Обслуживает до `maxRequests` запросов одного соединения асинхронно. | Serve up to `maxRequests` on one persistent connection asynchronously.
+Router.addIntRoute | Подключает шаблон пути с целочисленным параметром обработчика. | Register a path template with an integer parameter for the handler.
+Router.mountHealth | Добавляет раздельные маршруты работоспособности и готовности сервиса. | Mount separate service liveness and readiness endpoints.
+Router.useAsync | Добавляет асинхронный этап обработки запроса. | Add asynchronous middleware to the request pipeline.
+Router.mountScopedCrud | Подключает CRUD с выбором области операций для каждого запроса. | Mount CRUD with per-request resolution of the operation scope.
+Router.mountScopedCrudWithList | Сочетает выбор области запроса и пользовательскую выдачу списка CRUD. | Combine scoped CRUD operations with a custom list handler.
+Router.mountScopedCrudWithCursor | Ограничивает операции областью запроса и выдаёт список по курсору. | Scope operations per request and paginate the collection by cursor.
+Router.addTypedJson | Проверяет JSON тела и передаёт типизированный вход обработчику с явным кодировщиком результата. | Route schema-checked JSON input to a typed handler and an explicit response encoder.
+Router.addTypedQuery | Декодирует объявленные параметры URL и кодирует ответ типизированного обработчика. | Decode declared query fields and encode the result of a typed handler.
+Router.setObserver | Назначает наблюдателя за результатом и временем обработки маршрутов. | Set an observer for route outcomes and dispatch timing.
+Router.serve | Запускает цикл обслуживания маршрутов на переданном TCP-сокете. | Run the router's serving loop on the supplied TCP listener.
+Router.serveConnections | Ограничивает цикл сервера заданным числом подключений и возвращает статистику. | Serve up to a specified connection count and return statistics.
+generateOpenApiVersion | Сериализует описание API с выбранной версией формата OpenAPI. | Render an API document using the selected OpenAPI format version.
+[std/tcp_server.macos std/tcp_server.windows std/tcp_server.linux]
+TcpListener.bindIpv4 | Привязывает TCP-сервер к адресу IPv4. При порте 0 запросите выбранный номер через `localPort`. | Bind a TCP listener to IPv4. With port zero, read the assigned port via `localPort`.
+TcpListener.localPort | Возвращает номер порта, назначенный слушающему сокету. | Get the port assigned to the listening socket.
+TcpListener.close | Пробует освободить слушающий сокет, когда он не занят обслуживанием запроса. | Try to release the listening socket when it is idle.
+TcpListener.shutdown | Запрашивает остановку приёма подключений и сообщает, удалось ли её начать. | Request an end to connection acceptance and report whether shutdown started.
+TcpListener.serveOneWith | Принимает один HTTP-запрос и передаёт его обработчику ответа. | Accept a single HTTP request and call the supplied response handler.
+TcpListener.serveOneStreamWith | Отдаёт потоковый ответ на один входящий HTTP-запрос. | Serve a streaming response to one incoming HTTP request.
+TcpListener.serveKeepAliveWith | Обрабатывает несколько запросов одного соединения до лимита или закрытия. | Handle requests on one connection until the limit or connection close.
+TcpListener.serveWith | Обслуживает входящие соединения и накапливает статистику HTTP. | Serve incoming connections and collect HTTP statistics.
+TcpListener.serveConnectionsWith | Обрабатывает пакет подключений с заданным пределом их числа. | Serve a batch of connections bounded by a connection limit.
+TcpListener.serveConnectionsKeepAliveWith | Ограничивает и число подключений, и количество запросов внутри соединения. | Bound the number of connections and the requests per persistent connection.
+TcpListener.acceptTlsByteStream | Принимает TLS-соединение с заданным контекстом и возвращает управляемый поток до срока. | Accept a TLS connection with a supplied context as an owned byte stream by a deadline.
+TcpListener.serveConcurrentWith | Обслуживает HTTP-подключения конкурентно с заданными ограничениями ресурсов. | Serve concurrent HTTP connections under explicit resource limits.
+TcpListener.acceptByteStream | Ожидает входящее соединение и передаёт вызывающему коду владение потоком. | Await an incoming connection and transfer ownership of its byte stream.
+[std/tcp_server.linux std/tcp_server.windows]
+TcpListener.bindTlsIpv4 | Создаёт слушающий сокет IPv4 и контекст TLS из файлов сертификата и ключа. | Bind an IPv4 listener with a TLS context built from certificate and key files.
+[std/tcp_server.macos std/tcp_server.windows]
+TcpListener.serveOne | Отвечает на один запрос переданными статусом и телом. | Answer one request with a supplied status and body.
+[std/tcp_server.macos]
+TcpListener.serveH2OneWith | Обслуживает один запрос HTTP/2 с заданными протокольными лимитами. | Handle one HTTP/2 request under explicit protocol limits.
+TcpListener.serveH2StreamWith | Открывает потоковый ответ HTTP/2 с заданными заголовками и производителем данных. | Open an HTTP/2 response stream with supplied headers and a data producer.
+TcpListener.serveH2ClientStreamWith | Передаёт обработчику заголовки и поток входящих данных клиента HTTP/2. | Pass HTTP/2 request headers and a client data stream to the handler.
+TcpListener.serveOneAsyncWith | Ожидает результат асинхронного обработчика одного HTTP-запроса. | Await an asynchronous handler for one HTTP request.
+TcpListener.serveH2BidiWith | Запускает обмен HTTP/2 с независимыми входящим и исходящим потоками. | Run an HTTP/2 exchange with independent request and response directions.
+TcpListener.serveKeepAliveAsyncWith | Обрабатывает запросы постоянного соединения асинхронной функцией до заданного предела. | Run an async handler for requests on a persistent connection up to a limit.
+H2BidiStream.nextRequestData H2RequestDataStream.nextData | Ожидает следующую порцию тела запроса HTTP/2 либо конец данных. | Await the next HTTP/2 request body chunk or end of input.
+H2BidiStream.acknowledgeRequestData H2RequestDataStream.acknowledge | Подтверждает обработку порции по её токену для управления окном приёма. | Acknowledge a consumed chunk by token to advance receive flow control.
+H2BidiStream.startResponse | Начинает ответ HTTP/2 со статуса, типа содержимого и заголовков. | Start the HTTP/2 response with status, content type and headers.
+H2BidiStream.sendResponseData H2ResponseStream.sendData | Передаёт очередную порцию тела ответа HTTP/2 с учётом состояния потока. | Send the next response chunk according to HTTP/2 stream state.
+H2BidiStream.finishResponse H2ResponseStream.finish | Завершает ответ и отправляет завершающие заголовки HTTP/2. | Finish the response with HTTP/2 trailers.
+H2BidiStream.isRequestHalfClosed H2RequestDataStream.isHalfClosed | Проверяет, завершил ли клиент отправку тела запроса. | Check whether the peer has finished sending the request body.
+H2BidiStream.isCancelled H2ResponseStream.isCancelled | Проверяет отмену потока перед подготовкой следующих данных. | Check for cancellation before producing more stream data.
+H2ResponseStream.awaitPeerCancellation | Возвращает задачу ожидания отмены потока со стороны клиента. | Wait asynchronously for the client to cancel its stream.
+H2ResponseStream.pauseProducer | Приостанавливает выдачу данных на указанное число миллисекунд. | Pause data production for a millisecond interval.

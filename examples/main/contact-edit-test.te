@@ -1,0 +1,46 @@
+import {
+    contactsSession, ContactRecord, ContactsBackend, ContactsSession, DataError, DataPermission
+} from "std/system/contacts";
+import { clone, share, write } from "std/memory";
+import { expect } from "std/testing";
+
+fn rename(
+    session: &ContactsSession,
+    backend: &ContactsBackend,
+    contact: &ContactRecord,
+    givenName: string
+): Result<ContactRecord, DataError> {
+    let draft = clone(contact);
+    draft.givenName = givenName;
+    return session.save(backend, draft);
+}
+
+test "editing a copy keeps the original available on conflict" {
+    const original = new ContactRecord {
+        id: "42", revision: u64(7), givenName: "Ada Marie", familyName: "Lee",
+        organization: "Studio", phones: ["+1 555 0100"], emails: ["user@example.org"]
+    };
+    const revision = share(clone(original.revision));
+    const book = new ContactsBackend {
+        list: limit => Ok([]),
+        save: record => write(revision, current => {
+            if record.revision != current { return Err("conflict"); }
+            current += u64(1);
+            let saved = clone(record);
+            saved.revision = current;
+            return Ok(saved);
+        }),
+        remove: id => Err("unavailable")
+    };
+    let session = contactsSession(DataPermission.Authorized);
+    const saved = match rename(&session, &book, &original, "Mira") {
+        Ok(value) => value,
+        Err(error) => { panic(error.message); }
+    };
+    expect(original.givenName).toBe("Ada Marie");
+    expect(saved.phones[0]).toBe("+1 555 0100");
+    expect(saved.revision).toBe(u64(8));
+    expect(rename(&session, &book, &original, "Mia")).toBeErr();
+    expect(saved.givenName).toBe("Mira");
+    session.close();
+}

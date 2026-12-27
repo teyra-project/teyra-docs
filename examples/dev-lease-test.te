@@ -1,0 +1,19 @@
+import { HmrLimits, makeHost } from "std/dev/hmr";
+import { expect } from "std/testing";
+
+test "a callback may still need the previous generation" {
+    const host = makeHost(new HmrLimits {
+        maxGenerations: 2, maxCallbacks: 2, maxServices: 1, maxTasks: 2
+    })?;
+    const old = host.add(1, [])?;
+    host.activate(old)?;
+    const ticket = old.lease()?;
+
+    const next = host.add(2, [])?;
+    host.activate(next)?;
+    expect(host.activeId()).toBe(u64(2));
+    expect(host.retire(old)).toBeErr();
+    expect(ticket.release()?).toBeTrue();
+    host.retire(old)?;
+    host.shutdown()?;
+}

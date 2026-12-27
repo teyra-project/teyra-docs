@@ -1,0 +1,46 @@
+import { createScope, scoped } from "std/reactivity";
+import { route, router } from "std/router";
+import { expect } from "std/testing";
+import { Node, Text } from "std/ui";
+import { RouterProvider, routeView, routesView } from "std/ui/router";
+
+const catalog = route("/books");
+const details = route("/books/:id");
+const library = router({ routes: [catalog, details] });
+
+fn Catalog(): Node => <Text value="Catalog" />;
+fn Book(): Node => <Text value={details.params.value.get("id") ?? "No ID"} />;
+fn Welcome(): Node => <Text value="Welcome" />;
+
+const Pages = routesView({
+    routes: [
+        routeView({ route: catalog, view: Catalog }),
+        routeView({ route: details, view: Book })
+    ],
+    otherwise: Welcome
+});
+
+fn label(node: &Node): string => match &node {
+    Node.Text(text) => text.value,
+    Node.Column(column) => column.children.length == 0 ? "" : label(column.children[0]),
+    _ => ""
+};
+
+fn visible(): string => RouterProvider(library, () => label(<Pages />));
+
+test "two windows navigate independently" {
+    const left = createScope();
+    const right = createScope();
+    defer {
+        const _ = left.dispose();
+        const _ = right.dispose();
+    }
+
+    expect(scoped(left, visible)).toBe("Welcome");
+    expect(await scoped(left, () => catalog.open(library))).toBeOk();
+    expect(await scoped(left, () => library.navigate("/books/42"))).toBeOk();
+    expect(scoped(left, visible)).toBe("42");
+    expect(scoped(right, visible)).toBe("Welcome");
+    expect(await scoped(left, () => library.back())).toBeOk();
+    expect(scoped(left, visible)).toBe("Catalog");
+}

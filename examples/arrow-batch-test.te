@@ -1,0 +1,39 @@
+import {
+    ArrowArrayBuilder,
+    ArrowError,
+    ArrowField,
+    ArrowSchema,
+    ArrowType,
+    batchFromJson,
+    batchToJson,
+    recordBatch,
+    sliceArray
+} from "std/data/arrow";
+import { expect, fail } from "std/testing";
+
+fn readings(): Result<null, ArrowError> {
+    let column = ArrowArrayBuilder.make(ArrowType.Int16)?;
+    column.appendInt(i64(18))?;
+    column.appendNull()?;
+    column.appendInt(i64(23))?;
+    const range = sliceArray(column.build(), 1, 2)?;
+    expect(range.isNull(0)?).toBeTrue();
+    expect(range.intAt(1)?).toBe(i64(23));
+
+    const schema = new ArrowSchema {
+        fields: [new ArrowField { name: "temperature", dataType: ArrowType.Int16 }]
+    };
+    const batch = recordBatch(schema, [range])?;
+    const metadata = batchFromJson(batchToJson(batch)?)?;
+    expect(metadata.rowCount).toBe(2);
+    expect(metadata.columns[0].nullCount).toBe(1);
+    expect(metadata.schema.sameAs(schema)).toBeTrue();
+    return Ok(null);
+}
+
+test "a slice counts its own nulls and describes its layout" {
+    match readings() {
+        Ok(_) => {},
+        Err(error) => { fail(error.message); }
+    }
+}

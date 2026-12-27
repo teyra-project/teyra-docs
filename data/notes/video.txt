@@ -1,0 +1,210 @@
+
+[std/media/camera]
+Camera.open | Открывает камеру с выбранной стороны и связывает сеанс со Scope. Хост может запросить разрешение. | Open the chosen camera facing and tie the session to a scope. The host may request permission.
+Camera.connect | Открывает сеанс через заданный мост, например через тестовый источник без обращения к устройству. | Open a session with an injected bridge, useful for testing without device access.
+Camera.identity | Возвращает идентификатор сеанса для привязки видоискателя к открытой камере. | Get the session ID that binds a preview to the open camera.
+Camera.isClosed | Показывает, был ли закрыт общий сеанс вручную или при завершении его области. | Check whether the shared session was closed explicitly or by its owning scope.
+Camera.switchCamera | Запрашивает смену камеры в текущем сеансе. Дождитесь ответа хоста перед следующим действием. | Ask the host to switch cameras within this session and await the reply before proceeding.
+Camera.capturePhoto | Снимает одно фото до 64 МиБ. После чтения или копирования снимка освободите временный выбор через `cleanup`. | Capture one photo up to 64 MiB. Call `cleanup` on the temporary selection after reading or copying it.
+Camera.positionPreview | Передаёт хосту прямоугольник видоискателя и масштаб при изменении раскладки. | Send the preview rectangle and display scale to the host after a layout change.
+Camera.close | Помечает все копии сеанса закрытыми и один раз отправляет команду освобождения камеры. | Mark all copies closed and send the camera release command once.
+[std/media/capture_types]
+validateMediaSource | Проверяет пространство имён дорожки и положительное поколение источника перед передачей кадра. | Check a track namespace and positive source generation before handing off a frame.
+validatePcmCaptureChunk | Проверяет стерео S16LE 48 кГц и возвращает число полных кадров по четыре байта. | Validate 48 kHz stereo S16LE and return the count of complete four-byte frames.
+validateRgbaCaptureFrame | Сверяет размеры с бюджетом пикселей, длину RGBA с площадью и время наблюдения с нулём. | Check pixel budget, tightly packed RGBA length and nonnegative observation time.
+validateAudioPlaybackCursor | Проверяет, что сумма потреблённых и отброшенных кадров не превышает число переданных в очередь. | Ensure consumed and discarded frames together stay within the submitted frame count.
+[std/media/container/iso_bmff]
+mp4Word | Читает четыре байта как беззнаковое число от старшего к младшему. До вызова проверьте доступность всех четырёх байтов. | Read an unsigned big-endian four-byte word. Check that all four bytes exist before calling.
+mp4Name | Сравнивает четыре байта по смещению с именем блока, включая пробелы. При выходе за диапазон возвращает `false`. | Match a four-byte box type at an offset, preserving spaces. Out-of-range offsets return `false`.
+readMediaBox | Разбирает границы одного блока в диапазоне [start, end). Только верхнеуровневый `mdat` может иметь нулевой размер до конца файла. | Read one box in [start, end). Only a top-level `mdat` may use size zero to extend to the end.
+requiredMediaBox | Ищет единственный дочерний блок с указанным именем, отклоняя повторы, отсутствие и более 4 096 блоков. | Require one child box of the given type and reject duplicates, missing entries or more than 4,096 boxes.
+inspectBoundedMovie | Находит `ftyp`, `moov` и непустой `mdat` в целом файле. Фрагментированные фильмы с `moof` отклоняет. | Locate `ftyp`, `moov` and nonempty `mdat` in a complete movie, rejecting fragmented input with `moof`.
+mediaDurationMillis | Переводит длительность заголовка версии 0 или 1 в миллисекунды с учётом частоты его шкалы времени. | Convert a version 0 or 1 header’s duration and timescale to milliseconds.
+requireLocalMediaData | Проверяет в `dinf/dref` единственную локальную ссылку на медиаданные. Для QuickTime допускает также `alis`. | Require one self-contained reference in `dinf/dref`, allowing `alis` for QuickTime.
+[std/media/containers]
+isoBmffBrand | Читает четырёхбайтовый основной код из начального `ftyp` размером до 4 096 байт. В `main` сохраняет регистр и пробелы. | Read the four-byte major brand from a leading `ftyp` of up to 4,096 bytes. In `main` case and padding are preserved.
+detectMediaContainer | Определяет вероятный контейнер по сигнатуре для выбора следующего парсера. Возвращает `Unknown` при отсутствии совпадения. | Sniff the signature to select a parser. Return `Unknown` when no supported container matches.
+mediaContainerName | Переводит вид контейнера в короткую строку для журнала, например `iso-bmff`. | Format a container as a short log identifier such as `iso-bmff`.
+isImageContainer | Отделяет контейнеры фотографий и растровой анимации от PDF, Rive и общего ISO BMFF. | Identify still-image and animated raster formats among PDF, Rive and general ISO BMFF containers.
+[std/media/internal/clip_export]
+clipExportAvailable | Проверяет наличие нативной обрезки и постраничного чтения исходного файла. | Check both native trimming and range reads before attempting clip export.
+exportClip | Передаёт общие байты нативному экспорту интервала в миллисекундах и возвращает закодированный фрагмент. | Export a millisecond interval from shared source bytes and return the encoded clip.
+exportVideoFileClip | Сверяет размер исходного видео и обрезает заданный интервал средствами платформы. | Check the source file size and export the selected interval through the platform trimmer.
+[std/media/ffmpeg]
+decodeFirstFrame | Декодирует один кадр локального видео в RGBA с лимитами входа и пикселей. Нужен рабочий каталог. | Decode one local video frame to RGBA with input and pixel caps. Supply a scratch directory.
+ffmpegCancel | Создаёт общий сигнал отмены для чтения и декодирования, изначально не установленный. | Create a shared, initially unset cancellation token for demux or decode operations.
+FfmpegCancel.cancel | Запрашивает остановку на следующей проверке. Уже выполняющееся блокирующее чтение может завершиться позже. | Request cancellation at the next check. An in-progress blocking read can still take time.
+FfmpegCancel.cancelled | Читает состояние отмены перед следующим шагом декодирования. | Read the shared cancellation state before another decode step.
+validateFfmpegTimeBase | Принимает числитель и знаменатель от 1 до миллиарда для задания длительности одного такта в секундах. | Check that both parts of the seconds-per-tick fraction lie between 1 and one billion.
+rescaleTimestamp | Переводит целую метку между двумя шкалами времени, отбрасывая дробь в сторону нуля. | Convert integer timestamps between time bases, truncating fractional ticks toward zero.
+validateEncoderConfig | Проверяет чётные размеры от 2 до 4 096, формат пикселей, шкалу времени и лимит выхода перед составлением плана. | Check even dimensions from 2 to 4,096, pixel format, time base and output budget before planning.
+decodeFirstFrameCancellable | Получает первый кадр с проверками отмены перед подготовкой файла и между чтениями пакетов. | Decode the first frame with cancellation checks before staging and between packet reads.
+inspectVideo | Читает метаданные видеопотока с ограничением числа пакетов и сигналом отмены. | Inspect video stream metadata with a packet budget and a cancellation signal.
+validateFfmpegSequenceBudget | Проверяет лимиты последовательности до 4 096 кадров и 64 МиБ суммарного RGBA. | Check a sequence budget of up to 4,096 frames and 64 MiB of total RGBA data.
+validateDecodedFrameSequence | Сверяет форму и шкалу времени всех кадров, порядок меток показа, размер RGBA и общий бюджет. | Validate shared shape and time base, presentation order, per-frame RGBA length and aggregate budget.
+planFfmpegEncoding | Строит расписание с шагом в один такт и отмечает ключевые кадры через заданный интервал. Файлы не создаёт. | Plan one tick per frame and mark keyframes at the given interval without writing a file.
+ffmpegEncodeBoundary | Показывает, каких функций и записываемых полей нет в закреплённом пакете декодера. Для отдельного модуля записи есть `ffmpegEncodeMuxBoundary`. | List missing encoder symbols and writable fields in the pinned decoder. Use `ffmpegEncodeMuxBoundary` for the optional writer.
+decodeFrames | Считывает последовательность RGBA в порядке показа до заданного предела кадров и общего числа байтов. | Read RGBA frames in presentation order with frame count and aggregate byte limits.
+decodeFramesCancellable | Декодирует последовательность с общим сигналом отмены между шагами обработки пакетов. | Decode a sequence while polling a shared cancellation token between packet processing steps.
+[std/media/ffmpeg/encode]
+encodeFramesToNut | Записывает кадры RGBA без потерь в FFV1/NUT через дополнительный мост. Публикует завершённый файл атомарной заменой. | Write RGBA frames losslessly to FFV1/NUT using the optional bridge. Atomically replace the output with the finished file.
+ffmpegEncodeMuxBoundary | Проверяет совместимость моста записи FFV1 и сообщает причину недоступности. | Probe FFV1 writer bridge compatibility and explain why the writer is unavailable.
+ffmpegInterruptFlag | Создаёт общий флаг одноразовой операции записи NUT. | Allocate a shared flag for one NUT writing operation.
+FfmpegInterruptFlag.cancel | Отменяет запись до следующей проверки флага, в том числе перед публикацией файла. | Signal cancellation for the next check, including the check before file publication.
+FfmpegInterruptFlag.cancelled | Проверяет, был ли флаг отменён или закрыт через любую из его копий. | Check whether any copy has cancelled or closed the flag.
+FfmpegInterruptFlag.close | Завершает операцию для всех копий и запрещает повторную запись с этим флагом. | End the operation across all copies and prevent reuse for another write.
+
+[std/media/video/clock]
+mediaTimeMicros | Переводит PTS в микросекунды с усечением к нулю. Отклоняет позиции за пределами семи суток в обе стороны. | Convert a presentation timestamp to microseconds, truncating toward zero. Reject positions beyond seven days in either direction.
+videoClock | Создаёт приостановленные часы по паре значений времени ролика и монотонного времени системы в микросекундах. Копии используют общую шкалу. | Start paused at paired media and monotonic host times in microseconds. Copies share one timeline.
+VideoClock.generation | Возвращает номер текущего участка воспроизведения. Сохраните его при постановке кадра в очередь. | Read the current playback generation. Save it when queuing a frame.
+VideoClock.position | Вычисляет позицию ролика для заданного момента на часах системы. На паузе позиция постоянна. | Map a host timestamp to media position. The position stays fixed while paused.
+VideoClock.setPaused | Останавливает или возобновляет отсчёт с текущей позиции без смены поколения. | Freeze or resume the current position without changing the generation.
+VideoClock.seek | Меняет точку отсчёта и выдаёт новое поколение, чтобы отсеять кадры до перемотки. Сохраняет состояние паузы. | Move the anchor and issue a new generation to reject pre-seek frames. Preserve pause state.
+VideoClock.anchorAudio | Сверяет ход видео с моментом фактического звучания аудиосэмпла. Размер очереди декодера для этого не подходит. | Correct the video timeline using when an audio sample actually played. The decoder queue length cannot supply that mapping.
+VideoClock.schedule | Выбирает показ, ожидание или пропуск по поколению, метке кадра и допустимому опозданию от 0 до 1 секунды. | Choose presentation, delay or a drop from generation, frame time and a lateness budget of zero to one second.
+VideoClock.sameIdentity | Проверяет, что две ссылки управляют одной шкалой времени. Совпадения номеров поколений недостаточно. | Test whether both handles control the same timeline. Equal generation numbers alone cannot establish identity.
+
+[std/media/video/playback]
+videoPlayback | Создаёт планировщик кадров, привязанный к текущему поколению часов, с допуском опоздания в микросекундах. | Attach a frame scheduler to the current clock generation with a lateness allowance in microseconds.
+VideoPlaybackController.currentGeneration | Читает поколение общих часов, включая перемотки через другие ссылки на них. | Read the shared clock generation, including seeks made through other handles.
+VideoPlaybackController.telemetry | Возвращает накопленные счётчики решений, перемоток и кадров, вытесненных более свежими. | Read cumulative decisions, seeks and frames superseded by newer ones.
+VideoPlaybackController.budgetMicros | Показывает, на сколько микросекунд может опоздать кадр до его отбрасывания. | Read how many microseconds late a frame can arrive before being discarded.
+VideoPlaybackController.schedule | Переводит PTS одного кадра в шкалу часов и учитывает принятое решение в статистике. | Convert one frame timestamp to clock units and record the scheduling decision.
+VideoPlaybackController.seek | Перематывает общие часы и переключает контроллер на новое поколение. | Seek the shared clock and adopt its new generation in this controller.
+VideoPlaybackController.pause | Приостанавливает или возобновляет общие часы в заданный момент системного времени. | Pause or resume the shared clock at a specified host timestamp.
+VideoPlaybackController.anchorAudio | Корректирует часы по фактическому выводу звука для поколения этого контроллера. | Synchronize with real audio output for this controller's generation.
+VideoPlaybackController.position | Читает позицию в микросекундах без планирования кадра и изменения статистики. | Get media position in microseconds without scheduling or incrementing counters.
+VideoPlaybackController.frameDue | Проверяет порядок меток и находит последний кадр до позиции с учётом опережения. До первого кадра возвращает `-1`. | Validate timestamp order and find the latest frame through position plus lookahead. Return `-1` before the first frame.
+presentVideoBatch | Выбирает кадр из упорядоченной очереди, сообщает число пропущенных кадров и курсор для следующего вызова. | Pick a frame from an ordered queue and report skipped frames and the cursor for the next call.
+videoSequencePlayer | Принимает во владение проверенную последовательность RGBA, ограниченную числом кадров и суммарным объёмом пикселей. | Take ownership of a validated RGBA sequence with bounds on frame count and total pixel bytes.
+VideoSequencePlayer.frameCount | Возвращает полное число кадров, включая уже показанные. | Count all frames, including frames already shown.
+VideoSequencePlayer.currentCursor | Показывает индекс следующего кандидата. В конце равен числу кадров. | Read the next candidate index. At the end it equals the frame count.
+VideoSequencePlayer.statistics | Возвращает остаток очереди и счётчики показов, ожиданий и пропусков с момента создания. | Read remaining frames and cumulative presentation, wait and drop counts.
+VideoSequencePlayer.frameAt | Копирует указанный кадр вместе с пикселями без изменения позиции проигрывателя. | Copy a frame and its pixels by index without moving the player cursor.
+VideoSequencePlayer.advance | Выбирает актуальный кадр по времени системы, пропускает вытесненные кадры и сообщает задержку до следующего показа. | Select the current frame by host time, skip superseded frames and report the delay until presentation.
+VideoSequencePlayer.seek | Перематывает часы и устанавливает курсор на последний кадр не позже цели либо на начало очереди. | Seek the clock and reset the cursor to the last frame at or before the target, or to the start of the queue.
+
+[std/media/video/window]
+videoWindowPlayer | Готовит настольный проигрыватель с поверхностью для Canvas и частотой дисплея от 24 до 240 Гц. | Prepare a desktop Canvas player for a display refresh rate between 24 and 240 Hz.
+VideoWindowPlayer.tick | Обрабатывает один момент времени дисплея и загружает изображение только при решении `Present`. | Process one display tick and upload pixels only for a `Present` decision.
+VideoWindowPlayer.telemetry | Показывает интервалы между загрузками и пропущенные периоды обновления дисплея. Низкая частота видео тоже увеличивает этот счётчик. | Inspect presentation intervals and unused display slots. Slow source frame rates also increase this count.
+VideoWindowPlayer.playerStats | Отделяет статистику планировщика кадров от счётчиков обновления окна. | Read frame scheduler statistics separately from display refresh counters.
+VideoWindowPlayer.seek | Переводит проигрыватель и поверхность на новое поколение общих часов и обнуляет интервал между кадрами. | Move the player and surface to a new clock generation and reset the presentation interval.
+VideoWindowPlayer.hasFrame | Проверяет наличие изображения, пригодного для отрисовки в текущем поколении. | Check for a drawable image in the current generation.
+VideoWindowPlayer.draw | Рисует последний принятый кадр в переданном Canvas без продвижения проигрывателя. | Paint the last accepted image on the supplied Canvas without advancing playback.
+VideoWindowPlayer.close | Освобождает изображение окна и завершает работу поверхности. | Release the window image and close its presentation surface.
+
+[std/media/video/avplayer]
+avVideoAvailable | Проверяет доступность системного проигрывателя Apple для настольного видеодрайвера. | Test whether the desktop driver can use Apple's system player.
+openAvVideo | Открывает драйвер AVPlayer для пути к файлу или адреса потока. Флаг `remote` определяет способ чтения пути. | Open the AVPlayer driver for a file path or stream URL. The `remote` flag controls how the path is interpreted.
+
+[std/media/video/gstreamer]
+gstVideoAvailable | Проверяет доступность библиотек GStreamer, необходимых настольному видеодрайверу. | Probe the GStreamer libraries required by the desktop video driver.
+openGstVideo | Открывает драйвер GStreamer для локального файла или потока по адресу. | Open a GStreamer playback driver for a local file or a stream URL.
+
+[std/media/video/capability]
+probeVideoDecodeCapability | Узнаёт, сообщает ли система об аппаратном декодировании выбранного кодека, и объясняет выбор программного режима. | Ask the system about hardware decoding for a codec and explain any software fallback.
+selectVideoDecodeBackend | Сопоставляет запрошенный декодер с возможностями устройства. Если VideoToolbox недоступен, допускает программную обработку. | Match the requested decoder to device capabilities. An unavailable VideoToolbox request can fall back to software.
+videoToolboxDecodeBoundary | Проверяет доступность адаптера H.264 и перечисляет необходимые для декодирования операции. | Check H.264 adapter availability and list the operations needed for decoding.
+
+[std/media/video/loopback]
+videoBridge | Передаёт настольному плееру один проверенный источник через локальный HTTP-сервер с диапазонами байтов. | Serve one verified source to a desktop player over a local HTTP endpoint with byte ranges.
+VideoBridge.url | Возвращает частный адрес текущей сессии. Передавайте его только проигрывателю. | Get the private session URL. Pass it only to the player.
+VideoBridge.failure | Возвращает сохранённую ошибку сервера диапазонов либо `null`. | Read the range server's stored error, or `null` if none has been recorded.
+VideoBridge.close | Останавливает выдачу данных проигрывателю и освобождает источник сессии. | Stop serving the player and release the session source.
+
+[std/media/video/mobile]
+embeddedVideoAvailable | Проверяет наличие в мобильном хосте встроенного видеоплеера. | Check for embedded video support in the mobile host.
+layoutEmbeddedVideo | Согласует положение встроенного проигрывателя с родительским окном после вычисления раскладки. | Reconcile the embedded player with its parent window after layout.
+openEmbeddedVideo | Подключает мобильный драйвер к файлу или проверяемому источнику диапазонов MP4 либо MOV. | Connect the mobile driver to a file or verified range source for MP4 or MOV.
+drawAndroidVideoWindow | Передаёт прямоугольник нативной видеоповерхности Android. Идентификатор должен принадлежать живому плееру. | Submit a rectangle for the Android video surface using a live native player ID.
+
+[std/media/video/mp4]
+inspectMp4Video | Проверяет небольшой буфер MP4 или MOV и извлекает размеры, длительность и параметры дорожек без декодирования. | Validate a small MP4 or MOV buffer and extract size, duration and track details without decoding.
+inspectMp4VideoFile | Проверяет структуру и размер локального видео по пути, не загружая в память весь файл. | Validate a local video's container and size without loading the entire file into memory.
+inspectMp4VideoRanges | Запрашивает блоки метаданных через переданную функцию чтения диапазонов, чтобы проверить большой файл до загрузки. | Fetch metadata blocks through a range reader to inspect a large file before downloading it.
+
+[std/media/video/native_frame]
+adoptNativeVideoFrame | Принимает во владение нативную поверхность с меткой времени. На Apple вызывающий гарантирует формат BGRA8 и точные размеры CVPixelBuffer. | Adopt a timestamped native surface. On Apple the caller must guarantee a BGRA8 CVPixelBuffer with matching dimensions.
+NativeVideoFrame.width | Возвращает ширину поверхности в пикселях без копирования кадра. | Read the surface width in pixels without copying the frame.
+NativeVideoFrame.height | Возвращает высоту поверхности в пикселях без чтения её содержимого. | Read the surface height in pixels without accessing its contents.
+NativeVideoFrame.lease | Удерживает ресурс на время импорта кадра. Закройте заимствование сразу после использования. | Keep the native resource alive during import. Release the lease immediately after use.
+NativeVideoFrame.close | Закрывает кадр для новых заимствований. Уже выданные удерживают поверхность до освобождения. | Close the frame to new leases. Existing leases keep the surface alive until released.
+NativeVideoFrame.closed | Проверяет, прекращена ли выдача заимствований ресурса кадра. | Check whether the frame resource has stopped granting new leases.
+
+[std/media/video/surface]
+videoSurface | Создаёт пустую поверхность Canvas и связывает её с конкретными часами и их поколением. | Create an empty Canvas surface bound to a specific clock and generation.
+VideoSurface.reset | Принимает новое поколение тех же часов и освобождает изображение до перемотки. | Accept a new generation of the same clock and release the image from before the seek.
+VideoSurface.present | Сверяет кадр с часами и забирает пиксели при загрузке. При ожидании или пропуске до загрузки буфер остаётся у вызывающего. | Schedule against the clock and consume pixels on upload. An early wait or drop leaves the buffer with the caller.
+VideoSurface.upload | Копирует RGBA уже выбранного кадра и заменяет изображение после успешной загрузки. | Copy an already selected RGBA frame and replace the image once upload succeeds.
+VideoSurface.uploadNative | Импортирует нативный кадр текущего поколения. После импорта вызывающий может закрыть свой кадр. | Import a native frame for the current generation. The caller may close its frame after import.
+VideoSurface.draw | Рисует изображение текущего поколения на Canvas. Закрытая или пустая поверхность возвращает ошибку. | Draw the current generation on a Canvas. A closed or empty surface returns an error.
+VideoSurface.hasFrame | Проверяет, остался ли после последней перемотки кадр для вывода. | Test whether a frame is available for display since the most recent seek.
+VideoSurface.close | Освобождает изображение и закрывает поверхность для всех копий дескриптора. | Release the image and close the surface for every copy of the handle.
+
+[std/media/video/videotoolbox]
+decodeVideoToolboxH264 | Декодирует один сэмпл H.264 с четырёхбайтовыми длинами NAL в плотно упакованные пиксели RGBA8. | Decode one H.264 sample with four-byte NAL lengths into tightly packed RGBA8 pixels.
+decodeVideoToolboxSurface | Декодирует одиночный сэмпл в нативную поверхность для импорта на GPU без чтения пикселей на CPU. | Decode one sample to a native surface for GPU import without CPU pixel readback.
+openVideoToolboxDecoder | Создаёт сессию для последовательности AVCC с неизменными SPS и PPS. При смене параметров откройте сессию заново. | Open an AVCC sequence decoder for fixed SPS and PPS. Reopen it when the parameter sets change.
+videoToolboxCallbackAbi | Показывает соглашение вызова нативного обработчика кадра на этой платформе. | Inspect the native frame callback ABI on this target.
+videoToolboxDecodeBoundary | Проверяет наличие системного адаптера VideoToolbox и сообщает его ABI или причину недоступности. | Probe the system VideoToolbox adapter and report its callback ABI or reason for unavailability.
+VideoToolboxDecoder.decode | Принимает очередной сэмпл в порядке декодирования с PTS и длительностью в заданной шкале. Каждый результат нужно закрыть. | Submit the next sample in decode order with PTS and duration in the given timescale. Close each returned frame.
+VideoToolboxDecoder.closed | Проверяет, закрыта ли сессия аппаратного декодирования. | Check whether the hardware decoding session has closed.
+VideoToolboxDecoder.close | Завершает сессию. Уже выданные кадры имеют независимое время жизни. | Shut down the session. Previously returned frames have independent lifetimes.
+
+[std/media/video/player]
+videoPlaybackAvailable | Проверяет возможность открыть системный полноэкранный просмотр на текущей платформе. | Check for a system full-screen video viewer on this platform.
+presentVideo | Открывает системный просмотр небольшого ролика из памяти. Ожидание завершается при закрытии окна просмотра. | Present a small video from memory in system controls and await dismissal.
+presentVideoFile | Проигрывает MP4 или MOV из файла приложения. Сохраните файл без изменений до завершения просмотра. | Play an app-owned MP4 or MOV file. Keep it unchanged until the viewer closes.
+presentInlineVideoFile | Прикрепляет круглый проигрыватель из файла к видимой кнопке с заданным ключом. | Attach circular file playback to a visible button identified by its key.
+inlineVideoPlaybackAvailable | Проверяет, поддерживает ли хост воспроизведение поверх кнопки в интерфейсе. | Check whether the host supports playback over an in-app button.
+inlineVideoAnchor | Возвращает ключ активного места воспроизведения либо ноль при отсутствии привязки. | Read the active playback anchor key, or zero when no button is attached.
+layoutInlineVideo | Позиционирует нативный проигрыватель в принятом хостом прямоугольнике кнопки. | Position the native player in the button rectangle accepted by the host.
+presentInlineVideo | Запускает воспроизведение буфера по ключу кнопки. Вызов `onOpen` даёт возможность показать кнопку до начала вывода. | Play a buffer at a button key. Use `onOpen` to show the button before the first presentation.
+toggleInlineVideo | Переключает паузу только у плеера с указанным ключом. Значение `true` означает паузу. | Toggle only the player at this key. A `true` result means it is paused.
+
+[std/media/video/viewer]
+videoViewAvailable | Проверяет возможность встроить управляемый видеоплеер в дерево интерфейса. | Check whether a controllable player can be embedded in the UI tree.
+openVideoFile | Проверяет файл и готовит плеер. Сохраните файл неизменным до закрытия. Декодирование начнётся после первого видимого кадра интерфейса. | Inspect the file and prepare a player. Keep it unchanged until close. Decoding starts after the first visible UI frame.
+openVideoSource | Передаёт единственному проигрывателю проверяемый источник диапазонов. Чтением и завершением управляет смонтированное представление. | Transfer a verified range source to one player. Its mounted view owns loading and teardown.
+VideoPlayer.identity | Возвращает устойчивый идентификатор сессии для сопоставления с узлом интерфейса. | Read a stable session ID for matching the player to a UI node.
+VideoPlayer.snapshot | Читает текущее состояние сеанса и последнюю измеренную позицию без изменения воспроизведения. | Read session status and the last sampled position without changing playback.
+VideoPlayer.isClosed | Проверяет, завершена ли сессия воспроизведения. | Check whether the playback session has ended.
+VideoPlayer.play | Запрашивает запуск или возобновление при появлении проигрывателя на экране. | Request playback or resumption when the player is visible.
+VideoPlayer.pause | Приостанавливает плеер, в том числе во время перемотки. | Pause playback, including while a seek is in flight.
+VideoPlayer.seek | Запрашивает переход к неотрицательной позиции в миллисекундах, сохраняя состояние паузы. | Request a nonnegative position in milliseconds while preserving pause state.
+VideoPlayer.close | Останавливает воспроизведение, отменяет задания и убирает последний кадр у всех владельцев сессии. | Stop playback, cancel work and clear the final frame for all session handles.
+VideoPlayer.mount | Создаёт единственный экземпляр UI для плеера. Переданная функция запрашивает перерисовку у хоста. | Create the player's single UI instance and supply a host callback for redraw requests.
+
+[std/media/video/prepare]
+PreparedVideo.cleanup | Удаляет собственный временный результат преобразования. Исходный файл при передаче без изменений остаётся у владельца. | Remove a private converted result. A passthrough file stays with its original owner.
+videoPreparationAvailable | Проверяет наличие системного средства подготовки видео к отправке. | Check for a system video preparation service before offering an export.
+prepareVideoFile | Проверяет локальное видео по заданным ограничениям и при необходимости готовит отдельный файл для отправки. | Validate a local video against the supplied limits and convert it to a separate file when needed.
+
+[std/media/video/ranges]
+verifiedVideoSource | Создаёт источник для одного читателя по перечню SHA-256 из доверенного манифеста неизменяемой версии объекта. | Build a single-reader source from a trusted manifest of SHA-256 digests for an immutable object revision.
+VideoSource.length | Читает полную длину объекта в байтах без запроса к транспорту. | Read the complete object length in bytes without a transport request.
+VideoSource.partBytes | Возвращает размер обычной части в байтах. Последняя часть может быть короче. | Get the regular part size in bytes. The last part can be shorter.
+VideoSource.isClosed | Проверяет, отключена ли функция получения частей. | Check whether the part fetcher has been detached.
+VideoSource.cachedBytes | Суммирует размер сохранённых проверенных частей, чтобы оценить заполнение кэша. | Count the bytes of retained verified parts to measure cache use.
+VideoSource.close | Делает текущие чтения недействительными, освобождает кэш и отсоединяет транспорт. | Invalidate in-flight reads, free cached parts and detach the transport.
+VideoSource.read | Читает один диапазон и выдаёт данные после проверки каждой затронутой части. Дождитесь завершения перед следующим чтением. | Read one range and return data only after verifying every overlapping part. Await completion before the next read.
+VideoSource.inspect | Проверяет контейнер через чтение верифицированных диапазонов метаданных. | Inspect the container through verified reads of metadata ranges.
+
+[std/media/video/recorder]
+videoRecordingAvailable | Проверяет наличие системного способа записать короткий видеоролик. | Check for a system capture flow for short clips.
+recordVideoClip | Открывает запись ролика длительностью до минуты и возвращает данные и фактическую длительность. | Open a recording session for up to a minute and return the clip data and actual duration.
+roundVideoRecordingAvailable | Проверяет поддержку встроенного круглого видоискателя с записью звука. | Check for in-app recording with a circular viewfinder and sound.
+recordRoundVideoClip | Записывает видео в круглом видоискателе с заданными подписями. На Android заранее получите доступ к камере и микрофону. | Record in a circular viewfinder with custom labels. Obtain camera and microphone permissions first on Android.
+
+[std/media/video/thumbnail]
+videoThumbnailAvailable | Проверяет наличие системного декодера для извлечения обложки видео. | Check for a system decoder that can extract a video cover image.
+videoThumbnail | Создаёт JPEG из буфера видео. Выберите обычную миниатюру для списка или увеличенную для предпросмотра. | Make a JPEG from a video buffer. Choose a small list thumbnail or a larger preview.
+videoThumbnailFile | Извлекает JPEG по пути и заявленному размеру файла, не передавая приложению все байты видео. | Extract a JPEG using a file path and declared size without passing the entire video through the app.
+[std/media/video/trim]
+mp4TrimmingAvailable | Проверяет наличие системного экспорта выбранного участка MP4. | Check whether the system can export a selected MP4 interval.
+trimMp4 | Вырезает участок MP4 от 700 мс. На Android начало смещается к следующему ключевому кадру внутри выделения. | Export an MP4 interval of at least 700 ms. Android advances the start to the next sync frame inside the selection.
+
+[std/media/video/playback]
+VideoSequencePlayer.advanceWith | Вызывает обработчик с заимствованным кадром и поколением при показе. Ошибка загрузки сохраняет курсор и счётчики для повторной попытки. | Call the presenter with a borrowed frame and its generation. An upload error preserves the cursor and counters for retry.

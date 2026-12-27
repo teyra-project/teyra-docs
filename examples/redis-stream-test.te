@@ -1,0 +1,28 @@
+import { RespDrain, RespReplyDrain, defaultDrainLimits, drain, drainReplies } from "std/db/redis/pipeline";
+import { expect } from "std/testing";
+import { utf8 } from "std/text";
+
+test "a push between two replies does not count as a reply" {
+    const packet = match utf8("+OK\r\n>1\r\n+notice\r\n:3\r\n$5\r\nhe") {
+        Ok(bytes) => bytes,
+        Err(error) => panic(error),
+    };
+    const limits = defaultDrainLimits();
+
+    match drainReplies(&packet, 2, &limits) {
+        RespReplyDrain.Complete(batch) => {
+            expect(batch.replyCount).toBe(2);
+            expect(batch.events.length).toBe(3);
+
+            const tail = packet.slice(batch.consumed, packet.length);
+            expect(tail.length).toBe(6);
+            match drain(&tail, &limits) {
+                RespDrain.NeedMore(partial) => {
+                    expect(partial.consumed).toBe(0);
+                },
+                _ => panic("The final payload needs three more bytes and CRLF"),
+            }
+        },
+        _ => panic("Expected two complete replies"),
+    }
+}

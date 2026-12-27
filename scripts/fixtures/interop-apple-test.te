@@ -1,0 +1,6 @@
+
+import { expect } from "std/testing";
+
+test "release each Objective-C owner once" {
+    expect(readEmptyString()?).toBe("");
+}

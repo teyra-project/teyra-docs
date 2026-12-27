@@ -1,0 +1,24 @@
+import { encodeRtcRtpPacket, decodeRtcRtpPacket } from "std/rtc/rtp_packet";
+import { makeRtcVp8FrameAssembler, packetizeRtcVp8Frame, pushRtcVp8FramePacket } from "std/rtc/vp8_frame";
+import { expect } from "std/testing";
+
+test "a VP8 packet sequence wraps while its timestamp stays fixed" {
+    let sample: u8[] = [];
+    for (let i = 0; i < 1400; i += 1) { sample.push(u8(i % 256)); }
+    const packets = packetizeRtcVp8Frame(&sample, 96, 65535, u32(3000), u32(42))?;
+    expect(packets.length).toBe(2);
+    let incoming = makeRtcVp8FrameAssembler();
+    for (let i = 0; i < packets.length; i += 1) {
+        const wire = encodeRtcRtpPacket(&packets[i])?;
+        const packet = decodeRtcRtpPacket(&wire)?;
+        expect(packet.timestamp).toBe(u32(3000));
+        match pushRtcVp8FramePacket(&mut incoming, &packet)? {
+            null => { expect(i).toBe(0); },
+            bytes: u8[] => {
+                expect(i).toBe(1);
+                expect(packet.sequenceNumber).toBe(0);
+                expect(bytes).toBe(sample);
+            }
+        }
+    }
+}

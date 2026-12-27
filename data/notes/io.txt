@@ -1,0 +1,83 @@
+
+[std/io/buffer]
+ByteBuffer.make | Создаёт пустой растущий буфер с жёстким пределом размера в байтах. | Creates an empty growable buffer with a hard byte limit.
+ByteBuffer.withCapacity | Задаёт максимальный размер и начальный резерв отдельно, чтобы сократить число расширений. | Sets the maximum size and initial reservation separately to reduce reallocations.
+ByteBuffer.len | Возвращает число записанных байтов, доступных для чтения. | Returns the number of written bytes available to read.
+ByteBuffer.capacity | Показывает текущий резерв в байтах до следующего расширения. | Reports the current reserved capacity in bytes before further growth.
+ByteBuffer.maxCapacity | Возвращает предел роста, выбранный при создании буфера. | Reports the growth limit chosen when the buffer was created.
+ByteBuffer.isEmpty | Проверяет, есть ли записанные байты, независимо от выделенного резерва. | Tests whether the buffer contains zero bytes regardless of reserved space.
+ByteBuffer.clear | Убирает содержимое и позволяет повторно использовать резерв буфера. | Discards the contents so the buffer's reservation can be reused.
+ByteBuffer.reserve | Готовит место для дополнительных байтов, сохраняя текущую длину. | Reserves space for additional bytes without changing the current length.
+ByteBuffer.appendByte | Добавляет один байт, например разделитель записей, с проверкой лимита. | Appends a single byte such as a record delimiter within the configured limit.
+ByteBuffer.appendBytes | Копирует массив в конец буфера после проверки места для всего блока. | Copies an array to the end after checking space for the complete block.
+ByteBuffer.appendString | Добавляет текст в UTF-8. Лимит учитывает число байтов после кодирования. | Appends UTF-8 text, charging the encoded byte count against the limit.
+ByteBuffer.appendRepeat | Добавляет несколько копий одного байта, например для заполнения отступа. | Appends repeated copies of a byte, useful for padding a field.
+ByteBuffer.setLen | Меняет длину, заполняя новые позиции нулями либо отбрасывая хвост. | Changes length by zero-filling new positions or discarding the tail.
+ByteBuffer.truncate | Сохраняет первые `length` байтов. Попытка увеличить длину этим методом даёт ошибку. | Keeps the first `length` bytes, rejecting attempts to grow the buffer.
+ByteBuffer.slice | Возвращает независимую копию интервала от `start` включительно до `end` исключительно. | Copies the half-open range from inclusive `start` to exclusive `end` into an independent array.
+ByteBuffer.toBytes ByteBuffer.copyBytes | Копирует все записанные байты. Полученный массив можно менять отдельно от буфера. | Copies all written bytes. The returned array can be edited independently of the buffer.
+ByteBuffer.byteAt | Читает байт по индексу с проверкой текущей длины. | Reads an indexed byte after checking it against the current length.
+ByteBuffer.setByteAt | Перезаписывает существующий байт по индексу, например для уточнения заголовка пакета. | Updates an existing byte in place, useful for filling in a packet header.
+ByteCursor.make | Заимствует входные байты и начинает чтение с нулевого смещения. | Borrows the input bytes and starts reading at offset zero.
+ByteCursor.len | Показывает полную длину входа, включая уже прочитанную часть. | Reports the original input length including consumed bytes.
+ByteCursor.position | Возвращает смещение следующего чтения. Сохраните его для возврата через `seek`. | Returns the offset of the next read. Save it to rewind with `seek`.
+ByteCursor.remaining | Считает непрочитанные байты от курсора до конца входа. | Counts unread bytes from the cursor to the end of the input.
+ByteCursor.isAtEnd | Помогает обнаружить лишние байты после разбора последнего поля. | Checks for end of input so a parser can detect trailing bytes.
+ByteCursor.readByte ByteCursor.readU8 | Читает следующий байт и сдвигает курсор на одну позицию при успехе. | Reads the next byte and advances by one on success.
+ByteCursor.readBytes | Копирует ровно указанное число байтов. При нехватке входа позиция сохраняется. | Copies exactly the requested number of bytes, preserving the position on a short read.
+ByteCursor.readVarU32 | Читает до пяти байтов переменной записи `u32`. При обрыве или переполнении возвращает курсор к началу числа. | Decodes a variable-length `u32` in up to five bytes, rewinding on truncation or overflow.
+ByteCursor.skip | Пропускает заданное число оставшихся байтов без копирования, например неизвестное поле. | Skips a specified number of remaining bytes without copying, useful for an unknown field.
+ByteCursor.seek | Переставляет курсор на абсолютное смещение внутри входа или на его конец. | Moves to an absolute input offset, including the position just past the last byte.
+ByteWriter.make | Резервирует фиксированное число байтов для пакета. При нехватке места запись завершается ошибкой. | Reserves a fixed byte budget for a packet. Writes fail when space runs out.
+ByteWriter.capacity | Возвращает полную вместимость, заданную при создании. | Returns the total byte capacity set at construction.
+ByteWriter.written | Показывает длину уже сформированной части сообщения в байтах. | Reports the byte length of the message built so far.
+ByteWriter.remaining | Показывает, сколько байтов ещё поместится в сообщение. | Reports how many more bytes will fit in the message.
+ByteWriter.reset | Обнуляет счётчик записанных данных для следующего сообщения с тем же лимитом. | Clears the written prefix to start a new message with the same budget.
+ByteWriter.writeByte ByteWriter.writeU8 | Записывает один байт, например числовой тег варианта. | Appends one byte, useful for a numeric variant tag.
+ByteWriter.writeBytes | Записывает блок байтов без префикса длины, проверив место для всего блока. | Writes a byte block without a length prefix after checking space for the whole block.
+ByteWriter.writeString | Записывает байты UTF-8 без добавления длины. Границу поля задаёт формат сообщения. | Writes UTF-8 bytes without a length prefix. The enclosing protocol supplies the field boundary.
+ByteWriter.writeVarU32 | Кодирует беззнаковое число группами по семь бит с флагом продолжения. | Encodes an unsigned integer in groups of seven bits with a continuation flag.
+ByteWriter.writeLengthPrefixedBytes | Записывает длину в формате `VarU32`, затем байты. Проверяет место для обеих частей заранее. | Writes a `VarU32` length followed by the bytes, checking space for both parts first.
+ByteWriter.writeLengthPrefixedString | Записывает размер в байтах как `VarU32`, затем текст UTF-8. Многобайтные символы учитываются целиком. | Writes a `VarU32` byte length followed by UTF-8 text, counting each encoded byte.
+ByteWriter.finish | Возвращает копию записанного префикса. После этого можно продолжить запись или вызвать `reset`. | Returns a copy of the written prefix. The writer remains usable for appending or `reset`.
+ByteCursor.readU16LE | Читает беззнаковое 16-битное число младшим байтом вперёд. При успехе сдвигает курсор на 2 байта. | Reads a 16-bit unsigned integer in little-endian order, advancing 2 bytes on success.
+ByteWriter.writeU16LE | Записывает `u16` начиная с младшего байта. Требует 2 свободных байта. | Appends a `u16` with the least significant byte first. Requires 2 free bytes.
+ByteCursor.readU16BE | Читает беззнаковое 16-битное число старшим байтом вперёд. При успехе сдвигает курсор на 2 байта. | Reads a 16-bit unsigned integer in big-endian order, advancing 2 bytes on success.
+ByteWriter.writeU16BE | Записывает `u16` начиная со старшего байта. Требует 2 свободных байта. | Appends a `u16` with the most significant byte first. Requires 2 free bytes.
+ByteCursor.readU32LE | Читает беззнаковое 32-битное число младшим байтом вперёд. При успехе сдвигает курсор на 4 байта. | Reads a 32-bit unsigned integer in little-endian order, advancing 4 bytes on success.
+ByteWriter.writeU32LE | Записывает `u32` начиная с младшего байта. Требует 4 свободных байта. | Appends a `u32` with the least significant byte first. Requires 4 free bytes.
+ByteCursor.readU32BE | Читает беззнаковое 32-битное число старшим байтом вперёд. При успехе сдвигает курсор на 4 байта. | Reads a 32-bit unsigned integer in big-endian order, advancing 4 bytes on success.
+ByteWriter.writeU32BE | Записывает `u32` начиная со старшего байта. Требует 4 свободных байта. | Appends a `u32` with the most significant byte first. Requires 4 free bytes.
+ByteCursor.readU64LE | Читает беззнаковое 64-битное число младшим байтом вперёд. При успехе сдвигает курсор на 8 байт. | Reads a 64-bit unsigned integer in little-endian order, advancing 8 bytes on success.
+ByteWriter.writeU64LE | Записывает `u64` начиная с младшего байта. Требует 8 свободных байтов. | Appends a `u64` with the least significant byte first. Requires 8 free bytes.
+ByteCursor.readU64BE | Читает беззнаковое 64-битное число старшим байтом вперёд. При успехе сдвигает курсор на 8 байт. | Reads a 64-bit unsigned integer in big-endian order, advancing 8 bytes on success.
+ByteWriter.writeU64BE | Записывает `u64` начиная со старшего байта. Требует 8 свободных байтов. | Appends a `u64` with the most significant byte first. Requires 8 free bytes.
+
+[std/io/completion]
+CompletionPort.pending | Считает операции ввода-вывода, для которых порт ещё хранит состояние ожидания. | Counts I/O operations whose pending state the port still owns.
+CompletionPort.createPipe | Создаёт серверный конец именованного канала Windows и связывает его с портом завершения. | Creates the server end of a Windows named pipe and associates it with the completion port.
+CompletionPort.createPrivatePipe | Создаёт локальный канал с правилами доступа для владельца и ожидаемого SID клиента. | Creates a local pipe with access rules for the owner and expected client SID.
+CompletionPort.connectPipe | Открывает клиентский конец именованного канала для операций через этот порт. | Opens the client end of a named pipe for operations driven through this port.
+CompletionPort.connectPipeToServer | Перед соединением сверяет процесс с ожидаемыми PID, временем запуска и SID, затем проверяет владельца канала. | Pins the process by expected PID, creation time and SID before connecting, then checks the pipe server.
+CompletionPort.drive | Обрабатывает одно завершение в потоке владельца. По истечении тайм-аута без события возвращает `Ok(false)`. | Processes one completion on the owner thread. A timeout without an event yields `Ok(false)`.
+CompletionOperation.future | Даёт доступ к будущему результату уже начатой операции без повторной отправки запроса. | Exposes the future of an operation already in flight without submitting it again.
+CompletionOperation.cancel | Запрашивает отмену. Ресурсы остаются у порта до получения окончательного результата. | Requests cancellation. The port retains storage until it receives the terminal completion.
+CompletionPipe.accept | Начинает ожидание подключения клиента на серверном конце канала. | Starts waiting for a client to connect to the server end of the pipe.
+CompletionPipe.read | Запускает чтение с заданной вместимостью буфера. Дождитесь результата через `future`. | Starts a read into a buffer of the requested capacity. Await the result via `future`.
+CompletionPipe.write | Передаёт блок байтов для асинхронной записи и возвращает дескриптор операции. | Submits a block for asynchronous writing and returns an operation handle.
+CompletionPipe.clientUserSid | Узнаёт SID клиента на сервере после успешного чтения хотя бы одного байта. | Retrieves the client SID on a live server pipe after a successful nonempty read.
+withCompletionPort | Ограничивает время жизни порта вызовом функции. Внутри обрабатывайте завершения через `drive`. | Scopes a port to the callback. Process completions with `drive` inside the callback.
+withCompletionPortAsync | Подключает порт к циклу задач на время асинхронного вызова и завершает операции при выходе. | Integrates a port with the task loop during an async callback and retires operations on exit.
+[std/io/windows_identity]
+WindowsPipeServer.close | Освобождает удерживаемый дескриптор проверенного серверного процесса. | Releases the process handle held for a verified pipe server.
+currentPipeServerIdentity | Получает идентификатор, время создания и SID текущего процесса для установления связи с ним. | Obtains the current process ID, creation time and user SID for identifying a pipe server.
+pinPipeServer | Открывает ожидаемый процесс и проверяет время создания и владельца. Полученный дескриптор нужно закрыть. | Opens the expected process and checks its creation time and owner. Close the resulting handle when done.
+pipeMatchesServer | Проверяет принадлежность открытого канала ранее зафиксированному серверному процессу. | Verifies that an open pipe belongs to the previously pinned server process.
+pipeClientUserSid | Извлекает SID пользователя клиента через системный дескриптор серверного конца канала. | Retrieves the client's user SID through the native server pipe handle.
+windowsProcessIdentity | Читает данные идентификации процесса по действительному системному дескриптору. | Reads process identity from a live native process handle.
+[std/io/windows_wait]
+waitNative | Регистрирует ожидание системного ресурса с тайм-аутом и удерживает его на время операции. | Registers a timed wait for a native resource and holds a lease for the operation.
+NativeWaitHandle.future | Возвращает будущий исход ожидания, включая сигнал, тайм-аут и ошибку Windows. | Exposes the eventual wait outcome, including a signal, timeout or Windows failure.
+NativeWaitHandle.cancel | Просит планировщик отменить задачу ожидания этого ресурса. | Asks the scheduler to cancel the wait task for this resource.
+pendingNativeWaits | Считает активные ожидания системных объектов для диагностики незавершённых операций. | Counts outstanding waits on native objects to help diagnose unfinished operations.
+withCooperativeNativeWaits | Включает совместное обслуживание системных ожиданий планировщиком на время вызова. | Enables cooperative servicing of native waits by the scheduler for the callback's duration.

@@ -1,0 +1,15 @@
+import { expect } from "std/testing";
+import {
+    CapturePermission,
+    CaptureSourceKind,
+    capturePermissionAllows,
+    capturePermissionFromAuthorization
+} from "std/system/capture";
+
+test "a limited screen grant cannot authorize a camera" {
+    const status = capturePermissionFromAuthorization(u8(4))?;
+    expect(status == CapturePermission.Limited).toBeTrue();
+    expect(capturePermissionAllows(CaptureSourceKind.Screen, status)).toBeTrue();
+    expect(capturePermissionAllows(CaptureSourceKind.Camera, status)).toBeFalse();
+    expect(capturePermissionFromAuthorization(u8(255))).toBeErr();
+}

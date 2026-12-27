@@ -1,0 +1,148 @@
+
+[std/chat/broker]
+validChatText | Сверяет длину текста в байтах UTF-8 с лимитом протокола, отклоняет управляющие символы ASCII и учитывает разрешение пустой строки. | Enforces the wire limit in UTF-8 bytes, rejects ASCII controls and applies the empty text policy.
+InProcessBus.make | Создаёт локальную шину с общей нумерацией сообщений для нескольких подписчиков. | Creates an in-process bus sharing one sequence across subscribers.
+InProcessBus.connect | Подключает брокер с собственной ограниченной очередью к локальной шине. | Attaches a broker with a bounded subscriber queue to the local bus.
+FakeChatTransport.make | Создаёт управляемый транспорт для тестов очереди без сети. | Creates a controllable transport for testing a queue without networking.
+FakeChatTransport.broker | Возвращает брокер, связанный с состоянием тестового транспорта. | Provides a broker sharing the test transport state.
+FakeChatTransport.inject | Помещает входящее сообщение в очередь теста с очередным номером. | Injects a message into the test queue and assigns its sequence.
+FakeChatTransport.published | Копирует историю кадров тестового транспорта, включая добавленные через `inject`. | Copies recorded test frames including those inserted through `inject`.
+FakeChatTransport.failPublishes | Включает или снимает имитацию ошибки публикации для проверки обработки сбоя. | Enables or clears simulated publish failures for error handling tests.
+ChatBroker.publish | Передаёт текст брокеру и получает назначенный им номер сообщения. | Hands text to the broker and obtains its assigned sequence.
+ChatBroker.drain | Читает ограниченную партию кадров и сведения о потерях на стороне транспорта. | Reads a bounded frame batch with any transport-reported losses.
+ChatBroker.ack | Подтверждает применённый кадр, позволяя сохраняющему состояние потребителю продвинуть позицию. | Acknowledges an applied frame so a durable consumer can advance its cursor.
+ChatBroker.close | Закрывает подписку и освобождает ресурсы конкретного транспорта. | Closes the subscription and releases transport resources.
+[std/chat/durable]
+validateChatLogPublish | Проверяет автора и текст перед записью в журнал чата. | Validates author and body before appending to the chat log.
+validateChatLogRead | Проверяет допустимый размер страницы журнала от 1 до 4096 кадров. | Enforces the log read range of 1–4096 frames.
+validateChatLogRetention | Проверяет предел хранения от 1 до 65 536 сообщений на канал. | Checks the retention bound of 1–65,536 messages per channel.
+durableChatBroker | Соединяет журнал и именованного потребителя с интерфейсом брокера для `ChatHub`. | Adapts a durable log and named consumer to the `ChatHub` broker interface.
+chatLogFrame | Объединяет назначенный номер, автора и тело сообщения в кадр журнала. | Builds a log frame from the assigned sequence, author and message body.
+emptyChatLogBatch | Создаёт пустую партию с нулевыми границами и без потерь. | Creates an empty batch with zero bounds and no reported losses.
+ChatDurableLog.close | Закрывает доступ к журналу через этот дескриптор. | Closes access to the log through this handle.
+ChatDurableConsumer.close | Освобождает ресурсы читателя, сохраняя подтверждённую позицию в журнале. | Releases consumer resources while the log retains the acknowledged cursor.
+[std/chat/durable std/chat/sqlite_log]
+*.append | Добавляет сообщение в канал и возвращает его последовательный номер. | Adds a channel message and returns its sequence number.
+*.readAfter | Запрашивает кадры строго после заданного номера без смещения позиции потребителя. | Reads frames strictly after a sequence without moving the consumer cursor.
+*.oldest | Находит номер первого сообщения, ещё доступного для повторного чтения. | Finds the first message sequence still available for replay.
+*.latest | Возвращает последний номер в канале для сравнения с позицией читателя. | Reports the latest channel sequence for comparison with reader progress.
+*.trimTo | Удаляет сообщения до заданной границы и сообщает оставшийся диапазон. | Removes messages before the requested boundary and reports the retained range.
+*.receive | Сначала выдаёт неподтверждённые кадры, затем новые. Проверяйте сведения о пропусках. | Delivers unacknowledged frames before new ones. Check for reported gaps.
+*.ack | Подтверждает доставленные сообщения вплоть до заданного номера включительно. | Acknowledges delivered messages up to and including a sequence number.
+*.pendingCount | Считает сохранённые кадры, уже выданные этому потребителю и ожидающие подтверждения. | Counts retained frames delivered to this consumer and awaiting acknowledgment.
+*.position | Возвращает подтверждённую и выданную позиции, границы журнала и число ожидающих кадров. | Reads acknowledged and delivered cursors, log bounds and pending count.
+*.replayAfter | Читает историю для восстановления после заданной позиции без подтверждения кадров. | Replays history after a position without acknowledging frames.
+[std/chat/hub]
+ChatHub.make | Связывает брокер с окном истории и правилами очередей отдельных клиентов. | Connects a broker to replay history and per-client queue policies.
+ChatHub.sequence | Читает последний применённый номер, чтобы оценить отставание от брокера. | Reads the last applied sequence to gauge lag behind the broker.
+ChatHub.oldestSequence | Показывает начало доступного окна повторной выдачи сообщений. | Locates the start of the available replay window.
+ChatHub.online | Считает открытые клиентские сессии этого узла. | Counts open client sessions on this hub.
+ChatHub.brokerDropped | Возвращает накопленное число потерь, о которых сообщил брокер. | Reports cumulative drops announced by the broker.
+ChatHub.isClosed | Проверяет, прекратил ли узел обработку сообщений. | Checks whether the hub has shut down.
+ChatHub.pump | Забирает до заданного числа кадров, обновляет историю и клиентские очереди, затем подтверждает доставку брокеру. | Drains up to the requested frame count, updates history and client queues, then acknowledges the broker.
+ChatHub.publish | Проверяет сообщение, публикует его и запускает одно чтение брокера. Возвращает номер и число применённых кадров. | Checks and publishes a message, then pumps once. Returns the sequence and number of applied frames.
+ChatHub.join | Открывает сессию для новых сообщений при `null` или запрашивает повтор после заданной позиции. | Joins live at `null` or requests replay after a specified sequence.
+ChatHub.joinWith | Открывает сессию с отдельным ограничением очереди, заменяя прежнюю сессию этого клиента. | Joins with a per-session queue limit and replaces any previous session for this client.
+ChatHub.close | Закрывает сессии и брокер, освобождает историю и сообщает, изменилось ли состояние. | Closes sessions and broker, clears history and reports whether state changed.
+ChatSession.id | Возвращает уникальный внутри узла номер подключения. | Reads the connection ID assigned by this hub.
+ChatSession.client | Возвращает имя клиента, по которому заменяется сессия при повторном подключении. | Reads the client name used to replace a session on reconnect.
+ChatSession.pending | Показывает число сообщений, доступных для следующего чтения. | Counts messages queued for the next read.
+ChatSession.isOpen | Проверяет, подключена ли сессия после возможного переполнения или замены. | Checks session liveness after a possible overflow or replacement.
+ChatSession.poll | Извлекает до 1024 сообщений и сбрасывает возвращённые счётчики пропусков этой сессии. | Takes up to 1,024 messages and resets the reported session loss counters.
+ChatSession.close | Отключает эту сессию от узла. Повторное закрытие возвращает `false`. | Detaches this session from its hub. Repeated closure returns `false`.
+[std/chat/redis_broker]
+connectRedisChatBroker | Подключает канал Redis Pub/Sub и отдельное соединение для публикации с общей нумерацией. Для истории нужен журнал. | Connects a Redis Pub/Sub channel and a separate publisher with shared sequencing. Use a log for history.
+[std/chat/sqlite_log]
+openSqliteChatLog | Открывает журнал канала SQLite с именованным потребителем, ограничением истории и ожиданием блокировок. | Opens a SQLite channel log with a named consumer, retention limit and busy timeout.
+SqliteChatLog.close | Закрывает общее соединение журнала и связанных с ним представлений. | Closes the underlying log connection shared by its views.
+SqliteChatLog.log | Даёт интерфейс журнала для записи и чтения истории канала. | Exposes the durable log interface for writing and reading channel history.
+SqliteChatLog.consumer | Даёт интерфейс читателя с именованной позицией для получения и подтверждения кадров. | Exposes the named consumer interface for receiving and acknowledging frames.
+[std/chat/sqlite_schema]
+chatSqliteMigrations | Перечисляет упорядоченные изменения схемы SQLite для сообщений, счётчиков и позиций читателей. | Lists ordered SQLite schema changes for messages, sequences and consumer cursors.
+
+[std/messaging/queue]
+defaultQueueLimits | Задаёт стандартные пределы сообщений, байтов, подписок и очереди отклонённых сообщений. | Supplies default message, byte, subscription and dead-letter bounds.
+validateQueueLimits | Сверяет настройки вместимости очереди с допустимыми диапазонами. | Checks queue capacity settings against supported ranges.
+defaultQueuePolicy | Выбирает число попыток и длительность аренды сообщения по умолчанию. | Provides the default attempt budget and message visibility timeout.
+validateQueuePolicy | Проверяет допустимое число попыток и срок аренды в наносекундах. | Checks the attempt limit and visibility timeout in nanoseconds.
+validateQueueMessage | Проверяет идентификатор, ключ, заголовки, метки, размер тела и начальную попытку перед публикацией. | Checks ID, key, headers, tags, body size and initial attempt before publishing.
+openQueue | Создаёт локальную очередь с явными пределами и политикой повторной выдачи. Часы передаёт вызывающий код. | Opens a bounded local queue with a redelivery policy and caller-supplied timestamps.
+QueueLease.isExpired | Показывает, достигнута ли граница повторной выдачи в наносекундах. | Checks whether the nanosecond visibility deadline has been reached.
+SubscriptionFilter.matches | Сверяет точный ключ, префикс ключа или метку сообщения с условиями подписки. | Matches an exact routing key, key prefix or metadata tag against a subscription.
+MessageQueue.publish | Копирует проверенное сообщение в очередь, отклоняя занятый идентификатор. | Enqueues a validated copy and rejects an ID still in use.
+MessageQueue.claim | Берёт первое доступное сообщение, увеличивает номер попытки и выдаёт аренду. Если работа не найдена, возвращает `Ok(null)`. | Leases the first available message and increments its attempt count. Returns `Ok(null)` if none is ready.
+MessageQueue.ack | Подтверждает действующую аренду, удаляя сообщение и освобождая идентификатор. | Acknowledges the current live lease, removing the message and releasing its ID.
+MessageQueue.nack | Возвращает сообщение на прежнюю позицию или переносит его в отклонённые после исчерпания попыток. | Requeues at the original position or moves the message to dead letters when attempts run out.
+MessageQueue.purge | Удаляет ожидающие, выданные и отклонённые сообщения, сохраняя статистику. | Removes queued, leased and dead-lettered messages while retaining statistics.
+MessageQueue.purgeDeadLetters | Освобождает место и идентификаторы только отклонённых сообщений. | Frees storage and IDs belonging to dead letters only.
+MessageQueue.deadLetters | Копирует отклонённые сообщения по порядку событий. Нулевой лимит выбирает предел очереди. | Copies dead letters in event order. A zero limit uses queue capacity.
+MessageQueue.stats | Снимает текущую глубину, число выданных сообщений, объём данных и счётчики доставок. | Snapshots queue depth, in-flight messages, byte usage and delivery counters.
+MessageQueue.isClosed | Проверяет, прекращены ли операции с очередью. | Checks whether queue operations have been closed.
+MessageQueue.subscribe | Регистрирует именованный фильтр для поиска подходящих подписок. Самостоятельной доставки нет. | Registers a named filter for subscription lookup. It does not deliver messages automatically.
+MessageQueue.unsubscribe | Удаляет именованный фильтр и сообщает, существовал ли он. | Removes a named filter and reports whether it existed.
+MessageQueue.subscriptions | Копирует список фильтров в порядке регистрации. | Copies subscription filters in registration order.
+MessageQueue.matchingSubscriptions | Возвращает имена подходящих подписок без выдачи сообщения из очереди. | Lists matching subscription names without claiming a message.
+MessageQueue.close | Закрывает очередь, очищает сообщения и фильтры. Статистика остаётся доступной. | Closes the queue, clears messages and filters and leaves statistics readable.
+[std/messaging/nats]
+defaultNatsLimits | Выбирает стандартные пределы размера сообщения и очередей клиента NATS. | Provides default NATS message and client queue bounds.
+validateNatsLimits | Проверяет ограничения буферов и сообщений до подключения. | Checks buffer and message limits before connecting.
+defaultNatsConnectionOptions | Возвращает исходные параметры подключения к NATS для дальнейшей настройки. | Supplies baseline NATS connection options for customization.
+validateNatsConnectionOptions | Проверяет параметры соединения до загрузки поставщика и обращения к сети. | Validates settings before provider loading or network access.
+validateNatsSubject | Проверяет синтаксис темы и разрешает шаблоны только при включённом флаге. | Checks subject syntax, permitting wildcards only when enabled.
+validateNatsQueue | Проверяет допустимость имени группы подписчиков NATS. | Validates a NATS subscriber queue group name.
+validateNatsHeader | Проверяет заголовок NATS, включая длину и управляющие символы. | Checks a NATS header including length and control characters.
+validateNatsMessage | Проверяет тему, адрес ответа, заголовки и полезную нагрузку по лимитам. | Checks subject, reply destination, headers and payload against limits.
+natsConnectionStateName | Возвращает устойчивое текстовое имя состояния соединения для журнала. | Supplies a stable connection state label for logs.
+defaultNatsSubscriptionOptions | Выбирает стандартные параметры группы и буферизации подписки. | Supplies default subscription grouping and buffering options.
+providerAvailable | Проверяет доступность совместимой нативной библиотеки cnats. | Checks whether a compatible native cnats library is available.
+providerVersion | Читает версию найденной библиотеки cnats. | Reads the version of the resolved cnats library.
+probeProvider | Проверяет совместимость cnats по заданному пути без изменения выбора библиотеки для соединений. | Probes cnats at a given path without changing provider selection for connections.
+connectNats | Проверяет настройки, загружает cnats и открывает подключение к NATS. | Validates settings, loads cnats and opens a NATS connection.
+NatsConnection.stateEvents | Забирает ограниченную партию событий по группам состояний. Начальное состояние читайте через `state`. | Drains bounded transition events grouped by state. Read the initial value through `state`.
+NatsConnection.droppedStateEvents | Считает события соединения, пропущенные из-за заполнения буфера. | Counts connection events lost to a full buffer.
+NatsConnection.state | Запрашивает текущее состояние соединения, включая явное закрытие. | Queries the current connection state including explicit closure.
+NatsConnection.drain | Запускает завершение подписок и публикаций с таймаутом. Для освобождения памяти вызовите `close`. | Drains subscriptions and publications with a timeout. Call `close` to release native storage.
+NatsConnection.flush | Ожидает обмена с сервером для ранее отправленных команд в пределах таймаута. | Waits for a server round trip for earlier commands within a timeout.
+NatsConnection.publishMessage | Отправляет готовое сообщение, сохраняя заголовки и тему для ответа. | Publishes a complete message preserving headers and reply subject.
+NatsConnection.publish | Отправляет байты в тему без заголовков и адреса ответа. | Publishes bytes on a subject without headers or reply destination.
+NatsConnection.publishWith | Отправляет данные с явно заданными заголовками и необязательной темой ответа. | Publishes with custom headers and an optional reply subject.
+NatsConnection.requestWith | Отправляет запрос с заголовками и ждёт первый ответ в пределах таймаута. | Sends a request with headers and awaits the first reply within the timeout.
+NatsConnection.request | Запрашивает один ответ, ограничивая ожидание в миллисекундах. | Requests a single reply with a timeout in milliseconds.
+NatsConnection.subscribe | Открывает подписку на тему с выбранными параметрами группы и очереди. | Opens a subject subscription with the specified queue and group options.
+NatsConnection.close | Закрывает нативное соединение и освобождает его ресурсы. | Closes the native connection and releases its resources.
+NatsSubscription.subject | Возвращает тему или шаблон, по которому открыта подписка. | Returns the subject or pattern used to subscribe.
+NatsSubscription.queue | Возвращает группу подписки или пустую строку при её отсутствии. | Returns the subscription queue group or an empty string.
+NatsSubscription.isClosed | Проверяет, закрыта ли данная подписка. | Checks whether this subscription has closed.
+NatsSubscription.next | Ждёт одно сообщение. По истечении таймаута возвращает `Ok(null)`. | Waits for a message and returns `Ok(null)` on timeout.
+NatsSubscription.nextBatch | Ждёт первое сообщение до таймаута, затем добавляет доступные сразу сообщения до лимита. | Waits for the first message, then takes immediately available messages up to the limit.
+NatsSubscription.stats | Читает показатели очереди и доставки этой подписки. | Reads pending and delivery statistics for this subscription.
+NatsSubscription.close | Завершает подписку и освобождает связанный нативный дескриптор. | Ends a subscription and releases its native handle.
+
+[std/messaging/kafka]
+defaultKafkaLimits | Выбирает стандартные пределы сообщения, партии и очереди отправки Kafka. | Supplies default Kafka record, batch and in-flight limits.
+validateKafkaLimits | Проверяет допустимые размеры данных и число одновременно ожидающих сообщений. | Checks byte limits and in-flight record counts.
+validateKafkaProperty | Проверяет ключ и значение настройки библиотеки перед передачей в librdkafka. | Checks a configuration key and value before passing them to librdkafka.
+validateKafkaProducerConfig | Проверяет параметры отправителя до создания нативного клиента. | Validates producer settings before creating a native client.
+validateKafkaConsumerConfig | Проверяет настройки получателя и ограничения режима фиксации позиций. | Validates consumer settings and offset commit restrictions.
+validateKafkaMessage | Проверяет тему, раздел, ключ, заголовки и объём данных записи. | Validates record topic, partition, key, headers and byte limits.
+kafkaErrorKind | Преобразует числовой код провайдера в категорию ошибки SDK. | Maps a numeric provider code to an SDK error category.
+kafkaErrorRetriable | Проверяет, отнесён ли код Kafka к допускающим повтор операции. | Tests whether a Kafka code belongs to the retryable set.
+providerAvailable | Определяет, найдена ли совместимая библиотека librdkafka. | Checks whether a compatible librdkafka is available.
+providerVersion | Возвращает версию найденного провайдера Kafka для диагностики. | Reports the resolved Kafka provider version for diagnostics.
+probeProvider | Проверяет библиотеку librdkafka по заданному пути и возвращает её версию. | Probes librdkafka at a specified path and reads its version.
+openProducer | Создаёт отправителя с ограниченной очередью неподтверждённых сообщений. | Opens a producer with a bounded set of in-flight records.
+openConsumer | Создаёт получателя с явной фиксацией обработанных позиций. | Opens a consumer with explicit offset commits.
+KafkaProducer.send | Ставит запись в очередь и возвращает локальный номер для поиска отчёта о доставке. | Enqueues a record and returns a local ID to match its delivery report.
+KafkaProducer.pollDelivery | Забирает отчёты о доставке. Нулевой таймаут читает только готовые результаты. | Polls delivery reports. A zero timeout drains ready reports only.
+KafkaProducer.flush | Ждёт опустошения очереди и сообщает остаток. Отчёты читаются через `pollDelivery`. | Waits for in-flight work and reports the remaining queue. Fetch reports with `pollDelivery`.
+KafkaProducer.close | Завершает отправителя, освобождает нативные ресурсы и возвращает итог закрытия. | Shuts down the producer, releases native resources and reports the outcome.
+KafkaProducer.isClosed | Проверяет, прекращён ли приём записей этим отправителем. | Checks whether this producer has closed.
+KafkaConsumer.subscribe | Передаёт клиенту список тем для распределения разделов в группе. | Subscribes to topics for group-managed partition assignment.
+KafkaConsumer.assign | Заменяет назначение явным списком разделов и начальных позиций. | Replaces the assignment with explicit partitions and starting offsets.
+KafkaConsumer.poll | Читает ограниченную партию с таймаутом. Запись за пределом размера сохраняется до следующего чтения. | Polls a bounded batch, retaining a record over the byte budget for the next read.
+KafkaConsumer.commit | Синхронно фиксирует следующие позиции по разделам. Пустой список выбирает текущее назначение. | Synchronously commits next offsets per partition. An empty list uses the current assignment.
+KafkaConsumer.seek | Перемещает чтение назначенных разделов к заданным позициям с таймаутом. | Seeks assigned partitions to the requested offsets with a timeout.
+KafkaConsumer.pause | Приостанавливает получение записей для заданных разделов. | Pauses record delivery from specified partitions.
+KafkaConsumer.resume | Возобновляет чтение выбранных ранее приостановленных разделов. | Resumes reading selected paused partitions.
+KafkaConsumer.close | Закрывает получателя и освобождает буферы даже при ошибке провайдера. | Closes the consumer and releases buffers even on provider failure.
+KafkaConsumer.isClosed | Проверяет, завершил ли получатель работу с нативным клиентом. | Checks whether the consumer has closed its native client.

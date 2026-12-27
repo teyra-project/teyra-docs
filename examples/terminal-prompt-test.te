@@ -1,0 +1,24 @@
+import { Prompt, PromptError, PromptLimits, PromptQuestion } from "std/console/prompt";
+import { expect } from "std/testing";
+
+fn enterCode(): Result<null, PromptError> {
+    let question = Prompt.make(new PromptQuestion {
+        key: "code",
+        label: "Access code",
+        required: true,
+        secret: true
+    }, new PromptLimits {})?;
+    const answer = question.submit("sample")?;
+    expect(answer.isSecret()).toBeTrue();
+    expect(answer.displayText() == answer.text()).toBeFalse();
+    question.clearAnswer();
+    expect(question.hasAnswer()).toBeFalse();
+    return Ok(null);
+}
+
+test "a secret answer has a separate display form" {
+    match enterCode() {
+        Ok(_) => {},
+        Err(error) => panic(error.message)
+    }
+}

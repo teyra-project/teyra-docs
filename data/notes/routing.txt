@@ -1,0 +1,189 @@
+
+[std/routing/params]
+validParamName | Проверяет имя параметра по длине и допустимым символам перед построением маршрута. | Checks the parameter name's length and character set before building a route.
+encodeComponent | Кодирует один компонент URL через UTF-8 и процентные последовательности. Разделители адреса добавляйте отдельно. | Percent-encodes one URL component using UTF-8. Add URL separators separately.
+decodeComponent | Декодирует один компонент URL, отклоняя некорректные проценты, UTF-8 и нулевой символ. | Decodes one URL component and rejects broken escapes, invalid UTF-8 and NUL.
+decodeComponentBounded | Применяет явный предел длины при декодировании компонента URL. | Applies an explicit length cap to URL component decoding.
+paramValueValid | Проверяет допустимость текстового представления для выбранного типа параметра. | Checks whether a text value is valid for the selected route parameter kind.
+paramsFromEntries | Собирает параметры из пар имя–значение, проверяя имена, повторы и лимиты. | Builds a parameter map from name and value pairs, checking names, duplicates and limits.
+paramsToEntries | Копирует содержимое карты в массив пар для передачи другому адаптеру. | Copies a parameter map into an entry array for another adapter.
+parseTyped | Сверяет параметры со спецификацией. Неизвестные ключи, пропущенные обязательные значения и ошибки типа получают разные коды. | Checks a map against specifications, distinguishing extra keys, missing required values and invalid types.
+parseTypedEntries | Проверяет список пар перед применением схемы параметров, чтобы обнаружить повтор имени до создания карты. | Checks an entry list before applying the parameter schema so repeated names are caught before map construction.
+TypedParams.size | Считает присутствующие параметры, прошедшие проверку. | Counts present parameters that passed validation.
+TypedParams.has | Проверяет наличие необязательного значения перед чтением по имени. | Tests whether an optional parameter was supplied before reading it.
+TypedParams.raw | Возвращает исходный текст проверенного параметра без числового преобразования. | Reads the validated parameter's raw spelling without numeric conversion.
+stringParam TypedParams.string | Читает обязательную непустую строку параметра. | Reads a required nonempty text parameter.
+intParam TypedParams.int | Разбирает знаковое целое без пробелов, начального плюса и лишних нулей. | Parses a signed integer without whitespace, a leading plus or redundant leading zeroes.
+uintParam TypedParams.uint | Читает неотрицательное целое в диапазоне `u32`, например номер страницы. | Parses a nonnegative `u32` parameter such as a page number.
+boolParam TypedParams.bool | Принимает только точные строки `true` и `false` в нижнем регистре. | Accepts only the exact lowercase spellings `true` and `false`.
+numberParam TypedParams.number | Читает конечное число с дробной частью или показателем степени при их наличии. | Parses a finite number with an optional fractional part or exponent.
+[std/routing/pattern]
+compilePath | Разбирает шаблон вроде `/books/:id<uint>` для повторной проверки и построения путей. | Compiles a pattern such as `/books/:id<uint>` for repeated matching and path construction.
+validatePath | Проверяет синтаксис и декодирование пути до выбора маршрута. | Validates a path's syntax and encoding before route selection.
+Path.parse | Извлекает параметры при совпадении. `exact` требует совпадения всего пути. Корректный чужой путь даёт `Ok(null)`. | Extracts captures on a match. `exact` requires a whole-path match. A valid nonmatching path yields `Ok(null)`.
+Path.matchPath | Применяет правила точности, конечной косой черты и декодирования при сопоставлении с шаблоном. | Matches using explicit exactness, trailing slash and decoding policies.
+Path.build | Подставляет проверенные параметры в шаблон и кодирует сегменты пути. | Substitutes checked parameters and encodes the resulting path segments.
+Path.depth | Считает сегменты шаблона, например для сравнения глубины вложенных экранов. | Counts pattern segments, useful for comparing the depth of nested screens.
+Path.template | Возвращает исходный шаблон с именами параметров. | Retrieves the original pattern with its parameter names.
+Path.trailingSlash | Показывает, заканчивался ли шаблон косой чертой для строгого сопоставления. | Reports whether the pattern ends with a slash for strict matching.
+Path.hasCatchAll | Проверяет наличие конечного сегмента, который захватывает оставшиеся части пути. | Checks for a trailing wildcard that captures the remaining path segments.
+Path.parameterNames | Перечисляет имена захватов для подготовки параметров ссылки. | Lists capture names for preparing link parameters.
+Path.specificity | Вычисляет оценку конкретности по глубине и видам сегментов шаблона. | Scores pattern specificity from its depth and segment kinds.
+Path.compare | Сравнивает приоритет шаблонов. Положительный результат означает, что первый имеет преимущество. | Compares pattern priority. A positive result favors the first pattern.
+Path.conflicts | Ищет конкурирующий шаблон того же уровня с учётом политики сопоставления. | Tests whether another pattern conflicts at the same level under the matching policy.
+[std/router]
+parseLocation | Разбирает адрес с одним значением на ключ. Повтор декодированного ключа даёт ошибку, одиночный флаг получает пустую строку. | Parses one value per key. Duplicate decoded keys fail and a bare flag maps to an empty string.
+locationUrl | Собирает путь, параметры и фрагмент. Для каждого ключа скалярной карты записывает знак равенства. | Assembles the path, query and fragment, writing an equals sign for every scalar query key.
+parseQueryLocation | Сохраняет повторы ключа в массиве. Различает `?flag` со значением `null` и `?flag=` с пустой строкой. | Retains repeated keys in arrays and distinguishes bare `?flag` (`null`) from `?flag=` (empty string).
+queryLocationUrl | Собирает URL с повторяющимися значениями каждого ключа, сохраняя порядок внутри его массива. | Builds a URL with repeated values per key, preserving the order within each array.
+queryParams | Преобразует каждое значение скалярной карты в массив из одного элемента для многозначного запроса. | Lifts each scalar map value into a one-element array for a multivalue query.
+route | Объявляет маршрут с шаблоном и реактивными параметрами. Сохраните экземпляр для связывания модели и представления. | Declares a path pattern with reactive parameters. Keep this instance to bind the model to its view.
+router | Создаёт модель навигации по списку маршрутов с собственной историей внутри каждой реактивной области. | Builds navigation from declared routes with separate history in each reactive scope.
+routerFromRoutes | Создаёт маршрутизатор сразу из массива объявленных маршрутов с остальными настройками по умолчанию. | Creates a router from a route array with default options for the remaining settings.
+Router.navigate | Запрашивает переход с добавлением записи истории. Дождитесь результата, чтобы узнать, состоялся ли переход. | Requests navigation that pushes a history entry. Await the result to see whether it committed.
+Router.replace | Меняет текущую запись истории, например после входа в приложение. | Replaces the current history entry, useful after signing in.
+Router.back | Переходит к предыдущей записи истории. В начале истории возвращает `Ok(false)`. | Moves to the previous entry. At the start of history the result is `Ok(false)`.
+Router.forward | Возвращается к следующей записи после перехода назад, если такая запись есть. | Moves to the next history entry after going back, when one exists.
+Router.validateSnapshot | Проверяет и нормализует снимок истории без изменения текущей навигации. | Validates and normalizes a history snapshot without changing current navigation.
+Router.snapshot | Фиксирует текущее состояние истории для последующего восстановления. | Captures the current history state for later restoration.
+Router.prepareRestore | Проверяет восстановление и готовит план для отложенного применения. Отказ может вернуть `null`. | Checks a restoration and prepares a plan for later commitment. A declined restoration can return `null`.
+commitRestoreBatch | Применяет подготовленные планы восстановления вместе с выбором активного маршрутизатора. | Applies prepared restore plans together with the active router selection.
+Router.restore | Восстанавливает проверенную историю после прохождения условий открытия маршрута. | Restores validated history after evaluating route admission checks.
+Router.sameIdentity | Проверяет, представляют ли два дескриптора один экземпляр маршрутизатора. | Checks whether two handles represent the same router instance.
+Router.cancel | Отменяет ожидающие проверки перехода и делает устаревшие ответы недействительными. | Cancels pending navigation checks and invalidates stale responses.
+Router.origin | Возвращает сигнал источника навигации для синхронизации приложения с системной историей. | Exposes the navigation origin signal for synchronizing with host history.
+Router.navigateExternal | Применяет новый внешний адрес с пометкой о происхождении перехода от хоста. | Applies a newly supplied URL with a host navigation origin.
+Router.replaceExternal | Заменяет текущий адрес по запросу хоста, сохраняя внешний источник изменения. | Replaces the current URL in response to the host while preserving the external origin.
+Router.backExternal | Обрабатывает внешнюю команду возврата, например от системной кнопки. | Handles a host-initiated back request such as a system back button.
+Router.forwardExternal | Обрабатывает команду хоста перейти к следующей записи истории. | Handles a host request to advance to the next history entry.
+Router.historyCommit | Даёт сигнал завершённых изменений истории для адаптеров навигации. | Exposes a signal of committed history changes for navigation adapters.
+Router.currentEntryId | Различает отдельные посещения одного URL, например при восстановлении положения прокрутки. | Distinguishes separate visits to the same URL, useful for restoring scroll positions.
+Router.queryLocation | Даёт сигнал текущего адреса с многозначными параметрами или `null` до первого перехода. | Exposes the current multivalue location signal or `null` before the first navigation.
+resolveRedirects | Применяет правила перенаправления к адресу с проверкой ошибок цепочки. | Applies redirect rules to a location and reports problems in the redirect chain.
+Route.sameIdentity | Проверяет принадлежность к одному объявлению маршрута. Совпадения шаблонов для этого недостаточно. | Checks for the same route declaration. Identical path strings alone do not establish identity.
+Route.link | Строит ссылку из параметров пути и запроса без изменения состояния навигации. | Builds a URL from path and query parameters without changing navigation state.
+Route.linkWire | Кодирует запрос по правилам формы. Пробел становится `+`, а буквальный плюс — `%2B`. | Uses form query encoding, writing space as `+` and a literal plus as `%2B`.
+Route.open | Строит ссылку и запускает переход в маршрутизаторе, которому принадлежит этот маршрут. | Builds a link and requests navigation in a router containing this route instance.
+Route.activity | Объединяет сигналы открытия и ожидания для группировки маршрутов. | Bundles open and pending signals for route grouping.
+Route.isExact | Проверяет, требует ли объявление совпадения всего пути. | Reports whether the route requires the entire path to match.
+
+[std/router/virtual]
+virtualRoute | Создаёт маршрут без URL для вкладки или диалога, который открывается с типизированными данными. | Creates a pathless route for a tab or dialog opened with a typed payload.
+VirtualRoute.open | Открывает виртуальный маршрут с переданными данными и применяет настроенное преобразование. | Opens a pathless route with the supplied payload and applies its configured transform.
+VirtualRoute.close | Закрывает виртуальный маршрут без изменения истории URL. Уже закрытый маршрут даёт `false`. | Closes the virtual route without changing URL history. An already closed route yields `false`.
+VirtualRoute.activity | Даёт сигналы активности виртуального маршрута для объединения с обычными маршрутами. | Exposes virtual route activity signals that can be grouped with URL routes.
+group | Объединяет состояния маршрутов внутри области. Группа открыта, когда открыт хотя бы один участник. | Groups route states in a scope. The group is open while any member is open.
+RouteGroup.activity | Возвращает общие сигналы открытия и ожидания, например для видимости родительского меню. | Retrieves aggregate open and pending signals, useful for parent menu visibility.
+[std/router/query]
+queryTracker | Связывает часть строки запроса с типизированным состоянием в области, включая повторяющиеся параметры. | Binds part of the URL query to typed state within a scope, including repeated parameters.
+QueryTracker.closed | Проверяет, завершено ли наблюдение или уничтожена его область. | Checks whether tracking has stopped or its scope has been disposed.
+QueryTracker.close | Прекращает наблюдение за query-параметрами и освобождает его подписки. | Stops observing query parameters and releases tracker subscriptions.
+QueryTracker.check | Повторно вычисляет состояние по текущим параметрам и условиям маршрута. | Re-evaluates the tracked state from the current query and route conditions.
+QueryTracker.enter | Форматирует значение и объединяет полученные параметры с текущим запросом перед навигацией. | Formats the typed value and merges its parameters into the current query before navigation.
+QueryTracker.exit | Очищает строку запроса, сохраняя только явно перечисленные ключи, текущий путь и фрагмент. | Clears the query while retaining explicitly listed keys, the current path and fragment.
+[std/router/chain]
+routeSource | Передаёт открытие обычного маршрута и данные `Activation` на вход зависимому маршруту. | Exposes a URL route's opening and `Activation` payload as the source for a dependent route.
+virtualSource | Подключает виртуальный маршрут с его данными к цепочке условий открытия. | Connects a virtual route and its payload to a chain of admission checks.
+chainSource | Использует уже зависимый маршрут как источник для следующего звена. | Makes a dependent route the source for another step in a chain.
+chainRoute | Создаёт зависимый маршрут с проверкой допуска и преобразованием данных в указанной области. | Creates a dependent route with admission checks and a data transform in the supplied scope.
+ChainRoute.closed | Проверяет, завершена ли цепочка или её реактивная область. | Checks whether the chain or its reactive scope has been closed.
+ChainRoute.activity | Объединяет состояние открытия и ожидание разрешения зависимого маршрута. | Exposes the dependent route's open and pending states for grouping.
+ChainRoute.authorize | Разрешает открытие для указанного поколения запроса, защищая новый запрос от запоздалого ответа. | Approves one request generation so an older answer cannot authorize a newer request.
+ChainRoute.cancelGeneration | Отменяет ожидание только для указанного поколения запроса. | Cancels pending admission for the specified generation only.
+ChainRoute.cancel | Отменяет текущую проверку допуска, сохраняя цепочку для следующих открытий. | Cancels the current admission request while keeping the chain available for later opens.
+ChainRoute.retry | Повторяет проверку последних данных, если источник по-прежнему активен. | Retries admission with the latest payload while its source remains active.
+ChainRoute.close | Завершает работу цепочки и снимает связанные с ней слушатели. | Shuts down the chain and releases its listeners.
+[std/router/history]
+bindHistoryAdapter | Соединяет маршрутизатор и историю хоста с синхронным подтверждением записей в выбранной области. | Binds router and host history in a scope for adapters with synchronous write echoes.
+bindHistoryPort | Подключает историю хоста с явными подтверждениями записи, отделяя их от новых внешних переходов. | Connects host history using explicit write receipts to distinguish acknowledgements from new external navigation.
+bindHostSnapshots | Синхронизирует снимки истории с хостом и отфильтровывает обратные уведомления о собственных изменениях. | Synchronizes snapshots with the host and filters notifications echoing the router's own writes.
+HistoryBinding.closed HostSnapshotBinding.closed | Проверяет, отключена ли синхронизация {owner} с хостом. | Checks whether {owner} has detached from the host.
+HistoryBinding.close HostSnapshotBinding.close | Отключает получателя событий хоста и освобождает привязку {owner}. | Detaches the host event listener and releases the {owner} binding.
+HistoryBinding.reconcile | Применяет снимок внешней истории через механизм восстановления маршрутизатора. | Reconciles an external history snapshot through the router's restore flow.
+HostSnapshotBinding.stats | Даёт счётчики принятых, устаревших и повторных снимков для диагностики синхронизации. | Reports statistics on adopted, stale and echoed snapshots for diagnosing synchronization.
+[std/router_host_sync]
+hostSync | Начинает отслеживать запросы хоста в заданном поколении маршрутизатора. | Starts tracking host navigation requests for one router generation.
+HostSync.begin | Регистрирует вид перехода, URL и время для последующего подтверждения по токену. | Records navigation kind, URL and issue time and returns a token for acknowledgement.
+HostSync.acknowledge | Сверяет результат перехода с ожидаемыми токеном, поколением, URL и источником. | Matches a navigation result against its token, generation, URL and origin.
+HostSync.cancel | Снимает ожидающее подтверждение одного запроса по токену. | Retires one pending host request by its token.
+HostSync.cancelAll | Сбрасывает все ожидающие подтверждения и возвращает число снятых запросов. | Drops all outstanding acknowledgements and returns the number retired.
+HostSync.sweep | Удаляет просроченные запросы хоста по порогу возраста в секундах. | Removes expired host requests using an age threshold in seconds.
+HostSync.close | Останавливает приём новых подтверждений и очищает очередь запросов. | Stops accepting acknowledgements and clears the pending request queue.
+HostSync.snapshot | Снимает текущее поколение и статистику подтверждений без изменения очереди. | Captures the current generation and acknowledgement statistics without changing the queue.
+hostSnapshotSync | Создаёт состояние сопоставления исходящих и входящих снимков истории одного поколения. | Tracks outgoing and incoming history snapshots for a single generation.
+HostSnapshotSync.recordWrite | Запоминает содержимое отправленной истории и время, чтобы распознать ответное уведомление. | Records outgoing history content and time to recognize a subsequent echo.
+HostSnapshotSync.classify | Различает новый снимок, обратное уведомление, совпадение текущего состояния, устаревшее событие и закрытую связь. | Distinguishes a new snapshot, write echo, identical state, stale event and closed binding.
+HostSnapshotSync.adopted | Учитывает успешное применение последнего входящего снимка по его порядковому номеру. | Records successful adoption of the latest incoming snapshot by sequence number.
+HostSnapshotSync.rejected | Отмечает отказ применить последний снимок с указанным номером. | Records rejection of the latest snapshot with the supplied sequence number.
+HostSnapshotSync.sweep | Забывает старые записи синхронизации по порогу в миллисекундах. | Expires tracked snapshot writes using a millisecond age threshold.
+HostSnapshotSync.resetGeneration | Переключает синхронизацию на более новое поколение и сбрасывает устаревшие соответствия. | Advances to a newer generation and retires stale correlations.
+HostSnapshotSync.close | Прекращает отслеживание снимков и освобождает ожидающие записи. | Stops tracking snapshots and clears pending write records.
+HostSnapshotSync.snapshot | Возвращает счётчики обработки снимков, состояние и текущее поколение. | Retrieves snapshot-handling counters, state and current generation.
+hostSnapshotOf | Оборачивает историю маршрутизатора в событие хоста с поколением, порядковым номером и временем. | Wraps router history as a host event with generation, sequence number and time.
+hostSnapshotRouter | Восстанавливает снимок маршрутизатора из проверенного события с историей хоста. | Reconstructs a router snapshot from a checked host history event.
+
+[std/ui/router]
+RouterProvider | Делает маршрутизатор доступным во время вызова `body`. Передайте область окна, чтобы разделить истории. | Provides the router for the duration of `body`. Pass a window scope to keep histories separate.
+useRouter | Берёт маршрутизатор из ближайшего `RouterProvider`. Вызывайте при построении экрана внутри провайдера. | Reads the nearest `RouterProvider`. Call while building a screen inside that provider.
+routeView | Связывает один объект маршрута с функцией экрана. Используйте тот же маршрут при создании роутера. | Binds a route object to a screen function. Register that same route object with the router.
+routeViewGroup | Объединяет экраны с общим оформлением для вставки в `routesView`. | Groups screens under a shared layout for use in `routesView`.
+Outlet | Вставляет дочерний экран в разметку родителя. Вне цепочки вложенных экранов возвращает пустой узел. | Inserts the child screen into a parent layout. Returns an empty node outside a nested view chain.
+routesView | Показывает самый глубокий открытый экран либо запасной вид. Форма с объектом настроек создаёт компонент для JSX. | Shows the deepest open screen or the fallback. The options form builds a component for JSX.
+withLayout | Оборачивает экран или каждый экран списка в переданный макет. Удобно для общей панели. | Wraps a screen or each screen in a list in the given layout, for example a shared toolbar.
+useIsOpened | Читает реактивный признак открытого маршрута для выделения пункта меню. | Reads a route’s reactive open flag to highlight a menu entry.
+Link | Строит кнопку перехода с параметрами адреса. Вызывает `onError` при ошибке открытия в области провайдера. | Builds a navigation button with path and query values. Calls `onError` if opening in the provider scope fails.
+useLink | Готовит ссылку на маршрут из параметров пути и запроса, чтобы оформить собственный элемент перехода. | Prepares a link from path and query parameters for a custom navigation control.
+stackNavigator | Создаёт стек экранов с начальным адресом, представлениями и настройками переходов. | Creates a screen stack with an initial URL, views and transition settings.
+StackNavigator.applicationNavigation | Связывает стек с запуском и системным возвратом в `UIApplication.navigation`. | Connects the stack to startup and system back handling in `UIApplication.navigation`.
+StackNavigator.renderContent | Строит содержимое стека внутри провайдера с границей перехода. Передайте вызов как `view` приложения. | Builds stack content inside a provider and transition boundary. Call this from the application view.
+StackNavigator.render | Отрисовывает самостоятельный стек с учётом заголовка в заданной области. | Renders a standalone stack with its configured header in the specified scope.
+StackNavigator.snapshot | Сохраняет состояние истории стека, чтобы восстановить навигацию позднее. | Captures stack history for later navigation restoration.
+StackNavigator.restore | Передаёт сохранённую историю роутеру и возвращает результат асинхронного восстановления. | Asks the router to restore saved history and returns the asynchronous outcome.
+StackNavigator.start | Открывает начальный адрес только при пустой истории. Уже открытый стек сохраняет текущий экран. | Opens the initial URL only for empty history. An active stack keeps its screen.
+StackNavigator.push | Открывает адрес с добавлением записи, чтобы пользователь мог вернуться на текущий экран. | Opens a URL with a new entry so the user can return to this screen.
+StackNavigator.replace | Заменяет адрес текущей записи, например после завершения входа. | Replaces the current entry URL, for example after sign-in.
+StackNavigator.back | Запрашивает переход к предыдущей записи стека. Дождитесь результата перед зависимым действием. | Requests the previous stack entry. Await the outcome before a dependent action.
+bottomTabsNavigator | Создаёт навигатор с нижней полосой вкладок и отдельным стеком для каждой вкладки. | Builds a bottom tab bar with a separate navigation stack per tab.
+topTabsNavigator | Располагает переключатель вкладок над содержимым выбранного стека. | Places the tab switcher above the selected stack’s content.
+TabsNavigator.validateSnapshot | Сверяет версию, выбранную вкладку и снимки стеков с доступными вкладками до восстановления. | Checks the version, selection and stack snapshots against available tabs before restoring.
+TabsNavigator.snapshot | Собирает идентификатор активной вкладки и историю каждого стека в проверенный снимок. | Collects the active tab ID and each stack’s history into a validated snapshot.
+TabsNavigator.restore | Проверяет снимок и асинхронно восстанавливает стеки и выбор вкладки. | Validates a snapshot and asynchronously restores stacks and selection.
+TabsNavigator.select | Запускает стек по идентификатору. При конкурирующем выборе устаревший запрос возвращает `Ok(false)`. | Starts the stack by ID. A selection superseded by another request returns `Ok(false)`.
+TabsNavigator.start | Запускает стек текущей вкладки с сохранением уже открытого экрана. | Starts the selected tab’s stack, keeping any screen already open.
+TabsNavigator.back | Направляет возврат в стек выбранной вкладки, сохраняя выбор вкладки. | Sends back navigation to the selected tab’s stack, preserving the tab selection.
+TabsNavigator.render | Строит полосу вкладок и активный стек в одной реактивной области. | Builds the tab strip and active stack in the same reactive scope.
+TabsNavigator.renderSized | Размещает вкладки и стек в отведённой высоте с учётом нижнего отступа. | Fits the tab bar and stack to the allotted height and bottom inset.
+TabsNavigator.position | Сообщает, с какой стороны от содержимого рисуется полоса вкладок. | Reports which side of the content hosts the tab strip.
+TabsNavigator.renderAdaptive | Строит вкладки по классу устройства и текущим метрикам окна. Возвращает ошибку при неверной геометрии. | Lays out tabs for the device class and window metrics. Reports invalid geometry.
+TabsNavigator.adaptiveContentHeight | Вычисляет доступную экрану высоту для согласования собственной раскладки с панелью вкладок. | Computes the available screen height to align a custom layout with the tab bar.
+[std/ui/router/groups]
+routeViewGroup | Связывает набор экранов с макетом и реактивной областью группы. | Associates screens with a layout and group scope.
+groupedRoutesView | Рисует подходящую группу с её макетом или запасной узел, когда группа не выбрана. | Renders the matching group in its layout or the fallback node if no group is selected.
+[std/ui/router/views]
+routeHierarchy | Проверяет явные связи родителя и потомка. Отвергает циклы и несколько родителей у одного маршрута. | Checks explicit parent links, rejecting cycles and routes with multiple parents.
+useOpenedViews | Оставляет открытые экраны без открытых потомков, даже если некоторые промежуточные экраны отсутствуют в списке. | Keeps open views without open descendants, even if intermediate screens are missing from the list.
+[std/ui/router/lazy]
+lazyRouteView | Загружает функцию экрана при открытии или `preload`, показывает запасной вид при ожидании и отменяет запрос при уходе. | Loads the screen renderer on open or `preload`, shows a fallback while pending and aborts the query on exit.
+[std/ui/router/modules]
+dynamicRouteModules | Создаёт кэш попыток загрузки экранов с лимитом от 1 до 256 разных идентификаторов. | Creates a screen loader cache with room for 1 to 256 distinct IDs.
+DynamicRouteModules.resolve | Устанавливает функцию экрана только для актуальной попытки. Опоздавший ответ возвращает `Ok(false)`. | Installs a renderer only for the current load ticket. A late response returns `Ok(false)`.
+[std/ui/router/modules std/ui/router/native_modules]
+*.size | Считает зарегистрированные идентификаторы модулей, включая сброшенные записи. | Counts registered module IDs, including invalidated entries.
+*.closed | Показывает, закрыт ли кэш для последующих загрузок экранов. | Reports whether the cache is closed to further screen loads.
+*.state | Возвращает фазу загрузки, номер попытки и ошибку модуля либо `null` для неизвестного идентификатора. | Returns a module’s load phase, attempt and error, or `null` for an unknown ID.
+*.begin | Выдаёт билет загрузки. Проверяйте `started`, чтобы не загружать повторно готовый или уже запрошенный модуль. | Issues a load ticket. Check `started` to avoid reloading a ready or pending module.
+*.fail | Записывает ошибку загрузки по билету, игнорируя ответы от предыдущих попыток. | Records a failed load by ticket, ignoring results from superseded attempts.
+*.cancel | Помечает текущую загрузку отменённой. Уже готовый экран остаётся в кэше. | Marks the active load as cancelled. A ready screen remains cached.
+*.renderer | Возвращает функцию экрана только для готового модуля. При `null` можно отрисовать заглушку. | Returns the renderer only for a ready module. Show a placeholder on `null`.
+*.invalidate | Сбрасывает модуль и его билет. Следующий вызов `begin` начинает новую попытку. | Clears the module and its ticket. The next `begin` starts a fresh attempt.
+*.close | Закрывает кэш экранов и возвращает число удалённых записей. Повторный вызов даёт ноль. | Closes the screen cache and returns the number of removed entries. A second close returns zero.
+[std/ui/router/native_modules]
+loadNativeRouteModule | Загружает доверенную библиотеку экрана и проверяет экспорты и версию ABI. При необходимости удерживает поколение HMR. | Loads a trusted screen library and checks its exports and ABI version. Optionally pins an HMR generation.
+NativeRouteModule.abi | Читает версию интерфейса загруженной библиотеки экрана. | Reads the interface version of the loaded screen library.
+NativeRouteModule.closed | Показывает, закрыт ли общий дескриптор библиотеки экрана. | Reports whether the shared screen library handle has been closed.
+NativeRouteModule.path | Возвращает путь загруженной библиотеки для диагностики подмены модуля. | Returns the loaded library path to diagnose module replacement.
+NativeRouteModule.renderText | Запрашивает содержимое экрана в текстовом формате нативного ABI. | Requests screen content in the native ABI’s text format.
+NativeRouteModule.renderer | Адаптирует нативный поставщик текста к функции экрана, принимающей активацию маршрута. | Adapts a native text provider to a renderer that accepts a route activation.
+NativeRouteModule.close | Завершает работу библиотеки через общее состояние модуля. | Closes the library through the module’s shared state.
+nativeRouteModules | Создаёт ограниченный кэш экранов, управляющий также временем жизни нативных библиотек. | Creates a bounded screen cache that also manages native library lifetimes.
+NativeRouteModules.load | Загружает библиотеку для текущего билета и публикует её экран при успешной проверке. | Loads the library for the current ticket and publishes its screen on successful validation.

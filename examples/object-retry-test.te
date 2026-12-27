@@ -1,0 +1,41 @@
+import { read, share, write } from "std/memory";
+import { ObjectClock, ObjectError, ObjectErrorKind, ObjectRetryPolicy, retryObject } from "std/storage/object";
+import { expect } from "std/testing";
+
+struct Timer {
+    elapsed: i64 = 0;
+}
+
+test "a retry cannot schedule a wait outside its time budget" {
+    const timer = share(new Timer {});
+    const clock = new ObjectClock {
+        nowNanos: (): i64 => read(timer, state => state.elapsed),
+        sleepNanos: (delay: i64) => {
+            write(timer, state => {
+                state.elapsed += delay;
+            });
+        },
+    };
+    const policy = new ObjectRetryPolicy {
+        maxAttempts: 4,
+        initialBackoffNanos: i64(10),
+        maxBackoffNanos: i64(100),
+        maxElapsedNanos: i64(25),
+    };
+
+    const attempt = (): Result<null, ObjectError> => Err(new ObjectError {
+        kind: ObjectErrorKind.TransportFailure,
+        rule: "demo.timeout",
+        message: "request timed out",
+        retryable: true,
+    });
+    match retryObject(&policy, &clock, &attempt) {
+        Err(error) => {
+            expect(error.kind == ObjectErrorKind.RetryExhausted).toBeTrue();
+            expect(error.rule).toBe("object.retry.elapsed");
+            expect(error.attempts).toBe(2);
+        },
+        Ok(_) => panic("Expected a timeout"),
+    }
+    expect(read(timer, state => state.elapsed)).toBe(i64(10));
+}

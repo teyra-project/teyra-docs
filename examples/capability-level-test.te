@@ -1,0 +1,26 @@
+import { expect } from "std/testing";
+import {
+    CapabilityLevel,
+    CapabilityStatus,
+    CapabilityAssessment,
+    PermissionState,
+    assessCapability
+} from "std/system/internal/core";
+
+test "a limited grant covers selected photos only" {
+    let status = new CapabilityStatus {
+        api: CapabilityLevel.Available,
+        framework: CapabilityLevel.Available,
+        hardware: CapabilityLevel.Available,
+        permission: PermissionState.Limited,
+        limitedPermissionSufficient: false
+    };
+
+    expect(assessCapability(&status) == CapabilityAssessment.PermissionRequired).toBeTrue();
+
+    status.limitedPermissionSufficient = true;
+    expect(assessCapability(&status) == CapabilityAssessment.Ready).toBeTrue();
+
+    status.permission = PermissionState.Revoked;
+    expect(assessCapability(&status) == CapabilityAssessment.PermissionRevoked).toBeTrue();
+}

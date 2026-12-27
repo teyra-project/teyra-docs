@@ -1,0 +1,15 @@
+import {
+    OnnxF32Output,
+    OnnxProviderPolicy,
+    openOnnxCpuSession
+} from "std/ml/onnx";
+
+export fn predict(model: &u8[], row: &f32[]): Result<OnnxF32Output, string> {
+    if row.length != 2 {
+        return Err("expected two features");
+    }
+
+    const session = openOnnxCpuSession(model, OnnxProviderPolicy.CpuOnly)?;
+    defer session.close();
+    return session.runF32("X", [1, 2], row, "Y");
+}

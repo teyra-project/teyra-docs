@@ -1,0 +1,50 @@
+import { CheckedFunctionBody } from "../semantic/function_body";
+import { CheckedLambda } from "../semantic/project_checker";
+import { FunctionBodyState } from "../semantic/body_state";
+import { ModuleGraph } from "../modules";
+import { Map } from "std/maps";
+import { toString } from "std/text";
+import { print } from "std/io";
+
+fn collect(state: &FunctionBodyState, nodes: &Map<u64, int>, graph: &ModuleGraph, targets: &Map<int, string>) {
+    const calls = state.checked.callsView();
+    for (let i = 0; i < calls.length; i += 1) {
+        const current = &calls[i];
+        const index = nodes.get(current.expression) ?? -1;
+        if index < 0 { continue; }
+        const span = &graph.modules[0].syntax.expressions[index].span;
+        if span.end > graph.modules[0].source.fileLength() || span.end <= span.start { continue; }
+        const target = match current.specialization {
+            value: int => targets.get(value) ?? "",
+            null => ""
+        };
+        print("SDKCALL\t" + toString(span.start) + "\t" + toString(span.end) + "\t" + toString(span.line)
+            + "\t" + current.function + "\t" + current.functionModule + "\t" + target);
+    }
+}
+
+export fn documentCalls(graph: &ModuleGraph, functions: &CheckedFunctionBody[], closures: &CheckedLambda[]) {
+    let targets = Map<int, string>.make();
+    for (let i = 0; i < functions.length; i += 1) {
+        const value = &functions[i];
+        if value.module <= 0 || value.item < 0 || value.item >= graph.modules[value.module].syntax.items.length {
+            continue;
+        }
+        const location = &graph.modules[value.module].syntax.items[value.item].span;
+        targets.set(value.instance, graph.modules[value.module].path + "\t" + toString(location.line));
+    }
+
+    let nodes = Map<u64, int>.make();
+    const expressions = &graph.modules[0].syntax.expressions;
+    for (let i = 0; i < expressions.length; i += 1) {
+        nodes.set(expressions[i].id, i);
+    }
+
+    for (let i = 0; i < functions.length; i += 1) {
+        if functions[i].module == 0 { collect(functions[i].state, nodes, graph, targets); }
+    }
+
+    for (let i = 0; i < closures.length; i += 1) {
+        if closures[i].module == 0 { collect(closures[i].state, nodes, graph, targets); }
+    }
+}

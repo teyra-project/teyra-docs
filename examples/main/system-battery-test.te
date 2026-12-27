@@ -1,0 +1,28 @@
+import { share, read, write } from "std/memory";
+import { expect } from "std/testing";
+import { BatteryAdapter, BatteryReading, BatteryState, scopedBattery } from "std/system/battery";
+
+test "publish a low battery only when the measurement changes" {
+    const battery = scopedBattery(new BatteryAdapter {
+        read: () => Ok(new BatteryReading {
+            level: 0.18,
+            state: BatteryState.Unplugged,
+            lowPowerMode: true
+        })
+    });
+    const alerts = share(0);
+    const listener = battery.watch(reading => {
+        if (reading.level ?? 1.0) < 0.2 && reading.state == BatteryState.Unplugged {
+            write(alerts, count => {
+                count += 1;
+            });
+        }
+    });
+
+    const first = battery.refresh() else return Err("reading failed");
+    const repeat = battery.refresh() else return Err("reading failed");
+    expect(first).toBeTrue();
+    expect(repeat).toBeFalse();
+    expect(read(alerts, count => count)).toBe(1);
+    expect(listener.cancel()).toBeTrue();
+}

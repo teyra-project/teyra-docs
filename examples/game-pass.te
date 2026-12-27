@@ -1,0 +1,50 @@
+import { GameError } from "std/game";
+import {
+    RaylibCamera3D,
+    RaylibCameraMode,
+    RaylibRenderTarget,
+    RaylibWindow,
+    raylibRgb,
+    raylibVector3
+} from "std/game/raylib";
+
+export fn drawPreview(
+    window: &RaylibWindow,
+    target: &RaylibRenderTarget
+): Result<null, GameError> {
+    const camera = RaylibCamera3D.perspective(
+        raylibVector3(3.0, 2.0, 3.0),
+        raylibVector3(0.0, 0.0, 0.0),
+        raylibVector3(0.0, 1.0, 0.0),
+        45.0
+    )?;
+    window.beginFrame(raylibRgb(12, 16, 24))?;
+    defer {
+        if window.cameraMode() != RaylibCameraMode.None {
+            const _ = window.endCamera();
+        }
+
+        if window.targetActive() {
+            const _ = window.endTarget();
+        }
+
+        if window.inFrame() {
+            const _ = window.endFrame();
+        }
+    }
+
+    window.beginTarget(target)?;
+    window.clear(raylibRgb(24, 30, 38))?;
+    window.beginCamera3D(camera)?;
+    window.drawGrid(10, 1.0)?;
+    window.drawCube(
+        raylibVector3(0.0, 0.5, 0.0),
+        raylibVector3(1.0, 1.0, 1.0),
+        raylibRgb(245, 140, 64)
+    )?;
+    window.endCamera()?;
+    window.endTarget()?;
+    window.drawTarget(target, 8.0, 8.0, raylibRgb(255, 255, 255))?;
+    window.endFrame()?;
+    return Ok(null);
+}

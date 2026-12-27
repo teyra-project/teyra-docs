@@ -1,0 +1,76 @@
+
+[std/archive/tar]
+defaultLimits | Возвращает начальные лимиты USTAR для размеров файлов, путей, числа записей и всего архива. | Supplies the starting USTAR limits on file size, path length, entry count and total archive size.
+encodeBounded | Собирает USTAR в памяти с проверкой лимитов. Записывает обычные файлы и каталоги с нормализованными владельцами. | Builds a bounded in-memory USTAR archive of regular files and directories with normalized ownership.
+encode | Упаковывает файлы и каталоги в USTAR со стандартными ограничениями. Сжатие выполняется отдельно. | Packages files and directories into USTAR with default bounds. Apply compression separately.
+decodeBounded | Разбирает USTAR в пределах заданных лимитов. Возвращает ошибку для ссылок и расширений PAX или GNU. | Decodes USTAR under explicit limits, rejecting links and unsupported PAX or GNU extensions.
+decode | Возвращает записи USTAR в памяти со стандартными лимитами. Путь каталога выдаётся без конечной косой черты. | Decodes in-memory USTAR entries with default limits. Directory names omit the trailing slash.
+[std/archive/zip]
+defaultLimits | Создаёт исходные ограничения на размер архива и извлекаемых записей ZIP. | Supplies initial bounds on the ZIP archive and its extracted entries.
+defaultWriteOptions | По умолчанию сохраняет порядок добавления. Установите `sorted` для сортировки по имени. | Preserves insertion order by default. Enable `sorted` for name order.
+ZipArchive.parse | Проверяет структуру классического ZIP, размеры, имена и заголовки. Распаковка содержимого отложена до чтения записи. | Validates classic ZIP structure, sizes, names and headers, deferring decompression until an entry is read.
+ZipArchive.entryCount | Считает записи проверенного архива, включая явно указанные каталоги. | Counts validated archive entries, including explicit directories.
+ZipArchive.entryAt | Возвращает сведения о записи по индексу с нуля либо `null` за пределами списка. | Looks up metadata by zero-based index, returning `null` outside the entry list.
+ZipArchive.entryByName | Ищет точное имя внутри архива без распаковки данных. При отсутствии возвращает `null`. | Looks up an exact member name without decompressing data. A miss yields `null`.
+ZipArchive.readEntry | Читает одну запись в память и сверяет длину и CRC32. Для каталога возвращает пустой массив. | Reads one entry into memory and checks its length and CRC32. A directory yields an empty array.
+ZipArchive.copyBytes | Дописывает распакованное и проверенное содержимое записи в переданный массив, сохраняя прежний префикс. | Appends the decoded, verified contents to the supplied array, keeping its existing prefix.
+ZipWriter.make | Начинает сборку ZIP в памяти с выбранными правилами порядка и размера. | Starts an in-memory ZIP writer with the requested ordering and size policy.
+ZipWriter.entryCount | Показывает число принятых записей до формирования итогового архива. | Counts entries accepted so far before the final archive is built.
+ZipWriter.add | Добавляет запись с относительным именем и отбрасывает дубликаты. Можно выбрать `Stored` или `Deflate`. | Adds a relative member name and rejects duplicates. Choose `Stored` or `Deflate`.
+ZipWriter.build | Формирует байты ZIP с заголовками и центральным каталогом для сохранения или передачи. | Assembles headers, member data and the central directory into ZIP bytes for storage or transfer.
+[std/compress]
+defaultLimits | Даёт общий бюджет сжатых и распакованных данных для выбора кодека во время работы. | Supplies common compressed and expanded data limits when selecting a codec at runtime.
+codecName | Превращает вариант кодека в краткое имя для отчёта или выбора формата. | Maps a codec variant to a short name for reporting or format selection.
+codecOf | Распознаёт gzip, Zstandard и LZ4 по сигнатуре. Для неизвестного формата и Brotli возвращает `null`. | Recognizes gzip, Zstandard and LZ4 by magic bytes. Unknown data and Brotli yield `null`.
+decompress | Распаковывает выбранным кодеком с общими ограничениями и единым типом ошибки. | Decodes with an explicit codec, common bounds and a unified error type.
+decompressDefault | Распаковывает данные известного формата со стандартными лимитами. Подходит для явно указанного Brotli. | Decodes a known format with default limits, including explicitly selected Brotli.
+decompressByMagic | Определяет формат по заголовку и распаковывает в пределах бюджета. При неизвестной сигнатуре возвращает ошибку. | Detects the format from its header and decodes within a budget, returning an error on unknown magic.
+decompressByMagicDefault | Определяет кодек по сигнатуре и применяет стандартные лимиты распаковки. | Detects the codec from its magic bytes and applies default decompression limits.
+providerAvailable | Проверяет доступность реализации нужного кодека на текущей системе до начала работы. | Checks whether the selected codec has an available provider on this system.
+[std/compress/gzip]
+defaultLimits | Задаёт начальные ограничения размеров и заголовка gzip. | Supplies initial bounds for gzip data and header processing.
+compress | Упаковывает байты в gzip с заголовком и контрольной суммой с лимитами по умолчанию. | Compresses bytes into a gzip stream with header and checksum under default bounds.
+compressBounded | Создаёт gzip в пределах заданных размеров входа и выхода. | Produces gzip data subject to the supplied input and output size limits.
+decompress | Распаковывает gzip с проверкой заголовка, CRC32 и заявленного размера результата. | Decodes gzip and checks the header, CRC32 and declared uncompressed size.
+decompressBounded | Проверяет структуру gzip и ограничивает объём распакованных данных заданным бюджетом. | Validates gzip framing and caps decompressed data using the supplied budget.
+[std/compress/zlib]
+defaultLimits | Даёт начальные ограничения на вход и выход для потоков DEFLATE. | Supplies initial input and output bounds for raw DEFLATE streams.
+defaultDeflateOptions | Создаёт настройки уровня сжатия и размера окна DEFLATE. | Creates the initial DEFLATE compression level and window settings.
+available | Проверяет наличие системной реализации zlib для обработки DEFLATE. | Checks whether the system zlib engine is available for raw DEFLATE.
+deflate | Сжимает массив с выбранным уровнем в поток DEFLATE без обёртки gzip или zlib. | Compresses bytes at a chosen level into raw DEFLATE without gzip or zlib framing.
+deflateBounded | Ограничивает вход и выход при сжатии DEFLATE с заданным уровнем. | Enforces input and output limits for raw DEFLATE at a specified level.
+deflateWithOptions | Управляет уровнем и размером окна DEFLATE при стандартном бюджете памяти для данных. | Selects compression level and window size with the default bounds on data sizes.
+deflateWithOptionsBounded | Выбирает настройки кодирования и лимиты размера независимо друг от друга. | Selects DEFLATE encoding settings and byte limits independently.
+inflate | Распаковывает один поток DEFLATE с заданными лимитами, отклоняя обрыв и лишние байты. | Decodes one bounded raw DEFLATE stream, rejecting truncation and trailing bytes.
+crc32 | Вычисляет CRC32 массива для проверки случайных повреждений данных при хранении или передаче. | Computes a CRC32 checksum over all bytes to detect accidental corruption in storage or transit.
+crc32Range | Вычисляет CRC32 от `start` до `end` исключительно, позволяя исключить поля заголовка. | Computes CRC32 from `start` up to but excluding `end`, useful for skipping header fields.
+[std/compress/brotli]
+defaultOptions | Готовит настройки Brotli с качеством 5 и окном в 22 бита и пределами размеров. | Prepares Brotli settings with quality 5 and 22 window bits and byte limits.
+defaultLimits | Возвращает стандартные ограничения при распаковке Brotli. Уточните их под размер своих сообщений. | Supplies the Brotli decoder bounds to adjust for the expected message size.
+compressBounded | Сжимает данные в Brotli с выбранными качеством и окном и пределами входа и выхода. | Encodes Brotli with a chosen quality and window and explicit input and output caps.
+compress | Сжимает весь массив через системную библиотеку Brotli с настройками по умолчанию. | Compresses the complete array through the system Brotli provider with default settings.
+decompressBounded | Декодирует поток Brotli под контролем переданных ограничений на распаковку. | Decodes a Brotli stream under the supplied decompression limits.
+decompress | Восстанавливает исходные байты из Brotli со стандартными ограничениями размера. | Recovers bytes from Brotli using the default size limits.
+providerAvailable | Проверяет, доступна ли совместимая системная библиотека Brotli для этого процесса. | Checks for a compatible Brotli provider in the current process.
+providerVersion | Получает версию загруженной библиотеки Brotli для диагностики различий между системами. | Reports the loaded Brotli library version for comparing runtime environments.
+probeProvider | Загружает библиотеку Brotli по заданному пути, проверяет интерфейс и читает версию. Передавайте только доверенный путь. | Loads a Brotli library from the specified path, checks its interface and reads its version. Supply a trusted path only.
+[std/compress/lz4]
+defaultOptions | Готовит настройки LZ4 с уровнем 0 и пределами размеров. | Prepares LZ4 settings with level 0 and byte limits.
+defaultLimits | Возвращает стандартные ограничения при распаковке LZ4. Уточните их под размер своих сообщений. | Supplies the LZ4 decoder bounds to adjust for the expected message size.
+compressBounded | Сжимает данные в LZ4 с выбранными уровнем сжатия и пределами входа и выхода. | Encodes LZ4 with a chosen compression level and explicit input and output caps.
+compress | Сжимает весь массив через системную библиотеку LZ4 с настройками по умолчанию. | Compresses the complete array through the system LZ4 provider with default settings.
+decompressBounded | Декодирует один кадр LZ4 под контролем переданных ограничений на распаковку. | Decodes a single LZ4 frame under the supplied decompression limits.
+decompress | Восстанавливает исходные байты из LZ4 со стандартными ограничениями размера. | Recovers bytes from LZ4 using the default size limits.
+providerAvailable | Проверяет, доступна ли совместимая системная библиотека LZ4 для этого процесса. | Checks for a compatible LZ4 provider in the current process.
+providerVersion | Получает версию загруженной библиотеки LZ4 для диагностики различий между системами. | Reports the loaded LZ4 library version for comparing runtime environments.
+probeProvider | Загружает библиотеку LZ4 по заданному пути, проверяет интерфейс и читает версию. Передавайте только доверенный путь. | Loads a LZ4 library from the specified path, checks its interface and reads its version. Supply a trusted path only.
+[std/compress/zstd]
+defaultOptions | Готовит настройки Zstd с уровнем 3 и пределами размеров. | Prepares Zstd settings with level 3 and byte limits.
+defaultLimits | Возвращает стандартные ограничения при распаковке Zstd. Уточните их под размер своих сообщений. | Supplies the Zstd decoder bounds to adjust for the expected message size.
+compressBounded | Сжимает данные в Zstd с выбранными уровнем сжатия и пределами входа и выхода. | Encodes Zstd with a chosen compression level and explicit input and output caps.
+compress | Сжимает весь массив через системную библиотеку Zstd с настройками по умолчанию. | Compresses the complete array through the system Zstd provider with default settings.
+decompressBounded | Декодирует один кадр Zstd под контролем переданных ограничений на распаковку. | Decodes a single Zstd frame under the supplied decompression limits.
+decompress | Восстанавливает исходные байты из Zstd со стандартными ограничениями размера. | Recovers bytes from Zstd using the default size limits.
+providerAvailable | Проверяет, доступна ли совместимая системная библиотека Zstd для этого процесса. | Checks for a compatible Zstd provider in the current process.
+providerVersion | Получает версию загруженной библиотеки Zstd для диагностики различий между системами. | Reports the loaded Zstd library version for comparing runtime environments.
+probeProvider | Загружает библиотеку Zstd по заданному пути, проверяет интерфейс и читает версию. Передавайте только доверенный путь. | Loads a Zstd library from the specified path, checks its interface and reads its version. Supply a trusted path only.

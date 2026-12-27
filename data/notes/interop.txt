@@ -1,0 +1,291 @@
+
+[std/interop/core]
+negotiateInteropAbi | Выбирает ABI 1.0, если он попадает в заявленный диапазон версий и поддерживает все обязательные возможности. | Select ABI 1.0 if the offered range includes it and all required features are supported.
+openInteropSession | Открывает сеанс адаптера после согласования ABI. Передайте функцию завершения, которая освободит ресурсы движка. | Negotiate the ABI and open an adapter session with a shutdown callback for engine resources.
+InteropSession.abi | Возвращает согласованную версию интерфейса и маску доступных возможностей. | Read the negotiated interface version and available feature mask.
+InteropSession.accepting | Проверяет, можно ли ещё регистрировать операции в сеансе. | Check whether the session is still accepting new operations.
+InteropSession.closed | Проверяет, завершено ли закрытие сеанса после освобождения удерживаемых ресурсов. | Check whether the session has finished closing after retained resources were released.
+InteropSession.begin | Регистрирует одну из 256 одновременно допустимых операций. Завершите её через `finish` даже после отмены. | Register one of up to 256 concurrent operations. Call `finish` even after cancellation.
+InteropSession.put | Сохраняет значение и возвращает принадлежащий этому сеансу идентификатор для чтения и освобождения. | Store a value and return a session-local ticket for reading and release.
+InteropSession.adoptReference | Принимает непрозрачный токен и функцию его освобождения после последнего владельца и активного заимствования. | Adopt an opaque token and the function that disposes it after the last owner and active loan.
+InteropSession.retain | Выдаёт дополнительный идентификатор того же ресурса. Освобождайте каждое владение отдельно. | Issue an additional ticket for the same resource. Release each ticket separately.
+InteropSession.readValue | Копирует сохранённое значение. Для непрозрачной ссылки возвращает `WrongKind`. | Copy a stored value. An opaque reference produces `WrongKind`.
+InteropSession.release | Погашает один идентификатор. Повторное освобождение или чужой идентификатор возвращает `false`. | Retire one ticket. Repeated releases and foreign tickets return `false`.
+InteropSession.withReference | Удерживает непрозрачную ссылку живой на время обработчика, даже если внутри освобождается последний идентификатор. | Keep an opaque reference alive throughout a callback even if it releases the last ticket.
+InteropSession.close | Прекращает приём операций и запрашивает их отмену. Окончательное освобождение учитывает незавершённые вызовы. | Stop admitting operations and request their cancellation. Final cleanup accounts for outstanding calls.
+InteropOperation.check | Проверяет, можно ли продолжать работу. Отдельно сообщает об отмене и уже завершённой операции. | Check whether work may continue. Distinguish cancellation from an already finished operation.
+InteropOperation.cancelled | Читает признак кооперативной отмены, в том числе при закрытии сеанса. | Read the cooperative cancellation state, including session shutdown.
+InteropOperation.cancel | Запрашивает отмену один раз. Обработчик должен сам проверять состояние между этапами. | Request cancellation once. The callback should check its state between steps.
+InteropOperation.run | Выполняет обработчик, блокирует повторный вход в ту же операцию и отбрасывает результат при отмене во время вызова. | Run a callback, reject reentry into the same operation and discard the result if cancelled during the call.
+InteropOperation.finish | Снимает операцию с учёта после возврата из обработчика. Повторный вызов возвращает `false`. | Unregister an operation after its callback returns. Calling again returns `false`.
+InteropSession.activeOperations | Считает зарегистрированные операции, включая отменённые до вызова `finish`. | Count registered operations, including cancelled ones awaiting `finish`.
+InteropSession.cancelAll | Помечает текущие операции для отмены и возвращает количество новых запросов отмены. | Request cancellation of current operations and count the newly cancelled ones.
+
+[std/interop/source]
+compile | Собирает модуль Teyra для дочернего процесса или находит готовую программу по исходнику, версии компилятора и параметрам. | Build a Teyra module for a child process or reuse a program keyed by source, compiler version and options.
+sourceErrorKind | Выделяет категорию ошибки сборки, исполнения или кэша из сообщения адаптера. | Classify an adapter diagnostic as a build, execution, cache or other source error.
+SourceProgram.source | Возвращает копию исходного модуля, переданного компилятору. | Retrieve a copy of the original module supplied to the compiler.
+SourceProgram.key | Возвращает ключ кэша сборки. В `main` ключ также учитывает режим сборки и код запуска модуля. | Read the build cache key. On `main` it also accounts for the build mode and generated driver.
+SourceProgram.executable | Показывает путь к исполняемому файлу в рабочем каталоге адаптера. | Locate the executable in the adapter's work directory.
+SourceProgram.compilerVersion | Показывает версию компилятора, с которой рассчитан ключ сборки. | Report the compiler version used to compute the build key.
+SourceProgram.profile | Возвращает профиль проверки исходника, ограниченный или доверенный. | Identify the restricted or trusted source validation profile.
+SourceProgram.mode | Сообщает, обменивается ли программа с хостом целыми числами или текстом. | Check whether the host exchanges integers or text with this program.
+SourceProgram.cached | Показывает, удалось ли переиспользовать готовую сборку при открытии программы. | Check whether opening the program reused an existing build.
+SourceProgram.closed | Проверяет, завершена ли работа с этим дескриптором программы. | Check whether this program handle has been closed.
+SourceProgram.executeInteger | Вызывает целочисленную точку входа в дочернем процессе и разбирает результат как `i64`. | Run the integer entry point in a child process and parse its result as `i64`.
+SourceProgram.executeText | Передаёт строку в программу текстового режима и читает ограниченный по размеру ответ. | Pass a string to a text-mode program and read a bounded response.
+SourceProgram.close | Закрывает дескриптор для дальнейших запусков и сохраняет собранную программу в кэше. | Close the handle to further runs and leave its build in the cache.
+SourceProgram.remove | Закрывает дескриптор и удаляет каталог этой сборки. Дождитесь окончания других запусков с тем же ключом. | Close the handle and delete this build directory. Wait for other runs using the same key first.
+clearSourceCache | Удаляет весь каталог `cache` под выбранным рабочим корнем. Используйте отдельный корень для каждого хоста. | Delete the whole `cache` directory under the configured work root. Give each host a dedicated root.
+evalInteger | Выполняет один вызов модуля с `i64`. В main оставляет сборку в общем кэше. | Run one `i64` module call. In main the shared build stays cached.
+evalText | Передаёт строку в модуль и возвращает текст ответа. В main переиспользует кэш без удаления сборки. | Pass a string into a module and return its text result. Main reuses the cache without removing the build.
+
+[std/interop/engines]
+openJavaScriptCore | Загружает JavaScriptCore по заданному пути и создаёт контекст для доверенных выражений JavaScript. | Load JavaScriptCore from the supplied path and create a context for trusted JavaScript expressions.
+JscEngine.evalText | Вычисляет выражение в контексте JavaScriptCore и переносит строковый результат в Teyra. | Evaluate in the JavaScriptCore context and copy the text result into Teyra.
+JscEngine.evalNumber | Вычисляет числовое выражение JavaScriptCore и возвращает результат как `f64`. | Evaluate a numeric JavaScriptCore expression and return an `f64`.
+JscEngine.close | Освобождает контекст JavaScriptCore и сообщает, был ли он открыт до вызова. | Release the JavaScriptCore context and report whether it was still open.
+openQuickJs | Открывает библиотеку QuickJS с требуемыми символами и создаёт среду выполнения и контекст. | Open a QuickJS library exposing the required symbols and allocate its runtime and context.
+QuickJsEngine.evalText | Вычисляет код в текущем контексте QuickJS и возвращает текст результата. | Evaluate code in the current QuickJS context and return the resulting text.
+QuickJsEngine.close | Освобождает контекст и среду QuickJS. Повторное закрытие возвращает `false`. | Release the QuickJS context and runtime. Repeated close returns `false`.
+v8Engine | Настраивает выполнение JavaScript через модуль `vm` в процессе Node с рабочим каталогом и тайм-аутом. | Configure JavaScript evaluation through Node's `vm` module with a work directory and timeout.
+V8Engine.evalText | Запускает выражение JavaScript в дочернем процессе Node и читает текстовый результат. | Evaluate JavaScript in a child Node process and read the resulting text.
+wasmEngine | Настраивает запуск обычных модулей WebAssembly через указанный исполняемый файл Node. | Set up core WebAssembly module execution using the given Node executable.
+WasmEngine.evalInteger | Вызывает экспорт WebAssembly с целым аргументом. В main ответ `i64` сохраняет все 64 бита. | Call a WebAssembly export with an integer. In main an `i64` return value keeps all 64 bits.
+wasmComponentSupported | Проверяет наличие отдельной среды компонентов WebAssembly. Текущий адаптер поддерживает обычные модули. | Check for a separate WebAssembly component runtime. The current adapter supports core modules.
+wasmComponentReason | Объясняет, почему движок обычных модулей не выполняет компоненты WebAssembly. | Explain why the core module engine cannot execute WebAssembly components.
+engineProbe | Возвращает результат проверки выбранного движка с указанием недоступной библиотеки или символа. | Inspect the selected engine and identify missing libraries or symbols.
+
+[std/interop/wasm]
+parseWit | Разбирает поддерживаемое подмножество WIT и собирает описание пакета, мира, типов и функций. | Parse the supported WIT subset into a package, world, types and functions.
+detectWasmArtifact | Распознаёт по заголовку обычный модуль, компонент или неизвестный формат. Проверка не гарантирует корректность тела. | Identify a core module, component or unknown format by its header. This does not validate the body.
+wasmArtifactName | Возвращает читаемое имя типа артефакта для отчёта о загруженном файле. | Format the artifact kind for a report on the loaded file.
+describeWasmComponent | Сопоставляет заголовок компонента с описанием WIT и сообщает доступность среды исполнения. | Pair a component header with a WIT description and report runtime availability.
+executeWasmComponent | Проверяет входные данные и возвращает ошибку недоступности среды компонентов в текущем SDK. | Validate inputs and report the missing component runtime in the current SDK.
+browserBridgeSource | Генерирует JavaScript для обращения к поддерживаемым экспортам мира WIT из браузера. | Generate JavaScript for calling supported WIT world exports from a browser.
+componentRuntimeAvailable | Сообщает, доступна ли среда запуска компонентов WebAssembly. В этой сборке возвращает `false`. | Check for a WebAssembly component runtime. This build returns `false`.
+componentRuntimeReason | Возвращает объяснение ограничения при попытке загрузить компонент WebAssembly. | Get a diagnostic explaining the WebAssembly component runtime limitation.
+
+[std/interop/node]
+runEmbedded | Один раз запускает доверенный JavaScript через `node::Start` в процессе хоста и читает `globalThis.__teyraResult`. Вызов `process.exit` завершит сам хост. | Run trusted JavaScript once through `node::Start` inside the host and read `globalThis.__teyraResult`. Calling `process.exit` terminates the host.
+runFileEmbedded | Читает файл как исходный текст одноразового встроенного запуска. Относительные импорты разрешаются из рабочего каталога адаптера. | Read a file as source for a one-shot embedded run. Relative imports resolve in the adapter work directory.
+runIsolated | Запускает модуль в новом процессе Node с тайм-аутом от 1 до 600 000 мс. Возвращает результат JSON, вывод и диагностику. | Run a module in a fresh Node process with a timeout of 1 to 600,000 ms. Get the JSON result, output and diagnostics.
+runFileIsolated | Читает исходник из файла и запускает его копию в рабочем каталоге отдельного процесса Node. | Read source from a file and execute its copy in the work directory of a separate Node process.
+supportedNodeModuleVersion | Возвращает ожидаемое значение `process.versions.modules` для проверки ABI загруженного Node. | Get the expected `process.versions.modules` value for the Node ABI check.
+nodeEngineMatrix | Перечисляет движки и их статусы именно в адаптере Node. Для проверки отдельных движков используйте `engineProbe`. | List engines and statuses in the Node adapter. Use `engineProbe` to test independent engine adapters.
+nodeEngineSupported | Проверяет наличие поддерживаемой записи для выбранного движка в переданной матрице. | Look for a supported entry for the chosen engine in the supplied matrix.
+NodeGenerationPin.active | Показывает, удерживает ли этот дескриптор поколение кода в памяти. | Check whether this handle still pins a code generation in memory.
+NodeGenerationPin.close | Освобождает удержание поколения после остановки внешних вызовов. Повторное закрытие возвращает `false`. | Release the generation after foreign calls stop. A second close returns `false`.
+pinNodeGeneration | Запрещает выгрузку поколения HMR, пока Node может вызвать зарегистрированный обработчик. | Keep an HMR generation loaded while Node may invoke a registered callback.
+runIsolatedPinned | Удерживает поколение на время отдельного запуска Node и освобождает его при выходе, в том числе по ошибке. | Pin the generation for one isolated Node run and release it on exit, including errors.
+
+[std/interop/python]
+PythonValue.tag | Возвращает числовой код представления в порядке `Null`, `Boolean`, `Integer`, `Float`, `Text`, `Bytes`, начиная с нуля. | Return the representation tag in the order `Null`, `Boolean`, `Integer`, `Float`, `Text`, `Bytes`, starting at zero.
+openPython | Загружает указанную библиотеку CPython и открывает один встроенный движок на процесс. Открывайте и закрывайте на потоке владельца. | Load a specified CPython library and open one embedded engine per process. Open and close on the owner thread.
+PythonEngine.ready | Проверяет готовность главного интерпретатора к выполнению кода. | Check whether the main interpreter is ready to execute code.
+PythonEngine.closed | Проверяет, завершилась ли работа встроенного интерпретатора для всех копий дескриптора. | Check whether the embedded interpreter has closed for all handle copies.
+PythonEngine.exec | Исполняет доверенный блок Python в главном пространстве имён, например определение функции для последующих вызовов. | Execute trusted Python statements in the main namespace, such as a function definition for later calls.
+PythonEngine.eval | Вычисляет выражение Python и копирует поддерживаемый скаляр или байты в `PythonValue`. | Evaluate a Python expression and copy the supported scalar or bytes into a `PythonValue`.
+PythonEngine.setGlobal | Записывает значение Teyra в главное пространство имён Python под указанным именем. | Set a named value in Python's main namespace from a Teyra value.
+PythonEngine.getGlobal | Читает именованное значение главного интерпретатора и возвращает самостоятельную копию. | Read a named main-interpreter value as an independent copy.
+PythonEngine.call | Вызывает функцию импортируемого модуля Python с позиционными аргументами. | Call a function in an importable Python module with positional arguments.
+PythonEngine.close | Завершает CPython после закрытия вложенных интерпретаторов и освобождения поколений. При оставшихся владельцах возвращает `false`. | Finalize CPython after subinterpreters and generation pins are closed. Return `false` if owners remain.
+PythonEngine.callGlobal | Вызывает ранее определённую функцию из главного пространства имён без повторного импорта модуля. | Invoke a previously defined function from the main namespace without importing a module again.
+PythonEngine.freeThreaded | Проверяет, собран ли CPython без обязательной глобальной блокировки. В таком режиме хост сам упорядочивает обращения. | Detect a free-threaded CPython build. The host must serialize adapter access in that mode.
+PythonInterpreter.ready | Проверяет доступность отдельного интерпретатора для выполнения следующей команды. | Check whether this subinterpreter can accept another command.
+PythonInterpreter.closed | Проверяет, завершён ли этот вложенный интерпретатор. | Check whether this subinterpreter has shut down.
+PythonInterpreter.exec | Исполняет блок Python в пространстве имён выбранного вложенного интерпретатора. | Execute Python statements in this subinterpreter's namespace.
+PythonInterpreter.eval | Вычисляет выражение в выбранном интерпретаторе и копирует результат в Teyra. | Evaluate an expression in the selected subinterpreter and copy the result to Teyra.
+PythonInterpreter.callGlobal | Вызывает именованную функцию, определённую в этом вложенном интерпретаторе. | Call a named function defined in this subinterpreter.
+PythonInterpreter.close | Завершает вложенный интерпретатор и освобождает его место в счётчике основного движка. | End the subinterpreter and decrement the main engine's live interpreter count.
+PythonGenerationPin.active | Проверяет, удерживается ли ещё поколение с обработчиками Python. | Check whether the generation containing Python callbacks is still pinned.
+PythonGenerationPin.close | Снимает удержание поколения и уменьшает число активных привязок движка. | Release the generation and decrement the engine's outstanding pin count.
+PythonEngine.newInterpreter | Создаёт внутри работающего CPython отдельный интерпретатор с собственным пространством имён. Закройте его до основного движка. | Create a subinterpreter with its own namespace inside the running CPython process. Close it before the main engine.
+PythonEngine.liveInterpreters | Считает ещё открытые вложенные интерпретаторы, которые мешают завершить движок. | Count open subinterpreters that prevent engine shutdown.
+PythonEngine.pinCount | Возвращает число удержаний поколений, которые нужно освободить до завершения CPython. | Count generation pins that must be released before finalizing CPython.
+PythonEngine.pinGeneration | Удерживает поколение кода и движок до завершения зарегистрированных обратных вызовов Python. | Keep the code generation and engine alive until outstanding Python callbacks have finished.
+pythonLibraryCandidates | Перечисляет платформенные имена и пути библиотек CPython в порядке поиска. | List platform-specific CPython names and paths in search order.
+openPythonDefault | Ищет доступную библиотеку CPython по платформенному списку и инициализирует движок через `openPython`. | Search the platform candidate list for a CPython library and initialize it through `openPython`.
+
+[std/interop/mods]
+openModHost | Проверяет конфигурацию и создаёт владельца загружаемых расширений с общим рабочим каталогом. | Validate host settings and create a mod owner with a shared work directory.
+ModHost.load | Загружает расширение по манифесту и профилю доверия. Для Python и Node требуется доверенный профиль. | Load a mod from a manifest and trust decision. Python and Node require a trusted profile.
+ModHost.close | Завершает работу хоста и его общего Python-движка. Сначала закройте загруженные расширения. | Shut down the host and its shared Python engine. Close the loaded mods first.
+ModHost.clearCache | Удаляет кэш сборок Teyra из рабочего каталога открытого хоста. | Remove cached Teyra builds from the open host's work directory.
+Mod.id | Читает идентификатор расширения из принятого манифеста. | Read the mod ID from the accepted manifest.
+Mod.version | Возвращает версию загруженного расширения для выбора совместимых зависимостей. | Get the loaded mod's version for choosing compatible dependencies.
+Mod.kind | Показывает, какой формат исполнения выбран для расширения. | Identify the execution format selected for the mod.
+Mod.trusted | Возвращает решение о доверии, принятое хостом при загрузке расширения. | Read the trust decision the host made when loading the mod.
+Mod.closed | Проверяет, запрещены ли дальнейшие вычисления через этот дескриптор расширения. | Check whether the mod handle is closed to further evaluations.
+Mod.evaluateInteger | Передаёт одно целое число точке входа выбранного движка и возвращает целочисленный ответ. | Pass one integer to the selected engine's entry point and read its integer result.
+Mod.close | Освобождает ресурсы конкретного расширения и связанную с ним привязку к поколению. | Release one mod's resources and its associated generation pin.
+Mod.sandbox | Показывает фактический режим выполнения расширения, включая отсутствие ограничений. | Report the mod's actual execution profile, including unrestricted execution.
+Mod.witPackage | Возвращает имя пакета из метаданных WIT расширения, если они заданы. | Read the package name from the mod's WIT metadata when present.
+Mod.pinned | Проверяет, осталось ли расширение привязано к поколению горячего обновления. | Check whether the mod retains a hot reload generation.
+ModHost.loadPinned | Удерживает поколение HMR до закрытия загруженного расширения, чтобы его обработчики оставались доступны. | Pin an HMR generation until the loaded mod closes so its callbacks remain available.
+
+[std/interop/sandbox]
+modSandboxRuntimeName | Возвращает имя выбранного механизма запуска для журнала и диагностики. | Format the selected runtime name for logs and diagnostics.
+validateModSandboxSpec | Проверяет рабочий каталог, обязательные параметры среды и допустимые пределы ресурсов перед запуском. | Validate the work directory, required runtime settings and resource limit ranges before launch.
+buildModSandboxCommand | Формирует массив аргументов запуска для выбранной среды без подстановок командной оболочки. | Build the runtime argument vector without shell expansion.
+modSandboxCapabilities | Перечисляет поддерживаемые профили изоляции. Наличие программы на текущей машине нужно проверять отдельно. | List supported isolation profiles. Check local tool availability separately.
+executeModSandbox | Запускает подготовленную команду с тайм-аутом и возвращает состояние процесса и вывод. Режим `None` явно отключает изоляцию. | Execute the prepared command with a timeout and return process status and output. `None` explicitly disables isolation.
+
+[std/interop/package]
+modPackageDigest | Возвращает шестнадцатеричную контрольную сумму SHA-256 исходного текста в UTF-8. | Return a hexadecimal SHA-256 digest of the UTF-8 source.
+signModPackage | Вычисляет HMAC-SHA256 для пакета с общим 32-байтовым ключом издателя и получателя. | Compute a package HMAC-SHA256 with a 32-byte key shared by publisher and recipient.
+verifyModPackage | Проверяет соответствие исходника манифесту и коду аутентификации с общим ключом. | Check the source against the manifest and shared-key authentication code.
+ModPackageStore.make | Создаёт локальный реестр пакетов с проверкой установки по общему ключу HMAC. | Create a local package registry that checks installations with a shared HMAC key.
+ModPackageStore.installed | Копирует манифесты всех версий, известных текущему экземпляру реестра. | Copy manifests for all versions known to the current registry instance.
+ModPackageStore.install | Проверяет пакет и добавляет новую пару идентификатора и версии в реестр после записи файлов. | Verify a package and register a new ID and version after writing its files.
+ModPackageStore.load | Читает сохранённый исходник и возвращает его с манифестом конкретной установленной версии. | Read stored source and the manifest for a specific installed version.
+ModPackageStore.remove | Удаляет указанную установленную версию, проверяя прямые зависимости других пакетов. | Remove the selected installed version after checking direct dependencies from other packages.
+resolveModPackages | Упорядочивает зависимости для корневого пакета по точным версиям и обнаруживает циклы. | Order exact-version dependencies for a root package and detect cycles.
+parseModVersion | Разбирает три числовые части с необязательным префиксом `v`. Суффиксы предварительных выпусков и сборки не поддерживаются. | Parse three numeric version fields and an optional `v` prefix. Prerelease and build suffixes are unsupported.
+satisfiesModVersion | Проверяет попадание версии в диапазон с точным значением, сравнениями, `^` или `~`. | Test a version against an exact value, comparisons, a caret or a tilde range.
+verifyModPackageRsa | Проверяет подпись пакета открытым ключом издателя и сверяет исходник с манифестом. | Verify a package with the publisher's public key and check source against the manifest.
+ModPackageStore.makeWithPublicKey | Создаёт реестр для установки пакетов с проверкой подписи по открытому ключу RSA. | Create a registry that verifies package installations with an RSA public key.
+resolveModPackagesWithRanges | Выбирает подходящие версии по диапазонам и выстраивает зависимости перед зависимыми пакетами. | Select matching versions from ranges and put dependencies before their consumers.
+
+[std/interop/trust]
+verifyRsaSha256 | Проверяет подпись точных байтов сообщения с открытым ключом RSA-2048 в формате DER PKCS#1. | Verify a signature over the exact message bytes using a DER PKCS#1 RSA-2048 public key.
+
+[std/interop/foreign]
+guid | Строит идентификатор COM из четырёх частей. В `data4` передайте последние восемь байт в порядке записи GUID. | Build a COM identifier from four fields. Supply the last eight bytes in printed GUID order as `data4`.
+ComGuid.equal | Сравнивает все поля двух идентификаторов интерфейсов. | Compare all fields of two interface identifiers.
+ComGuid.toBytes | Возвращает 16 байт GUID для нативного вызова Windows, учитывая порядок байтов первых трёх полей. | Produce 16 GUID bytes for Windows calls, accounting for the byte order of the first three fields.
+adoptCom | Принимает одну принадлежащую вызывающему ссылку COM без дополнительного `AddRef`. Передайте живой указатель интерфейса. | Take one owned COM reference without an extra `AddRef`. Supply a live interface pointer.
+ComObject.closed | Проверяет, отпущена ли общая ссылка интерфейса через любой из дескрипторов. | Check whether any handle has released the shared interface reference.
+ComObject.pointer | Читает заимствованный указатель интерфейса. После закрытия указатель нулевой. | Borrow the interface pointer. After release the pointer is null.
+ComObject.vtable | Читает адрес таблицы методов живого интерфейса для адаптера с известным ABI. | Read the method table address of a live interface for an adapter with a known ABI.
+ComObject.addRef | Вызывает нативный `AddRef`. Дополнительную ссылку нужно отдельно передать владельцу или освободить. | Call native `AddRef`. Transfer or release the resulting extra reference separately.
+ComObject.release | Один раз вызывает `IUnknown::Release` и закрывает все копии этого дескриптора. | Call `IUnknown::Release` once and close every copy of this handle.
+ComObject.queryInterface | Запрашивает интерфейс по IID и при успехе возвращает отдельного владельца, который требует `release`. | Request an interface by IID and return an independent owner requiring `release` on success.
+ComObject.call0 | Вызывает слот таблицы COM только с указателем `this`. Проверьте соответствие номера и ABI метода. | Invoke a COM slot with only `this`. Verify the slot number and method ABI.
+ComObject.call1 | Вызывает слот COM с одним машинным словом после `this`, например с адресом выходной ячейки. | Invoke a COM slot with one machine word after `this`, such as an output cell address.
+ComObject.call2 | Передаёт два машинных слова в слот известного интерфейса и возвращает биты результата. | Pass two machine words to a known interface slot and return the result bits.
+ComObject.call3 | Передаёт три машинных слова после `this` в слот с соответствующим нативным соглашением вызова. | Supply three machine words after `this` to a slot with the matching native calling convention.
+ComObject.withPointer | Даёт обработчику временный доступ к указателю. Во время вызова держите владельца открытым и не сохраняйте адрес. | Give a callback temporary pointer access. Keep the owner open and avoid storing the address.
+comApartmentName | Преобразует модель потоков COM в название для диагностики. | Format the COM apartment model for diagnostics.
+comApartmentFlags | Возвращает флаги `CoInitializeEx` для выбранной модели потоков. | Map the requested apartment model to `CoInitializeEx` flags.
+iidAgileObject | Возвращает IID маркерного интерфейса `IAgileObject` для проверки доступа из разных контекстов COM. | Get the `IAgileObject` marker IID used to check cross-apartment access.
+comHResult | Интерпретирует младшие 32 бита ответа COM как знаковый HRESULT. | Interpret the low 32 bits of a COM result as a signed HRESULT.
+ComObject.isAgile | Запрашивает маркер `IAgileObject` и освобождает временный интерфейс после проверки. | Query for `IAgileObject` and release the temporary interface after the check.
+initializeComApartment | Инициализирует COM на текущем потоке. Для каждого успешного вызова нужен соответствующий `leaveComApartment`. | Initialize COM on this thread. Balance each successful call with `leaveComApartment`.
+leaveComApartment | Завершает одну успешную инициализацию COM на том же потоке. | Balance one successful COM initialization on the same thread.
+comApartmentType | Запрашивает активную модель потоков COM у текущего потока Windows. | Query the current Windows thread for its active COM apartment type.
+
+[std/interop/winrt]
+roInitialize | Инициализирует WinRT на текущем потоке в многопоточной модели. | Initialize WinRT in a multithreaded apartment on the calling thread.
+roInitializeAs | Инициализирует WinRT с явно выбранной моделью потоков и сообщает ошибку несовместимого режима. | Initialize WinRT with an explicit apartment model and report incompatible initialization.
+roUninitialize | Завершает один успешный вызов инициализации WinRT на потоке владельца. | Balance one successful WinRT initialization on the owner thread.
+hstring | Копирует строку до 1 048 576 кодовых единиц UTF-16 в неизменяемый HSTRING. Пустая строка имеет нулевой дескриптор. | Copy up to 1,048,576 UTF-16 code units into an immutable HSTRING. An empty string has a null handle.
+HString.closed | Проверяет состояние владельца. У открытой пустой строки результат `false` даже при нулевом указателе. | Read the owner's state. A live empty string returns `false` even with a null pointer.
+HString.close | Освобождает HSTRING и закрывает все копии владельца. Возвращает `true` только при первом закрытии. | Release the HSTRING and close every alias. Only the first close returns `true`.
+HString.text | Копирует UTF-16 по явной длине, сохраняя внутренние нулевые символы. | Copy UTF-16 by explicit length, preserving embedded null characters.
+HString.pointer | Даёт нативному вызову заимствованный HSTRING. Проверяйте время жизни через `closed()`. | Borrow the HSTRING for a native call. Check lifetime with `closed()`.
+winRtApartmentName | Возвращает название модели WinRT для журнала и сообщений об ошибках. | Name a WinRT apartment model for logs and error messages.
+asyncStatus | Преобразует код состояния WinRT в перечисление. Неизвестное значение даёт `null`. | Convert a WinRT status code to an enum, returning `null` for an unknown value.
+asyncStatusName | Преобразует состояние асинхронной операции в стабильное имя для диагностики. | Format an asynchronous operation status as a stable diagnostic name.
+iidActivationFactory | Возвращает идентификатор `IActivationFactory` для создания экземпляров WinRT. | Get the `IActivationFactory` identifier used to instantiate WinRT classes.
+iidAsyncInfo | Возвращает идентификатор `IAsyncInfo` для чтения состояния и управления операцией. | Get the `IAsyncInfo` identifier for status and operation control.
+activationFactory | Запрашивает у WinRT интерфейс фабрики или статических методов по имени класса и IID. | Request an activation factory or static interface from WinRT by class name and IID.
+WinRtFactory.object | Заимствует базовую COM-обёртку фабрики. Владелец отвечает за её освобождение после использования. | Borrow the factory's underlying COM wrapper. Its owner is responsible for releasing it after use.
+WinRtFactory.activateInstance | Запрашивает `IActivationFactory` и создаёт экземпляр с собственной ссылкой COM. | Query `IActivationFactory` and create an instance with its own COM reference.
+WinRtFactory.agile | Проверяет наличие маркера `IAgileObject` у фабрики. | Check whether the factory exposes the `IAgileObject` marker.
+WinRtFactory.activateAgile | Создаёт экземпляр только после проверки маркера у самой фабрики. Проверяйте свойства результата отдельно. | Activate only after checking the factory's agile marker. Check the returned object's properties separately.
+adoptAsync | Передаёт владение интерфейсом операции WinRT обёртке для ожидания, отмены и чтения результата. | Transfer a WinRT operation interface into a wrapper for waiting, cancellation and result access.
+WinRtAsync.object | Заимствует исходный интерфейс операции, на котором расположен `GetResults`. | Borrow the original operation interface that provides `GetResults`.
+WinRtAsync.status | Получает состояние через отдельный интерфейс `IAsyncInfo`. | Query the current status through the separate `IAsyncInfo` interface.
+WinRtAsync.errorCode | Читает HRESULT асинхронной операции для объяснения состояния `Error`. | Read the operation HRESULT to diagnose an `Error` status.
+WinRtAsync.cancel | Запрашивает отмену через `IAsyncInfo`. Для окончательного состояния повторно прочитайте `status()`. | Request cancellation through `IAsyncInfo`. Read `status()` again for the final state.
+WinRtAsync.close | Вызывает `IAsyncInfo::Close` для завершённой операции. Освободите исходную ссылку COM отдельно. | Call `IAsyncInfo::Close` on a finished operation. Release the original COM reference separately.
+WinRtAsync.results | Читает результат операции, возвращающей один объект WinRT. Вызывающий получает новую ссылку COM. | Read the result of an operation returning one WinRT object. The caller owns a new COM reference.
+WinRtAsync.resultI32 | Извлекает знаковое 32-битное значение из операции с целым результатом или перечислением. | Extract a signed 32-bit integer or enum from a matching operation.
+WinRtAsync.waitForCompletion | Блокирует поток до успешного завершения либо ошибки и запрашивает отмену при истечении срока. | Block until success or failure and request cancellation on timeout.
+WinRtAsync.agile | Проверяет, предоставляет ли объект операции маркер доступа из разных контекстов COM. | Check whether the operation object exposes the cross-apartment marker.
+WinRtAsync.wait | Опросом на потоке владельца ждёт конечного состояния. При тайм-ауте оставляет операцию доступной. | Poll on the owner thread for a terminal status. Leave the operation accessible on timeout.
+WinRtAsync.completed | Проверяет именно успешное завершение. При отмене и ошибке возвращает `false`. | Check specifically for successful completion. Cancellation and failure return `false`.
+
+[std/interop/apple]
+appleClass | Открывает указанный фреймворк и находит класс Objective-C по имени. Удерживать сам класс вручную не требуется. | Open the specified framework and look up an Objective-C class by name. Class objects need no manual retain.
+adoptObject | Принимает существующую ссылку Objective-C с владением +1. Освободите её только через полученного владельца. | Adopt an existing +1 Objective-C reference. Release it only through the returned owner.
+retainObject | Создаёт независимого владельца из действительного заимствованного указателя Objective-C. | Create an independent owner by retaining a valid borrowed Objective-C pointer.
+allocateClassObject | Посылает классу селектор без аргументов с результатом +1, например `alloc`. Передайте результат инициализатору. | Send a zero-argument +1 selector such as `alloc` to a class. Pass the result to the initializer.
+initializeObject | Принимает результат +1. При отправке `init` владение исходным объектом переходит инициализатору даже при возврате `nil`. | Adopt a +1 result. Sending `init` transfers ownership of the receiver even when the initializer returns `nil`.
+adoptBlock | Копирует живой блок Objective-C через среду выполнения и возвращает отдельного владельца копии. | Copy a live Objective-C block through the runtime and own the resulting copy separately.
+adoptBlockHandle | Заимствует адрес исходного `Block` на время копирования. После успеха исходный дескриптор можно закрыть. | Borrow a `Block` address for copying. After success the source handle can be closed.
+invokeBlockWord1 | Вызывает блок на потоке владельца с одним машинным словом и таким же типом результата. Проверьте нативную сигнатуру. | Invoke a block on its owner thread with one machine word in and one out. Verify its native signature first.
+invokeBlockVoid | Выполняет блок на потоке владельца без пользовательских аргументов и без результата. | Invoke a block with no user arguments or return value on its owner thread.
+boolWord | Преобразует логическое значение в машинное слово 0 или 1 для массива аргументов. | Encode a boolean as machine word zero or one in an argument array.
+intWord | Расширяет знаковый `int` до 64 бит и сохраняет его битовое представление для нативного вызова. | Sign-extend an `int` to 64 bits and preserve its bit pattern for a native call.
+signedWord | Упаковывает знаковый `i64` в машинное слово `u64`, включая отрицательные значения. | Pack a signed `i64`, including a negative value, as a `u64` machine word.
+textArgument | Создаёт временный объект строки для аргумента Objective-C. Держите владельца до завершения вызова. | Prepare a temporary Objective-C string argument. Keep the owner until the call completes.
+textObject | Создаёт объект нативной строки с собственным временем жизни. Закройте его после последнего обращения. | Create an independently owned native string object. Close it after the final use.
+cStringArgument | Выделяет завершаемую нулём строку UTF-8 для параметра `char *`. Нулевые символы внутри строки недопустимы. | Allocate a null-terminated UTF-8 argument for a `char *` parameter. Embedded nulls are invalid.
+foreignBlockRecord | Создаёт блок, который пишет одно 64-битное событие в очередь из внешнего потока. Сохраните очередь до отключения источника. | Create a block that records a 64-bit event into a mailbox from a foreign thread. Keep the mailbox alive until the producer stops.
+adoptForeignBlock | На потоке владельца копирует внешний блок с действительным адресом. Исключите одновременное закрытие источника. | Copy a live foreign block on the owner thread. Prevent concurrent closure of its source.
+AppleObject.pointer | Заимствует адрес объекта до закрытия владельца. У закрытого объекта возвращает нулевой указатель. | Borrow the object's address until close. A closed object returns a null pointer.
+AppleObject.closed | Проверяет, освобождено ли общее владение объектом или передано инициализатору. | Check whether the shared owner has been released or transferred to an initializer.
+AppleObject.close | Однократно освобождает нативную ссылку и закрывает все копии дескриптора на потоке владельца. | Release one native reference and close all copies of the handle on its owner thread.
+AppleObject.asText | Копирует содержимое объекта строки Foundation в строку Teyra по длине UTF-16. | Copy the contents of a Foundation string object into a Teyra string using its UTF-16 length.
+AppleObject.retained | Добавляет нативную ссылку и возвращает владельца, который можно закрыть независимо от исходного. | Retain the native object and return an owner that can close independently of the original.
+AppleObject.isKindOf | Ищет класс во фреймворке и проверяет его наличие в цепочке наследования объекта. | Look up a class in the framework and check the object's class hierarchy for it.
+AppleObject.withPointer | Даёт обработчику заимствованный адрес. Нельзя закрывать владельца внутри вызова или сохранять указатель после возврата. | Lend the address to a callback. Keep the owner open throughout and discard the pointer on return.
+AppleObject.rangeValue | Читает возвращаемую по значению структуру `NSRange` у селектора без аргументов. | Read a by-value `NSRange` result from a zero-argument selector.
+AppleObject.argumentPointer | Возвращает адрес открытого объекта в формате слова аргумента или ошибку закрытого владельца. | Get a live object's address as an argument word or report a closed owner.
+AppleClass.pointer | Возвращает адрес зарегистрированного класса на время жизни процесса. | Borrow a registered class address for the lifetime of the process.
+AppleClass.objectWithRange | Вызывает метод класса с одним аргументом `NSRange` по значению и возвращает владельца результата. | Pass one `NSRange` by value to a class method and take ownership of the returned object.
+AppleBlock.pointer | Возвращает адрес действительной копии блока до её закрытия. | Read the address of the live block copy until it closes.
+AppleBlock.closed | Проверяет, освобождена ли копия блока через любой из её дескрипторов. | Check whether a handle has released the shared block copy.
+AppleBlock.close | Освобождает копию блока через нативную среду выполнения на потоке владельца. | Release the copied block through the native runtime on the owner thread.
+TextArgument.pointer | Возвращает адрес временной строки Foundation для массива машинных слов. | Get the temporary Foundation string address as an argument word.
+TextArgument.close | Освобождает нативную строку после последнего использующего её вызова. | Release the native string after the last call using it.
+CStringArgument.pointer | Возвращает адрес буфера UTF-8 для нативного аргумента, пока буфер открыт. | Read the UTF-8 buffer address for a native argument while it is open.
+CStringArgument.close | Освобождает временный буфер C-строки и делает сохранённый адрес недействительным. | Free the temporary C string buffer and invalidate its previous address.
+ForeignBlock.pointer | Возвращает адрес блока для передачи внешней библиотеке, пока регистрация жива. | Obtain the live block address to pass to the foreign library.
+ForeignBlock.closed | Показывает, освобождены ли блок и его служебные данные. | Check whether the block and its supporting storage have been released.
+ForeignBlock.close | Освобождает память блока, дескриптора и сигнатуры. Сначала отключите и дождитесь внешних вызовов. | Free the block, descriptor and signature. Detach the producer and wait for outstanding calls first.
+AppleObject.conformsTo AppleClass.conformsTo | Проверяет соответствие именованному протоколу Objective-C. Неизвестный протокол возвращает ошибку. | Check conformance to a named Objective-C protocol. An unknown protocol produces an error.
+AppleObject.object AppleClass.object | Вызывает селектор без аргументов и возвращает владельца объектного результата. Закройте результат после использования. | Send a zero-argument selector and own the returned object. Close it after use.
+AppleObject.text AppleClass.text | Вызывает селектор без аргументов, копирует результат NSString и освобождает временную ссылку. | Call a zero-argument selector, copy its NSString result and release the temporary reference.
+AppleObject.void AppleClass.void | Посылает сообщение Objective-C без аргументов и возвращаемого значения. | Send an Objective-C message with no arguments and no return value.
+AppleObject.invoke AppleClass.invoke | Вызывает метод с явным расположением регистров и типом результата. Передайте не более четырёх слов и четырёх вещественных аргументов. | Dispatch with an explicit register layout and result kind. Pass at most four words and four floating-point arguments.
+AppleObject.invokeObject AppleClass.invokeObject | Возвращает владельца объекта из вызова с аргументами. Заимствованный результат удерживается до очистки временного пула. | Get an owned object from a call with arguments. A borrowed result is retained before the temporary pool drains.
+AppleObject.invokeOwnedObject AppleClass.invokeOwnedObject | Принимает объект, уже переданный методом с владением +1. Используйте для селекторов с таким контрактом возврата. | Adopt a result already transferred at +1. Use only for selectors with that ownership contract.
+AppleObject.invokeText AppleClass.invokeText | Преобразует объектный результат NSString в строку Teyra и закрывает временного владельца. | Convert an NSString result to Teyra text and close the temporary owner.
+AppleObject.invokePointer AppleClass.invokePointer | Интерпретирует машинное слово результата как указатель. Время жизни задаёт нативный метод. | Interpret the result word as a pointer. The native method defines its lifetime.
+AppleObject.invokeCString AppleClass.invokeCString | Копирует завершаемую нулём C-строку результата в Teyra, проверяя указатель и предел чтения. | Copy a null-terminated C string result into Teyra with pointer and length checks.
+AppleObject.invokeBlock AppleClass.invokeBlock | Копирует возвращённый блок до очистки временного пула и передаёт вызывающему отдельную ссылку. | Copy the returned block before the temporary pool drains and give the caller an independent reference.
+AppleObject.invokeOutPointer AppleClass.invokeOutPointer | Подставляет адрес временной выходной ячейки в выбранную позицию массива слов и читает записанный указатель. | Put a temporary output cell address at the selected word index and read the pointer written there.
+AppleObject.invokeOutObject AppleClass.invokeOutObject | Удерживает заимствованный объект из выходного параметра и возвращает владельца. Для нулевого результата выдаёт ошибку. | Retain a borrowed object written to an output parameter and return its owner. A nil result produces an error.
+AppleObject.invokeLarge AppleClass.invokeLarge | Читает крупную структуру по значению в непрозрачное хранилище до 128 байт. Сверьте размер и ABI записи. | Read a large by-value record into up to 128 bytes of opaque storage. Check record size and ABI.
+AppleObject.invokeTransform AppleClass.invokeTransform | Принимает `CGAffineTransform` из шести чисел двойной точности с учётом ABI платформы. | Receive a six-double `CGAffineTransform` according to the platform ABI.
+AppleObject.invokeVariadic AppleClass.invokeVariadic | Передаёт строку формата и до трёх машинных слов в вариативный метод со скалярным результатом. | Supply a format string and up to three machine words to a variadic method returning a scalar.
+AppleObject.invokeVariadicObject AppleClass.invokeVariadicObject | Вызывает вариативный метод с форматом и аргументами-словами и возвращает владельца объекта. | Pass a format and word arguments to a variadic method and own the object result.
+AppleObject.invokeVariadicText AppleClass.invokeVariadicText | Форматирует до трёх аргументов-слов нативным методом и копирует строковый результат. | Format up to three word arguments through a native method and copy its text result.
+AppleObject.invokeVariadicReals AppleClass.invokeVariadicReals | Вызывает вариативный метод с аргументами `f64` и возвращает число двойной точности. | Call a variadic method with `f64` arguments and return a double.
+AppleObject.invokeVariadicObjectReals AppleClass.invokeVariadicObjectReals | Передаёт до трёх аргументов `f64` по вариативному ABI и возвращает владельца объекта. | Pass up to three `f64` arguments using the variadic ABI and own the object result.
+AppleObject.invokeVariadicTextReals AppleClass.invokeVariadicTextReals | Форматирует аргументы `f64` через нативный метод и копирует результат NSString. | Format `f64` arguments through a native method and copy the NSString result.
+AppleObject.invokeVariadicPointer AppleClass.invokeVariadicPointer | Вызывает метод с переменным числом аргументов-слов и возвращает указатель с нативным временем жизни. | Call a variadic method with word arguments and return a pointer with native lifetime.
+
+[std/interop/apple]
+AppleObject.integer AppleClass.integer | Вызывает селектор без аргументов и читает 32-битное целое со знаком как `int`. | Call a zero-argument selector and read its signed 32-bit integer as `int`.
+AppleObject.setInt | Передаёт 32-битное целое со знаком (`int`) методом Objective-C с одним аргументом и без возвращаемого значения. | Pass a signed 32-bit integer (`int`) to a one-argument Objective-C method returning void.
+AppleObject.makeInt | Передаёт 32-битное целое со знаком (`int`) селектору и возвращает владельца полученного объекта. | Send a signed 32-bit integer (`int`) to a selector and own the object it returns.
+AppleObject.signed AppleClass.signed | Вызывает селектор без аргументов и читает 64-битное целое со знаком как `i64`. | Call a zero-argument selector and read its signed 64-bit integer as `i64`.
+AppleObject.setSigned | Передаёт 64-битное целое со знаком (`i64`) методом Objective-C с одним аргументом и без возвращаемого значения. | Pass a signed 64-bit integer (`i64`) to a one-argument Objective-C method returning void.
+AppleObject.makeSigned | Передаёт 64-битное целое со знаком (`i64`) селектору и возвращает владельца полученного объекта. | Send a signed 64-bit integer (`i64`) to a selector and own the object it returns.
+AppleObject.unsigned AppleClass.unsigned | Вызывает селектор без аргументов и читает 64-битное целое без знака как `u64`. | Call a zero-argument selector and read its unsigned 64-bit integer as `u64`.
+AppleObject.setUnsigned | Передаёт 64-битное целое без знака (`u64`) методом Objective-C с одним аргументом и без возвращаемого значения. | Pass an unsigned 64-bit integer (`u64`) to a one-argument Objective-C method returning void.
+AppleObject.makeUnsigned | Передаёт 64-битное целое без знака (`u64`) селектору и возвращает владельца полученного объекта. | Send an unsigned 64-bit integer (`u64`) to a selector and own the object it returns.
+AppleObject.real AppleClass.real | Вызывает селектор без аргументов и читает число двойной точности как `f64`. | Call a zero-argument selector and read its double as `f64`.
+AppleObject.setReal | Передаёт число двойной точности (`f64`) методом Objective-C с одним аргументом и без возвращаемого значения. | Pass a double (`f64`) to a one-argument Objective-C method returning void.
+AppleObject.makeReal | Передаёт число двойной точности (`f64`) селектору и возвращает владельца полученного объекта. | Send a double (`f64`) to a selector and own the object it returns.
+AppleObject.float32 AppleClass.float32 | Вызывает селектор без аргументов и читает число одинарной точности как `f32`. | Call a zero-argument selector and read its single-precision number as `f32`.
+AppleObject.setFloat | Передаёт число одинарной точности (`f32`) методом Objective-C с одним аргументом и без возвращаемого значения. | Pass a single-precision number (`f32`) to a one-argument Objective-C method returning void.
+AppleObject.makeFloat | Передаёт число одинарной точности (`f32`) селектору и возвращает владельца полученного объекта. | Send a single-precision number (`f32`) to a selector and own the object it returns.
+AppleObject.boolean AppleClass.boolean | Вызывает селектор без аргументов и читает логическое значение как `bool`. | Call a zero-argument selector and read its boolean as `bool`.
+AppleObject.setBoolean | Передаёт логическое значение (`bool`) методом Objective-C с одним аргументом и без возвращаемого значения. | Pass a boolean (`bool`) to a one-argument Objective-C method returning void.
+AppleObject.setPointer | Передаёт указатель на объект (`AppleObject`) методом Objective-C с одним аргументом и без возвращаемого значения. | Pass a pointer to a live object (`AppleObject`) to a one-argument Objective-C method returning void.
+AppleObject.makeObject | Передаёт указатель на объект (`AppleObject`) селектору и возвращает владельца полученного объекта. | Send a pointer to a live object (`AppleObject`) to a selector and own the object it returns.

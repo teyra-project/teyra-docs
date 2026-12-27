@@ -1,0 +1,11 @@
+import { fileRtcPcmSource } from "std/rtc/audio_route";
+import { expect } from "std/testing";
+
+test "read two mono PCM16 blocks without rewinding" {
+    const file = fileRtcPcmSource("signal.pcm", [1, 0, 2, 0, 3, 0, 4, 0])?;
+    const first = file.next(2, 1)?;
+    expect(first).toBe([1, 0, 2, 0]);
+    expect(file.next(3, 1)).toBeErr();
+    expect(file.next(2, 1)?).toBe([3, 0, 4, 0]);
+    expect(file.next(1, 1)).toBeErr();
+}

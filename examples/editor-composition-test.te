@@ -1,0 +1,29 @@
+import { expect } from "std/testing";
+import { TextEditor } from "std/ui/input";
+import { protectedText } from "std/ui/input/policy";
+
+test "edit a grapheme as one unit" {
+    let title = TextEditor.make("A🌙B");
+    title.enableHistory();
+    expect(title.select(1, 2)).toBeErr();
+    title.select(1, 3)?;
+    expect(title.selectedText()).toBe("🌙");
+    title.insert("*");
+    expect(title.text()).toBe("A*B");
+    expect(title.undo()).toBeTrue();
+    expect(title.text()).toBe("A🌙B");
+    expect(title.selectedText()).toBe("🌙");
+
+    const masked = protectedText(title.text())?;
+    expect(masked.visible).toBe("•••");
+    expect(masked.editorOffset(2)?).toBe(3);
+}
+
+test "composition is visible before it becomes data" {
+    let field = TextEditor.make("To ");
+    field.preedit("ki");
+    expect(field.displayText()).toBe("To ki");
+    expect(field.text()).toBe("To ");
+    field.commit("木");
+    expect(field.text()).toBe("To 木");
+}

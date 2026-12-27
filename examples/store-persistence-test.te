@@ -1,0 +1,35 @@
+import { clone } from "std/memory";
+import { createScope, scoped, store } from "std/reactivity";
+import { Codec, PersistOptions, memory, persist } from "std/storage";
+import { expect } from "std/testing";
+
+test "a saved preference initializes the store and stays in sync until stop" {
+    const scope = createScope();
+    const box = memory();
+    const language = store("en");
+    const text = new Codec<string> {
+        serialize: value => Ok(clone(value)),
+        deserialize: raw => Ok(clone(raw)),
+    };
+
+    box.set("locale", "ru")?;
+    const link = persist(new PersistOptions<string> {
+        source: clone(language),
+        scope: clone(scope),
+        key: "locale",
+        storage: clone(box),
+        codec: text,
+    })?;
+
+    expect(scoped(scope, () => language.get())).toBe("ru");
+    scoped(scope, () => language.set("en"))?;
+    const saved = box.get("locale")?;
+    expect(saved ?? "").toBe("en");
+    box.set("locale", "de")?;
+    expect(scoped(scope, () => language.get())).toBe("de");
+
+    link.stop();
+    box.set("locale", "fr")?;
+    expect(scoped(scope, () => language.get())).toBe("de");
+    scope.dispose()?;
+}

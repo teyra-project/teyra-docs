@@ -1,0 +1,45 @@
+import { noteCatalog } from "./orm";
+import { DbError } from "std/db/core";
+import { SqlDialect, defaultQueryLimits } from "std/db/query";
+import { close, open } from "std/db/sqlite";
+import { reviewSchemaMigration } from "std/orm/migration_review";
+import { MigrationSnapshot } from "std/orm/migrations";
+import { migrationSnapshotFromProviderCatalog } from "std/orm/provider_profiles";
+import { SqliteReviewedMigrationResult, applySqliteReviewedMigration } from "std/orm/sqlite_migration_history";
+import { expect } from "std/testing";
+
+fn must<T>(result: Result<T, DbError>): T => match result {
+    Ok(value) => value,
+    Err(error) => panic(error.message),
+};
+
+test "creating the table is repeatable, dropping it requires review" {
+    const catalog = must(noteCatalog());
+    const empty = new MigrationSnapshot { tables: [] };
+    const target = must(migrationSnapshotFromProviderCatalog(&catalog));
+    const limits = defaultQueryLimits();
+
+    const plan = must(reviewSchemaMigration(&empty, &target, SqlDialect.Sqlite, &limits));
+    expect(plan.executable()).toBeTrue();
+    expect(plan.statementCount()).toBe(1);
+
+    let db = must(open(":memory:"));
+    const id = "001-create-notes";
+    // In production, supply the checksum approved during a separate review.
+    const checksum = plan.checksum();
+    match must(applySqliteReviewedMigration(&mut db, &id, &plan, &checksum, &limits)) {
+        SqliteReviewedMigrationResult.Applied(entry) => {
+            expect(entry.appliedSteps).toBe(1);
+        },
+        _ => panic("Expected a new migration"),
+    }
+    match must(applySqliteReviewedMigration(&mut db, &id, &plan, &checksum, &limits)) {
+        SqliteReviewedMigrationResult.AlreadyApplied(_) => {},
+        _ => panic("A recorded migration should not run twice"),
+    }
+    must(close(&db));
+
+    const drop = must(reviewSchemaMigration(&target, &empty, SqlDialect.Sqlite, &limits));
+    expect(drop.executable()).toBeFalse();
+    expect(drop.issueCount()).toBe(1);
+}

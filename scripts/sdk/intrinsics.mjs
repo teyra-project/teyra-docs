@@ -1,6 +1,31 @@
 // Some SDK modules are implemented in the compiler rather than a .te source file.
+// The few compiler primitives have no source AST. Their parameter types can
+// still include nested callbacks and type arguments containing commas.
+function builtinCall(signature) {
+  const match = /^fn \w+(?:<([^>]+)>)?\((.*)\): (.+)$/.exec(signature);
+  if (!match) throw new Error('Invalid built-in signature ' + signature);
+  const [, generics, args, result] = match;
+  let depth = 0;
+  let start = 0;
+  const params = [];
+  for (let i = 0; i <= args.length; i++) {
+    if (i < args.length && '([{<'.includes(args[i])) depth++;
+    if (i < args.length && ')]}>'.includes(args[i])) depth--;
+    if (depth || (i < args.length && args[i] !== ',')) continue;
+    const raw = args.slice(start, i).trim();
+    if (raw) {
+      const [, name, prefix, type] = /^(\w+):\s*(&(?:mut |move )?)?(.+)$/.exec(raw);
+      const mode = ({ '&': 'read', '&mut ': 'write', '&move ': 'move' })[prefix] ?? 'value';
+      params.push({ name, type, mode });
+    }
+    start = i + 1;
+  }
+  return { generics: generics?.split(/,\s*/) ?? [], params, result, builtin: true };
+}
+
 function intrinsic(signature, kind = 'function') {
-  return { signature, kind, mask: 4095, source: null, line: 0, doc: '' };
+  return { signature, kind, mask: 4095, source: null, line: 0, doc: '',
+    call: kind === 'function' ? builtinCall(signature) : undefined };
 }
 
 const functions = signatures => Object.fromEntries(Object.entries(signatures).map(([name, sig]) => [name, intrinsic(sig)]));

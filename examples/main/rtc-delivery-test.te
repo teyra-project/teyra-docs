@@ -1,0 +1,32 @@
+import { expect } from "std/testing";
+import { RtcPacer, RtcPacerLimits } from "std/webrtc/pacer";
+import { RtcPerformanceWindow } from "std/webrtc/diagnostics";
+
+test "budget, transmission and loss have different counters" {
+    const limits = new RtcPacerLimits {
+        minBitrateBps: 100000,
+        initialBitrateBps: 1000000,
+        maxBitrateBps: 2000000,
+        maxBurstMs: 20
+    };
+    let pacer = RtcPacer.make(&limits, 0)?;
+    let window = RtcPerformanceWindow.make(0)?;
+
+    expect(pacer.admit(1250, 0)?.send).toBeTrue();
+    pacer.recordSent(1250, 0)?;
+    window.record(1250, 1700)?;
+
+    expect(pacer.admit(1250, 0)?.send).toBeTrue();
+    pacer.recordSent(1250, 0)?;
+    window.recordDrop()?;
+
+    const retry = pacer.admit(1, 1)?;
+    expect(retry.send).toBeFalse();
+    expect(retry.waitUs).toBe(i64(7));
+
+    const report = window.finish(20000)?;
+    expect(pacer.profile(0, 20000)?.actualBitrateBps).toBe(i64(1000000));
+    expect(report.bitrateBps).toBe(i64(500000));
+    expect(report.dropRatePpm).toBe(500000);
+    expect(report.p95Ms).toBe(1);
+}

@@ -1,0 +1,694 @@
+
+[std/ui]
+ComponentStyle.resolve | Подбирает правила из текущей темы для размера, варианта и состояния компонента с учётом ширины окна. | Resolves rules against the current theme and viewport for a component’s size, variant and state.
+StyleValues.number | Читает число из подходящего правила с наивысшим приоритетом. При отсутствии правила берёт запасное значение или ноль. | Reads the highest-priority applicable numeric rule, defaulting to the supplied fallback or zero.
+StyleValues.color | Читает цвет как `u32`. При выходе за диапазон возвращает запасной цвет. | Reads a color as `u32` and uses the fallback for out-of-range values.
+StyleValues.flag | Получает логический флаг стиля для текущего состояния. По умолчанию выключен. | Reads a style switch for the current state. Defaults to off.
+UiMotion.render | Добавляет слой движения к дочернему дереву с учётом настройки уменьшенного движения. | Adds a motion layer to a subtree, respecting the reduced motion preference.
+inputRegion | Регистрирует у хоста поле ввода, его текст, границы и положение каретки. | Registers an input’s text, bounds and caret position with the host.
+inputFocused | Проверяет, владеет ли поле с этим ключом фокусом ввода. | Checks whether the field with this key owns input focus.
+UiTouchPan.begin | Запоминает начальную точку касания до выбора оси прокрутки. | Records the initial touch before choosing a scrolling axis.
+UiTouchPan.active | Показывает, выбрал ли жест ось после преодоления порога движения. | Reports whether movement has crossed the threshold and locked an axis.
+UiTouchPan.tap | Распознаёт нажатие, пока смещение меньше шести единиц и жест не захватил ось. | Recognizes a tap below six units of displacement before an axis is locked.
+UiTouchPan.drag | При смещении от шести единиц фиксирует ведущую ось и возвращает приращение вдоль неё. | Locks to the dominant axis at six units and returns incremental movement along it.
+ThemeProvider.render | Строит дочернее дерево с заданной темой и возвращает прежний контекст после вызова. | Builds the child tree under the supplied theme and restores the previous context afterward.
+withUiColors | Временно подменяет цвета в копии текущей темы, сохраняя типографику и раскладку. | Temporarily overrides colors in a copy of the theme, keeping typography and layout.
+withUiTextScale | Применяет локальный множитель размера текста при создании элементов. Вне диапазона 0,5–4 берёт единицу. | Applies a local text multiplier while building widgets. Values outside 0.5 to 4 fall back to one.
+uiTextSize | Умножает базовый размер надписи на масштаб темы и локальный коэффициент текста. | Applies theme and local text scales to the base size of a custom label.
+window | Открывает окно с обработчиком событий для собственного цикла рисования. | Opens a window with an event callback for custom drawing.
+clear | Заливает поверхность текущего кадра одним цветом перед отрисовкой содержимого. | Fills the frame surface with one color before painting content.
+rect | Рисует заполненный прямоугольник, ограничивая радиус половиной меньшей стороны. | Draws a filled rectangle, capping the radius at half its shorter side.
+text | Рисует простой текст от заданной точки в пределах доступной ширины. | Draws plain text from an origin within the available width.
+measureText | Измеряет высоту простого текста для заданной ширины и кегля до рисования. | Measures plain text height for a given width and font size before drawing.
+semanticText | Сообщает хосту текст и его границы для средств доступности. | Exposes a text region and its contents to host accessibility services.
+buttonRegion | Регистрирует прямоугольную область кнопки с ключом действия и подписью. | Registers a button’s rectangular hit region, action key and label.
+buttonFocused | Проверяет фокус кнопки для отрисовки видимой рамки фокуса. | Checks a button’s focus to draw its keyboard focus ring.
+requestRedraw | Просит хост запланировать перерисовку, например после изменения данных вне дерева. | Asks the host for a redraw after an external change.
+paint | Рисует дерево от начальной точки в заданной ширине и возвращает занятую высоту. | Paints a tree at an origin with a width constraint and returns its height.
+dispatch | Ищет действие с заданным ключом в дереве и сообщает, удалось ли его обработать. | Looks up an action by key in a tree and reports whether it was handled.
+mount | Открывает окно и связывает его с функцией, строящей дерево `Node`. | Opens a window backed by a view function returning a `Node` tree.
+styleFlags | Упаковывает шрифт, начертание, вес, межбуквенный интервал и высоту строки для измерения и рисования текста. | Packs font, decoration, weight, letter spacing and line height for text measurement and drawing.
+clip | Ограничивает последующее рисование прямоугольником. Для симметричного снятия ограничения используйте `withClip`. | Restricts subsequent drawing to a rectangle. Use `withClip` for balanced cleanup.
+unclip | Снимает последнее ограничение рисования, восстанавливая предыдущую область. | Removes the last clip, restoring the previous drawing region.
+withClip | Рисует внутри прямоугольника и снимает ограничение при выходе, включая возврат ошибки. | Runs a draw operation inside a rectangle and pops the clip even on an error result.
+strokeRect | Рисует контур прямоугольника с заданной толщиной и радиусом углов. | Draws a rectangle outline with a stroke width and corner radius.
+line | Соединяет две точки отрезком указанного цвета и толщины. | Draws a line segment between endpoints with a given color and thickness.
+drawRgba | Выводит буфер RGBA в прямоугольник назначения. Меняйте идентификатор при замене содержимого. | Maps an RGBA buffer to a destination rectangle. Change the identity when replacing content.
+drawDisplayPhoto | Просит графический адаптер вывести уже подготовленную фотографию по её идентификатору. | Asks the drawing backend to display a prepared photo by ID.
+drawVideoWindow | Размещает видеоповерхность с заданным идентификатором в границах холста. | Places the video surface identified by ID within canvas bounds.
+path | Рисует векторный путь со смещением, масштабом, заливкой и обводкой. | Draws a vector path with an offset, scale, fill and stroke.
+styledText | Выводит текст с флагами стиля, выравниванием и ограничением числа строк. | Draws styled text with alignment and a line limit.
+measureStyled | Вычисляет высоту текста с теми же флагами и ограничениями строк, что у `styledText`. | Measures height with the same style flags and line cap used by `styledText`.
+textWidth | Измеряет ширину надписи при заданном кегле и начертании для размещения соседних элементов. | Measures label width at a given font size and style for positioning adjacent controls.
+spans | Рисует несколько фрагментов с разным оформлением в одном текстовом потоке. | Draws multiple styled spans in a single text flow.
+measureSpans | Измеряет высоту набора оформленных фрагментов с переносом по ширине. | Measures the height of styled spans wrapped to the supplied width.
+mountSized | Передаёт актуальные размеры окна при построении дерева, в том числе после изменения размеров. | Supplies the current window dimensions when building the view, including after resize.
+pinchEvent | Создаёт событие масштабирования с центром в логических координатах. Коэффициент жеста задаётся отдельно от плотности экрана. | Builds a pinch event with a logical center and separate gesture magnification and display scale.
+Event.pinchScale | Возвращает коэффициент жеста масштабирования или единицу для остальных событий. | Returns gesture magnification for a pinch and one for other events.
+clipboardRead | Читает текст системного буфера через графический хост и возвращает ошибку при недоступности. | Reads clipboard text through the UI host, reporting an error if unavailable.
+clipboardWrite | Копирует строку в системный буфер и сообщает, принял ли операцию хост. | Copies a string to the clipboard and reports whether the host accepted the write.
+paintWithBounds | Рисует дерево по готовым границам узлов относительно заданной точки. | Paints a tree at an offset using precomputed node bounds.
+mountWithBounds | Открывает окно с представлением, которое само задаёт геометрию узлов. | Mounts a window whose view supplies its own node geometry.
+mountWithBoundsResult | Открывает окно с вычисляемой геометрией и передаёт ошибки построения представления вызывающему коду. | Mounts a positioned view and propagates view construction errors to the caller.
+paintSnapshotWithBounds | Собирает области нажатия из геометрии кадра для тестов без нативного рисования. | Captures hit regions from frame geometry for tests without invoking native drawing.
+composeUiTransitionHooks | Объединяет обработчики переходов в один комплект для позиционированного представления. | Combines transition callbacks into one set of hooks for a positioned view.
+checkboxRegion | Регистрирует границы и состояние флажка, включая недоступность и режим чтения. | Registers checkbox bounds and state, including disabled and read-only flags.
+radioGroupRegion | Публикует описание группы переключателей с текущим выбором и ориентацией в нативном хосте. | Publishes a radio group’s selection, orientation and geometry to the native host.
+radioOptionRegion | Регистрирует отдельный вариант выбора под ключом его группы переключателей. | Registers an individual radio option under its group key.
+
+[std/ui]
+Text.render | Строит текстовый узел с учётом настроек типографики и стиля. | Builds a text node using typography and style settings.
+Button.render | Создаёт узел кнопки с подписью и действием для указанного ключа. | Creates a button node with a label and action for its key.
+TextInput.render | Создаёт узел ввода с моделью редактора и параметрами поля. | Builds an input node with its editor model and field settings.
+Column.render | Собирает дочерние узлы в вертикальный контейнер с отступами и выравниванием. | Arranges children in a vertical container with spacing and alignment.
+Row.render | Собирает дочерние узлы в горизонтальный контейнер с заданным распределением места. | Arranges children in a horizontal container with the specified space distribution.
+RichText.render | Создаёт единый текстовый узел из фрагментов с индивидуальным оформлением. | Builds a single text node from individually styled spans.
+Icon.render | Помещает векторную иконку в дерево интерфейса. | Places a vector icon in the UI tree.
+Scroll.render | Создаёт прокручиваемую область с заданной осью и дочерним содержимым. | Builds a scrollable viewport with a chosen axis and child content.
+Custom.render | Добавляет в дерево элемент с собственными операциями рисования и обработки ввода. | Adds a custom drawing and input surface to the tree.
+Custom.setDisclosureAccessibility | Раскрывает для средств доступности роль переключателя раскрытия и состояние секции. | Exposes a disclosure control and its expanded state to accessibility services.
+Custom.setLinkAccessibility | Назначает собственному элементу роль ссылки и передаёт признак недоступности. | Marks a custom control as a link and records its disabled state.
+Custom.setMenuItemAccessibility | Помечает собственный узел как пункт меню с признаком доступности действия. | Marks a custom node as a menu item and exposes whether it can be activated.
+Checkbox.render | Создаёт узел флажка с подписью и текущей отметкой. | Builds a checkbox node with its label and checked state.
+Popup.render | Превращает конфигурацию всплывающего содержимого в узел дерева. | Turns a popup configuration into a node in the UI tree.
+Dialog.render | Создаёт узел диалога, применяя оформление панели и содержимого. | Builds a dialog node with panel and content styling.
+Tabs.render | Строит переключатель вкладок с выделенным пунктом и обработчиком выбора. | Builds a tab strip with a highlighted item and selection handler.
+Slider.render | Создаёт ползунок для изменения значения в заданном диапазоне. | Builds a slider for adjusting a value within a range.
+requestFocus | Запрашивает клавиатурный фокус для элемента с заданным ключом. | Requests keyboard focus for a control identified by key.
+TextInput.displayText | Возвращает видимое представление значения редактора с учётом параметров отображения поля. | Reads the visible form of the editor value using the field’s display settings.
+TextInput.handleEvent | Обрабатывает отдельное событие редактирования для поля и возвращает признак обработки. | Handles an editing event on this field and reports whether it was consumed.
+textInputSession | Создаёт объект учёта фокуса и ввода. Выделяйте одну сессию на окно. | Creates a focus and input tracker. Allocate one session per window.
+TextInputSession.dispatch | Доставляет событие нужному полю по ключу и учитывает потерю фокуса всем окном. | Routes an event by field key and handles window-wide focus loss.
+defaultTextEdit | Применяет стандартную логику редактирования текста и выделения к модели поля. | Applies standard text and selection editing behavior to a field model.
+TextInput.withDispatchScope | Привязывает обработку ввода к реактивной области и проверке активности поля. | Binds input dispatch to a reactive scope and a field activity check.
+TextInput.setComboboxAccessibility | Объявляет поле комбинированным списком и сообщает, открыт ли список и идёт ли загрузка. | Identifies a combobox and exposes whether the list is expanded or busy.
+withUiRenderBackend | Подставляет базовые операции хоста на время выполнения функции отрисовки. | Installs basic host operations for the duration of a render callback.
+withUiRenderDrawing | Подключает расширенные примитивы рисования вместе с базовым графическим адаптером. | Supplies enhanced drawing operations alongside a basic rendering backend.
+withUiRenderInput | Предоставляет отрисовке базовые операции, рисование и адаптер ввода с платформы. | Supplies the view with basic rendering, drawing and platform input adapters.
+withUiRenderDisabledInput | Передаёт хосту дополнительную операцию отключения поля по ключу. | Adds a host operation for disabling an input by key.
+withUiRenderInputTraits | Подключает операции управления недоступностью и многострочным режимом полей. | Provides disabled and multiline operations for host text controls.
+withUiRenderReadOnlyInput | Добавляет к операциям ввода управление режимом чтения поля. | Adds read-only handling to host input operations.
+withUiRenderPasswordInput | Подключает специальную передачу значения и выделения защищённого поля хосту. | Supplies a dedicated host callback for a password value and its selection.
+withUiRenderInputCapabilities | Устанавливает набор возможностей полей ввода одним объектом на время отрисовки. | Installs an input capability record for the duration of rendering.
+withUiRenderReadOnlyPasswordInput | Добавляет поддержку защищённых полей только для чтения в текущем графическом хосте. | Adds read-only password field handling to the current UI host.
+UiVirtualRows.row | Переиспользует узел строки при совпадении ключей, геометрии и реактивных зависимостей, иначе вызывает `build`. | Reuses the row node when keys, geometry and reactive reads still match, otherwise calls `build`.
+beginVirtualRows | Начинает построение видимых строк списка и подключает кэш предыдущего кадра при прокрутке. | Starts the visible row pass and attaches the previous frame’s cache when scrolling.
+UiRenderer.dispatch | Передаёт событие графическому хосту и возвращает код обработки или ошибку закрытого рендерера. | Dispatches a host event and returns a status or a closed-renderer error.
+UiRenderer.close | Отключает обработчики окна и освобождает подписки. Повторный вызов возвращает `Ok(false)`. | Detaches window callbacks and disposes subscriptions. Closing again returns `Ok(false)`.
+prepareUiRenderer | Создаёт реактивный рендерер дерева с начальными размерами и функцией запроса нового кадра. | Creates a reactive tree renderer with initial dimensions and a redraw request function.
+prepareUiContentRenderer | Готовит рендерер, способный переключаться между обычным деревом и явно позиционированным содержимым. | Prepares a renderer that can switch between flowing trees and explicitly positioned content.
+devJsxChildren | Применяет изменение порядка фиксированного списка детей из HMR. При отсутствии подходящей правки оставляет исходный порядок. | Applies an HMR reorder to fixed children, preserving original order without a matching patch.
+devJsxGroups | Переставляет группы детей из HMR целиком, сохраняя результаты условных вставок и массивов. | Reorders whole HMR child groups while preserving optional and array children as units.
+withUiViewport | Задаёт метрики окна на время построения представления или вложенного предпросмотра. | Sets window metrics while composing a view or nested preview.
+currentUiViewport | Возвращает размер и параметры текущего окна либо `null` вне контекста представления. | Reads the active window metrics or `null` outside a view context.
+currentUiAppearance | Читает вариант оформления окна. Без контекста возвращает `UiAppearance.Unknown`. | Reads the window appearance, returning `UiAppearance.Unknown` without a viewport.
+UiRenderer.pointerCaptureAt | Находит ключ видимой области захвата указателя под точкой. Ноль означает отсутствие цели. | Finds the visible pointer capture key at a point. Zero means no target.
+UiRenderer.visibleButtonBounds | Возвращает границы полностью видимой, ничем не перекрытой кнопки из последнего принятого кадра. | Returns the bounds of a fully visible, unobscured button in the last accepted frame.
+SharedElement.render | Помечает поддерево для сопоставления по тегу между состояниями одной границы перехода. | Tags a subtree for matching across states of a transition boundary.
+withScrollScope | Разделяет положение прокрутки по владельцу, например по идентификатору записи навигации. | Separates scroll positions by owner, such as a navigation entry ID.
+SharedTransitionBoundary.render | Создаёт область поиска пар для перехода между состояниями дочернего дерева. | Creates a matching boundary for transitions between child tree states.
+sharedTransitionBoundary | Оборачивает готовое дерево в границу перехода с идентификатором состояния и именованной областью. | Wraps a tree in a transition boundary with a state ID and named scope.
+SharedUiNode.child | Возвращает копию содержимого под слоями движения и общих переходов. | Returns a copy of the content beneath motion and shared transition layers.
+SharedUiNode.mapChild | Преобразует содержимое, сохраняя слои перехода, либо передаёт ошибку преобразования. | Transforms the child while preserving transition layers, propagating transformation errors.
+jsxNode | Создаёт узел JSX, отслеживая чтения его выражения внутри активного дерева. | Builds a JSX node and tracks expression reads inside an active mount.
+uiKey | Вычисляет стабильный числовой ключ строки для запроса фокуса и адресации элемента JSX. | Converts a string to a stable numeric key for focus and JSX element lookup.
+jsxKey | Сохраняет числовой ключ JSX без изменений, а строковый преобразует через `uiKey`. | Preserves a numeric JSX key or converts a string key with `uiKey`.
+jsxValue | Регистрирует реактивные зависимости вычисляемого свойства JSX. Вызывается при преобразовании JSX компилятором. | Tracks reactive reads for a JSX property during compiler-generated evaluation.
+jsxWhen | Вычисляет условного ребёнка только при выполненном условии. Скрытая ветвь не читает сигналы. | Evaluates a child only when visible, avoiding signal reads in the hidden branch.
+jsxItems | Вычисляет группу детей JSX с ожидаемым типом `Node[]` и учётом зависимостей. | Evaluates grouped JSX children as `Node[]` with dependency tracking.
+jsxPaint | Помечает реактивное выражение цвета JSX как влияющее на рисование. | Marks a reactive JSX color expression as a paint dependency.
+jsxComponent | Отслеживает вычисление компонента JSX и отмечает необходимость измерения при изменениях. | Tracks JSX component evaluation and requests measurement when dependencies change.
+isCompactLayout | Сравнивает ширину окна с порогом темы или переданным значением. Без окна возвращает `false`. | Checks whether the window is narrower than a breakpoint or theme threshold. Returns `false` without a viewport.
+isDesktopLayout | Проверяет, что цель сборки настольная и текущая раскладка не компактная. | Checks for a desktop target with a noncompact layout.
+pagePadding | Выбирает обычный или компактный отступ страницы из текущей темы по ширине окна. | Chooses regular or compact page padding from the theme based on window width.
+UiRenderer.pinchCaptureAt | Находит область, которая примет жест масштабирования с центром в заданной точке. | Finds the region that will capture a pinch centered at the given point.
+
+[std/ui/theme]
+currentTheme | Возвращает тему текущего контекста. Если провайдера нет, создаёт стандартную тему. | Reads the theme in the current context, constructing a default theme outside a provider.
+withTheme | Устанавливает тему только на время вызова функции, например для вложенного предпросмотра. | Installs a theme for the duration of a callback, for instance a nested preview.
+Theme.kitTokens | Извлекает из полной темы набор цветов, который нужен компонентам UI Kit. | Extracts the color tokens consumed by UI kit components from a full theme.
+Theme.resolve | Находит цвет по типизированному токену, например `ThemeToken.Focus` для рамки фокуса. | Resolves a typed token such as `ThemeToken.Focus` to a color.
+Theme.resolveNamed | Ищет цвет по имени токена из конфигурации. Неизвестное имя даёт ошибку. | Looks up a configuration token by name and reports unknown names.
+Theme.resolveNamedOr | Преобразует строковое имя токена в цвет либо подставляет переданный запасной цвет. | Resolves a token name to a color or uses the supplied fallback.
+Theme.checkContrast | Проверяет одну пару токенов на минимальный контраст от 1 до 21 и возвращает данные о нарушении. | Checks one token pair against a minimum contrast of 1 to 21, returning details on failure.
+Theme.auditContrast | Проверяет восемь пар цветов темы по заданной политике. Посмотрите `passed()` даже при `Ok`. | Audits eight theme color pairs against a policy. Inspect `passed()` even on `Ok`.
+ThemeSpacing.points | Масштабирует отступ относительно базовой единицы 8. При единице 4 величина уменьшается вдвое. | Scales spacing against a base unit of 8. A unit of 4 halves the requested distance.
+ThemeSpacing.marginOr | Выбирает явный внешний отступ, общий или по сторонам, либо отступ темы при `null`. | Uses a uniform or per-edge margin when supplied, falling back to theme spacing on `null`.
+ThemeMotion.duration | Пересчитывает миллисекунды по множителю темы. При уменьшенном движении возвращает ноль. | Scales milliseconds by the theme motion factor, returning zero for reduced motion.
+theme | Создаёт согласованную светлую, тёмную или высококонтрастную тему из набора предустановок. | Creates a coordinated light, dark or high-contrast theme from a preset.
+themeForAppearance | Выбирает предустановку по светлому или тёмному режиму и запросу повышенной контрастности. | Chooses a preset from a light or dark appearance and the high-contrast flag.
+themeFromKit | Собирает полную тему из токенов UI Kit и проверяет допустимость значений. | Builds a full theme from kit tokens and checks their values.
+themeWith | Применяет проверяемые переопределения к копии базовой темы. Удобно для локального варианта. | Applies validated overrides to a copy of a base theme for a local variation.
+themeTokenName | Возвращает строковое имя токена для настроек и отчётов о контрасте. | Gets the token’s string name for settings and contrast reports.
+themeTokenFromName | Разбирает имя цвета темы в `ThemeToken`, возвращая ошибку для неизвестного имени. | Parses a theme color name into a `ThemeToken`, rejecting unknown names.
+standardContrastPolicy | Задаёт порог 4,5 для обычного текста и 3 для крупного текста, графики и индикаторов фокуса. | Sets 4.5 for normal text and 3 for large text, non-text graphics and focus indicators.
+highContrastPolicy | Задаёт повышенный порог 7 для обычного текста и 4,5 для остальных групп. | Sets elevated thresholds of 7 for normal text and 4.5 for the other groups.
+ThemeContrastReport.passed | Проверяет, что все проверенные пары удовлетворяют требованиям к контрасту. | Checks that every audited pair meets its contrast threshold.
+ThemeContrastReport.count | Считает все проверенные пары, включая успешные проверки. | Counts all tested pairs, including those that passed.
+ThemeContrastReport.failedCount | Возвращает число пар, требующих исправления цвета или фона. | Counts pairs whose foreground or background needs adjustment.
+ThemeContrastReport.checks | Возвращает копию результатов по всем парам для подробного отчёта. | Copies the results for every pair for a detailed report.
+ThemeContrastReport.failures | Выбирает только пары с недостаточным контрастом для списка замечаний. | Lists only the pairs with insufficient contrast for review.
+colorAlpha | Извлекает байт непрозрачности из упакованного цвета ARGB. | Extracts the opacity byte from a packed ARGB color.
+colorRed | Читает красный канал цвета ARGB в диапазоне 0–255. | Reads the red channel of an ARGB color in the range 0–255.
+colorGreen | Читает зелёный канал цвета ARGB в диапазоне 0–255. | Reads the green channel of an ARGB color in the range 0–255.
+colorBlue | Читает синий канал цвета ARGB в диапазоне 0–255. | Reads the blue channel of an ARGB color in the range 0–255.
+argb | Упаковывает непрозрачность и три цветовых канала в `u32`, проверяя каждый байт. | Packs opacity and three color channels into a `u32` after checking each byte.
+rgb | Собирает непрозрачный цвет из трёх каналов в диапазоне 0–255. | Builds an opaque color from three channels in the 0–255 range.
+withAlpha | Заменяет только байт непрозрачности, сохраняя каналы RGB. | Replaces just the opacity byte, preserving RGB channels.
+mixColor | Интерполирует четыре канала. При весе 0 берёт первый цвет, при 1 — второй. | Interpolates all four channels. Weight 0 gives the first color and 1 gives the second.
+lighten | Смешивает цвет с белым в доле от 0 до 1, сохраняя альфа-канал. | Blends toward white by an amount from 0 to 1, preserving alpha.
+darken | Смешивает цвет с чёрным в доле от 0 до 1, сохраняя альфа-канал. | Blends toward black by an amount from 0 to 1, preserving alpha.
+composite | Накладывает полупрозрачный передний план на фон, трактуя фон как непрозрачный. | Composites a translucent foreground over a background treated as opaque.
+relativeLuminance | Переводит каналы RGB в линейные значения и вычисляет относительную яркость. | Linearizes the RGB channels to compute relative luminance.
+contrastRatio | Учитывает альфа-канал переднего плана и вычисляет отношение яркостей с поправкой 0,05. | Composites the foreground before computing the luminance ratio with a 0.05 offset.
+contrastPasses | Проверяет, достигает ли контраст пары заданного минимума. Недопустимый порог даёт `false`. | Checks whether a color pair meets the required contrast. An invalid threshold returns `false`.
+[std/ui/internal/preferences]
+prefersReducedMotion | Читает реактивную настройку уменьшенного движения, которую использует тема. | Reads the reactive reduced motion preference used by the theme.
+setReducedMotion | Обновляет настройку уменьшенного движения только при изменении её значения. | Updates the reduced motion preference only when the new value differs.
+[std/ui/internal/typography]
+textStyle | Кодирует начертание, вес 100–900, шаг букв и минимальную высоту строки в одном числе для хоста. | Encodes traits, weight from 100 to 900, tracking and minimum line height in one host style word.
+textWeight | Извлекает числовой вес, включая значения 400 и 700 для обычного и жирного флагов. | Decodes the numeric weight, including 400 and 700 for plain and bold trait flags.
+validTextStyle | Проверяет знак упакованного стиля и диапазон извлечённого веса шрифта. | Checks that a packed style is nonnegative and its weight is in range.
+textTracking | Извлекает знаковый межбуквенный интервал с шагом в одну шестнадцатую точки. | Decodes signed letter spacing in sixteenths of a point.
+textLineHeight | Читает минимальную высоту строки из упакованных параметров текста. | Reads the minimum line height from packed text attributes.
+lineBox | Выбирает бо́льшую из естественной высоты шрифта и заданного минимума строки. | Takes the greater of the natural font height and the requested line minimum.
+appleTextWeight | Переводит вес шрифта в нелинейную шкалу системных шрифтов Apple. | Converts font weight to the nonlinear scale used by Apple system fonts.
+
+[std/ui/internal/styles]
+StyleState.rank | Возвращает приоритет правила для текущего состояния. У отключённого элемента это состояние важнее наведения. | Scores a rule against the active states. A disabled state outranks hover on a disabled control.
+StyleRule.matches | Проверяет ограничения по ширине и высоте. Правила с ограничением высоты требуют известной высоты. | Tests width and height constraints. A height condition needs a known height.
+resolveTheme | Разрешает токены, варианты и правила размера окна или контейнера в изменяемом наборе стилей. | Resolves tokens, variants and viewport or container rules into a mutable stylesheet.
+StyleTimeline.begin | Начинает кадр в указанный момент времени в секундах и сохраняет предыдущие дорожки для сопоставления. | Starts a frame at a timestamp in seconds and keeps the prior tracks available for matching.
+StyleTimeline.finish | Отбрасывает неиспользованные дорожки и сообщает, нужен ли следующий кадр. | Drops unused tracks and reports whether another frame is needed.
+StyleTimeline.sample | Вычисляет значение свойства по ключу элемента на текущем кадре, включая переходы и ключевые кадры. | Samples a keyed control property for the current frame, including transitions and keyframes.
+[std/ui/application]
+snapshot | Читает доступные сведения о приложении, версии и исполняемом файле. Состав полей зависит от платформы. | Reads available app, version and executable information. Fields vary by platform.
+formatWindowsFileVersion | Разбирает два слова версии файла Windows в четыре числа, разделённые точками. | Turns two Windows file version words into four dot-separated components.
+UIApplication.on | Регистрирует слушателя одного события жизненного цикла. Слушатели вызываются в порядке регистрации. | Registers a lifecycle listener for one event. Listeners run in registration order.
+UIApplication.rendererView | Адаптирует представление приложения к функции размера окна, возвращающей только логическое дерево узлов. | Adapts the app view to a window-size function returning just the logical node tree.
+UIApplication.rendererContent | Подготавливает функцию содержимого для хоста, сохраняя границы и обработчики переходов. | Prepares the host content function while preserving positioned bounds and transition hooks.
+CompactTitleBar.render | Резервирует место под компактную строку заголовка и элементы управления окном. | Reserves space for a compact title bar and window controls.
+currentTitleBarInset | Сообщает высоту, которую оконные элементы занимают внутри содержимого, либо ноль при системной рамке. | Reads the height used by window controls inside content, or zero with system decorations.
+currentTitleBarLeadingInset | Возвращает отступ в начале панели для размещения содержимого рядом с системными кнопками. | Reports the leading space needed to place toolbar content beside native buttons.
+UIApplication.start | Запускает приложение и возвращает код завершения, который можно передать из `main`. | Runs the app and returns an exit code suitable for returning from `main`.
+UIApplicationNavigation.inScope | Выполняет операцию в области модели, обслуживающей текущую навигацию приложения. | Runs an operation in the model scope used by the application navigation host.
+UIApplicationNavigation.goBack | Обрабатывает системный запрос возврата в той же области, что и экраны роутера. | Handles a system back request in the same scope as the route views.
+runUiApplication | Запускает платформенный хост с конфигурацией и обработчиками жизненного цикла приложения. | Starts the platform host with the supplied application settings and lifecycle callbacks.
+UIApplication.dispatchLifecycle | Доставляет событие жизненного цикла из хоста обработчикам приложения и учитывает настройку уменьшенного движения. | Delivers a host lifecycle event to application callbacks and accounts for the reduced motion preference.
+applicationMetadata | Читает строку по ключу из метаданных пакета приложения. Неподдерживаемая цель возвращает `Ok(null)`. | Looks up a string in app bundle metadata. Targets without bundle metadata return `Ok(null)`.
+[std/ui/preview]
+preview | Запускает сценарий в собственной области для показа состояния модели без открытия окна. | Starts a scenario in its own scope to preview a model without opening a window.
+Preview.render | Строит дерево в области запущенного сценария для проверки текущего шага. | Builds a tree in the running scenario’s scope for inspection of the current step.
+Preview.start | Открывает окно предпросмотра. Обработчики и отрисовка используют одну область сценария. | Opens a preview window whose callbacks and rendering share the scenario scope.
+Preview.dispose | Освобождает область сценария предпросмотра и принадлежащие ей ресурсы. | Disposes the preview scenario scope and the resources it owns.
+[std/ui/resources]
+sdkError | Собирает ошибку адаптера из категории, имени возможности и сообщения. | Builds an adapter error from a category, feature name and message.
+createStream | Создаёт поток состояния, измерений и ошибок вокруг функции открытия нативного источника. Запустите его через `start`. | Builds a stream of state, readings and errors around a native feed opener. Call `start` to begin.
+ResourceStream.start | Открывает источник и запускает периодическое чтение с очисткой при закрытии области. | Opens the feed and begins periodic reads with cleanup when the scope ends.
+ResourceStream.stop | Останавливает опрос и закрывает источник, сохраняя последнее полученное значение в состоянии. | Stops polling and closes the feed while retaining the last reading in state.
+ResourceStream.setInterval | Проверяет интервал 5–60 000 мс и перезапускает активный поток. Неактивный поток остаётся остановленным. | Validates a 5–60,000 ms interval and restarts a running stream. An inactive stream stays stopped.
+[std/ui/query]
+useQuery | Читает состояние запроса для отрисовки и привязывает операции к указанной области. | Reads query state for rendering and binds its actions to the supplied scope.
+useMutation | Предоставляет состояние и действия мутации для конкретной области экрана. | Exposes mutation state and actions for a particular screen scope.
+QueryView.mutate | Запускает привязанную операцию с параметрами и возвращает асинхронный результат эффекта. | Runs the bound operation with parameters and returns its asynchronous effect result.
+[std/ui/forms]
+useField | Читает значение, ошибки и признаки состояния поля вместе с действиями для заданной области. | Reads a field’s value, errors, status flags and actions for one scope.
+BoundForm.setValues | Передаёт значения выбранных полей в форму в привязанной области, даже из внешнего обработчика. | Sends selected field values to the bound scope, including from an external callback.
+BoundForm.setErrors | Устанавливает сообщения для полей формы в той области, где создано представление. | Sets field messages in the scope where the form view was bound.
+useForm | Снимает значения и ошибки на момент отрисовки и возвращает действия, привязанные к области формы. | Captures render-time values and errors, returning actions bound to the form scope.
+useWizard | Связывает экран с текущим шагом, историей шагов и навигацией многошаговой формы. | Binds the view to the current step, progress and navigation of a multistep form.
+editor | Создаёт реактивный текстовый редактор с начальным текстом либо пустой строкой. | Creates a reactive text editor initialized with the supplied text or an empty string.
+resetEditor | Заменяет текст и сбрасывает выделение, композицию и историю отмены, сохраняя политику истории. | Replaces text and clears selection, composition and undo history while preserving history policy.
+resetEditors | Очищает редакторы массива или все поля записи редакторов за один вызов. | Clears an editor array or all editor fields of a record in one call.
+fillEditors | Заполняет редакторы по именам полей. Компилятор проверяет имена и строковые значения. | Fills editors by field name, with compile-time checks on keys and string values.
+editorsChanged | Сравнивает текст выбранных полей со снимком без учёта выделения и промежуточного ввода. | Compares selected text fields with a snapshot, ignoring selection and preedit changes.
+watchEditors | Подписывается на изменения текста редакторов без начального вызова. Сохраните реакцию для досрочной остановки. | Observes editor text changes without an initial call. Keep the reaction to stop early.
+editors | Создаёт отдельный редактор для каждого текстового поля начальной записи. | Builds a separate editor for each text field in the initial record.
+editorValues | Снимает текст всех редакторов в запись с теми же ключами. | Collects editor texts in a snapshot with the original keys.
+textForm | Создаёт текстовую форму с редакторами и сообщениями по полям. Для смешанных типов используйте `form`. | Builds a text-only form with editors and per-field messages. Use `form` for mixed field types.
+TextForm.setValues | Пакетно заменяет текст указанных редакторов, оставляя остальные поля без изменений. | Resets the specified editor texts in one batch, leaving other fields unchanged.
+TextForm.setErrors | Заменяет набор ошибок формы. У пропущенных полей прежние сообщения удаляются. | Replaces form errors, clearing prior messages on omitted fields.
+TextForm.get_values | Обслуживает чтение `form.values` с отслеживанием выбранного пути. В приложении читайте свойство напрямую. | Implements path-aware reads of `form.values`. Use property access in application code.
+TextForm.set_values | Применяет присваивание `form.values` или отдельному полю, учитывая границы пакета изменений. | Implements assignment to `form.values` or one field with write batch boundaries.
+TextForm.get_errors | Возвращает сообщения для `form.errors` с реактивной зависимостью от запрошенного пути. | Supplies `form.errors` with a reactive dependency on the requested path.
+TextForm.get_firstError | Даёт первое сообщение для общей плашки ошибки или `null` при отсутствии сообщений. | Supplies the first message for an error summary, or `null` if there are no messages.
+TextForm.clearErrors | Удаляет сообщения всех редакторов, сохраняя введённый текст. | Clears messages across all editors while preserving typed text.
+TextForm.reset | Возвращает все поля или выбранные ключи к исходному тексту и очищает связанные сообщения. | Restores initial text for all or selected fields and clears the corresponding messages.
+TextForm.group | Проверяет набор ключей для повторного использования одной и той же группы полей формы. | Type-checks a reusable group of field names against the form.
+TextForm.changed | Проверяет отличие текста от начальных значений или переданного снимка полей. | Compares the current text against initial values or a supplied field snapshot.
+TextForm.watch | Отслеживает изменения текстов формы. Перемещение курсора само по себе не вызывает обработчик. | Observes form text changes. Moving the caret alone does not trigger the callback.
+bindTextInput | Связывает поле с моделью ввода и событиями без сброса выделения при повторной отрисовке. | Binds a field to input state and events without resetting selection on rerender.
+bindCheckbox | Подготавливает значение отметки и обработчик изменения для логического поля формы. | Prepares checked state and a change handler for a Boolean field.
+bindSlider | Адаптирует числовое поле к значению и обработчику ползунка. | Adapts a numeric field to the slider’s value and change handler.
+bindTextField | Синхронизирует строковое поле и редактор в указанной области. Сохраните привязку на время жизни поля. | Synchronizes a string field and editor in the supplied scope. Retain the binding for the field lifetime.
+TextFieldBinding.closed | Проверяет, закрыта ли привязка или её область. | Checks whether the binding or its owning scope is closed.
+TextFieldBinding.close | Завершает синхронизацию редактора с полем и освобождает подписки. | Stops synchronizing the editor and field and releases subscriptions.
+TextFieldBinding.blur | Сообщает полю о потере фокуса в привязанной области. | Sends focus loss to the field in its bound scope.
+TextFieldBinding.reset | Возвращает связанное поле и редактор к исходному состоянию. | Resets the bound field and editor to their initial state.
+TextFieldBinding.validate | Запускает асинхронную проверку связанного поля в его области. | Starts asynchronous validation of the bound field in its own scope.
+TextFieldBinding.input | Строит поле ввода с ключом, подписью и необязательным действием отправки. | Builds an input with a key, label and optional submit action.
+TextFieldBinding.inputWith | Создаёт привязанный ввод с явными флагами недоступности и режима чтения. | Builds the bound input with explicit disabled and read-only flags.
+
+[std/ui/input]
+TextEditor.make | Создаёт редактор с указанным текстом и кареткой в конце. | Creates an editor with the given text and caret at the end.
+TextEditor.text | Читает подтверждённый текст, исключая временную композицию IME. | Gets the committed text, excluding temporary IME composition.
+TextEditor.textEquals | Сравнивает подтверждённый текст со строкой без извлечения всего значения в вызывающий код. | Compares committed text to a string without retrieving the entire value at the call site.
+TextEditor.anchor | Читает неподвижный конец выделения в единицах UTF-16. | Reads the fixed selection endpoint in UTF-16 units.
+TextEditor.cursor | Возвращает позицию подвижного конца выделения в единицах UTF-16. | Gets the moving selection endpoint in UTF-16 units.
+TextEditor.preeditText | Читает фрагмент, который метод ввода ещё не подтвердил. | Reads the text still being composed by the input method.
+TextEditor.preeditLength | Считает единицы UTF-16 в промежуточном фрагменте IME. | Counts UTF-16 units in the tentative IME fragment.
+TextEditor.preeditStart | Возвращает начало помеченного фрагмента в отображаемом тексте. | Reads where the marked fragment starts in displayed text.
+TextEditor.selectionStart | Возвращает меньшую из двух позиций выделения независимо от его направления. | Gets the lesser selection endpoint regardless of selection direction.
+TextEditor.selectionEnd | Возвращает бо́льшую позицию выделения, исключённую из выбранного диапазона. | Gets the larger, exclusive endpoint of the selected range.
+TextEditor.selectedText | Извлекает выделенный фрагмент подтверждённого текста. | Extracts the selected portion of committed text.
+TextEditor.displayText | Вычисляет видимый текст с учётом промежуточного ввода и помеченного диапазона. | Computes visible text including tentative edits and the marked range.
+TextEditor.select | Задаёт направленное выделение. Обе позиции UTF-16 должны лежать на границах графем. | Sets a directed selection with both UTF-16 offsets on grapheme boundaries.
+TextEditor.selectAll | Выделяет весь текст и отменяет текущую композицию. | Selects all text and cancels the active composition.
+TextEditor.setText | Заменяет текст, ставит каретку в конец и сбрасывает историю и композицию. | Replaces text, moves the caret to the end and clears history and composition.
+TextEditor.preedit | Обновляет видимый фрагмент IME до подтверждения ввода. | Updates the visible IME fragment before commitment.
+TextEditor.cancelComposition | Отбрасывает промежуточные изменения метода ввода. | Discards tentative input method edits.
+TextEditor.enableHistory | Включает ограниченную историю последующих правок для отмены и повтора. | Enables bounded undo and redo history for subsequent edits.
+TextEditor.clearHistory | Очищает обе очереди истории, сохраняя текущий текст. | Clears both edit stacks while keeping the current text.
+TextEditor.canUndo | Проверяет наличие записанных изменений для отмены. | Checks for recorded edits available to undo.
+TextEditor.canRedo | Проверяет наличие отменённых правок для повторного применения. | Checks for undone edits available to redo.
+TextEditor.insert | Заменяет выделение строкой или вставляет её на месте каретки. | Replaces the selection with text or inserts it at the caret.
+TextEditor.commit | Подтверждает композицию IME переданной строкой с учётом временных правок диапазона. | Commits the supplied IME text, accounting for tentative range edits.
+TextEditor.replaceCompositionRange | Заменяет диапазон отображаемого текста по позициям UTF-16 и по флагу сохраняет пометку IME. | Replaces a displayed UTF-16 range, optionally keeping it marked for composition.
+TextEditor.replaceAll | Заменяет весь текст одной правкой с возможностью отмены при включённой истории. | Replaces all text as a single undoable edit when history is enabled.
+TextEditor.deleteBackward | Удаляет выделение или предыдущую графему. При активной композиции сначала отменяет её. | Deletes the selection or previous grapheme, cancelling active composition first.
+TextEditor.deleteForward | Удаляет выделение или следующую графему. При активной композиции сначала отменяет её. | Deletes the selection or next grapheme, cancelling active composition first.
+TextEditor.undo | Отменяет последнюю записанную правку и восстанавливает прежнее выделение. | Undoes the latest recorded change and restores the prior selection.
+TextEditor.redo | Повторяет отменённую правку с её итоговым положением каретки и выделения. | Reapplies an undone edit and its resulting cursor and selection.
+TextEditor.moveLeft | Смещает каретку на графему влево или сворачивает выделение к началу. `extend` сохраняет исходную точку. | Moves one grapheme left or collapses to the start. `extend` keeps the selection anchor fixed.
+TextEditor.moveRight | Смещает каретку на графему вправо или сворачивает выделение к концу. `extend` сохраняет исходную точку. | Moves one grapheme right or collapses to the end. `extend` keeps the selection anchor fixed.
+TextEditor.moveStart | Переходит к началу текста с возможностью расширить выделение. | Moves to the text start, optionally extending the selection.
+TextEditor.moveEnd | Переходит к концу текста с возможностью расширить выделение. | Moves to the text end, optionally extending the selection.
+TextEditor.replaceAllSelecting | Проверяет границы графем нового текста и заменяет документ с заданным выделением. | Checks grapheme boundaries in the replacement and installs both text and selection.
+[std/ui/input/policy]
+protectedText | Создаёт маску с одной точкой на графему и таблицу смещений для каретки. | Creates a one-dot-per-grapheme mask with a caret offset map.
+ProtectedText.editorOffset | Преобразует позицию в маске в позицию UTF-16 исходного редактора. | Maps a masked position to its UTF-16 offset in the original editor.
+ProtectedText.displayOffset | Находит позицию маски для смещения редактора, округляя внутри графемы к следующей границе. | Maps an editor offset to the mask, rounding an interior position up to the next grapheme boundary.
+
+[std/ui/layout]
+validateLength | Проверяет значение длины и отдельно учитывает разрешения на Auto, проценты и отрицательный отступ. | Check a length against separate permissions for Auto, percentages and negative offsets.
+resolveLength | Переводит процент в точки относительно базы. Без базы возвращает PercentIndefinite. | Resolve a percentage against a size in points. A missing basis yields PercentIndefinite.
+resolveDirection | Раскрывает Inherit по направлению родителя. Для корня без направления выбирает LTR. | Resolve Inherit from the parent, defaulting a directionless root to LTR.
+resolveEdges | Накладывает start и end на физические края с учётом уже определённого LTR или RTL. | Apply start and end over physical edges using an already resolved LTR or RTL direction.
+mainAxis | Выбирает горизонтальную ось для обоих вариантов Row и вертикальную для обоих вариантов Column. | Select the horizontal axis for either Row direction and the vertical axis for either Column direction.
+resolveAxisConstraint | Проверяет ограничение по одной оси. Для Undefined доступный размер должен быть нулевым. | Check one axis constraint. Undefined requires an available size of zero.
+validateLayoutBasis | Проверяет известные размеры родителя до разрешения процентных длин. | Check known parent dimensions before resolving percentage lengths.
+validateMeasureConstraints | Проверяет ограничения ширины и высоты перед вызовом функции измерения. | Check width and height constraints before calling a measurement function.
+validateMeasuredSize | Отбрасывает недопустимые размеры и базовую линию за пределами измеренной высоты. | Reject invalid dimensions and a baseline outside the measured height.
+validateLayoutStyle | Проверяет размеры, интервалы и параметры flex с учётом размеров и главной оси родителя. | Validate sizes, spacing and flex settings against parent dimensions and the parent main axis.
+
+[std/ui/layout/appkit]
+measureAppKitText | Измеряет текст средствами AppKit при заданной ширине. Вызывайте в главном потоке. | Measure text at a given width with AppKit on the main thread.
+[std/ui/layout/cache]
+makeMeasureCache | Создаёт кэш на 0–65 536 измерений. Нулевая ёмкость отключает сохранение. | Create a cache for up to 65,536 measurements. Zero capacity disables storage.
+measureCacheGet | Ищет точное измерение и обновляет время его использования. При промахе возвращает null. | Look up a measurement and refresh its recency. A miss returns null.
+measureCachePut | Записывает измерение, при заполнении вытесняя самое давно использованное. | Store a measurement and evict the least recently used entry at capacity.
+invalidateMeasureCacheNode | Удаляет измерения узла сразу для всех ограничений и ревизий. | Evict all measurements of one node across constraints and revisions.
+clearMeasureCache | Сбрасывает все сохранённые измерения, оставляя кэш для повторного использования. | Discard all stored measurements and keep the cache for reuse.
+measureCacheLength | Показывает, сколько измерений сейчас хранится в кэше. | Count measurements currently held in the cache.
+resolveScrollOffset | Ограничивает прокрутку диапазоном от нуля до длины содержимого за вычетом видимой области. | Clamp scrolling between zero and the content extent minus the viewport, with zero for short content.
+makeLayoutIdentityRegistry | Создаёт таблицу соответствия стабильных ключей узлам и их ревизиям. | Create a registry linking stable keys to nodes and their revisions.
+beginLayoutIdentityUpdate | Открывает рабочую копию реестра с номером исходного поколения для проверки при фиксации. | Stage registry edits against the current generation for a later commit check.
+layoutIdentityForKey | Находит или назначает идентификатор узла в незавершённом обновлении. | Look up or allocate a node identity in the pending update.
+lookupLayoutIdentity | Ищет узел по ключу в зафиксированном реестре без создания записи. | Find a committed node by key without creating an entry.
+bumpLayoutStyleRevision | Меняет ревизию стиля, чтобы старое измерение больше не подходило к ключу. | Advance the style revision so stale measurements no longer match the key.
+bumpLayoutContentRevision | Меняет ревизию содержимого после изменения текста или других данных узла. | Advance the content revision after editing text or other node data.
+bumpLayoutFontRevision | Отмечает смену шрифта для повторного измерения узла. | Mark a font change so the node can be measured again.
+removeLayoutIdentity | Ставит узел на удаление. При фиксации очистятся и его измерения. | Stage node removal so its measurements are evicted on commit.
+commitLayoutIdentityUpdate | Отклоняет устаревшее обновление, иначе публикует реестр и возвращает новое поколение. | Reject a stale update or publish the registry and return its new generation.
+layoutIdentityRegistryGeneration | Возвращает номер последней зафиксированной версии реестра. | Read the generation of the last committed registry.
+layoutIdentityRegistryLength | Считает стабильные ключи, оставшиеся в реестре. | Count stable keys still held by the registry.
+[std/ui/layout/geometry]
+resolvePosition | Вычисляет прямоугольник с учётом режима позиционирования, направления и отступов от краёв. | Compute the box using positioning mode, direction and edge insets.
+roundPointToGrid | Привязывает одну логическую координату к пиксельной сетке экрана. | Snap a logical coordinate to the display pixel grid.
+roundLayoutRectToGrid | Округляет абсолютные края с учётом сдвига родителя. Режим текста защищает глифы от обрезки. | Round absolute edges using the parent origin. Text mode guards against clipped glyphs.
+baselineOffset | Вычисляет вертикальный сдвиг, совмещающий базовую линию ребёнка с линией ряда. | Compute the vertical shift to align the child baseline with the row baseline.
+[std/ui/layout/metrics]
+measureNativeText | Измеряет текст на UI-потоке с учётом ширины, размера шрифта и ограничения числа строк. | Measure text on the UI thread with a width, font size and line limit.
+nativeScrollTextOutset | Узнаёт дополнительный запас для текста при прокрутке. Возвращает −1 при недоступности метрики. | Read the extra margin for scrolling text. Returns −1 if the metric is unavailable.
+[std/ui/layout/mount]
+mountWithLayoutSession | Открывает окно с переиспользуемой раскладкой. При сбое обновления оставляет последний успешный кадр. | Mount a window with a reusable layout session. A failed update keeps the last successful frame.
+mountWithVerticalScrollLayoutSession | Связывает вертикальную прокрутку по ключу с раскладкой окна и передаёт ошибки обновления в failures. | Connect keyed vertical scrolling to the window layout and send update errors to failures.
+mountWithHorizontalScrollLayoutSession | Включает горизонтальную прокрутку по ключу, сохраняя сессию раскладки между кадрами. | Enable keyed horizontal scrolling and reuse the layout session across frames.
+[std/ui/layout/renderer]
+buildFlexTree | Располагает дочерние узлы по результату flex и возвращает дерево с прямоугольниками элементов. | Arrange child nodes from a flex solution and return the tree with item rectangles.
+[std/ui/layout/solver]
+validateFlexSolveInput | Проверяет размеры, интервалы и параметры каждого элемента до расчёта рядов flex. | Check sizes, gaps and item parameters before computing flex lines.
+solveFlex | Разбивает элементы на линии и распределяет свободное место по правилам flex. | Form flex lines and distribute available space among items.
+prepareFlexPlan | Готовит проверенные параметры для повторных расчётов с точечными изменениями. | Prepare validated input for repeated solves with selected edits.
+preparedFlexPlanRevision | Читает номер версии плана после изменений контейнера и элементов. | Read the plan version after container and item edits.
+preparedFlexPlanItemCount | Возвращает количество элементов, к которым можно обращаться по индексу. | Count the items that can be addressed by index.
+setPreparedFlexItem | Заменяет один элемент по индексу и возвращает ревизию плана. | Replace one indexed item and return the plan revision.
+setPreparedFlexItems | Проверяет весь пакет до записи и возвращает общую ревизию обновления. | Validate the full batch before writing and return the resulting plan revision.
+setPreparedFlexContainer | Меняет доступную длину, интервалы и перенос строк без замены элементов. | Change available length, gaps and wrapping while keeping the items.
+solvePreparedFlexPlan | Выполняет расчёт для текущей версии подготовленного плана. | Solve the current revision of a prepared plan.
+
+[std/ui/layout/tree]
+layoutTree | Измеряет и размещает дерево под заданными ограничениями за один проход API. | Measure and place a tree under the supplied constraints in one call.
+positionedView | Превращает готовую раскладку в представление с координатами для отрисовки. | Turn a completed layout into a positioned view for painting.
+makeLayoutTreeSession | Создаёт сессию для повторного использования измерений и планов поддеревьев. | Create a session to reuse measurements and subtree plans.
+commitLayoutTreeSession | Вычисляет раскладку при масштабе экрана и заменяет снимок сессии только после успеха. | Lay out at display scale and replace the session snapshot only on success.
+layoutTreeAtScale | Размещает дерево с привязкой его границ к пикселям заданного масштаба. | Lay out a tree with edges snapped to pixels at the supplied scale.
+layoutTreeCachedAtScale | Размещает дерево в масштабе экрана с повторным использованием кэша измерений вызывающей стороны. | Lay out at display scale using the caller’s measurement cache.
+layoutTreeSessionPlanCacheHits | Считает успешные повторные использования плана поддерева в сессии. | Count successful subtree plan reuses in the session.
+layoutTreeSessionPlanCacheMisses | Считает обращения, для которых не нашлось подходящего плана поддерева. | Count lookups that failed to find a reusable subtree plan.
+layoutTreeSessionSnapshot | Возвращает последний успешный результат или null до первой фиксации. | Read the last successful result or null before the first commit.
+layoutTreeSessionGeneration | Показывает поколение последней успешно зафиксированной раскладки. | Read the generation of the most recently committed layout.
+[std/ui/layout/virtual]
+virtualLayout | Индексирует до 65 536 строк по ключам. До измерения строки получают оценочную высоту. | Index up to 65,536 rows by key. Rows start with the estimated height until measured.
+VirtualLayout.count | Считает все строки, включая находящиеся за пределами экрана. | Count every row, including rows outside the viewport.
+VirtualLayout.extent | Складывает измеренные и оценочные высоты для определения длины прокрутки. | Sum measured and estimated heights for the full scrollable extent.
+VirtualLayout.indexOf | Находит текущую позицию стабильного ключа после перестановки строк. | Look up a stable key’s current position after reordering.
+VirtualLayout.row | Возвращает ключ, смещение и высоту строки по индексу. | Read a row’s key, offset and height by index.
+VirtualLayout.measure | Записывает фактическую высоту строки и пересчитывает зависящие от неё смещения. | Record the row’s actual height and update affected offsets.
+VirtualLayout.range | Возвращает полуинтервал [first, last) с запасом в точках и размером проставок по краям. | Get a half-open [first, last) range with extra coverage in points and spacer sizes on both sides.
+VirtualLayout.anchor | Запоминает видимую строку и сдвиг внутри неё. У пустого списка якоря нет. | Capture the visible row and the offset into it. An empty list has no anchor.
+VirtualLayout.offsetFor | Восстанавливает прокрутку по якорю. Если строку удалили, возвращает ошибку. | Restore a scroll offset from an anchor. A removed key returns an error.
+VirtualLayout.reconcile | Обновляет порядок строк, сохраняя измеренные высоты по ключу и подставляя оценку для новых строк. | Reorder rows, preserving measured heights by key and estimating new rows.
+[std/ui/scene]
+sceneNodeId | Составляет адрес узла из двух ненулевых чисел, владельца и локального ключа. | Build a node address from a nonzero owner ID and a nonzero local key.
+retainedScene | Создаёт пустую сцену, которая хранит свойства узлов между кадрами и накапливает изменения. | Create an empty scene that keeps node properties across frames and queues changes.
+validScenePropertyValue | Проверяет диапазон свойства. Прозрачность лежит в пределах 0–1, размеры неотрицательны. | Check property bounds. Opacity ranges from 0 to 1, dimensions must be nonnegative.
+manualFrameClock | Создаёт управляемые вручную часы кадров для воспроизводимой проверки анимаций. | Create a manually driven frame clock for repeatable animation tests.
+RetainedScene.checkpoint | Сохраняет состояние сцены и очередь изменений перед пробным обновлением. | Save scene state and pending changes before a tentative update.
+RetainedScene.restore | Восстанавливает сцену и отложенные изменения из контрольного снимка. | Restore the scene and its queued changes from a checkpoint.
+RetainedScene.retain | Регистрирует узел. Повторная регистрация существующего ключа возвращает false. | Register a node. Registering an existing key again returns false.
+RetainedScene.contains | Проверяет, есть ли в сцене узел с данным владельцем и ключом. | Test whether this owner and key identify a node in the scene.
+RetainedScene.nodeCount | Считает узлы, состояние которых хранит сцена. | Count nodes whose state is retained by the scene.
+RetainedScene.set | Меняет числовое свойство существующего узла и объединяет записи одного свойства до отправки. | Update a numeric property on a retained node and coalesce writes to that property before delivery.
+RetainedScene.get | Читает текущее свойство или возвращает null, если значения нет. | Read the current property or null when no value is present.
+RetainedScene.takeChanges | Забирает накопленные изменения в порядке очереди и опустошает её. | Drain pending changes in queue order.
+RetainedScene.pendingChangeCount | Показывает число ещё не переданных изменений после объединения повторных записей. | Count undelivered changes after coalescing repeated writes.
+RetainedScene.removeNode | Удаляет один узел и сообщает, был ли он зарегистрирован. | Remove one node and report whether it was registered.
+RetainedScene.removeOwner | Удаляет сразу все узлы владельца и возвращает их количество. | Remove all nodes of one owner and return the number removed.
+RetainedScene.trackOwner | Привязывает очистку узлов к завершению Owner и возвращает функцию отмены привязки. | Tie node cleanup to Owner disposal and return a function to detach the binding.
+ManualFrameClock.requestFrame | Запрашивает следующий кадр. Если кадр уже запрошен, возвращает false. | Request the next frame, returning false if one is already pending.
+ManualFrameClock.hasRequest | Проверяет, ждёт ли потребитель следующего кадра. | Check whether a consumer is waiting for a frame.
+ManualFrameClock.now | Читает время ручных часов в миллисекундах без перехода к следующему кадру. | Read the manual clock in milliseconds without advancing a frame.
+ManualFrameClock.cancelRequest | Снимает ожидающий запрос кадра и сообщает, был ли он активен. | Clear a pending frame request and report whether it was active.
+ManualFrameClock.advance | Выдаёт запрошенный кадр после шага в 1–60 000 мс. Без запроса возвращает ошибку. | Deliver a requested frame after a step of 1–60,000 ms. Advancing without a request fails.
+RetainedScene.consumeChanges | Даёт обработчику ссылку на очередь. При Err сохраняет изменения для повторной отправки. | Lend queued changes to a consumer. On Err they remain queued for retry.
+RetainedScene.snapshot | Снимает значения свойств одного узла, не опустошая очередь изменений. | Capture one node’s properties without draining pending changes.
+
+[std/ui/accelerometer]
+isAvailable | Проверяет, доступен ли акселерометр на устройстве, до подписки. | Check whether the accelerometer is available before subscribing.
+[std/ui/barometer]
+isAvailable | Проверяет, доступен ли барометр на устройстве, до подписки. | Check whether the barometer is available before subscribing.
+[std/ui/device-motion]
+isAvailable | Проверяет, доступен ли датчик движения на устройстве, до подписки. | Check whether combined motion sensing is available before subscribing.
+[std/ui/gyroscope]
+isAvailable | Проверяет, доступен ли гироскоп на устройстве, до подписки. | Check whether the gyroscope is available before subscribing.
+[std/ui/light-sensor]
+isAvailable | Проверяет, доступен ли датчик освещённости на устройстве, до подписки. | Check whether the ambient light sensor is available before subscribing.
+[std/ui/magnetometer]
+isAvailable | Проверяет, доступен ли магнитометр на устройстве, до подписки. | Check whether the magnetometer is available before subscribing.
+[std/ui/magnetometer-uncalibrated]
+isAvailable | Проверяет, доступен ли магнитометр без калибровки на устройстве, до подписки. | Check whether the uncalibrated magnetometer is available before subscribing.
+[std/ui/pedometer]
+isAvailable | Проверяет, доступен ли шагомер на устройстве, до подписки. | Check whether the step counter is available before subscribing.
+[std/ui/sensors]
+accelerometer | Создаёт поток ускорения по трём осям, м/с². | Create a stream of three-axis acceleration in m/s².
+barometer | Создаёт поток атмосферного давления в гектопаскалях. | Create a stream of atmospheric pressure in hectopascals.
+deviceMotion | Создаёт поток движения и гравитации устройства. | Create a stream of combined device motion and gravity readings.
+gyroscope | Создаёт поток угловой скорости по трём осям, рад/с. | Create a stream of three-axis angular velocity in radians per second.
+lightSensor | Создаёт поток освещённости в люксах. | Create a stream of ambient light levels in lux.
+magnetometer | Создаёт поток магнитного поля по трём осям в микротеслах. | Create a stream of three-axis magnetic field readings in microteslas.
+magnetometerUncalibrated | Создаёт поток некалиброванных измерений магнитного поля в микротеслах. | Create a stream of uncalibrated magnetic field readings in microteslas.
+pedometer | Создаёт поток показаний шагомера. | Create a stream of step count readings.
+isAvailable | Проверяет наличие выбранного датчика до открытия потока. | Test for a selected sensor before opening the stream.
+vector | Собирает поток трёхкомпонентных показаний и отклоняет данные неподходящего вида. | Create a three-component reading stream and reject a mismatched reading kind.
+[std/ui/light-sensor]
+capability | Возвращает именованный статус доступности датчика освещённости. | Read a named availability status for ambient light sensing.
+[std/ui/internal/sensors-native]
+available | Проверяет датчик через адаптер текущей платформы. | Probe a sensor through the current platform adapter.
+open | Открывает системный источник и преобразует каждое показание в заданный тип. | Open a native feed and convert each reading to the requested type.
+[std/ui/sensor_policy]
+unitFor | Возвращает единицу измерения датчика или Mixed для составного показания. | Get the sensor unit or Mixed for a composite reading.
+energyFor | Оценивает категорию энергозатрат по типу датчика и интервалу опроса. | Estimate the energy cost category from sensor kind and sample interval.
+normalizeRate | Принимает 5–60 000 мс, округляет интервал вверх до шага 5 мс и ограничивает его одной секундой. | Accept 5–60,000 ms, round up to a 5 ms grid and cap the effective interval at one second.
+validateQueue | Проверяет, что очередь вмещает от 1 до 256 показаний. | Check that the queue holds between 1 and 256 readings.
+acceptSample | Отклоняет запоздалые показания и решает, как обработать переполненную очередь. | Reject stale readings and decide whether to coalesce or drop on overflow.
+sensorSession | Создаёт остановленную модель сеанса с пустой очередью в состоянии Idle. | Create an idle sensor session with an empty queue.
+SensorSessionState.start | Запускает учёт показаний или начинает новый сеанс после остановки или ошибки. | Start tracking samples or begin again after a stop or failure.
+SensorSessionState.pause | Приостанавливает доставку показаний активного сеанса. | Pause reading delivery for an active session.
+SensorSessionState.resume | Возобновляет приостановленный сеанс измерений. | Resume a paused sampling session.
+SensorSessionState.stop | Завершает сеанс и сообщает, привёл ли вызов к смене состояния. | Stop sampling and report whether the session changed state.
+SensorSessionState.deliver | Применяет политику очереди к отметке времени и обновляет счётчики сеанса. | Apply queue policy to a timestamp and update session counters.
+permissionError | Различает отказ в разрешении и отсутствие оборудования. | Distinguish a denied permission from unavailable hardware.
+[std/ui/internal/sensor-types]
+failure | Создаёт ошибку датчика с кодом и сообщением адаптера. | Build a sensor error with its code and adapter message.
+[std/ui/sensor_policy]
+failure | Переводит код ошибки датчика в ошибку SDK с указанием функции и причины. | Translate a sensor failure into an SDK error with the feature name and reason.
+[std/ui/orientation]
+orientationFromGravity | Вычисляет ориентацию по гравитации с учётом предыдущей, чтобы избежать дрожания у границы. | Infer orientation from gravity, using the previous value to suppress boundary jitter.
+orientationFromDeviceMotion | Определяет положение экрана по вектору гравитации из показания движения. | Derive screen orientation from the gravity vector in a motion reading.
+rotationDegrees | Переводит ориентацию в угол поворота. Для Portrait и Unknown возвращает ноль. | Map orientation to a rotation angle. Portrait and Unknown both yield zero.
+isLandscape | Распознаёт обе горизонтальные ориентации устройства. | Recognize either landscape orientation.
+[std/ui/device]
+snapshot | Читает доступные сведения о модели устройства и операционной системе. | Read available device model and operating system information.
+formatOsVersion | Собирает строку версии из трёх чисел через точку. | Join three version numbers with dots for display.
+normalizeDmiValue | Убирает пробелы и заменяет пустые и типовые заводские заглушки DMI на null. | Trim a DMI value and convert empty or common vendor placeholders to null.
+[std/ui/haptics]
+hapticSupported | Проверяет наличие адаптера тактильного отклика для платформы. | Check whether a platform has a haptic feedback adapter.
+haptics | Создаёт контроллер тактильного отклика с системной реализацией. | Create a haptic controller with the system implementation.
+hapticsWithBackend | Подставляет собственный обработчик отклика, например для проверки выбранного стиля в тесте. | Inject a feedback handler to test which style an interaction selects.
+Haptics.enabled | Читает локальную настройку тактильного отклика контроллера. | Read the controller’s local feedback preference.
+Haptics.setEnabled | Включает или заглушает отклик для последующих вызовов perform. | Enable or mute feedback for subsequent perform calls.
+Haptics.perform | Передаёт стиль системному обработчику. При выключенном отклике возвращает Ok(false). | Send a style to the backend. Muted feedback returns Ok(false).
+[std/ui/keep-awake]
+keepAwakeSupported | Проверяет поддержку удержания экрана активным на указанной платформе. | Check platform support for keeping the display awake.
+acquireKeepAwake | Запрашивает временное предотвращение сна с указанием причины. По завершении вызовите release. | Request a temporary wake lock with a reason. Call release when finished.
+KeepAwakeLease.active | Проверяет, удерживается ли блокировка сна через этот объект или его копии. | Check whether the shared wake lease is still active.
+KeepAwakeLease.release | Освобождает блокировку один раз для всех копий. Повторный вызов возвращает Ok(false). | Release the wake lock once across aliases. A repeated call returns Ok(false).
+[std/ui/app_update]
+mobileAppNode | Превращает проверенное описание экрана в узлы UI и передаёт обработчику ревизию и код действия. | Render an admitted screen as UI nodes and pass the revision and action ID to the handler.
+[std/ui/async_image]
+AsyncImage.render | Показывает заполнитель до получения изображения и передаёт ошибку обработчику. | Show a placeholder while loading the image and route a failure to its handler.
+[std/ui/camera]
+CameraPreview.render | Создаёт узел видоискателя для уже открытой камеры с учётом масштаба окна. | Create a viewfinder node for an open camera at the window’s display scale.
+[std/ui/video]
+VideoView.render | Встраивает кадры заданного проигрывателя в дерево интерфейса. | Embed frames from the supplied video player in the UI tree.
+[std/ui/remote_image]
+remoteImage | Создаёт источник сетевого изображения с кэшем и заданным способом вписывания в область. | Create a cached network image source with a target size and fit mode.
+decodeImageBytes | Декодирует байты изображения в пиксели для заданных границ и способа масштабирования. | Decode encoded image bytes to pixels for a target box and scaling mode.
+
+[std/ui/image]
+ImageView.fromDecoded | Загружает декодированные пиксели для многократной отрисовки одного изображения. | Upload decoded pixels for repeated drawing of an image.
+ImageView.fromVideoFrame | Импортирует живой видеокадр через системную поверхность. Закрытые кадры отклоняются. | Import a live video frame through its native surface. Closed frames are rejected.
+ImageView.close | Освобождает дескриптор изображения один раз для всех копий. | Release the native image handle once across all aliases.
+ImageView.custom | Встраивает изображение в Custom по ключу, сохраняя пропорции и описание для доступности. | Build a keyed Custom node with a proportional height and an accessible description.
+ImageView.fromRgba | Принимает плотно упакованные пиксели RGBA8, четыре байта на точку, и создаёт изображение. | Create an image from tightly packed RGBA8 data with four bytes per pixel.
+ImageView.dimensions | Читает ширину и высоту открытого изображения в пикселях. | Read the pixel dimensions of an open image.
+ImageView.draw | Рисует изображение в прямоугольнике текущего Canvas во время активного прохода отрисовки. | Paint the image into the current Canvas rectangle during an active draw pass.
+prepareDisplayPhoto | Готовит фото асинхронно с ограничением длинной стороны до 3072 пикселей и необязательной круглой маской. | Prepare a photo asynchronously with an optional circular mask and a longest edge capped at 3,072 pixels.
+drawIOSDisplayPhoto | Рисует подготовленное фото по идентификатору в текущем графическом контексте iOS. | Draw a prepared photo by ID into the current iOS graphics context.
+drawAndroidDisplayPhoto | Выводит подготовленное фото по идентификатору в заданную область Android. | Draw a prepared photo by ID into a target rectangle on Android.
+importBgraFrame | Импортирует плотный BGRA-кадр. Вызывающая сторона обеспечивает доступность буфера указанной длины. | Import a packed BGRA frame. The caller must keep the stated byte range readable during the call.
+[std/ui/image/animation]
+animatedImageView | Принимает 1–120 одинаковых по размеру кадров RGBA8 и загружает первый кадр. | Take 1–120 equally sized RGBA8 frames and upload the first frame.
+AnimatedImageView.frameCount AnimatedImagePlayer.frameCount | Считает кадры открытой последовательности, включая ещё не загруженные. | Count frames in the open sequence, including frames awaiting upload.
+AnimatedImageView.currentIndex AnimatedImagePlayer.currentFrame | Возвращает индекс текущего кадра с нуля. | Read the zero-based index of the current frame.
+AnimatedImageView.uploadCount AnimatedImagePlayer.uploadCount | Считает фактические загрузки изображений. Повторное использование сохранённого кадра не увеличивает счётчик. | Count actual uploads. Reusing a cached frame leaves the count unchanged.
+AnimatedImageView.dimensions | Читает общую ширину и высоту кадров анимации в пикселях. | Read the pixel dimensions shared by all animation frames.
+AnimatedImageView.present | Выбирает кадр по индексу. Если этот кадр уже показан, возвращает Ok(false). | Select a frame by index. An already visible frame returns Ok(false).
+AnimatedImageView.draw AnimatedImagePlayer.draw | Рисует выбранный кадр без продвижения по временной шкале. | Paint the selected frame without advancing the timeline.
+AnimatedImageView.close AnimatedImagePlayer.close | Закрывает текущее и сохранённые изображения, освобождая буферы кадров. | Close active and cached images and release frame buffers.
+animatedImagePlayer | Создаёт проигрыватель с ручным отсчётом времени от нуля. В main можно добавить время конца последнего кадра. | Create a manually timed player starting at zero. On main you can append the final frame’s end time.
+AnimatedImagePlayer.durationMillis | Возвращает длительность одного прохода анимации в миллисекундах. | Get the duration of one pass through the animation in milliseconds.
+AnimatedImagePlayer.isFinished | Проверяет, достигло ли однократное воспроизведение конца шкалы. | Test whether one-shot playback has reached the end.
+AnimatedImagePlayer.advance | Продвигает время на заданное число миллисекунд и сообщает, сменился ли кадр. | Advance by a millisecond delta and report whether the frame changed.
+AnimatedImagePlayer.seek | Переходит к абсолютной позиции внутри временной шкалы анимации. | Seek to an absolute millisecond position on the animation timeline.
+AnimatedImagePlayer.restart | Сбрасывает признак завершения и возвращает воспроизведение к первому кадру. | Clear the finished flag and rewind to the first frame.
+[std/ui/image/gpu]
+gpuTextureBackend | Называет графический API сборки. Доступность устройства выясняется при загрузке текстуры. | Identify the target graphics API. Upload attempts determine whether a device is available.
+uploadGpuTexture | Создаёт текстуру из плотного массива RGBA8 объёмом до 1 048 576 пикселей. | Upload up to 1,048,576 tightly packed RGBA8 pixels to a GPU texture.
+GpuTexture.info | Читает графический API, размеры и объём открытой текстуры в байтах. | Read the graphics API, dimensions and byte count of an open texture.
+GpuTexture.readRgba | Копирует пиксели текстуры обратно в память CPU для проверки результата на macOS. | Copy texture pixels back to CPU memory for inspection on macOS.
+GpuTexture.close | Освобождает текстуру и принадлежащие ей системные ресурсы. | Release the texture and its owned native resources.
+[std/ui/webview/policy]
+WebOrigin.text | Читает нормализованную строку источника HTTPS. | Read the normalized HTTPS origin string.
+webOrigin | Проверяет источник HTTPS без пути, строки запроса и фрагмента. | Parse an HTTPS origin without a path, query or fragment.
+webOriginFromUrl | Извлекает источник из полного адреса страницы HTTPS. | Extract an origin from a full HTTPS page URL.
+WebOrigin.allows | Сверяет источник полного адреса с разрешённым и отклоняет некорректный адрес. | Compare a full URL against the allowed origin and reject invalid URLs.
+WebOrigin.matches | Проверяет точное совпадение строки с уже нормализованным источником. | Compare a string exactly with the normalized origin.
+webNavigation | Создаёт политику навигации и обмена сообщениями для одного разрешённого источника. | Create a navigation and messaging policy for one allowed origin.
+WebNavigation.begin | Проверяет адрес, начинает новое поколение навигации и закрывает приём сообщений до commit. | Validate the URL, begin a new navigation generation and suspend message delivery until commit.
+WebNavigation.commit | Проверяет актуальность поколения и конечный адрес после перенаправлений. | Check the generation and final URL after redirects.
+WebNavigation.receive | Принимает сообщение только от главного фрейма подтверждённого поколения. Передавайте источник из данных движка. | Accept a message only from the committed generation’s main frame. Supply the origin reported by the engine.
+WebNavigation.close | Окончательно прекращает навигацию и приём сообщений через эту политику. | Permanently stop navigation and message delivery through this policy.
+[std/ui/webview/apple]
+AppleWebPreview.create | Создаёт системное веб-представление заданного размера на главном потоке. | Create a native web preview of the given size on the main thread.
+AppleWebPreview.loadText | Показывает обычный текст длиной до 32 768 единиц UTF-16 с экранированием разметки. | Display up to 32,768 UTF-16 units of plain text with markup escaped.
+attachAppleWebPreview | Прикрепляет представление к системному родителю. Передайте действующий указатель совместимого типа. | Attach the preview to a native parent using a live, compatible view pointer.
+AppleWebPreview.resize | Перемещает веб-представление и задаёт его новые размеры. | Move and resize the native web preview.
+AppleWebPreview.close | Завершает работу представления и освобождает нативный ресурс. | Shut down the preview and release its native resource.
+AppleWebPreview.status | Читает состояние загрузки страницы или признак закрытого представления. | Read the page load state or the closed preview status.
+AppleWebPreview.orderRelativeTo | Задаёт порядок наложения относительно соседнего представления. | Set the stacking order relative to a sibling view.
+AppleWebPreview.createMessaging | Создаёт представление с разрешённым источником и ограниченной очередью сообщений. | Create a preview with a permitted origin and bounded message queue.
+AppleWebPreview.loadUrl | Запрашивает загрузку страницы с проверкой разрешённого источника. | Request page loading subject to the allowed origin.
+AppleWebPreview.messages | Забирает порцию сообщений из очереди. За один вызов можно запросить от 1 до 64. | Drain a batch of queued messages with a requested limit of 1 to 64.
+AppleWebPreview.focus | Запрашивает фокус ввода для веб-представления и сообщает результат. | Ask the web preview to take input focus and report the outcome.
+AppleWebPreview.resignFocus | Просит веб-представление передать фокус ввода. | Ask the web preview to relinquish input focus.
+AppleWebPreview.focused | Проверяет наличие фокуса ввода у веб-представления. | Check whether the web preview currently holds input focus.
+
+[std/ui/internal/blur]
+blurGroup | Создаёт идентичность группы, связывающую области размытия и управляющее правило. | Create a group identity linking blur targets to a controlling rule.
+isAvailable | Проверяет, доступен ли композитор для группового размытия. | Check whether the compositor for group blur is available.
+backdropAvailable | Проверяет поддержку размытия подложки за конкретным узлом. | Check for support for blurring the backdrop behind a node.
+BlurTarget.render | Включает содержимое узла в указанную группу размытия. | Enroll the node’s contents in the specified blur group.
+BlurExclude.render | Исключает вложенное содержимое из группового размытия. | Exclude nested content from group blur.
+BlurView.render | Объявляет активность и радиус размытия групп без выделения места в раскладке. | Declare group blur state and radius without reserving layout space.
+BackdropBlur.render | Размывает фон за панелью перед отрисовкой её дочерних узлов. | Blur the panel backdrop before painting children.
+[std/ui/internal/blur_cpu]
+validateImage | Проверяет размеры и длину буфера пикселей AARRGGBB перед обработкой. | Check dimensions and AARRGGBB buffer length before processing.
+blur | Размывает изображение на CPU по двум осям с повторением крайних пикселей. | Blur on the CPU in two passes with clamped edges.
+blurWithExclusions | Сохраняет исходные пиксели внутри исключённых прямоугольников при размытии остальных участков. | Preserve original pixels inside excluded rectangles while blurring the rest.
+[std/ui/internal/compositor_layers]
+validateLayer | Проверяет ключ, прямоугольник и прозрачность слоя до композиции. | Validate a layer key, bounds and opacity before compositing.
+glassStyle | Подбирает параметры стеклянной поверхности для заданного материала. | Select glass surface parameters for a material.
+planLayers | Строит стабильный порядок по z и определяет пересечения и источники фона. | Plan stable z-order, overlaps and backdrop sources.
+orderedLayers | Упорядочивает слои снизу вверх, сохраняя порядок объявления при одинаковом z. | Sort layers bottom to top, preserving declaration order at equal z.
+sourceLayersFor | Находит нижние слои, которые разрешено взять для фона указанного слоя. | Identify lower layers eligible to contribute to a sampler’s backdrop.
+hitTest | Находит верхний интерактивный слой под точкой. При промахе возвращает нулевой ключ. | Find the top interactive layer under a point. A miss yields key zero.
+focusOrder | Выбирает следующий или предыдущий доступный для фокуса слой с циклическим переходом на краях. | Cycle to the next or previous focusable layer, wrapping at the ends.
+glassBackend | Определяет способ отрисовки стеклянного материала на платформе. | Select the glass rendering path for a platform.
+glassBackendName | Даёт выбранному способу отрисовки имя для диагностики. | Name the selected glass rendering path for diagnostics.
+glassPipeline | Готовит параметры отрисовки стекла с учётом стиля и платформы. | Prepare a glass rendering pipeline for a style and platform.
+compositeAt | Вычисляет итоговый цвет точки, накладывая слои по порядку с учётом альфа-канала и непрозрачности. | Compute the color at a point by blending ordered layers with paint alpha and layer opacity.
+[std/ui/internal/effect_capability]
+effectSupport | Различает системную реализацию, запасной путь на CPU и отсутствие эффекта на платформе. | Distinguish native rendering, CPU fallback and unavailable effects by platform.
+effectAvailable | Проверяет наличие хотя бы одного способа отрисовать эффект. | Check whether any rendering path exists for an effect.
+platformName | Возвращает имя графической платформы для отчёта о поддержке. | Name the rendering platform for a capability report.
+effectName | Возвращает имя эффекта для диагностики возможностей композитора. | Name an effect in compositor diagnostics.
+requiresCpuPath | Определяет, потребует ли эффект запасного вычисления на CPU. | Tell whether the requested effect requires a CPU fallback.
+[std/ui/internal/effects]
+group | Создаёт независимую группу визуальных эффектов с общей идентичностью для копий. | Create an independent effect group whose copies share identity.
+targetStyle | Помечает узел как цель выбранной группы эффектов. | Mark a node as a target of an effect group.
+excludeStyle | Исключает ветку из действия активного размытия. | Exclude a subtree from active blur.
+viewStyle | Задаёт правило размытия для набора групп, включая радиус и состояние. | Describe a blur rule for several groups with a radius and active flag.
+collect | Регистрирует активные правила при построении плана визуальных эффектов. | Register active rules while building a visual effect plan.
+selectedRadius | Выбирает радиус для целевого узла с учётом исключений. Без активного правила возвращает ноль. | Resolve the target radius with exclusions. No active rule yields zero.
+configureCompactTitleBar | Настраивает компактный заголовок окна и возвращает высоту отступа под него. | Configure a compact title bar and return the required inset height.
+invokeWindowCommand | Передаёт системную команду окна хосту и сообщает, выполнена ли она. | Send a window command to the host and report whether it ran.
+compositor | Получает точки входа системного композитора для занесения эффектов в кадр. | Resolve the native compositor entry points for frame effects.
+available | Проверяет доступность функций системного композитора в текущем хосте. | Probe for compositor functions on the current host.
+declaration | Отличает узел с правилом эффекта от области, на которую оно действует. | Identify a node that declares an effect rule.
+gradientAddress | Находит системную функцию рисования градиента для текущего хоста. | Resolve the gradient draw function on the current host.
+begin | Открывает область действия эффекта и выдаёт маркер для парного вызова end. | Enter an effect scope and return the token for its matching end.
+end | Закрывает область эффекта и восстанавливает состояние плана для соседних узлов. | Leave the effect scope and restore plan state for sibling nodes.
+requestFocus | Запрашивает системный фокус для элемента по стабильному ключу. | Request native focus for an element by stable key.
+inputTraitsAvailable | Проверяет поддержку настроек полей ввода системным хостом. | Probe host support for input field traits.
+applyInputTraits | Передаёт хосту признаки блокировки, чтения, защиты текста и многострочности поля. | Set disabled, read-only, protected and multiline input flags on the host.
+stageClearedInputPreedit | Отмечает очистку незавершённого ввода IME по ключу поля. | Stage clearing of the keyed input’s pending IME composition.
+stageEditorSelection | Передаёт хосту границы выделения редактора для следующего обновления. | Stage the editor selection range for the host’s next update.
+stageInputLayoutText | Готовит текст для расчёта положения символов в поле ввода. | Stage the text used to lay out input characters.
+stageDialogFocus | Сохраняет ключ элемента для установки фокуса в диалоге. | Stage an element key for focus in a dialog.
+semanticStatesAvailable | Проверяет поддержку системных ролей и состояний доступности элементов. | Probe native support for accessibility roles and states.
+applySemanticState | Передаёт роль, значение и диапазон элемента в дерево доступности хоста. | Send an element’s role, value and range to the host accessibility tree.
+beginPopupOptions | Начинает группу отрисовки вариантов всплывающего списка для указанного родителя. | Start a popup option paint group for a parent control.
+finishPopupOptions | Завершает отрисовку группы вариантов всплывающего списка. | Finish painting a popup option group.
+affineFunctions | Находит функции системного хоста для применения аффинных преобразований. | Resolve the native host functions for affine transforms.
+[std/ui/internal/gradient_cpu]
+paintLinear | Создаёт изображение с линейным градиентом на CPU, сохраняя исходные пиксели входного буфера. | Produce a CPU-rendered linear gradient in a new image while preserving the input buffer.
+[std/ui/internal/linear_gradient]
+validate | Проверяет цвета, позиции остановок, направление и скругление градиента. | Validate gradient colors, stop positions, direction and corner radius.
+drawGradient | Рисует линейный градиент в прямоугольнике Canvas. При отсутствии позиций распределяет цвета равномерно. | Paint a linear gradient into a Canvas, spacing colors evenly when stops are omitted.
+isAvailable | Проверяет наличие системной функции отрисовки линейного градиента. | Check for the native linear gradient drawing function.
+LinearGradient.render | Создаёт колонку с градиентной подложкой под дочерними элементами. | Build a column that paints a gradient behind its children.
+
+[std/ui/internal/shared_elements]
+sharedElementFrame | Создаёт объект для сопоставления общих элементов между последовательными кадрами. | Create a tracker for matching shared elements across successive frames.
+SharedElementFrame.begin | Начинает сбор нового кадра и сбрасывает счётчик площади захвата. | Start collecting a frame and reset the capture area budget.
+SharedElementFrame.capture | Начинает захват видимого элемента. Нулевой идентификатор означает, что захват пропущен. | Start capturing a visible element. A zero handle means capture was skipped.
+SharedElementFrame.abortCapture | Прерывает незаконченный захват и освобождает временный снимок. | Abort an incomplete capture and release its temporary snapshot.
+SharedElementFrame.record | Завершает захват и регистрирует содержимое с меткой и геометрией элемента. | End capture and associate the content with the element tag and geometry.
+SharedElementFrame.draw | Рисует поверх текущего дерева промежуточные состояния общих элементов. | Paint intermediate shared elements over the live tree.
+SharedElementFrame.finish | Фиксирует собранный кадр или отбрасывает пробные данные и освобождает ненужные снимки. | Commit a collected frame or discard the tentative state and release obsolete snapshots.
+SharedElementFrame.close | Освобождает снимки и очищает активные переходы кадра. | Release snapshots and clear the frame’s active transitions.
+SharedElementFrame.needsFrame | Проверяет, потребуется ли ещё один кадр для движения или возврата к живому дереву. | Check whether motion or handoff to the live tree needs another frame.
+SharedElementFrame.tick | Обновляет движение по отметке времени кадра в секундах. | Update motion from a frame timestamp in seconds.
+SharedElementFrame.reuse | Пытается повторно использовать предыдущий снимок для совместимой метки и геометрии. | Try reusing a previous snapshot for compatible marking and geometry.
+SharedElementFrame.canDefer | Проверяет возможность отложить отрисовку элемента с учётом области видимости и бюджета кадра. | Check whether drawing can be deferred within visibility and frame budget limits.
+SharedElementFrame.deferStep | Регистрирует отложенный шаг вместе с функцией повторной отрисовки. | Register a deferred step with a callback to replay its drawing.
+[std/ui/internal/transition]
+sharedElementId | Проверяет ненулевой ключ сопоставления элемента по обе стороны перехода. | Validate a nonzero key for matching both ends of a transition.
+transitionRect | Создаёт проверенный прямоугольник для границ элемента или отсечения. | Build a validated rectangle for element bounds or clipping.
+elementGeometry | Объединяет границы, отсечение, радиус углов и непрозрачность в проверенную геометрию. | Combine bounds, clipping, corner radius and opacity into validated geometry.
+sharedElementSnapshot | Связывает идентификатор элемента с узлом, геометрией и готовностью снимка содержимого. | Bind an element ID to a node, geometry and content snapshot readiness.
+sharedTransition | Начинает сбор пар элементов для владельца и ненулевого ключа перехода. | Begin collecting element pairs for an owner and nonzero transition key.
+SharedTransition.checkpoint | Сохраняет фазу, прогресс и пары перед изменением перехода. | Save phase, progress and pairs before changing a transition.
+SharedTransition.restore | Возвращает переход к сохранённой точке при неудачном обновлении. | Roll a transition back to a checkpoint after an unsuccessful update.
+SharedTransition.phase | Возвращает текущую стадию от сбора снимков до завершения перехода. | Read the current phase from snapshot collection through completion.
+SharedTransition.progress | Читает нормализованную долю пройденного пути. | Read the normalized fraction of the transition traversed.
+SharedTransition.pairCount | Считает готовые к переходу пары исходных и целевых элементов. | Count source and destination pairs ready for the transition.
+SharedTransition.fallbacks | Объясняет, для каких элементов не удалось построить анимированную пару. | Inspect the reasons individual elements could not form animated pairs.
+SharedTransition.trackOwner | Привязывает очистку перехода к времени жизни владельца и возвращает отмену привязки. | Bind transition cleanup to an owner and return the detach function.
+SharedTransition.registerSource | Регистрирует снимок исходного элемента до подготовки перехода. | Register a source snapshot before preparing the transition.
+SharedTransition.registerDestination | Регистрирует снимок целевого элемента для поиска пары по ключу. | Register a destination snapshot for matching by key.
+SharedTransition.prepare | Сопоставляет снимки, регистрирует причины пропусков и возвращает число подходящих пар. | Match snapshots, record fallback reasons and return the number of eligible pairs.
+SharedTransition.start | Запускает подготовленные пары с нулевым прогрессом. | Start prepared pairs at zero progress.
+SharedTransition.setProgress | Изменяет долю активного перехода в пределах от 0 до 1. | Set the running transition’s progress in the range 0 to 1.
+SharedTransition.overlays | Вычисляет промежуточные слои для текущего прогресса перехода. | Compute overlay layers for the current transition progress.
+SharedTransition.retarget | Меняет цели во время движения, начиная новый отрезок из текущего положения. | Change destinations mid-flight and start a new segment at the current presentation.
+SharedTransition.retargetInteractive | Меняет цели под пальцем с сохранением общего прогресса жеста. | Rebase destinations during a gesture while preserving global progress.
+SharedTransition.commit | Завершает переход на целевой стороне и возвращает результат для хоста. | Finish on the destination side and return the outcome to the host.
+SharedTransition.cancel | Отменяет переход с возвратом к исходной стороне. | Cancel the transition and return to its source.
+interpolateTransitionGeometry | Вычисляет промежуточные границы, отсечение, радиус и непрозрачность по прогрессу. | Interpolate bounds, clipping, radius and opacity at a given progress.
+[std/ui/internal/transition_service]
+transitionService | Получает сервис системных снимков для переходов в текущем окружении. | Resolve the transition snapshot service in the current environment.
+TransitionService.captureBegin | Открывает захват прямоугольника и выдаёт идентификатор будущего снимка. | Begin capturing a rectangle and return its snapshot handle.
+TransitionService.captureEnd | Завершает захват и делает содержимое снимка доступным для отрисовки. | Finalize capture so the snapshot can be painted.
+TransitionService.captureAbort | Прерывает захват при ошибке отрисовки содержимого. | Abort capture if painting the content failed.
+TransitionService.retain | Продлевает время жизни снимка ещё на одну ссылку. | Retain one additional reference to a snapshot.
+TransitionService.release | Освобождает одну ссылку на снимок и сообщает результат. | Release one snapshot reference and report success.
+TransitionService.draw | Смешивает исходный и целевой снимки в заданной области с отсечением и скруглением. | Blend the source and destination snapshots into a clipped, rounded region.
+withTransitionSnapshots | Подставляет реализацию снимков на время выполнения функции, например для теста без окна. | Install a snapshot backend for a callback, for example in a windowless test.
+[std/ui/internal/transition/bounds]
+snapshotFromBoundButton | Берёт геометрию привязанной кнопки из рассчитанного представления для снимка. | Read a bound button’s geometry from the positioned view for a snapshot.
+registerBoundSource | Регистрирует привязанную кнопку исходного представления в переходе. | Register a bound source button in the transition.
+registerBoundDestination | Регистрирует привязанную кнопку целевого представления в переходе. | Register a bound destination button in the transition.
+[std/ui/internal/transition/driver]
+sharedTransitionDriver | Управляет переходом по времени с заданной кривой и политикой уменьшения движения. | Drive a timed transition with easing and a reduced-motion policy.
+sharedTransitionSpringDriver | Настраивает пружину перехода с порогами остановки по скорости и положению. | Drive a transition with a spring and velocity and position tolerances.
+sharedTransitionSequenceDriver | Воспроизводит последовательность движений и выбирает итог по порогу прогресса. | Drive a motion sequence and select the outcome by a progress threshold.
+sharedTransitionDecayDriver | Замедляет движение от начальной скорости до порога и определяет сторону завершения. | Decelerate from an initial velocity to a threshold and choose the finishing side.
+SharedTransitionDriver.checkpoint | Сохраняет состояние управления движением перед пробным кадром. | Capture the driver state before a tentative frame.
+SharedTransitionDriver.restore | Восстанавливает сохранённое состояние управления переходом. | Restore a previously captured transition driver state.
+SharedTransitionDriver.start | Запускает движение с учётом системной настройки уменьшения анимации. | Start motion subject to the system’s reduced-motion preference.
+SharedTransitionDriver.needsFrame | Проверяет, ожидает ли активный переход следующий кадр часов. | Check whether a running transition has a pending clock request.
+SharedTransitionDriver.isRunning | Показывает, запущен ли переход и остаётся ли он незавершённым. | Check whether the transition has started and remains active.
+SharedTransitionDriver.tick | Подаёт ручной шаг в миллисекундах. Во время управления жестом такой шаг отклоняется. | Supply a manual millisecond step. Gesture-controlled progress rejects timed steps.
+SharedTransitionDriver.onUiEvent | Продвигает переход по событиям кадров, не расходуя запрос на событии Idle. | Drive the transition from frame events and leave frame requests intact on Idle.
+SharedTransitionDriver.onMountedUiEvent | Обрабатывает события хоста с учётом приостановки и возобновления показа кадров. | Handle mounted host events across suspension and frame delivery resumption.
+SharedTransitionDriver.retarget | Переносит назначение в новую раскладку и пересчитывает движение из видимого положения. | Retarget to a new layout and rebase motion from the visible position.
+[std/ui/internal/transition/driver std/ui/internal/transition/mount]
+*.setInteractiveProgress | Передаёт управление прогрессом жесту, приостанавливая автоматическое движение. | Hand progress to a gesture and suspend automatic motion.
+*.finishInteractive | Завершает интерактивный переход на выбранной стороне. | Finish the interactive transition at the selected endpoint.
+*.cancel | Останавливает движение и возвращает результат отмены перехода. | Stop motion and return the cancellation outcome.
+*.trackOwner | Останавливает переход при завершении владельца и возвращает функцию снятия привязки. | Stop the transition on owner disposal and return a function to detach the binding.
+*.handleGesture | Применяет событие жеста к переходу и сообщает, обработано ли оно. | Apply a gesture event to the transition and report whether it was handled.
+[std/ui/internal/transition/layer]
+transitionLayerFrame | Готовит слои перехода с учётом всей цепочки родительских областей отсечения. | Prepare transition layers against the full ancestor clip chain.
+[std/ui/internal/transition/mount]
+sharedTransitionMount | Настраивает линейный переход за указанное время для одного общего элемента. | Configure a linear transition of the given duration for a single shared element.
+sharedTransitionMountMany | Настраивает линейный переход за указанное время для нескольких общих элементов. | Configure a linear transition of the given duration for multiple shared elements.
+sharedTransitionMountWithMotion | Настраивает линейный переход с учётом настройки уменьшения движения для одного общего элемента. | Configure a linear transition honoring the reduced-motion policy for a single shared element.
+sharedTransitionMountManyWithMotion | Настраивает линейный переход с учётом настройки уменьшения движения для нескольких общих элементов. | Configure a linear transition honoring the reduced-motion policy for multiple shared elements.
+sharedTransitionMountWithOptions | Настраивает переход с настройкой кривой и режима уменьшения движения для одного общего элемента. | Configure a transition with custom easing and reduced-motion behavior for a single shared element.
+sharedTransitionMountManyWithOptions | Настраивает переход с настройкой кривой и режима уменьшения движения для нескольких общих элементов. | Configure a transition with custom easing and reduced-motion behavior for multiple shared elements.
+sharedTransitionMountWithSpring | Настраивает пружинный переход с начальной скоростью и порогами остановки для одного общего элемента. | Configure a spring transition with initial velocity and settling tolerances for a single shared element.
+sharedTransitionMountManyWithSpring | Настраивает пружинный переход с начальной скоростью и порогами остановки для нескольких общих элементов. | Configure a spring transition with initial velocity and settling tolerances for multiple shared elements.
+sharedTransitionMountWithSequence | Настраивает последовательность движений с порогом подтверждения перехода для одного общего элемента. | Configure a motion sequence with a transition commit threshold for a single shared element.
+sharedTransitionMountManyWithSequence | Настраивает последовательность движений с порогом подтверждения перехода для нескольких общих элементов. | Configure a motion sequence with a transition commit threshold for multiple shared elements.
+sharedTransitionMountWithDecay | Настраивает инерционное движение с затуханием до пороговой скорости для одного общего элемента. | Configure inertial motion that decays to a speed threshold for a single shared element.
+sharedTransitionMountManyWithDecay | Настраивает инерционное движение с затуханием до пороговой скорости для нескольких общих элементов. | Configure inertial motion that decays to a speed threshold for multiple shared elements.
+mountWithSharedTransition | Открывает окно и подключает переход к рассчитанному представлению и событиям кадров. | Mount a window and connect its positioned view and frame events to the transition.
+SharedTransitionMount.visual | Создаёт отрисовываемый узел с ключом пары и указанием стороны перехода. | Create a drawable node with a pair key and transition endpoint.
+SharedTransitionMount.fallbackVisual | Создаёт узел с обычной отрисовкой для случая, когда снимок недоступен. | Create a live-painted fallback for an element whose snapshot is unavailable.
+SharedTransitionMount.advance | Продвигает подключённый переход на указанный интервал в миллисекундах. | Advance a mounted transition by a millisecond interval.
+SharedTransitionMount.hooks | Возвращает обработчики подготовки, фиксации и отката кадров для хоста UI. | Get hooks for preparing, committing and rolling back frames in the UI host.
+SharedTransitionMount.phase | Показывает текущую фазу перехода подключённого представления. | Read the current phase of a mounted transition.

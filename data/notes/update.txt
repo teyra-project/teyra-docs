@@ -1,0 +1,88 @@
+
+[std/update/internal/mobile_app]
+openMobileAppSession | Открывает программу с профилем `mobile-app-1` и строит первый экран. Передайте до 16 разных разрешённых кодов возможностей от 1 до 255. | Opens a `mobile-app-1` program and builds the first screen. Grant up to 16 distinct capability codes from 1 to 255.
+runMobileAppTask | Забирает ожидающий запрос текущей ревизии для однократного выполнения на хосте. Передаёт программе число при успехе или событие ошибки и возвращает новый экран. | Claims the current revision’s pending request for a single host invocation. Delivers an integer or failure event to the guest and returns the new screen.
+MobileAppSession.view | Копирует текущий экран, состояние и ревизию открытого сеанса. Сохраните ревизию вместе с обработчиками экрана. | Copies the open session’s current screen, state and revision. Capture the revision in the screen’s handlers.
+MobileAppSession.resource | Читает именованный ресурс выбранной версии с лимитом размера. Для встроенной программы и отсутствующего ресурса возвращает `Ok(null)`. | Reads a named resource from the selected release within the byte budget. Returns `Ok(null)` for the bundled program or a missing resource.
+MobileAppSession.dispatch | Применяет действие текущего экрана и выдаёт следующую ревизию. Отклоняет устаревший ввод и нажатия во время запроса к хосту. | Applies an action offered by the current screen and advances the revision. Rejects stale input and clicks while a host request is pending.
+MobileAppSession.markPresented | Подтверждает пробную версию после показа указанной ревизии на устройстве. Вызывайте после завершения синхронного кадра. | Confirms a trial once the specified revision has appeared on the device. Call after the synchronous frame ends.
+MobileAppSession.close | Помечает сеанс приложения закрытым и пытается освободить блокировку запуска. Сначала завершите работу с программой. | Marks the app session closed and attempts to release the launch lock. Finish program work first.
+MobileAppSession.rejectPresentation | Отклоняет пробный запуск при сбое показа текущей ревизии. Используйте до подтверждения экрана. | Rejects a trial if presenting the current revision fails. Use before acknowledging the screen.
+stageMobileAppPackage | Проверяет уже загруженный архив `mobile-app-1` и ставит его в очередь следующего запуска. Возвращает идентификатор версии. | Checks a downloaded `mobile-app-1` archive and stages it for the next launch. Returns the release ID.
+[std/update/internal/mobile_app_delivery]
+downloadMobileAppUpdate | Загружает по HTTPS до 32 МиБ к заданному сроку и готовит обновление без смены экрана. При ответе 204, 304 или уже установленной версии возвращает `UpToDate`. | Fetches up to 32 MiB over HTTPS by the deadline and stages an update without switching screens. Reports `UpToDate` for HTTP 204, 304 or a current release.
+[std/update/internal/files]
+directory | Создаёт каталог обновлений при его отсутствии, проверяет тип пути и применяет правила доступа для каталога. | Creates the update directory if missing, checks its file type and applies directory permissions.
+plainFile | Проверяет, что путь указывает на обычный файл. Отсутствующий файл и другие типы дают ошибку. | Requires a regular file. Missing files and other file types return an error.
+readLimited | Читает локальный файл с верхней границей на число байт. Превышение лимита даёт ошибку без частичного результата. | Reads a local file under a byte limit. Exceeding the limit fails without returning a partial result.
+acquire | Захватывает файловую блокировку перед изменением журнала или запуском. Сохраните дескриптор до `unlock`. | Acquires the file lock for a journal change or launch. Keep the handle until `unlock`.
+unlock | Снимает файловую блокировку и закрывает её дескриптор. Вызовите один раз для успешного `acquire`. | Releases the file lock and closes its handle. Pair each successful `acquire` with one call.
+atomicWrite | Записывает данные во временный файл и заменяет целевой файл целиком, чтобы читатель не увидел частичную запись. | Writes through a temporary file and replaces the destination in one step so readers see a complete file.
+executable | Устанавливает режим 0700 для исполняемого файла в POSIX. В Windows проверяет тип файла. | Sets mode 0700 for an executable on POSIX. Checks the file type on Windows.
+privateFile | Устанавливает режим 0600 для файла данных в POSIX. В Windows проверяет тип файла. | Sets mode 0600 for a data file on POSIX. Checks the file type on Windows.
+[std/update/internal/hash]
+sha256 | Возвращает 32 байта SHA-256 от точных байтов файла или ключа для сверки с манифестом. | Computes a 32-byte SHA-256 digest of the exact file or key bytes to compare with the manifest.
+hex | Кодирует байты идентификатора обновления парами шестнадцатеричных цифр в нижнем регистре. | Encodes release ID bytes as pairs of lowercase hexadecimal digits.
+unhex | Декодирует шестнадцатеричный идентификатор. Отклоняет неполные пары и недопустимые цифры. | Decodes a hexadecimal identifier. Rejects incomplete pairs and invalid digits.
+sameBytes | Сравнивает длину и содержимое двух последовательностей байт при сверке пакета. | Compares both length and byte contents when checking package data.
+[std/update/internal/manifest]
+decimal | Читает неотрицательное десятичное `i64` без знака и лишних ведущих нулей. Отклоняет переполнение. | Parses a nonnegative decimal `i64` without a sign or redundant leading zeros. Rejects overflow.
+safePath | Проверяет переносимое относительное имя внутри пакета. Отклоняет пустые сегменты, переход к родителю и зарезервированные имена. | Checks a portable relative package path. Rejects empty segments, parent traversal and reserved names.
+validate | Проверяет поля манифеста, размеры, порядок файлов и точку входа перед кодированием или установкой. | Checks manifest fields, sizes, file order and entry point before encoding or installation.
+encode | Сериализует проверенный манифест в каноническую последовательность байт для хранения в архиве. | Serializes a validated manifest to canonical bytes for the archive.
+decode | Читает манифест и сверяет исходные байты с повторным кодированием, чтобы отклонить неканоническое представление. | Reads a manifest and checks the bytes against a fresh encoding to reject noncanonical representations.
+signingBytes | Подготавливает точную последовательность байт манифеста с префиксом протокола для проверки подписи. | Prepares the exact manifest bytes with the protocol prefix for signature verification.
+compatible | Сверяет приложение, базовую версию, канал, платформу и ABI с политикой. Проверяет срок и строгое превышение номера `minimum`. | Matches app, base release, channel, platform and ABI against policy. Checks expiry and requires a sequence above `minimum`.
+verify | Проверяет совместимость пакета, подпись доверенным ключом и соответствие содержимого файлов манифесту. | Checks package compatibility, the signature against a trusted key and each payload against the manifest.
+[std/update/internal/package]
+pack | Собирает бинарный архив из канонического манифеста, подписи и файлов в порядке манифеста. Проверяет размеры. | Builds a binary archive from the canonical manifest, signature and payloads in manifest order. Checks sizes.
+unpack | Разбирает границы полей и файлов архива и отклоняет лишние байты. Перед установкой нужна отдельная проверка подписи. | Parses the archive’s field and file boundaries and rejects trailing data. Signature verification is a separate step.
+[std/update/internal/rsa]
+modulus | Читает модуль из поддерживаемого представления открытого ключа обновлений для внутренней проверки подписи. | Reads the modulus from the supported update public key representation for internal signature verification.
+verifyRsaSha256 | Сверяет подпись RSA с сообщением и открытым ключом обновлений по схеме SHA-256. | Checks an RSA signature against the message and update public key using SHA-256.
+
+[std/update/internal/mobile]
+withProgram | Выбирает байт-код и держит блокировку запуска до выхода из функции хоста. Успешный возврат сам по себе не подтверждает версию. | Selects bytecode and holds the launch lock throughout the host callback. Returning successfully does not confirm the release.
+MobileProgram.markHealthy | Подтверждает пробную программу после валидации, запуска и первого успешно показанного кадра. | Acknowledges a trial program after validation, startup and the first frame shown successfully.
+openMobileSession | Проверяет отпечаток встроенного байт-кода и удерживает блокировку запуска между нативными вызовами. Завершите сеанс через `close`. | Checks the bundled bytecode digest and holds the launch lock across native callbacks. End the session with `close`.
+MobileSession.closed | Читает общий признак закрытия сеанса, видимый всем владельцам. | Reads the session’s closed flag shared by all owners.
+MobileSession.close | Закрывает сеанс и освобождает блокировку после завершения активного обращения к программе. | Closes the session and releases its lock once active program access ends.
+MobileSession.withBytes | Передаёт функции хоста снимок байт-кода и исключает параллельное использование сеанса на время вызова. | Lends the host callback a snapshot of the bytecode and excludes concurrent session use during the call.
+MobileSession.markHealthy | Использует токен активного пробного запуска для подтверждения после выхода из синхронного кадра. | Uses the active trial’s token to confirm startup after the synchronous frame has ended.
+MobileSession.rejectTrial | Записывает отказ от текущей пробной версии в журнал после ошибки запуска. | Records rejection of the active trial in the journal after startup fails.
+MobileSession.resource | Читает ресурс из архива текущей версии, удерживая выбор программы на время чтения. У встроенной базы архива нет. | Reads a resource from the selected archive while pinning the program for the read. The bundled base has no archive.
+MobileSession.activateNext | Переключает сеанс на подготовленную версию с сохранением блокировки. Проверяйте `changed` и `trial` перед подтверждением. | Switches to a staged release while retaining the session lock. Inspect `changed` and `trial` before confirming.
+MobileSession.confirmActivation | Закрепляет пробную версию после успешного показа в текущем процессе. Без ожидающего подтверждения возвращает `false`. | Commits an in-process trial after successful presentation. Returns `false` with no activation awaiting confirmation.
+MobileSession.rollbackActivation | Отклоняет неудачную активацию и загружает последнюю подтверждённую версию. Без установленной версии для возврата сообщает ошибку. | Rejects a failed activation and reloads the last confirmed release. Reports an error if no installed release is available for rollback.
+[std/update/internal/mobile_app_protocol]
+decodeMobileAppScreen | Собирает экран из записей интерпретатора. Проверяет заголовок, уникальность номеров элементов и право на один запрос к хосту. | Builds a screen from interpreter records. Validates the heading, distinct control IDs and permission for a single host request.
+[std/update/internal/state]
+initial | Создаёт пустой журнал до первой установки. При запуске будет выбрана встроенная программа. | Creates the empty journal used before the first install. Launch selects the bundled program.
+valid | Проверяет номера, форматы идентификаторов, разделение слотов и соответствие попытки запуска её токену. | Checks counters, ID formats, distinct slots and the association between an attempt and its token.
+stage | Возвращает копию журнала с новым кандидатом и повышенным номером последовательности. Блокирует повтор отклонённых обновлений и замену во время пробы. | Returns a journal copy with a new candidate and a raised sequence floor. Blocks rejected IDs and replacement during a live trial.
+begin | Выбирает программу для запуска и выдаёт токен пробе. Незавершённую прошлую пробу считает неудачной и исключает её из выбора. | Selects a program for launch and assigns a token to a trial. Treats an unconfirmed prior attempt as failed and excludes it.
+confirm | По совпадающим идентификатору и токену переносит пробную версию в подтверждённую, сохраняя предшественника для отката. | Promotes the trial on matching release ID and token, retaining the prior release for rollback.
+cancel | Убирает указанного кандидата и запоминает его среди отклонённых без смены подтверждённой версии. | Clears the named candidate and records its rejection while retaining the confirmed release.
+rollback | Возвращает предыдущую версию и отклоняет текущую. Сохраняет максимальный номер обновления и запрещает откат во время пробы. | Restores the previous release and rejects the current one. Preserves the highest sequence and refuses rollback during a trial.
+encodeJournal | Проверяет журнал и сериализует его в канонический JSON формата 1 для записи на диск. | Validates the journal and serializes it to canonical format-1 JSON for storage.
+decodeJournal | Восстанавливает журнал формата 1 и сверяет каноническую запись. Допускает до 128 отклонённых идентификаторов. | Restores a format-1 journal and checks canonical spelling. Accepts up to 128 rejected identifiers.
+[std/update/internal/store]
+open | Готовит корневой каталог хранилища и связывает его с политикой обновлений приложения. | Prepares the storage root and associates it with the application’s update policy.
+readReleaseResource | Читает файл данных из проверенного архива с лимитом от одного байта до 1 МиБ. Исключает точку входа и исполняемые файлы. | Reads a data file from a checked archive with a limit of one byte to 1 MiB. Excludes the entry point and executables.
+installOffer | Обрабатывает ответ сервера обновлений. Повтор активного или ожидающего архива даёт `Current`, новая установка даёт `Staged`. | Handles an update feed response. Repeating the active or pending archive yields `Current` and a new installation yields `Staged`.
+install | Устанавливает строго более новый пакет и возвращает его идентификатор. Повтор текущего пакета считается ошибкой. | Installs a strictly newer package and returns its ID. Repeating the current package is an error.
+status | Читает журнал под блокировкой и возвращает начальное состояние при отсутствии файла. | Reads the journal under a lock and returns the initial state if the file is absent.
+select | Проверяет установленный пакет, записывает решение о запуске и возвращает путь к программе с токеном пробы. При необходимости выбирает базовый файл. | Checks the installed package, journals the launch decision and returns the entry path with a trial token. Falls back to the bundled entry when needed.
+healthy | Подтверждает успешный запуск на диске, сверяя идентификатор и выданный при выборе токен. | Persists a successful launch after matching the release ID and the token issued at selection.
+rejectTrial | Проверяет токен текущей пробы и записывает отказ под блокировкой, защищая новую попытку от запоздалого ответа. | Matches the current trial token and records rejection under lock so a late response cannot reject a newer attempt.
+rollBack | Записывает возврат к предыдущей подтверждённой версии для следующего запуска. | Records a return to the previous confirmed release for the next launch.
+[std/update/internal/wasm_interpreter]
+executeMobileFrame | Выполняет точку входа кадра в интерпретаторе, поставляемом с приложением, и получает целочисленный результат. | Runs the frame entry point in the interpreter bundled with the application and reads the integer result.
+ota_mobile_app_emit | Принимает от интерпретатора одну запись экрана в буфер текущего вызова. При отсутствии буфера или переполнении возвращает −1. | Appends one screen record from the interpreter to the current call’s buffer. Returns −1 if the buffer is absent or full.
+executeMobileApp | Передаёт программе состояние, код события и аргумент. Возвращает обновлённое состояние и записи для разбора экрана. | Sends state, event code and argument to the program. Returns updated state and records for screen decoding.
+[std/update/internal/wasm_profile]
+mobileWasmAdmission | Проверяет структуру модуля и сигнатуру точки входа кадра перед проверкой инструкций интерпретатором. | Checks module structure and frame entry signature before the interpreter validates instructions.
+mobileAppWasmAdmission | Проверяет импорты и точку входа профиля `mobile-app-1` перед передачей байт-кода интерпретатору. | Checks the imports and entry point of the `mobile-app-1` profile before handing bytecode to the interpreter.
+[std/update/internal/wide]
+wide | Выделяет строку UTF-16 с завершающим нулём для Windows. Освободите буфер после последнего нативного вызова. | Allocates a NUL-terminated UTF-16 string for Windows. Free the buffer after the last native call.
+readWide | Копирует указанное число кодовых единиц UTF-16 из доступной памяти Windows в строку Teyra. | Copies the specified number of UTF-16 code units from readable Windows memory into a Teyra string.

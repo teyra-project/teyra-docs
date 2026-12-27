@@ -1,0 +1,47 @@
+import { App } from "std/app";
+import { DocsOptions } from "std/app_docs";
+import { HttpRequest } from "std/http1_request";
+import { routes } from "std/net/routes";
+import { Schema } from "std/schema";
+import { expect } from "std/testing";
+import { fromUtf8 } from "std/text";
+
+routes api(spec) {
+    read: Get {
+        path: "/notes/{id}";
+        summary: "Find a note";
+    }
+}
+
+@derive(Schema)
+struct Key {
+    id: int;
+}
+
+fn request(path: string): HttpRequest => new HttpRequest {
+    method: "GET",
+    target: path,
+    version: "HTTP/1.1",
+    headers: [],
+    body: [],
+    keepAlive: false,
+};
+
+test "one route declaration describes the handler and the API document" {
+    const service = App.make("notes").routePath<Key, int>(
+        api.spec,
+        "read",
+        (_ctx, key) => Ok(key.id)
+    )?;
+    const app = service.docs(new DocsOptions { enabled: true, title: "Notes" });
+    const response = app.dispatch(request("/notes/42"));
+    expect(response.status).toBe(200);
+    expect(fromUtf8(&response.body)?).toBe("42");
+    expect(app.dispatch(request("/notes/bad")).status).toBe(400);
+
+    const schema = app.dispatch(request("/openapi.json"));
+    expect(schema.status).toBe(200);
+    const text = fromUtf8(&schema.body)?;
+    expect(text.includes(api.read.path)).toBeTrue();
+    expect(text.includes("Find a note")).toBeTrue();
+}

@@ -1,0 +1,200 @@
+
+[std/mem/shared]
+alias | Копирует сильный дескриптор, сохраняя тот же разделяемый объект. | Copies a strong handle while retaining the same shared object.
+weakOf | Создаёт слабую ссылку, которая не продлевает жизнь объекта. Подходит для обратной связи в графе. | Creates a weak observer that does not extend the object lifetime, useful for graph back edges.
+isAlive | Проверяет, можно ли сейчас получить сильную ссылку. Для работы с объектом используйте `upgrade` или `observe`. | Tests whether a strong handle can currently be acquired. Use `upgrade` or `observe` to access the object.
+sameIdentity | Сравнивает идентичность объектов двух сильных ссылок без сравнения их содержимого. | Compares the identities behind two strong handles independently of their contents.
+sameWeakIdentity | Сравнивает слабые ссылки по идентичности даже после освобождения объекта. | Compares weak identities even after payload destruction.
+observe | Временно получает сильное владение и читает объект по ссылке. Если он уже освобождён, возвращает `null`. | Temporarily upgrades a weak handle for a borrowed read. Returns `null` after destruction.
+
+[std/raw]
+allocate | Выделяет указанное число байтов без инициализации. При отказе вызывает панику. Ответственность за `release` переходит вызывающему коду. | Allocates uninitialized bytes and panics on failure. The caller must arrange `release`.
+release | Освобождает исходный указатель выделения. Не передавайте адрес внутри блока или уже освобождённую память. | Frees the original allocation pointer. Never pass an interior or previously released address.
+offset | Сдвигает адрес на знаковое число байтов. Перед обращением проверьте, что диапазон находится внутри живого выделения. | Shifts an address by a signed byte count. Verify the access stays within a live allocation.
+offsetUnsigned | Прибавляет неотрицательное смещение в байтах. Контроль арифметики не проверяет границы самого буфера. | Adds an unsigned byte offset. Checked arithmetic does not establish buffer bounds.
+copy | Копирует заданное число байтов между допустимыми непересекающимися областями. | Copies a byte count between valid, nonoverlapping memory regions.
+copyOverlapping | Переносит байты с поддержкой пересечения источника и назначения, например при сдвиге данных в одном буфере. | Copies bytes even when the source and destination overlap, useful for shifting data in one buffer.
+fill | Заполняет доступный для записи диапазон повторениями одного байта. | Fills a writable range by repeating one byte.
+loadU8 | Читает `u8` из упакованной памяти в порядке байтов платформы. Требуется 1 доступный байт. | Reads a packed `u8` in native byte order. Requires 1 readable byte.
+storeU8 | Записывает `u8` в упакованную память в порядке байтов платформы. Обеспечьте доступ на запись ко всему диапазону в 1 байт. | Stores a packed `u8` in native byte order. Ensure write access to the full 1-byte span.
+loadU16 | Читает `u16` из упакованной памяти в порядке байтов платформы. Требуется 2 доступных байта. | Reads a packed `u16` in native byte order. Requires 2 readable bytes.
+storeU16 | Записывает `u16` в упакованную память в порядке байтов платформы. Обеспечьте доступ на запись ко всему диапазону в 2 байта. | Stores a packed `u16` in native byte order. Ensure write access to the full 2-byte span.
+loadU32 | Читает `u32` из упакованной памяти в порядке байтов платформы. Требуется 4 доступных байта. | Reads a packed `u32` in native byte order. Requires 4 readable bytes.
+storeU32 | Записывает `u32` в упакованную память в порядке байтов платформы. Обеспечьте доступ на запись ко всему диапазону в 4 байта. | Stores a packed `u32` in native byte order. Ensure write access to the full 4-byte span.
+loadU64 | Читает `u64` из упакованной памяти в порядке байтов платформы. Требуется 8 доступных байтов. | Reads a packed `u64` in native byte order. Requires 8 readable bytes.
+storeU64 | Записывает `u64` в упакованную память в порядке байтов платформы. Обеспечьте доступ на запись ко всему диапазону в 8 байтов. | Stores a packed `u64` in native byte order. Ensure write access to the full 8-byte span.
+loadI32 | Читает `int` из упакованной памяти в порядке байтов платформы. Требуется 4 доступных байта. | Reads a packed `int` in native byte order. Requires 4 readable bytes.
+storeI32 | Записывает `int` в упакованную память в порядке байтов платформы. Обеспечьте доступ на запись ко всему диапазону в 4 байта. | Stores a packed `int` in native byte order. Ensure write access to the full 4-byte span.
+loadF32 | Читает `f32` из упакованной памяти в порядке байтов платформы. Требуется 4 доступных байта. | Reads a packed `f32` in native byte order. Requires 4 readable bytes.
+storeF32 | Записывает `f32` в упакованную память в порядке байтов платформы. Обеспечьте доступ на запись ко всему диапазону в 4 байта. | Stores a packed `f32` in native byte order. Ensure write access to the full 4-byte span.
+loadF64 | Читает `float` из упакованной памяти в порядке байтов платформы. Требуется 8 доступных байтов. | Reads a packed `float` in native byte order. Requires 8 readable bytes.
+storeF64 | Записывает `float` в упакованную память в порядке байтов платформы. Обеспечьте доступ на запись ко всему диапазону в 8 байтов. | Stores a packed `float` in native byte order. Ensure write access to the full 8-byte span.
+atomicLoad | Читает `u64` с последовательной согласованностью и проверкой выравнивания. Все обращения к этой ячейке должны быть атомарными. | Loads a sequentially consistent `u64` after checking alignment. Use only atomic access to the cell.
+atomicStore | Атомарно записывает `u64` с проверкой выравнивания и последовательной согласованностью. | Stores a sequentially consistent `u64` after checking alignment.
+atomicExchange | Одним атомарным действием заменяет `u64` и возвращает прежнее значение. | Atomically replaces a `u64` and returns the old value.
+atomicAdd | Прибавляет к выровненному атомарному счётчику `u64` и возвращает значение до прибавления. | Increments an aligned atomic `u64` by the supplied amount and returns the previous value.
+atomicSub | Вычитает из выровненного атомарного `u64` и возвращает значение до вычитания. | Subtracts from an aligned atomic `u64` and returns the prior value.
+atomicCompareExchange | Атомарно заменяет значение при совпадении с `expected`. Возвращает фактически прочитанное старое значение. | Replaces a value atomically on a match with `expected` and returns the observed old value.
+atomicLoadAligned | Читает атомарное слово в нативном обработчике. Заранее обеспечьте ненулевой адрес с выравниванием 8 байт. | Loads an atomic word in a native callback. Supply a valid non-null address aligned to 8 bytes.
+atomicStoreAligned | Атомарно записывает слово без проверки адреса в среде выполнения. Требуется ненулевой адрес с выравниванием 8 байт. | Stores an atomic word without runtime address checks. Supply a non-null address aligned to 8 bytes.
+atomicAddAligned | Прибавляет к атомарному слову по заранее проверенному 8-байтному выравниванию и возвращает прежнее значение. | Adds to a prevalidated 8-byte-aligned atomic word and returns its prior value.
+atomicSubAligned | Вычитает из атомарного слова по заранее проверенному 8-байтному выравниванию и возвращает прежнее значение. | Subtracts from a prevalidated 8-byte-aligned atomic word and returns its prior value.
+atomicExchangeAligned | Заменяет слово и возвращает старое для нативного обработчика. Заранее проверьте доступ и выравнивание на 8 байт. | Exchanges a word and returns its old value for a native callback. Validate access and 8-byte alignment first.
+atomicCompareExchangeAligned | Условно заменяет слово по заранее проверенному 8-байтному выравниванию и возвращает наблюдаемое старое значение. | Conditionally replaces a prevalidated 8-byte-aligned word and returns the observed old value.
+sizeOf | Возвращает размер нативной области хранения `T` в Teyra. Для упакованной внешней структуры проверьте её ABI отдельно. | Reads the native Teyra storage size of `T`. Verify packed foreign layouts against their own ABI.
+alignmentOf | Определяет требование к выравниванию нативного хранилища типа `T` в байтах. | Retrieves the native Teyra storage alignment required by `T` in bytes.
+addressOf | Получает адрес изменяемого места хранения. Адрес действителен, пока исходное значение живо и остаётся на месте. | Gets the address of mutable storage. It remains valid only while the original value is alive and unmoved.
+staticStorage | Возвращает одну обнулённую при загрузке область на конкретный тип в нативном модуле. Инициализация и синхронизация лежат на вызывающем коде. | Returns one initially zeroed region per concrete type in the native module. The caller handles initialization and synchronization.
+wrappingAdd | Складывает два `u64` с переходом через границу по модулю 2⁶⁴. | Adds two `u64` values with wrapping modulo 2⁶⁴.
+leadingZeros | Считает нулевые биты слева до первого установленного бита в `u64`. | Counts leading zeros before the first set bit of a `u64`.
+trailingZeros | Считает младшие нулевые биты `u64` до первой единицы. | Counts trailing zero bits of a `u64` before the first one.
+populationCount | Возвращает число единичных битов 64-битной маски. | Counts set bits in a 64-bit mask.
+createThreadKey | Запрашивает нативный ключ для отдельного указателя в каждом потоке. | Allocates a native key for a distinct pointer in each thread.
+threadValue | Получает значение ключа в текущем потоке. Проверьте адрес на `null` до обращения к памяти. | Reads the key’s current-thread pointer. Check for null before memory access.
+setThreadValue | Связывает указатель с ключом текущего потока. Обеспечьте время жизни данных самостоятельно. | Binds a pointer to a current-thread key. The caller manages the data lifetime.
+releaseThreadKey | Удаляет нативный ключ после завершения пользователей. Освобождение данных потоков организуйте отдельно. | Deletes the native key after its users finish. Arrange separate reclamation of per-thread payloads.
+callWord0 | Вызывает внешнюю функцию с ABI `uint64_t(void)`. Удерживайте код загруженным на время вызова. | Calls a foreign function matching `uint64_t(void)`. Keep its code loaded throughout the call.
+callVoidPointers0 | Вызывает функцию C с точной сигнатурой `void(void)`. Следите за временем жизни функции. | Invokes a C function matching `void(void)`. Keep the function alive throughout.
+callWord1 | Вызывает внешнюю функцию с ABI `uint64_t(uint64_t)`. Удерживайте код загруженным на время вызова. | Calls a foreign function matching `uint64_t(uint64_t)`. Keep its code loaded throughout the call.
+callVoidPointers1 | Вызывает функцию C с точной сигнатурой `void(void*)`. Следите за временем жизни функции и переданных данных. | Invokes a C function matching `void(void*)`. Keep the function and its arguments alive throughout.
+callWord2 | Вызывает внешнюю функцию с ABI `uint64_t(uint64_t, uint64_t)`. Удерживайте код загруженным на время вызова. | Calls a foreign function matching `uint64_t(uint64_t, uint64_t)`. Keep its code loaded throughout the call.
+callVoidPointers2 | Вызывает функцию C с точной сигнатурой `void(void*, void*)`. Следите за временем жизни функции и переданных данных. | Invokes a C function matching `void(void*, void*)`. Keep the function and its arguments alive throughout.
+callWord3 | Вызывает внешнюю функцию с ABI `uint64_t(uint64_t, uint64_t, uint64_t)`. Удерживайте код загруженным на время вызова. | Calls a foreign function matching `uint64_t(uint64_t, uint64_t, uint64_t)`. Keep its code loaded throughout the call.
+callVoidPointers3 | Вызывает функцию C с точной сигнатурой `void(void*, void*, void*)`. Следите за временем жизни функции и переданных данных. | Invokes a C function matching `void(void*, void*, void*)`. Keep the function and its arguments alive throughout.
+callWord4 | Вызывает внешнюю функцию с ABI `uint64_t(uint64_t, uint64_t, uint64_t, uint64_t)`. Удерживайте код загруженным на время вызова. | Calls a foreign function matching `uint64_t(uint64_t, uint64_t, uint64_t, uint64_t)`. Keep its code loaded throughout the call.
+callVoidPointers4 | Вызывает функцию C с точной сигнатурой `void(void*, void*, void*, void*)`. Следите за временем жизни функции и переданных данных. | Invokes a C function matching `void(void*, void*, void*, void*)`. Keep the function and its arguments alive throughout.
+callI32Pointers2 | Вызывает функцию C с двумя указателями и знаковым 32-битным результатом. Проверьте точное соответствие ABI. | Calls a C function with two pointer arguments and a signed 32-bit result. Match the ABI exactly.
+callI32Pointers2Word | Передаёт функции C два указателя и 64-битный счётчик, получая знаковый 32-битный результат. | Invokes a C function taking two pointers and a 64-bit count and returning a signed 32-bit value.
+callI64Pointer | Вызывает функцию C с одним указателем и знаковым 64-битным результатом. Обеспечьте срок жизни аргумента. | Calls a C function taking one pointer and returning a signed 64-bit value. Keep its argument alive.
+
+[std/mem/alloc]
+DomainId.of | Оборачивает числовую метку домена, чтобы явно указать группу выделений памяти. | Wraps a numeric domain label for identifying a group of allocations.
+DomainId.value | Читает числовую метку домена для сопоставления с внешней конфигурацией. | Retrieves the numeric domain label for comparison with external configuration.
+DomainId.same | Проверяет совпадение доменных меток. В одном домене могут быть разные экземпляры аллокатора. | Compares domain labels. A domain can contain multiple allocator instances.
+AllocatorCapability.issue | Создаёт явное разрешение для открытия аллокатора в заданном домене. Токен назначает вызывающий код. | Constructs an explicit allocator capability for a domain using a caller-supplied token.
+AllocatorCapability.domain | Возвращает домен, указанный при создании разрешения. | Reads the domain specified when issuing the capability.
+AllocatorCapability.authorizes | Проверяет совпадение запрошенного домена с доменом разрешения. | Tests whether the requested domain matches the one recorded in the capability.
+AllocatorLimits.make | Проверяет ёмкость в байтах, предельные размер и выравнивание блока и число одновременно живых блоков. | Validates byte capacity, maximum block size, alignment and concurrent live block count.
+Block.offset | Возвращает смещение начала блока от начала области в байтах. | Reads the byte offset of the block within its region.
+Block.size | Возвращает число доступных байтов в выданном блоке. | Returns the usable byte count of the allocated block.
+Block.align | Возвращает запрошенное для блока выравнивание в байтах. | Reads the requested byte alignment of the block.
+Block.domain FixedAllocator.domain | Читает доменную метку для проверки принадлежности к группе выделений. | Reads the domain label identifying the allocation group.
+Block.generation | Возвращает поколение выдачи для различения повторных использований места в таблице. | Gets the generation distinguishing successive uses of a block table slot.
+Block.isAlignedTo | Проверяет кратность смещения блока заданному положительному выравниванию. | Tests whether the block offset is a multiple of a positive alignment.
+Block.sameAs | Проверяет идентичность выдачи по владельцу, месту и поколению. Для проверки актуальности вызовите `isLive`. | Compares allocator, slot and generation identity. Use `isLive` to check current validity.
+FixedAllocator.open | Забирает разрешение и создаёт область фиксированной ёмкости с заранее подготовленной таблицей блоков. | Consumes a capability and opens a fixed-size byte region with a preallocated block table.
+FixedAllocator.allocate | Выравнивает следующую позицию, выделяет блок и продвигает курсор. Исчерпание байтов и мест в таблице различается по типу ошибки. | Aligns the cursor and reserves the next block. Byte exhaustion and block table exhaustion produce distinct errors.
+FixedAllocator.release | Делает дескриптор недействительным и возвращает место в таблице. Курсор байтов при этом остаётся на месте. | Retires the block handle and reclaims its table slot. The byte cursor stays in place.
+FixedAllocator.isLive | Проверяет, принадлежит ли блок этому экземпляру и действительно ли ещё его поколение. | Tests whether this instance issued the block and its generation is still live.
+FixedAllocator.readByte | Читает байт по индексу внутри блока после проверки владельца, поколения и границ. | Reads a block-relative byte after validating owner, generation and bounds.
+FixedAllocator.writeByte | Записывает байт в действующий блок с проверкой индекса относительно его размера. | Writes a byte to a live block after checking the index against its size.
+FixedAllocator.capacity | Возвращает исходную ёмкость всей области в байтах. | Reads the total byte capacity of the allocator region.
+FixedAllocator.used | Суммирует размеры живых блоков без промежутков выравнивания. Разность с ёмкостью не показывает остаток у курсора. | Sums live block sizes excluding alignment gaps. Subtracting this from capacity does not give remaining cursor space.
+FixedAllocator.liveBlocks | Показывает число активных дескрипторов в таблице блоков. | Counts active entries in the block table.
+FixedAllocator.blocksExhausted | Проверяет исчерпание мест для дескрипторов независимо от оставшегося объёма байтов. | Tests for slot exhaustion independently of remaining bytes.
+FixedAllocator.isEmpty | Проверяет отсутствие живых блоков. Даже пустой аллокатор может исчерпать диапазон байтов. | Checks for zero live blocks. An empty allocator may have exhausted its byte region.
+allocate Allocator.allocate | Запрашивает у выбранной реализации `Allocator` блок нужного размера и выравнивания. | Requests a block of a chosen size and alignment from an `Allocator` implementation.
+release Allocator.release | Передаёт блок выдавшему его аллокатору и возвращает результат освобождения. | Hands a block to its issuing allocator and returns the release outcome.
+
+[std/mem/arena]
+ArenaBlock.offset | Даёт начальное смещение блока в области арены в байтах. | Reads the block’s starting byte offset in the arena.
+ArenaBlock.size | Возвращает число байтов, выделенных под блок арены. | Returns the byte count allocated for the arena block.
+ArenaBlock.align | Читает требуемое выравнивание блока арены. | Reads the arena block’s required alignment.
+ArenaBlock.isAlignedTo | Проверяет кратность смещения заданной границе выравнивания. | Checks whether the offset lies on the specified alignment boundary.
+ArenaBlock.sameAs | Сравнивает арену, смещение и эпоху. После сброса то же смещение описывает уже другой блок. | Compares arena, offset and epoch. The same offset after a reset identifies a different block.
+Arena.open | Создаёт ограниченную арену для последовательных выделений и группового сброса. | Creates a bounded arena for sequential allocation and bulk reset.
+Arena.allocate | Продвигает курсор с заданным выравниванием и выдаёт блок текущей эпохи. | Advances the aligned cursor and returns a block for the current epoch.
+Arena.readByte | Читает байт выданного блока с контролем эпохи и границ. | Reads a block byte with epoch and bounds checking.
+Arena.writeByte | Записывает байт в пределах активного блока текущей эпохи. | Writes a byte within a live block of the current epoch.
+Arena.checkpoint | Запоминает текущую позицию для последующего `reset`. | Records the current cursor position for a later `reset`.
+Arena.reset | Возвращает курсор к отметке и меняет эпоху. Все старые дескрипторы блоков становятся недействительными. | Rewinds to a checkpoint and changes the epoch, invalidating all previous block handles.
+Arena.scope | Открывает временную область с отметкой текущего курсора. Закройте её явно через `ArenaScope.close`. | Opens a temporary scope at the current cursor. Close it explicitly with `ArenaScope.close`.
+ArenaScope.close | Забирает дескриптор области и сбрасывает арену к её отметке. Повторное закрытие копии даёт ошибку. | Consumes the scope and resets the arena to its checkpoint. Closing a copy again fails.
+ArenaScope.isClosed | Проверяет, была ли эта область уже закрыта через один из дескрипторов. | Tests whether this scope was closed through one of its handles.
+Arena.cursor | Возвращает позицию следующего выделения до учёта выравнивания. | Reads the position of the next allocation before alignment.
+Arena.capacity | Возвращает полный размер байтовой области арены. | Returns the full byte capacity of the arena.
+Arena.epoch | Читает номер эпохи, по которому арена отвергает устаревшие блоки. | Reads the epoch used to reject stale blocks.
+Arena.allocations | Показывает накопленное число успешных выделений в арене. | Counts successful arena allocations over its lifetime.
+Arena.resets | Возвращает число выполненных сбросов курсора. | Returns the number of completed cursor resets.
+Arena.openScopes | Считает открытые временные области для контроля парных вызовов `close`. | Counts outstanding temporary scopes to check that each has a matching `close`.
+Arena.isClosed | Проверяет, остановлена ли работа арены. | Tests whether the arena has been closed.
+Arena.close | Забирает дескриптор арены и запрещает дальнейшие операции через связанные дескрипторы. | Consumes the arena handle and disables further operations through its aliases.
+
+[std/mem/pool]
+Handle.slot | Возвращает номер места, занятый объектом в пуле. После освобождения он может быть использован снова. | Reads the occupied slot index. It can be reused after release.
+Handle.generation | Читает поколение места, отличающее выдачи по одному индексу. | Returns the generation distinguishing leases on the same slot.
+Handle.sameAs | Сравнивает идентичность пула, индекс и поколение двух дескрипторов. | Tests pool identity, slot and generation for equality.
+Pool.make | Заранее выделяет таблицу объектов и свободных мест заданной ёмкости. | Preallocates an object table and free list at a fixed capacity.
+Pool.acquire | Переносит значение в свободное место и выдаёт дескриптор. Переполненный пул возвращает ошибку. | Moves a value into a free slot and returns a handle. A full pool yields an error.
+Pool.get | Копирует объект по актуальному дескриптору. Устаревший дескриптор даёт ошибку. | Copies an object by a live handle. Stale handles produce an error.
+Pool.with | Даёт функции ссылку на объект после проверки пула и поколения места. | Lends an object to a callback after validating pool and generation.
+Pool.withMut | Даёт функции изменяемый доступ к объекту в его месте пула. | Grants a callback mutable access to an object in its pool slot.
+Pool.replace | Заменяет объект по действующему дескриптору и возвращает прежнее значение. | Replaces an object through a live handle and returns its previous value.
+Pool.release | Извлекает объект, освобождает место и делает старое поколение дескрипторов недействительным. | Removes and returns the object, frees its slot and invalidates the old generation of handles.
+Pool.capacity | Читает общее число мест в пуле. | Reads the total slot count of the pool.
+Pool.live | Считает занятые объектами места пула. | Counts slots occupied by live objects.
+Pool.available | Возвращает число свободных мест для новых объектов. | Returns the count of free slots for new objects.
+Pool.isFull | Проверяет, остались ли места для `acquire`. Истина означает, что новых мест нет. | Tests whether every pool slot is occupied and `acquire` would fail.
+Pool.acquisitions | Возвращает накопленное число успешных выдач мест. | Counts successful acquisitions since pool creation.
+Pool.releases | Возвращает накопленное число успешных возвратов мест в пул. | Counts successful slot releases since pool creation.
+
+[std/mem/checked]
+Provenance.make | Задаёт метку происхождения для создаваемой области. Совпадение меток не объединяет разные области. | Defines a provenance label for a region. Equal labels do not merge distinct regions.
+Provenance.value | Возвращает числовую метку происхождения области. | Reads a region’s numeric provenance label.
+Provenance.same | Сопоставляет метки происхождения. Принадлежность конкретной области проверяйте через `accepts`. | Compares provenance labels. Check membership in a specific region with `accepts`.
+CheckedRegion.make | Создаёт ограниченную область байтов со своей идентичностью, поколением и переданной меткой происхождения. | Creates a bounded byte region with distinct identity, generation and a supplied provenance label.
+CheckedRegion.pointer | Проверяет смещение, выравнивание и доступность одного байта, затем выдаёт проверяемый дескриптор. | Validates offset, alignment and one byte of accessible storage before creating a checked handle.
+CheckedRegion.pointerOrNull | Пробует получить указатель, сводя любую ошибку диапазона или выравнивания к `null`. | Tries to create a pointer and maps any range or alignment error to `null`.
+CheckedRegion.slice | Выдаёт представление диапазона байтов после проверки начала, длины и выравнивания. | Creates a byte view after checking its starting offset, length and alignment.
+CheckedRegion.capacity | Читает число байтов в созданной области. | Reads the region size in bytes.
+CheckedRegion.generation | Показывает текущее поколение, которое должны иметь действительные представления области. | Reads the generation required for current views of the region.
+CheckedRegion.provenance CheckedPtr.provenance CheckedSlice.provenance | Возвращает метку происхождения, назначенную исходной области при создании. | Retrieves the provenance label assigned to the backing region at creation.
+CheckedRegion.invalidate | Увеличивает поколение области. Все ранее выданные указатели и срезы перестают допускать доступ к байтам. | Advances the region generation, revoking byte access through every previously issued pointer and slice.
+CheckedRegion.accepts | Проверяет происхождение, поколение и доступность байта указателя в данной области. | Checks pointer origin, generation and byte reachability in this region.
+CheckedRegion.acceptsSlice | Проверяет, что срез принадлежит текущей области и поколению и целиком помещается в границы. | Checks that a slice belongs to the current region and generation and fits within its bounds.
+CheckedPtr.offset CheckedSlice.offset | Возвращает начальное смещение относительно области в байтах. | Reads the starting byte offset within the region.
+CheckedPtr.align CheckedSlice.align | Читает выравнивание представления в байтах. Фактическую кратность смещения проверяйте через `isAlignedTo`. | Reads the view’s alignment in bytes. Check the actual offset against a requirement with `isAlignedTo`.
+CheckedPtr.isAlignedTo CheckedSlice.isAlignedTo | Проверяет, делится ли смещение на заданное положительное выравнивание без остатка. | Tests whether the offset is divisible by the requested positive alignment.
+CheckedPtr.isNull CheckedSlice.isNull | Возвращает `false` для созданного дескриптора. Отсутствие выражается nullable-типом, актуальность проверяется отдельно. | Returns `false` for a constructed handle. Absence uses a nullable type and validity requires a separate check.
+CheckedPtr.byte | Читает один байт в текущей позиции с повторной проверкой поколения. | Reads one byte at the pointer position after rechecking the generation.
+CheckedPtr.store | Записывает байт в текущую позицию, отклоняя устаревший указатель. | Writes one byte at the current position and rejects a stale pointer.
+CheckedPtr.slice | Расширяет активный указатель до представления заданной длины после проверки доступного диапазона. | Extends a live pointer into a view of a requested length after checking the range.
+CheckedPtr.same | Сравнивает область, смещение и поколение двух указателей. | Compares two pointers by region, offset and generation.
+CheckedSlice.length | Возвращает размер представления в байтах независимо от полной ёмкости области. | Reads the byte length of the view independently of the backing region’s capacity.
+CheckedSlice.at | Читает байт по индексу от начала среза с проверкой границ и поколения. | Reads a byte by a slice-relative index with bounds and generation checks.
+CheckedSlice.store | Записывает один байт по индексу в пределах действующего среза. | Stores one byte by index within a live slice.
+CheckedSlice.subslice | Создаёт вложенное представление без копирования по смещению и количеству байтов. Смещение может уменьшить гарантированное выравнивание. | Creates a nested view by relative offset and byte count without copying. An offset can reduce guaranteed alignment.
+CheckedSlice.fill | Заполняет весь действующий диапазон одинаковым байтом после проверки поколения. | Fills the live range with a single byte value after checking its generation.
+CheckedSlice.same | Сравнивает идентичность области, поколение, смещение и длину срезов без чтения байтов. | Compares region identity, generation, offset and length without reading the bytes.
+
+[std/mem/pin]
+Pin.make | Помещает значение в разделяемое хранилище с выбранной политикой снятия фиксации. Перемещение дескриптора оставляет данные на месте. | Places the payload in shared storage with an explicit unpin policy. Moving the handle leaves its payload in place.
+Pin.policy | Возвращает правило, определяющее возможность снятия фиксации. | Reads the policy controlling whether unpinning is allowed.
+Pin.aliases | Считает явно зарегистрированные через `alias` дескрипторы с учётом исходного. Обычное копирование счётчик не увеличивает. | Counts the initial handle and aliases registered through `alias`. Plain copies do not increment this counter.
+Pin.read | Передаёт функции ссылку на закреплённое значение для чтения на время вызова. | Lends the pinned payload to a callback for a scoped read.
+Pin.write | Даёт функции временный изменяемый доступ к закреплённым данным. | Gives a callback temporary mutable access to the pinned data.
+Pin.alias | Создаёт ещё один дескриптор того же объекта с явным учётом в политике фиксации. | Creates a second handle to the payload and registers it with the pin guard.
+Pin.unpin | Забирает дескриптор и возвращает `Shared<T>` только при `AllowUnpin` и единственном зарегистрированном дескрипторе. | Consumes the handle and returns `Shared<T>` only under `AllowUnpin` with one tracked handle.
+Pin.samePin | Проверяет, относятся ли оба дескриптора к одному закреплённому объекту. | Checks whether two handles identify the same pinned payload.
+
+[std/mem/atomic]
+atomicLoadOrderFromCode | Проверяет числовой код порядка чтения. Допускаются 0 для `Relaxed`, 1 для `Acquire` и 2 для `SeqCst`. | Decodes a load order. Valid codes are 0 for `Relaxed`, 1 for `Acquire` and 2 for `SeqCst`.
+atomicStoreOrderFromCode | Проверяет код порядка записи. Значения 0, 1 и 2 соответствуют `Relaxed`, `Release` и `SeqCst`. | Decodes a store order. Codes 0, 1 and 2 select `Relaxed`, `Release` and `SeqCst`.
+atomicRmwOrderFromCode | Переводит код 0–4 в порядок чтения с модификацией. Неизвестный код даёт ошибку. | Decodes a 0–4 read-modify-write order and rejects unknown codes.
+atomicFenceOrderFromCode | Преобразует код порядка барьера в `Acquire`, `Release`, `AcqRel` или `SeqCst`. | Decodes a fence order into `Acquire`, `Release`, `AcqRel` or `SeqCst`.
+atomicCompareExchangeOrdersValid | Проверяет совместимость порядков успешного и неудачного сравнения до вызова `compareExchange`. | Checks compatibility of success and failure memory orders before `compareExchange`.
+atomicScalarKind | Запрашивает у компилятора категорию типа для выбора атомарных операций. | Asks the compiler for the scalar category used to select atomic operations.
+atomicScalarWidth | Вычисляет ширину атомарного представления типа в байтах. | Gets the byte width of the type’s atomic representation.
+Atomic.tryMake | Проверяет скалярный тип и ширину и создаёт атомарную ячейку. Для неподдерживаемого типа возвращает ошибку. | Checks scalar kind and width before creating an atomic cell, returning an error for unsupported types.
+Atomic.make | Создаёт встроенную ячейку для `bool` или поддерживаемого целого. Ошибка конструкции вызывает панику. При копировании копируется сама ячейка. | Creates an inline cell for a Boolean or supported integer. Invalid construction panics. Copying the value copies the cell.
+Atomic.kind | Показывает, какой тип скаляра хранится в ячейке. | Reads the category of scalar held in this cell.
+Atomic.width | Возвращает число байтов атомарного значения в ячейке. | Reads the byte width of the atomic value in this cell.
+Atomic.supportsArithmetic | Проверяет допустимость `fetchAdd` и `fetchSub` для типа ячейки. | Checks whether the cell supports `fetchAdd` and `fetchSub`.
+Atomic.load | Атомарно читает значение с явно выбранным порядком чтения. | Reads the current value atomically with the selected load order.
+Atomic.store | Атомарно заменяет значение с заданным порядком записи. | Stores a replacement value atomically with the requested store order.
+Atomic.swap | Записывает новое значение и возвращает прежнее за одну атомарную операцию. | Atomically writes a new value and returns the previous one.
+Atomic.fetchAdd | Прибавляет к целочисленной ячейке и возвращает значение до операции. | Adds to an integer cell atomically and returns its prior value.
+Atomic.fetchSub | Вычитает из целочисленной ячейки и возвращает значение до операции. | Subtracts from an integer cell atomically and returns its prior value.
+Atomic.compareExchange | При совпадении заменяет значение и возвращает `Ok(old)`. При расхождении возвращает `Err(actual)`. Задайте допустимую пару порядков. | Replaces a matching value and returns `Ok(old)`, or reports `Err(actual)` on mismatch. Use a valid order pair.
+Atomic.update | Повторяет вычисление и условную запись до успеха, затем возвращает прежнее значение. Тело может запускаться многократно, избегайте побочных эффектов. | Retries computation and conditional replacement until successful and returns the old value. The callback may run repeatedly, so avoid side effects.
+fence | Устанавливает барьер памяти с выбранным порядком для согласования атомарных операций. | Issues a memory fence with the chosen ordering for coordinating atomic operations.

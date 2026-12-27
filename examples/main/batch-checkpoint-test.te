@@ -1,0 +1,38 @@
+import { BatchConfig, newBatchCursor } from "std/ml/batch";
+import { SgdConfig, SgdState } from "std/ml/train";
+import {
+    LossScaleState,
+    decodeTrainingCheckpoint,
+    encodeTrainingCheckpoint,
+    scaledSgdStep
+} from "std/ml/workflow";
+import { expect } from "std/testing";
+
+test "resume at the next batch with the same optimizer" {
+    const batch = new BatchConfig {
+        datasetSize: 5,
+        batchSize: 2,
+        shuffle: false,
+        seed: 0,
+        epoch: 0,
+        dropLast: false
+    };
+    let cursor = newBatchCursor(&batch)?;
+    const first = cursor.next()?;
+    expect(first ?? []).toEqual([0, 1]);
+
+    const config = new SgdConfig { learningRate: 0.25, momentum: 0.5 };
+    const state = new SgdState { steps: 0, velocity: [] };
+    const scale = new LossScaleState { scale: 8.0, successfulSteps: 0, growthInterval: 2 };
+    const step = scaledSgdStep([3.0], [16.0], &config, &state, &scale)?;
+    expect(step.applied).toBe(true);
+
+    const saved = encodeTrainingCheckpoint(
+        &step.weights, &config, &step.state, &cursor, &step.lossScale
+    )?;
+    let restored = decodeTrainingCheckpoint(&saved, &batch)?;
+    expect(restored.optimizer.weights[0]).toBe(f32(2.5));
+    expect(restored.optimizer.state.steps).toBe(1);
+    expect(restored.cursor.next()? ?? []).toEqual([2, 3]);
+    expect(restored.cursor.next()? ?? []).toEqual([4]);
+}

@@ -1,0 +1,14 @@
+import { expect } from "std/testing";
+import { CpuFeature, CpuFeatures, cpuFeatures, parseCpuFeature } from "std/hardware";
+
+test "choose a portable path when vector instructions are unavailable" {
+    const feature = match parseCpuFeature("AVX2") {
+        Ok(value) => value,
+        Err(_) => panic("unknown feature")
+    };
+
+    const baseline = CpuFeatures.none();
+    expect(baseline.supports(feature)).toBeFalse();
+    const host = cpuFeatures();
+    expect(host.supports(feature)).toBe(host.supports(CpuFeature.Avx2));
+}

@@ -1,0 +1,27 @@
+
+[std/cache]
+defaultCachePolicy | Создаёт исходные настройки вытеснения и лимитов для числа записей, их веса и одновременных загрузок. | Supplies initial eviction settings and limits for entries, weight and concurrent loads.
+Cache.make | Создаёт независимый кэш с политикой LRU и временем жизни. Функция взвешивания определяет расход бюджета каждой записью. | Creates an independent LRU cache with expiry. The supplied weigher determines how much of the budget each entry consumes.
+Cache.policy | Показывает действующие ограничения экземпляра, например для настройки индикатора заполнения. | Reports the instance's configured limits, useful for a capacity indicator.
+Cache.isClosed | Проверяет, был ли кэш окончательно закрыт для чтения, записи и загрузки. | Checks whether the cache has been shut down for reads, writes and loads.
+Cache.get | Возвращает копию живого значения, учитывает попадание и при `touchOnGet` обновляет порядок использования. В момент истечения возвращает `null`. | Copies a live value, records the hit and updates recency if `touchOnGet` is enabled. The exact expiry instant is a miss.
+Cache.peek | Читает копию значения без обновления давности использования и счётчика попаданий. Просроченная запись удаляется. | Copies a value without touching recency or counting a hit. Expired entries are removed.
+Cache.contains | Проверяет наличие живой записи на момент `nowMs` без обновления LRU и статистики попаданий. | Tests for a live key at `nowMs` without changing LRU order or hit statistics.
+Cache.put | Вставляет или заменяет значение, учитывая вес, время жизни и ограничения вместимости. | Inserts or replaces a value under the weight, lifetime and capacity policy.
+Cache.putWithTtl | Задаёт срок жизни одной записи в миллисекундах. Ноль отключает истечение, `-1` выбирает срок из политики. | Sets this entry's lifetime in milliseconds. Zero disables expiry and `-1` selects the policy default.
+Cache.remove | Удаляет значение по ключу и сообщает, была ли запись в кэше. | Removes the value for a key and reports whether an entry was present.
+Cache.clear | Возвращает число удалённых записей. Текущие загрузки продолжаются и могут снова наполнить кэш. | Returns the number of entries removed. Outstanding loads can still repopulate the cache.
+Cache.purgeExpired | Удаляет все записи с истёкшим на `nowMs` сроком и возвращает их количество. | Removes all entries that have expired by `nowMs` and returns the number removed.
+Cache.size | Считает хранимые записи. Если важно учесть истечение времени, сначала вызовите `purgeExpired`. | Counts stored entries. Call `purgeExpired` first when the count must reflect a particular time.
+Cache.bytes | Суммирует вес записей по функции взвешивания. Точность оценки памяти зависит от неё. | Reports the total weight according to the supplied weigher. Memory estimates depend on that function.
+Cache.activeLoads | Считает ключи, для которых сейчас выполняется загрузка. Несколько ожидающих могут делить один ключ. | Counts keys being loaded. Several waiters can share a single active key.
+Cache.stats | Снимает счётчики обращений, вытеснений и загрузок для оценки пользы кэша. | Takes a snapshot of access, eviction and load counters to assess cache effectiveness.
+Cache.getOrLoad | При промахе запускает одну загрузку на ключ. Параллельные запросы делят результат, ошибка загрузки в кэш не попадает. | Starts one load per missing key. Concurrent requests share the result and failed loads are left uncached.
+Cache.getOrLoadWithSignal | Позволяет отменить ожидание одного клиента. Общая загрузка продолжается, пока остаются другие клиенты. | Allows a single waiter to cancel. A shared load continues while other waiters remain.
+Cache.close | Очищает кэш и отменяет текущие загрузки. `true` означает, что была хотя бы одна загрузка для отмены. | Closes the cache, clears entries and cancels active loads. Returns `true` if there was a load to cancel.
+[std/cache/decoded]
+DecodedCache.make | Создаёт кэш результатов разбора с лимитами на число записей и длину исходного текста в единицах UTF-16. | Creates a cache of parsed values bounded by entry count and original UTF-16 source length.
+DecodedCache.get | Ищет готовый результат по идентификатору приложения и возвращает копию либо `null`. | Looks up a parsed result by application ID, returning a copy or `null`.
+DecodedCache.remove | Сбрасывает один разобранный документ по идентификатору при его удалении. | Invalidates a single parsed document by ID when the document is removed.
+DecodedCache.clear | Освобождает все сохранённые результаты разбора и сообщает их число. | Discards all cached parse results and reports the number removed.
+DecodedCache.remember | Сопоставляет результат с исходной строкой. `false` означает неизменный источник, слишком большая замена удаляет старое значение. | Associates a result with its source. `false` means unchanged source. An oversized replacement invalidates the old value.

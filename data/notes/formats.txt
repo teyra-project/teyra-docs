@@ -1,0 +1,72 @@
+
+[std/encoding]
+encodeBase64 | Кодирует массив байтов стандартным алфавитом Base64 с заполнением `=` до полной группы. | Encodes bytes with the standard Base64 alphabet and pads the final group with `=`.
+decodeBase64 | Восстанавливает байты, проверяя алфавит, длину и завершающее заполнение Base64. | Recovers bytes while checking the Base64 alphabet, length and final padding.
+encodeBase64Url | Кодирует байты для адресной строки через `-` и `_` без конечных знаков `=`. | Encodes bytes with the URL-safe alphabet using `-` and `_` without trailing `=`.
+decodeBase64Url | Декодирует представление Base64url и сообщает о неверных символах или остаточных битах. | Decodes Base64url and reports invalid characters or trailing bits.
+encodeHex | Переводит каждый байт в пару шестнадцатеричных цифр для печати или обмена. | Renders each byte as a pair of hexadecimal digits for display or interchange.
+decodeHex | Разбирает пары шестнадцатеричных цифр в байты. Нечётная длина даёт ошибку. | Converts pairs of hexadecimal digits into bytes and rejects odd lengths.
+
+[std/id]
+parseUuid | Разбирает UUID с дефисами, принимая шестнадцатеричные буквы обоих регистров. | Parses a hyphenated UUID accepting upper- and lowercase hexadecimal digits.
+uuidFromBytes | Собирает UUID из 16 байтов с сохранением всех битов, включая версию и вариант. | Builds a UUID from 16 bytes, preserving all bits including version and variant.
+Uuid.bytes Ulid.bytes | Возвращает независимую копию 16 байтов идентификатора для двоичной записи. | Returns a copy of the identifier’s 16 bytes for binary storage.
+Uuid.text | Записывает UUID строчными шестнадцатеричными цифрами с дефисами. | Formats a UUID in lowercase hyphenated hexadecimal.
+Uuid.version | Читает номер версии, закодированный в UUID. | Extracts the version encoded in the UUID.
+Uuid.variant | Определяет семейство формата по битам варианта UUID. | Identifies the layout family from the UUID variant bits.
+Uuid.isV7 | Проверяет одновременно номер версии 7 и ожидаемый вариант UUID. | Checks both version 7 and the expected UUID variant.
+Uuid.timestampMillis | Извлекает миллисекунды Unix из UUIDv7. Для других вариантов возвращает ошибку. | Extracts Unix milliseconds from a UUIDv7 and rejects other layouts.
+uuidv7 | Создаёт UUID версии 7 из системных миллисекунд и случайных данных платформы. | Generates a version 7 UUID from platform time and random bytes.
+uuidv7At | Собирает воспроизводимый UUIDv7 из заданных миллисекунд и как минимум десяти входных байтов. Удобно для тестов. | Builds a repeatable UUIDv7 from given milliseconds and at least ten bytes, useful for tests.
+ulidAt | Создаёт ULID из временной метки в миллисекундах и ровно десяти байтов случайной части. | Constructs a ULID from a millisecond timestamp and exactly ten bytes for its random field.
+Ulid.text | Печатает ULID в виде 26 прописных символов алфавита Crockford Base32. | Formats a ULID as 26 uppercase Crockford Base32 characters.
+Ulid.millis | Возвращает встроенную в ULID 48-битную метку Unix в миллисекундах. | Reads the 48-bit Unix millisecond timestamp stored in a ULID.
+Ulid.random | Копирует десять байтов случайной части ULID отдельно от времени. | Copies the ten bytes of the ULID’s random field separately from its timestamp.
+parseUlid | Проверяет длину и алфавит ULID. Неоднозначные буквы `I`, `L`, `O` и `U` отклоняются. | Validates ULID length and alphabet, rejecting `I`, `L`, `O` and `U`.
+ulid | Создаёт ULID по системному времени и случайным байтам платформы. | Generates a ULID from the host clock and platform randomness.
+UlidGenerator.make | Создаёт генератор для серии монотонных ULID. Переиспользуйте его для одного источника событий. | Creates a monotonic ULID generator. Reuse one instance per event producer.
+UlidGenerator.nextAt | Выдаёт очередной ULID для переданного времени. При повторе или шаге часов назад использует последнюю метку и увеличивает хвост. | Generates a ULID for a supplied time. A repeated or backward clock retains the last timestamp and advances the suffix.
+UlidGenerator.next | Создаёт следующий монотонный ULID по системным часам и сообщает об исчерпании случайной части. | Generates a monotonic ULID from the host clock and reports random-field exhaustion.
+randomId | Создаёт случайный идентификатор заданной допустимой длины из букв, цифр, дефиса и подчёркивания. | Generates a bounded random ID from letters, digits, hyphen and underscore.
+
+[std/semver]
+parseVersion | Разбирает номер версии, метки предварительного выпуска и метаданные сборки с проверкой синтаксиса. | Validates and parses a version number, prerelease identifiers and build metadata.
+formatVersion | Собирает строку семантической версии из её разобранных компонентов. | Formats the parsed components as a semantic version string.
+compareVersions | Упорядочивает версии по числам и предварительным меткам, игнорируя метаданные сборки. | Orders versions by numbers and prerelease identifiers while ignoring build metadata.
+samePrecedence | Проверяет равенство приоритетов версий даже при разных метаданных сборки. | Tests equal version precedence even when build metadata differs.
+parseRange | Разбирает ограничения версий для повторной проверки нескольких кандидатов. | Parses a version constraint for reuse across multiple candidates.
+matchesRange | Проверяет уже разобранную версию по подготовленному диапазону и правилам предварительных выпусков. | Checks a parsed version against a prepared range including prerelease rules.
+satisfies | Проверяет разобранную версию по строке диапазона и отдельно сообщает о неверном синтаксисе условий. | Tests a parsed version against a textual range and reports range syntax errors separately.
+maxSatisfying | Выбирает наибольшую подходящую версию или возвращает `null`, если кандидатов нет. | Selects the highest matching version or returns `null` when no candidate qualifies.
+maxSatisfyingText | Разбирает текстовые кандидаты и находит старшую версию, удовлетворяющую ограничению. | Parses textual candidates and selects the highest version satisfying the constraint.
+
+[std/mime]
+mimeType | Определяет тип содержимого по расширению. Для неизвестного расширения использует `application/octet-stream`. | Looks up a media type by extension, falling back to `application/octet-stream`.
+mimeTypeForPath | Извлекает расширение из пути и возвращает тип содержимого без чтения файла. | Infers a media type from the path extension without reading the file.
+contentType | Готовит значение заголовка `Content-Type` по расширению, добавляя кодировку UTF-8 к текстовым форматам. | Builds a `Content-Type` value from an extension and adds UTF-8 for text formats.
+contentTypeForPath | Определяет по пути значение `Content-Type` с кодировкой для известных текстовых форматов. | Infers `Content-Type` from the path, including a charset for known text formats.
+
+[std/diff]
+splitLines | Разбивает текст на строки с сохранением конечных переводов строк. Пустой текст даёт пустой массив. | Splits text into lines preserving trailing line breaks. Empty text yields an empty array.
+joinLines | Соединяет фрагменты `splitLines` без добавления собственных разделителей. | Joins `splitLines` tokens without inserting extra separators.
+wordTokens | Делит текст на фрагменты для сравнения по словам с сохранением разделителей. | Tokenizes text for word-level comparison while retaining separators.
+diffLines | Выделяет вставленные, удалённые и совпавшие строки двух текстов. | Identifies inserted, removed and matching lines across two texts.
+diffWords | Сопоставляет фрагменты слов, чтобы показать изменения внутри строки. | Compares word tokens to reveal edits within a line.
+unifiedDiff | Создаёт текстовый патч с именами файлов и указанным числом строк контекста. | Creates a unified text patch with file labels and a chosen number of context lines.
+parseUnifiedPatch | Проверяет и разбирает текст патча в структуру с блоками изменений. | Validates and parses unified patch text into structured hunks.
+applyParsedPatch | Проверяет блоки разобранного патча на исходном тексте и возвращает изменённую строку. | Checks parsed hunks against the original text and returns the updated string.
+applyUnifiedPatch | Разбирает патч и применяет его к переданному тексту в памяти. Файлы на диске остаются без изменений. | Parses and applies a unified patch to in-memory text. Disk files are unchanged.
+
+[std/html/entities]
+defaultLimits | Возвращает стандартные ограничения размера при обработке символьных ссылок HTML. | Supplies default size limits for HTML character reference processing.
+decode | Заменяет распознанные именованные и числовые ссылки HTML соответствующими символами. | Resolves supported named and numeric HTML character references.
+decodeWithLimits | Декодирует символьные ссылки с явными ограничениями объёма входа и результата. | Decodes character references under explicit input and output limits.
+encode | Экранирует специальные символы для указанного контекста HTML. | Escapes special characters for the specified HTML context.
+encodeWithLimits | Экранирует содержимое в выбранном контексте с проверкой заданных пределов размера. | Escapes text for a chosen context under custom size bounds.
+
+[std/html/sanitize]
+defaultSanitizeOptions | Возвращает базовые правила разбора и разрешённого содержимого фрагмента HTML. | Returns the default parsing and allowlist settings for HTML fragments.
+sanitizeWithOptions | Разбирает фрагмент по заданным правилам и собирает сбалансированную разметку из разрешённых элементов. | Parses a fragment under supplied rules and rebuilds balanced markup from allowed elements.
+sanitize | Обрабатывает фрагмент стандартной политикой, отбрасывая запрещённые элементы и атрибуты. | Filters an HTML fragment under the default element and attribute policy.
+escapeHtmlText | Экранирует строку для отображения как текста между тегами HTML. | Escapes a string for display as text between HTML tags.
+escapeHtmlAttribute | Экранирует символы значения в кавычках для атрибута HTML. URL проверяйте отдельно. | Escapes characters for a quoted HTML attribute value. Validate URLs separately.

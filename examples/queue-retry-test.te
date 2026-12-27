@@ -1,0 +1,37 @@
+import {
+    MessageQueue, MessagingError, QueueLease, QueueMessage, QueuePolicy,
+    defaultQueueLimits, openQueue,
+} from "std/messaging/queue";
+import { expect } from "std/testing";
+
+fn must<T>(result: Result<T, MessagingError>): T => match result {
+    Ok(value) => value,
+    Err(error) => panic(error.rule),
+};
+
+fn claim(queue: &MessageQueue, now: i64): QueueLease =>
+    match must(queue.claim(now)) {
+        item: QueueLease => item,
+        null => panic("expected a message"),
+    };
+
+test "replace an expired lease and acknowledge the current attempt" {
+    const policy = new QueuePolicy { maxAttempts: 2, visibilityTimeoutNanos: 10 };
+    const queue = must(openQueue(defaultQueueLimits(), &policy));
+    defer { queue.close(); }
+    const job = new QueueMessage { id: "preview-24", key: "media", body: [u8(24)] };
+    must(queue.publish(&job, i64(0)));
+
+    const first = claim(&queue, i64(0));
+    expect(first.isExpired(i64(9))).toBeFalse();
+    const second = claim(&queue, i64(10));
+    expect(second.token != first.token).toBeTrue();
+    expect(second.message.attempt).toBe(2);
+
+    match queue.ack(&first, i64(11)) {
+        Err(error) => expect(error.rule).toBe("queue.lease.mismatch"),
+        Ok(_) => panic("stale lease accepted"),
+    }
+    must(queue.ack(&second, i64(11)));
+    expect(queue.stats().depth).toBe(0);
+}

@@ -1,0 +1,165 @@
+
+[std/time]
+sleep | Возвращает `Future` таймера в миллисекундах. Используйте `await` для паузы в задаче. | Returns a millisecond timer future. Await it to pause the task.
+monotonicNanos | Считывает монотонные часы в наносекундах. Разность двух показаний подходит для замера длительности операции. | Reads a monotonic nanosecond clock. Subtract readings to time an operation.
+unixMillis | Возвращает системное время в миллисекундах от эпохи Unix для отметок событий. | Reads wall time in milliseconds since the Unix epoch for event timestamps.
+Duration.zero | Создаёт нулевой интервал, например для начального значения суммы. | Creates a zero interval for uses such as initializing an accumulator.
+Duration.fromSeconds | Строит интервал из целого числа секунд, включая отрицательные значения. | Constructs an interval from a signed whole number of seconds.
+Duration.fromMilliseconds | Преобразует миллисекунды таймера в нормализованную длительность. | Converts timer milliseconds into a normalized duration.
+Duration.fromNanoseconds | Разбивает общее число наносекунд на секунды и остаток с проверкой диапазона. | Splits a nanosecond total into seconds and a remainder with range checking.
+Duration.fromParts | Складывает секундную и наносекундную части, перенося избыток или отрицательный остаток в секунды. | Combines seconds and nanoseconds, carrying overflow or a negative remainder into the seconds field.
+Duration.between | Возвращает знаковый интервал `end − start` между моментами. | Computes the signed interval `end − start` between instants.
+Duration.seconds | Читает секундную часть с округлением вниз. Для −0,5 с она равна −1. | Reads the floor-normalized seconds field. For −0.5 s it is −1.
+Duration.nanoseconds | Возвращает неотрицательный остаток внутри секунды. Для −0,5 с это 500 000 000. | Reads the nonnegative subsecond remainder. For −0.5 s it is 500,000,000.
+Duration.totalNanoseconds | Даёт полную длительность одним знаковым числом наносекунд для точного расчёта. | Returns the full interval as a signed nanosecond count for exact arithmetic.
+Duration.isZero | Проверяет, что обе части интервала нулевые. | Checks that both parts of the interval are zero.
+Duration.isNegative | Определяет, указывает ли интервал в прошлое. | Checks whether the interval points backward in time.
+Duration.add | Складывает интервалы с проверкой переполнения секундной части. | Adds two intervals and checks for seconds overflow.
+Duration.subtract | Вычитает другой интервал, сохраняя знак и наносекундную точность. | Subtracts another interval with signed nanosecond precision.
+Duration.negated | Меняет направление интервала и сообщает о выходе за представимый диапазон. | Reverses an interval and reports an out-of-range result.
+Duration.abs | Возвращает модуль интервала с проверкой представимости. | Computes a nonnegative magnitude with range checking.
+Duration.round | Округляет интервал до выбранной единицы по указанному правилу. | Rounds an interval to a chosen unit using the supplied rounding mode.
+Duration.compare | Упорядочивает знаковые интервалы по длительности. Равные дают ноль. | Orders signed durations by length. Equal values compare as zero.
+Duration.equals | Проверяет точное равенство интервалов вплоть до наносекунды. | Tests equality of the intervals down to the nanosecond.
+Duration.toString | Записывает интервал в форме `PT1H30M` с учётом знака и долей секунды. | Writes an interval in the form `PT1H30M` with sign and fractional seconds as needed.
+Instant.fromEpochSeconds | Преобразует метку Unix в секундах в проверенный момент времени. | Converts a Unix timestamp in seconds to a range-checked instant.
+Instant.fromEpochMilliseconds | Создаёт момент из миллисекунд Unix, например из результата `unixMillis()`. | Builds an instant from Unix milliseconds such as a `unixMillis()` reading.
+Instant.fromEpochNanoseconds | Создаёт момент по знаковому числу наносекунд с начала эпохи Unix. | Builds an instant from a signed nanosecond count relative to the Unix epoch.
+Instant.epochSeconds | Даёт секунды Unix с округлением вниз, включая время до начала эпохи. | Returns Unix seconds rounded down, including before the epoch.
+Instant.epochMilliseconds | Возвращает метку Unix в миллисекундах, отбрасывая более мелкую часть секунды. | Returns Unix milliseconds with sub-millisecond precision discarded.
+Instant.epochNanoseconds | Даёт точное число наносекунд относительно начала эпохи Unix. | Returns the exact nanosecond offset from the Unix epoch.
+Instant.nanosecond PlainTime.nanosecond | Выделяет наносекундную долю текущей секунды. | Extracts the nanosecond fraction of the current second.
+Instant.add | Сдвигает момент на знаковую длительность и проверяет границы шкалы. | Moves the instant by a signed duration and checks timeline bounds.
+Instant.subtract | Вычитает интервал из момента, например для вычисления начала окна. | Subtracts an interval from the instant, for example to find a window’s start.
+Instant.until | Считает длительность от текущего момента до другого, то есть `other − self`. | Computes the duration from this instant to another, `other − self`.
+Instant.since | Считает длительность, прошедшую с другого момента, то есть `self − other`. | Computes time elapsed since the other instant, `self − other`.
+Instant.round | Округляет метку относительно эпохи до указанной единицы времени. | Rounds the epoch-relative timestamp to the requested unit.
+Instant.compare ZonedDateTime.compare | Сравнивает положение двух моментов на временной шкале независимо от локального отображения. | Orders two instants on the timeline independently of their local representations.
+Instant.equals | Проверяет, обозначают ли две метки один момент до наносекунды. | Checks whether two timestamps denote exactly the same instant.
+Instant.toString | Форматирует момент в UTC с датой, временем и суффиксом `Z`. | Formats an instant as a UTC date and time ending in `Z`.
+Instant.parse | Разбирает дату и время с `Z` или явным смещением от UTC и вычисляет соответствующий момент. | Parses a date and time with `Z` or an explicit UTC offset and derives the instant.
+Instant.toZonedDateTime ZonedDateTime.fromInstant | Находит местную дату, время и действующее смещение для заданного момента и часового пояса. | Projects an instant into a zone to get its local date, time and applicable offset.
+PlainDate.make | Проверяет календарную дату, включая длину месяца и високосные годы. | Validates a calendar date including month lengths and leap years.
+PlainDate.fromEpochDays | Восстанавливает дату из числа дней относительно 1 января 1970 года. | Reconstructs a calendar date from a day count relative to 1 January 1970.
+PlainDate.fromISO | Разбирает календарную дату вида `2026-03-14` без времени и часового пояса. | Parses a calendar date such as `2026-03-14` without a time or zone.
+PlainDate.toEpochDays | Даёт знаковое число календарных дней с 1 января 1970 года. | Counts signed calendar days since 1 January 1970.
+PlainDate.year | Возвращает календарный год выбранной даты. | Extracts the calendar year of the date.
+PlainDate.month | Возвращает номер месяца от 1 до 12. | Returns the one-based month number from 1 to 12.
+PlainDate.day | Возвращает номер дня внутри месяца, начиная с 1. | Returns the one-based day of the month.
+PlainDate.dayOfWeek | Нумерует дни недели от понедельника (1) до воскресенья (7). | Numbers weekdays from Monday (1) through Sunday (7).
+PlainDate.dayOfYear | Возвращает порядковый день года с учётом 29 февраля. | Reads the ordinal day of the year accounting for February 29.
+PlainDate.daysInMonth | Вычисляет число дней в месяце этой даты. | Computes the number of days in the date’s month.
+PlainDate.isLeapYear | Проверяет, входит ли в этот год 29 февраля. | Tests whether this year includes February 29.
+PlainDate.addDays | Сдвигает дату на целое число календарных дней в любую сторону. | Moves a date by a signed number of calendar days.
+PlainDate.addMonths | Сдвигает дату по месяцам. Если нужного дня нет, выбирает последний день целевого месяца. | Shifts by calendar months and clamps a missing day to the last day of the destination month.
+PlainDate.addYears | Сдвигает дату на заданное число лет с коррекцией 29 февраля. | Shifts by calendar years with adjustment for February 29.
+PlainDate.until | Возвращает знаковое число дней от текущей даты до другой. | Returns the signed count of days from this date to the other.
+PlainDate.compare | Упорядочивает календарные даты по дню без пересчёта часовых поясов. | Orders dates by calendar day without a time-zone conversion.
+PlainDate.equals | Проверяет совпадение года, месяца и дня. | Tests whether year, month and day all match.
+PlainDate.toISO PlainDate.toString | Записывает дату в календарном формате ISO, например `2026-03-14`. | Writes a calendar date in ISO form such as `2026-03-14`.
+PlainDate.atTime | Объединяет дату и время суток в местное значение без часового пояса. | Combines a date and clock time into a local date-time without a zone.
+PlainTime.make | Проверяет часы, минуты, секунды и наносекунды перед созданием времени суток. | Validates hour, minute, second and nanosecond before creating a clock time.
+PlainTime.fromNanosecondOfDay | Восстанавливает время суток из смещения в наносекундах от полуночи. | Converts a nanosecond offset from midnight to a time of day.
+PlainTime.midnight | Создаёт время начала суток `00:00:00`. | Creates the start-of-day time `00:00:00`.
+PlainTime.fromISO | Разбирает локальное время с необязательной долей секунды. | Parses a local clock time with an optional fractional second.
+PlainTime.hour | Возвращает час в 24-часовом формате. | Extracts the hour on a 24-hour clock.
+PlainTime.minute | Возвращает минуту внутри часа. | Extracts the minute within the hour.
+PlainTime.second | Возвращает целую секунду внутри минуты. | Extracts the whole second within the minute.
+PlainTime.nanosecondOfDay | Вычисляет полное число наносекунд от начала суток для сравнения и арифметики. | Counts nanoseconds since midnight for ordering and arithmetic.
+PlainTime.add | Сдвигает время по кругу суток. При переходе через полночь дата не сохраняется. | Adds a duration modulo one day. A midnight crossing carries no date information.
+PlainTime.compare | Упорядочивает значения по времени, прошедшему с полуночи. | Orders clock times by elapsed time since midnight.
+PlainTime.equals | Проверяет совпадение времени суток с наносекундной точностью. | Checks whether two clock readings match to the nanosecond.
+PlainTime.toISO PlainTime.toString | Выводит время суток в формате ISO с долями секунды при необходимости. | Writes an ISO clock time with fractional seconds when needed.
+LocalDateTime.date | Выделяет календарную дату из местных даты и времени. | Extracts the calendar date from a local date-time.
+LocalDateTime.time | Выделяет показание часов из местных даты и времени. | Extracts the clock reading from a local date-time.
+LocalDateTime.toISO LocalDateTime.toString | Записывает дату и время через `T`, без смещения и идентификатора зоны. | Writes a date and time separated by `T` with no offset or zone ID.
+
+[std/time]
+TimeZone.utc | Создаёт зону UTC с нулевым смещением для преобразований без сезонных переходов. | Creates a UTC zone with zero offset and no seasonal clock changes.
+TimeZone.fixedOffset | Создаёт пояс с неизменным смещением в секундах от UTC. | Creates a time zone with a constant offset from UTC in seconds.
+TimeZone.id ZonedDateTime.zoneId | Возвращает идентификатор часового пояса для хранения или сравнения настроек. | Obtains the time-zone ID for storing or comparing preferences.
+TimeZone.isFixed | Проверяет, остаётся ли смещение зоны постоянным. | Checks whether the time zone uses a constant offset.
+TimeZone.transitionCount | Считает переходы, явно записанные в таблице правил пояса. | Counts transitions explicitly recorded in the zone table.
+TimeZone.offsetAt | Вычисляет смещение от UTC в секундах с учётом правил зоны в указанный момент. | Resolves the UTC offset in seconds under the rules active at the given instant.
+TimeZone.fromTzif | Создаёт именованный пояс из байтов TZif для работы с поставляемой приложением базой времени. | Builds a named zone from TZif bytes for an application-supplied time-zone database.
+TimeZone.load | Загружает пояс по идентификатору и возвращает ошибку, если правила недоступны. | Looks up a time zone by ID and reports when its rules are unavailable.
+ZonedDateTime.fromLocal | Превращает местные дату и время в момент. Политика `disambiguation` задаёт поведение при пропущенном или повторённом часе. | Resolves wall time in a zone. The `disambiguation` policy governs skipped and repeated times.
+ZonedDateTime.instant | Извлекает абсолютный момент для хранения и сравнения между часовыми поясами. | Extracts the absolute instant for storage and cross-zone comparisons.
+ZonedDateTime.timeZone | Возвращает пояс вместе с правилами преобразования других моментов. | Returns the zone with its rules for converting other instants.
+ZonedDateTime.offsetSeconds | Читает действующее в этот момент смещение от UTC в секундах. | Reads the UTC offset in effect at this instant in seconds.
+ZonedDateTime.localDateTime | Проецирует момент на местные календарную дату и время без привязки результата к поясу. | Projects the instant into a local date-time without a zone on the result.
+ZonedDateTime.localDate | Выбирает календарную дату в текущем часовом поясе. | Extracts the calendar date in the selected time zone.
+ZonedDateTime.localTime | Показывает время на часах в текущем часовом поясе. | Extracts the clock time in the selected time zone.
+ZonedDateTime.add | Прибавляет реальную длительность к моменту и пересчитывает местное время с новым смещением. | Adds elapsed time to the instant and recomputes the local clock reading with the applicable offset.
+ZonedDateTime.subtract | Вычитает длительность на временной шкале и заново применяет правила пояса. | Subtracts elapsed time on the timeline and reapplies zone rules.
+ZonedDateTime.withZone | Показывает тот же момент в другом поясе. Местные дата и время могут измениться. | Shows the same instant in another zone. The local date and clock reading can change.
+ZonedDateTime.equals | Требует совпадения и момента, и идентификатора часового пояса. | Tests equality of both the instant and the time-zone identifier.
+ZonedDateTime.toString | Выводит местное время со смещением и идентификатором зоны в квадратных скобках. | Writes local time with its offset and a bracketed zone ID.
+ZonedDateTime.now | Получает текущий момент системных часов в переданном поясе. | Reads the current wall-clock instant in the supplied zone.
+
+[std/time/format]
+defaultLimits | Возвращает стандартные ограничения на размер входа, шаблона и результата форматирования. | Supplies default bounds for input, pattern and formatted output sizes.
+OffsetDateTime.make | Проверяет поля даты, времени и числовое смещение для создания отметки с фиксированным смещением. | Validates date, time and offset fields for a timestamp with a numeric offset.
+OffsetDateTime.fromInstant | Вычисляет календарные поля момента при заданном смещении от UTC в секундах. | Computes the calendar fields of an instant at the given UTC offset in seconds.
+OffsetDateTime.instant | Учитывает записанное смещение и восстанавливает абсолютный момент времени. | Applies the stored offset to recover the absolute instant.
+OffsetDateTime.year | Выделяет год даты в записанном смещении. | Extracts the year at the stored offset.
+OffsetDateTime.month | Возвращает номер месяца в записанном смещении, начиная с 1. | Returns the one-based month at the stored offset.
+OffsetDateTime.day | Возвращает день месяца в записанном смещении. | Reads the day of the month at the stored offset.
+OffsetDateTime.hour | Извлекает час местного времени с учётом смещения. | Reads the local hour at the stored offset.
+OffsetDateTime.minute | Извлекает минуту местного времени с учётом смещения. | Reads the local minute at the stored offset.
+OffsetDateTime.second | Возвращает целую секунду в локальной минуте. | Reads the whole second within the local minute.
+OffsetDateTime.nanosecond | Возвращает наносекундную долю секунды из отметки. | Reads the nanosecond fraction of the timestamp’s second.
+OffsetDateTime.offsetSeconds | Даёт записанное смещение от UTC в секундах со знаком. | Returns the signed UTC offset in seconds stored with the timestamp.
+OffsetDateTime.equals | Сравнивает все календарные поля, наносекунды и смещение. Для сравнения моментов сначала вызовите `instant()`. | Compares local fields, nanoseconds and offset. Use `instant()` first to compare absolute instants.
+OffsetDateTime.withOffset | Сохраняет абсолютный момент и пересчитывает календарные поля для другого смещения. | Preserves the instant and recomputes the local fields at a different offset.
+OffsetDateTime.toRfc3339 | Сериализует отметку в RFC 3339. Требуются четырёхзначный год и смещение с точностью до целой минуты. | Serializes to RFC 3339, requiring a four-digit year and a whole-minute offset.
+OffsetDateTime.toRfc3339Fixed | Форматирует RFC 3339 с фиксированным числом знаков доли секунды от 0 до 9. | Formats RFC 3339 with a fixed number of fractional digits from 0 to 9.
+OffsetDateTime.parse | Читает дату и время с `Z` или числовым смещением. Сохраняет смещение для обратной записи. | Parses a timestamp with `Z` or a numeric offset and retains the offset for serialization.
+OffsetDateTime.parseBounded | Разбирает отметку со смещением с явным ограничением размера входа. | Parses an offset timestamp under explicit input limits.
+OffsetDateTime.formatPattern | Форматирует локальные поля и смещение по шаблону, независимо от настроек процесса. | Renders local fields and the offset with a pattern independent of process settings.
+OffsetDateTime.formatPatternBounded | Форматирует по шаблону с явными пределами размера шаблона и результата. | Renders a pattern with explicit limits on pattern and output size.
+OffsetDateTime.parsePattern | Извлекает дату, время и смещение из текста по указанному шаблону. | Extracts date, time and offset from text using the supplied pattern.
+OffsetDateTime.parsePatternBounded | Читает отметку по шаблону с заданными ограничениями на разбираемый текст и сам шаблон. | Reads a timestamp against a pattern with caller-defined text and pattern bounds.
+parseInstant | Разбирает дату со смещением и сразу возвращает абсолютный момент или подробную ошибку формата. | Parses an offset date-time directly into an absolute instant or a detailed format error.
+formatRfc3339 | Записывает момент по RFC 3339 с явно выбранным смещением от UTC. | Formats an instant as RFC 3339 at an explicit UTC offset.
+formatInstant | Записывает момент в UTC для межсистемного обмена метками времени. | Formats an instant in UTC for timestamp interchange.
+
+[std/time/internal/icu]
+hostTimeZone | Запрашивает у системной библиотеки идентификатор локального часового пояса. | Asks the host library for the local time-zone identifier.
+zoneRules | Извлекает из системной библиотеки ограниченную таблицу переходов и типов смещения. | Extracts a bounded table of transitions and offset types from the host library.
+zoneOffset | Вычисляет системное смещение зоны для указанной секунды Unix. | Looks up the host’s zone offset at a particular Unix second.
+
+[std/time/local]
+currentTimeZone | Читает локальный пояс в активной области модели. При отсутствии доступных правил использует UTC. | Reads the active model scope’s local zone and falls back to UTC if rules are unavailable.
+currentLocale | Возвращает языковую метку активной области или системных настроек. При ошибке чтения доступна `en-US`. | Reads a locale tag from the active scope or host settings, with `en-US` on a failed lookup.
+refreshLocalTime | Повторно считывает локаль и пояс устройства и обновляет зависимые вычисления при изменении настроек. | Rereads the device locale and zone and updates reactive consumers when settings change.
+
+[std/time/tz]
+defaultLimits | Задаёт пределы размера и числа записей для чтения файлов часовых поясов TZif. | Supplies size and record-count bounds for TZif time-zone files.
+isValidZoneName | Проверяет допустимость имени перед поиском файла пояса. Наличие правил проверяет `TzZone.load`. | Validates a zone name before file lookup. Use `TzZone.load` to check that rules actually exist.
+isValidZoneNameBounded | Проверяет имя пояса с переданными ограничениями длины. | Validates a zone name with caller-supplied length bounds.
+TzZone.utc | Создаёт таблицу для UTC без смены смещения. | Creates a UTC rule set with no offset changes.
+TzZone.fixedOffset | Строит правило постоянного смещения от UTC в секундах. | Creates a constant UTC offset rule in seconds.
+TzZone.fromPosix | Разбирает строку правил POSIX для стандартного и сезонного времени именованной зоны. | Reads a POSIX rule string for standard and seasonal time in a named zone.
+TzZone.fromTzif | Декодирует двоичные правила TZif со стандартными ограничениями. | Decodes binary TZif zone rules using default limits.
+TzZone.fromTzifBounded | Загружает правила из байтов TZif с заданными пределами объёма и числа переходов. | Parses TZif bytes under explicit size and transition-count limits.
+TzZone.load | Находит правила зоны по имени с настройками загрузки по умолчанию. | Looks up zone rules by name using default loading limits.
+TzZone.loadBounded | Загружает именованную зону, соблюдая переданные ограничения разбора. | Loads a named zone subject to the supplied parsing bounds.
+TzZone.id | Возвращает имя, закреплённое за таблицей часового пояса. | Returns the name associated with these zone rules.
+TzZone.transitionCount | Считает явно заданные моменты смены правил зоны. | Counts explicit transitions between zone rules.
+TzZone.typeCount | Считает записи типов местного времени в декодированной зоне. | Counts local time type records in the decoded zone.
+TzZone.leapSecondCount | Показывает число записей о корректировках високосных секунд в таблице. | Counts leap-second correction records in the zone table.
+TzZone.isFixed | Определяет, описывает ли таблица постоянное смещение. | Checks whether the rule set describes a constant offset.
+TzZone.offsetAtUtc | Находит действующее смещение от UTC по секундам Unix. | Resolves the active UTC offset for a Unix second.
+TzZone.offsetAt | Выбирает применимое смещение для переданного `Instant`. | Looks up the applicable zone offset for an `Instant`.
+TzZone.abbreviationAtUtc | Выбирает краткое название зоны для указанной секунды Unix с учётом переходов. | Finds the zone abbreviation active at the given Unix second.
+TzZone.utcToLocal | Преобразует секунды UTC в местное время с действующим смещением и сокращением. | Converts UTC seconds into local time with the applicable offset and abbreviation.
+TzZone.utcToLocalNanos | Переводит UTC в локальное время с сохранением наносекундной доли. | Converts UTC to local time while retaining subsecond nanoseconds.
+TzZone.localToUtc | Находит момент UTC по локальному показанию, применяя выбранную политику к пропускам и повторам времени. | Resolves a local clock reading to UTC using a policy for time gaps and overlaps.
+LocalTime.utcSeconds LocalResolution.utcSeconds | Читает секунды Unix абсолютного момента после преобразования. | Reads the Unix seconds of the resolved absolute instant.
+LocalTime.localSeconds | Возвращает локальный счётчик секунд с уже применённым смещением. | Returns the local seconds count with the zone offset applied.
+LocalTime.offsetSeconds LocalResolution.offsetSeconds | Возвращает смещение в секундах, использованное при преобразовании. | Returns the offset in seconds used for this conversion.
+LocalTime.nanosecond | Выделяет сохранённую долю секунды после перевода в местное время. | Extracts the fractional nanoseconds preserved during local conversion.
+LocalTime.abbreviation LocalResolution.abbreviation | Возвращает сокращение правила времени, выбранного при преобразовании. | Returns the abbreviation of the time rule selected for the conversion.
+LocalTime.toInstant LocalResolution.toInstant | Строит `Instant` из найденного момента UTC и проверяет его диапазон. | Constructs an `Instant` from the resolved UTC time and checks its range.
+LocalResolution.kind | Отличает однозначное местное время от пропуска или повтора при переводе часов. | Distinguishes an unambiguous reading from a gap or overlap during a clock change.

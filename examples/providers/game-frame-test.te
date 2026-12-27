@@ -1,0 +1,40 @@
+import {
+    Camera2D,
+    GameError,
+    Renderer,
+    Sdl3,
+    WindowConfig,
+    rect,
+    rgb
+} from "std/game";
+import { expect } from "std/testing";
+
+fn checked<T>(result: Result<T, GameError>): T => match result {
+    Ok(value) => value,
+    Err(error) => panic(error.message)
+};
+
+test "draw one frame and map input back to the world" {
+    const runtime = checked(Sdl3.init());
+    defer {
+        const _ = runtime.quit();
+    }
+
+    const config = new WindowConfig { width: 320, height: 180, hidden: true };
+    let renderer = checked(Renderer.open(&runtime, &config));
+    defer {
+        const _ = renderer.close();
+    }
+
+    const camera = checked(Camera2D.make(10.0, 5.0, 2.0));
+    checked(renderer.beginFrame(rgb(24, 32, 40)));
+    checked(renderer.setCamera(camera));
+    checked(renderer.drawRect(rect(40.0, 25.0, 8.0, 8.0), rgb(255, 188, 80)));
+    const screen = checked(renderer.worldToScreen(40.0, 25.0));
+    checked(renderer.endFrame());
+
+    expect(screen.x).toBe(60.0);
+    expect(screen.y).toBe(40.0);
+    expect(renderer.camera().screenToWorld(screen.x, screen.y).x).toBe(40.0);
+    expect(renderer.inFrame()).toBe(false);
+}

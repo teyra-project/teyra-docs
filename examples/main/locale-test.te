@@ -1,0 +1,20 @@
+import { Intl } from "std/intl";
+import { expect } from "std/testing";
+import { PlainDate } from "std/time";
+
+test "dates and relative time need no window" {
+    const date = PlainDate.make(2026, 5, 3)?;
+    const label = Intl.DateTimeFormat("ru-RU", {
+        day: "numeric",
+        month: "long",
+        timeZone: "UTC"
+    })?;
+
+    expect(label.tryFormat(date)?).toBe("3 мая");
+    expect(label.relativeDay(date, date)).toBe("сегодня");
+
+    const relative = Intl.RelativeTimeFormat("en-US")?;
+    expect(relative.tryFormat(-1, "day")?).toBe("1 day ago");
+    expect(relative.tryFormat(1, "unknown")).toBeErr();
+    expect(relative.format(1, "unknown")).toBe("");
+}

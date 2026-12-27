@@ -1,0 +1,23 @@
+import { expect } from "std/testing";
+import { PasskeyPurpose, PasskeyRequest, PasskeyState, passkeySession } from "std/system/credentials";
+
+test "only the selected account can finish the local request" {
+    const request = new PasskeyRequest {
+        purpose: PasskeyPurpose.Authenticate,
+        rpId: "example.test",
+        origin: "https://example.test",
+        challenge: "aGVsbG8td29ybGQtZml4dHVyZQ",
+        timeoutMs: 5000,
+        allowCredentials: ["b2Fr"]
+    };
+    let session = passkeySession(request, u64(1000))?;
+    const token = session.begin(u64(1350))?;
+    expect(session.expiresAt()).toBe(u64(6000));
+
+    const mismatch = session.complete(
+        token, u64(1600), "https://example.test", "example.test", "ZWxt"
+    );
+    expect(mismatch).toBeErr();
+    expect(session.state()).toBe(PasskeyState.Failed);
+    expect(session.credentialId() == null).toBeTrue();
+}

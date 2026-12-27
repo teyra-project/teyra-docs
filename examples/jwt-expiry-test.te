@@ -1,0 +1,34 @@
+import {
+    JwtAlgorithm, JwtError, JwtErrorKind, JwtKey, JwtVerifier,
+    JwtVerifyOptions, defaultJwtPolicy, encode,
+} from "std/auth/jwt";
+import { bytes } from "std/crypto/random";
+import { parse } from "std/json";
+import { expect } from "std/testing";
+
+fn must<T>(result: Result<T, JwtError>): T => match result {
+    Ok(value) => value,
+    Err(error) => panic(error.rule),
+};
+
+test "an authentic JWT can be expired" {
+    const secret = bytes(32)?;
+    const key = must(JwtKey.hmac("", &secret));
+    const verifier = must(JwtVerifier.make([JwtAlgorithm.HS256], [key], defaultJwtPolicy()));
+    const payload = match parse("{\"iss\":\"notes\",\"aud\":\"reader\",\"exp\":120}") {
+        Ok(value) => value,
+        Err(_) => panic("bad test data"),
+    };
+    const token = must(encode(&payload, &secret));
+    const options = new JwtVerifyOptions { issuer: "notes", audience: "reader" };
+
+    const accepted = must(verifier.verify(&token, i64(119), &options));
+    expect(accepted.claims.hasAudience("reader")).toBeTrue();
+    match verifier.verify(&token, i64(120), &options) {
+        Err(error) => expect(error.kind).toBe(JwtErrorKind.Expired),
+        Ok(_) => panic("token past its deadline"),
+    }
+
+    const signed = must(verifier.decode(&token));
+    expect(signed.claims.hasAudience("reader")).toBeTrue();
+}

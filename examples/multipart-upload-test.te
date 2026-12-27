@@ -1,0 +1,29 @@
+import { exists } from "std/fs";
+import { expect } from "std/testing";
+import { utf8 } from "std/text";
+import { MultipartError, MultipartLimits, parseStream, sourceFromBytes } from "std/web/multipart";
+
+fn must<T>(result: Result<T, MultipartError>): T => match result {
+    Ok(value) => value,
+    Err(error) => panic(error.message),
+};
+
+test "read an upload across buffer boundaries and release its temporary file" {
+    const body = utf8(
+        "--X\r\nContent-Disposition: form-data; name=\"label\"\r\n\r\nnote\r\n"
+        + "--X\r\nContent-Disposition: form-data; name=\"file\"; filename=\"note.txt\"\r\n"
+        + "Content-Type: text/plain\r\n\r\nabc\r\n--X--\r\n"
+    )?;
+    const limits = new MultipartLimits { maxChunkBytes: 7 };
+    const source = must(sourceFromBytes(&body, 7));
+    const form = must(parseStream("multipart/form-data; boundary=X", &source, &limits));
+    defer { const _ = form.cleanup(); }
+
+    expect(form.field("label") ?? "").toBe("note");
+    expect(form.fileCount()).toBe(1);
+    const path = form.files[0].tempPath();
+    expect(exists(&path)?).toBeTrue();
+    expect(must(form.files[0].read(128))).toEqual(utf8("abc")?);
+    expect(must(form.cleanup())).toBe(1);
+    expect(exists(&path)?).toBeFalse();
+}

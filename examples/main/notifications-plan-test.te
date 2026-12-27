@@ -1,0 +1,24 @@
+import { notificationTransportPlan } from "std/notifications/actions";
+import { NotificationPlatform } from "std/notifications/platform";
+import {
+    NotificationInterruption, NotificationRequest, notificationIntervalTrigger
+} from "std/notifications/schedule";
+import { expect } from "std/testing";
+
+test "convert the same reminder to a native delivery plan" {
+    const start = i64(1700000000123);
+    const reminder = new NotificationRequest {
+        identifier: "tea",
+        title: "Tea",
+        body: "Time to pour",
+        channelId: "timers",
+        categoryId: null,
+        trigger: notificationIntervalTrigger(120, false)?,
+        interruption: NotificationInterruption.Active,
+        sound: true, badge: null, expiresAtMillis: null, actions: []
+    };
+
+    const android = notificationTransportPlan(NotificationPlatform.Android, &reminder, start)?;
+    expect(android.triggerAtMillis ?? i64(0)).toBe(i64(1700000120123));
+    expect(notificationTransportPlan(NotificationPlatform.Linux, &reminder, start)).toBeErr();
+}

@@ -1,0 +1,9 @@
+import { hstring, roInitialize, roUninitialize } from "std/interop/winrt";
+
+export fn roundTrip(value: &string): Result<string, string> {
+    roInitialize()?;
+    defer { roUninitialize(); }
+    const nativeValue = hstring(value)?;
+    defer { nativeValue.close(); }
+    return nativeValue.text();
+}

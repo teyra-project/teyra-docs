@@ -1,0 +1,131 @@
+
+[std/protobuf/wire]
+validFieldNumber | Проверяет номер для объявления поля. Интервал 19000–19999 зарезервирован. | Checks a field number for schema declarations, excluding the reserved 19000–19999 range.
+validWireFieldNumber | Проверяет номер при чтении потока, позволяя переслать неизвестные теги из зарезервированного диапазона. | Checks the on-wire number, allowing unknown tags in the reserved interval to be forwarded.
+validateMessageRevision | Сверяет номера, типы передачи, присутствие и группы `oneof`. Для удалённого поля нужно зарезервировать имя и номер. | Checks tags, wire types, presence and `oneof` membership. Removed fields require both a reserved name and number.
+decodeVarint | Читает до десяти байтов целого `u64`, возвращает число и позицию следующего байта. Обрыв и переполнение дают ошибку. | Reads a `u64` from up to ten bytes and returns the next offset, reporting truncation or overflow.
+decodeFieldKey | Делит ключ на номер поля и тип передачи. `nextOffset` указывает на начало данных поля. | Splits a field key into its number and wire type. `nextOffset` points to the start of its data.
+decodeLength | Сверяет префикс длины с бюджетом и остатком сообщения. `nextOffset` указывает за концом данных. | Checks the length prefix against the budget and remaining message. `nextOffset` points past the payload.
+[std/protobuf/message]
+scanWireFields | Разбирает сообщение в упорядоченный список полей с исходными байтами, включая неизвестные. | Scans a message into ordered fields retaining their original bytes, including unknown fields.
+encodeWireFields | Объединяет исходные байты полей в заданном порядке с общей проверкой размера. | Reassembles original field bytes in the supplied order with a total size check.
+wireVarintValue | Извлекает `u64` из поля типа varint для дальнейшей интерпретации по схеме. | Extracts a raw `u64` from a varint field for interpretation under its schema.
+wireLengthValue | Снимает ключ и префикс длины поля LEN и возвращает ограниченный массив полезных байтов. | Removes the key and length prefix of a LEN field and returns the bounded payload bytes.
+wireFixedPayload | Проверяет ширину 4 или 8 байтов и получает полезные данные поля с фиксированной длиной. | Checks for a width of 4 or 8 and extracts the fixed-width field payload.
+[std/protobuf/codec]
+encodeVarint | Кодирует беззнаковое число в переменное количество байтов в пределах указанного бюджета. | Encodes an unsigned integer into a variable number of bytes within the requested budget.
+encodeFieldKey | Объединяет номер поля и тип передачи в ключ protobuf перед записью значения. | Combines a field number and wire type into a protobuf key to precede a value.
+encodeVarintField | Формирует полное поле с номером и целым значением в формате varint. | Builds a complete numbered field carrying an integer varint.
+encodeLengthDelimitedField | Добавляет к полезным байтам номер и длину, например для вложенного сообщения. | Prefixes payload bytes with a field key and length, useful for nested messages.
+encodeBytesField | Записывает двоичное поле с номером и длиной массива байтов. | Encodes a binary field with a key and byte count.
+encodeStringField | Кодирует строку как UTF-8 и добавляет номер поля и длину в байтах. | Encodes text as UTF-8 and adds the field key and byte length.
+decodeUInt64Varint | Оставляет прочитанное беззнаковое значение без дополнительного преобразования для типа `uint64`. | Interprets an already decoded unsigned varint directly as `uint64`.
+decodeInt64Varint | Восстанавливает знаковое `int64` из 64-битного представления varint в дополнительном коде. | Recovers a signed `int64` from a 64-bit two's-complement varint representation.
+decodeUInt32Varint | Проверяет, помещается ли числовой результат varint в `u32`. | Checks that the decoded varint value fits a `u32`.
+decodeInt32Varint | Интерпретирует младшие 32 бита varint как знаковое число в дополнительном коде. | Interprets the low 32 bits of a varint as a signed two's-complement integer.
+decodeSInt64Varint | Отменяет ZigZag для всего 64-битного значения varint. | Reverses ZigZag encoding over the full 64-bit varint value.
+decodeSInt32Varint | Проверяет ширину в 32 бита и отменяет ZigZag для типа `sint32`. | Checks for 32-bit width and reverses ZigZag encoding for `sint32`.
+decodeBoolVarint | Превращает нулевой varint в `false` и любой ненулевой в `true`. | Maps a zero varint to `false` and every nonzero value to `true`.
+decodeLengthPayload | Читает префикс длины и ограниченный блок байтов, возвращая также следующее смещение. | Reads a length prefix and bounded byte block along with the next offset.
+decodeStringPayload | Читает данные с префиксом длины и проверяет корректность UTF-8. | Reads a length-delimited payload and verifies its UTF-8 encoding.
+encodeFixed32Payload | Раскладывает беззнаковое 32-битное число на четыре байта младшим вперёд без ключа поля. | Writes an unsigned 32-bit integer as four little-endian bytes without a field key.
+encodeFixed64Payload | Раскладывает беззнаковое 64-битное число на восемь байтов младшим вперёд без ключа поля. | Writes an unsigned 64-bit integer as eight little-endian bytes without a field key.
+encodeInt32Field | Записывает номер поля и знаковое 32-битное число в формате varint. | Encodes the field key and a signed 32-bit integer using varint.
+encodePackedInt32Payload | Кодирует знаковое 32-битное число (varint) как один элемент упакованного поля без ключа и общей длины. | Encodes a signed 32-bit integer (varint) as one packed item, omitting the key and enclosing length.
+decodeInt32Value | Читает знаковое 32-битное число (varint) и возвращает смещение после значения. | Reads a signed 32-bit integer (varint) and returns the offset after the value.
+encodeInt64Field | Записывает номер поля и знаковое 64-битное число в формате varint. | Encodes the field key and a signed 64-bit integer using varint.
+encodePackedInt64Payload | Кодирует знаковое 64-битное число (varint) как один элемент упакованного поля без ключа и общей длины. | Encodes a signed 64-bit integer (varint) as one packed item, omitting the key and enclosing length.
+decodeInt64Value | Читает знаковое 64-битное число (varint) и возвращает смещение после значения. | Reads a signed 64-bit integer (varint) and returns the offset after the value.
+encodeUInt32Field | Записывает номер поля и беззнаковое 32-битное число в формате varint. | Encodes the field key and an unsigned 32-bit integer using varint.
+encodePackedUInt32Payload | Кодирует беззнаковое 32-битное число (varint) как один элемент упакованного поля без ключа и общей длины. | Encodes an unsigned 32-bit integer (varint) as one packed item, omitting the key and enclosing length.
+decodeUInt32Value | Читает беззнаковое 32-битное число (varint) и возвращает смещение после значения. | Reads an unsigned 32-bit integer (varint) and returns the offset after the value.
+encodeUInt64Field | Записывает номер поля и беззнаковое 64-битное число в формате varint. | Encodes the field key and an unsigned 64-bit integer using varint.
+encodePackedUInt64Payload | Кодирует беззнаковое 64-битное число (varint) как один элемент упакованного поля без ключа и общей длины. | Encodes an unsigned 64-bit integer (varint) as one packed item, omitting the key and enclosing length.
+decodeUInt64Value | Читает беззнаковое 64-битное число (varint) и возвращает смещение после значения. | Reads an unsigned 64-bit integer (varint) and returns the offset after the value.
+encodeSInt32Field | Записывает номер поля и знаковое 32-битное число в формате ZigZag + varint. | Encodes the field key and a signed 32-bit integer using ZigZag + varint.
+encodePackedSInt32Payload | Кодирует знаковое 32-битное число (ZigZag + varint) как один элемент упакованного поля без ключа и общей длины. | Encodes a signed 32-bit integer (ZigZag + varint) as one packed item, omitting the key and enclosing length.
+decodeSInt32Value | Читает знаковое 32-битное число (ZigZag + varint) и возвращает смещение после значения. | Reads a signed 32-bit integer (ZigZag + varint) and returns the offset after the value.
+encodeSInt64Field | Записывает номер поля и знаковое 64-битное число в формате ZigZag + varint. | Encodes the field key and a signed 64-bit integer using ZigZag + varint.
+encodePackedSInt64Payload | Кодирует знаковое 64-битное число (ZigZag + varint) как один элемент упакованного поля без ключа и общей длины. | Encodes a signed 64-bit integer (ZigZag + varint) as one packed item, omitting the key and enclosing length.
+decodeSInt64Value | Читает знаковое 64-битное число (ZigZag + varint) и возвращает смещение после значения. | Reads a signed 64-bit integer (ZigZag + varint) and returns the offset after the value.
+encodeBoolField | Записывает номер поля и логический флаг в формате 0/1. | Encodes the field key and a boolean flag using 0/1.
+encodePackedBoolPayload | Кодирует логический флаг (0/1) как один элемент упакованного поля без ключа и общей длины. | Encodes a boolean flag (0/1) as one packed item, omitting the key and enclosing length.
+decodeBoolValue | Читает логический флаг (ненулевой varint означает истину) и возвращает смещение после значения. | Reads a boolean flag (nonzero varints are true) and returns the offset after the value.
+encodeFixed32Field | Записывает номер поля и беззнаковое число в формате 32-bit LE. | Encodes the field key and an unsigned integer using 32-bit LE.
+encodePackedFixed32Payload | Кодирует беззнаковое число (32-bit LE) как один элемент упакованного поля без ключа и общей длины. | Encodes an unsigned integer (32-bit LE) as one packed item, omitting the key and enclosing length.
+decodeFixed32Value | Читает беззнаковое число (32-bit LE) и возвращает смещение после значения. | Reads an unsigned integer (32-bit LE) and returns the offset after the value.
+encodeSFixed32Field | Записывает номер поля и знаковое число в формате 32-bit LE. | Encodes the field key and a signed integer using 32-bit LE.
+encodePackedSFixed32Payload | Кодирует знаковое число (32-bit LE) как один элемент упакованного поля без ключа и общей длины. | Encodes a signed integer (32-bit LE) as one packed item, omitting the key and enclosing length.
+decodeSFixed32Value | Читает знаковое число (32-bit LE) и возвращает смещение после значения. | Reads a signed integer (32-bit LE) and returns the offset after the value.
+encodeFixed64Field | Записывает номер поля и беззнаковое число в формате 64-bit LE. | Encodes the field key and an unsigned integer using 64-bit LE.
+encodePackedFixed64Payload | Кодирует беззнаковое число (64-bit LE) как один элемент упакованного поля без ключа и общей длины. | Encodes an unsigned integer (64-bit LE) as one packed item, omitting the key and enclosing length.
+decodeFixed64Value | Читает беззнаковое число (64-bit LE) и возвращает смещение после значения. | Reads an unsigned integer (64-bit LE) and returns the offset after the value.
+encodeSFixed64Field | Записывает номер поля и знаковое число в формате 64-bit LE. | Encodes the field key and a signed integer using 64-bit LE.
+encodePackedSFixed64Payload | Кодирует знаковое число (64-bit LE) как один элемент упакованного поля без ключа и общей длины. | Encodes a signed integer (64-bit LE) as one packed item, omitting the key and enclosing length.
+decodeSFixed64Value | Читает знаковое число (64-bit LE) и возвращает смещение после значения. | Reads a signed integer (64-bit LE) and returns the offset after the value.
+encodeFloat32Field | Записывает номер поля и число одинарной точности в формате 32-bit LE. | Encodes the field key and a single-precision number using 32-bit LE.
+encodePackedFloat32Payload | Кодирует число одинарной точности (32-bit LE) как один элемент упакованного поля без ключа и общей длины. | Encodes a single-precision number (32-bit LE) as one packed item, omitting the key and enclosing length.
+decodeFloat32Value | Читает число одинарной точности (32-bit LE) и возвращает смещение после значения. | Reads a single-precision number (32-bit LE) and returns the offset after the value.
+encodeFloat64Field | Записывает номер поля и число двойной точности в формате 64-bit LE. | Encodes the field key and a double-precision number using 64-bit LE.
+encodePackedFloat64Payload | Кодирует число двойной точности (64-bit LE) как один элемент упакованного поля без ключа и общей длины. | Encodes a double-precision number (64-bit LE) as one packed item, omitting the key and enclosing length.
+decodeFloat64Value | Читает число двойной точности (64-bit LE) и возвращает смещение после значения. | Reads a double-precision number (64-bit LE) and returns the offset after the value.
+
+[std/protobuf/descriptor]
+defaultProtoDescriptorLimits | Задаёт стандартные ограничения объёма и структуры при кодировании дескриптора файла protobuf. | Supplies default size and structure bounds for encoding a protobuf file descriptor.
+encodeProtoFileDescriptorProto | Кодирует описание одного файла с разрешением типов по переданному объединению схем. | Encodes a single file descriptor using the resolved schema bundle for type references.
+[std/protobuf/inventory]
+defaultProtoInventoryLimits | Устанавливает бюджет на индекс файлов и символов импортируемых схем proto3. | Supplies an initial budget for indexing files and symbols from proto3 imports.
+buildProtoDescriptorInventory | Строит индекс предоставленных файлов и объявлений, начиная с указанной корневой схемы. | Indexes supplied files and declarations starting with the selected root schema.
+findProtoInventoryFile | Ищет позицию файла в индексе по имени или возвращает `-1`. | Finds a file's index by name or returns `-1`.
+findProtoInventorySymbol | Ищет объявление по полному имени в индексе разрешённых импортов. | Looks up a fully qualified declaration in the resolved import inventory.
+[std/protobuf/schema]
+parseProto3 | Разбирает текст поддерживаемого подмножества proto3 в модель объявлений файла. | Parses the supported proto3 subset into a file declaration model.
+parseProto3ForImports | Разбирает один из импортируемых файлов до разрешения межфайловых ссылок. | Parses a member of an import graph before resolving references across files.
+parseProto3ForImportsWithinTokenBudget | Уменьшает общий остаток токенов по мере разбора файлов одного графа импортов. | Charges parsed tokens to a shared remaining budget across an import graph.
+mergeProto3Files | Объединяет разобранные файлы и разрешает ссылки на типы между ними с проверкой лимитов. | Merges parsed files and resolves type references between them under explicit limits.
+generateTeyraDeclarations | Создаёт исходный текст объявлений Teyra из схемы proto3 с ограничением размера результата. | Generates Teyra declarations from a proto3 schema with a cap on output length.
+isBuiltinWktImport | Проверяет, распознаёт ли генератор импорт встроенного общеупотребительного типа protobuf. | Checks whether an import names a built-in protobuf well-known type supported by the generator.
+[std/protobuf/any]
+encodeAny | Упаковывает URL типа и уже закодированные байты сообщения в оболочку `Any`. | Packages a type URL and already encoded message bytes in an `Any` envelope.
+decodeAny | Извлекает URL типа и байты. Выберите соответствующий декодер содержимого в приложении. | Extracts the type URL and bytes. Choose the matching payload decoder in the application.
+[std/protobuf/duration]
+encodeDuration | Кодирует длительность из секунд и наносекунд с проверкой диапазона и согласованности знаков. | Encodes seconds and nanoseconds as a duration after checking ranges and sign consistency.
+decodeDuration | Декодирует интервал protobuf и проверяет допустимость секунд и долей секунды. | Decodes a protobuf duration and checks the validity of its seconds and fractional part.
+[std/protobuf/timestamp]
+encodeTimestamp | Сериализует момент времени из секунд относительно эпохи и наносекунд с проверкой диапазона. | Serializes epoch seconds and nanoseconds as a range-checked timestamp.
+decodeTimestamp | Читает момент времени из protobuf и отклоняет недопустимые секунды или наносекунды. | Reads a protobuf instant, rejecting invalid seconds or nanoseconds.
+[std/protobuf/empty]
+encodeEmpty | Записывает пустое сообщение protobuf, сохраняя переданные неизвестные поля. | Encodes an empty protobuf message while retaining supplied unknown fields.
+decodeEmpty | Читает сообщение без объявленных полей и сохраняет неизвестные теги для обратной записи. | Reads a message with no declared fields and retains unknown tags for round trips.
+[std/protobuf/field_mask]
+encodeFieldMask | Упаковывает список путей полей в маску для частичного чтения или обновления. | Encodes field paths as a mask for partial reads or updates.
+decodeFieldMask | Возвращает пути из маски. Сопоставьте их с полями конкретного сообщения перед применением. | Reads paths from a field mask. Match them to the target message before applying it.
+[std/protobuf/source_context]
+encodeSourceContext | Сохраняет имя исходного файла в сообщении о происхождении объявления. | Stores a source file name in a declaration's source context message.
+decodeSourceContext | Извлекает сведения об исходном файле объявления из protobuf. | Retrieves a declaration's source file context from protobuf.
+[std/protobuf/struct]
+encodeStruct | Кодирует набор именованных динамических значений как сообщение `Struct`. | Encodes named dynamic values as a `Struct` message.
+decodeStruct | Читает объект protobuf в пары ключей и вариантов `ProtoValue`. | Decodes a protobuf object into keys paired with `ProtoValue` variants.
+encodeValue | Записывает выбранный вариант динамического значения, включая вложенный объект или список. | Encodes a dynamic value variant, including a nested object or list.
+decodeValue | Восстанавливает активный вариант `ProtoValue` и связанные с ним данные. | Retrieves the active `ProtoValue` variant and its contents.
+encodeListValue | Упаковывает упорядоченные динамические значения в сообщение `ListValue`. | Packs ordered dynamic values in a `ListValue` message.
+decodeListValue | Читает упорядоченные элементы `ListValue` в пределах переданных лимитов. | Decodes ordered `ListValue` elements within the supplied bounds.
+[std/protobuf/wrappers]
+encodeProtoDoubleValue | Упаковывает число двойной точности в сообщение `DoubleValue` с ограничением размера. | Encodes a double-precision value in a size-bounded `DoubleValue` wrapper message.
+decodeProtoDoubleValue | Извлекает число двойной точности из оболочки `DoubleValue` и сохраняет неизвестные поля. | Decodes a double-precision value from `DoubleValue` and retains unknown fields.
+encodeProtoFloatValue | Упаковывает число одинарной точности в сообщение `FloatValue` с ограничением размера. | Encodes a single-precision value in a size-bounded `FloatValue` wrapper message.
+decodeProtoFloatValue | Извлекает число одинарной точности из оболочки `FloatValue` и сохраняет неизвестные поля. | Decodes a single-precision value from `FloatValue` and retains unknown fields.
+encodeProtoInt64Value | Упаковывает знаковое число `i64` в сообщение `Int64Value` с ограничением размера. | Encodes a signed `i64` in a size-bounded `Int64Value` wrapper message.
+decodeProtoInt64Value | Извлекает знаковое число `i64` из оболочки `Int64Value` и сохраняет неизвестные поля. | Decodes a signed `i64` from `Int64Value` and retains unknown fields.
+encodeProtoUInt64Value | Упаковывает беззнаковое число `u64` в сообщение `UInt64Value` с ограничением размера. | Encodes an unsigned `u64` in a size-bounded `UInt64Value` wrapper message.
+decodeProtoUInt64Value | Извлекает беззнаковое число `u64` из оболочки `UInt64Value` и сохраняет неизвестные поля. | Decodes an unsigned `u64` from `UInt64Value` and retains unknown fields.
+encodeProtoInt32Value | Упаковывает знаковое число `i32` в сообщение `Int32Value` с ограничением размера. | Encodes a signed `i32` in a size-bounded `Int32Value` wrapper message.
+decodeProtoInt32Value | Извлекает знаковое число `i32` из оболочки `Int32Value` и сохраняет неизвестные поля. | Decodes a signed `i32` from `Int32Value` and retains unknown fields.
+encodeProtoUInt32Value | Упаковывает беззнаковое число `u32` в сообщение `UInt32Value` с ограничением размера. | Encodes an unsigned `u32` in a size-bounded `UInt32Value` wrapper message.
+decodeProtoUInt32Value | Извлекает беззнаковое число `u32` из оболочки `UInt32Value` и сохраняет неизвестные поля. | Decodes an unsigned `u32` from `UInt32Value` and retains unknown fields.
+encodeProtoBoolValue | Упаковывает логическое значение в сообщение `BoolValue` с ограничением размера. | Encodes a boolean in a size-bounded `BoolValue` wrapper message.
+decodeProtoBoolValue | Извлекает логическое значение из оболочки `BoolValue` и сохраняет неизвестные поля. | Decodes a boolean from `BoolValue` and retains unknown fields.
+encodeProtoStringValue | Упаковывает строку в UTF-8 в сообщение `StringValue` с ограничением размера. | Encodes a UTF-8 string in a size-bounded `StringValue` wrapper message.
+decodeProtoStringValue | Извлекает строку в UTF-8 из оболочки `StringValue` и сохраняет неизвестные поля. | Decodes a UTF-8 string from `StringValue` and retains unknown fields.
+encodeProtoBytesValue | Упаковывает произвольные байты в сообщение `BytesValue` с ограничением размера. | Encodes arbitrary bytes in a size-bounded `BytesValue` wrapper message.
+decodeProtoBytesValue | Извлекает произвольные байты из оболочки `BytesValue` и сохраняет неизвестные поля. | Decodes arbitrary bytes from `BytesValue` and retains unknown fields.

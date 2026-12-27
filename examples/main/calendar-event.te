@@ -1,0 +1,22 @@
+import {
+    CalendarBackend, CalendarEvent, DataError, DataPermission, calendarSession
+} from "std/system/contacts";
+
+export fn scheduleReview(
+    calendar: &CalendarBackend,
+    permission: DataPermission,
+    start: u64,
+    end: u64
+): Result<CalendarEvent, DataError> {
+    const session = calendarSession(permission);
+    return session.save(calendar, new CalendarEvent {
+        id: "review-01",
+        title: "Design review",
+        startMs: start,
+        endMs: end,
+        allDay: false,
+        timeZoneOffsetMinutes: 0,
+        location: "Studio",
+        revision: u64(0)
+    });
+}

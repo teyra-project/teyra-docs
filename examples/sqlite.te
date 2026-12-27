@@ -4,10 +4,20 @@ import { print } from "std/io";
 
 fn readOnce(): Result<null, DbError> {
     const db = open(":memory:")?;
-    defer { close(&db); }
+    defer {
+        match close(&db) {
+            Ok(_) => {},
+            Err(error) => print(error.message),
+        }
+    }
 
     const query = prepare(&db, "SELECT ?")?;
-    defer { finalize(&query); }
+    defer {
+        match finalize(&query) {
+            Ok(_) => {},
+            Err(error) => print(error.message),
+        }
+    }
 
     const parameters = [new SqlParameter { position: 0, name: null, value: SqlValue.Text("Hello from SQLite") }];
     bind(&query, &parameters)?;

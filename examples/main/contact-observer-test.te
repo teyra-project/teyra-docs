@@ -1,0 +1,27 @@
+import { DataChangePort, dataChangeObserver } from "std/system/contacts/platform";
+import { DataDomain, RecordChange, RecordChangeKind } from "std/system/contacts";
+import { expect } from "std/testing";
+
+test "a contact change updates the list once" {
+    const port = new DataChangePort {
+        subscribe: (domain, generation) => Ok(u64(17)),
+        unsubscribe: token => Ok(null)
+    };
+    const observer = dataChangeObserver(port, u64(2))?;
+    observer.subscribe(DataDomain.Contacts)?;
+
+    const renamed = new RecordChange {
+        domain: DataDomain.Contacts,
+        kind: RecordChangeKind.Updated,
+        id: "c1",
+        revision: u64(3),
+        generation: u64(2)
+    };
+    expect(observer.deliver(&renamed)?).toBeTrue();
+    expect(observer.deliver(&renamed)?).toBeFalse();
+    const changes = observer.drain(10)?;
+    expect(changes).toHaveLength(1);
+    expect(changes[0].id).toBe("c1");
+    expect(observer.close()?).toBeTrue();
+    expect(observer.close()?).toBeFalse();
+}

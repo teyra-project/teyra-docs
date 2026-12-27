@@ -1,0 +1,21 @@
+import { clone } from "std/memory";
+import { expect } from "std/testing";
+import {
+    SystemAuthBackend, SystemAuthOutcome, SystemAuthPolicy, SystemAuthRequest,
+    requestSystemAuthWith, requestSystemAuthWithFallback
+} from "std/system/credentials";
+
+test "let the user choose another sign-in method" {
+    const prompt = new SystemAuthRequest {
+        policy: SystemAuthPolicy.Biometrics,
+        reason: "Unlock the project"
+    };
+    const chooseAnother = new SystemAuthBackend {
+        evaluate: request => Ok(-3)
+    };
+
+    const plain = requestSystemAuthWith(&chooseAnother, clone(prompt))?;
+    expect(plain).toBe(SystemAuthOutcome.Cancelled);
+    const explicit = requestSystemAuthWithFallback(&chooseAnother, prompt, true)?;
+    expect(explicit).toBe(SystemAuthOutcome.Fallback);
+}

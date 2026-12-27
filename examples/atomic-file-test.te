@@ -1,0 +1,26 @@
+import { canonicalize, readFileRange, readFileTextBounded } from "std/fs";
+import { AtomicWriteMode, writeTextAtomic } from "std/fs/atomic";
+import { createDirectory, defaultDirectory, TempOptions } from "std/fs/temp";
+import { join } from "std/path";
+import { expect } from "std/testing";
+
+fn publish(folder: &string): Result<null, string> {
+    const path = join(folder, "state.txt")?;
+    writeTextAtomic(path, "old", AtomicWriteMode.CreateNew)?;
+    expect(writeTextAtomic(path, "other", AtomicWriteMode.CreateNew)).toBeErr();
+    expect(readFileTextBounded(path, 3)?).toBe("old");
+
+    writeTextAtomic(path, "café", AtomicWriteMode.Replace)?;
+    expect(readFileTextBounded(path, 4)).toBeErr();
+    expect(readFileTextBounded(path, 5)?).toBe("café");
+    expect(readFileRange(path, 3, 2)?).toEqual([u8(195), u8(169)]);
+    return Ok(null);
+}
+
+test "publish a complete UTF-8 file and read a bounded range" {
+    const root = canonicalize(defaultDirectory()?)?;
+    const directory = createDirectory(new TempOptions { directory: root })?;
+    const saved = publish(directory.path());
+    directory.cleanup()?;
+    saved?;
+}

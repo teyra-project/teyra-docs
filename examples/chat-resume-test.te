@@ -1,0 +1,33 @@
+import { InProcessBus } from "std/chat/broker";
+import { ChatError, ChatErrorKind, ChatHub, ChatLimits } from "std/chat/hub";
+import { expect } from "std/testing";
+
+fn must<T>(result: Result<T, ChatError>): T => match result {
+    Ok(value) => value,
+    Err(error) => panic(error.message),
+};
+
+test "reconnect a reader from its last processed sequence" {
+    const bus = InProcessBus.make();
+    const hub = must(ChatHub.make(bus.connect(8)?, new ChatLimits { maxReplay: 2 }));
+    defer { const _ = hub.close(); }
+    const reader = must(hub.join("reader", null));
+    const sent = must(hub.publish("editor", "one"));
+    const page = reader.poll(8);
+    const cursor = page.messages[0].seq;
+    expect(cursor).toBe(sent.seq);
+    expect(reader.close()).toBeTrue();
+
+    must(hub.publish("editor", "two"));
+    must(hub.publish("editor", "three"));
+    const resumed = must(hub.join("reader", cursor));
+    const missed = resumed.poll(8);
+    expect(missed.messages.length).toBe(2);
+    expect(missed.messages[0].body).toBe("two");
+    expect(missed.messages[1].body).toBe("three");
+
+    match hub.join("late", u64(0)) {
+        Err(error) => expect(error.kind).toBe(ChatErrorKind.ReplayGap),
+        Ok(_) => panic("first message is outside the window"),
+    }
+}

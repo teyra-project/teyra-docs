@@ -1,0 +1,24 @@
+import { expect } from "std/testing";
+import { utf8 } from "std/text";
+import { WebhookError, WebhookErrorKind, WebhookVerifier, webhookSign } from "std/web/webhooks";
+
+fn must<T>(result: Result<T, WebhookError>): T => match result {
+    Ok(value) => value,
+    Err(error) => panic(error.rule),
+};
+
+test "authenticate the original bytes and reject a duplicate delivery" {
+    const testSecret = "only-a-test-key-0123456789abcdef";
+    const body = utf8("{\"event\":\"paid\"}")?;
+    const sentAt = i64(1700000000);
+    const signature = must(webhookSign(&testSecret, "evt_42", sentAt, &body));
+
+    const now = (): i64 => i64(1700000001000);
+    const verifier = must(WebhookVerifier.make(&testSecret, i64(30), now, 32));
+    const _ = must(verifier.verify("evt_42", sentAt, &body, &signature));
+    match verifier.verify("evt_42", sentAt, &body, &signature) {
+        Ok(_) => panic("duplicate delivery"),
+        Err(error) => { expect(error.kind).toBe(WebhookErrorKind.Replay); },
+    }
+    expect(verifier.tracked()).toBe(1);
+}

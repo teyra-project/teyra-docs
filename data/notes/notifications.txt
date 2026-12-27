@@ -1,0 +1,264 @@
+
+[std/notifications/actions]
+notificationBridgeSupport | Уточняет, какие категории, каналы и способы доставки поддерживает адаптер платформы до регистрации. | Look up category, channel and delivery capabilities for a platform before registration.
+unsupportedNotificationRegistrationBackend | Создаёт заглушку, которая отклоняет регистрацию, пока у приложения нет системного адаптера. | Supply a backend that refuses registration while no OS adapter is installed.
+notificationRegistration | Связывает регистрацию категорий и каналов с конкретной платформой и её обработчиками. | Bind category and channel registration to a platform and its native callbacks.
+NotificationRegistration.apply | Заменяет набор категорий и каналов и возвращает ревизию адаптера. При отказе сохраняется прежний набор. | Replace categories and channels and return the backend revision. A rejection preserves the existing set.
+NotificationRegistration.snapshot | Читает подтверждённые категории, каналы и ревизию без повторного обращения к ОС. | Read accepted categories, channels and their revision without another OS call.
+NotificationRegistration.close | Снимает регистрацию по ревизии, полученной от системного адаптера. | Unregister using the revision previously returned by the native backend.
+notificationTransportPlan | Преобразует проверенный запрос в план доставки для конкретной ОС. План можно изучить до отправки. | Convert a validated request into a platform delivery plan for inspection before dispatch.
+unsupportedNotificationTransport | Возвращает транспорт с явной ошибкой для хоста, который не умеет отправлять уведомления. | Supply an explicit failure path when the host has no notification transport.
+notificationBridge | Создаёт реестр активных системных уведомлений поверх переданного транспорта. | Track active system notifications over a supplied platform transport.
+NotificationBridge.show | Публикует запрос и возвращает токен транспорта. Повторный показ с тем же ID заменяет старый. | Publish a request and return its transport token. A second display with the same ID replaces the first.
+NotificationBridge.withdraw | Просит транспорт убрать уведомление по ID приложения. Возвращает `false`, если запись отсутствует. | Ask the transport to remove a notification by application ID. Return `false` for an unknown ID.
+NotificationBridge.activeCount | Считает запросы, для которых мост ещё хранит токен показа. | Count requests whose display tokens are still held by the bridge.
+NotificationBridge.active | Перечисляет ID активных запросов, чтобы сверить их с состоянием приложения. | List active request IDs for reconciliation with application state.
+NotificationBridge.close | Завершает работу моста и запрашивает отзыв оставшихся уведомлений. | Shut down the bridge and request withdrawal of remaining notifications.
+notificationLaunchQueue | Создаёт очередь действий до запуска интерфейса и восстанавливает историю доставок для защиты от повторов. | Queue actions until the UI starts and restore delivery IDs for duplicate detection.
+NotificationLaunchQueue.accept | Проверяет поколение, срок и повтор события. В очередь попадают открытия приложения и разрешённые действия. | Check generation, expiry and replays. Queue app opens and accepted actions.
+NotificationLaunchQueue.pending | Показывает, сколько действий запуска ждёт потребителя. | Count launch actions waiting for a consumer.
+NotificationLaunchQueue.consume | Забирает с начала очереди не больше `maximum` действий, чтобы обработать их после старта. | Take up to `maximum` actions from the front of the queue after startup.
+NotificationLaunchQueue.close | Прекращает приём и возвращает число отброшенных при закрытии действий. | Stop admission and return the number of queued actions dropped at shutdown.
+
+[std/notifications/core]
+notificationPermissionDecision | Переводит статус разрешения ОС в решение о следующем шаге перед показом. | Map OS permission state to the next step before presentation.
+notificationRouterState | Восстанавливает ограниченную историю обработанных доставок. Максимальная ёмкость составляет 4096 ID. | Restore a bounded delivery history with capacity for up to 4,096 IDs.
+NotificationRouterState.seenDeliveryIds | Копирует историю для сохранения между запусками приложения. | Copy the delivery history for persistence between launches.
+NotificationRouterState.capacity | Возвращает предел истории, после которого старые идентификаторы вытесняются. | Read how many IDs the replay history retains before evicting older entries.
+routeNotification | Выбирает действие по событию, поколению и времени. Сохраните `nextState` из результата для следующего события. | Choose an action using the event, generation and time. Pass the returned `nextState` to the next routing call.
+[std/notifications/journal]
+journalNotification | Сохраняет решение маршрутизатора в журнале до возврата из вызова. После сбоя повторная доставка может быть подавлена. | Commit the routing decision before returning. A replay after a crash can therefore be suppressed.
+
+[std/notifications/schedule]
+notificationImmediateTrigger | Создаёт одноразовый запрос на показ без задержки. | Set up a single notification with no delay.
+notificationIntervalTrigger | Задаёт интервал в секундах от 1 до 31 536 000. Флаг `repeats` включает повтор. | Set a delay from 1 to 31,536,000 seconds. Use `repeats` for a recurring interval.
+notificationCalendarTrigger | Задаёт месяц, день и время показа. Для ежегодного повтора передайте нулевой год. | Set a month, day and time. Use year zero for an annual repeat.
+validateNotificationChannel | Проверяет параметры канала до его регистрации у поставщика уведомлений. | Check channel settings before registering with a notification provider.
+validateNotificationCategory | Проверяет категорию и её действия перед передачей системному адаптеру. | Validate a category and its actions before passing them to the OS adapter.
+validateNotificationRequest | Проверяет текст, ID, значок, действия, триггер и срок относительно `nowMillis`. | Validate text, IDs, badge, actions, trigger and expiry relative to `nowMillis`.
+notificationScheduler | Заводит локальную очередь на 1024 ожидающих запроса. Доставку выполняет системный адаптер. | Create a local queue for 1,024 pending requests. The OS adapter handles delivery.
+NotificationScheduler.schedule | Принимает запрос или заменяет запись с тем же ID. Запомните выданное поколение для подтверждения. | Accept a request or replace an entry by ID. Save the generation for confirmation.
+NotificationScheduler.cancel | Убирает ожидающий запрос по ID и сообщает, нашлась ли запись. | Remove a pending request by ID and report whether an entry existed.
+NotificationScheduler.pendingCount | Возвращает число ожидающих записей без копирования запросов. | Count pending entries without copying their requests.
+NotificationScheduler.pending | Копирует ожидающие запросы с поколениями для синхронизации с системным планировщиком. | Copy pending requests with their generations for synchronization with the OS scheduler.
+NotificationScheduler.acceptedGeneration | Находит текущее поколение ожидающего запроса по ID или возвращает `null`. | Find a pending request's current generation by ID or return `null`.
+NotificationScheduler.complete | Снимает запрос только при совпадении ID и поколения. Старый ответ не удалит замену. | Remove a request only if both ID and generation match. A stale reply leaves a replacement intact.
+NotificationScheduler.recordFailure | Добавляет причину сбоя адаптера в ограниченный журнал ошибок по ID запроса. | Append an adapter failure to a bounded log under the request ID.
+NotificationScheduler.failures | Копирует журнал сбоев для диагностики и решения о повторной попытке. | Copy the failure history to diagnose errors and decide whether to retry.
+
+[std/notifications/schedule]
+validateNotificationIdentifier | Проверяет ID для обновления и отмены. Допустимы от 1 до 128 латинских букв ASCII, цифр и знаков `-._:`. | Check a stable ID for updates and cancellation. Use 1–128 ASCII letters, digits and `-._:`.
+
+[std/notifications/platform]
+notificationPlatformSupport | Возвращает статические возможности показа, действий, повторов, звука и значка для нужной ОС. | Look up presentation, action, recurrence, sound and badge capabilities by OS.
+windowsToastActivationArguments | Кодирует ID уведомления и необязательного действия для поля запуска Windows. | Encode a notification ID and optional action into Windows launch arguments.
+windowsToastDocument | Формирует XML всплывающего уведомления, экранирует текст и проверяет кнопки и поле ответа. | Render toast XML, escape text and validate buttons and the reply field.
+windowsToastRequest | Переводит общий запрос в модель Windows с аргументами запуска и кнопками. | Convert a common request into a Windows toast model with launch arguments and actions.
+notificationPresenter | Связывает отрисованные уведомления с функциями показа и отмены приложения. | Connect rendered payloads to the application's display and cancellation callbacks.
+NotificationPresenter.show | Передаёт готовое содержимое адаптеру. Сохраните возвращённое поколение для `complete`. | Submit the rendered content to the backend. Save the returned generation for `complete`.
+NotificationPresenter.cancel | Просит адаптер отменить текущий показ по ID и его поколению. | Ask the backend to cancel the current presentation using its ID and generation.
+NotificationPresenter.complete | Подтверждает завершение показа. В main запоздалый ответ не удалит более новую запись. | Confirm a completed presentation. In main, a stale reply leaves a newer entry intact.
+NotificationPresenter.shownIds | Возвращает список идентификаторов текущих показов для сверки с интерфейсом. | Return current presentation IDs for reconciliation with the UI.
+NotificationPresenter.lastError | Читает последнюю ошибку адаптера или `null`, если ошибки нет. | Read the latest backend error, or `null` when none was recorded.
+NotificationPresenter.pendingCount | Считает показы, для которых ещё не приняты отмена или подтверждение. | Count presentations still waiting for cancellation or completion.
+NotificationPresenter.failures | Копирует сохранённые сообщения об ошибках показа и отмены. | Copy recorded presentation and cancellation error messages.
+NotificationPresenter.close | Запрашивает отмену всех текущих показов и закрывает реестр даже при ошибке адаптера. | Attempt to cancel every active presentation and close the registry even on a backend error.
+
+[std/notifications/native]
+notificationNativeAvailability | Возвращает причину недоступности транспорта для запрошенной платформы или `null`. Установку хоста и разрешение пользователя проверяют отдельно. | Returns a reason the requested transport cannot run here, or `null`. Host installation and user authorization are separate checks.
+installNativeNotificationHost | Собирает регистрацию категорий или каналов и транспорт текущей ОС. Для Windows задайте `windowsAppId`, при завершении вызовите `close`. | Pairs registration and delivery for the current OS. Supply `windowsAppId` on Windows and call `close` at shutdown.
+[std/notifications/native/android]
+androidNotificationNativeAvailability | Сообщает, собрана ли поддержка NotificationManager и AlarmManager. Наличие класса приложения проверяется при установке. | Reports whether NotificationManager and AlarmManager support was compiled in. Installation checks the app class.
+installAndroidNativeNotificationAdapter | Проверяет главный цикл JNI и класс `dev.teyra.notifications.TeyraNotifications` в пакете приложения. | Checks the JNI main looper and the packaged `dev.teyra.notifications.TeyraNotifications` class.
+AndroidNativeNotificationAdapter.show | Передаёт заголовок, текст, канал и важность от 0 до 5 в Android. Успешный вызов помечает идентификатор как активный. | Posts the title and body on an Android channel at importance 0 through 5. A successful call tracks the identifier.
+AndroidNativeNotificationAdapter.schedule | Передаёт приложению положительный момент срабатывания в миллисекундах. Для задержки сначала прибавьте её к текущему времени. | Passes a positive trigger timestamp in milliseconds to the host. Add a delay to the current time before scheduling.
+AndroidNativeNotificationAdapter.registerChannel | Регистрирует канал с читаемым названием и уровнем важности до первой отправки. | Registers a channel with a display name and importance before the first post.
+AndroidNativeNotificationAdapter.withdraw | Просит приложение отменить известный идентификатор. Возвращает `false` для отсутствующей записи. | Asks the host to cancel a tracked identifier. Returns `false` for an unknown entry.
+AndroidNativeNotificationAdapter.activeCount | Считает уникальные идентификаторы отправленных и запланированных запросов в памяти адаптера. | Counts distinct posted and scheduled identifiers tracked by the adapter.
+AndroidNativeNotificationAdapter.close | Очищает локальный учёт и блокирует последующие отправки. Отмените нужные уведомления до закрытия. | Clears local tracking and blocks future posts. Withdraw individual notifications before closing if needed.
+[std/notifications/native/ios]
+iosNotificationNativeAvailability | Проверяет классы общей платформы UserNotifications. Доступность классов сама по себе не даёт разрешения на показ. | Probes shared UserNotifications classes. Reachable classes do not grant permission to display alerts.
+installIosNativeNotificationAdapter | Устанавливает общий адаптер Apple с признаком холодного запуска. Требует приложения с идентификатором пакета. | Installs the shared Apple adapter with the cold-start flag. Requires a host with a bundle identifier.
+validateIosNotificationAdapter | Принимает тип общего адаптера на границе iOS. Сейчас всегда возвращает `Ok(null)` и не проверяет состояние или разрешение. | Accepts the shared adapter type at the iOS boundary. Currently always returns `Ok(null)` without checking state or permission.
+[std/notifications/native/linux]
+linuxNotificationActionPairs | Разворачивает уникальные ключи в чередующиеся ключи и подписи D-Bus. Начальная пара `default` и `Open` добавляется автоматически. | Flattens unique keys into alternating D-Bus keys and labels. Prepends the reserved `default` and `Open` pair.
+linuxNotificationNativeAvailability | Проверяет библиотеку D-Bus и сообщает, можно ли перейти к установке адаптера сеанса. | Probes the D-Bus library before attempting to install a session adapter.
+installLinuxNativeNotificationAdapter | Открывает отдельное соединение с шиной сеанса и подписывается на действия и закрытия. Освободите соединение через `close`. | Opens a private session bus connection and subscribes to action and close signals. Release it with `close`.
+LinuxNativeNotificationAdapter.show | Отправляет Notify и возвращает выданный сервером номер. Повтор того же ключа заменяет уведомление. Тайм-аут `-1` оставляет выбор серверу, `0` отключает истечение. | Sends Notify and returns the server ID. The same key replaces a notification. A timeout of `-1` selects the server default and `0` disables expiry.
+LinuxNativeNotificationAdapter.withdraw | Отправляет CloseNotification по сохранённому номеру. Повторное снятие возвращает `false`. | Sends CloseNotification using the stored server ID. A repeated withdrawal returns `false`.
+LinuxNativeNotificationAdapter.pump | Опрашивает шину без ожидания и забирает накопленные действия и причины закрытия. Повторно полученные ранее события не выдаются. | Polls without blocking and drains buffered actions and close reasons. Previously drained events are not replayed.
+LinuxNativeNotificationAdapter.pendingSignals | Наполняет ограниченную очередь и возвращает её длину, сохраняя события для `pump`. Ошибки соединения проверяйте через `pump`. | Fills a bounded queue and counts entries without consuming them. Use `pump` to observe connection failures.
+LinuxNativeNotificationAdapter.close | Закрывает частное соединение и очищает локальные номера и очередь сигналов. | Closes the private connection and clears local IDs and buffered signals.
+[std/notifications/native/macos]
+macNotificationNativeAvailability | Проверяет фреймворк и классы центра, действий и категорий перед установкой UserNotifications. | Checks the framework and the center, action and category classes before installing UserNotifications.
+installMacNativeNotificationAdapter | Устанавливает службу Apple для холодного или тёплого запуска. В процессе без идентификатора приложения возвращает ошибку. | Installs the Apple service for a cold or warm launch. Returns an error when the process has no bundle identifier.
+MacNativeNotificationAdapter.schedule | Проверяет запрос и отправляет его сразу или через интервал. Повторы, календарь без пересчёта и критические оповещения отклоняются. | Submits a validated immediate or interval request. Repeats, unresolved calendar triggers and critical alerts are rejected.
+MacNativeNotificationAdapter.withdraw | Отменяет известный запрос в центре уведомлений и снимает его с учёта при успехе. | Cancels a known request in the notification center and untracks it on success.
+MacNativeNotificationAdapter.registerCategories | Проверяет до 64 категорий и передаёт их действия в UserNotifications в главном потоке. | Validates up to 64 categories and registers their actions with UserNotifications on the main thread.
+MacNativeNotificationAdapter.responses | Даёт поток реакций пользователя, включая открытие и выбор действия. | Exposes user responses including opens and custom actions.
+MacNativeNotificationAdapter.operations | Даёт поток завершений операций центра, чтобы обработать отложенную ошибку после принятия запроса. | Exposes center operation completions so callers can handle errors after request submission.
+MacNativeNotificationAdapter.activeCount | Считает идентификаторы, для которых адаптер хранит токен. Число видимых баннеров может отличаться. | Counts identifiers with a local token. The visible banner count can differ.
+MacNativeNotificationAdapter.close | Сбрасывает токены и один раз освобождает службу Apple вместе с обработчиками. | Drops tracked tokens and disposes the Apple service and its handlers once.
+[std/notifications/native/windows]
+windowsNotificationNativeAvailability | Проверяет доступность фабрик менеджера уведомлений, toast и XML-документа. Показ требует регистрации приложения. | Probes the toast manager, toast and XML document factories. Visible delivery requires a registered app.
+installWindowsNativeNotificationAdapter | Проверяет AppUserModelID и инициализирует WinRT. Вызывайте операции и закрытие в том же потоке. | Validates the AppUserModelID and initializes WinRT. Use and close the adapter on the installing thread.
+parseWindowsToastActivation | Извлекает аргумент `teyra.notification=…` из запуска, в том числе после `--teyra-toast-activation=`. Возвращает `null` при отсутствии идентификатора. | Extracts a `teyra.notification=…` launch argument, optionally prefixed by `--teyra-toast-activation=`. Returns `null` without an identifier.
+windowsNotificationActivationArguments | Разбирает командную строку процесса Windows в аргументы UTF-16 для обработки активации. На других платформах возвращает пустой массив. | Splits the Windows process command line into UTF-16 activation arguments. Returns an empty array on other platforms.
+WindowsNativeNotificationAdapter.show | Загружает XML toast и возвращает локальный токен. Повтор идентификатора заменяет прежний объект после успешного показа. | Loads toast XML and returns a local token. Reusing an identifier replaces the previous object once the new toast is shown.
+WindowsNativeNotificationAdapter.withdraw | Скрывает исходный объект WinRT по идентификатору и освобождает ссылку. Неизвестный ключ даёт `false`. | Hides the original WinRT object by identifier and releases the reference. Unknown keys return `false`.
+WindowsNativeNotificationAdapter.activeCount | Считает удерживаемые адаптером объекты toast без запроса истории центра уведомлений. | Counts retained toast objects without querying notification center history.
+WindowsNativeNotificationAdapter.close | Освобождает оставшиеся объекты toast и завершает инициализацию WinRT в исходном потоке. Для снятия с экрана сначала вызовите `withdraw`. | Releases remaining toast objects and balances WinRT initialization on the original thread. Call `withdraw` first to hide a toast.
+
+[std/notifications/push/core]
+onPushNotificationOpen | Устанавливает единственный обработчик на потоке интерфейса. Он сразу получит последнее отложенное открытие. Передайте `null` для снятия. | Sets the single UI-thread handler and immediately delivers the last pending open. Pass `null` to detach.
+publishPushNotificationOpen | Принимает от хоста идентификатор и данные открытия. Отклоняет неверные данные и повторы среди последних 32 пар провайдера и идентификатора. | Accepts a host open notification and its data. Rejects invalid input and duplicates among the last 32 provider and ID pairs.
+validatePushToken | Проверяет привязку к установке и аккаунту, формат токена и срок действия на момент `nowMillis`. | Checks the installation and account binding, token format and validity at `nowMillis`.
+registerPushToken | Сравнивает привязки и различает регистрацию, повтор и замену токена. При замене ревизия должна возрасти. | Compares bindings to distinguish registration, replay and token rotation. Rotation requires a higher revision.
+expirePushToken | Сравнивает время в миллисекундах со сроком токена и возвращает новое состояние без записи в реестр. | Compares the clock in milliseconds with token expiry and returns a state without updating a registry.
+revokePushToken | Создаёт результат отзыва конкретной привязки. Для сохранения отзыва используйте реестр. | Builds a revocation result for one binding. Use a registry to persist it.
+pushRetryPolicy | Задаёт от 1 до 16 попыток, начальную задержку и потолок до суток в миллисекундах. | Sets 1 to 16 attempts, a base delay and a ceiling of at most one day in milliseconds.
+pushRetryDelay | Удваивает базовую задержку за каждую ступень до потолка. Ступень 0 даёт базу, первый повтор очереди использует ступень 1. | Doubles the base delay at each step up to the cap. Step 0 gives the base and the queue uses step 1 for its first retry.
+classifyPushResponse | Сопоставляет HTTP-статус и код провайдера с классом ошибки. Для полного ответа с вложенными данными используйте классификацию транспорта. | Maps an HTTP status and provider code to an error class. For nested provider details use the transport response classifier.
+pushStatusAfterError | Превращает класс ошибки в решение о повторе, отклонении, недействительном токене или успешной доставке. | Maps an error class to retry, rejection, invalid token or successful delivery.
+pushQueue | Создаёт очередь в памяти с отдельными пределами для ожидающих сообщений и истории ключей. Ключ объединяет сообщение и установку. | Creates an in-memory queue with separate pending and history bounds. Each key combines a message and an installation ID.
+[std/notifications/push/device]
+devicePushProvider | Возвращает APNs для iOS, FCM для Android и `null` там, где регистрация устройства недоступна. | Selects APNs on iOS, FCM on Android and `null` where device registration is unavailable.
+registerDevicePush | Запускает регистрацию APNs на iOS. На Android обновлениями FCM управляет служба приложения. Разрешение и получение самого токена — отдельные шаги. | Starts APNs registration on iOS. The Android app service handles FCM refresh. Permission and receipt of the actual token are separate steps.
+[std/notifications/push/*]
+PushQueue.enqueue PushDeliveryOutbox.enqueue SqlitePushOutbox.enqueue | Добавляет сообщение, если его ключ ещё не ожидает отправки и отсутствует в истории. Для повтора возвращает `queued = false`. | Enqueues a message if its key is neither pending nor retained in history. A replay returns `queued = false`.
+PushQueue.pending PushDeliveryOutbox.pending SqlitePushOutbox.pending PushBackendService.pending | Даёт снимок очереди, включая записи с будущим временем повторной попытки. | Returns a queue snapshot including entries whose next retry is still in the future.
+PushQueue.pendingCount PushDeliveryOutbox.pendingCount SqlitePushOutbox.pendingCount PushBackendService.pendingCount SqlitePushStore.pendingCount | Считает все ожидающие записи, в том числе отложенные до следующей попытки. | Counts all outstanding entries, including those waiting for a retry deadline.
+PushQueue.due PushDeliveryOutbox.due SqlitePushOutbox.due | Выбирает готовые к отправке или повтору записи, чей срок наступил к `nowMillis`. Чтение не резервирует их. | Selects queued and retry entries due by `nowMillis`. Reading them does not claim them.
+PushQueue.delivered PushDeliveryOutbox.delivered SqlitePushOutbox.delivered | Удаляет подтверждённое сообщение по паре идентификаторов. История продолжает подавлять повтор, пока хранит этот ключ. | Removes a confirmed message by its pair of IDs. History still suppresses replays while the key is retained.
+PushQueue.failed PushDeliveryOutbox.failed SqlitePushOutbox.failed | Планирует повтор или убирает сообщение при окончательном отказе. Результат содержит номер попытки и задержку в миллисекундах. | Schedules a retry or removes a terminal failure. The decision includes the attempt number and delay in milliseconds.
+PushQueue.discard PushDeliveryOutbox.discard SqlitePushOutbox.discard | Удаляет ожидающие сообщения одной установки и возвращает число снятых записей. | Removes pending messages for one installation and returns the number discarded.
+PushTokenRegistry.count SqlitePushTokenRegistry.count PushTokenStore.count | Считает сохранённые записи токенов вместе с историческими ревизиями. | Counts stored token records including retained historical revisions.
+PushTokenRegistry.records SqlitePushTokenRegistry.records PushTokenStore.records | Возвращает снимок привязок с токенами. Используйте для внутренней обработки и исключите из журналов. | Returns a snapshot of bindings including tokens. Keep it internal and out of logs.
+PushTokenRegistry.current SqlitePushTokenRegistry.current PushTokenStore.current | Ищет активную привязку установки, аккаунта и провайдера. Если её нет, возвращает `null`. | Looks up an active installation, account and provider binding. Returns `null` if none exists.
+PushTokenRegistry.currentByInstallation SqlitePushTokenRegistry.currentByInstallation PushTokenStore.currentByInstallation | Ищет активную привязку без идентификатора аккаунта. Несколько совпадений означают неоднозначность и дают ошибку. | Looks up an active binding without an account ID. Multiple matches are ambiguous and produce an error.
+PushTokenRegistry.find SqlitePushTokenRegistry.find PushTokenStore.find | Ищет точную ревизию привязки, включая отозванные и заменённые токены в пределах истории. | Finds an exact binding revision, including revoked or rotated tokens still in history.
+PushTokenRegistry.register SqlitePushTokenRegistry.register PushTokenStore.register | Сохраняет новую привязку или ротацию в пределах заданной глубины истории. Возвращает действие и состояние. | Records a new binding or rotation within the configured history depth. Returns the action and state.
+PushTokenRegistry.unregister SqlitePushTokenRegistry.unregister PushTokenStore.unregister | Отзывает указанную ревизию для установки, аккаунта и провайдера. Передавайте ревизию, которую получил клиент. | Revokes the indicated revision for an installation, account and provider. Pass the revision acknowledged by the client.
+PushTokenRegistry.invalidate SqlitePushTokenRegistry.invalidate PushTokenStore.invalidate | Помечает токен, по которому пришёл отказ провайдера. Поздний ответ по прежней привязке не должен отключать её замену. | Invalidates the binding that received a provider rejection. A late response for an older binding must leave its replacement usable.
+PushTokenRegistry.expire SqlitePushTokenRegistry.expire PushTokenStore.expire | Помечает истёкшие привязки по часам в миллисекундах и возвращает число изменений. | Marks expired bindings using the supplied millisecond clock and returns the number changed.
+PushOutcomeLog.record SqlitePushOutcomeLog.record PushOutcomeStore.record | Добавляет результат попытки в ограниченный журнал без содержимого сообщения и секрета устройства. | Appends an attempt outcome to a bounded log without the message body or device token.
+PushOutcomeLog.recent SqlitePushOutcomeLog.recent PushOutcomeStore.recent | Выбирает до `limit` последних результатов доставки для просмотра истории. | Retrieves up to `limit` recent delivery outcomes for inspection.
+PushOutcomeLog.count SqlitePushOutcomeLog.count PushOutcomeStore.count | Возвращает текущее число сохранённых результатов доставки с учётом вытеснения старых записей. | Counts retained delivery outcomes after older entries have been evicted.
+PushBackendService.tokens SqlitePushStore.tokens | Даёт реестр привязок для регистрации, ротации и обработки отзыва. | Exposes the binding registry for registration, rotation and revocation.
+PushBackendService.outcomes SqlitePushStore.outcomes | Даёт журнал результатов, чтобы проверить последнюю попытку и её HTTP-статус. | Exposes the outcome log for inspecting the most recent attempt and its HTTP status.
+
+[std/notifications/push/backend/config]
+processPushConfigEnvironment | Возвращает источник настроек из окружения текущего процесса. В тестах подставьте свой источник. | Reads push settings from the current process environment. Supply a custom source in tests.
+parseApnsPushConfigText | Проверяет настройки APNs в памяти, включая идентификаторы команды и ключа, тему, окружение и путь к ключу. | Validates in-memory APNs settings including team and key IDs, topic, environment and key path.
+loadApnsPushConfigFile | Читает ограниченный по размеру файл APNs и возвращает конфигурацию или типизированную ошибку чтения и разбора. | Reads a bounded APNs file and returns the configuration or a typed read or parse error.
+parseFcmServiceAccount | Извлекает проект, почту клиента, адрес обмена и закрытый ключ из документа сервисного аккаунта FCM. | Extracts the project, client email, exchange URL and private key from an FCM service account document.
+loadFcmServiceAccountFile | Загружает документ сервисного аккаунта FCM по пути. Полученный объект содержит секретный материал. | Loads an FCM service account document from a path. The returned object contains secrets.
+loadFcmPrivateKeyFile | Читает отдельный файл PEM для конфигурации FCM через переменные окружения. | Reads a separate PEM file for environment-based FCM configuration.
+loadPushBackendConfig | Объединяет явные пути и настройки окружения. Нужен по крайней мере один полностью заданный провайдер. | Combines explicit paths with environment settings. Requires at least one complete provider configuration.
+PushBackendConfig.describe | Возвращает сводку о теме, окружении, проекте и адресе обмена без содержимого закрытых ключей. | Summarizes topic, environment, project and token URI without including private key material.
+[std/notifications/push/backend/routes]
+pushBackendRoutes | Связывает набор HTTP-маршрутов с сервисом push для последующего подключения к `App`. | Binds push HTTP routes to a service for later mounting on an `App`.
+PushBackendRoutes.mount | Добавляет три POST-маршрута для регистрации, отзыва и постановки в очередь. Обработку очереди запускайте отдельно. | Adds three POST routes for registration, revocation and enqueueing. Drive the delivery queue separately.
+mountPushBackendRoutes | Подключает маршруты сервиса к приложению за один вызов. Доступ и права на отправку проверяет приложение. | Mounts the service routes in one call. The application enforces access and send permissions.
+[std/notifications/push/backend/service]
+PushDeliveryOutcome.toJson | Преобразует результат попытки в JSON со статусом, кодом ответа и временем, без тела и токена. | Converts an attempt to JSON with status, HTTP code and time, omitting body and token.
+pushOutcomeStore | Создаёт журнал в памяти на 1–1024 результата. По заполнении вытесняет самый ранний. | Creates an in-memory log for 1–1024 outcomes. The oldest is evicted when full.
+pushBackendService | Собирает сервер отправки с реестром, очередью и журналом в памяти, используя переданные транспорт и настройки. | Builds a delivery service with an in-memory registry, outbox and outcome log using the supplied transport and options.
+pushBackendServiceWithStores | Подключает реализации трёх хранилищ, чтобы сохранять состояние доставки между запусками или подставить тестовые данные. | Injects the three storage interfaces for restart persistence or test data.
+pushProviderName | Преобразует вариант провайдера в его строковый идентификатор для HTTP и журналов. | Converts a provider variant into its wire and log name.
+pushDeliveryStatusName | Возвращает строку статуса для ответа API или истории отправки. | Returns a delivery status string for an API response or attempt history.
+pushErrorClassName | Возвращает стабильное название класса ошибки без текста ответа провайдера. | Returns a stable error class name without the provider response text.
+parsePushPushType | Разбирает строковый тип доставки, например `alert`, `background` или `voip`. Неизвестное значение даёт ошибку. | Parses a delivery kind such as `alert`, `background` or `voip`. Unknown values produce an error.
+PushBackendService.registerToken | Передаёт токен в настроенный реестр и возвращает результат регистрации или смены ревизии. | Submits a device token to the configured registry and returns its registration or rotation result.
+PushBackendService.unregisterToken | Передаёт отзыв в реестр с полной идентичностью привязки и ожидаемой ревизией. | Forwards a revocation to the registry with the full binding identity and expected revision.
+PushBackendService.enqueue | Проверяет активную привязку, готовит сообщение и сохраняет его для отправки. Возвращает признак дубликата без сетевого запроса. | Checks the active binding and stages an envelope for delivery. Reports duplicate submissions without a network call.
+PushBackendService.deliver | Ставит запрос в очередь и сразу выполняет первую попытку, если ключ новый. Для результата проверьте `status`. | Enqueues the request and attempts immediate delivery for a new key. Inspect `status` on the returned outcome.
+PushBackendService.deliverDue | Асинхронно обрабатывает готовые записи. Счётчик включает повторы и отказы. Проверяйте журнал для числа успешных отправок. | Processes due entries asynchronously. The count includes retries and rejections. Use the outcome log to count successful sends.
+fcmAccessTokenPort | Связывает обмен подписанного утверждения FCM с кэшем токенов доступа. | Connects signed FCM assertion exchange to an access token cache.
+nativePushBackendTransport | Выбирает нативный транспорт APNs или FCM по плану и ограничивает запрос заданным бюджетом в миллисекундах. | Selects the native APNs or FCM transport from the plan and gives each request a millisecond budget.
+pushBackendServiceFromConfig | Подключает ключи, подпись и сетевой транспорт из загруженных настроек и возвращает сервис отправки. | Installs signing keys and native transport from the loaded configuration and returns a delivery service.
+[std/notifications/push/backend/tokens]
+pushTokenStore | Создаёт реестр в памяти с ограничением общего числа записей и глубины истории одной привязки. | Creates an in-memory registry with limits on total records and revision history per binding.
+defaultPushTokenStore | Открывает реестр в памяти с предельной ёмкостью SDK и историей из четырёх ревизий. | Opens an in-memory registry with the SDK capacity limit and four revisions of history.
+[std/notifications/push/backend/sqlite]
+PushDeadLetter.toJson | Сериализует сведения об окончательном отказе без токена устройства и исходного текста сообщения. | Serializes terminal failure metadata without the device token or original message.
+openSqlitePushStore | Открывает базу, задаёт ожидание блокировки и применяет миграции для токенов, очереди и истории. Закройте владельца через `close`. | Opens the database, sets a busy timeout and migrates token, queue and history tables. Close the owner with `close`.
+openSqlitePushBackend | Возвращает сервис и владельца SQLite вместе. Сохраните `store` для диагностики и явного закрытия. | Returns the delivery service and its SQLite owner together. Retain `store` for diagnostics and explicit shutdown.
+pushBackendServiceWithSqlite | Возвращает только сервис, работающий с SQLite. Для явного управления соединением используйте `openSqlitePushBackend`. | Returns just the SQLite-backed service. Use `openSqlitePushBackend` for explicit connection ownership.
+SqlitePushStore.outbox | Открывает интерфейс постоянной очереди на том же соединении SQLite. | Exposes the durable outbox interface on the same SQLite connection.
+SqlitePushStore.schemaVersion | Читает версию схемы после миграций, чтобы проверить формат открытой базы. | Reads the migrated schema version for the open database.
+SqlitePushStore.deadLetterCount | Считает оставшиеся в истории записи, исключённые из очереди после окончательной ошибки. | Counts retained records removed from the outbox after a terminal failure.
+SqlitePushStore.deadLetters | Загружает до `limit` недавних отказов с идентификаторами и номерами попыток для разбора доставки. | Loads up to `limit` recent failures with IDs and attempts for delivery diagnostics.
+SqlitePushStore.close | Закрывает общее соединение реестра, очереди и журнала. Сначала остановите отправку. | Closes the connection shared by registry, outbox and log. Stop delivery first.
+[std/notifications/push/backend/sqlite_schema]
+pushSqliteMigrations | Возвращает упорядоченные миграции схемы, которые использует хранилище push при открытии. | Returns the ordered schema migrations applied by the push store on open.
+
+[std/notifications/push/native]
+pushNativeAvailability | Проверяет отдельные возможности подписи ES256 и RS256, транспорта APNs и шифрования Web Push. | Probes ES256, RS256, APNs delivery and Web Push encryption separately.
+installPushNativeHost | Проверяет ключ APNs и транспорт HTTP/2, затем связывает подпись и шифрование с нативным хостом. | Checks the APNs key and HTTP/2 transport before exposing native signing and encryption ports.
+nativeApnsSigner | Готовит подписывающий адаптер APNs по пути к проверенному ключу ES256. | Creates an APNs signer from a validated ES256 key file path.
+nativeApnsSend | Отправляет копию плана через HTTP/2 до абсолютного монотонного срока в наносекундах. Проверьте статус ответа. | Sends a copy of the plan over HTTP/2 with an absolute monotonic deadline in nanoseconds. Check the response status.
+nativeFcmSigner | Проверяет доступность RS256 и создаёт подписывающий адаптер из PEM сервисного аккаунта. | Checks RS256 availability and builds a signer from a service account PEM.
+nativeFcmSend | Отправляет план FCM по HTTPS до абсолютного монотонного срока в наносекундах. | Sends the FCM plan over HTTPS with an absolute monotonic deadline in nanoseconds.
+pushWebPushEncryption | Даёт нативную реализацию шифрования тела для `webPushPlan`. | Supplies native body encryption for `webPushPlan`.
+pushEs256Signature | Подписывает переданный текст ключом из файла и возвращает только подпись base64url. | Signs the supplied text with a key file and returns only the base64url signature.
+[std/notifications/push/native/apns]
+apnsHttp2Target | Выделяет из адреса APNs имя хоста, порт и путь запроса для HTTP/2. | Extracts the host, port and HTTP/2 request path from an APNs URL.
+apnsHttp2HeaderBlock | Формирует блок HPACK с псевдозаголовками HTTP/2 и полями подготовленного запроса. Содержимое включает авторизацию. | Encodes HTTP/2 pseudo-headers and request fields into an HPACK block. It includes authorization material.
+apnsHttp2RequestBody | Кодирует тело плана APNs в UTF-8 и ограничивает результат четырьмя КиБ. | Encodes the APNs body as UTF-8 and limits the result to four KiB.
+apnsHttp2Availability | Проверяет поддержку транспорта и согласования HTTP/2 по ALPN для текущей сборки. | Checks transport and HTTP/2 ALPN support in the current build.
+sendApnsHttp2 | Отправляет подготовленный план APNs с ограничением по времени. HTTP-отказ провайдера остаётся ответом для классификации. | Sends a prepared APNs plan under a deadline. An HTTP rejection stays available as a response for classification.
+[std/notifications/push/native/crypto]
+pushCryptoAvailability | Проверяет, доступны ли библиотека и нативные операции подписи ES256. | Checks whether the native library and ES256 signing operations are available.
+pushSigningKey | Проверяет формат пути к PEM и создаёт ссылку на файл. Для проверки содержимого вызовите `validatePushSigningKey`. | Checks the PEM path and creates a key file reference. Use `validatePushSigningKey` to test the contents.
+nativeEs256Signature | Подписывает вход JWS ключом ES256 и возвращает подпись в формате base64url без заполнения. | Signs the JWS input with ES256 and returns an unpadded base64url signature.
+validatePushSigningKey | Проверяет пригодность файла ключа пробной подписью до начала доставки. | Checks key usability with a trial signature before starting delivery.
+nativePushJwtSigner | Захватывает ссылку на ключ для вызовов подписи при построении токенов APNs или VAPID. | Captures a key reference for signing APNs or VAPID tokens.
+pushRsaAvailability | Проверяет нативную поддержку подписи RS256 для обмена FCM. | Probes native RS256 signing support for FCM exchange.
+nativeRsaSha256Signature | Создаёт подпись RS256 над входной строкой с помощью переданного PEM и кодирует её в base64url. | Signs the input with RS256 using the supplied PEM and returns the signature as base64url.
+nativeRsaJwtSigner | Возвращает подписывающий адаптер для утверждений сервисного аккаунта. Владелец адаптера хранит материал PEM. | Creates a signer for service account assertions. The signer retains PEM material.
+[std/notifications/push/native/fcm]
+fcmOAuthForm | Собирает поля `grant_type` и `assertion` для обмена подготовленного JWT на токен доступа. | Builds the `grant_type` and `assertion` fields for exchanging a prepared JWT for an access token.
+fcmTokenRequest | Формирует адрес, заголовки и байты формы для отправки в OAuth. Сетевой запрос выполняется отдельно. | Builds the token URL, headers and form bytes for OAuth. Network I/O is a separate step.
+fcmTokenFromResponse | Читает токен и время жизни в секундах из ответа OAuth и рассчитывает границу досрочного обновления. | Reads the token and lifetime in seconds from an OAuth response and computes an early refresh deadline.
+cacheFcmToken | Разбирает ответ OAuth и публикует корректный токен со сроком обновления в общем кэше. | Parses an OAuth response and publishes the valid token and refresh deadline to a shared cache.
+fetchFcmAccessToken | Возвращает свежий токен из кэша или асинхронно обменивает утверждение, передавая ошибку строкой. | Returns a fresh cached token or asynchronously exchanges the assertion, with a string error on failure.
+fetchFcmAccessTokenClassified | Выполняет обмен через кэш с типизированным классом ошибки для политики повторов. | Performs cached token exchange with a typed failure class for retry policy.
+fcmOAuthCache | Создаёт пустой кэш токенов для нативного обмена FCM. Разделяйте его между запросами одной учётной записи. | Creates an empty native FCM token cache. Share it among requests for one account.
+sendFcmRequest | Отправляет POST по готовому плану FCM и возвращает статус, тело и доступный `Retry-After` в пределах заданного срока. | Sends a planned FCM POST under the supplied deadline and returns status, body and available `Retry-After`.
+[std/notifications/push/native/webpush]
+hkdfSha256 | Выводит от 1 до 8160 байт ключевого материала для заданных входа, соли и контекста через HKDF-SHA256. | Derives 1 to 8160 bytes of key material from input, salt and context using HKDF-SHA256.
+webPushEncryptionAvailability | Проверяет, загружается ли нативный провайдер, нужный для шифрования Web Push. | Checks whether the native provider needed for Web Push encryption loads.
+nativeWebPushEncryptionPort | Возвращает адаптер, формирующий зашифрованную запись `aes128gcm` для ключей подписки. | Provides an adapter producing an encrypted `aes128gcm` record for a subscription.
+[std/notifications/push/platform]
+unsupportedPushJwtSigner | Даёт явную ошибку при попытке подписать без установленного провайдера. Подходит для теста отсутствующей зависимости. | Fails explicitly when signing without a provider. Useful for testing missing dependencies.
+apnsJwt | Собирает подписанный токен APNs из идентификаторов команды и ключа и времени выпуска в секундах. | Builds a signed APNs token from team and key IDs and the issue time in seconds.
+apnsConfigWithJwt | Копирует параметры APNs, заменяя источник авторизации подготовленным токеном. | Copies APNs settings and supplies a prepared token as the authorization source.
+fcmOAuthPlan | Создаёт подписанное утверждение с правом отправки сообщений и стандартным адресом обмена OAuth. | Builds a signed assertion with messaging scope and the default OAuth exchange URL.
+fcmOAuthPlanAt | Использует указанный HTTPS-адрес как получателя утверждения и точку обмена. Время выпуска задаётся в секундах. | Uses the given HTTPS URL as both assertion audience and token endpoint. Issue time is in seconds.
+fcmTokenCache | Открывает пустой кэш одного токена FCM с общим состоянием для его копий. | Creates an empty single-token FCM cache with state shared across copies.
+FcmTokenCache.fresh | Возвращает токен до заданного срока по часам в секундах. На границе возвращает `null`. | Returns the token before its deadline using a clock in seconds. Returns `null` at the boundary.
+FcmTokenCache.publish | Проверяет текст токена и сохраняет его с абсолютным сроком в секундах. | Validates token text and stores it with an absolute deadline in seconds.
+FcmTokenCache.invalidate | Сбрасывает токен и время истечения, чтобы следующий запрос выполнил новый обмен. | Clears the token and expiry so the next request performs a fresh exchange.
+webPushKeys | Проверяет HTTPS-адрес и формат ключей подписки `p256dh` и `auth` перед шифрованием. | Checks the HTTPS endpoint and the shape of the subscription’s `p256dh` and `auth` keys before encryption.
+webPushVapid | Объединяет открытый ключ, ссылку на закрытый ключ и контактный адрес отправителя. | Combines the public key, private key reference and sender contact URI.
+unsupportedWebPushEncryptionPort | Создаёт адаптер, отклоняющий шифрование при отсутствии нативной реализации. | Creates a port that rejects encryption when the native implementation is absent.
+webPushPlan | Проверяет адресата, формирует авторизацию VAPID и шифрует тело для подписки. Получившийся план отправляет вызывающий код. | Validates the audience, builds VAPID authorization and encrypts the subscription payload. The caller sends the plan.
+unsupportedPushHttp2Port | Возвращает транспорт с явной ошибкой, если HTTP/2 не подключён. | Returns a transport that fails explicitly when HTTP/2 is unavailable.
+pushConnectionPool | Создаёт таблицу повторного использования для четырёх хостов. Само создание не открывает сокеты. | Initializes reuse tracking for four hosts without opening sockets.
+PushConnectionPool.connection | Назначает логический идентификатор для хоста плана и сообщает, найден ли он в таблице. | Assigns a logical ID for the request host and reports whether it was already tracked.
+PushConnectionPool.count | Считает хосты в таблице повторного использования. | Counts hosts tracked for reuse.
+pushDeliveryCoordinator | Связывает очередь и синхронный транспорт, чтобы одна операция отправки также обновляла состояние записи. | Pairs a queue and synchronous transport so one delivery also settles the queue entry.
+PushDeliveryCoordinator.deliver | Отправляет один запрос APNs или FCM и по результату снимает или откладывает запись в очереди. | Sends an APNs or FCM request and removes or reschedules its queue entry based on the result.
+voipPushDispatch | Адаптирует координатор доставки для уведомлений о вызовах через APNs. | Adapts the delivery coordinator for APNs call notifications.
+VoIPPushDispatch.deliver | Использует тип `voip` для привязки APNs. Другие провайдеры отклоняются до отправки. | Selects `voip` for an APNs binding. Other providers are rejected before delivery.
+[std/notifications/push/provider]
+apnsPayload | Собирает JSON с разделом `aps`, данными приложения и проверкой размера UTF-8. | Builds JSON with the `aps` dictionary, app data and a UTF-8 size check.
+fcmPayload | Собирает JSON сообщения FCM с токеном устройства и проверяет размер закодированного тела. | Builds FCM message JSON with the device token and checks the encoded body size.
+apnsRequest | Готовит адрес устройства, авторизацию, заголовки APNs и тело для конкретной привязки. | Prepares the device URL, authorization, APNs headers and body for a binding.
+fcmRequest | Готовит POST к проекту FCM с токеном доступа и сообщением для выбранной установки. | Prepares a POST to the FCM project with an access token and a message for the target installation.
+sendPush | Проверяет план, вызывает переданный транспорт и классифицирует ответ. Успех самого вызова ещё требует проверки статуса. | Validates the plan, calls the injected transport and classifies the response. Check the status even when the call succeeds.
+pushProviderError | Извлекает ограниченный код ошибки из JSON APNs или FCM. Некорректное или слишком большое тело даёт `null`. | Extracts a bounded error code from APNs or FCM JSON. Invalid or oversized bodies return `null`.
+PushTransportResponse.retryDelayMillis | Разбирает `Retry-After` как секунды или HTTP-дату, возвращая задержку в миллисекундах. При отсутствии или ошибке даёт ноль. | Parses `Retry-After` as seconds or an HTTP date and returns a delay in milliseconds. Missing or invalid input yields zero.
+PushTransportResponse.tokenUnregistered | Проверяет явное подтверждение отзыва устройства от APNs или FCM, прежде чем помечать токен недействительным. | Checks for explicit APNs or FCM device unregistration before retiring a token.
+PushTransportResponse.classify | Учитывает статус и структуру ответа конкретного провайдера. Обычный отказ по содержимому сообщения не помечает устройство отозванным. | Interprets the status and response structure for a specific provider. A payload rejection alone does not mark a device unregistered.

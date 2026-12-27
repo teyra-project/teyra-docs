@@ -1,0 +1,29 @@
+import { SmtpError, makeSmtpEnvelope, smtpSend } from "std/mail/smtp";
+import { SmtpSinkMessage, smtpSink } from "std/mail/testing";
+import { expect } from "std/testing";
+
+fn must<T>(result: Result<T, SmtpError>): T => match result {
+    Ok(value) => value,
+    Err(error) => panic(error.rule),
+};
+
+test "a rejected message never reaches the inbox" {
+    const body = "Subject: Log\r\n\r\n.hidden\r\n";
+    const envelope = must(makeSmtpEnvelope(
+        "worker@example.org", ["ops@example.net"], &body
+    ));
+    let inbox = smtpSink();
+
+    inbox.failNextData();
+    expect(smtpSend(inbox, "worker.example.org", &envelope)).toBeErr();
+    expect(inbox.messageCount()).toBe(0);
+
+    inbox.resetSession();
+    const receipt = must(smtpSend(inbox, "worker.example.org", &envelope));
+    expect(receipt.recipients).toBe(1);
+    expect(inbox.messageCount()).toBe(1);
+    match inbox.lastMessage() {
+        message: SmtpSinkMessage => { expect(message.data).toBe(body); },
+        null => { panic("message missing"); },
+    }
+}

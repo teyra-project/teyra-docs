@@ -1,0 +1,152 @@
+
+[std/rpc/jsonrpc]
+defaultJsonRpcLimits | Возвращает исходные ограничения размеров сообщений, числа методов и ожидающих ответов. | Supplies defaults for message sizes, registered methods and pending calls.
+validateJsonRpcLimits | Сверяет пользовательские лимиты с жёсткими верхними границами протокольного модуля. | Checks custom limits against the implementation's hard ceilings.
+jsonRpcErrorCode | Сопоставляет стандартной категории ошибки числовой код JSON-RPC. Для ошибок приложения задайте код явно. | Maps a standard error category to its JSON-RPC code. Choose an explicit code for application errors.
+jsonRpcErrorKindForCode | Распознаёт стандартные и серверные коды, относя прочие к ошибкам приложения. | Classifies standard and server codes, treating other codes as application errors.
+jsonRpcError | Собирает стандартную ошибку протокола без дополнительных данных. | Builds a standard protocol error without additional data.
+jsonRpcErrorWithData | Прикладывает JSON с подробностями к стандартной ошибке протокола. | Adds optional JSON details to a standard protocol error.
+jsonRpcInternalError | Возвращает стандартную внутреннюю ошибку для ответа на сбой обработчика. | Builds the standard internal error for a failed handler.
+jsonRpcServerError | Проверяет и создаёт ошибку сервера с кодом в диапазоне от −32099 до −32000. | Constructs a server error with a validated code from −32099 through −32000.
+jsonRpcApplicationError | Создаёт ошибку предметной области с кодом за пределами зарезервированных диапазонов. | Builds a domain error with a code outside the reserved protocol ranges.
+validateJsonRpcError | Проверяет код, сообщение и данные ошибки по лимитам до кодирования ответа. | Validates the error code, message and data against limits before encoding a response.
+jsonRpcSuccess | Связывает результат JSON с идентификатором исходного вызова. | Associates a JSON result with its original request ID.
+jsonRpcFailure | Формирует ответ с ошибкой. Если установить идентификатор запроса невозможно, он может быть `null`. | Builds an error response and permits a null ID for an unidentifiable request.
+JsonRpcId.canonicalKey | Строит ключ сопоставления, различая число и строку. Числа `-0` и `0` дают общий ключ. | Builds a correlation key that separates strings from numbers and treats numeric `-0` as `0`.
+JsonRpcRequest.isNotification | Определяет запрос без идентификатора, на который не отправляют ответ. | Identifies a request without an ID for which no reply should be sent.
+JsonRpcResponse.isError | Показывает, содержит ли ответ ошибку протокола или приложения. | Reports whether the response carries a protocol or application error.
+JsonRpcResponse.resultOrNull | Извлекает успешный результат. Успешный `Json.Null` отличается от отсутствия результата при ошибке. | Returns a successful result, preserving `Json.Null` as distinct from a missing result on failure.
+JsonRpcResponse.errorOrNull | Извлекает объект ошибки или возвращает `null` при успехе. | Extracts the error object, yielding `null` for success.
+makeJsonRpcRequest | Собирает и проверяет вызов метода с идентификатором для последующего ответа. | Builds and validates a method call with an ID to correlate a later reply.
+makeJsonRpcNotification | Создаёт проверенное уведомление без идентификатора и ожидания ответа. | Builds a validated notification with no ID or expected reply.
+parseJsonRpcRequest | Разбирает один запрос или уведомление с обычными ограничениями размера и вложенности. | Parses one request or notification with default size and depth limits.
+parseJsonRpcRequestWithLimits | Проверяет один входящий запрос или уведомление с лимитами текущего сервиса. | Validates a single inbound request or notification under service-specific limits.
+parseJsonRpcRequestBatch | Разбирает непустую группу запросов и уведомлений с сохранением порядка. | Parses a nonempty batch of requests and notifications in wire order.
+parseJsonRpcRequestBatchWithLimits | Разбирает группу запросов с явными границами размера пакета и его элементов. | Parses a request batch under explicit bounds on the batch and its members.
+parseJsonRpcIncoming | Распознаёт одиночный запрос или пакет, сохраняя исходную форму для ответа. | Distinguishes a single request from a batch and preserves its shape for dispatch.
+parseJsonRpcIncomingWithLimits | Распознаёт одиночный вызов или пакет и применяет заданные ограничения к сообщению. | Decodes a single call or batch while enforcing custom message limits.
+parseJsonRpcResponse | Читает одиночный ответ, включая ошибку с неизвестным идентификатором запроса. | Reads one response, including an error with an unknown request ID.
+parseJsonRpcResponseWithLimits | Проверяет структуру и размеры одного ответа по лимитам клиента. | Checks the shape and size of one response under client-supplied limits.
+parseJsonRpcResponseBatch | Читает непустой пакет ответов для сопоставления с запросами по идентификаторам. | Reads a nonempty response batch for ID-based correlation.
+parseJsonRpcResponseBatchWithLimits | Проверяет пакет ответов, ограничивая его длину и объём содержащихся данных. | Validates a response batch under caller-defined count and data bounds.
+encodeJsonRpcRequest | Кодирует один вызов или уведомление в детерминированном порядке полей. | Encodes one call or notification with deterministic field order.
+encodeJsonRpcRequestWithLimits | Сериализует одиночный вызов с проверкой заданных ограничений сообщения. | Serializes a single call subject to configured message limits.
+encodeJsonRpcRequestBatch | Объединяет запросы и уведомления в одно JSON-сообщение для транспорта. | Combines requests and notifications into one JSON frame for transport.
+encodeJsonRpcRequestBatchWithLimits | Проверяет и кодирует пакет запросов в пределах заданного бюджета. | Validates and encodes a request batch within a custom budget.
+encodeJsonRpcResponse | Сериализует ответ с одним из полей `result` или `error`. | Serializes a reply containing exactly one of `result` or `error`.
+encodeJsonRpcResponseWithLimits | Кодирует одиночный ответ с проверкой заданных ограничений сообщения и данных ошибки. | Encodes one response subject to explicit message and error-data limits.
+encodeJsonRpcResponseBatch | Кодирует список ответов как один пакет JSON-RPC. | Encodes a list of replies as one JSON-RPC batch.
+encodeJsonRpcResponseBatchWithLimits | Кодирует пакет ответов по заданным ограничениям размера и числа элементов. | Serializes a response batch with explicit size and count limits.
+JsonRpcDispatcher.make | Создаёт диспетчер с проверенными лимитами сообщений и таблицы методов. | Builds a dispatcher with validated message and method table limits.
+JsonRpcDispatcher.default | Создаёт пустой диспетчер с настройками по умолчанию. | Starts an empty dispatcher with default limits.
+JsonRpcDispatcher.register | Регистрирует синхронную реализацию под уникальным именем метода. | Registers a synchronous handler under a unique method name.
+JsonRpcDispatcher.registerAsync | Регистрирует асинхронный метод для вызова через асинхронную диспетчеризацию. | Registers an asynchronous handler for the async dispatch path.
+JsonRpcDispatcher.hasMethod | Ищет имя сразу в синхронной и асинхронной таблицах. | Looks up a name across both synchronous and asynchronous registrations.
+JsonRpcDispatcher.methodCount | Возвращает суммарное число методов обоих видов. | Counts registrations of both handler kinds.
+JsonRpcDispatcher.dispatch | Вызывает синхронный обработчик разобранного запроса и возвращает `null` для уведомления. | Dispatches a parsed request synchronously and returns `null` for a notification.
+JsonRpcDispatcher.dispatchAsync | Принимает снимок диспетчера и запрос во владение, поддерживая оба вида обработчиков. | Takes ownership of the dispatcher snapshot and request to run either kind of handler.
+JsonRpcDispatcher.dispatchText | Разбирает входной JSON и кодирует ответ. Если получены только уведомления, строка ответа пуста. | Parses inbound JSON and encodes the reply. A frame of notifications alone yields an empty string.
+JsonRpcDispatcher.dispatchTextAsync | Обрабатывает текстовый запрос или пакет обоими видами методов на переданном снимке диспетчера. | Processes a text call or batch on an owned dispatcher snapshot with either handler kind.
+JsonRpcClient.make | Создаёт таблицу ожидающих вызовов над заданным транспортом. Чтение ответов и таймеры организует вызывающий код. | Builds a pending-call table over an injected transport. The caller drives response reads and timers.
+JsonRpcClient.pendingCount | Считает отправленные вызовы, для которых ещё ожидается ответ. | Counts submitted calls still awaiting a response.
+JsonRpcClient.isClosed | Показывает, прекращён ли приём новых вызовов после закрытия клиента. | Reports whether the client has closed to further requests.
+JsonRpcClient.begin | Отправляет вызов с автоматически выданным числовым идентификатором без ограничения времени. | Sends a call with an automatic numeric ID and no timeout.
+JsonRpcClient.beginUntil | Создаёт числовой идентификатор и задаёт абсолютный срок вызова для `expire`. Ноль отключает тайм-аут. | Allocates a numeric ID and sets an absolute deadline for `expire`. Zero disables expiry.
+JsonRpcClient.beginWithId | Начинает вызов с идентификатором приложения без ограничения времени. | Starts a call with a caller-chosen ID and no deadline.
+JsonRpcClient.beginWithIdUntil | Начинает вызов со своим идентификатором и абсолютным сроком по монотонным часам клиента. | Starts a call with a custom ID and an absolute deadline on the client's monotonic clock.
+JsonRpcClient.beginBatch | Передаёт несколько вызовов транспорту за один раз и возвращает их новые идентификаторы. | Submits multiple calls in one transport operation and returns their fresh numeric IDs.
+JsonRpcClient.beginBatchUntil | Устанавливает общий срок для пакета. При отказе отправки записи ожидания пакета удаляются. | Submits a batch with one deadline and rolls back its pending entries on submission failure.
+JsonRpcClient.accept | Сопоставляет ответы по идентификатору в любом порядке и возвращает отчёт о неизвестных и ошибочных элементах. | Correlates replies by ID in any order and reports unknown IDs and invalid members.
+JsonRpcClient.expire | Завершает просроченные вызовы локальной ошибкой по переданной монотонной метке в миллисекундах. | Completes overdue calls with a local timeout at a supplied monotonic millisecond reading.
+JsonRpcClient.cancel | Удаляет ожидающий вызов без вызова его функции обратной связи. | Removes a pending call without invoking its callback.
+JsonRpcClient.close | Закрывает клиент и завершает оставшиеся вызовы с ошибкой `Closed`. Возвращает их число. | Closes the client and completes pending calls with `Closed`, returning their count.
+
+[std/graphql/batch]
+loadGraphqlBatch | Загружает уникальные ключи одной операцией и восстанавливает исходный порядок с повторами. Ограничение действует на входной список. | Fetches distinct keys once and restores the original order including repeats. The limit applies to the input list.
+[std/graphql/execute]
+executeGraphql | Выполняет документ с одним выбранным действием, переменными, корнем и лимитом работы. | Executes a single-operation document with variables, root data and a work budget.
+executeNamedGraphql | Выбирает действие по имени в документе и выполняет его на переданной схеме. | Selects a named operation from a document and executes it against the supplied schema.
+executeGraphqlOperation | Выполняет уже разобранную операцию без повторного чтения текста GraphQL. | Runs an already parsed operation without parsing the GraphQL source again.
+generateGraphqlSchema | Строит текст схемы по полям и описаниям входных объектов для публикации контракта. | Renders a schema from fields and input object definitions for publishing the contract.
+withGraphqlIntrospection | Возвращает список полей с поддержкой запросов о структуре самой схемы. | Extends a field list so clients can query the schema itself.
+isValidGraphqlName | Проверяет допустимость имени перед созданием поля или типа GraphQL. | Checks a candidate identifier before creating a GraphQL field or type.
+[std/graphql/federation]
+validateGraphqlFederationLimits | Проверяет бюджеты композиции и выполнения распределённого запроса. | Validates the budgets used to compose subgraphs and execute a distributed query.
+composeGraphqlFederation | Проверяет совместимость подсхем и объединяет их для маршрутизации полей между сервисами. | Checks subgraph compatibility and composes a schema for routing fields across services.
+federationServiceSdl | Возвращает текст SDL собранной федерации для публикации схемы. | Retrieves the composed federation's service SDL for schema publication.
+graphqlSubgraphServiceSdl | Подготавливает описание одного подграфа в SDL с проверкой ограничений. | Prepares the service SDL for one subgraph under the supplied limits.
+executeFederatedGraphql | Планирует запрос между подграфами и объединяет результаты. Для подписок нужен отдельный поток событий. | Plans work across subgraphs and joins results. Subscriptions require a separate event stream.
+[std/graphql/http]
+mountGraphqlHttp | Добавляет к роутеру обработчик GraphQL с пределами размера входа и объёма работы. | Mounts a GraphQL route with explicit input size and work limits.
+mountGraphqlHttpBounded | Подключает HTTP-обработчик с расширенными правилами стоимости, сохранённых запросов и пакетного выполнения. | Mounts an HTTP endpoint with additional controls for cost, persisted queries and batching.
+[std/graphql/language]
+parseGraphqlOperation | Разбирает текст одной операции и возвращает дерево выбора полей. | Parses a single operation into a tree of field selections.
+selectGraphqlOperation | Выбирает операцию из документа по имени и сообщает о неоднозначном выборе. | Selects an operation by name and reports ambiguous documents.
+[std/graphql/limits]
+validateGraphqlLimits | Проверяет согласованность и диапазоны ограничений до приёма запроса. | Checks the ranges and consistency of request budgets before accepting work.
+measureGraphqlOperation | Подсчитывает глубину, сложность, поля, псевдонимы и директивы до обращения к данным. | Measures depth, complexity, fields, aliases and directives before reading data.
+graphqlDocumentId | Вычисляет идентификатор SHA-256 по исходным байтам UTF-8. Изменение пробелов меняет идентификатор. | Computes the SHA-256 ID of the original UTF-8 bytes. Whitespace changes affect the ID.
+prepareGraphqlDocument | Выбирает действие и проверяет его стоимость до вызова функций разрешения полей. | Selects the operation and checks its cost before invoking field resolvers.
+prepareGraphqlSubscription | Готовит операцию подписки с проверкой вида операции и ограничений до открытия потока. | Prepares a subscription and checks its kind and budgets before opening the stream.
+validateGraphqlSubscriptionMessage | Проверяет данные сообщения подписки и возвращает подготовленную операцию. | Validates a subscription message and returns its prepared operation.
+maskGraphqlExecution | Заменяет внутренние подробности ошибок публичными сообщениями, сохраняя данные ответа. | Replaces internal error details with public messages while retaining response data.
+executePreparedGraphql | Выполняет подготовленный документ с переменными запроса, корнем и переданной телеметрией. | Runs a prepared document with request variables, root data and injected telemetry.
+executeBoundedGraphql | Проверяет и выполняет документ за один вызов, различая отказ запроса и ошибки отдельных полей. | Checks and executes a document in one call, separating request rejection from field errors.
+newGraphqlPersistedStore | Создаёт локальный реестр документов с ограничениями по количеству записей и байтам. | Creates an in-memory document registry with entry and byte bounds.
+GraphqlPersistedStore.size | Считает сохранённые документы в локальном реестре. | Counts documents held by the in-memory registry.
+GraphqlPersistedStore.put | Регистрирует документ в памяти по содержимому и возвращает его идентификатор. | Registers a document by content in memory and returns its ID.
+GraphqlPersistedStore.get | Читает исходный текст по идентификатору или сообщает о неизвестном документе. | Looks up source text by ID and reports an unknown document.
+GraphqlPersistedSource.get | Определяет чтение документа по идентификатору для подключаемых хранилищ. | Defines ID-based document lookup for pluggable stores.
+executePersistedGraphql | Разрешает запрос через локальный реестр документов в выбранном режиме и выполняет его. | Resolves a request against an optional in-memory registry under the chosen policy and executes it.
+executePersistedGraphqlWith | Находит текст запроса через произвольную реализацию `GraphqlPersistedSource` и запускает проверенное действие. | Resolves a request through a custom `GraphqlPersistedSource` and runs the checked operation.
+executePersistedGraphqlBatch | Предварительно проверяет пакет запросов к локальному реестру до выполнения первого действия. | Screens a batch against the local registry before executing its first operation.
+executePersistedGraphqlBatchWith | Проверяет и выполняет пакет с подключаемым источником сохранённых документов. | Screens and runs a batch against a pluggable persisted document source.
+[std/graphql/persisted_redis]
+GraphqlRedisPersistedStore.make | Создаёт реестр документов Redis с конфигурацией пространства ключей и заданным транспортом. | Creates a Redis registry with a configured key namespace and an injected transport.
+GraphqlRedisTransport.command | Задаёт отправку одной команды Redis для адаптера реестра документов. | Defines the single Redis command exchange required by the document registry.
+[std/graphql/persisted_redis_client]
+GraphqlRedisClientTransport.make | Подключает готовый клиент Redis к хранилищу сохранённых запросов. | Adapts an existing Redis client to the persisted query store.
+GraphqlRedisClientTransport.command | Передаёт аргументы команды клиенту Redis и возвращает ответ RESP. | Forwards command arguments to the Redis client and returns its RESP reply.
+[std/graphql/persisted_sqlite]
+GraphqlSqlitePersistedStore.make | Подключает имеющееся соединение SQLite и переданные часы к реестру документов. | Builds a document registry over an existing SQLite connection and caller-provided clock.
+GraphqlSqlitePersistedStore.openWithClock | Открывает реестр SQLite по пути и использует переданное время для воспроизводимой проверки срока хранения. | Opens a SQLite registry by path with an injected clock for reproducible expiration tests.
+GraphqlSqlitePersistedStore.open | Открывает реестр сохранённых документов в SQLite с обычными часами процесса. | Opens a persisted document registry in SQLite using the default clock.
+GraphqlSqlitePersistedStore.close | Завершает работу реестра и закрывает его соединение SQLite. | Shuts down the registry and closes its SQLite connection.
+[std/graphql/persisted_sqlite std/graphql/persisted_redis]
+*.put | Проверяет и сохраняет текст документа в настроенном пространстве, возвращая его идентификатор для запроса. | Checks and stores a document in the configured namespace and returns its query ID.
+*.get | Загружает сохранённый текст по идентификатору с проверкой доступности записи. | Loads persisted source by ID and checks that the entry is available.
+*.count | Считает документы после очистки и передаёт ошибку хранилища вызывающему коду. | Counts documents after cleanup and propagates storage failures to the caller.
+*.size | Возвращает число документов или ноль при ошибке. Для различения пустого и недоступного хранилища используйте `count`. | Returns the document count or zero on failure. Use `count` to distinguish an empty store from an unavailable one.
+*.prune | Убирает устаревшие записи реестра и возвращает число удалённых документов. | Prunes stale registry entries and reports the number removed.
+*.clear | Удаляет все документы настроенного пространства и сообщает число удалённых записей. | Clears the configured namespace and reports how many documents were removed.
+
+[std/graphql/playground]
+validateGraphqlPlaygroundOptions | Проверяет пути, настройки доступа и допустимость интерактивной страницы в текущем режиме разработки. | Validates paths, access settings and whether the playground may run in this development mode.
+validateGraphqlPlaygroundBinding | Проверяет адрес прослушивания. За пределами локального интерфейса требуются явное разрешение и токен. | Checks the listen address. A non-loopback binding requires explicit remote access and a token.
+buildGraphqlPlaygroundPage | Собирает локальную HTML-страницу со схемой и встроенными ресурсами без загрузки с CDN. | Builds a self-contained HTML page with the schema and embedded assets, without a CDN.
+mountGraphqlPlayground | Регистрирует страницу исследования схемы и обработку запросов на заданном роутере. | Mounts the schema explorer and its query endpoint on the supplied router.
+[std/graphql/playground_assets]
+graphqlPlaygroundCss | Возвращает CSS для автономной страницы исследования GraphQL. | Returns the stylesheet embedded in the offline GraphQL playground.
+graphqlPlaygroundJs | Возвращает клиентский код редактора и отправки запросов со страницы исследования схемы. | Supplies the client-side editor and request script for the schema explorer.
+[std/graphql/sdl]
+validateGraphqlSdlLimits | Проверяет ограничения размера и структуры SDL перед разбором схемы. | Checks size and structure budgets before parsing schema definition text.
+parseGraphqlSdlDocument | Разбирает текст определения схемы в документ с типами и полями под заданными ограничениями. | Parses bounded schema definition text into a document of types and fields.
+renderGraphqlSdl | Преобразует представление схемы в текст SDL для просмотра или сохранения. | Renders a schema document as SDL for inspection or storage.
+[std/graphql/session]
+serveGraphqlWsSession | Обслуживает подписки на одном WebSocket с тайм-аутами и ограничением числа одновременных операций. | Serves subscriptions on one WebSocket with timeouts and a concurrent operation limit.
+[std/graphql/subscription]
+newGraphqlConnection | Создаёт соединение до аутентификации с лимитом от 1 до 256 активных операций. | Creates a connection awaiting authentication with a capacity of 1 to 256 active operations.
+GraphqlConnection.authenticate | Проверяет параметры инициализации через переданную функцию перед доступом к подпискам. | Checks initialization parameters through the supplied verifier before allowing subscriptions.
+GraphqlConnection.close | Закрывает соединение и завершает все активные операции. Повторный вызов даёт `false`. | Closes the connection and stops its active operations. A second close returns `false`.
+GraphqlConnection.subscribe | Резервирует уникальный идентификатор операции и открывает источник событий в пределах лимита. | Reserves a unique operation ID and opens an event source within the connection limit.
+GraphqlSubscription.cancel | Отменяет текущую подписку, сохраняя новую операцию с тем же именем, если идентификатор уже использован повторно. | Cancels this subscription while preserving a newer operation that reused the same ID.
+GraphqlSubscription.next | Асинхронно получает очередной результат или сигнал завершения подписки. | Asynchronously pulls the next result or completion signal from a subscription.
+[std/graphql/transport_ws]
+decodeGraphqlWsClient | Разбирает клиентское сообщение протокола GraphQL поверх WebSocket с ограничением размера в байтах. | Decodes a GraphQL WebSocket client message within a byte limit.
+encodeGraphqlWsServer | Кодирует серверное сообщение подписки и проверяет размер результата до отправки. | Encodes a server subscription message and checks its size before transmission.
+[std/graphql/typed_schema]
+graphqlObject | Начинает описание объекта с типом модели и именем GraphQL, заданным при компиляции. | Starts an object definition with a model type and a compile-time GraphQL name.
+GraphqlObjectType.name | Возвращает имя объекта, заданное константным аргументом типа. | Returns the object name supplied as a constant type argument.
+GraphqlObjectType.fieldCount | Считает поля объекта без копирования их описаний. | Counts object fields without copying their definitions.
+GraphqlObjectType.fields | Копирует описания полей для подключения к исполняемой схеме. | Copies field definitions for use in the executable schema.
+GraphqlObjectType.field | Проверяет имя поля модели при компиляции и возвращает обновлённый объект с типом результата и обработчиком. | Checks the model field name at compile time and returns a new definition with its result type and resolver.

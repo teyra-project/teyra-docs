@@ -1,0 +1,50 @@
+
+[std/query]
+query | Создаёт модель чтения данных с состояниями загрузки, результата и ошибки. Задайте обработчик и стратегию конкурентных запросов в параметрах. | Builds a read model with loading, data and error state. Supply a handler and a concurrency policy in the options.
+Query.call | Запускает запрос с указанными параметрами и выбранной политикой конкуренции. `immediate` позволяет пропустить задержку перед запуском. | Submits parameters under the query’s concurrency policy. Set `immediate` to bypass the scheduling delay.
+Query.run | Вызывает `call(params)` с обычной задержкой из настроек. | Delegates to `call(params)` with the configured delay.
+Query.refresh | Повторяет запрос с последними параметрами. До первого запуска возвращает ошибку недоступности. | Repeats the last set of parameters. Before the first call it returns an unavailable outcome.
+Query.abort | Отменяет незавершённые вызовы эффекта запроса в активной области и считает принятые отмены. | Cancels outstanding query effects in the active scope and counts accepted cancellations.
+Query.invalidate | Помечает данные устаревшими и меняет поколение запроса. Для немедленной загрузки вызовите `refresh`. | Marks the data stale and advances the request generation. Use `refresh` to refetch immediately.
+Query.reset | Отменяет запросы и очищает состояние модели, включая данные и предыдущие параметры. | Aborts in-flight work and clears query state, including data and the previous parameters.
+trigger | Связывает событие с запуском запроса в области отправителя. Возвращённая функция отключает связь. | Starts a query from each event in the emitting scope. The returned function disconnects the trigger.
+mutation | Создаёт модель записи. Позволяет изменить данные заранее, откатить их при ошибке или отмене и пометить связанные запросы устаревшими при успехе. | Models a write with optional optimistic changes, rollback on failure or cancellation, and invalidation after success.
+Mutation.call | Применяет изменение с заданными параметрами. Каждая отправка проходит собственный цикл выполнения. | Submits a change with the supplied parameters. Each write gets its own execution lifecycle.
+Mutation.abort | Запрашивает отмену активных изменений в текущей области и возвращает число отмен. | Requests cancellation of active mutations in the current scope and reports the count.
+jsonQueryHandler | Декодирует текстовый ответ в тип `T` и различает сбой обработчика и ошибку JSON. Повторы задаются у запроса. | Decodes a text response as `T` while keeping handler failures distinct from JSON errors. Configure retries on the query.
+infiniteQuery | Создаёт модель списка с курсором. Первый запрос получает пустой курсор, а `null` из `nextCursor` завершает список. | Creates a cursor-paginated list. The first call receives an empty cursor and `null` from `nextCursor` marks the end.
+InfiniteQuery.call | Открывает новое окно данных с первой страницы, например при изменении поискового текста. | Opens a fresh page window from the beginning, for example when a search term changes.
+InfiniteQuery.next | Загружает следующую страницу. Повторный вызов делит ожидающий запрос, а ошибка оставляет предыдущие строки и курсор для повтора. | Fetches the next page. Repeated calls share the pending request and a failure preserves previous rows and the retry cursor.
+InfiniteQuery.abort | Отменяет активную загрузку страниц и возвращает число принятых отмен. | Aborts active page requests and returns the number of accepted cancellations.
+InfiniteQuery.reset | Сбрасывает окно страниц вместе с накопленными строками и курсором. | Clears the page window, accumulated rows and cursor.
+InfiniteQuery.seed | Восстанавливает первую страницу из готового ответа с теми же проверками курсора и повторов строк, что у сетевой страницы. | Seeds the first page from an existing response using the same cursor checks and row deduplication as a fetched page.
+InfiniteQuery.refresh | Заново запрашивает начало списка с запомненными параметрами. | Reloads the start of the list with the stored parameters.
+
+[std/query/json_cache]
+jsonQueryCache | Оборачивает типизированный обработчик ограниченным кешем успешных ответов в заданной области. Ключ должен учитывать все параметры ответа. | Wraps a typed handler in a bounded per-scope cache of successful responses. Include every response-affecting parameter in the key.
+JsonQueryCache.call | Возвращает готовое значение или присоединяется к загрузке того же ключа. Запрос из другой области идёт прямо к обработчику. | Returns a ready value or joins the in-flight request for that key. Calls from another scope go directly to the handler.
+JsonQueryCache.invalidate | Удаляет запись ключа. Уже запущенная загрузка продолжит обслуживать прежних подписчиков без повторного заполнения этой записи. | Forgets a key. An in-flight request can finish for existing subscribers without repopulating the invalidated entry.
+JsonQueryCache.clear | Удаляет все готовые ответы и отделяет текущие загрузки от будущих обращений. | Drops all ready results and detaches current requests from future lookups.
+JsonQueryCache.isCached | Проверяет, есть ли готовый успешный ответ. Запрос в процессе загрузки даёт `false`. | Checks for a ready successful response. A still-pending request yields `false`.
+JsonQueryCache.size | Показывает занятую ёмкость, включая ожидающие и отделённые, но ещё работающие запросы. | Reports occupied capacity, including pending requests and detached work still running.
+
+[std/query/keyed]
+keyedQuery | Выделяет отдельную модель запроса на ключ с собственными состоянием и очередью. Количество ключей ограничено. | Allocates an independent query model with its own state and queue for each key, up to a fixed capacity.
+KeyedQuery.lookup | Ищет модель по параметрам без её создания или запуска. | Looks up a query by parameters without creating or running it.
+KeyedQuery.call | Находит либо создаёт модель ключа и запускает её в привязанной области. Переполнение возвращает ошибку недоступности. | Finds or creates the keyed query and starts it in the bound scope. Exhausted capacity returns an unavailable outcome.
+KeyedQuery.invalidate | Помечает данные одного ключа устаревшими. Возвращает `Ok(false)`, если ключ ещё не запрашивали. | Marks a single key stale, returning `Ok(false)` when no such query exists.
+KeyedQuery.remove | Освобождает место ключа, сбрасывает его модель и сообщает, была ли она найдена. | Releases a key’s slot, resets the removed model and reports whether it existed.
+
+[std/query/lanes]
+latestPerKey | Оставляет последний активный запрос отдельно для каждого ключа. Например, ввод в одном редакторе не отменяет проверку другого. | Keeps the latest active request per key. Editing one field can supersede its own validation while leaving other fields alone.
+LatestPerKey.call | Заменяет предыдущую работу того же ключа и выдаёт будущее. Ошибку постановки можно обработать до ожидания результата. | Supersedes previous work for the same key and returns a future. Handle admission failures before awaiting the result.
+LatestPerKey.cancel | Запрашивает отмену по вычисленному ключу и сообщает, был ли отменён активный вызов. | Cancels work for the derived key and reports whether an active call was cancelled.
+LatestPerKey.cancelAll | Запрашивает отмену всех выполняющихся запросов набора, например при уходе с экрана. | Cancels outstanding calls across all keys, useful when leaving a screen.
+LatestPerKey.activeKeys | Считает ключи, по которым работа ещё выполняется. | Counts keys that still have work in progress.
+
+[std/query/operators]
+netFactory | Создаёт типизированную фабрику с общими настройками исполнителя и промежуточных обработчиков. | Creates a typed factory for shared executor and middleware defaults.
+overrideDefaults | Временно переопределяет настройки фабрики, при необходимости в одной области. Функцию восстановления можно вызывать повторно. | Overrides factory defaults, optionally within one scope. The restore function is safe to call repeatedly.
+pipeline | Собирает единый обработчик из фабричных и локальных настроек и конечной операции. | Composes factory defaults, local options and the final operation into one handler.
+mapParams | Меняет входной тип обработчика через преобразование параметров, сохраняя типы результата и ошибки. | Adapts the handler’s input by mapping parameters while preserving the result and error types.
+setupQuery | Устанавливает операторы один раз в заданной области. Снимает их в обратном порядке, в том числе при частичной ошибке настройки. | Installs query operators once in a scope. Teardown runs in reverse order even after a partial setup failure.

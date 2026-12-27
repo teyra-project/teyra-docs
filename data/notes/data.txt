@@ -1,0 +1,77 @@
+
+[std/json]
+parse | Разбирает JSON в дерево значений. Числа сохраняют исходную запись, поэтому большой целочисленный идентификатор можно прочитать без округления. | Parses JSON into a value tree. Original number spelling is preserved so large integer identifiers can survive without rounding.
+stringify | Сериализует дерево в компактную строку, экранирует текст и проверяет числовую запись и пределы вложенности. | Serializes a tree to compact JSON, escaping strings and checking numeric syntax and nesting limits.
+number | Проверяет полную строку как JSON-число и сохраняет её написание, включая экспоненту. | Validates the entire input as a JSON number and preserves its spelling, including exponent notation.
+integer | Создаёт узел числа из целого `int` без промежуточного преобразования во `float`. | Creates a number node from an `int` without converting through `float`.
+real | Кодирует вещественное значение в числовой узел. Бесконечность и `NaN` дают ошибку. | Encodes a floating-point value as a number node. Infinity and `NaN` produce errors.
+Json.get | Читает свойство объекта. Отсутствующий ключ даёт ошибку `MissingKey`, явный JSON null возвращается как `Ok(Json.Null())`. | Reads an object member. An absent key yields `MissingKey`, while explicit JSON null returns `Ok(Json.Null())`.
+Json.getOrNull | Возвращает `null` при отсутствии ключа или неверном типе контейнера. Явный `Json.Null()` остаётся значением. | Returns `null` for a missing key or a non-object receiver. An explicit `Json.Null()` remains a value.
+Json.fieldOrNull | Подставляет `Json.Null()` при неудачном доступе к полю. Подходит, когда различать пустое и отсутствующее поле необязательно. | Substitutes `Json.Null()` on lookup failure when missing and explicit null may be treated alike.
+Json.has | Проверяет наличие ключа, включая ключ со значением JSON null. Для других типов контейнера возвращает `false`. | Tests key membership including JSON null values. A non-object receiver yields `false`.
+Json.textOr | Берёт строковое поле или возвращает запасной текст при отсутствии или несовпадении типа. | Reads a string member or falls back to the supplied text for a missing or mistyped value.
+Json.boolOr | Читает логическое поле с запасным значением, например для необязательной настройки. | Reads a boolean property with a fallback, useful for optional settings.
+Json.intOr | Читает целочисленное поле. При отсутствии, неверном типе или ошибке преобразования возвращает `fallback`. | Reads an integer property and uses `fallback` on absence, a type mismatch or conversion failure.
+Json.items | Извлекает массив из поля объекта. При отсутствии подходящего массива возвращает пустой список. | Retrieves an array-valued member or returns an empty list if no such array exists.
+Json.asString | Извлекает текст из строкового узла. Другой вид JSON возвращает ошибку доступа. | Extracts text from a string node and reports an access error for other JSON kinds.
+Json.asBool | Проверяет, что узел логический, и извлекает его значение без преобразования строк. | Requires a boolean node and reads its value without string coercion.
+Json.asArray | Возвращает копию элементов массива или ошибку `NotArray`. | Returns a copy of the array elements or a `NotArray` error.
+Json.asObject | Возвращает записи объекта в порядке хранения, позволяя обойти ключи и значения. | Returns object entries in stored order for iterating over keys and values.
+Json.checkRecordKeys | Перед декодированием записи проверяет тип объекта, предел числа ключей, повторы и неизвестные имена. | Checks object shape, key-count limits, duplicates and unknown names before decoding a record.
+Json.checkProjectionKeys | Проверяет уникальность ключей и ограничения объекта, разрешая дополнительные поля при чтении проекции. | Checks key uniqueness and object limits while allowing extra fields in a projection.
+Json.at Json.getIndex | Читает элемент по индексу с нуля. Ошибка различает неверный контейнер и выход за пределы массива. | Reads an element by zero-based index, distinguishing a non-array receiver from an out-of-bounds access.
+Json.atOrNull | Извлекает элемент массива или `null` при неудачном доступе, сохраняя явный JSON null как узел. | Retrieves an array element or `null` on access failure, preserving explicit JSON null as a node.
+Json.asFloat | Преобразует числовой узел в `float` с проверкой записи и диапазона. | Converts a number node to `float` with syntax and range checks.
+Json.asInt | Требует целую запись в диапазоне `int`. Даже `1.0` и `1e0` отклоняются. | Requires integer spelling in the `int` range. Even `1.0` and `1e0` are rejected.
+Json.asIntText | Извлекает целое по правилам `asInt` и возвращает текст ошибки для вызывающих функций с `Result<…, string>`. | Reads an integer under `asInt` rules and returns an error message for callers using `Result<…, string>`.
+Json.asFloatText | Извлекает вещественное число по правилам `asFloat` и преобразует ошибку доступа в строку. | Reads a floating-point number under `asFloat` rules and converts an access error to a string.
+
+[std/i18n]
+parseLocale | Разбирает язык, письменность, регион и варианты из поддерживаемого подмножества BCP 47. На входе принимает разделители `-` и `_`. | Parses language, script, region and variants in the supported BCP 47 subset. Both `-` and `_` are accepted on input.
+localeTag | Собирает каноническую метку локали с дефисами для ключа каталога или сохранения предпочтений. | Builds a canonical hyphenated locale tag for catalog lookup or storing preferences.
+localeFallbackChain | Строит цепочку от точного языка к общему, например `zh-Hant-TW`, `zh-Hant`, `zh`. | Builds a fallback chain from specific to general, for example `zh-Hant-TW`, `zh-Hant`, `zh`.
+negotiateLocale | Сопоставляет языки пользователя с доступными переводами с учётом последовательности предпочтений и запасной локали. | Matches requested languages against available translations in preference order with a default locale.
+pluralCategory | Выбирает категорию количественного числительного по локали и целому числу. Для языка без специальных правил использует `Other`. | Chooses a cardinal plural category for a parsed locale and integer count. Languages with no special rule use `Other`.
+pluralCategoryFor | Разбирает строковую метку языка и определяет категорию множественного числа, сообщая об ошибке локали. | Parses a language tag and selects its plural category, reporting invalid locale syntax.
+defaultCatalogLimits | Возвращает стандартные ограничения числа локалей, сообщений и размеров строк для каталога переводов. | Returns the default bounds on locales, messages and string lengths for a catalog.
+MessageCatalog.make | Создаёт пустой каталог в памяти со стандартными ограничениями. Заполняйте его через `add` и `addPlural`. | Creates an empty in-memory catalog with default limits. Populate it with `add` and `addPlural`.
+MessageCatalog.withLimits | Проверяет ограничения и создаёт каталог с заданным бюджетом сообщений и локалей. | Validates custom bounds and creates a catalog with those message and locale budgets.
+MessageCatalog.messageCount | Считает зарегистрированные переводы во всех локалях. | Counts registered messages across all locales.
+MessageCatalog.localeCount | Возвращает число различных локалей в каталоге. | Counts distinct locales represented in the catalog.
+MessageCatalog.locales | Перечисляет локали с сообщениями, например для переключателя языка. | Lists locales with messages, useful for a language picker.
+MessageCatalog.has | Ищет точную пару локали и ключа без перехода к запасным языкам. | Tests a locale and key directly without trying fallback languages.
+MessageCatalog.add | Регистрирует шаблон с именованными вставками вроде `{name}`. Удвоенные фигурные скобки выводят буквальные скобки. | Registers a template with named placeholders such as `{name}`. Double braces produce literal braces.
+MessageCatalog.addPlural | Регистрирует формы одного сообщения по категориям числа. Форма `other` обязательна и заменяет пропущенные категории. | Registers plural templates for one message. The required `other` form covers unspecified categories.
+defaultTranslateOptions | Возвращает настройки без дополнительных запасных локалей и с ошибкой при неизвестном ключе. | Returns options with no extra fallback locales and an error for a missing key.
+translateWithOptions | Перебирает цепочки основной и запасных локалей, выбирает форму числа и подставляет аргументы с заданными ограничениями. | Tries the requested and fallback locale chains, selects a plural form and interpolates arguments within configured limits.
+translate | Форматирует сообщение со стандартной политикой перевода и переданными именованными аргументами. | Formats a message with named arguments under the default translation policy.
+translateKey | Получает перевод по ключу для надписи без аргументов. | Looks up a translated label by key when no arguments are needed.
+
+[std/i18n/reactive]
+i18n | Связывает общий каталог с сигналом или хранилищем текущего языка. Разные реактивные области могут выбирать язык независимо. | Binds a shared catalog to a locale signal or store so reactive scopes can choose their languages independently.
+I18n.translate | Читает текущий язык и возвращает перевод либо подробную ошибку локали, ключа или аргументов. | Reads the current locale and returns a translation or a detailed locale, key or argument error.
+I18n.t | Возвращает перевод для показа в интерфейсе. При ошибке оставляет на экране исходный ключ. | Gets display text and falls back to the original key if translation fails.
+I18n.plural | Подбирает форму сообщения по числу и подставляет `count`. Для сигнала или хранилища возвращает реактивный текст. | Selects a plural form and supplies `count`. A signal or store input produces reactive text.
+I18n.message | Создаёт сигнал текста, который обновляется при смене языка и изменении прочитанных в функции аргументов данных. | Derives a text signal that tracks locale changes and any dependencies read while building arguments.
+
+[std/intl]
+dateTimeFormat Intl.DateTimeFormat | Готовит форматирование григорианских дат и времени для локали и часового пояса. Переиспользуйте объект для списка дат. | Resolves locale and zone data for Gregorian date and time formatting. Reuse the formatter across a list of dates.
+formatOffset | Превращает смещение в секундах в подпись вроде `UTC+05:30`. Нулевое смещение даёт `UTC`. | Turns an offset in seconds into a label such as `UTC+05:30`. A zero offset yields `UTC`.
+DateTimeFormat.formatToParts | Разделяет дату на именованные фрагменты для раздельного оформления. При ошибке возвращает пустой массив. | Splits a date into named parts for separate styling, falling back to an empty array on failure.
+DateTimeFormat.tryFormatToParts | Возвращает компоненты календарного представления и сообщает об ошибке локализации или преобразования времени. | Returns calendar display parts and reports localization or time conversion failures.
+DateTimeFormat.format | Форматирует дату или момент времени в строку. При ошибке возвращает пустой текст. | Formats a date or instant as text, falling back to an empty string on error.
+DateTimeFormat.tryFormat | Форматирует дату с явной ошибкой, например при выходе за поддерживаемый диапазон переходов часового пояса. | Formats a date with explicit failures, such as an instant outside the zone’s supported transition range.
+DateTimeFormat.relativeDay | Выбирает местное название для вчера, сегодня или завтра относительно `today`. Для других дней выводит обычную дату. | Uses the local term for yesterday, today or tomorrow relative to `today` and formats other days as ordinary dates.
+relativeTimeFormat Intl.RelativeTimeFormat | Готовит локализованные выражения для интервалов в прошлом и будущем с выбранным стилем записи. | Prepares localized phrases for past and future intervals in the selected display style.
+RelativeTimeFormat.tryFormatToParts | Возвращает отдельные фрагменты относительного времени с проверкой единицы измерения. | Produces relative-time parts with explicit validation of the unit.
+RelativeTimeFormat.formatToParts | Отделяет число от слов относительного времени для оформления. При ошибке возвращает пустой список. | Separates numeric and literal relative-time parts for styling. Returns an empty list on failure.
+RelativeTimeFormat.tryFormat | Преобразует число и единицу времени в локализованную фразу. Неизвестная единица даёт `Err`. | Formats a signed count and time unit as a localized phrase. An unknown unit returns `Err`.
+RelativeTimeFormat.format | Выводит относительное время по знаку и единице интервала. При невозможности форматирования возвращает пустую строку. | Renders relative time using the interval’s sign and unit, with an empty string on failure.
+
+[std/intl/locales]
+localeId | Выбирает идентификатор встроенной таблицы по метке или её известному псевдониму. Для неизвестной метки возвращает пустую строку. | Maps a known locale tag or alias to a built-in table ID. Unknown tags yield an empty string.
+localeData | Возвращает упакованные календарные шаблоны и названия для движка `DateTimeFormat`. | Retrieves packed calendar patterns and names for the `DateTimeFormat` implementation.
+relativeData | Возвращает таблицу локализованных шаблонов и правил выбора формы для относительного времени. | Retrieves localized templates and selection data used by the relative-time formatter.
+
+[std/json]
+Json.asI64 | Читает десятичное целое от −2⁶³ до 2⁶³−1 без округления. Дроби, показатели степени и числа в кавычках возвращают ошибку. | Read a decimal integer from −2⁶³ through 2⁶³−1 without rounding. Fractions, exponents and quoted numbers return an error.

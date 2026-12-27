@@ -1,0 +1,26 @@
+import { TraceContext, clear, current, with } from "std/observability/propagation";
+import { expect } from "std/testing";
+
+test "keep trace identity while changing sampling and clear a nested request" {
+    const outer = new TraceContext {
+        traceId: "11111111111111111111111111111111",
+        spanId: "2222222222222222",
+        traceFlags: u8(3),
+    };
+    with(outer, () => {
+        const parent = match current() {
+            value: TraceContext => value, null => panic("missing parent"),
+        };
+        const unsampled = parent.withSampling(false);
+        expect(unsampled.traceFlags).toBe(u8(2));
+        with(unsampled, () => {
+            expect(clear()).toBeTrue();
+            expect(current()).toBeNull();
+        });
+        const restored = match current() {
+            value: TraceContext => value, null => panic("lost parent"),
+        };
+        expect(restored.sampled()).toBeTrue();
+    });
+    expect(current()).toBeNull();
+}

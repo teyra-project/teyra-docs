@@ -1,0 +1,36 @@
+import {
+    KvError, KvErrorKind, defaultKvLimits, defaultKvPolicy, memoryKvBackend, openKv,
+} from "std/storage/kv";
+import { expect } from "std/testing";
+
+fn must<T>(result: Result<T, KvError>): T => match result {
+    Ok(value) => value,
+    Err(error) => panic(error.message),
+};
+
+test "an old editor cannot overwrite a newer draft" {
+    const limits = defaultKvLimits();
+    const policy = defaultKvPolicy();
+    const backend = must(memoryKvBackend(&limits));
+    const store = must(openKv(&backend, &limits, &policy));
+    defer { store.close(); }
+
+    const key = "draft/7";
+    const ttl = i64(50);
+    const first = must(store.compareAndSwap(&key, [u8(1)], i64(0), ttl, i64(100)));
+    const second = must(store.compareAndSwap(&key, [u8(2)], first.revision, ttl, i64(110)));
+
+    match store.compareAndSwap(&key, [u8(3)], first.revision, ttl, i64(120)) {
+        Err(error) => {
+            expect(error.kind == KvErrorKind.RevisionConflict).toBeTrue();
+        },
+        Ok(_) => panic("A stale revision changed the draft"),
+    }
+
+    expect(second.isExpired(i64(159))).toBeFalse();
+    expect(second.isExpired(i64(160))).toBeTrue();
+    expect(must(store.get(&key, i64(160))) == null).toBeTrue();
+
+    const replacement = must(store.compareAndSwap(&key, [u8(4)], i64(0), ttl, i64(160)));
+    expect(replacement.revision > second.revision).toBeTrue();
+}

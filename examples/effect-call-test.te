@@ -1,0 +1,39 @@
+import { effect, EffectError, store } from "std/reactivity";
+import { clone } from "std/memory";
+import { runReady } from "std/tasks";
+import { expect } from "std/testing";
+
+test "a failed quote preserves the last price" {
+    const price = store(0);
+    const message = store("");
+    const quote = effect<int, int, string>((quantity, context) => {
+        if quantity < 1 {
+            return Err("quantity required");
+        }
+
+        return Ok(quantity * 250);
+    });
+
+    const stopPrice = quote.doneData.subscribe((amount, current) => {
+        expect(price.set(amount)).toBeOk();
+    });
+    const stopError = quote.failData.subscribe((error, current) => {
+        match &error {
+            EffectError.Failed(reason) => { expect(message.set(clone(reason))).toBeOk(); },
+            _ => { panic("unexpected task error"); }
+        }
+    });
+
+    const first = quote.call(3);
+    expect(quote.pending.get()).toBeTrue();
+    runReady(64)?;
+    expect(quote.pending.get()).toBeFalse();
+    expect(price.get()).toBe(750);
+
+    const second = quote.call(0);
+    runReady(64)?;
+    expect(message.get()).toBe("quantity required");
+    expect(price.get()).toBe(750);
+    stopPrice();
+    stopError();
+}

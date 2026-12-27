@@ -1,0 +1,114 @@
+
+[std/net/quic/types]
+defaultQuicConfig | Готовит параметры QUIC для имени сервера с начальным протоколом ALPN `h3`. | Prepare QUIC settings for a server name with `h3` as the default ALPN.
+validateQuicPath | Проверяет локальный и удалённый адреса пути до создания соединения. | Validate local and remote path endpoints before opening a connection.
+validateQuicConfig | Проверяет параметры TLS, потоков, датаграмм и ограничений QUIC. | Check QUIC settings for TLS, streams, datagrams and resource limits.
+quicStreamWritable | Проверяет по состоянию потока, допустима ли дальнейшая запись. | Test whether the stream state permits more writes.
+quicStreamReadable | Определяет, остаётся ли читаемая сторона потока открытой. | Check whether the read side of the stream remains open.
+finishQuicStreamWrite | Вычисляет новое состояние потока после завершения отправки. | Compute the stream state after finishing the send direction.
+finishQuicStreamRead | Вычисляет новое состояние потока после конца входящих данных. | Compute the stream state after reaching the end of incoming data.
+resetQuicStream | Проверяет допустимость сброса и возвращает новое состояние потока. | Validate a stream reset and return the resulting state.
+quicErrorText | Извлекает сообщение из типизированной ошибки QUIC. | Get a message for a typed QUIC error.
+quicNativeCode | Форматирует числовой код ошибки нативной реализации QUIC. | Format a numeric native QUIC error code.
+[std/net/quic/provider]
+quicProbe | Проверяет доступность и версии нативных зависимостей QUIC. | Inspect availability and versions of native QUIC dependencies.
+openQuicNativeApi | Загружает библиотеки и разрешает таблицу функций транспорта QUIC. | Load provider libraries and resolve the QUIC function table.
+closeQuicNativeApi | Освобождает открытые дескрипторы библиотек QUIC. | Release the open QUIC library handles.
+acquireQuicCrypto | Получает доступ к общему криптографическому провайдеру транспорта QUIC. | Acquire shared cryptographic provider resources for QUIC.
+releaseQuicCrypto | Снимает ранее полученную ссылку на провайдер QUIC. | Release a previous acquisition of the QUIC crypto provider.
+validateQuicProviderVersions | Сверяет версии транспорта, HTTP/3 и TLS с требованиями адаптера. | Check transport, HTTP/3 and TLS library versions against adapter requirements.
+[std/net/quic/ngtcp2]
+connectQuic | Создаёт клиентскую сессию QUIC. Датаграммы и таймеры обслуживает вызывающий код. | Create a client QUIC session driven by caller-supplied datagrams and timers.
+acceptQuicServer | Создаёт серверную сессию с заданными идентификаторами соединения и сертификатом. | Initialize a server session with the supplied connection IDs and certificate.
+QuicConnection.writeStreamId | Ставит данные на отправку по номеру потока, при необходимости завершая запись. | Queue bytes by stream ID, optionally ending the write side.
+QuicConnection.resetStreamId | Запрашивает сброс указанного потока с кодом ошибки приложения. | Request a reset of a stream ID with an application error code.
+QuicConnection.peerCertificateSha256 | Возвращает байты отпечатка SHA-256 сертификата удалённой стороны. | Read the peer certificate SHA-256 fingerprint bytes.
+QuicConnection.state | Возвращает текущую фазу установки или завершения QUIC-соединения. | Read the current QUIC connection phase.
+QuicConnection.isClosed | Проверяет состояние закрытия нативной сессии QUIC. | Check whether the native QUIC session has been closed.
+QuicConnection.config | Копирует действующие параметры транспорта без изменения соединения. | Copy active transport settings without modifying the connection.
+QuicConnection.lastError | Читает сохранённую причину сбоя или `null`, если ошибок не записано. | Read the saved failure or `null` if none has been recorded.
+QuicConnection.close | Освобождает нативную сессию. Пакет завершения при необходимости получите заранее. | Release the native session. Obtain a close packet beforehand if needed.
+QuicConnection.receive | Передаёт входящую датаграмму UDP с отметкой времени обработчику QUIC. | Feed an incoming UDP datagram and its timestamp into QUIC.
+QuicConnection.nextDatagram | Формирует очередной пакет для отправки по UDP либо возвращает `null` при отсутствии данных. | Produce the next packet to send over UDP or `null` if nothing is pending.
+QuicConnection.expiryNanos | Запрашивает срок следующего таймера QUIC в наносекундах, если он назначен. | Get the next QUIC timer deadline in nanoseconds if scheduled.
+QuicConnection.handleExpiry | Продвигает таймеры соединения после наступления срока. | Advance connection timers when the deadline arrives.
+QuicConnection.nextEvent | Извлекает очередное событие QUIC без ожидания нового пакета. | Dequeue a QUIC event without waiting for new network input.
+QuicConnection.openBidi | Открывает поток, в котором обе стороны могут передавать данные. | Open a stream that lets both peers send data.
+QuicConnection.openUni | Открывает однонаправленный исходящий поток QUIC. | Open an outbound unidirectional QUIC stream.
+QuicConnection.sendDatagram | Ставит в очередь ненадёжную датаграмму. Перед следующей извлеките пакет транспорта. | Queue an unreliable datagram. Drain transport output before queuing another.
+QuicConnection.closePacket | Готовит пакет завершения для отправки перед освобождением соединения. | Prepare a connection close packet for transmission before releasing the session.
+QuicConnection.remainingBidi | Узнаёт, сколько ещё двунаправленных потоков разрешено открыть. | Get the remaining allowance for opening bidirectional streams.
+QuicConnection.remainingUni | Узнаёт остаток лимита новых однонаправленных потоков. | Get the remaining allowance for opening unidirectional streams.
+QuicStream.id | Получает номер потока для сопоставления событий соединения. | Get the stream ID for matching connection events.
+QuicStream.direction | Определяет направление обмена для потока QUIC. | Inspect the stream direction for this QUIC stream.
+QuicStream.write | Передаёт байты потока и при `finish` завершает его исходящую сторону. | Submit bytes and end the send side when `finish` is set.
+QuicStream.finish | Завершает исходящий поток без дополнительных данных. | End the send side without adding more bytes.
+QuicStream.reset | Прерывает передачу в потоке и указывает код ошибки приложения. | Abort stream transmission with an application error code.
+[std/net/http3/types]
+validateH3Url | Проверяет схему, узел и путь структурированного URL HTTP/3. | Check scheme, authority and path of a structured HTTP/3 URL.
+validateH3Limits | Проверяет допустимые размеры заголовков, тела и параметры ожидания HTTP/3. | Validate HTTP/3 header, body and timeout bounds.
+validateH3Request | Проверяет метод, адрес, заголовки и размер тела запроса до отправки. | Check method, URL, headers and body size before sending a request.
+validateH3Response | Проверяет структуру ответа HTTP/3 и соблюдение лимитов. | Validate the structure and size limits of an HTTP/3 response.
+planH3Redirect | Планирует следующий запрос с учётом статуса, Location и числа переходов. Сеть не вызывается. | Plan the next request from status, Location and redirect count without network I/O.
+classifyH3Response | Отделяет успешные ответы 2xx от перенаправлений и ошибок сервера. | Distinguish successful 2xx replies from redirects and remote errors.
+h3ErrorText | Возвращает пояснение типизированной ошибки HTTP/3. | Describe a typed HTTP/3 error.
+[std/net/http3/nghttp3]
+h3Probe | Проверяет возможности нативного поставщика HTTP/3. | Inspect native HTTP/3 provider capabilities.
+newH3Client | Привязывает клиент HTTP/3 к готовому соединению QUIC с заданными лимитами. | Attach an HTTP/3 client to an existing QUIC connection with explicit bounds.
+*.connection | Возвращает соединение QUIC, которое обслуживает {owner}. | Access the QUIC connection backing {owner}.
+*.phase | Показывает фазу обмена HTTP/3 в {owner}. | Read the HTTP/3 request phase held by {owner}.
+*.response | Получает накопленное на данный момент состояние ответа HTTP/3. | Read the HTTP/3 response accumulated so far.
+*.close | Освобождает состояние {owner} и сообщает, выполнено ли закрытие этим вызовом. | Release the state of {owner} and report whether this call closed it.
+H3Client.begin | Начинает обмен HTTP/3. До нового запроса завершите текущий обмен клиента. | Start an HTTP/3 exchange. Finish the current exchange before starting another.
+H3Client.pump | Обрабатывает события QUIC и передаёт готовые данные HTTP/3 на запись. | Process QUIC events and submit ready HTTP/3 output.
+H3Client.takeDeferred | Забирает и очищает список отложенных событий QUIC для внешнего обработчика. | Drain the deferred QUIC event list for the outer driver.
+H3Exchange.streamId | Сообщает номер потока QUIC для конкретного запроса. | Get the QUIC stream ID of this request.
+H3Exchange.nextEvent | Забирает следующее событие ответа или `null` при пустой очереди. | Take the next response event or `null` for an empty queue.
+H3Exchange.failure | Возвращает причину сбоя данного обмена, если он завершился ошибкой. | Inspect the cause of a failed exchange, if any.
+newH3Server | Создаёт обработчик серверных потоков HTTP/3 поверх заданного соединения QUIC. | Create an HTTP/3 server stream handler over the supplied QUIC connection.
+H3Server.feed | Передаёт одно событие QUIC серверному декодеру HTTP/3. | Feed one QUIC event to the HTTP/3 server decoder.
+H3Server.pump | Продвигает обработку серверных потоков HTTP/3 на заданной отметке времени. | Advance server HTTP/3 stream processing at the supplied timestamp.
+H3Server.accept | Отвечает на принятом потоке статусом и заголовками, оставляя обмен открытым. | Accept a stream with status and headers while keeping the exchange open.
+H3Server.reject | Отправляет отказ для указанного потока со статусом и заголовками. | Reject the specified stream with status and headers.
+H3Server.nextRequest | Извлекает готовый запрос HTTP/3 из очереди сервера без ожидания. | Take the next ready HTTP/3 request from the server queue without waiting.
+
+[std/net/webtransport/types]
+validateWebTransportConfig | Проверяет параметры клиентского сеанса WebTransport и размеры данных. | Validate WebTransport client session settings and payload limits.
+validateWebTransportAuthority | Проверяет поле authority перед отправкой расширенного CONNECT. | Validate the authority field before sending extended CONNECT.
+prepareWebTransportQuic | Проверяет ALPN `h3` и настраивает копию конфигурации QUIC для датаграмм WebTransport. | Require `h3` ALPN and configure a copy of QUIC settings for WebTransport datagrams.
+webTransportErrorText | Формирует сообщение для ошибки сеанса WebTransport. | Get a readable explanation for a WebTransport failure.
+validateWebTransportServerConfig | Проверяет серверные параметры, лимиты сеансов и требования к подключениям. | Validate server settings, session limits and connection requirements.
+webTransportOriginAllowed | Ищет точное совпадение Origin. Пустой список разрешений принимает любое значение. | Match Origin exactly. An empty allowlist accepts any value.
+[std/net/webtransport/session]
+connectWebTransport | Устанавливает клиентский сеанс WebTransport поверх QUIC и HTTP/3. | Establish a client WebTransport session over QUIC and HTTP/3.
+webTransportStream | Связывает поток QUIC с идентификатором сеанса и ограничением размера порции данных. | Associate a QUIC stream with a session ID and chunk size limit.
+WebTransportStream.id | Возвращает номер потока для сопоставления с событиями WebTransport. | Get the stream ID used in WebTransport events.
+WebTransportStream.session | Возвращает идентификатор сеанса, которому принадлежит поток. | Read the session ID that owns the stream.
+WebTransportStream.write | Записывает порцию байтов и при необходимости завершает передачу. | Write a chunk and optionally end the send direction.
+WebTransportStream.finish | Закрывает исходящую сторону потока без дополнительной записи. | Finish the outgoing side of the stream without extra data.
+WebTransportStream.reset | Прерывает поток с кодом ошибки приложения. | Reset the stream with an application error code.
+[std/net/webtransport/server]
+listenWebTransport | Запускает прослушивание WebTransport с заданными параметрами сервера. | Start a WebTransport listener with the given server settings.
+WebTransportServer.localPort | Узнаёт порт, выделенный серверу при привязке. | Get the local port assigned when the server bound its socket.
+WebTransportServer.sessionCount | Возвращает текущее число сеансов сервера. | Count sessions currently tracked by the server.
+WebTransportServer.acceptedCount | Возвращает накопленное число принятых сеансов. | Read the cumulative count of accepted sessions.
+WebTransportServer.rejectedCount | Возвращает накопленное число отклонённых запросов сеанса. | Read the cumulative count of rejected session requests.
+WebTransportServer.pump | Обслуживает серверный ввод-вывод и сеансы в пределах таймаута. | Drive server I/O and sessions with a bounded wait.
+WebTransportServer.accept | Ждёт принятый сеанс до таймаута и возвращает `null`, если он не появился. | Wait for an accepted session until timeout, returning `null` if none arrives.
+WebTransportServer.nextSession | Извлекает уже готовый сеанс из очереди без ожидания. | Dequeue a session already available without waiting.
+WebTransportServer.close | Останавливает слушающий сервер и освобождает его ресурсы. | Stop the listener and release its server resources.
+WebTransportServerSession.handle | Возвращает локальный дескриптор серверного сеанса. | Get the server-local handle of the accepted session.
+WebTransportServerSession.path | Читает путь, запрошенный клиентом при открытии сеанса. | Read the path requested when the client opened the session.
+WebTransportServerSession.authority | Возвращает значение authority из запроса клиента. | Get the authority supplied by the client request.
+WebTransportServerSession.origin | Читает Origin, переданный при согласовании сеанса. | Inspect the Origin supplied in the session handshake.
+[std/net/webtransport/session std/net/webtransport/server]
+*.sessionId | Возвращает идентификатор сеанса WebTransport для сопоставления с потоками. | Read the WebTransport session ID used to associate streams.
+*.isClosed | Проверяет, завершена ли работа {owner}. | Check whether {owner} has shut down.
+*.openBidirectional | Открывает двунаправленный поток данных в текущем сеансе. | Open a bidirectional data stream in this session.
+*.sendDatagram | Передаёт отдельную датаграмму без гарантии доставки и порядка. | Submit a datagram without delivery or ordering guarantees.
+*.pump | Обрабатывает сетевые события сеанса с таймаутом в миллисекундах. | Drive session network events with a millisecond timeout.
+*.nextEvent | Берёт событие из очереди сеанса или возвращает `null` без ожидания. | Take a queued session event or return `null` immediately.
+*.waitEvent | Ожидает событие сеанса до истечения таймаута в миллисекундах. | Wait for a session event within a millisecond timeout.
+*.close | Инициирует штатное завершение сеанса WebTransport. | Initiate normal shutdown of the WebTransport session.
+*.closeWithCode | Завершает сеанс с указанным приложением кодом. | Close the session with a caller-supplied application code.
+*.stream | Получает доступ к потоку сеанса по его номеру. | Access a stream in this session by its ID.

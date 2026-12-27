@@ -1,0 +1,15 @@
+import { VideoPlayer } from "std/media/video/player";
+import { clone } from "std/memory";
+import { Node } from "std/ui";
+import { VideoView } from "std/ui/video";
+
+export fn preview(player: &VideoPlayer): Node {
+    return (
+        <VideoView
+            height={180.0}
+            key={player.identity()}
+            label="Clip"
+            player={clone(player)}
+        />
+    );
+}

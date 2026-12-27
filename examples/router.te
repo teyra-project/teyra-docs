@@ -1,3 +1,4 @@
+import { eprint } from "std/io";
 import { clone } from "std/memory";
 import { route, routerFromRoutes } from "std/router";
 import { Button, Column, Node, Text } from "std/ui";
@@ -7,15 +8,33 @@ import { StackOptions, routeView, stackNavigator, useRouter } from "std/ui/route
 const home = route("/");
 const profile = route("/profile");
 
+fn onNavigation(result: &Result<bool, string>): null {
+    match &result {
+        Ok(opened) => {
+            if !opened { eprint("Navigation cancelled"); }
+        },
+        Err(message) => { eprint(message); }
+    }
+    return null;
+}
+
 fn homeView(): Node {
     const router = useRouter();
     return (
         <Column gap={12.0} padding={16.0}>
             <Text value="Home" />
-            <Button key={1} onClick={() => { router.navigate("/profile"); }} value="Open profile" />
+            <Button
+                key={1}
+                onClick={() => {
+                    const request = router.navigate("/profile");
+                    const _ = request.map(onNavigation);
+                }}
+                value="Open profile"
+            />
         </Column>
     );
 }
+
 fn profileView(): Node => <Text value="Profile" />;
 
 export fn application(): UIApplication {

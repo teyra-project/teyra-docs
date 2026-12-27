@@ -1,0 +1,365 @@
+
+[std/crypto/random]
+bytes | Запрашивает указанное число случайных байтов у ОС. Ошибка источника возвращается вызывающему коду. | Requests a byte count from the OS random source and propagates source errors.
+fill | Заполняет готовый изменяемый буфер системными случайными байтами. | Fills an existing mutable buffer with random bytes from the OS.
+[std/crypto/aead]
+seal | Шифрует сообщение ChaCha20-Poly1305 с дополнительными данными и отдельным тегом. Используйте уникальный nonce для каждого сообщения с этим ключом. | Seals a message with ChaCha20-Poly1305, associated data and a detached tag. Use a unique nonce per message under each key.
+open | Проверяет тег с теми же дополнительными данными и возвращает открытый текст при успехе. | Authenticates the detached tag with the original associated data and returns plaintext on success.
+sealCombined | Записывает шифротекст и следующий за ним тег ChaCha20-Poly1305 в один массив. | Packs ChaCha20-Poly1305 ciphertext followed by its tag into one array.
+openCombined | Отделяет конечный тег и проверяет упакованное сообщение перед выдачей данных. | Splits off the trailing tag and authenticates a packed message before returning its contents.
+[std/crypto/chacha20]
+chacha20Xor | Применяет поток ChaCha20 со счётчика 1. Сам по себе вызов не проверяет подлинность сообщения. | Applies the ChaCha20 stream from counter 1. This call alone provides no message authentication.
+chacha20KeyBlock | Возвращает 64 байта блока со счётчиком 0 для протоколов на основе ChaCha20. | Returns the 64-byte counter-zero block for protocols built on ChaCha20.
+[std/crypto/hmac_sha256]
+hmacSha256 | Вычисляет код аутентификации сообщения с общим ключом и SHA-256. | Computes a shared-key message authentication code with SHA-256.
+hmacSha256Verify | Сверяет полученный код HMAC-SHA256 с ключом и исходными байтами сообщения. | Checks a received HMAC-SHA256 tag against the key and original message bytes.
+[std/crypto/hmac]
+hmac | Вычисляет HMAC с выбранной хеш-функцией для байтов сообщения. | Computes a message HMAC using the selected hash function.
+hmacSha1 | Формирует HMAC-SHA1 для протокола, где предписан этот вариант. | Computes HMAC-SHA1 for a protocol requiring this variant.
+hmacSha512 | Возвращает 64-байтовый код аутентификации HMAC-SHA512. | Produces a 64-byte HMAC-SHA512 authentication tag.
+hmacVerify | Проверяет код по алгоритму, заданному вызывающей стороной. Обработайте и `Err`, и `Ok(false)`. | Checks the tag against a caller-selected algorithm. Handle both `Err` and `Ok(false)`.
+[std/crypto/hkdf]
+extract | Получает промежуточный ключ HKDF-SHA256 из соли и входного ключевого материала. | Extracts an HKDF-SHA256 pseudorandom key from salt and input key material.
+expand | Выводит байты требуемой длины из промежуточного ключа и метки контекста `info`. | Expands an extracted key to the requested length with an `info` context.
+derive | Выполняет обе стадии HKDF-SHA256 для одного контекста назначения. | Runs both stages of HKDF-SHA256 for a single use context.
+[std/crypto/md5]
+md5 | Вычисляет 16-байтовую контрольную сумму для совместимости со старым форматом MD5. | Computes a 16-byte checksum for compatibility with legacy MD5 formats.
+[std/crypto/sha1 std/crypto/sha256_stream std/crypto/sha512]
+*.make | Создаёт независимое состояние {owner} для обработки сообщения по частям. | Initializes an independent {owner} state for incremental input.
+*.update | Учитывает очередной фрагмент в состоянии {owner}. Сохраняйте исходный порядок байтов. | Feeds another chunk into {owner}. Preserve the original byte order.
+*.finish | Завершает накопление {owner} и выдаёт байты дайджеста. Для следующего сообщения создайте новое состояние. | Finalizes {owner} and returns digest bytes. Start a fresh state for the next message.
+[std/crypto/sha1]
+sha1 | Вычисляет SHA-1 целого сообщения для чтения унаследованных форматов. | Computes a one-shot SHA-1 digest for legacy data formats.
+[std/crypto/sha512]
+sha512 | Возвращает 64 байта SHA-512 для массива в памяти. | Hashes an in-memory byte array to a 64-byte SHA-512 digest.
+sha384 | Вычисляет 48-байтовый дайджест SHA-384 за один вызов. | Computes a 48-byte SHA-384 digest in one call.
+[std/crypto/sha256_stream]
+sha256 | Возвращает 32 байта SHA-256 для готового массива. | Returns a 32-byte SHA-256 digest of a complete byte array.
+hex | Записывает байты в виде шестнадцатеричной строки для сравнения с опубликованной суммой. | Formats bytes as hexadecimal text to compare with a published checksum.
+unhex | Читает пары шестнадцатеричных цифр и сообщает об ошибках формата. | Decodes hexadecimal pairs and reports invalid input.
+sameBytes | Сравнивает длины, затем все байты двух массивов одинаковой длины. | Compares lengths, then scans every byte of equal-length arrays.
+[std/crypto/sha256_buffer]
+sha256Buffer | Возвращает задачу вычисления SHA-256 для уже загруженного буфера. | Returns a future for computing SHA-256 over a resident buffer.
+[std/crypto/sha256_file]
+sha256File | Читает обычный файл ожидаемой ненулевой длины порциями до 256 КиБ. На время чтения сохраняйте файл и путь неизменными. | Reads a regular file of known positive size in chunks up to 256 KiB. Keep its path and contents stable.
+[std/crypto/ed25519]
+publicKey | Выводит открытый ключ Ed25519 из исходных байтов закрытого ключа. | Derives an Ed25519 public key from a private seed.
+sign | Подписывает точную последовательность байтов с помощью начального секрета Ed25519. | Signs the exact message bytes using an Ed25519 seed.
+verify | Проверяет подпись сообщения по доверенному открытому ключу Ed25519. | Checks a message signature against a trusted Ed25519 public key.
+[std/crypto/rsa]
+verifyPkcs1Sha256 | Проверяет подпись RS256 через OpenSSL с открытым ключом RSA. | Verifies an RS256 signature through OpenSSL with an RSA public key.
+verifyPkcs1Sha384 | Проверяет подпись RS384 над исходными байтами сообщения через OpenSSL. | Verifies an RS384 signature over the original message bytes via OpenSSL.
+verifyPkcs1Sha512 | Проверяет подпись RS512 с форматом дополнения PKCS#1 v1.5. | Checks an RS512 signature using PKCS#1 v1.5 padding.
+parsePkcs1PublicKey | Читает DER-структуру `RSAPublicKey` и приводит ключ к внутреннему формату. | Reads a DER `RSAPublicKey` and normalizes it for verification.
+parseDerPublicKey | Проверяет DER-контейнер SubjectPublicKeyInfo с открытым ключом RSA. | Validates DER SubjectPublicKeyInfo containing an RSA public key.
+parsePemPublicKey | Извлекает открытый ключ RSA из текстового контейнера PEM. | Reads a public RSA key from a PEM container.
+parseJwkPublicKey | Создаёт открытый ключ RSA из полей `n` и `e` объекта JWK. | Constructs an RSA public key from JWK fields `n` and `e`.
+[std/crypto/ecdsa]
+verifyEs256 | Проверяет подпись JWS ES256 с ключом P-256 и парой значений r и s фиксированной длины. | Checks a JWS ES256 signature using a P-256 key and a fixed-width r and s pair.
+verifyEs384 | Проверяет подпись JWS ES384 с ключом P-384 через OpenSSL. | Verifies a JWS ES384 signature with a P-384 key through OpenSSL.
+verifyEs512 | Проверяет подпись JWS ES512 с ключом кривой P-521. | Verifies a JWS ES512 signature with a P-521 public key.
+parseDerPublicKey | Проверяет открытый ключ EC и его кривую в DER-контейнере SubjectPublicKeyInfo. | Checks the public EC key and curve in DER SubjectPublicKeyInfo.
+parsePemPublicKey | Загружает открытый ключ EC из PEM с блоком `PUBLIC KEY`. | Loads an EC public key from a PEM `PUBLIC KEY` block.
+parseJwkPublicKey | Читает кривую `crv` и координаты `x`, `y` из открытого JWK типа EC. | Reads the curve `crv` and coordinates `x` and `y` from a public EC JWK.
+
+[std/crypto/aes_gcm]
+AesGcm.seal | Шифрует данные через OpenSSL и возвращает шифротекст и тег. Для каждого вызова с одним ключом передавайте уникальный nonce длиной 12 байт. | Encrypts through OpenSSL and returns ciphertext and tag. Supply a unique 12-byte nonce for each use of the same key.
+AesGcm.open | Проверяет тег AES-GCM с дополнительными данными. При ошибке открытый текст не возвращается. | Verifies the AES-GCM tag with associated data. Failure yields no plaintext.
+aesGcmAvailability | Проверяет, доступен ли провайдер OpenSSL для операций AES-GCM. | Probes the OpenSSL provider for AES-GCM support.
+aesGcmAvailabilityFrom | Проверяет наличие необходимых функций AES-GCM в библиотеке по заданному доверенному пути. | Checks required AES-GCM functions in a library at a trusted path.
+[std/crypto/aes]
+aesAvailability | Проверяет доступность функций OpenSSL для обработки одиночного блока AES. | Probes OpenSSL support for single-block AES operations.
+encryptBlock | Шифрует ровно 16 байт без дополнения для низкоуровневой операции. Для целого сообщения см. `AesGcm`. | Encrypts exactly 16 bytes without padding for a low-level operation. See `AesGcm` for whole messages.
+decryptBlock | Расшифровывает один 16-байтовый блок AES без удаления дополнения. | Decrypts one 16-byte AES block without removing padding.
+[std/crypto/openssl]
+opensslSymbols | Загружает таблицу необходимых функций из одной из поддерживаемых библиотек libcrypto. | Loads required entry points from a supported libcrypto candidate.
+opensslLoadFrom | Загружает libcrypto по доверенному пути в текущий процесс и проверяет обязательные символы. | Loads libcrypto into the process from a trusted path and resolves required symbols.
+opensslAvailability | Сообщает об успешной загрузке библиотеки или причине недоступности. | Reports library availability or the reason loading failed.
+opensslClearErrors | Очищает очередь ошибок OpenSSL в вызывающем потоке перед следующей операцией. | Clears the calling thread’s OpenSSL error queue before another operation.
+opensslSymbol | Находит адрес дополнительной функции в загруженной библиотеке по имени. | Resolves an additional function address by name in a loaded library.
+opensslArgon2Symbols | Проверяет наличие точек входа для получения ключа Argon2id через EVP. | Resolves EVP key derivation entry points used for Argon2id.
+opensslArgon2id | Вызывает провайдер Argon2id с явными затратами памяти, временем и размером результата. | Calls the Argon2id provider with explicit memory cost, time cost and output length.
+
+[std/auth/jwt]
+defaultVerifyOptions | Включает обязательный срок действия `exp` и нулевой допуск времени. Задайте ожидаемых издателя и получателя для своего сервиса. | Requires `exp` with zero clock leeway. Set the expected issuer and audience for your service.
+validateClaims | Проверяет поля уже аутентифицированного токена, используя переданное время в секундах и ожидания приложения. | Checks claims of an already authenticated token against application expectations and an explicit time in seconds.
+encode | Подписывает объект JSON как компактный JWT с HS256 и заголовком `typ: JWT`. | Signs a JSON object as a compact HS256 token with `typ: JWT`.
+encodeWithHeader | Выпускает JWT с HS256, позволяя явно указать `kid` и `typ`. | Issues an HS256 token with an explicit `kid` and `typ`.
+JwtClaims.hasAudience | Ищет точное имя получателя в `aud` с учётом регистра. | Looks for an exact case-sensitive audience in `aud`.
+JwtToken.claim | Читает поле нагрузки по имени. Отсутствие поля возвращает ошибку доступа JSON. | Looks up a payload claim by name and reports a JSON access error when missing.
+JwtAlgorithm.name | Возвращает строковое обозначение алгоритма для заголовка JOSE. | Supplies the JOSE header name for this algorithm.
+JwtKey.hmac | Связывает секрет для проверки HS256 с идентификатором ключа. | Binds an HS256 verification secret to a key ID.
+JwtKey.rsa | Связывает открытый ключ RSA с разрешённым вариантом RS и его `kid`. | Associates an RSA public key with one permitted RS variant and key ID.
+JwtKey.ecdsa | Привязывает открытый ключ EC к идентификатору и выбранному алгоритму ES. | Binds an EC public key to a key ID and ES algorithm.
+JwtKey.ed25519 | Регистрирует открытый ключ Ed25519 для проверки токенов EdDSA. | Registers an Ed25519 public key for EdDSA token verification.
+JwtKey.keyId | Читает идентификатор для выбора ключа по полю `kid`. | Reads the identifier used to select a key by `kid`.
+JwtKey.algorithm | Показывает, для какого алгоритма разрешено использовать этот ключ. | Reports the algorithm this key is allowed to verify.
+JwtVerifier.make | Создаёт проверку с явным списком допустимых алгоритмов, доверенными ключами и политикой формата. | Builds a verifier with an explicit algorithm allowlist, trusted keys and representation policy.
+defaultJwtPolicy | Ограничивает размер токена, оставляя допустимые значения `typ` без ограничений. | Caps token size and leaves `typ` unrestricted.
+JwtVerifier.decode | Проверяет алгоритм, ключ и подпись перед разбором нагрузки. Срок действия и получатель проверяются отдельно. | Checks algorithm, key and signature before decoding the payload. Expiry and audience require separate validation.
+JwtVerifier.verify | Проверяет подпись, затем срок действия и условия на поля токена на указанную секунду. | Checks the signature, then expiration and claim requirements at the specified second.
+[std/auth/oauth2]
+pkceChallenge | Вычисляет `code_challenge` методом S256 из проверяемой строки `verifier`. | Computes an S256 code challenge from a validated verifier string.
+createPkce | Создаёт пару PKCE из 32–96 случайных байтов для одного входа. | Creates a PKCE pair from 32–96 random bytes for a single sign-in.
+pkceFromVerifier | Проверяет сохранённый `verifier` и восстанавливает соответствующий S256 challenge. | Validates a saved verifier and reconstructs its S256 challenge.
+stateFromBytes | Кодирует случайные байты для связи ответа с начатым запросом авторизации. | Encodes random bytes to bind a response to the originating authorization request.
+authorizationUrl | Проверяет параметры и собирает URL перенаправления пользователя на авторизацию. | Validates parameters and builds the user-facing authorization URL.
+tokenRequest | Готовит HTTP-запрос к точке выдачи токенов для выбранного способа обмена. | Prepares a token endpoint request for the selected grant.
+authorizationCodeTokenRequest | Собирает запрос обмена кода с исходным адресом возврата и данными PKCE. | Builds a code exchange request with the original redirect URI and PKCE details.
+clientCredentialsTokenRequest | Формирует запрос токена для клиента от его собственного имени с заданными правами. | Builds a client credentials request with the requested scopes.
+refreshTokenRequest | Создаёт запрос обновления с refresh token и запрошенными правами без отправки. | Constructs a refresh grant with supplied scopes without sending it.
+parseErrorResponse | Читает поля ошибки OAuth из ответа сервера для обработки отказа. | Reads OAuth error fields from a server response for failure handling.
+parseTokenResponse | Разбирает успешный HTTP-ответ с токеном. Статусы вне 2xx превращаются в ошибку. | Parses a successful token response. HTTP statuses outside 2xx produce an error.
+sendRequest | Передаёт подготовленный запрос заданному транспорту и возвращает HTTP-ответ. | Hands a prepared request to the supplied transport and returns its HTTP response.
+requestToken | Собирает запрос для выбранного grant, вызывает транспорт и разбирает ответ с токеном. | Builds a grant request, calls the transport and parses the token response.
+exchangeAuthorizationCode | Обменивает проверенный код авторизации на токен через переданный транспорт. | Exchanges a validated authorization code for a token via the supplied transport.
+exchangeClientCredentials | Запрашивает и разбирает токен для вызовов между сервисами. | Requests and parses a client credentials token for service calls.
+exchangeRefreshToken | Отправляет запрос обновления и возвращает разобранный ответ с новыми данными токена. | Sends a refresh grant and returns the parsed token response.
+parseAuthorizationQuery | Разбирает параметры ответа авторизации. Сверьте `state` до использования кода. | Parses authorization response parameters. Match `state` before using the code.
+parseAuthorizationRedirect | Извлекает параметры из URL возврата и отклоняет адрес с фрагментом. | Reads callback parameters from a redirect URL and rejects a fragment.
+validateRedirectUri | Проверяет формат адресов и точное совпадение с зарегистрированным URI. | Checks URI syntax and exact equality with the registered redirect URI.
+validateState | Сверяет возвращённое значение `state` с сохранённым для этой попытки входа. | Checks the returned `state` against the value stored for this sign-in.
+validateIssuer | Требует, чтобы `iss` присутствовал и точно совпадал с ожидаемым издателем. | Requires a present `iss` matching the expected issuer exactly.
+validateAuthorizationResponse | Проверяет `state` и заданного издателя, затем возвращает код или ошибку авторизации. | Checks state and an optional expected issuer, then returns a code or authorization error.
+redactFormBody | Заменяет чувствительные значения в form-urlencoded, сохраняя порядок параметров. | Masks sensitive form values while retaining parameter order.
+redactQuery | Скрывает реквизиты пользователя в URL и известные чувствительные параметры запроса. | Masks URL user information and recognized sensitive query parameters.
+redactRequest | Копирует запрос для диагностики и маскирует заголовок авторизации и секреты формы. | Copies a request for diagnostics, masking the authorization header and sensitive form fields.
+OAuth2TokenResponse.expiresAt | Прибавляет `expires_in` ко времени выдачи в секундах или возвращает `null` при отсутствии срока. | Adds `expires_in` to issuance time in seconds or returns `null` if missing.
+OAuth2TokenResponse.isExpiredAt | Сравнивает время с границей истечения плюс допуск в 0–300 секунд. Отсутствие срока даёт ошибку. | Compares time with expiry plus 0–300 seconds of leeway. Missing lifetime is an error.
+OAuth2TokenResponse.requireFresh | Возвращает `TokenExpired`, если срок токена с учётом допуска уже истёк. | Reports `TokenExpired` when a timed token has expired including leeway.
+OAuth2TokenResponse.isBearer | Проверяет, обозначен ли тип полученного токена как Bearer. | Checks whether the response identifies a Bearer token.
+OAuth2TokenResponse.redacted | Возвращает диагностическое представление без значений самих токенов. | Returns a diagnostic view that omits token values.
+OAuth2HttpResponse.header OAuth2HttpRequest.header | Ищет заголовок HTTP по имени и возвращает `null`, если такого поля нет. | Looks up an HTTP header by name and returns `null` when absent.
+
+[std/auth/oidc]
+parseDiscovery | Извлекает метаданные поставщика OpenID из дерева JSON с проверкой полей. | Validates provider metadata from a parsed discovery JSON tree.
+parseDiscoveryJson | Читает текст документа discovery, проверяя обязательные значения и ограничения размера. | Reads discovery text and checks required values and size limits.
+parseDiscoveryBytes | Проверяет кодировку UTF-8 и разбирает полученные байты discovery. | Validates UTF-8 and parses a discovery response body.
+fetchDiscovery | Запрашивает документ discovery по указанному URL через заданный транспорт и проверяет ответ. | Fetches discovery metadata from a URL via the injected transport and validates the response.
+parseJwks | Проверяет набор ключей JWKS из уже разобранного объекта JSON. | Validates a JSON Web Key Set from a parsed JSON object.
+parseJwksJson | Загружает и проверяет ключи издателя из текста JSON ограниченной длины. | Reads and validates issuer keys from bounded JSON text.
+parseJwksBytes | Декодирует полученное тело ответа JWKS как UTF-8 и проверяет структуру ключей. | Decodes a JWKS response body as UTF-8 and validates the keys.
+validateJwks | Проверяет собранный вручную набор ключей, включая уникальность непустых `kid`. | Validates a programmatically built key set including uniqueness of nonempty `kid` values.
+fetchJwks | Получает и проверяет JWKS по заданному адресу с помощью транспорта приложения. | Retrieves and validates JWKS from the given URI through the application transport.
+selectKey | Ищет единственный ключ с подходящими идентификатором, алгоритмом и назначением. Неоднозначность даёт ошибку. | Selects a unique key by optional ID, algorithm and use. Ambiguity is an error.
+selectSigningKey | Выбирает ключ для проверки подписи по `kid` и алгоритму токена. | Selects a signature verification key by token key ID and algorithm.
+newJwksCache | Создаёт пустой снимок кэша до первой успешной загрузки набора ключей. | Creates an empty cache before the first successful key fetch.
+storeJwksCache | Возвращает новый снимок с увеличенной ревизией и сроком жизни от 1 секунды до суток. | Returns a new snapshot with the next revision and a lifetime of one second to one day.
+builtinVerifier | Проверяет HS256 и EdDSA встроенными средствами, а варианты RS и ES — через OpenSSL. | Verifies HS256 and EdDSA directly and RS and ES algorithms via OpenSSL.
+validateIdTokenClaims | Сверяет поля ID-токена с политикой клиента и временем в секундах. Вызывайте после проверки подписи. | Checks ID token claims against client policy and epoch seconds after signature verification.
+verifyIdToken | Выбирает ключ JWKS, проверяет подпись и сверяет обязательные поля ID-токена. | Selects a JWKS key, verifies the signature and validates required ID token claims.
+verifyIdTokenWithCache | Проверяет ID-токен по свежему снимку ключей. Истёкший снимок требует обновления вызывающим кодом. | Verifies an ID token against fresh cached keys. The caller must replace stale snapshots.
+OidcDiscovery.hasResponseType | Проверяет, объявил ли поставщик нужный тип ответа авторизации. | Checks whether the provider advertises a response type.
+OidcDiscovery.hasGrantType | Ищет требуемый способ получения токена в метаданных поставщика. | Looks for a requested grant type in provider metadata.
+OidcDiscovery.hasScope | Ищет разрешение среди объявленных поставщиком областей доступа. | Checks a scope against the provider’s advertised scopes.
+OidcDiscovery.supportsPkceS256 | Проверяет, объявлен ли метод S256 для PKCE. | Checks whether the provider advertises S256 for PKCE.
+OidcJwksCache.isFresh | Проверяет наличие актуального снимка на переданный момент в секундах. | Tests whether the cache contains a fresh snapshot at a given second.
+OidcJwksCache.current | Возвращает действующий набор ключей, различая пустой и просроченный кэш. | Returns valid keys and distinguishes a missing cache from an expired one.
+OidcJwksCache.keyCount | Считает сохранённые ключи без проверки срока снимка. | Counts cached keys independently of snapshot freshness.
+[std/auth/password]
+defaultPolicy | Задаёт параметры scrypt по умолчанию для новых записей паролей. | Provides default scrypt settings for new password records.
+argon2idPolicy | Выбирает Argon2id с 65 536 КиБ памяти, тремя проходами и одной полосой. | Selects Argon2id with 65,536 KiB of memory, three passes and one lane.
+hashPassword | Создаёт запись пароля со свежей случайной солью. Храните результат `encode()`. | Hashes a password with a fresh random salt. Persist the result of `encode()`.
+parsePasswordHash | Проверяет каноническую строку хеша и пределы параметров до запуска вычислений. | Checks canonical hash encoding and parameter bounds before any derivation.
+verifyPassword | Сверяет введённый пароль с сохранённой строкой. `Ok(false)` означает несовпадение. | Checks a password against the stored encoding. `Ok(false)` indicates a mismatch.
+needsRehash | После успешного входа показывает, требуется ли перейти на другую схему или усилить параметры. | After successful login, checks if the scheme differs or costs fall below policy.
+deriveScrypt | Получает заданное число байтов через scrypt с явно переданной солью и параметрами стоимости. | Derives a chosen byte count using scrypt with explicit salt and cost parameters.
+derivePbkdf2Sha256 | Получает байты методом PBKDF2-HMAC-SHA256 с указанным числом итераций. | Derives bytes via PBKDF2-HMAC-SHA256 with a supplied iteration count.
+deriveArgon2id | Вызывает Argon2id с явной солью, памятью в КиБ, числом проходов и полос. | Runs Argon2id with explicit salt, KiB memory cost, passes and lanes.
+deriveArgon2idWithSecretAndAd | Дополнительно передаёт провайдеру Argon2id секрет и связанные данные для конкретного протокола. | Supplies an additional secret and associated data to Argon2id for a specific protocol.
+PasswordHash.encode | Формирует строку со схемой, параметрами, солью и производным ключом для хранения. | Serializes scheme, costs, salt and derived key for storage.
+PasswordHash.scheme | Показывает, по какой схеме была создана запись пароля. | Identifies the scheme used to create the password record.
+PasswordHash.salt | Копирует соль, с которой был рассчитан сохранённый хеш. | Copies the salt used for the stored hash.
+PasswordHash.derivedKey | Возвращает копию байтов производного ключа из записи пароля. | Copies derived key bytes from the password record.
+PasswordHash.logN | Показывает двоичный логарифм параметра затрат N для scrypt. | Reads the base-2 logarithm of the scrypt cost N.
+PasswordHash.r | Возвращает параметр размера блока scrypt. | Reads the scrypt block size parameter.
+PasswordHash.p | Возвращает параллелизм scrypt, число полос Argon2id или ноль для PBKDF2. | Reads scrypt parallelism, Argon2id lanes or zero for PBKDF2.
+PasswordHash.iterations | Показывает число итераций PBKDF2 или проходов Argon2id. Для scrypt возвращает ноль. | Reads PBKDF2 iterations or Argon2id passes. Returns zero for scrypt.
+PasswordHash.memoryKiB | Возвращает объём памяти Argon2id в КиБ, для остальных схем — ноль. | Reads Argon2id memory cost in KiB or zero for other schemes.
+
+[std/auth/session]
+renderSetCookie | Формирует значение Set-Cookie для идентификатора или подписанного токена с атрибутами политики. | Renders a Set-Cookie value for a credential or signed token with policy attributes.
+renderClearCookie | Собирает заголовок удаления cookie с теми же именем и областью действия. | Builds a removal cookie with the same name and scope.
+SessionRecord.credential | Возвращает текущий случайный идентификатор сессии. Избегайте его записи в журнал. | Reads the current random session credential. Keep it out of logs.
+SessionRecord.subject | Возвращает идентификатор владельца или `null` для сессии без назначенного субъекта. | Returns the owner ID or `null` for a session without a subject.
+SessionRecord.metadata | Копирует объект JSON с данными сессии для чтения без изменения хранилища. | Copies the JSON session metadata without exposing mutable store state.
+SessionRecord.createdAtNanos | Возвращает исходный момент создания в наносекундах, сохраняемый при смене идентификатора. | Reads the original creation time in nanoseconds, preserved across rotation.
+SessionRecord.rotatedAtNanos | Показывает время выдачи текущего идентификатора в наносекундах. | Reports when the current credential was issued, in nanoseconds.
+SessionRecord.lastSeenNanos | Возвращает время последнего обновления активности в наносекундах. | Reads the last activity update time in nanoseconds.
+SessionRecord.idleDeadlineNanos | Показывает границу бездействия в наносекундах с учётом абсолютного срока. | Reports the idle deadline in nanoseconds capped by absolute expiry.
+SessionRecord.absoluteDeadlineNanos | Показывает окончательный срок сессии в наносекундах, который `touch` не продлевает. | Reads the final nanosecond deadline that `touch` cannot extend.
+SessionStore.make | Создаёт ограниченное хранилище в памяти с политикой сроков и вытеснения. | Creates a bounded in-memory store with expiry and eviction policies.
+SessionStore.policy | Возвращает действующие ограничения хранилища сессий. | Reads the active session store constraints.
+SessionStore.create | Создаёт серверную сессию со случайным идентификатором и заданным временем начала в наносекундах. | Starts a server-side session with a random credential at a supplied nanosecond time.
+SessionStore.get | Проверяет срок и читает запись без обновления активности. Просроченная запись удаляется. | Reads without refreshing activity and removes an expired record.
+SessionStore.touch | Продлевает срок бездействия действующей сессии до абсолютной границы. | Refreshes a live session’s idle timeout up to its absolute deadline.
+SessionStore.rotate | Выдаёт новый идентификатор и отзывает старый, сохраняя исходный срок сессии. | Replaces a credential and invalidates the old one while preserving absolute expiry.
+SessionStore.revoke | Удаляет сессию по идентификатору и сообщает, нашлась ли запись. | Removes a session by credential and reports whether one existed.
+SessionStore.revokeSubject | Завершает все сессии заданного субъекта и возвращает их количество. | Ends every session for a subject and returns the removal count.
+SessionStore.prune | Удаляет все записи, у которых наступил срок бездействия или абсолютный срок. | Removes all records past either their idle or absolute deadline.
+SessionStore.count | Считает сохранённые записи, включая ещё не очищенные просроченные. | Counts retained entries including expired ones awaiting cleanup.
+SessionStore.clear | Завершает все хранимые сессии и возвращает число удалённых записей. | Ends all stored sessions and reports the number removed.
+SessionStore.createSigned | Создаёт запись на сервере и связанный с ней подписанный токен для cookie. | Creates a server record and a matching signed cookie token.
+SessionStore.openSigned | Проверяет подпись и срок токена, затем сверяет его с действующей записью сервера. | Checks token signature and expiry before matching it against a live server record.
+SessionStore.rotateSigned | Меняет идентификатор и подписанный токен. При сбое выдачи отзывает новую запись. | Rotates both credential and signed token, revoking the new record on issuance failure.
+[std/auth/webauthn]
+defaultLimits | Задаёт стандартные пределы размера и сложности полей WebAuthn при разборе. | Supplies default size and complexity bounds for WebAuthn parsing.
+defaultRpPolicy | Создаёт исходную политику для идентификатора сервиса RP. Проверьте разрешённые источники перед использованием. | Starts a relying party policy for an RP ID. Check allowed origins before use.
+parseClientDataJson | Разбирает тип операции, challenge и origin из исходных байтов клиентского JSON. | Parses ceremony type, challenge and origin from the original client JSON bytes.
+parseCosePublicKey | Разбирает открытый ключ учётных данных в формате COSE и проверяет поддерживаемый алгоритм. | Reads a COSE credential public key and checks algorithm support.
+parseAuthenticatorData | Выделяет хеш RP ID, флаги и счётчик из данных аутентификатора. | Extracts the RP ID hash, flags and counter from authenticator data.
+parseAttestationObject | Читает объект регистрации CBOR и проверяет его структуру перед проверкой аттестации. | Parses a CBOR registration object and checks its structure before attestation verification.
+parseAssertion | Собирает ответ входа из клиентских данных, полей аутентификатора, подписи и идентификаторов. | Assembles a sign-in assertion from client data, authenticator data, signature and IDs.
+verifyAssertion | Проверяет ответ входа по зарегистрированному ключу, challenge и политике сервиса. | Checks a sign-in assertion against the registered key, challenge and relying party policy.
+verifyAttestation | Проверяет регистрацию `none` или самоаттестацию `packed`. Цепочки сертификатов не поддерживаются. | Verifies `none` or packed self-attestation at registration. Certificate chains are unsupported.
+WebAuthnCredentialAlgorithm.name | Возвращает имя алгоритма учётных данных в обозначениях JOSE. | Returns the credential algorithm’s JOSE name.
+WebAuthnCredentialAlgorithm.coseId | Переводит выбранный алгоритм в числовой идентификатор COSE. | Maps the credential algorithm to its numeric COSE identifier.
+WebAuthnCredentialKey.algorithm | Определяет алгоритм, связанный с конкретным вариантом открытого ключа. | Identifies the algorithm associated with the public key variant.
+
+[std/security/keychain]
+secretFromBytes | Копирует байты в нативный буфер `KeychainSecret`, который освобождают через `destroy`. | Copies bytes into a native `KeychainSecret` buffer to release with `destroy`.
+withSecretPointer | Даёт указатель на живой буфер и его длину на время вызова. Не сохраняйте указатель после выхода. | Lends a live buffer pointer and length for the callback. Never retain the pointer beyond it.
+systemKey | Читает ключ у системного провайдера. Флаг `createIfMissing` разрешает создание отсутствующего ключа. | Reads a key from the system provider. The `createIfMissing` flag permits creation on a miss.
+KeychainSecret.destroy | Очищает и освобождает нативный буфер, делая недействительными все ссылки на него. | Wipes and releases the native buffer, invalidating all aliases.
+keyProviderPolicy | Описывает заявленные возможности хранилища на платформе без обращения к устройству. | Reports declared provider capabilities for a platform without probing a device.
+protectionSupported | Проверяет, предусмотрен ли режим защиты для указанной ОС в таблице возможностей. | Looks up a protection mode in the platform capability table.
+appleKeyAccessError | Преобразует статус Keychain в типизированную причину отказа в доступе к ключу. | Maps a Keychain status to a typed key access failure.
+windowsKeyAccessError | Переводит системный код Windows в ошибку доступа к учётным данным. | Maps a Windows system code to a credential access error.
+deleteSystemKey | Запрашивает удаление ключа сервиса и учётной записи у системного провайдера. | Asks the system provider to delete a service and account key.
+keyPlatform | Определяет целевую платформу для выбора поставщика ключей. | Identifies the build platform for key provider selection.
+[std/security/secrets]
+constantTimeEquals | Сравнивает массивы байтов без досрочного выхода на первом различии содержимого. | Compares byte arrays without exiting at the first content difference.
+constantTimeEqualsUnits | Сравнивает кодовые единицы UTF-16 без остановки на первом несовпадении содержимого. | Compares UTF-16 units without stopping at the first content mismatch.
+secret | Оборачивает значение произвольного типа для явного доступа и скрытия при выводе. | Wraps a value of any type for explicit access and redacted output.
+secretBytes | Проверяет длину и копирует непустой массив в обёртку со скрытым содержимым. | Checks length and copies a nonempty byte sequence into a redacted wrapper.
+secretString | Сохраняет непустой текст в ограниченном буфере кодовых единиц со скрытым выводом. | Stores nonempty text in a bounded, redacted code unit buffer.
+*.expose | Явно извлекает значение из {owner}. Полученную копию нужно защищать отдельно. | Explicitly retrieves the value from {owner}. Protect the returned copy separately.
+Secret.exposeMut SecretBytes.exposeMut | Заимствует содержимое {owner} для изменения на месте. | Mutably borrows the contents of {owner} for an in-place change.
+SecretString.exposeMut | Заимствует внутренний массив кодовых единиц UTF-16 для записи. | Borrows the internal UTF-16 unit array for writing.
+*.redacted | Возвращает фиксированную метку вместо содержимого {owner} для диагностического поля. | Supplies a fixed diagnostic marker in place of the {owner} payload.
+*.toString | Формирует строку с маской без чтения открытого значения {owner}. | Formats {owner} as masked text without reading the exposed value.
+*.toJson | Возвращает строковое значение JSON с маской для {owner}. | Represents {owner} as a redacted JSON string.
+SecretBytes.length | Возвращает длину скрытого значения в байтах. | Counts bytes in the wrapped value.
+SecretString.length | Возвращает число кодовых единиц UTF-16 в скрытом тексте. | Counts UTF-16 units in the wrapped text.
+*.equals | Сверяет содержимое двух {owner} без выдачи значений вызывающему коду. | Compares two {owner} payloads without exposing them to the caller.
+SecretBytes.zeroize | Заполняет текущий буфер нулями, очищает его и возвращает прежнее число байтов. | Overwrites and clears this buffer, returning its former byte count.
+SecretString.zeroize | Обнуляет хранимые кодовые единицы, очищает буфер и возвращает их число. | Overwrites stored text units, clears the buffer and reports the unit count.
+[std/security/zeroize]
+defaultZeroizeOnDrop | Включает очистку по умолчанию для помощника `withZeroizeOnDrop`. | Enables cleanup by default for the `withZeroizeOnDrop` helper.
+noZeroizeOnDrop | Создаёт политику, оставляющую очистку за вызывающим кодом. | Creates a policy leaving cleanup to the caller.
+zeroizeOnDrop | Управляет вызовом функции очистки по явному флагу. | Controls whether the explicit cleanup callback runs.
+zeroizeBytes | Перезаписывает доступные через ссылку байты нулями и возвращает их количество. | Overwrites the borrowed bytes with zeros and returns their count.
+zeroizeUnits | Заполняет нулями переданный массив 16-битных единиц и возвращает длину. | Zeroes the supplied 16-bit unit array and returns its length.
+zeroizedBytes | Проверяет, что все байты текущего буфера равны нулю. | Checks that every byte in the current buffer is zero.
+zeroizedUnits | Проверяет, что все 16-битные элементы массива обнулены. | Checks whether every 16-bit element is zero.
+zeroizeSecretBytes | Очищает указанную обёртку байтов и возвращает число затёртых байтов. | Clears the specified secret wrapper and reports bytes overwritten.
+zeroizeSecretString | Очищает указанную строковую обёртку и возвращает число затёртых кодовых единиц. | Clears a secret string and reports the overwritten unit count.
+zeroizeSecret | Передаёт значение `Secret<T>` пользовательской процедуре очистки через изменяемую ссылку. | Lends a `Secret<T>` payload to a type-specific eraser by mutable reference.
+withZeroizeOnDrop | После возврата из тела вызывает переданную очистку, если политика включена. | Runs the supplied eraser after the body returns when enabled by policy.
+[std/security/permissions]
+permissionName | Возвращает фиксированное имя права для отображения и аудита. | Returns a stable permission name for display and auditing.
+permissionAuditReason | Обозначает причину решения коротким текстом без сведений о ресурсе или пользователе. | Formats an audit reason without resource or principal details.
+permissionPolicy | Создаёт пустой список правил приложения, запрещающий доступ по умолчанию. | Starts an empty application policy that denies by default.
+PermissionPolicy.allow | Добавляет разрешение для конкретного субъекта, права и ресурса. | Adds a grant for a specific principal, permission and resource.
+PermissionPolicy.deny | Записывает явный запрет с приоритетом над совпадающим разрешением. | Records a denial that takes precedence over a matching grant.
+PermissionPolicy.revoke | Убирает записи для сочетания субъекта, права и ресурса, возвращая их число. | Removes matching principal, permission and resource entries and returns the count.
+PermissionPolicy.check | Возвращает решение вместе с причиной для аудита. | Evaluates access and includes an audit reason in the decision.
+PermissionPolicy.can | Проверяет доступ к ресурсу на уровне приложения и возвращает только итоговое решение. | Checks application-level resource access and returns just the decision flag.
+PermissionPolicy.entryCount | Считает сохранённые записи выдачи и запрета прав. | Counts stored grant and denial entries.
+PermissionPolicy.clear | Удаляет все назначения и возвращает политику к запрету по умолчанию. | Removes all entries and restores default denial.
+permissionSet | Создаёт пустой набор видов прав без привязки к пользователю. | Creates an empty set of permission kinds independent of a principal.
+PermissionSet.add | Включает указанное право в набор без дублирования. | Inserts a permission into the set without duplicates.
+PermissionSet.remove | Исключает указанное право из набора. | Removes a permission from the set.
+PermissionSet.has | Проверяет наличие конкретного права в наборе. | Checks membership of a particular permission.
+PermissionSet.isEmpty | Проверяет, что в наборе нет активных прав. | Checks that the set contains no permissions.
+PermissionSet.count | Возвращает число различных прав в наборе. | Counts distinct permissions in the set.
+PermissionSet.clear | Сбрасывает все права в этом наборе. | Resets every permission in this set.
+[std/security/policy]
+policy | Создаёт упорядоченный набор правил по субъекту, действию и ресурсу. | Creates an ordered policy over principals, actions and resources.
+Policy.add | Проверяет правило и добавляет его в конец списка, возвращая индекс. | Validates and appends a rule, returning its index.
+Policy.addAllow | Добавляет разрешающее правило для трёх заданных шаблонов. | Appends an allow rule for the three supplied patterns.
+Policy.addDeny | Добавляет запрещающее правило для трёх заданных шаблонов. | Appends a deny rule for the three supplied patterns.
+Policy.evaluate | Выбирает первое совпавшее правило. При отсутствии совпадений доступ запрещён. | Applies the first matching rule and denies access when nothing matches.
+Policy.evaluateDenyOverride | Даёт любому совпавшему запрету приоритет над разрешениями независимо от порядка. | Prioritizes a matching deny over all grants regardless of insertion order.
+Policy.ruleCount | Возвращает количество правил, участвующих в проверке доступа. | Counts rules used to evaluate access.
+Policy.clear | Удаляет правила, оставляя запрет по умолчанию. | Removes rules and leaves default denial in force.
+policyEffectName | Преобразует результат применения правила в короткий текст для журнала. | Formats a rule effect as a short log label.
+
+[std/security/secret]
+SecretKeyRing.install | Назначает первый действующий ключ указанного назначения. Для замены используйте `rotate`. | Installs the first active key of a kind. Use `rotate` to replace it.
+SecretKeyRing.rotate | Делает новый ключ текущим и ограничивает хранение старых ключей числом и сроком. | Activates a new key and bounds earlier keys by count and grace period.
+SecretKeyRing.retire | Немедленно удаляет и затирает ключ, возвращая его метаданные со статусом `Retired`. | Removes and wipes a key immediately, returning its metadata marked `Retired`.
+SecretKeyRing.prune | Затирает предыдущие ключи с истекшим сроком и возвращает число удалённых. | Wipes previous keys past their grace period and returns the removal count.
+SecretKeyRing.reveal | Выдаёт копию байтов доступного ключа. Очистите эту копию после использования. | Copies the bytes of a usable key. Wipe the returned copy after use.
+SecretKeyRing.info | Ищет метаданные по идентификатору без раскрытия материала ключа. | Looks up metadata by ID without exposing key material.
+SecretKeyRing.current | Ищет метаданные текущего ключа для заданного назначения. | Finds metadata for the current key of a given kind.
+SecretKeyRing.usable | Перечисляет текущий и ещё пригодные предыдущие ключи на момент в миллисекундах. | Lists the current and still usable previous keys at a millisecond timestamp.
+SecretKeyRing.entries | Копирует метаданные всех сохранённых ключей для инвентаризации. | Copies metadata for an inventory of all retained keys.
+SecretKeyRing.count | Возвращает число записей, занимающих место в хранилище ключей. | Counts entries occupying slots in the key ring.
+SecretKeyRing.policy | Показывает пределы числа ключей и длительности переходного периода. | Reports key count and rotation grace period limits.
+SecretKeyRing.zeroize | Затирает доступный материал, очищает набор и возвращает число удалённых ключей. | Wipes stored material, empties the ring and returns the number of keys removed.
+keyKindName | Возвращает постоянное название назначения ключа для диагностики. | Formats a stable label for a key’s purpose.
+keyStatusName | Возвращает текстовую метку состояния ключа без его материала. | Formats key lifecycle status without key material.
+secretKeyRing | Создаёт пустой набор с обычной политикой ротации в памяти. | Starts an empty in-memory ring with default rotation settings.
+secretKeyRingWith | Проверяет заданные пределы ротации и создаёт пустой набор ключей. | Validates custom rotation bounds and creates an empty ring.
+withSecretKeyRing | Передаёт набор ключей в функцию и очищает его после её возврата. | Lends a ring to the callback and wipes it after the callback returns.
+[std/security/android]
+validateAndroidBiometricPolicy | Проверяет совместимость параметров системного диалога биометрии до запроса. | Checks system biometric prompt settings for compatibility before requesting a prompt.
+androidBiometricFailure | Переводит код системного диалога в типизированную причину отказа. | Maps a biometric prompt code to a typed failure.
+androidBiometricFailureIsTerminal | Определяет, завершает ли эта причина текущий запрос биометрии. | Checks if this failure ends the current biometric request.
+androidBiometricAttempt | Создаёт состояние попытки с идентификатором запроса и поколением Activity. | Tracks an attempt by request ID and Activity generation.
+AndroidBiometricAttempt.requestId | Связывает ответ диалога с вызвавшим его запросом. | Matches a prompt callback to the request that issued it.
+AndroidBiometricAttempt.activityGeneration | Позволяет отличить ответ от предыдущего экземпляра Activity. | Identifies callbacks from an earlier Activity instance.
+AndroidBiometricAttempt.phase | Читает текущее состояние запроса биометрии для обновления интерфейса. | Reads the current biometric request phase for rendering.
+AndroidBiometricAttempt.attempts | Возвращает число зарегистрированных неудачных распознаваний. | Counts recorded unsuccessful recognition attempts.
+AndroidBiometricAttempt.attemptFailed | Учитывает несовпадение, оставляя запрос открытым для следующей попытки. | Counts a mismatch while keeping the request pending.
+AndroidBiometricAttempt.succeeded | Помечает ожидающий запрос как подтверждённый после ответа Android. | Marks a pending request as authenticated after an Android callback.
+AndroidBiometricAttempt.canceled | Завершает ожидающий запрос с признаком отмены. | Ends a pending request as canceled.
+AndroidBiometricAttempt.failed | Сохраняет системную ошибку и возвращает соответствующее состояние запроса. | Records a platform error and reports the resulting request phase.
+AndroidBiometricAttempt.enrollmentInvalidated | Помечает попытку как недействительную после смены зарегистрированной биометрии. | Marks the attempt invalid after a biometric enrollment change.
+AndroidBiometricAttempt.error | Читает сохранённую причину отказа при её наличии. | Retrieves a recorded failure reason when present.
+biometricKeyAlias | Строит имя ключа для сочетания сервиса и учётной записи в Keystore. | Derives a Keystore alias for a service and account pair.
+validBiometricEnvelope | Проверяет допустимые размеры вектора инициализации и зашифрованных данных. | Checks initialization vector and ciphertext sizes for a biometric envelope.
+[std/security/android_vault]
+validateAndroidVaultIdentity | Проверяет идентификаторы сервиса и учётной записи до обращения к хранилищу. | Checks service and account identifiers before vault access.
+androidVaultAlias | Получает стабильное имя записи хранилища для сервиса и пользователя. | Builds a stable vault alias for a service and account.
+validateAndroidVaultToken | Проверяет размер непустого токена в байтах до шифрования. | Checks the size of a nonempty byte token before encryption.
+validateAndroidVaultStringToken | Проверяет текстовый токен и допустимую длину его кодировки. | Validates a text token and the length of its encoded form.
+androidVaultEnvelope | Собирает конверт из 12-байтового IV и шифротекста с тегом GCM. | Assembles an envelope from a 12-byte IV and GCM ciphertext including its tag.
+AndroidVaultEnvelope.version | Возвращает версию формата зашифрованной записи. | Reads the encrypted record format version.
+AndroidVaultEnvelope.ivBytes | Копирует вектор инициализации записи для расшифровки. | Copies the record’s initialization vector for decryption.
+AndroidVaultEnvelope.ciphertextBytes | Копирует зашифрованные данные вместе с тегом. | Copies the encrypted bytes including their tag.
+AndroidVaultEnvelope.ciphertextLength | Показывает длину шифротекста с тегом без копирования буфера. | Reports ciphertext size including the tag without copying the buffer.
+validAndroidVaultEnvelope | Проверяет только версию и размеры частей конверта. Сам тег проверяется при расшифровке. | Checks envelope version and field lengths only. Tag verification occurs during decryption.
+encodeAndroidVaultEnvelope | Сериализует проверенный конверт в строку для сохранения в настройках приложения. | Serializes a validated envelope to text for application preferences.
+decodeAndroidVaultEnvelope | Читает строку хранилища и восстанавливает зашифрованный конверт. | Reads a stored string and reconstructs the encrypted envelope.
+androidVaultSupported | Проверяет, собрана ли программа для Android. Доступность Keystore выясняется при операции. | Checks the Android build target. Keystore availability is determined during access.
+storeAndroidVaultToken | Шифрует и сохраняет байты токена по паре сервис и учётная запись. | Encrypts and stores token bytes for the service and account pair.
+storeAndroidVaultStringToken | Сохраняет текстовый токен в зашифрованном виде. | Stores a text token in encrypted form.
+storeAndroidVaultSecret | Сохраняет содержимое обёртки `SecretBytes` в хранилище Android. | Persists a `SecretBytes` payload in the Android vault.
+loadAndroidVaultToken | Открывает сохранённый токен и возвращает байты в обёртке со скрытым выводом. | Opens a stored token and returns bytes in a redacted wrapper.
+loadAndroidVaultStringToken | Расшифровывает и декодирует токен в `SecretString`. | Decrypts and decodes a token into a `SecretString`.
+deleteAndroidVaultToken | Удаляет запись указанной учётной записи и сообщает результат операции. | Removes the account’s vault entry and reports the result.
+androidVaultTokenExists | Проверяет наличие сохранённого токена без выдачи его значения. | Checks for a token entry without returning its contents.
+[std/security/otp]
+OtpClock.fixed | Возвращает часы с фиксированным временем Unix в миллисекундах для теста TOTP. | Pins the Unix millisecond clock for a TOTP test.
+OtpClock.system | Получает системное время Unix в миллисекундах для одноразовых кодов. | Supplies a system Unix millisecond clock for one-time codes.
+OtpReplayCache.accept | Запоминает новый счётчик и отклоняет повтор. При заполнении вытесняет самый старый. | Remembers a fresh counter, rejects duplicates and evicts the oldest at capacity.
+OtpReplayCache.contains | Проверяет наличие счётчика в текущем окне истории без записи. | Checks retained counter history without updating it.
+OtpReplayCache.length | Считает сохранённые использованные счётчики. | Counts previously accepted counters still retained.
+OtpReplayCache.capacity | Возвращает максимальное число запоминаемых счётчиков. | Reads the maximum number of counters retained.
+OtpReplayCache.clear | Удаляет историю использованных счётчиков из этого кэша. | Forgets every used counter in this cache.
+defaultOtpConfig | Выбирает шесть цифр, SHA-1 и временной шаг 30 секунд с началом в эпоху Unix. | Selects six digits, SHA-1 and a 30-second step from the Unix epoch.
+hotp | Формирует строку HOTP по секрету и счётчику с сохранением начальных нулей. | Produces an HOTP string from a secret and counter while preserving leading zeros.
+totp | Формирует временной код для явно заданного момента Unix в миллисекундах. | Creates a time-based code at an explicit Unix millisecond timestamp.
+totpWithClock | Вычисляет TOTP по переданным часам для воспроизводимого теста или приложения. | Computes TOTP using the supplied application or test clock.
+verifyHotp | Ищет код на указанном счётчике и в заданном числе следующих шагов. | Checks the current HOTP counter and a bounded number of subsequent counters.
+verifyHotpWithReplay | Сверяет HOTP и передаёт совпавший счётчик защите от повторов. | Checks HOTP and submits the matching counter to a replay guard.
+verifyTotp | Сверяет код для указанного времени с окном в обе стороны от текущего шага. | Verifies a code within a symmetric window around the supplied time step.
+verifyTotpWithReplay | Сверяет TOTP и помечает повторное использование шага через `replayed` в результате. | Checks TOTP and reports a reused step via `replayed` in the result.
+verifyTotpWithClock | Сверяет временной код в окне относительно показаний переданных часов. | Verifies the code in a window relative to the supplied clock.
+verifyTotpWithClockAndReplay | Объединяет проверку по часам с регистрацией совпавшего шага в защите от повторов. | Verifies against a clock and registers a matching step with a replay guard.
+encodeBase32 | Переводит байты секрета в Base32 с заглавными буквами и стандартным дополнением. | Encodes secret bytes as uppercase Base32 with standard padding.
+decodeBase32 | Читает секрет в Base32, проверяя алфавит, дополнение и остаточные биты. | Decodes a Base32 secret and checks alphabet, padding and trailing bits.
+otpReplayCache | Создаёт ограниченную историю принятых счётчиков в памяти для отдельного секрета. | Creates bounded in-memory counter history for a single secret.
+OtpReplayGuard.accept | Реализуйте регистрацию счётчика так, чтобы первую подачу отличать от повторной. | Implement counter registration to distinguish first use from replay.

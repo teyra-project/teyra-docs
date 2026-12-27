@@ -1,0 +1,38 @@
+import { clone } from "std/memory";
+import { AppIdentity, DistributionMode, UpdateManifest } from "std/system/install";
+import {
+    NativeSignatureTrust, NativeStagedInstallerOptions, fileUpdateArtifactSink,
+    nativeStagedUpdateInstaller, nativeUpdateDownloadPort, nativeUpdateSignatureVerifier
+} from "std/system/install/native";
+import { SystemUpdatePipeline, systemUpdatePipeline, updateArtifact } from "std/system/install/platform";
+
+export fn prepareUpdate(
+    app: &AppIdentity,
+    release: &UpdateManifest,
+    mode: DistributionMode,
+    osVersion: &string,
+    url: &string,
+    chain: &string[],
+    trust: &NativeSignatureTrust,
+    options: &NativeStagedInstallerOptions
+): Result<SystemUpdatePipeline, string> {
+    const artifact = updateArtifact(url, &release.sha256, release.sizeBytes, &release.signature, chain)?;
+    const sink = fileUpdateArtifactSink(&options.artifactPath)?;
+    const installer = match nativeStagedUpdateInstaller(options) {
+        Ok(value) => value,
+        Err(error) => {
+            const _ = sink.discard();
+            return Err(error);
+        }
+    };
+
+    const result = systemUpdatePipeline(
+        app, release, &artifact, mode, osVersion, nativeUpdateDownloadPort(),
+        clone(sink), nativeUpdateSignatureVerifier(trust), installer
+    );
+    match &result {
+        Err(_) => { const _ = sink.discard(); },
+        Ok(_) => {}
+    }
+    return result;
+}

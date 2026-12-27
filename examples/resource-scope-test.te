@@ -1,0 +1,20 @@
+import { read, share, write } from "std/memory";
+import { ResourceScope } from "std/resource";
+import { expect } from "std/testing";
+
+test "cleanup continues after the first failure" {
+    const scope = ResourceScope.make();
+    const closed = share("");
+    const removeFile = scope.onClose(() => {
+        write(closed, text => { text = text + "file"; });
+    });
+    const removeStream = scope.onCloseResult(() => {
+        write(closed, text => { text = text + "stream "; });
+        return Err("Flush failed");
+    })?;
+
+    expect(scope.close()).toBeErr();
+    expect(read(closed, value => value)).toBe("stream file");
+    expect(scope.close()).toBeOk();
+    expect(read(closed, value => value)).toBe("stream file");
+}

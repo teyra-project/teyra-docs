@@ -1,0 +1,58 @@
+import { expect, fail } from "std/testing";
+import { Button, Node } from "std/ui";
+import { style } from "std/ui/styles";
+import { pulse } from "./keyframes";
+
+export style sheet {
+    action: Button {
+        background: theme.accent;
+
+        transition {
+            background: 150ms ease;
+        }
+
+        &:hover {
+            background: theme.accent.lighten(0.1);
+        }
+
+        &:pressed {
+            animation: pulse;
+        }
+
+        variants {
+            warning {
+                label {
+                    color: 0xff331800;
+                }
+                background: 0xffffcc66;
+            }
+        }
+
+        sizes {
+            compact {
+                label {
+                    size: 12;
+                }
+            }
+        }
+    }
+}
+
+test "a variant and size style the same label" {
+    const button = (
+        <Button
+            key={1}
+            sizeVariant="compact"
+            style={sheet.action}
+            value="Archive"
+            variant="warning"
+        />
+    );
+    match &button {
+        Node.Button(item) => {
+            expect(item.color).toBe(u32(0xff331800));
+            expect(item.size).toBe(12.0);
+        },
+        _ => { fail("expected button"); }
+    }
+}

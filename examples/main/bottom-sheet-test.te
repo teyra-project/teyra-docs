@@ -1,0 +1,37 @@
+import { clone } from "std/memory";
+import { expect } from "std/testing";
+import { Button, Node, Text, WindowSize, currentTheme, withTheme, withUiViewport } from "std/ui";
+import { BottomSheet, bottomSheetState } from "std/ui/kit/bottom_sheet";
+
+const filters = bottomSheetState();
+
+fn Filters(): Node => (
+    <BottomSheet
+        footer={<Button key={14} onClick={() => filters.dismiss()} value="Done" />}
+        handleKey={13}
+        key={12}
+        snapPoints={[0.5, 1.0]}
+        state={clone(filters)}
+    >
+        <Text value="Filter results" />
+    </BottomSheet>
+);
+
+test "the same panel can open, expand and dismiss" {
+    const area = new WindowSize { width: 360.0, height: 640.0 };
+    let theme = currentTheme();
+    theme.motion.reduced = true;
+    const render = () => withUiViewport(&area, () => withTheme(&theme, Filters));
+
+    filters.open();
+    const _ = render();
+    expect(filters.visibleHeight()).toBe(320.0);
+
+    filters.open(1);
+    const _ = render();
+    expect(filters.visibleHeight()).toBe(640.0);
+
+    filters.dismiss();
+    const _ = render();
+    expect(filters.visibleHeight()).toBe(0.0);
+}

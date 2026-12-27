@@ -1,0 +1,11 @@
+import { NdefRecordKind, decodeNdefRecord } from "std/system/nearby/platform";
+import { expect } from "std/testing";
+
+test "read the UTF-8 label Cat from an NFC text record" {
+    const textType: u8[] = [84];
+    const payload: u8[] = [2, 101, 110, 67, 97, 116];
+    const record = decodeNdefRecord(u8(1), &textType, &payload)?;
+    expect(record.kind).toBe(NdefRecordKind.Text);
+    expect(record.text).toBe("Cat");
+    expect(decodeNdefRecord(u8(1), &textType, [2, 101])).toBeErr();
+}

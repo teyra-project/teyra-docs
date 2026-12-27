@@ -1,0 +1,199 @@
+
+[std/net]
+Request.make | Готовит запрос с заданным методом, пустыми заголовками и пустым текстовым телом. | Start a request with a method and URL, empty headers and an empty text body.
+Request.get | Создаёт GET-запрос к указанному URL для последующей отправки. | Prepare a GET request for the supplied URL.
+Request.json | Кладёт готовый текст JSON в тело и задаёт `Content-Type: application/json`. | Use an already encoded JSON body and set `Content-Type: application/json`.
+Request.withHeader ByteRequest.withHeader | Перемещает запрос и дописывает заголовок. Уже существующие значения сохраняются. | Consume the request and append a header, keeping any earlier values.
+Response.header ByteResponse.header | Ищет первый заголовок без учёта регистра имени. Возвращает `null`, если его нет. | Look up the first header by case-insensitive name or return `null` if absent.
+Response.ok | Проверяет, входит ли статус HTTP в диапазон 200–299. | Test whether the HTTP status is in the 200–299 range.
+fetch | Отправляет запрос по HTTP и читает всё тело как UTF-8. Для HTTPS вызовите `fetchHttps`. | Send a plain HTTP request and read the entire body as UTF-8. Use `fetchHttps` for HTTPS.
+fetchHttps | Выполняет HTTPS-запрос и возвращает статус, заголовки и текст. Проверяйте `ok()` отдельно. | Fetch an HTTPS response with status, headers and text. Check `ok()` separately.
+eventStream | Передаёт события SSE из HTTP-ответа в обработчик до конца потока или отмены задачи. | Deliver SSE events from an HTTP response until the stream ends or the future is cancelled.
+eventStreamHttps | Читает события SSE по HTTPS. Вариант с `onPayload` сообщает и о байтах служебных строк. | Consume SSE over HTTPS. The optional payload callback counts body bytes including framing.
+ByteRequest.make | Создаёт запрос для обмена бинарными телами без преобразования их в текст. | Prepare a request that exchanges raw bodies without converting them to text.
+TlsClientOptions.make | Задаёт пустой список ALPN и оставляет пути к сертификатам и ключу неуказанными. | Start with an empty ALPN list and no custom certificate or key files.
+fetchBytesUntil | Читает ответ в байты до абсолютного срока в наносекундах с лимитом транспорта. | Read a byte response by an absolute nanosecond deadline using the transport size bound.
+fetchBytesBoundedUntil | Устанавливает верхнюю границу ответа в байтах до начала загрузки. | Set a response byte limit before starting a deadline-bound download.
+closeIdleHttpConnections | Закрывает простаивающие соединения в пуле HTTP и сообщает их количество. | Close idle connections in the HTTP pool and report how many were closed.
+connectByteStreamUntil | Открывает управляемый поток байтов до указанного срока. Передайте настройки TLS для защищённого соединения. | Open an owned byte stream by a deadline. Supply TLS options for a secure connection.
+listenWindowsTcp | Привязывает слушающий сокет Windows и задаёт длину очереди подключений. | Bind a Windows TCP listener with a pending connection backlog.
+WindowsTcpListener.port | Возвращает фактический порт после привязки, в том числе при выборе порта системой. | Read the bound port, including a port assigned by the OS.
+WindowsTcpListener.closed | Проверяет, началось ли закрытие слушающего сокета. | Check whether listener shutdown has begun.
+WindowsTcpListener.close | Прекращает приём новых соединений и запускает закрытие слушающего сокета. | Stop accepting connections and initiate listener shutdown.
+WindowsTcpListener.accept | Ожидает отдельный клиентский сокет до абсолютного срока в наносекундах. | Wait for an accepted client socket up to an absolute nanosecond deadline.
+WindowsTcpListener.lifetime | Даёт ссылку на ресурс, который управляет временем жизни слушающего сокета. | Get a handle to the resource controlling the listener lifetime.
+WindowsAcceptedSocket.resource | Возвращает ресурс принятого соединения для координации ввода-вывода и закрытия. | Access the accepted connection resource to coordinate I/O and shutdown.
+WindowsAcceptedSocket.closed | Проверяет начало закрытия соединения и состояние его нативного ресурса. | Check both the connection closing flag and the state of its native resource.
+WindowsAcceptedSocket.close | Инициирует однократное закрытие принятого клиентского сокета. | Initiate a one-time close of the accepted client socket.
+WindowsAcceptedSocket.wait | Ждёт готовности к чтению или записи с таймаутом в миллисекундах. | Wait for read or write readiness with a millisecond timeout.
+windowsAcceptedSocketHandle | Извлекает системный дескриптор принятого сокета для вызова платформенного транспорта. | Obtain the accepted socket handle for native transport calls.
+readWindowsAcceptedSocketStep | Выполняет одну попытку чтения из принятого сокета без цикла ожидания. | Attempt one read from the accepted socket without a wait loop.
+writeWindowsAcceptedSocketStep | Пробует записать очередную часть буфера в принятый сокет. | Attempt one partial write of buffered bytes to the accepted socket.
+[std/net/fetch]
+createClient | Сохраняет поставщиков базового URL, токена и транспорта. Значения читаются при запросе. | Save the transport and providers for base URL and token. Values are read per request.
+HttpClient.send | Проверяет путь и токен, затем возвращает ответ транспорта с исходным статусом. | Validate the path and token, then return the raw transport response with its status.
+HttpClient.request | Передаёт ответ пользовательскому декодеру, включая ответы со статусом ошибки HTTP. | Decode a response with your own callback, including unsuccessful HTTP statuses.
+HttpClient.get | Загружает ресурс методом GET и разбирает JSON успешного ответа как `T`. | Fetch a resource with GET and decode a successful JSON response as `T`.
+HttpClient.delete | Удаляет ресурс методом DELETE и ожидает в ответе JSON типа `T`. Для пустого тела используйте `send`. | Send DELETE and expect a JSON value of type `T`. Use `send` for an empty reply.
+HttpClient.post | Кодирует вход в JSON для POST и разбирает успешный ответ в тип результата. | POST a JSON-encoded input and decode the successful reply as the output type.
+HttpClient.patch | Отправляет описание изменений методом PATCH и разбирает ответ по схеме результата. | Send changes as JSON with PATCH and decode the reply against the output schema.
+HttpClient.put | Сериализует значение для PUT и проверяет JSON ответа по типу результата. | Serialize a value for PUT and check the JSON reply against the output type.
+[std/net/event_source]
+EventSource.https | Готовит источник SSE по HTTPS. Подпишитесь на `received` до запуска чтения. | Prepare an HTTPS event source. Subscribe to `received` before starting the reader.
+EventSource.startReceiving | Запускает доставку событий. Повторный вызов даёт задачу того же подключения. | Start delivering events. Repeated calls share the same connection future.
+EventSource.close | Завершает публикацию событий и отменяет активное чтение. | Dispose the event publisher and cancel the active read.
+[std/net/messages]
+on | Связывает имя входящего сообщения с реактивным событием и декодированием его данных. | Route a named incoming message to a reactive event with payload decoding.
+when | Проверяет условие до декодирования и передаёт подходящее сообщение выбранному событию. | Check a predicate before decoding and deliver matching messages to an event.
+messagePool | Собирает правила для WebSocket и SSE. По умолчанию срабатывают все подходящие правила в порядке объявления. | Build WebSocket and SSE routes. By default all matching rules run in declaration order.
+MessagePool.dispatch | Разбирает одно сообщение, строку или событие SSE. Ошибки данных поступают в `failed`. | Route a single message, text or SSE event. Data errors go to `failed`.
+MessagePool.listen | Подключает правила к потоку событий и возвращает функцию досрочной отписки. | Subscribe rules to an event stream and return a function for early detachment.
+
+[std/net/dns]
+resolve | Асинхронно разрешает имя узла в список адресов с портом в пределах таймаута. | Resolve a host into socket addresses with the requested port within a timeout.
+pendingResolutions | Показывает число незавершённых запросов разрешения имён. | Count name lookups that are still in flight.
+vsdk_dns_address_received | Принимает адрес или ошибку из нативного DNS-обработчика. Контекст принадлежит активному запросу. | Receive an address or error from the native DNS callback using a live query context.
+[std/net/internal/mobile_stream]
+connectMobileStream | Открывает поток мобильного транспорта с заданным сроком и параметрами защищённого соединения. | Open a mobile transport stream with the requested security settings and time limit.
+[std/net/iocp]
+connectSocket | Подключает сокет Windows по упакованному адресу и семейству протокола до заданного срока. | Connect a Windows socket using a packed address and address family by a deadline.
+closeSocket | Освобождает системный сокет Windows, полученный от транспорта. | Release a native Windows socket returned by the transport.
+[std/net/mobile]
+mobileHttpsBodyAllowed | Проверяет длину тела ответа в байтах по пределу мобильного транспорта. | Check a response body length in bytes against the mobile transport limit.
+mobileHttpsHeadAllowed | Проверяет размер блока заголовков в байтах до передачи адаптеру. | Check a header block size in bytes before handing it to the adapter.
+mobileHttpsStatusValid | Проверяет трёхзначный код ответа в диапазоне 100–999, включая статусы ошибок. | Accept three-digit HTTP codes from 100 through 999, including error statuses.
+mobileHttpsFailureMessage | Переводит код сбоя нативного запроса в сообщение SDK. | Translate a native request failure code into an SDK message.
+mobileHttpsHeaderBlock | Кодирует проверенный список заголовков для обмена с мобильным адаптером. | Pack validated headers for exchange with a mobile adapter.
+mobileHttpsParseHeaderBlock | Разбирает блок ответа адаптера в пары имени и значения с проверкой границ. | Decode an adapter response block into bounded header name and value pairs.
+MobileEventStreamState.make | Создаёт накопитель незавершённых строк и событий SSE со штатными лимитами. | Create an incremental SSE parser with default bounds for partial lines and events.
+MobileEventStreamState.makeBounded | Задаёт отдельные пределы данных, имени события и идентификатора SSE. | Configure separate limits for SSE data, event name and ID.
+MobileEventStreamState.feed | Добавляет порцию байтов и выдаёт готовые события, сохраняя незавершённое до следующей порции. | Feed bytes and return complete events, keeping partial input for the next chunk.
+mobileEventStreamStatusValid | Требует статус HTTP 200 для начала разбора потока событий. | Require HTTP 200 before processing an event stream.
+mobileEventStreamContentType | Распознаёт `text/event-stream` независимо от регистра и параметров типа. | Recognize `text/event-stream` regardless of case and media type parameters.
+mobileEventStreamLineAllowed | Проверяет длину отдельной строки SSE в байтах. | Check the byte length of a single SSE line.
+mobileEventStreamDataAllowed | Проверяет суммарную длину данных события SSE в кодовых единицах. | Check the combined SSE data length in code units.
+mobileEventStreamEventAllowed | Проверяет допустимую длину имени события в кодовых единицах. | Check the event name limit in code units.
+mobileEventStreamIdAllowed | Проверяет длину идентификатора SSE, который хранится между событиями. | Bound the length of the SSE identifier retained across events.
+[std/net/packet]
+packetLayout | Разбирает описание полей пакета. Биты идут от старшего к младшему, целые по умолчанию записываются младшим байтом вперёд. | Parse a packet schema. Bits run most significant first and integers default to little endian.
+PacketLayout.byteLength | Возвращает размер одного пакета в байтах с учётом выравнивания. | Get the byte size of a packet including alignment.
+PacketLayout.field | Находит описание поля по имени или возвращает ошибку неизвестного поля. | Look up a field descriptor by name or report an unknown field.
+PacketLayout.allocate | Выделяет нулевой буфер нужного размера для сборки пакета. | Allocate a zeroed packet buffer sized to this layout.
+PacketLayout.read | Извлекает числовое поле как `u64` с учётом смещения и порядка байтов. | Read a numeric field as `u64` using its offset and byte order.
+PacketLayout.write | Проверяет, помещается ли число в поле, и меняет соответствующие биты буфера. | Check that a number fits the field and update its bits in place.
+PacketLayout.readBytes | Копирует байты именованного поля из пакета. | Copy the bytes of a named byte field out of a packet.
+PacketLayout.writeBytes | Записывает последовательность байтов в именованное поле подходящей длины. | Write a byte sequence into a named field of matching length.
+[std/net/stream]
+ownByteStream | Связывает обработчики чтения, записи и остановки в общий поток с управляемым закрытием. | Combine read, write and stop callbacks into a stream with shared close state.
+ByteStream.info | Возвращает сведения о транспорте, заданные при создании потока. | Read transport metadata supplied when the stream was created.
+ByteStream.closed | Проверяет, прекращён ли приём новых операций потока. | Check whether the stream has stopped admitting new operations.
+ByteStream.close | Запрещает новые операции и просит остановить активные. Нативное освобождение может завершиться позже. | Stop admitting work and request cancellation. Native resources may finish draining later.
+ByteStream.read | Читает до `maxBytes` байтов до монотонного срока. Одновременно допускается одно чтение. | Read up to `maxBytes` by a monotonic deadline. Only one read can be active.
+ByteStream.writeAll | Посылает весь буфер до срока. Параллельно разрешено чтение, но вторая запись отклоняется. | Write the complete buffer by a deadline. A read may overlap, a second write may not.
+ownNativeByteStream | Связывает поток с владельцем нативного ресурса и таблицей операций транспорта. | Bind a byte stream to native resource ownership and a transport operations table.
+OwnedByteStream.stream | Даёт доступ к операциям потока с тем же состоянием закрытия. | Access stream operations sharing the same close state.
+OwnedByteStream.lifetime | Возвращает ресурс владельца для контроля завершения нативных операций. | Get the owner resource to track native operations through shutdown.
+[std/net/tcp]
+connectTcp | Синхронно подключается к TCP-узлу и возвращает управляемый сокет. | Connect to a TCP host synchronously and obtain a managed socket.
+closeTcp | Закрывает TCP-соединение для всех копий его дескриптора SDK. | Close a TCP connection for all copies of its SDK handle.
+tcpReadSome | Пробует получить доступные данные. Поля `wouldBlock` и `eof` различают ожидание и конец потока. | Try to read available bytes. Distinguish a pending read from end of stream via `wouldBlock` and `eof`.
+tcpReadBlocking | Ожидает данные или конец потока и читает не больше `capacity` байтов. | Wait for data or EOF and read up to `capacity` bytes.
+tcpWriteAll | Синхронно отправляет буфер целиком, учитывая частичную запись в сокет. | Send a full buffer synchronously, accounting for partial socket writes.
+tcpReadUntil | Ограничивает ожидание порции данных TCP абсолютным сроком. | Wait for a TCP chunk up to an absolute deadline.
+tcpWriteAllUntil | Передаёт весь буфер в пределах одного срока для всех частичных записей. | Send the full buffer with a single deadline across partial writes.
+tcpReadDescriptorUntil | Читает часть данных из уже открытого системного дескриптора до указанного срока. | Read from an existing native descriptor by a deadline.
+tcpWriteDescriptorUntil | Записывает байты в системный дескриптор с ограниченным временем ожидания. | Write bytes to a native descriptor with a bounded wait.
+connectTcpIPv4Until | Подключается по числовому IPv4 без поиска DNS в пределах заданного срока. | Connect to a numeric IPv4 address by a deadline without resolving a name.
+takeTcpDescriptor | Передаёт системный дескриптор вызывающему коду. Теперь за его закрытие отвечает получатель. | Transfer the native descriptor to the caller, who becomes responsible for closing it.
+connectTcpAsyncUntil | Запускает асинхронное подключение с разрешением имени и общим сроком ожидания. | Start an asynchronous connection with name resolution and a shared deadline.
+[std/net/tls/macos std/net/tls/windows]
+verifyServerCertificate | Проверяет сертификат TLS-сессии для ожидаемого имени сервера через системный механизм доверия. | Validate the TLS session certificate for the expected host using platform trust.
+[std/net/udp]
+UdpAddress.make | Проверяет числовой IPv4 и ненулевой порт получателя без разрешения DNS. | Validate a numeric IPv4 destination and nonzero port without DNS.
+UdpSocket.bind | Привязывает UDP-сокет к `127.0.0.1` или `0.0.0.0`. Порт 0 оставляет выбор системе. | Bind a UDP socket to `127.0.0.1` or `0.0.0.0`. Port zero lets the OS choose.
+UdpSocket.localAddress | Читает адрес и порт, назначенные при привязке UDP-сокета. | Read the local address and port assigned by UDP bind.
+UdpSocket.localPort | Узнаёт фактический порт для публикации адреса сокета. | Get the actual bound port to advertise to peers.
+UdpSocket.sendTo | Отправляет одну датаграмму по адресу и возвращает число переданных байтов. | Send one datagram to the given address and return the byte count.
+UdpSocket.receive | Принимает датаграмму с адресом отправителя или возвращает `null` по таймауту. | Receive one datagram and sender address or return `null` on timeout.
+UdpSocket.tryReceive | Забирает уже доступную датаграмму без ожидания. | Retrieve a pending datagram without waiting.
+UdpSocket.close | Закрывает UDP-сокет и сообщает, произошло ли закрытие этим вызовом. | Close the UDP socket and report whether this call closed it.
+UdpSocket.closed | Проверяет, был ли UDP-сокет закрыт. | Test whether the UDP socket is closed.
+
+[std/net/websocket/frame]
+FrameDecoder.make | Создаёт пошаговый декодер с ролью получателя и ограничением размера кадра. | Create an incremental decoder with a receiver role and frame size bound.
+FrameDecoder.clear | Сбрасывает накопленные байты, чтобы начать разбор с новой границы кадра. | Discard buffered bytes and restart at a frame boundary.
+FrameDecoder.feed | Добавляет ещё одну часть потока в буфер разбора WebSocket. | Append another chunk of WebSocket input to the decode buffer.
+FrameDecoder.next | Извлекает очередной кадр. При неполных данных возвращает `null` до следующего `feed`. | Take one frame or get `null` until more bytes arrive via `feed`.
+FrameDecoder.finish | Проверяет, что в конце входного потока не осталось неразобранных байтов. | Check that the input stream ends with no unconsumed bytes.
+encodeFrame | Кодирует один кадр. Клиент передаёт свежую четырёхбайтную маску, сервер передаёт `null`. | Encode one frame. Supply a fresh four-byte mask for a client sender and `null` for a server.
+decodeFrame | Проверяет границы и маску кадра для роли получателя и извлекает данные. | Check frame bounds and masking for the receiver role and extract the payload.
+newFragmentAssembler | Начинает сборку сообщений без ожидающих фрагментов. | Create a message assembler with no pending fragments.
+FragmentAssembler.accept | Собирает кадры данных до полного сообщения. Управляющие кадры нужно обработать отдельно. | Reassemble data frames into a message. Handle control frames separately.
+[std/net/websocket/handshake]
+clientKey | Кодирует 16 случайных байтов для заголовка `Sec-WebSocket-Key`. | Encode a 16-byte nonce for the `Sec-WebSocket-Key` header.
+acceptValue | Вычисляет ожидаемое значение ответа `Sec-WebSocket-Accept` по ключу клиента. | Compute the expected `Sec-WebSocket-Accept` response from the client key.
+buildClientHandshake | Собирает запрос HTTP Upgrade с адресом, предложенными протоколами и заголовками. | Build an HTTP Upgrade request with the target, offered subprotocols and headers.
+buildServerHandshake | Проверяет запрос Upgrade и формирует ответ с согласованным подпротоколом. | Validate an Upgrade request and build a reply with the negotiated subprotocol.
+verifyServerHandshake | Сверяет ответ сервера с исходным ключом и списком предложенных клиентом протоколов. | Check the server response against the original nonce and offered protocols.
+[std/net/websocket/client]
+WebSocketLimits.validateMessageSize | Проверяет размер собранного сообщения по настроенному пределу. | Check the size of a complete message against the configured limit.
+connectWebSocket | Устанавливает синхронное соединение WebSocket и согласует подпротокол с сервером. | Establish a synchronous WebSocket connection and negotiate a subprotocol.
+connectWebSocketTls | Подключает синхронный клиент к `wss://` с указанными настройками TLS. | Connect a synchronous client to `wss://` with explicit TLS settings.
+connectWebSocketAsync | Асинхронно устанавливает соединение. Схема URL определяет транспорт, успешный результат даёт клиент с событием `received`. | Connect asynchronously using the URL scheme. Success yields a client exposing `received`.
+connectWebSocketTlsAsync | Запускает подключение к `wss://` с явными параметрами TLS для поддерживающего их транспорта. | Connect asynchronously to `wss://` with explicit TLS options on a supporting transport.
+*.selectedProtocol | Возвращает согласованный при подключении подпротокол или `null`, если он не выбран. | Get the negotiated subprotocol or `null` when none was selected.
+*.sendText | Отправляет одно текстовое сообщение WebSocket в кодировке UTF-8. | Send one UTF-8 text message over the WebSocket.
+*.sendBinary | Отправляет байты как одно бинарное сообщение без преобразования в строку. | Send bytes as one binary message without text conversion.
+WebSocketClient.receive | Ожидает очередное событие соединения в синхронном режиме. | Wait synchronously for the next socket event.
+WebSocketClient.receiveUntil | Ждёт событие до абсолютного срока, ограничивая время блокировки. | Bound the wait for a WebSocket event with an absolute deadline.
+WebSocketClient.closeUntil | Проводит обмен закрывающими кадрами в пределах срока. | Exchange close frames within the supplied deadline.
+*.close | Запускает штатное закрытие соединения с кодом и пояснением для второй стороны. | Initiate the close handshake with a code and reason for the peer.
+AsyncWebSocketClient.closed | Проверяет, завершена ли работа асинхронного клиента. | Check whether the asynchronous client has shut down.
+AsyncWebSocketClient.abort | Принудительно останавливает транспорт, не дожидаясь ответа на закрытие. | Stop the transport immediately without waiting for a close reply.
+AsyncWebSocketClient.receive | Асинхронно ждёт одно событие. Во время `startReceiving` второй читатель недоступен. | Await a single event. A second reader cannot run alongside `startReceiving`.
+AsyncWebSocketClient.startReceiving | Публикует сообщения в `received` до закрытия и возвращает задачу с итогом соединения. | Publish messages to `received` until the returned future resolves with close information or an error.
+[std/net/websocket/server]
+upgradeWebSocketServer | Принимает переход с HTTP на WebSocket, сохраняя уже прочитанные байты следующего кадра. | Upgrade an HTTP stream to WebSocket while retaining read-ahead frame bytes.
+WebSocketServerStream.selectedProtocol | Возвращает выбранный сервером подпротокол или `null`. | Read the server-selected subprotocol or `null`.
+WebSocketServerStream.readFrame | Асинхронно читает следующий кадр клиента до заданного срока. | Await the next client frame by a deadline.
+WebSocketServerStream.writeFrame | Отправляет серверный кадр с ограничением времени записи. | Write a server frame with a deadline.
+WebSocketServerStream.close | Закрывает транспорт серверного потока WebSocket. | Close the transport behind the server WebSocket stream.
+
+[std/net/proxy]
+proxySchemeName | Даёт текстовое имя схемы для конфигурации прокси. | Get the proxy scheme name used in configuration.
+defaultProxyPort | Выбирает порт по схеме, когда в адресе прокси порт пропущен. | Choose a port from the scheme when a proxy URL omits it.
+parseProxyUrl | Разбирает адрес прокси и проверяет допустимость схемы, узла и порта. | Parse a proxy URL and validate its scheme, host and port.
+parseNoProxy | Преобразует текст `NO_PROXY` в правила прямого подключения. | Turn a `NO_PROXY` string into direct connection rules.
+NoProxy.entryCount | Считает разобранные правила исключений из проксирования. | Count parsed entries in the proxy exclusion list.
+NoProxy.matches | Проверяет, следует ли подключаться напрямую к данной паре узла и порта. | Test whether a host and port are configured for direct connections.
+absoluteFormTarget | Подготавливает абсолютный адрес для строки запроса HTTP-прокси. | Prepare an absolute-form request target for an HTTP proxy.
+basicProxyAuthorization | Формирует значение Basic для авторизации на прокси. Не выводите его в журнал. | Format a Basic proxy authorization value. Keep it out of logs.
+buildConnectRequest | Формирует HTTP CONNECT для согласования туннеля с прокси. | Format an HTTP CONNECT request to negotiate a proxy tunnel.
+parseConnectResponse | Разбирает ответ прокси на CONNECT, сохраняя код состояния. | Parse a proxy CONNECT reply and retain its status code.
+requireConnectSuccess | Возвращает ошибку, если статус CONNECT вне диапазона 200–299. | Fail when the CONNECT status falls outside 200–299.
+buildSocksGreeting | Кодирует список предлагаемых методов аутентификации SOCKS5. | Encode the list of authentication methods offered to a SOCKS5 proxy.
+parseSocksAuthSelection | Разбирает двухбайтный ответ с методом, выбранным SOCKS5-прокси. | Decode the two-byte SOCKS5 authentication method selection.
+buildSocksAuthRequest | Кодирует имя и пароль для согласованного метода SOCKS5. | Encode the username and password for the negotiated SOCKS5 method.
+parseSocksAuthResponse | Проверяет ответ прокси на запрос аутентификации по имени и паролю. | Check the proxy reply to username and password authentication.
+socksTarget | Проверяет адрес назначения и порт перед запросом SOCKS5. | Validate a destination host and port before a SOCKS5 request.
+buildSocksConnectRequest | Упаковывает проверенный адрес назначения в запрос SOCKS5 CONNECT. | Pack a validated destination into a SOCKS5 CONNECT request.
+parseSocksConnectResponse | Извлекает код ответа и связанный адрес из сообщения SOCKS5 CONNECT. | Decode the reply code and bound address from a SOCKS5 CONNECT response.
+requireSocksConnectSuccess | Преобразует отказ SOCKS5-прокси в ошибку соединения. | Turn a rejected SOCKS5 connection into a proxy error.
+fromEnvironment | Читает конфигурацию прокси и исключения из переменных окружения процесса. | Read proxy settings and direct connection rules from the process environment.
+[std/net/libcurl]
+CurlRequest.make | Готовит запрос libcurl с методом и URL, используя начальные параметры передачи. | Build a libcurl request from a method and URL using default transfer options.
+CurlResponse.ok | Проверяет, вернул ли HTTP-сервер статус от 200 до 299. | Check whether the HTTP server returned a status from 200 through 299.
+CurlResponse.header | Возвращает первое значение заголовка без учёта регистра имени или `null`. | Read the first case-insensitive header match or return `null`.
+curlMethodName | Получает строковое имя метода для передачи в libcurl. | Get the wire method name for a libcurl request.
+Curl.available | Проверяет, удалось ли получить сведения о нативной библиотеке libcurl. | Check whether the native libcurl provider can be queried.
+Curl.provider | Возвращает сведения о загруженном поставщике libcurl и его возможностях. | Inspect the loaded libcurl provider and its capabilities.
+Curl.supportsProtocol | Проверяет наличие протокола в списке возможностей текущего поставщика. | Test whether the current provider lists support for the protocol.
+Curl.probe | Проверяет библиотеку libcurl по заданному пути и читает её возможности. | Inspect a libcurl library at a specific path and read its capabilities.
+Curl.globalInit | Инициализирует общие ресурсы libcurl до использования клиентов. | Initialize process-wide libcurl resources for clients.
+Curl.globalCleanup | Завершает глобальную работу libcurl после закрытия клиентов. | Clean up process-wide libcurl resources after closing clients.
+CurlClient.make | Создаёт синхронную сессию с управляемым нативным дескриптором. | Create a synchronous session with a managed native easy handle.
+CurlClient.closed | Проверяет, доступна ли ещё сессия для запроса. | Check whether the client session has been closed.
+CurlClient.close | Закрывает сессию libcurl и сообщает, изменилось ли состояние клиента. | Close the libcurl session and report whether this changed its state.
+CurlClient.perform | Выполняет одну синхронную передачу. Одновременные запросы на одном клиенте отклоняются. | Perform a synchronous transfer. Overlapping requests on one client are rejected.
+teyraCurlBodyWrite | Принимает очередную часть тела из нативного обработчика libcurl в буфер запроса. | Receive a libcurl body chunk in the active request buffer.
+teyraCurlHeaderWrite | Принимает строку заголовка ответа от нативного обработчика libcurl. | Receive a response header line from the native libcurl callback.

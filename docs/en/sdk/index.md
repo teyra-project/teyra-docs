@@ -1,48 +1,24 @@
+<script setup>
+import GuideDirectory from '../../.vitepress/theme/GuideDirectory.vue'
+import { data } from '../../.vitepress/guide-index.data.mjs'
+</script>
+
 # Teyra SDK
 
-Recipes for the Preview SDK. Each page names the import, explains where it runs, and includes a source example. Start with the window or server guide to connect the code to a project.
+Choose a task below or find a function in the [API reference](/en/sdk/api/). It covers {{ data.total }} modules, including [native bindings](/en/sdk/api/#group-native). Use the [constants index](/en/sdk/api/constants/) for named values and limits.
 
-## User interface
+## Reading the examples
 
-- [Windows and lifecycle](/en/sdk/ui/app/)
-- [Components and JSX](/en/sdk/ui/jsx/)
-- [Flex, grids, and sizing](/en/sdk/ui/layout/)
-- [Theme and context](/en/sdk/ui/theme/)
-- [Input and forms](/en/sdk/ui/inputs/)
-- [Lists and scrolling](/en/sdk/ui/lists/)
-- [Routes and navigation](/en/sdk/ui/navigation/)
-- [Dialogs and menus](/en/sdk/ui/dialogs/)
-- [Pointers and gestures](/en/sdk/ui/gestures/)
-- [Animation and transitions](/en/sdk/ui/animation/)
-- [Images](/en/sdk/ui/images/)
+This reference describes `main` <code>{{ data.revision || 'local' }}</code> and compares declarations against <code>{{ data.release }}</code>. Run `teyra --version` to check your installation. [API search](/en/sdk/api/) lets you filter declarations by release and platform.
 
-## State
+- **Signature** shows which inputs the function owns, what it borrows and what it returns. The [references chapter](/en/book/references/) explains `&` and `&mut`.
+- **Call** shows how to write an expression. Supply variables such as `request` and `session` from your program. Expand the full example for types and imports.
+- **Test** shows a usage scenario. Run standalone `test` blocks with `teyra test file.te`. Run examples containing `fn main` with `teyra run file.te`.
 
-- [Stores and derived values](/en/sdk/state/reactivity/)
-- [Events and effects](/en/sdk/state/events/)
-- [Model isolation](/en/sdk/state/scopes/)
-- [Fields and validation](/en/sdk/state/forms/)
-- [Queries and loading state](/en/sdk/state/query/)
+Type checking does not grant device access or install system libraries. The guides point out when you need a driver, service, model or hardware permission.
 
-## Networking and server
+## Guides
 
-- [HTTP and HTTPS requests](/en/sdk/network/fetch/)
-- [WebSocket and subscriptions](/en/sdk/network/websocket/)
-- [HTTP server](/en/sdk/network/server/)
-- [SQLite, PostgreSQL, and MongoDB](/en/sdk/network/database/)
-- [Typed ORM](/en/sdk/network/orm/)
+Try `std/orm`, `Bluetooth` or `animation`. The link in the filter opens the reference for function name searches.
 
-## Files and platform
-
-- [Files and directories](/en/sdk/system/files/)
-- [JSON and schemas](/en/sdk/system/json/)
-- [Clipboard and sharing](/en/sdk/system/clipboard/)
-- [Permissions and OS integrations](/en/sdk/system/capabilities/)
-- [Archives and compression](/en/sdk/system/archives/)
-- [Configuration and formats](/en/sdk/system/configuration/)
-- [Dates and time](/en/sdk/system/time/)
-- [Hashing data](/en/sdk/system/hashing/)
-
-## API reference
-
-[All modules and exports](/en/sdk/api/) · [Constants](/en/sdk/api/constants/) · [Native platform bindings](/en/sdk/api/#group-native)
+<GuideDirectory kind="sdk" />

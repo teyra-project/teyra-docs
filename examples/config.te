@@ -1,5 +1,5 @@
 import { print } from "std/io";
-import { parse, Json } from "std/json";
+import { JsonAccessErrorKind, parse } from "std/json";
 import { toString } from "std/text";
 
 struct Config {
@@ -9,12 +9,15 @@ struct Config {
 
 fn loadConfig(source: &string): Result<Config, string> {
     const json = parse(source)?;
-    const port = match json.getOrNull("port") {
-        value: Json => match value.asInt() {
+    const port = match json.get("port") {
+        Ok(value) => match value.asInt() {
             Ok(number) => number,
             Err(_) => { return Err("Port must be an integer"); },
         },
-        null => 8080,
+        Err(error) => match error.kind {
+            JsonAccessErrorKind.MissingKey => 8080,
+            _ => { return Err("Config must be an object"); },
+        },
     };
     if port < 1 || port > 65535 {
         return Err("Invalid server port");

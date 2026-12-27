@@ -1,0 +1,23 @@
+import { PushErrorClass, PushProviderKind } from "std/notifications/push/core";
+import { PushTransportResponse } from "std/notifications/push/provider";
+import { expect } from "std/testing";
+
+test "distinguish a bad message from a retired device" {
+    const provider = PushProviderKind.Fcm;
+    const invalidMessage = new PushTransportResponse {
+        status: 400,
+        body: "{\"error\":{\"status\":\"INVALID_ARGUMENT\"}}"
+    };
+    const gone = new PushTransportResponse {
+        status: 404,
+        body: "{\"error\":{\"details\":[{\"errorCode\":\"UNREGISTERED\"}]}}"
+    };
+    const busy = new PushTransportResponse {
+        status: 429, body: "{}", retryAfter: "12"
+    };
+
+    expect(invalidMessage.classify(provider)).toBe(PushErrorClass.Permanent);
+    expect(invalidMessage.tokenUnregistered(provider)).toBeFalse();
+    expect(gone.classify(provider)).toBe(PushErrorClass.TokenInvalid);
+    expect(busy.retryDelayMillis(1000)).toBe(u64(12000));
+}

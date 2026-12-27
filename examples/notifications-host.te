@@ -1,0 +1,25 @@
+import { clone } from "std/memory";
+import { NotificationBridge, notificationBridge } from "std/notifications/actions";
+import {
+    NotificationNativeHost, NotificationNativeOptions, installNativeNotificationHost
+} from "std/notifications/native";
+import { NotificationPlatform } from "std/notifications/platform";
+
+struct Reminders {
+    host: NotificationNativeHost;
+    bridge: NotificationBridge;
+}
+
+fn openReminders(platform: NotificationPlatform): Result<Reminders, string> {
+    const options = new NotificationNativeOptions { windowsAppId: "Example.Timer" };
+    const host = installNativeNotificationHost(platform, &options)?;
+    const bridge = notificationBridge(platform, clone(host.transport));
+    return Ok(new Reminders { host, bridge });
+}
+
+fn Reminders.close(self: &Self): Result<null, string> {
+    const withdrawn = self.bridge.close();
+    self.host.close()?;
+    const _ = withdrawn?;
+    return Ok(null);
+}

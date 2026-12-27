@@ -1,0 +1,26 @@
+import { canonicalize } from "std/fs";
+import { createDirectory, TempOptions } from "std/fs/temp";
+import { NodeOptions, runIsolated, supportedNodeModuleVersion } from "std/interop/node";
+import { expect } from "std/testing";
+
+test "receive a number from a child Node process" {
+    const root = createDirectory(new TempOptions {})?;
+    defer { const _ = root.cleanup(); }
+
+    const options = new NodeOptions {
+        libraryPath: "",
+        workRoot: canonicalize(root.path())?,
+        nodeExecutable: "node",
+        permissionModel: true
+    };
+    const source = "globalThis.__teyraResult = Number(process.argv[3]) * 2;";
+    const response = runIsolated(&options, &source, ["21"], 10000)?;
+
+    expect(response.modules).toBe(supportedNodeModuleVersion());
+    expect(response.status).toBe(0);
+    const answer = match response.result.asInt() {
+        Ok(value) => value,
+        Err(_) => { return Err("expected an integer result"); }
+    };
+    expect(answer).toBe(42);
+}

@@ -1,0 +1,21 @@
+import { SdkError, WatchOptions, accelerometer } from "std/ui/accelerometer";
+
+export fn watchMotion(show: fn(float): void): Result<fn(): void, SdkError> {
+    const readings = accelerometer(new WatchOptions { intervalMs: 20 });
+    const detach = readings.samples.subscribe((sample, _scope) => {
+        show(sample.y);
+    });
+
+    match readings.start() {
+        Err(error) => {
+            detach();
+            return Err(error);
+        },
+        Ok(_) => {}
+    }
+
+    return Ok(() => {
+        detach();
+        const _ = readings.stop();
+    });
+}

@@ -1,15 +1,21 @@
-import { entitySchema } from "std/orm/checked_metadata";
-import { CheckedOrmCatalog, CheckedOrmCatalogConfig, OrmDatabaseEntityMapping, OrmDatabaseFieldMapping, makeCheckedOrmCatalog } from "std/orm/checked_adapter";
-import { DbError } from "std/db/core";
 import { defaultQueryLimits } from "std/db/query";
+import { DbError } from "std/db/core";
+import {
+    CheckedOrmCatalogConfig,
+    OrmDatabaseEntityMapping,
+    OrmDatabaseFieldMapping,
+} from "std/orm/checked_adapter";
+import { entitySchema } from "std/orm/checked_metadata";
+import { CheckedOrmProviderCatalog, makeCheckedOrmProviderCatalog } from "std/orm/provider_profiles";
+import { sqliteScalarOrmProfile } from "std/orm/standard_profiles";
 import { nativeType } from "std/types";
 
-entity Note {
+export entity Note {
     id: i64;
     title: string;
 }
 
-export fn noteCatalog(): Result<CheckedOrmCatalog, DbError> {
+export fn noteCatalog(): Result<CheckedOrmProviderCatalog, DbError> {
     const note = new OrmDatabaseEntityMapping {
         schema: entitySchema<Note>(),
         table: "notes",
@@ -19,12 +25,14 @@ export fn noteCatalog(): Result<CheckedOrmCatalog, DbError> {
                 nullable: false, primaryKey: true, unique: true,
             },
             new OrmDatabaseFieldMapping {
-                fieldName: "title", nativeType: nativeType<string>(), column: "title",
+                fieldName: "title", nativeType: nativeType<string>(), column: "heading",
                 nullable: false, primaryKey: false, unique: false,
             },
         ],
     };
-    const catalog = new CheckedOrmCatalogConfig { entities: [note], relations: [] };
+    const scope = nativeType<Note>();
+    const profile = sqliteScalarOrmProfile(&scope)?;
+    const config = new CheckedOrmCatalogConfig { entities: [note], relations: [] };
     const limits = defaultQueryLimits();
-    return makeCheckedOrmCatalog(&catalog, &limits);
+    return makeCheckedOrmProviderCatalog(&profile, &config, &limits);
 }

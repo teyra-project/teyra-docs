@@ -1,0 +1,28 @@
+import { SessionError, SessionErrorKind, SessionPolicy, SessionStore } from "std/auth/session";
+import { Json } from "std/json";
+import { expect } from "std/testing";
+
+fn must<T>(result: Result<T, SessionError>): T => match result {
+    Ok(value) => value,
+    Err(error) => panic(error.rule),
+};
+
+test "rotation invalidates the old credential and preserves absolute expiry" {
+    const store = must(SessionStore.make(new SessionPolicy {
+        idleTimeoutNanos: 10,
+        absoluteLifetimeNanos: 30,
+    }));
+    const initial = must(store.create("reader", Json.Object([]), i64(0)));
+    const old = initial.credential();
+    const active = must(store.touch(&old, i64(9)));
+    expect(active.idleDeadlineNanos()).toBe(i64(19));
+
+    const next = must(store.rotate(&old, i64(12)));
+    expect(next.absoluteDeadlineNanos()).toBe(i64(30));
+    match store.get(&old, i64(13)) {
+        Err(error) => expect(error.kind).toBe(SessionErrorKind.NotFound),
+        Ok(_) => panic("old identifier still active"),
+    }
+    expect(must(store.revokeSubject("reader"))).toBe(1);
+    expect(store.count()).toBe(0);
+}

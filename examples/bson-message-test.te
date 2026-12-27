@@ -1,0 +1,32 @@
+import { BsonDocument, BsonElement, BsonValue } from "std/mongodb/bson";
+import { OpMsg, OpMsgDecode, decodeOpMsg, defaultOpMsgLimits, encodeOpMsg } from "std/mongodb/opmsg";
+import { expect } from "std/testing";
+
+test "a message split across two reads keeps its request ID" {
+    const body = new BsonDocument {
+        fields: [
+            new BsonElement { key: "ping", value: BsonValue.Int32(1) },
+            new BsonElement { key: "$db", value: BsonValue.String("admin") },
+        ],
+    };
+    const request = new OpMsg { requestId: 42, responseTo: 0, flags: u32(0), body: body };
+    const limits = defaultOpMsgLimits();
+    const packet = match encodeOpMsg(&request, &limits) {
+        Ok(bytes) => bytes,
+        Err(error) => panic(error.message),
+    };
+
+    const prefix = packet.slice(0, packet.length - 1);
+    match decodeOpMsg(&prefix, &limits) {
+        OpMsgDecode.NeedMore => {},
+        _ => panic("A truncated message must wait for more input"),
+    }
+    match decodeOpMsg(&packet, &limits) {
+        OpMsgDecode.Complete(decoded) => {
+            expect(decoded.consumed).toBe(packet.length);
+            expect(decoded.message.requestId).toBe(42);
+            expect(decoded.message.body.fields[0].key).toBe("ping");
+        },
+        _ => panic("Expected a complete OP_MSG"),
+    }
+}

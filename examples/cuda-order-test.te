@@ -1,0 +1,19 @@
+import { cudaOrdering } from "std/ml/cuda/order";
+import { expect } from "std/testing";
+
+test "the reader must wait for the producing stream" {
+    let order = cudaOrdering();
+    const writer = order.createStream()?;
+    const reader = order.createStream()?;
+    const ready = order.record(writer, [0])?;
+    expect(order.canUse(reader, [0])).toBeErr();
+    expect(order.canUse(reader, [1])).toBeOk();
+
+    order.handoff(reader, ready)?;
+    const used = order.record(reader, [0])?;
+    expect(order.isComplete(ready)?).toBe(false);
+    const retired = order.complete(used)?;
+    expect(retired.length).toBe(2);
+    expect(order.isComplete(ready)?).toBe(true);
+    expect(order.complete(used)?).toEqual([]);
+}

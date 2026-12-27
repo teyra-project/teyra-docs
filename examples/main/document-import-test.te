@@ -1,0 +1,30 @@
+import { canonicalize, readFileTextBounded } from "std/fs";
+import { AtomicWriteMode, writeTextAtomic } from "std/fs/atomic";
+import { createDirectory, defaultDirectory, TempOptions } from "std/fs/temp";
+import { join } from "std/path";
+import {
+    documentDialogsWithProvider,
+    stageDocumentFile
+} from "std/system/documents/dialogs";
+import { expect } from "std/testing";
+
+test "read the app copy after the picker closes" {
+    const root = canonicalize(defaultDirectory()?)?;
+    const work = createDirectory(new TempOptions { directory: root })?;
+    defer { const _ = work.cleanup(); }
+    const original = join(work.path(), "note.txt")?;
+    const imported = join(work.path(), "copy.txt")?;
+    writeTextAtomic(original, "hello", AtomicWriteMode.CreateNew)?;
+
+    const dialog = documentDialogsWithProvider(true, false, (request, select) => {
+        select(&original);
+        return Ok(null);
+    });
+    const result = dialog.withOpenFile(path => {
+        const file = stageDocumentFile(path, &imported, 1024)?;
+        expect(file.size).toBe(5);
+        return Ok(null);
+    });
+    expect(result).toBeOk();
+    expect(readFileTextBounded(&imported, 1024)?).toBe("hello");
+}

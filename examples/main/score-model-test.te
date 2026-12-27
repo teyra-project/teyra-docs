@@ -1,0 +1,28 @@
+import { model } from "std/ml/models";
+import { LinearWeights, sequential } from "std/ml/sequential";
+import { cpuTensorFromF32 } from "std/ml/tensor";
+import { expect } from "std/testing";
+
+model classifier(spec) {
+    scores: Linear {
+        input: 2;
+        output: 2;
+        bias: false;
+    }
+
+    probabilities: Softmax {
+        axis: -1;
+    }
+}
+
+test "one distribution per sample" {
+    const weights = cpuTensorFromF32([2, 2], [1.0, 0.0, 0.0, 1.0])?;
+    const net = sequential(classifier.spec, [
+        new LinearWeights { name: "scores", weights }
+    ])?;
+    const samples = cpuTensorFromF32([2, 2], [0.0, 0.0, 3.0, 1.0])?;
+    const result = net.forward(&samples)?;
+    expect(result.at([0, 0])?).toBe(f32(0.5));
+    expect(result.at([1, 0])? > f32(0.88)).toBe(true);
+    expect(result.at([1, 1])? < f32(0.12)).toBe(true);
+}

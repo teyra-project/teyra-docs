@@ -1,0 +1,194 @@
+
+[native/apple/AppGroup]
+appGroupContainer | Находит общий контейнер приложения и расширений по идентификатору группы с разрешённым доступом. | Resolve the shared container for an app and its extensions by an authorized group identifier.
+appGroupDefaults | Проверяет возможность создания набора `NSUserDefaults` для заданной группы приложений. | Check whether a `NSUserDefaults` suite can be created for the app group.
+appGroupWrite | Записывает общую строковую настройку, доступную участникам группы. | Write a shared string setting for members of an app group.
+appGroupRead | Читает общую строку по ключу или возвращает `null` при её отсутствии. | Read a shared string by key or return `null` if missing.
+postWidgetReloadNotification | Отправляет уведомление Darwin для расширения виджета. Расширение должно само обработать сигнал обновления. | Post a Darwin notification for the widget extension. The extension must handle the reload signal.
+widgetCenterAvailable | Проверяет доступность WidgetKit для передачи запроса на обновление виджета. | Probe WidgetKit availability for widget reload integration.
+activityKitAvailable | Проверяет, удаётся ли найти класс Activity в ActivityKit через среду Objective-C. | Probe whether the Objective-C runtime can find the Activity class in ActivityKit.
+beginUserActivity | Создаёт и активирует `NSUserActivity` с указанным типом действия и заголовком. | Create and activate an `NSUserActivity` with an activity type and title.
+UserActivity.invalidate | Завершает публикацию действия, когда продолжить его больше нельзя. | Invalidate the activity when it can no longer be continued.
+[native/apple/Blocks]
+vsdk_block_copy | Служит обработчиком копирования для ABI Blocks. Скалярный контекст копирует сама среда выполнения. | Supply the Blocks ABI copy hook. The runtime copies the scalar context.
+vsdk_block_dispose | Освобождает нативное описание блока и память его сигнатуры при уничтожении. | Release the native block descriptor and signature storage on disposal.
+vsdk_owned_block_dispose | При окончательном освобождении блока передаёт принадлежащий ему контекст функции очистки. | Hand the owned context to its disposer at final block release.
+makeAddress | Собирает блок из адреса C-функции, контекста и точной сигнатуры ABI. Копируйте, вызывайте и освобождайте на потоке владельца. | Build a block from a C function address, context and exact ABI signature. Copy, invoke and release it on the owner thread.
+make | Находит экспортированную функцию по имени и создаёт блок для текущего потока. Контекст должен пережить все его копии. | Resolve an exported function by name and create an owner-thread block. Keep the context alive through all copies.
+ownedAddressForeignEntryAvailable | Проверяет поддержку вызовов владеющего блока с чужого потока. Текущая реализация возвращает `false`. | Check for owned block entry from foreign threads. The current implementation returns `false`.
+makeOwnedAddress | Запрашивает блок, владеющий контекстом. Сейчас операция возвращает `Err` и оставляет контекст вызывающей стороне. | Request a block that owns its context. Currently this returns `Err` and leaves the context with the caller.
+context | Извлекает скалярный контекст из указателя на блок, созданный этим модулем. | Extract the scalar context from a block pointer created by this module.
+Block.closed | Проверяет, освобождён ли общий нативный дескриптор блока. | Check whether the shared native block handle has been released.
+Block.close | Освобождает удерживаемый блок один раз. Повторный вызов возвращает `false`. | Release the retained block once. Subsequent calls return `false`.
+Block.readPointer | Предоставляет указатель открытого блока на время вызова и возвращает вычисленный результат. | Lend an open block’s pointer for a call and return the computed result.
+Block.withPointer | Выполняет действие с указателем блока, проверяя доступность блока перед вызовом. | Run an action with the block pointer after checking that the block is open.
+[native/apple/CoreGraphics]
+CGPointMake | Создаёт точку Core Graphics по координатам X и Y. | Construct a Core Graphics point from X and Y coordinates.
+CGSizeMake | Объединяет ширину и высоту в размер Core Graphics. | Combine width and height into a Core Graphics size.
+CGRectMake | Создаёт прямоугольник из координат начала, ширины и высоты. | Build a rectangle from its origin, width and height.
+CGAffineTransformMake | Формирует аффинное преобразование из четырёх коэффициентов матрицы и смещения по двум осям. | Build an affine transform from four matrix coefficients and a two-axis translation.
+CGRectContainsPoint | Проверяет попадание точки в прямоугольник по правилам Core Graphics. | Test point containment using Core Graphics rectangle semantics.
+[native/apple/Environment]
+processName | Читает имя текущего процесса через Foundation. | Read the current process name through Foundation.
+osVersion | Получает отображаемую строку версии операционной системы. | Get the operating system’s display version string.
+processors | Возвращает число процессоров из `NSProcessInfo.processorCount`. | Read the processor count from `NSProcessInfo.processorCount`.
+physicalMemory | Читает объём физической памяти устройства в байтах. | Get the device’s physical memory size in bytes.
+bundleIdentifier | Возвращает идентификатор основного пакета или `null`, если он не указан. | Read the main bundle identifier or `null` when unspecified.
+bundleValue | Получает строковое значение ключа из сведений об основном пакете приложения. | Read a string by key from the main bundle’s information dictionary.
+preferredLanguages | Перечисляет предпочитаемые языки в порядке выбора пользователя. | List languages in user preference order.
+localeIdentifier | Читает идентификатор текущей локали для выбора правил форматирования. | Read the current locale identifier for formatting decisions.
+timeZone | Возвращает имя локального часового пояса Foundation. | Get the Foundation name of the local time zone.
+systemUptime | Читает время работы системы в секундах из `NSProcessInfo`. | Obtain system uptime in seconds from `NSProcessInfo`.
+[native/internal/objc]
+classFor | Находит класс Objective-C в заданной системной библиотеке. | Resolve an Objective-C class from a specified system library.
+selector | Получает селектор Objective-C для имени метода с нужным числом двоеточий. | Get an Objective-C selector for a method name with the required colons.
+operation | Проверяет наличие метода у получателя и возвращает селектор для отправки сообщения. | Check that the receiver implements a method and return the selector for dispatch.
+object | Посылает сообщение без аргументов и возвращает указатель на объект Objective-C. | Send a no-argument message returning an Objective-C object pointer.
+text | Вызывает строковый метод Objective-C и копирует результат в строку Teyra. | Call an Objective-C string method and copy the result into Teyra text.
+signed | Получает знаковый целочисленный результат сообщения Objective-C без аргументов. | Get the signed integer result of a zero-argument Objective-C message.
+unsigned | Получает беззнаковый целочисленный результат сообщения Objective-C без аргументов. | Get the unsigned integer result of a zero-argument Objective-C message.
+boolean | Преобразует логический результат сообщения Objective-C в `bool`. | Convert the Boolean result of an Objective-C message to `bool`.
+sendObjectArgument | Передаёт один объект методу Objective-C без возвращаемого значения. | Pass a single object to a void Objective-C method.
+sendBooleanArgument | Передаёт логический аргумент методу Objective-C без возвращаемого значения. | Pass a Boolean argument to a void Objective-C method.
+sendVoid | Вызывает метод Objective-C без аргументов и возвращаемого значения. | Call a void Objective-C method with no arguments.
+pool | Создаёт пул временных объектов Objective-C. Завершите его вызовом `drain` на том же потоке. | Push an Objective-C autorelease pool. Pair it with `drain` on the same thread.
+drain | Освобождает временные объекты указанного пула в порядке, принятом для вложенных пулов. | Drain the supplied autorelease pool in nesting order.
+objectUnsignedArgument | Передаёт беззнаковое число методу Objective-C с результатом объектного типа. | Pass an unsigned number to an Objective-C method returning an object.
+[native/internal/text]
+utf16 | Выделяет буфер UTF-16 с нулевым окончанием и отклоняет внутренние нули. Вызывающая сторона освобождает память. | Allocate a terminated UTF-16 buffer and reject embedded NULs. The caller must release the allocation.
+readUnits | Копирует заданное число единиц UTF-16 из доступной для чтения памяти, не полагаясь на завершающий ноль. | Copy an explicit count of UTF-16 units from readable memory without requiring a terminator.
+[native/common/biometric_callback_lifecycle]
+BiometricCallbackReducer.make | Создаёт ограниченную очередь событий для одного запроса и поколения Activity на потоке владельца. | Create an owner-thread event queue with a capacity bound for one request and Activity generation.
+BiometricCallbackReducer.phase | Показывает текущую стадию обработки биометрического запроса. | Inspect the processing phase of a biometric request.
+BiometricCallbackReducer.droppedNonterminal | Считает пропущенные промежуточные события при заполнении очереди. | Count intermediate events dropped under queue pressure.
+BiometricCallbackReducer.queued | Показывает число событий, которые ещё предстоит извлечь. | Read the number of events still awaiting consumption.
+BiometricCallbackReducer.offer | Проверяет запрос, поколение и состояние завершения перед постановкой события в очередь. | Check request identity, generation and terminal state before enqueueing an event.
+BiometricCallbackReducer.cancel | Передаёт отмену как завершающее событие запроса. | Submit cancellation as a terminal request event.
+BiometricCallbackReducer.destroyActivity | Сбрасывает очередь и помечает поздние события уничтоженной Activity как устаревшие. | Clear the queue and make late events from the destroyed Activity stale.
+BiometricCallbackReducer.next | Извлекает следующее событие и обновляет фазу при обработке завершающего результата. | Consume the next event and advance the phase for a terminal outcome.
+[native/common/biometric_state]
+strongBiometricAvailabilityFromAndroidStatus | Преобразует код ответа Android о доступности сильной биометрии в вариант SDK. | Map an Android strong biometric availability code to an SDK variant.
+strongBiometricApiSupported | Проверяет, поддерживает ли уровень API явный запрос сильной биометрии. | Check whether an API level supports an explicit strong biometric query.
+[native/common/sensors]
+failure | Объединяет код и сообщение об ошибке датчика в `SensorError`. | Combine a sensor error code and message into a `SensorError`.
+androidSensorType | Возвращает числовой тип датчика Android для запрошенного измерения. | Map the requested measurement to its Android sensor type number.
+decodeAndroidEvent | Проверяет событие Android с учётом состояния потока и извлекает подходящее показание датчика. | Check an Android event against stream state and extract a matching sensor reading.
+
+[native/ios/Gallery native/macos/Gallery native/linux/Gallery native/windows/Gallery]
+galleryWindowOpen | Создаёт нативную панель для проверки SDK с заголовком и кнопками и возвращает её дескриптор. | Create a native SDK test panel with a title and action buttons and return its handle.
+galleryWindowVisible | Проверяет, видна ли ещё панель для проверки нативных действий. | Check whether the native test panel is still visible.
+galleryWindowStatus | Обновляет строку состояния панели, например после выполнения действия. | Update the panel’s status line, for example after an action completes.
+galleryWindowAction | Извлекает номер нажатой кнопки. При отсутствии действия возвращает `-1`. | Pop a selected button index. An empty queue returns `-1`.
+galleryWindowPump | Даёт нативному циклу панели обработать события в течение указанного интервала в миллисекундах. | Process native panel events over the supplied interval in milliseconds.
+galleryWindowClose | Закрывает панель и освобождает связанные с её дескриптором ресурсы. | Close the test panel and release the resources associated with its handle.
+galleryResidentBytes | Измеряет резидентную память процесса в байтах для сравнения до и после работы с панелью. | Measure process resident memory in bytes to compare usage before and after exercising the panel.
+[native/macos/Gallery native/linux/Gallery native/windows/Gallery]
+galleryWindowButtonTitle | Меняет подпись отдельной кнопки по её индексу без пересоздания панели. | Update a button label by index without recreating the panel.
+[native/macos/Gallery native/windows/Gallery]
+galleryCallSheet | Показывает тестовый диалог входящего вызова и возвращает выбор пользователя. | Display a sample incoming call prompt and return the user’s choice.
+[native/ios/Gallery]
+vsdk_ios_gallery_action | Помещает в очередь индекс нажатой кнопки UIKit. | Queue the selected UIKit button index.
+[native/macos/Gallery]
+vsdk_macos_gallery_action | Помещает в очередь действие, полученное от кнопки AppKit. | Queue an action received from an AppKit button.
+[native/windows/Gallery]
+vsdk_windows_gallery_proc | Принимает сообщения окна Win32 и собирает действия кнопок для панели проверки SDK. | Process Win32 window messages and collect button actions for the SDK test panel.
+[native/linux/Capture]
+vsdk_portal_response | Принимает через D-Bus ответ портала на запрос выбора источника или запуска трансляции. | Receive the portal’s D-Bus response to source selection or stream startup.
+portalAvailable | Проверяет доступность интерфейса ScreenCast настольного портала Linux. | Probe support for the Linux desktop portal’s ScreenCast interface.
+openPortalScreenCast | Запрашивает у пользователя источник изображения через портал и открывает сеанс трансляции. | Ask the user to select a screen source through the portal and open a streaming session.
+portalStreamInfo | Получает идентификатор узла и дескриптор подключения для передачи потока потребителю PipeWire. | Get the node ID and connection descriptor for a PipeWire stream consumer.
+closePortalScreenCast | Завершает сеанс портала и освобождает ресурсы трансляции. | Close the portal session and release stream resources.
+pipeWireAvailable | Проверяет наличие библиотеки PipeWire для чтения выбранного потока. | Check for the PipeWire library needed to consume a selected stream.
+[native/linux/Links]
+installLinuxScheme | Создаёт запись приложения XDG и регистрирует его как обработчик схемы URL через `xdg-mime`. | Create an XDG desktop entry and register the app as a URL scheme handler through `xdg-mime`.
+uninstallLinuxScheme | Удаляет запись рабочего стола, созданную для заданной схемы URL. | Remove the desktop entry created for the given URL scheme.
+registerLinuxHotkey | Регистрирует сочетание клавиш в X11. В Wayland требуется поддержка портала композитора. | Register a global shortcut on X11. Wayland needs a compositor portal for this.
+unregisterLinuxHotkey | Освобождает зарегистрированную комбинацию клавиш X11 по идентификатору. | Release a registered X11 shortcut by ID.
+pollLinuxHotkey | Читает срабатывание зарегистрированной комбинации X11 и возвращает её идентификатор. | Read the ID of a triggered X11 shortcut.
+pollLinuxLink | Читает ссылку из аргументов запуска процесса, если она передана. | Consume a link from process startup arguments if supplied.
+disposeLinuxLinks | Освобождает ресурсы регистрации горячих клавиш и приёма ссылок Linux. | Dispose of Linux shortcut registration and link handling resources.
+[native/linux/posix]
+getpid | Возвращает идентификатор текущего процесса Linux. | Get the current Linux process ID.
+getppid | Возвращает идентификатор родительского процесса. | Get the parent process ID.
+getuid | Читает реальный идентификатор пользователя процесса. | Read the process’s real user ID.
+geteuid | Получает эффективный идентификатор пользователя процесса. | Read the process’s effective user ID.
+getgid | Читает реальный идентификатор группы процесса. | Read the process’s real group ID.
+getegid | Получает эффективный идентификатор группы процесса. | Read the process’s effective group ID.
+clock_gettime | Читает секунды и наносекунды выбранных системных часов с проверкой результата. | Read seconds and nanoseconds from the selected system clock with error checking.
+[native/linux/DBus]
+available | Проверяет, удаётся ли загрузить библиотеку `libdbus-1.so.3`. | Check whether the `libdbus-1.so.3` library can be loaded.
+openSession | Открывает отдельное соединение с шиной D-Bus пользовательского сеанса. | Open a private connection to the user’s D-Bus session bus.
+DBusConnection.closed | Проверяет, есть ли у соединения действующий нативный дескриптор. | Check whether the connection still holds a native handle.
+DBusConnection.requestName | Запрашивает владение именем службы на шине сеанса. | Request ownership of a service name on the session bus.
+DBusConnection.releaseName | Освобождает имя службы на шине для других процессов. | Release a bus name so another process can claim it.
+DBusConnection.poll | Вычитывает и удаляет до 16 сообщений без обработки содержимого. Для разбора используйте `takeMessage`. | Drain and discard up to 16 messages. Use `takeMessage` to inspect their contents.
+DBusConnection.takeMessage | Забирает одно сообщение без ожидания. Завершив обработку, вызовите `unref`. | Take one message without blocking. Call `unref` after processing it.
+DBusConnection.send | Отправляет подготовленное сообщение и возвращает его серийный номер на шине. | Send a prepared message and return its bus serial number.
+DBusMessage.closed | Проверяет наличие нативного дескриптора сообщения. | Check for a native message handle.
+DBusMessage.unref | Освобождает ссылку на сообщение libdbus. Вызовите один раз после завершения работы с итераторами. | Release the libdbus message reference once all its iterators are finished.
+DBusMessage.kind | Возвращает код типа сообщения D-Bus, например вызова, ответа или сигнала. | Read the D-Bus message type code, such as method call, reply or signal.
+DBusMessage.isMethodCall | Проверяет, адресован ли вызов указанным интерфейсу и методу. | Check whether a call targets the supplied interface and method.
+DBusMessage.interface | Получает имя интерфейса из заголовка сообщения. | Read the interface name from a message header.
+DBusMessage.member | Извлекает имя метода или сигнала из заголовка. | Read the method or signal name from a message header.
+DBusMessage.path | Извлекает путь объекта D-Bus из заголовка сообщения. | Extract the object path from the D-Bus message header.
+DBusMessage.newReturn | Создаёт ответ на исходный вызов метода для последующей записи результата. | Create a method return message tied to the incoming call for encoding its result.
+DBusMessage.newError | Формирует ответ об ошибке с именем и пояснением для исходного вызова. | Build an error reply with a name and message for the original call.
+newSignal | Создаёт сигнал для объекта, интерфейса и имени события на шине D-Bus. | Create a signal with an object path, interface and event name on D-Bus.
+iterInit | Инициализирует выделенный вызывающим кодом итератор для чтения первого аргумента сообщения. | Initialize a caller-allocated iterator for the message’s first argument.
+iterAppend | Подготавливает выделенный итератор для добавления аргументов к сообщению. | Prepare a caller-allocated iterator to append message arguments.
+iterType | Возвращает код типа текущего аргумента итератора D-Bus. | Read the type code of the current D-Bus iterator argument.
+iterNext | Переходит к следующему аргументу и сообщает, доступен ли он. | Advance to the next argument and report whether it exists.
+iterString | Читает строковый аргумент в текущей позиции итератора. | Read the string argument at the current iterator position.
+iterInt64 | Извлекает знаковое 64-битное целое из текущего аргумента. | Read a signed 64-bit integer from the current argument.
+iterObjectPath | Читает текущий аргумент типа пути к объекту D-Bus. | Read the current D-Bus object path argument.
+appendString | Добавляет строковый аргумент в сообщение или открытый контейнер. | Append a string argument to a message or open container.
+appendObjectPath | Добавляет значение с типом пути объекта D-Bus. | Append a value with the D-Bus object path type.
+appendInt64 | Записывает знаковое 64-битное целое в текущий итератор. | Append a signed 64-bit integer to the current iterator.
+appendDouble | Добавляет аргумент с плавающей точкой двойной точности. | Append a double-precision floating-point argument.
+appendBool | Записывает логическое значение в представлении D-Bus. | Append a Boolean value using the D-Bus representation.
+openArray | Начинает массив с заданной сигнатурой элементов и выдаёт вложенный итератор. | Begin an array with the given element signature and initialize its child iterator.
+openDictEntry | Открывает пару ключа и значения внутри массива словаря. | Open a key-value entry inside a dictionary array.
+openVariant | Открывает вариант для записи одного значения указанной сигнатуры. | Begin a variant containing one value of the supplied signature.
+closeContainer | Завершает вложенный контейнер и возвращает запись родительскому итератору. | Finish a nested container and return control to the parent iterator.
+
+[native/windows/Capture]
+graphicsCaptureSupported | Проверяет поддержку Windows Graphics Capture перед созданием сеанса. | Probe Windows Graphics Capture support before starting a session.
+openDisplayCapture | Открывает сеанс захвата выбранного монитора с пулом кадров Direct3D 11. | Open a capture session for a monitor with a Direct3D 11 frame pool.
+capturePlatformReport | Описывает доступность захвата экрана и передачи кадров через GPU на Windows. | Report screen capture and GPU frame handoff support on Windows.
+pollGpuFrame | Получает следующий кадр с удерживаемой текстурой или `null`. Освободите каждую полученную текстуру один раз. | Obtain a frame with a retained texture or `null`. Release each received texture exactly once.
+releaseGpuFrame | Освобождает ссылку на `ID3D11Texture2D` из кадра после окончания работы с ним. | Release the frame’s `ID3D11Texture2D` reference after use.
+closeDisplayCapture | Останавливает захват монитора и освобождает ресурсы сеанса Windows. | Stop monitor capture and release the Windows session resources.
+closeGpuFrame | Освобождает текстуру тем же способом, что и `releaseGpuFrame`. Выберите один из этих вызовов на ссылку. | Release a texture like `releaseGpuFrame`. Use one of these calls per reference.
+[native/windows/Links]
+installWindowsScheme | Регистрирует приложение для схемы URL в реестре текущего пользователя Windows. | Register the app as a URL scheme handler in the current user’s Windows registry.
+uninstallWindowsScheme | Удаляет регистрацию схемы URL из реестра текущего пользователя. | Remove a URL scheme registration from the current user’s registry.
+pollWindowsLink | Получает ссылку из командной строки запуска. Передачу в уже открытое окно обеспечивает `std/system/windows`. | Read a launch URL from the command line. Use `std/system/windows` for forwarding to an existing instance.
+registerWindowsHotkey | Регистрирует глобальную комбинацию клавиш Windows под идентификатором действия. | Register a system-wide Windows hotkey with an action ID.
+unregisterWindowsHotkey | Снимает регистрацию глобальной комбинации клавиш по её идентификатору. | Unregister a system-wide hotkey by its ID.
+pollWindowsHotkey | Получает идентификатор сработавшей комбинации клавиш из очереди сообщений Windows. | Retrieve a triggered hotkey ID from the Windows message queue.
+disposeWindowsLinks | Освобождает ресурсы обработки ссылок и горячих клавиш Windows. | Dispose of Windows link and hotkey handling resources.
+[native/windows/SMTC]
+smtcAvailable | Проверяет доступность системных элементов управления воспроизведением Windows. | Probe Windows system media transport controls.
+pollButton | Получает код кнопки для токена сеанса. Если команда отсутствует, возвращает `-1`. | Get a button code for the session token. No pending command returns `-1`.
+vsdk_smtc_query_interface | Отвечает на запрос COM об интерфейсах обработчика кнопок проигрывателя. | Answer COM interface queries for the media button handler.
+vsdk_smtc_add_ref | Увеличивает счётчик ссылок COM на обработчик системных команд. | Increment the COM reference count of the transport command handler.
+vsdk_smtc_release | Уменьшает счётчик ссылок COM обработчика и завершает его жизнь при последнем освобождении. | Decrement the handler’s COM reference count and dispose of it on final release.
+vsdk_smtc_invoke | Помещает в очередь приложения код нажатой системной кнопки и токен сеанса. | Queue the system media button code and session token for application delivery.
+createSystemMediaSession | Создаёт системный медиасеанс Windows и связывает события кнопок с токеном приложения. | Create a Windows media session and bind its button events to an application token.
+smtcSetEnabled | Включает или отключает системное управление выбранным медиасеансом. | Enable or disable system control of the selected media session.
+smtcSetCommands | Отдельно разрешает воспроизведение, паузу, остановку и переключение записей. | Configure play, pause, stop, next and previous controls individually.
+smtcSetPlaybackStatus | Сообщает системному интерфейсу текущее состояние проигрывателя. | Publish the current playback state to the system interface.
+smtcSetMetadata | Публикует название текущей записи, исполнителя и альбом в Windows. | Publish the current track title, artist and album to Windows.
+smtcClearMetadata | Убирает сведения о записи из системного проигрывателя. | Clear the current item’s system playback metadata.
+closeSystemMediaSession | Снимает обработчик команд и закрывает системный медиасеанс по идентификатору. | Remove the command handler and close the system media session by ID.
+[native/windows/User32]
+MessageBoxW | Показывает системный диалог с текстом, заголовком и флагами и возвращает код выбранной кнопки. | Display a Windows message box with text, caption and flags and return the selected button code.
+[native/windows/Win32]
+operatingSystemVersion | Считывает номера версии и сборки Windows для диагностики платформы. | Read the Windows version and build numbers for platform diagnostics.
+GetCurrentProcessId | Возвращает системный идентификатор текущего процесса Windows. | Get the Windows ID of the calling process.
+GetCurrentThreadId | Возвращает идентификатор вызывающего потока Windows. | Get the Windows ID of the calling thread.
+GetLastError | Считывает последний код ошибки текущего потока. Вызывайте сразу после операции, сообщившей об ошибке. | Read the calling thread’s last error code immediately after a failed operation.
+GetTickCount64 | Возвращает число миллисекунд с запуска системы в 64-битном счётчике. | Read elapsed milliseconds since system startup as a 64-bit count.
+QueryPerformanceCounter | Получает отметку высокоточного счётчика для измерения временных интервалов. | Read a high-resolution performance counter for interval measurement.
+QueryPerformanceFrequency | Возвращает число отсчётов `QueryPerformanceCounter` в секунду для пересчёта разности отсчётов во время. | Get `QueryPerformanceCounter` ticks per second to convert counter differences to elapsed time.
+GetComputerNameW | Получает локальное имя компьютера Windows как строку Teyra. | Read the local Windows computer name as a Teyra string.

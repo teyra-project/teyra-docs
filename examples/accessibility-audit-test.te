@@ -1,0 +1,31 @@
+import { expect } from "std/testing";
+import {
+    AccessibilityNode,
+    accessibilityRuleLabelMissing,
+    accessibilityTree,
+    defaultAccessibilityBounds
+} from "std/ui/accessibility";
+import { SemanticRole } from "std/ui/semantics";
+
+test "an icon button needs a name" {
+    let tree = accessibilityTree(defaultAccessibilityBounds())?;
+    const _ = tree.add(new AccessibilityNode {
+        key: 17,
+        role: SemanticRole.Button
+    })?;
+    expect(tree.audit().hasRule(accessibilityRuleLabelMissing)).toBeTrue();
+}
+
+test "focus cycles in the specified order" {
+    let tree = accessibilityTree(defaultAccessibilityBounds())?;
+    const _ = tree.add(new AccessibilityNode {
+        key: 17, role: SemanticRole.Button, label: "Apply", focusOrder: 2
+    })?;
+    const _ = tree.add(new AccessibilityNode {
+        key: 18, role: SemanticRole.Button, label: "Preview", focusOrder: 1
+    })?;
+    expect(tree.audit().passed()).toBeTrue();
+    expect(tree.focusNext(0, true)?).toBe(u64(18));
+    expect(tree.focusNext(18, true)?).toBe(u64(17));
+    expect(tree.focusNext(17, true)?).toBe(u64(18));
+}

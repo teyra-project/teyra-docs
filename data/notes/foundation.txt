@@ -1,0 +1,78 @@
+
+[native/ios/Foundation native/macos/Foundation]
+NSProcessInfo.processInfo | Получает общий объект Foundation со сведениями о текущем процессе. | Get the shared Foundation object describing the current process.
+NSProcessInfo.processName | Читает имя процесса из `NSProcessInfo`. | Read the process name from `NSProcessInfo`.
+NSProcessInfo.operatingSystemVersionString | Получает текстовое представление версии ОС для отображения в интерфейсе. | Get the display string for the operating system version.
+NSProcessInfo.hostName | Запрашивает имя узла у Foundation для локальной диагностики. | Query the Foundation host name for local diagnostics.
+NSProcessInfo.processIdentifier | Возвращает числовой идентификатор текущего процесса. | Get the numeric identifier of the current process.
+NSProcessInfo.processorCount | Показывает общее число процессоров, о которых сообщает система. | Read the total processor count reported by the system.
+NSProcessInfo.activeProcessorCount | Показывает число активных процессоров для выбора степени параллелизма. | Read the active processor count for choosing work parallelism.
+NSProcessInfo.physicalMemory | Возвращает объём установленной физической памяти в байтах. | Read the amount of installed physical memory in bytes.
+NSThread.isMainThread | Проверяет, выполняется ли код на главном потоке приложения. | Test whether the caller is on the application’s main thread.
+NSUUID.randomString | Создаёт UUID через Foundation и возвращает его строковое представление. | Generate a Foundation UUID and return its string representation.
+[native/ios/MediaPlayer native/macos/MediaPlayer]
+MPNowPlayingInfoCenter.defaultCenter | Получает системный центр сведений о текущей записи. | Get the default Now Playing information centre.
+MPNowPlayingInfoCenter.setMetadata | Публикует название и исполнителя воспроизводимой записи. | Publish the playing item’s title and artist.
+MPNowPlayingInfoCenter.setPlaybackMetadata | Обновляет данные записи, длительность и позицию в миллисекундах, а также скорость проигрывания. | Update track details, duration and position in milliseconds, and playback rate.
+MPNowPlayingInfoCenter.clearMetadata | Убирает сведения о завершившемся воспроизведении из системного центра. | Clear the system’s Now Playing details when playback ends.
+MPRemoteCommandCenter.sharedCommandCenter | Получает центр команд управления проигрывателем от системы и аксессуаров. | Get the shared centre for transport commands from the system and accessories.
+MPRemoteCommandCenter.command | Возвращает объект выбранной команды, чтобы настроить её доступность и обработчик. | Select a command to configure its availability and handler.
+MPRemoteCommand.isEnabled | Проверяет, разрешена ли системная команда управления проигрывателем. | Check whether a system playback command is enabled.
+MPRemoteCommand.setEnabled | Включает или отключает выбранную команду в системном интерфейсе проигрывателя. | Enable or disable a playback command in the system player controls.
+MPRemoteCommand.addTargetHandler | Устанавливает обработчик команды. Сохраните возвращённый токен для `removeTarget`. | Register a command handler. Keep the returned token for `removeTarget`.
+MPRemoteCommand.removeTarget | Отсоединяет обработчик системной команды по полученному при регистрации токену. | Remove a command handler using its registration token.
+MPRemoteCommandEvent.adopt | Оборачивает переданный хостом дескриптор события для доступа к свойствам команды. | Wrap a host-provided event handle to access command properties.
+MPRemoteCommandEvent.positionTime | Извлекает целевую позицию перемотки в секундах из события изменения позиции. | Read the requested playback position in seconds from a seek event.
+[native/ios/AVFoundation]
+AVAudioSession.sharedSession | Получает общий аудиосеанс iOS для настройки звука приложения. | Access the shared iOS audio session to configure application audio.
+AVAudioSession.setPlaybackCategory | Выбирает категорию аудиосеанса для воспроизведения медиа. | Select the media playback category for the audio session.
+AVAudioSession.setActive | Активирует аудиосеанс или освобождает его при завершении работы со звуком. | Activate or deactivate the audio session around audio use.
+AVAudioSession.routeSnapshot | Возвращает снимок текущего маршрута звука, чтобы отследить смену аудиоустройств. | Snapshot the current audio route to detect device changes.
+AVAudioSession.addInterruptionObserver | Регистрирует блок для системных сообщений о прерывании звука и связывает его с токеном. | Register an audio interruption observer block and associate it with a token.
+AVAudioSession.pollInterruption | Получает очередное прерывание звука для токена или `null`, если очередь пуста. | Retrieve a pending audio interruption for the token or `null` if the queue is empty.
+AVAudioSession.removeInterruptionObserver | Отменяет подписку на прерывания аудиосеанса по токену. | Remove an audio session interruption observer by token.
+vsdk_ios_audio_interruption | Переносит уведомление AVFoundation о прерывании звука в очередь событий. | Forward an AVFoundation interruption notification to the event queue.
+[native/ios/Capture]
+pipSupported | Проверяет наличие поддержки режима «картинка в картинке» у AVKit на устройстве. | Check whether AVKit supports picture in picture on this device.
+openPlayerPip | Создаёт контроллер «картинка в картинке» для проигрывателя по URL внутри переданного UIView. | Create a picture-in-picture controller for a URL player in the supplied UIView.
+pipPossible | Проверяет, готов ли конкретный контроллер начать показ «картинки в картинке». | Check whether a particular controller is ready to present picture in picture.
+closePlayerPip | Освобождает контроллер и представление проигрывателя по токену `openPlayerPip`. | Release the player controller and view using the `openPlayerPip` handle.
+openCapturePip | Открывает режим «картинка в картинке» для существующего `AVCaptureSession` на главном потоке. | Create a picture-in-picture presentation for an existing `AVCaptureSession` on the main thread.
+closeCapturePip | Завершает показ сеанса захвата в отдельном окне и освобождает его ресурсы отображения. | End picture in picture for a capture session and release its presentation resources.
+[native/ios/CoreMotion]
+isAvailable | Проверяет, предоставляет ли Core Motion запрошенный вид измерений. | Check whether Core Motion provides the requested kind of measurement.
+open | Открывает поток Core Motion с заданным интервалом опроса в миллисекундах. | Open a Core Motion stream with a sampling interval in milliseconds.
+vsdk_motion_received | Принимает от Core Motion данные движения или системную ошибку. | Receive motion data or a system error from Core Motion.
+vsdk_motion_delivery | Передаёт подготовленный пакет измерения на обработку владельцу потока данных. | Deliver a prepared sample packet to the sensor stream owner.
+SensorStream.poll | Возвращает ожидающее измерение или `null` до поступления следующего события. | Read a pending motion sample or `null` until another event arrives.
+SensorStream.pause | Приостанавливает получение измерений Core Motion. | Pause Core Motion sample delivery.
+SensorStream.resume | Восстанавливает получение измерений после паузы. | Resume motion sample delivery after a pause.
+SensorStream.close | Завершает поток Core Motion и освобождает его обработчики. | End the Core Motion stream and release its handlers.
+[native/ios/Links]
+receiveIOSOpenURL | Добавляет URL от системного обработчика открытия приложения в очередь ссылок. | Queue the URL from the application’s system open handler.
+receiveIOSUserActivity | Проверяет тип `NSUserActivity` и передаёт адрес универсальной ссылки приложению. | Check the `NSUserActivity` type and forward a universal link to the application.
+receiveIOSShortcut | Сопоставляет тип выбранного ярлыка главного экрана с действием приложения. | Map a selected Home Screen shortcut type to an application action.
+pollIOSLink | Извлекает следующий входящий URL или `null`, если очередь пуста. | Retrieve the next incoming URL or `null` when the queue is empty.
+pollIOSHotkey | Получает числовой идентификатор выбранного действия главного экрана. | Read the selected Home Screen action ID.
+registerIOSHotkey | Регистрирует ярлык главного экрана. Для iOS передайте нулевую маску модификаторов. | Register a Home Screen shortcut. Pass a zero modifier mask on iOS.
+unregisterIOSHotkey | Удаляет регистрацию действия главного экрана по идентификатору. | Remove a Home Screen action registration by ID.
+installIOSShortcutItems | Устанавливает список быстрых действий приложения с указанными подписями. | Install application quick actions with the supplied labels.
+disposeIOSLinks | Освобождает очереди ссылок и состояние быстрых действий приложения. | Release the application’s link queues and shortcut state.
+[native/ios/permissions]
+authorizationStatus | Проверяет текущий статус выбранного разрешения iOS без показа диалога. | Read the current iOS permission status without prompting.
+vsdk_permission_received | Обрабатывает ответ iOS на запрос с логическим результатом доступа. | Receive a Boolean grant response from an iOS permission prompt.
+vsdk_permission_notification_received | Передаёт приложению решение по уведомлениям и ошибку системного запроса. | Forward the notification authorization decision and any request error.
+vsdk_permission_status_received | Принимает числовой статус разрешения и возможную ошибку от системной службы. | Accept a numeric authorization status and optional service error.
+vsdk_permission_motion_received | Обрабатывает ответ службы движения для определения статуса доступа к активности. | Handle the motion service response to determine activity authorization.
+vsdk_permission_location_poll | Повторно проверяет разрешение на местоположение при ожидании ответа пользователя. | Poll location permission while awaiting the user’s decision.
+vsdk_permission_delivery | Доставляет сохранённый пакет ответа обработчику запроса на стороне приложения. | Deliver a queued permission response to the application callback.
+requestPrompt | Запускает системный запрос разрешения и возвращает идентификатор для отмены ожидания. | Start a permission prompt and return an ID for cancelling the wait.
+registerIOSAlertNotifications | Регистрирует приложение для системных уведомлений iOS. | Register the application for iOS notification delivery.
+cancelPrompt | Прекращает ожидание ответа по идентификатору запроса. | Cancel the wait for a permission response by request ID.
+[native/ios/UIKit]
+UIDevice.currentDevice | Получает представление текущего устройства через UIKit. | Access the current device through UIKit.
+UIDevice.name | Читает доступное приложению имя устройства. | Read the device name exposed to this application.
+UIDevice.model | Получает описание модели устройства от UIKit. | Read the device model description from UIKit.
+UIDevice.systemName | Возвращает название операционной системы устройства. | Get the device operating system name.
+UIDevice.systemVersion | Возвращает строку версии операционной системы устройства. | Read the device operating system version string.
+UIDevice.userInterfaceIdiom | Возвращает числовой вариант интерфейса UIKit для выбора компоновки. | Get the UIKit interface idiom value for layout selection.

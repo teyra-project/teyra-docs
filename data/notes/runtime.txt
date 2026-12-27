@@ -1,0 +1,182 @@
+
+[std/context]
+Context.make | Выделяет отдельный ключ контекста. Даже два ключа одного типа могут хранить разные значения. | Allocates a fresh context key. Two keys of the same type can hold independent values.
+Context.typed | Возвращает общий для типа ключ. Выделите собственный номинальный тип, если нужно отделить два канала. | Uses a key shared by type. Define distinct nominal types to keep channels independent.
+Context.makeSync | Создаёт уникальный ключ для синхронной области, внутри которой приостановка задачи запрещена. | Creates a unique key for synchronous providers that prohibit task suspension.
+Context.typedSync | Выбирает общий по типу синхронный ключ для кода без приостановок. | Uses a type-shared synchronous key for code that must run without suspension.
+Context.makeLocal | Создаёт независимый локальный канал. Значение не переносится в снимок контекста или дочернюю задачу. | Creates a private local channel excluded from context snapshots and child tasks.
+Context.typedLocal | Даёт локальный ключ по типу. Его привязки остаются в текущем выполнении. | Obtains a local key by type. Its bindings stay within the current execution.
+Context.with | Временно подставляет значение на время вызова функции и восстанавливает прежнюю привязку при выходе. | Provides a value for the duration of a callback and restores the previous binding on exit.
+Context.withMove | Переносит значение во временную привязку контекста на время вызова функции. | Moves a value into a temporary provider for the callback.
+Context.without | Маскирует значение канала внутри переданной функции и снимает маску при выходе. | Masks the channel during a callback and removes the mask on exit.
+Context.has | Проверяет наличие привязки. Работает и когда сам тип допускает `null`. | Checks whether a binding exists even when its stored type permits `null`.
+Context.get | Возвращает копию текущего значения либо `null` при отсутствии привязки. | Copies the current value or returns `null` for an unbound key.
+Context.require | Извлекает обязательное значение. Отсутствие поставщика вызывает панику. | Reads a required value and panics when no provider is present.
+Context.set | Пытается заменить текущую привязку и показывает, удалось ли записать значение. | Attempts to update a current binding and reports whether the write succeeded.
+Context.setMove | Передаёт новое значение привязке, возвращая его внутри `Err` при отказе. | Moves a new value into the binding and returns it in `Err` on failure.
+Context.inspect | Позволяет прочитать значение по ссылке внутри функции. При отсутствии привязки возвращает `false`. | Borrows the bound value for a callback and returns `false` if no binding exists.
+Context.withInput | Устанавливает временную привязку и передаёт в функцию один заимствованный аргумент. | Installs a temporary binding and passes one borrowed input to the callback.
+Context.withInput2 | Устанавливает временную привязку и передаёт два заимствованных аргумента без захвата в замыкании. | Installs a temporary binding and passes two borrowed inputs without capturing them in a closure.
+Context.initDefault | Регистрирует исходное значение канала и функцию освобождения. Возвращает, удалось ли установить значение. | Installs a channel default and cleanup callback and reports whether installation succeeded.
+Context.initDefaultMove | Переносит исходное значение и функцию освобождения в хранилище значений по умолчанию. | Moves both the default and its cleanup callback into the channel’s default storage.
+Context.clearDefault | Удаляет значение по умолчанию и запускает его очистку при наличии. | Clears an installed channel default and runs its cleanup when present.
+captureContext | Сохраняет наследуемые привязки и маски для отложенного выполнения. Локальные и синхронные каналы исключены. | Captures inheritable bindings and masks for later execution. Local and synchronous keys are excluded.
+ExecutionContext.run | Вызывает функцию с сохранёнными привязками и восстанавливает контекст вызывающего кода. | Runs a callback under saved bindings and restores the caller’s context.
+ExecutionContext.runWithInput | Выполняет функцию в сохранённом контексте с одним заимствованным аргументом. | Runs a callback in the saved context with one borrowed argument.
+ExecutionContext.runWithInput2 | Выполняет функцию в сохранённом контексте с двумя заимствованными аргументами. | Runs a callback in the saved context with two borrowed arguments.
+dispatch | Ставит вложенные вызовы в очередь в порядке поступления. Внешний вызов разбирает очередь и возвращает первую ошибку. | Queues nested callbacks in submission order. The outer call drains the queue and returns the first error.
+canSuspend | Показывает, допускает ли активный контекст приостановку. Синхронные привязки и маски её запрещают. | Checks whether suspension is permitted. Synchronous bindings and masks prohibit it.
+
+[std/globals]
+cell | Находит или лениво создаёт разделяемую ячейку модульной переменной по внутреннему ключу компилятора. | Looks up or lazily initializes a shared module binding cell by its compiler-generated key.
+load | Читает значение ленивой модульной привязки, запуская переданный инициализатор при первом обращении. | Reads a lazy module binding, invoking its initializer on first access.
+save | Записывает новое значение модульной переменной в ячейку, выбранную типом ключа. | Updates the module variable in the cell identified by its key type.
+
+[std/resource]
+ResourceScope.make | Открывает пустую область для регистрации освобождения нескольких ресурсов. | Creates an empty scope for registering cleanup of multiple resources.
+ResourceScope.closed | Проверяет, началось ли закрытие области ресурсов. | Checks whether resource scope closure has begun.
+ResourceScope.size | Считает зарегистрированные записи очистки в области. | Counts cleanup entries held by the scope.
+ResourceScope.onCloseResult | Регистрирует действие, которое может вернуть ошибку, и даёт функцию отмены регистрации. В закрытой области выполняет действие сразу. | Registers fallible cleanup and returns a way to unregister it. A closed scope runs it immediately.
+ResourceScope.onClose | Регистрирует действие освобождения без результата и возвращает функцию снятия регистрации. | Registers infallible cleanup and returns an unregister function.
+ResourceScope.close | Запускает очистку в обратном порядке регистрации. Выполняет все действия и сообщает первую ошибку, повторный вызов безопасен. | Runs cleanup in reverse registration order, attempts every entry and reports the first error. Repeated closure is safe.
+withScope | Создаёт область на время вызова и закрывает её при выходе. Ошибка очистки вызывает панику. | Gives the callback a scope and closes it on exit. A cleanup failure panics.
+withScopeResult | Выполняет функцию с автоматической очисткой. Ошибка тела имеет приоритет перед ошибкой закрытия. | Runs a fallible callback with automatic cleanup. A body error takes precedence over a close error.
+withResource | Принимает ресурс во владение, даёт телу заимствование и вызывает `release` даже при `Err`. | Takes ownership, lends the resource to the body and calls `release` even on `Err`.
+
+[std/channel]
+Channel.make | Создаёт очередь FIFO с положительной ёмкостью буфера и неотрицательным пределом ожидающих операций. | Creates a FIFO with positive buffer capacity and a nonnegative waiter limit.
+Channel.capacity | Возвращает число элементов, помещающихся в буфер канала. | Returns the channel’s item capacity.
+Channel.queued | Считает элементы, уже лежащие в буфере и ещё не прочитанные. | Counts buffered items that have yet to be read.
+Channel.waitingSenders | Показывает число отправителей в очереди на свободное место. | Counts senders waiting for buffer space.
+Channel.waitingReceivers | Показывает число получателей, которые ждут следующий элемент. | Counts receivers waiting for an item.
+Channel.isClosed | Проверяет, прекращён ли приём новых сообщений. В буфере ещё могут быть данные для чтения. | Checks whether new sends are disabled. Buffered data can still be available.
+Channel.trySend | Пробует сразу поместить копию значения в буфер. При нехватке места возвращает `Ok(false)`, при закрытии — ошибку. | Attempts to enqueue a copy immediately. Returns `Ok(false)` under backpressure and an error after closure.
+Channel.tryReceive | Сразу возвращает элемент, признак пустой очереди или окончательно закрытого канала. | Immediately distinguishes a value, a temporarily empty queue and a closed channel.
+Channel.send | Ждёт возможности отправить значение в порядке очереди. Обрабатывайте закрытие и исчерпание лимита ожидающих. | Waits for a turn to send a value. Handle channel closure and waiter exhaustion.
+Channel.receive | Ждёт следующий элемент или окончание потока после закрытия канала. | Waits for the next item or the end of the stream after closure.
+Channel.close | Запрещает новые отправки и будит ожидающих. Содержимое буфера можно дочитать. | Stops new sends and wakes waiters. Remaining buffered values can still be drained.
+select2 | Возвращает первый готовый результат и отменяет второе ожидание. Отдельно сообщает об отмене обоих. | Returns the first ready result and cancels the other wait. Reports when both inputs were cancelled.
+withTimeout | Ограничивает ожидание миллисекундами и различает результат, таймаут и отмену. По таймауту отменяет входную операцию. | Bounds a wait in milliseconds and distinguishes completion, timeout and cancellation. Cancels the input on timeout.
+
+[std/io_loop]
+IoLoop.make | Создаёт цикл ожидания дескрипторов и таймеров с ручным управлением. | Creates a manually driven event loop for file descriptors and timers.
+IoLoop.waitReadable | Регистрирует ожидание готовности дескриптора к чтению в этом цикле. | Registers a descriptor read-readiness wait on this loop.
+IoLoop.waitWritable | Регистрирует ожидание готовности дескриптора к записи в этом цикле. | Registers a descriptor write-readiness wait on this loop.
+IoLoop.waitReadableOrWritable | Ожидает готовность к чтению или записи одной регистрацией в текущем цикле. | Registers one wait for either read or write readiness on this loop.
+IoLoop.sleep | Ставит таймер в этот цикл и возвращает отменяемое ожидание. | Registers a timer on this loop and returns a cancellable wait.
+IoWaitHandle.future | Получает будущее значение событий для зарегистрированного ожидания. | Gets the event future for a registered wait.
+IoWaitHandle.cancel | Снимает ожидание и сообщает, удалось ли отменить активную регистрацию. | Removes a wait and reports whether a live registration was cancelled.
+IoLoop.close | Закрывает цикл и завершает оставшиеся в нём ожидания. | Closes the loop and retires its outstanding waits.
+IoLoop.drive | Продвигает цикл с ограничением числа опросов планировщика, возвращая объём выполненной работы. | Advances the loop under a scheduler poll budget and reports the work performed.
+IoLoop.driveFuture | Ведёт цикл до завершения операции или лимита ожидания. Таймаут драйвера оставляет исходную операцию активной. | Drives a future under a time and poll budget. A driver timeout leaves the original operation pending.
+IoLoop.withSocketWaits | Назначает этот цикл для ожидания сокетов внутри переданной функции. | Selects this loop for socket waits inside the callback.
+withCooperativeSocketWaits | Выполняет код с кооперативным ожиданием сокетов на поддерживаемых узлах среды выполнения. | Runs a callback with cooperative socket waiting on supported hosts.
+waitReadable | Подключает ожидание чтения дескриптора к автоматически обслуживаемому циклу. | Registers descriptor read readiness on the automatically driven loop.
+waitWritable | Подключает ожидание записи дескриптора к автоматически обслуживаемому циклу. | Registers descriptor write readiness on the automatically driven loop.
+waitReadableOrWritable | Подключает ожидание любого из двух направлений ввода-вывода к автоматическому циклу. | Waits for either direction of I/O on the automatically driven loop.
+socketWaitLoop | Получает цикл, обслуживающий ожидания сокетов в активном контексте. | Gets the event loop serving socket waits in the active context.
+
+[std/resilience]
+BackoffPolicy.make | Проверяет начальную задержку, потолок, множитель и разброс для последовательности повторов. | Validates base delay, cap, multiplier and jitter for a retry sequence.
+BackoffPolicy.delayMs | Вычисляет задержку в миллисекундах для номера попытки, начиная с 1. | Computes the delay in milliseconds for a one-based attempt number.
+RetryPolicy.make | Объединяет предел попыток и правило паузы между ними. | Combines an attempt limit with a delay strategy.
+RetryPolicy.delaysMs | Строит расписание пауз между разрешёнными попытками без их запуска. | Lists pauses between allowed attempts without running the operation.
+retry | Повторяет асинхронную операцию только для ошибок, разрешённых предикатом, и возвращает исход с данными о попытках. | Retries an asynchronous operation only for errors accepted by the predicate and returns the outcome with attempt details.
+CircuitPolicy.make | Настраивает порог отказов, паузу перед восстановлением и предел пробных вызовов. | Configures a failure threshold, cooldown and a limit on recovery probes.
+CircuitPolicy.makeWindowed | Добавляет временное окно подсчёта ошибок и число успешных проб для восстановления. | Adds a failure-counting window and the successful probe count required for recovery.
+CircuitBreaker.make | Создаёт независимый автомат ограничения обращений к отказавшему сервису. | Creates an independent circuit breaker for calls to an unhealthy service.
+CircuitBreaker.allow | Решает, пропускать ли очередной вызов, учитывая время и доступные пробные слоты. Зафиксируйте его исход. | Admits or rejects a call using time and remaining probe slots. Record the outcome of admitted calls.
+CircuitBreaker.recordSuccess | Засчитывает успешное обращение, включая пробу при восстановлении сервиса. | Records a successful call, including a recovery probe.
+CircuitBreaker.recordFailure | Регистрирует отказ в указанное время и при достижении порога открывает цепь. | Records a failure at the supplied time and opens the circuit when the threshold is met.
+CircuitBreaker.reset | Возвращает автомат в исходное состояние допуска обращений. | Restores the breaker to its initial admitting state.
+CircuitBreaker.snapshot | Читает состояние и показатели отказов, не расходуя пробный вызов. | Reads breaker state and failure counters without consuming a probe.
+CircuitBreaker.call | Оборачивает синхронную операцию проверкой допуска и автоматическим учётом результата. | Wraps a synchronous operation with admission and automatic outcome recording.
+
+[std/jobs]
+jobPayloadKindValue | Переводит вид содержимого задания в числовой код для хранения. | Convert a job payload kind to its numeric storage code.
+jobPayloadKindFromValue | Восстанавливает вид содержимого из кода и отклоняет неизвестные значения. | Decode a payload kind and reject unknown codes.
+jobBytesPayload | Упаковывает двоичные данные в полезную нагрузку задания. | Wrap binary data as a job payload.
+jobJsonPayload | Проверяет JSON и кодирует текст в UTF-8 для задания. | Validate JSON and encode its text as UTF-8 for a job.
+JobPayload.text | Декодирует байты полезной нагрузки как UTF-8 и сообщает ошибку неверного текста. | Decode payload bytes as UTF-8 and report invalid text.
+jobStatusValue | Кодирует состояние задания числом для записи в хранилище. | Encode a job status as a number for persistence.
+jobStatusFromValue | Читает числовое состояние из хранилища и проверяет допустимость кода. | Decode a persisted job status and validate its numeric code.
+JobStatus.isTerminal Job.isTerminal | Проверяет, завершилось ли задание успешно или окончательно попало в очередь ошибок. | Check whether work has succeeded or reached the dead-letter queue.
+Job.succeeded | Проверяет, подтверждено ли успешное выполнение задания. | Check whether the job was acknowledged as successful.
+defaultJobsPolicy | Возвращает стандартные сроки резервирования, число попыток и ёмкость очереди. | Get the default lease timeout, attempt count and queue capacity.
+validateJobsPolicy | Проверяет пределы повторов, задержек, видимости заданий и объёма хранения. | Check retry, delay, visibility and retention limits.
+JobStats.pending | Суммирует ожидающие, выполняемые и отложенные для повтора задания. | Count queued, running and retryable failed jobs together.
+JobStats.total | Считает все хранимые задания, включая успешные и окончательно отклонённые. | Count all stored jobs, including successful and dead-lettered jobs.
+jobsMonotonicClock | Читает монотонную отметку времени в миллисекундах для локальной очереди. | Read a monotonic millisecond timestamp for a local queue.
+validateJobRequest | Проверяет вид задания, содержимое и параметры постановки относительно политики очереди. | Validate job kind, payload and enqueue options against queue policy.
+openJobQueue | Связывает хранилище заданий с правилами повторов и источником времени в миллисекундах. | Connect job storage to a retry policy and a millisecond clock.
+JobQueue.policy | Возвращает действующие правила очереди. | Get the active queue policy.
+JobQueue.nowMs | Читает миллисекунды у функции времени, переданной при открытии очереди. | Read milliseconds from the clock supplied when opening the queue.
+JobQueue.enqueue | Ставит задание в очередь по текущим часам или находит его по ключу идемпотентности. | Enqueue at the current clock time or find an existing job by idempotency key.
+JobQueue.enqueueAt | Ставит задание с явной отметкой текущего времени. Время запуска задаёт runAtMs в запросе. | Enqueue with an explicit current timestamp. The request’s runAtMs controls eligibility.
+JobQueue.claim | Временно резервирует готовое задание и возвращает null при отсутствии работы. | Lease an eligible job temporarily or return null when none is ready.
+JobQueue.claimAt | Резервирует задание на указанный интервал от переданной отметки времени. | Lease a job at the supplied time for an explicit visibility interval.
+JobQueue.ack | Подтверждает успешное выполнение по токену текущей попытки. | Acknowledge success using the current attempt’s lease token.
+JobQueue.ackAt | Проверяет токен и срок резервирования перед подтверждением на указанную миллисекунду. | Check the token and lease expiry before acknowledging at a supplied time.
+JobQueue.nack | Сообщает об ошибке и возвращает решение о повторе или окончательном отказе. | Report a failure and return the retry or dead-letter decision.
+JobQueue.nackAt | Применяет политику повторов после ошибки относительно указанного времени. | Apply retry policy to a failure relative to an explicit timestamp.
+JobQueue.get | Ищет задание по идентификатору независимо от стадии выполнения. | Retrieve a job by ID regardless of its processing stage.
+JobQueue.stats | Возвращает распределение хранимых заданий по состояниям. | Count stored jobs by status.
+JobQueue.deadLetters | Читает ограниченный список заданий, исчерпавших попытки выполнения. | List a bounded number of jobs that exhausted their attempts.
+JobQueue.prune | Удаляет ограниченную порцию завершённых заданий до указанного времени включительно. | Delete a bounded batch of terminal jobs completed at or before the cutoff.
+JobQueue.close | Закрывает подключённое хранилище заданий. | Close the queue’s storage backend.
+memoryJobBackend | Создаёт очередь в памяти для тестов и локальной работы без сохранения между процессами. | Create in-memory storage for tests or local jobs that need no persistence.
+[std/jobs/redis]
+redisJobBackend | Использует Redis для заданий и их резервирования с отдельным префиксом ключей. | Store jobs and leases in Redis under a dedicated key prefix.
+JobRedisTransport.command | Реализуйте выполнение команды Redis по массиву аргументов с возвратом ответа RESP. | Implement a Redis command over a byte argument list and return the RESP reply.
+[std/jobs/redis_client]
+RedisJobTransport.make | Адаптирует готовый клиент Redis к интерфейсу хранилища заданий. | Adapt a Redis client to the job queue transport interface.
+RedisJobTransport.command | Отправляет аргументы команды через клиент Redis и возвращает ответ сервера. | Send command arguments through the Redis client and return the server reply.
+[std/jobs/sqlite]
+sqliteJobBackend | Открывает хранилище заданий SQLite и подготавливает схему в выбранной базе. | Open SQLite job storage and prepare the schema in the selected database.
+[std/jobs/scheduler]
+defaultSchedulerOptions | Возвращает начальные ограничения параллельности и параметры опроса очереди. | Get default concurrency and polling options.
+openJobScheduler | Настраивает обработчик заданий и число одновременно работающих задач. | Configure a queue handler and its worker concurrency.
+JobScheduler.options | Возвращает параметры исполнителя очереди. | Read the configured worker options.
+JobScheduler.stats | Читает накопленную статистику работы исполнителя. | Inspect accumulated worker statistics.
+JobScheduler.nowMs | Читает текущее время у часов очереди исполнителя. | Read the worker’s queue clock in milliseconds.
+JobScheduler.runOnce | Резервирует доступную работу на указанное время до предела параллельности и возвращает число заданий. | Claim ready work at a given time up to the concurrency bound and return the count.
+JobScheduler.runOnceNow | Выполняет один шаг выдачи заданий по текущим часам очереди. | Run one dispatch step using the queue clock.
+JobScheduler.start | Запускает асинхронный опрос очереди с подтверждением результата обработчика. | Start asynchronous queue polling and acknowledge handler outcomes.
+JobScheduler.stop | Прекращает опрос и возвращает Future, завершающийся после уже принятых задач. | Stop polling and return a future that waits for work already accepted.
+
+[std/schedule]
+CronJitter.apply | Добавляет воспроизводимую задержку в секундах по идентификатору расписания, времени запуска и seed. | Add a repeatable delay in seconds derived from the schedule ID, run instant and seed.
+CronSchedule.dayValues | Возвращает разрешённые числа месяца после раскрытия списков и диапазонов. | Read allowed days of the month after expanding lists and ranges.
+CronSchedule.expression | Возвращает текст разобранного выражения cron. | Read the parsed cron expression text.
+CronSchedule.fieldCount | Различает расписания с пятью полями и с дополнительным полем секунд. | Distinguish five-field schedules from those with a sixth field for seconds.
+CronSchedule.hourValues | Перечисляет часы суток, допускаемые выражением. | List allowed hours of the day.
+CronSchedule.matchesInstant | Переводит момент UTC в зону расписания и проверяет совпадение календарных полей. | Convert a UTC instant into the schedule zone and match its calendar fields.
+CronSchedule.matchesLocalSeconds | Проверяет локальные секунды напрямую без повторного перевода часового пояса. | Match local wall-clock seconds directly without another zone conversion.
+CronSchedule.minuteValues | Перечисляет разрешённые минуты часа. | List permitted minutes within an hour.
+CronSchedule.monthValues | Возвращает номера месяцев, включая заданные по имени. | Read allowed month numbers, including months specified by name.
+CronSchedule.nextAfter | Находит ближайший запуск строго позже указанного момента или null в пределах горизонта поиска. | Find the next run strictly after an instant or null if the search horizon contains none.
+CronSchedule.nextAfterJittered | Вычисляет следующий запуск и сдвигает его на воспроизводимую задержку. | Find the next scheduled run and apply a deterministic delay.
+CronSchedule.nextAfterWith | Ищет следующий запуск с явным выбором поведения при пропуске или повторе местного времени. | Find the next run with explicit gap and fold handling.
+CronSchedule.nextRuns | Возвращает до count следующих запусков в хронологическом порядке. | Read up to count future runs in chronological order.
+CronSchedule.nextRunsWith | Перечисляет следующие запуски по заданной политике перехода часов. | List upcoming runs using a supplied clock-change policy.
+CronSchedule.parse | Разбирает пять или шесть полей cron в заданном часовом поясе. При шести полях первыми идут секунды. | Parse five or six cron fields in a supplied time zone. The six-field form starts with seconds.
+CronSchedule.parseWith | Разбирает расписание cron с собственными лимитами выражения и поиска. | Parse cron with custom expression and search limits.
+CronSchedule.previousBefore | Находит последний запуск строго раньше заданного момента. | Find the last scheduled run strictly before an instant.
+CronSchedule.previousBeforeWith | Ищет предыдущий запуск с учётом заданных правил пропуска и повтора часов. | Search backward using explicit clock gap and fold policies.
+CronSchedule.previousRuns | Возвращает предыдущие запуски начиная с ближайшего к указанному времени. | List past runs starting with the nearest one before the supplied time.
+CronSchedule.previousRunsWith | Перечисляет прошлые запуски в обратном порядке с заданной политикой местного времени. | List previous runs in reverse order with a supplied local time policy.
+CronSchedule.secondValues | Перечисляет секунды запуска. У пяти полей единственное значение равно нулю. | List permitted seconds. Five-field expressions select only second zero.
+CronSchedule.weekdayValues | Возвращает допустимые дни недели после разбора названий и чисел. | Read allowed weekdays after parsing names and numeric fields.
+CronSchedule.zoneId | Возвращает идентификатор часового пояса расписания. | Read the time zone identifier of a schedule.
+Scheduler.active | Возвращает текущий запуск расписания или null, если активного запуска нет. | Get a schedule’s active run or null when idle.
+Scheduler.add | Регистрирует расписание, правила пропусков и пересечений и вычисляет ближайший запуск. | Register a schedule with missed-run and overlap options and compute its first due time.
+Scheduler.cancelRun | Снимает запуск по его порядковому номеру. Прерывание выполняемого кода остаётся за приложением. | Cancel a run by sequence number. The application controls interruption of executing code.
+Scheduler.complete | Отмечает запуск завершённым и возвращает следующий из очереди, если он есть. | Mark a run complete and return the next queued run if one is available.
+Scheduler.info | Читает сведения о следующем запуске, активной работе и накопленных счётчиках. | Get the next due time, active work and accumulated counts.
+Scheduler.make | Создаёт управляемый вызывающей стороной планировщик с заданными ограничениями. | Create a caller-driven scheduler with explicit bounds.
+Scheduler.makeDefault | Создаёт планировщик со стандартными ограничениями и без фонового таймера. | Create a scheduler with default limits and no background timer.
+Scheduler.queued | Считает запуски, ожидающие завершения активного по данному расписанию. | Count runs waiting behind the active run of a schedule.
+Scheduler.remove | Удаляет расписание по ключу и сообщает, существовало ли оно. | Remove a schedule by ID and report whether it existed.
+Scheduler.size | Считает зарегистрированные расписания. | Count registered schedules.
+Scheduler.tick | Собирает готовые к запуску задания на данную секунду и применяет правила пропусков и пересечений. | Collect due runs for the supplied second and apply missed-run and overlap policies.
+validateCronJitter | Проверяет допустимый предел случайной задержки запуска. | Check the configured upper bound on schedule jitter.

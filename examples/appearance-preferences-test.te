@@ -1,0 +1,29 @@
+import { expect } from "std/testing";
+import { read, share, write } from "std/memory";
+import {
+    AppearanceBackend,
+    AppearanceTheme,
+    openAppearanceMonitor,
+    systemAppearance
+} from "std/system/appearance";
+
+test "changing the theme preserves the motion preference" {
+    const dark = share(false);
+    const source = new AppearanceBackend {
+        read: () => {
+            const name = read(dark, enabled => enabled ? "Dark" : "Light");
+            return systemAppearance(name, false, true, false, false);
+        }
+    };
+
+    const monitor = openAppearanceMonitor(source, null)?;
+    expect(monitor.current().theme == AppearanceTheme.Light).toBeTrue();
+
+    write(dark, enabled => {
+        enabled = true;
+    });
+    const changed = monitor.refresh()?;
+    expect(changed.theme == AppearanceTheme.Dark).toBeTrue();
+    expect(changed.reduceMotion).toBeTrue();
+    monitor.dispose()?;
+}

@@ -1,0 +1,277 @@
+
+[std/ui/kit/actions]
+FileButton.activate | Открывает выбор файла и вызывает обработчик в пределах доступа к документу. Занятая или отключённая кнопка возвращает `Cancelled`. | Opens a file picker and invokes the consumer within document access. A busy or disabled button returns `Cancelled`.
+FileButton.build | Создаёт кнопку, недоступную на время выбора файла, с отдельной обработкой ошибок. | Builds a button disabled during file selection with separate error handling.
+CopyButton.copy | Вычисляет текст по запросу и передаёт его функции записи. Отключённая кнопка возвращает `Ok(false)`. | Obtains text on demand and calls the writer. A disabled button returns `Ok(false)`.
+CopyButton.build | Создаёт кнопку копирования и передаёт итог записи в `completed`. | Builds a copy button and sends the write outcome to `completed`.
+[std/ui/kit/actions/macos]
+chooseFile | Показывает системный выбор файла macOS и передаёт выбранный путь обработчику на время доступа. | Opens the macOS file picker and lends the selected path to a handler during access.
+copyText | Записывает текст в буфер обмена macOS для адаптера кнопки копирования. | Writes text to the macOS pasteboard for a copy button adapter.
+[std/ui/kit/background]
+backgroundRect | Вычисляет положение и размер фонового изображения с учётом режима вписывания и выравнивания. | Computes a background image rectangle from its fit mode and alignment.
+BackgroundImage.build | Собирает узел с фоновым изображением и размещённым поверх содержимым. | Builds a node with a background image and foreground content.
+[std/ui/kit/bottom_sheet]
+bottomSheetState | Создаёт состояние панели вне функции экрана. Позиция −1 скрывает её, индексы от нуля выбирают ступень высоты. | Creates sheet state outside the view. Position −1 hides it and zero-based indices select snap points.
+BottomSheetState.open | Открывает панель на указанной ступени или первой, если индекс опущен. | Opens the sheet at a given snap index or the first stop by default.
+BottomSheetState.dismiss | Устанавливает скрытую позицию, чтобы панель начала закрываться. | Sets the hidden position to initiate dismissal.
+BottomSheetState.visibleHeight | Возвращает текущую высоту панели с учётом перетаскивания и промежуточных кадров. | Reads current sheet height during dragging and animated frames.
+BottomSheet.build | Проверяет размеры окна, ключи и ступени, затем строит панель с перетаскиванием и вложенной прокруткой. | Validates viewport, keys and snap points before building a draggable sheet with nested scrolling.
+BottomSheet.render | Строит панель из JSX. Неверные параметры вызывают `panic`, для проверки доступен `build`. | Renders a JSX sheet. Invalid options panic, so use `build` to handle errors.
+[std/ui/kit/core]
+kitTheme | Подбирает токены оформления по режиму яркости и настройке уменьшенного движения. | Derives kit tokens from appearance and the reduced motion setting.
+kitThemeWith | Накладывает проверенные переопределения на токены выбранного оформления. | Applies validated overrides to the selected appearance tokens.
+kitThemeState | Создаёт независимое состояние токенов с номером поколения для кэширования. | Creates independent token state with a generation number for caching.
+KitThemeState.appearance | Возвращает выбранный светлый или тёмный режим набора компонентов. | Reads the kit’s light or dark appearance.
+KitThemeState.reducedMotion | Проверяет, включено ли уменьшенное движение в этом экземпляре темы. | Checks whether this theme instance requests reduced motion.
+KitThemeState.tokens | Возвращает текущий снимок токенов для оформления компонентов. | Gets a snapshot of current tokens for styling controls.
+KitThemeState.generation | Читает номер версии токенов для обнаружения смены оформления. | Reads the token revision for detecting appearance changes.
+KitThemeState.setAppearance | Пересчитывает токены и изменяет версию при смене светлого или тёмного режима. | Recomputes tokens and advances the revision when the appearance changes.
+KitThemeState.setReducedMotion | Обновляет настройку движения и версию токенов при изменении значения. | Updates the motion preference and token revision when the value changes.
+kitButtonRecipe | Выбирает из токенов заливку, текст, фокус и геометрию кнопки. | Derives button fill, text, focus and shape from kit tokens.
+kitCardRecipe | Извлекает фон, рамку, скругление, отступ и высоту подъёма карточки. | Extracts card surface, border, radius, padding and elevation.
+kitInputRecipe | Собирает оформление поля ввода с цветами границы и фокуса. | Assembles field styling including border and focus colors.
+kitValue | Создаёт локальное значение компонента в реактивном хранилище. | Creates a local component value backed by a reactive store.
+KitValue.get | Читает значение локального хранилища или внешнего поставщика. | Reads the local store or an external controlled value.
+KitValue.request | Запрашивает изменение значения. Блокирует запись при загрузке, отключении и в режиме чтения. | Requests an edit, blocking writes while loading, disabled or read-only.
+KitSlot.build | Проверяет ключ, подпись и сообщение об ошибке перед передачей содержимого в пользовательский слот. | Checks key, label and error text before calling a custom slot renderer.
+kitExtensions | Создаёт пустой реестр дополнительных компонентов календаря, текста и диаграмм. | Creates an empty registry for optional calendar, rich text and chart controls.
+KitExtensions.available | Проверяет наличие функции отрисовки для выбранного расширения. | Checks whether a renderer is registered for an extension.
+KitExtensions.register | Устанавливает или заменяет функцию расширения. Возвращает `true`, если место было свободно. | Installs or replaces an extension renderer. Returns `true` if the slot was empty.
+KitExtensions.render | Вызывает зарегистрированный компонент с состоянием. Для пустого слота возвращает `Ok(null)`. | Renders the registered component with state, returning `Ok(null)` for an empty slot.
+KitExtensions.remove | Убирает одно расширение и сообщает, было ли оно установлено. | Removes an extension and reports whether it was installed.
+KitExtensions.clear | Освобождает все зарегистрированные функции отрисовки расширений. | Releases every registered extension renderer.
+[std/ui/kit/data]
+tableSort | Создаёт состояние сортировки таблицы по возрастанию, проверив индекс колонки. | Creates an ascending sort state after checking the column index.
+TableSort.toggle | Меняет направление при повторном выборе колонки. Для новой колонки начинает с возрастания. | Reverses direction on the same column and starts ascending on a new one.
+TableSort.semantics | Описывает выбранную колонку и направление сортировки для средств доступности. | Reports selected column and sort direction for accessibility.
+overflowLayout | Вычисляет число помещающихся элементов, оставляя место под `+N` при наличии скрытого хвоста. | Counts fitting items and reserves a `+N` summary when a tail is hidden.
+OverflowLayout.semantics | Передаёт сведения о скрытых элементах в семантическое представление списка. | Exposes hidden items in the list’s semantic representation.
+numberFormat | Подготавливает формат десятичного числа с заданной точностью до шести знаков. | Prepares a decimal format with up to six fractional digits.
+formatDecimal | Форматирует десятичное значение, округляя половинные случаи от нуля. | Formats a decimal value, rounding halfway cases away from zero.
+kitLocale | Выбирает встроенный профиль даты, разделителей и позиции валюты. Для неизвестной локали возвращает ошибку. | Selects a built-in profile for dates, separators and currency placement. Unknown locales return an error.
+validateCalendarDate | Проверяет год, месяц и допустимость дня с учётом високосных лет. | Checks year, month and day validity including leap years.
+formatLocalizedDate | Форматирует числовые части даты в порядке и с разделителями выбранной локали. | Orders and separates numeric date parts using a locale profile.
+currencyFormat | Находит символ и число дробных разрядов для USD, EUR, GBP, JPY, RUB или CHF. | Looks up the symbol and minor unit precision of USD, EUR, GBP, JPY, RUB or CHF.
+formatLocalizedCurrency | Форматирует целое число младших денежных единиц с группировкой и символом валюты по локали. | Formats an integer amount in minor units with localized grouping and symbol placement.
+formatLocalizedDecimal | Выводит число с выбранной точностью и разделителями локали без символа валюты. | Formats a number with caller-selected precision and locale separators without a currency symbol.
+
+[std/ui/kit/date_picker]
+datePickerState | Готовит состояние календаря с границами и локалью. Первый день недели 0 берёт из локали, 1–7 задают день по ISO. | Prepares a localized, bounded calendar. Week start 0 follows the locale and 1–7 are explicit ISO weekdays.
+DatePickerState.visibleMonth | Читает месяц, на котором стоит курсор календаря, независимо от выбранной даты. | Reads the calendar cursor’s month independently of the selected date.
+DatePickerState.page | Определяет текущий уровень календаря — дни, месяцы или годы. | Reads the current calendar page for days, months or years.
+DatePickerState.show | Переключает календарь на страницу дней, месяцев или лет. | Switches the calendar to the day, month or year page.
+DatePickerState.select | Выбирает дату в пределах включительных границ. Повторный выбор возвращает `Ok(false)`. | Selects a date within inclusive bounds. Choosing it again returns `Ok(false)`.
+DatePickerState.clear | Очищает выбор даты, сохраняя текущий месяц календаря. | Clears date selection while retaining the visible month.
+DatePickerState.navigate | Перелистывает текущий уровень календаря на один шаг. Передайте 1 или −1. | Moves one page at the current calendar level. Pass 1 or −1.
+DatePickerState.localized | Перестраивает подписи календаря для локали, сохраняя общие хранилища выбора и курсора. | Rebuilds calendar labels for a locale while sharing selection and cursor stores.
+DatePicker.build | Создаёт узел календаря для текущего уровня с проверкой параметров представления. | Builds the current calendar page with validation of view settings.
+DatePicker.render | Выводит календарь в JSX. При ошибке построения возвращает пустую колонку. | Renders a calendar in JSX, using an empty column on construction failure.
+timePickerState | Готовит колёса часов и минут с шагом 1–60 минут, включая исходное значение между делениями. | Prepares hour and minute wheels at 1–60 minute increments, retaining an off-step initial value.
+TimePickerState.setTime | Обновляет время и варианты минут и сбрасывает прокрутку обоих колёс. | Replaces the time, refreshes minute choices and resets both wheels.
+TimePickerState.choose | Выбирает час или минуту по индексу. При реальном изменении обнуляет секунды и их доли. | Chooses an hour or minute by index. An actual edit clears seconds and subseconds.
+dateTimePickerState | Создаёт выбор дня и времени в заданном поясе, сохраняя точный исходный момент до правки. | Builds a zoned day and time picker, preserving the exact instant until an edit.
+DateTimePickerState.setInstant | Синхронизирует локальную дату и колёса времени с заданным моментом. | Synchronizes local date and time wheels with a supplied instant.
+DateTimePickerState.choose | Выбирает день, час или минуту по индексу и сообщает об изменении. | Chooses a day, hour or minute by index and reports a change.
+DateTimePickerState.instant | Разрешает местное время в момент. Для пропущенного часа выдаёт ошибку, для повторного учитывает `afterMillis`. | Resolves a wall time to an instant. Reports gaps and uses `afterMillis` to disambiguate repeated hours.
+DateTimePickerState.offsetLabel | Формирует подпись смещения от UTC для выбранного момента с учётом правил пояса. | Formats the UTC offset for the selected instant using zone rules.
+TimePicker.build | Строит пару колёс выбора часов и минут и возвращает ошибки конфигурации. | Builds the hour and minute wheels and reports configuration errors.
+TimePicker.render | Создаёт узел времени для JSX с пустой колонкой при ошибке. | Renders time selection in JSX with an empty column on failure.
+DateTimePicker.build | Строит колёса дня и времени с проверкой размеров и ключей. | Builds day and time wheels with dimension and key validation.
+DateTimePicker.render | Выводит выбор даты и времени в JSX, подставляя пустую колонку при ошибке построения. | Renders day and time in JSX, substituting an empty column on construction failure.
+[std/ui/kit/extensions]
+validateKitDate | Проверяет календарные компоненты `KitDate` перед использованием в расширении. | Checks the calendar fields of a `KitDate` before use in an extension.
+datePicker | Создаёт модель календарного расширения с границами и первым днём недели по ISO. | Creates the extension calendar model with bounds and an ISO week start.
+DatePicker.selected | Возвращает выбранную дату расширения или `null` при отсутствии выбора. | Reads the extension calendar’s selected date or `null` if unset.
+DatePicker.minimum | Возвращает нижнюю включительную границу выбора даты. | Gets the inclusive lower date bound.
+DatePicker.maximum | Возвращает верхнюю включительную границу выбора даты. | Gets the inclusive upper date bound.
+DatePicker.select | Проверяет дату и обновляет выбор календарного расширения в разрешённых пределах. | Checks a date and updates the extension calendar selection within bounds.
+DatePicker.monthCells | Строит шесть недель календаря со смежными днями соседних месяцев. | Builds six calendar weeks with leading and trailing dates from adjacent months.
+DatePicker.render | Превращает модель календаря в узел с заданными токенами и локалью UI Kit. | Renders the extension calendar with kit tokens and locale.
+richTextDocument | Создаёт пустой документ с ограничением от 1 до 1 048 576 единиц UTF-16. | Creates an empty formatted document capped at 1 to 1,048,576 UTF-16 units.
+RichTextDocument.length | Возвращает текущую длину текста в единицах UTF-16 без разметки. | Counts current text in UTF-16 units excluding formatting.
+RichTextDocument.maxLength | Возвращает лимит длины, проверяемый при вставке в документ. | Gets the document size limit enforced on insertion.
+RichTextDocument.plainText | Объединяет фрагменты документа в строку без оформления и адресов ссылок. | Joins runs into plain text without formatting or link targets.
+RichTextDocument.runs | Копирует фрагменты текста вместе с начертанием и ссылками. | Copies text runs with their styles and links.
+RichTextDocument.insert | Вставляет оформленный фрагмент в позицию UTF-16 и объединяет соседей с одинаковым оформлением. | Inserts styled text at a UTF-16 offset and merges adjacent runs with matching styles.
+RichTextDocument.delete | Удаляет текст от `start` до `end` без правой границы. Пустой диапазон оставляет документ прежним. | Deletes text from `start` up to but excluding `end`. An empty range leaves the document unchanged.
+RichTextDocument.toggleMark | Переключает начертание на непустом диапазоне. Для ссылок используйте `setLink`. | Toggles a style on a nonempty range. Use `setLink` for links.
+RichTextDocument.setLink | Назначает адрес диапазону текста или снимает ссылку при `null`. | Links a text range to a target, or unlinks it on `null`.
+RichTextDocument.render | Строит узел документа по оформленным фрагментам и токенам темы. | Builds a document node from formatted runs and theme tokens.
+chart | Создаёт линейную или столбчатую диаграмму из 1–8 рядов одинаковой длины до 4096 точек. | Builds a line or bar chart with 1–8 equal-length series of up to 4096 points.
+Chart.kind | Определяет, используется ли линия или столбцы для отображения ряда. | Reads whether the chart uses lines or bars.
+Chart.width | Возвращает ширину для расчёта координат диаграммы. | Reads the width used for chart geometry.
+Chart.height | Возвращает высоту рабочей области диаграммы. | Gets the chart plotting height.
+Chart.series | Копирует именованные ряды исходных значений диаграммы. | Copies the named source data series.
+Chart.scale | Вычисляет минимум, максимум, пять делений и координаты точек по всем рядам. | Computes extrema, five ticks and point coordinates across all series.
+Chart.paint | Рисует диаграмму на готовом холсте с цветами темы. | Paints the chart on an existing canvas with theme colors.
+Chart.render | Помещает диаграмму в дерево интерфейса с состоянием компонента и токенами темы. | Places a chart in the UI tree with control state and kit tokens.
+chartAnimation | Создаёт счётчик анимации диаграммы с явным продвижением времени. | Creates a chart animation clock advanced explicitly by its caller.
+chartInteraction | Хранит индекс ряда и точки наведения между кадрами интерактивной диаграммы. | Creates persistent hover state for the series and point under the pointer.
+Chart.axisLabels | Строит подписи оси по тем же делениям, которые задают геометрию диаграммы. | Builds axis labels from the same ticks used for chart geometry.
+Chart.hitTest | Ищет точку данных рядом с координатами указателя в пределах заданного допуска. | Finds a data point near the pointer within a supplied tolerance.
+Chart.hitTestColumn | Находит ближайшую по горизонтали точку первого ряда для подсказки по столбцу. | Finds the nearest horizontal sample in the first series for a column tooltip.
+Chart.tooltipText | Формирует подсказку по найденному ряду и индексу значения. | Formats tooltip text for a hit series and sample index.
+Chart.paintPresentation | Рисует кадр диаграммы по заданному прогрессу с осями и подсказкой. | Paints a chart frame using presentation progress, axis and tooltip settings.
+Chart.renderPresentation | Создаёт узел диаграммы с явно заданным состоянием показа и наведения. | Creates a chart node for an explicit presentation and hover state.
+Chart.interactive | Собирает интерактивную диаграмму с отслеживанием указателя и подсказкой для выбранной точки. | Builds a chart with pointer tracking and a tooltip for the hovered sample.
+ChartAnimation.duration | Читает полную длительность анимации диаграммы в миллисекундах. | Reads total chart animation duration in milliseconds.
+ChartAnimation.advance | Продвигает анимацию на указанное время до её конца и сообщает, изменился ли прогресс. | Advances by a time delta up to completion and reports whether progress changed.
+ChartAnimation.progress | Даёт текущую долю прошедшего времени для отрисовки диаграммы. | Reads the elapsed fraction for painting the chart.
+ChartAnimation.finished | Проверяет, достигнута ли конечная длительность анимации диаграммы. | Checks whether the chart animation reached its full duration.
+ChartAnimation.reset | Возвращает часы диаграммы в начало для повторного показа. | Rewinds the chart clock for replay.
+registerDatePicker | Подключает календарную модель и локаль к слоту выбора даты в реестре расширений. | Binds a calendar model and locale to the registry’s date picker slot.
+registerRichText | Регистрирует функцию показа оформленного документа в наборе компонентов. | Registers a renderer for a formatted document in the kit registry.
+registerChart | Подключает диаграмму к реестру с выбранными токенами темы. | Registers a chart renderer with the chosen theme tokens.
+registerKitExtensions | Регистрирует группу дополнительных компонентов и возвращает количество подключений. | Registers optional controls together and reports the registration count.
+
+[std/ui/kit/floating]
+floatingModel | Создаёт состояние плавающего окна в заданной точке с проверкой координат. | Creates a floating window model at a validated origin.
+FloatingModel.position | Читает положение окна и признак перетаскивания. Закрытое окно возвращает ошибку. | Reads the position and drag flag, reporting an error on a closed window.
+FloatingModel.closed | Проверяет, завершена ли работа с плавающим окном. | Checks whether the floating window model is closed.
+FloatingModel.close | Закрывает модель окна и сообщает, была ли она открыта до вызова. | Closes the window model and reports whether it was previously open.
+FloatingModel.cancelDrag | Прекращает текущий жест перемещения без закрытия окна. | Ends an active drag while keeping the window open.
+FloatingModel.handle | Обрабатывает перетаскивание за заголовок с учётом размеров окна и видимой области. | Handles caption dragging with window size and viewport constraints.
+FloatingWindow.build | Создаёт позиционированное представление с плавающим окном по координатам модели. | Builds a positioned view with the floating window at its model coordinates.
+[std/ui/kit/form]
+kitFormField | Связывает строковое поле формы с редактором, областью и подписью контрола. | Connects a string field to an editor, scope and control label.
+KitFormField.input | Создаёт связанный `TextInput` с необязательным действием отправки. | Creates a bound `TextInput` with an optional submit action.
+KitFormField.build | Строит узел поля с редактором и сообщениями проверки в указанной области. | Builds a field node with its editor and validation messages in the supplied scope.
+kitForm | Привязывает модель к полям интерфейса и кнопкам отправки и сброса. | Binds a form model to UI fields and submit and reset buttons.
+BoundKitForm.submitEnabled | Разрешает отправку в живой области, когда форма доступна, корректна и ещё не отправляется. | Allows submission in a live scope when enabled, valid and idle.
+BoundKitForm.resetEnabled | Проверяет доступность сброса с учётом закрытия области и выполнения отправки. | Checks whether reset is available given scope disposal and submission status.
+BoundKitForm.submit | Запускает отправку в привязанной области и возвращает асинхронный результат формы. | Submits in the bound scope and returns the asynchronous form outcome.
+BoundKitForm.reset | Возвращает форму к начальному состоянию через её привязанное представление. | Restores the initial form state through its bound view.
+BoundKitForm.setValues | Устанавливает значения указанных полей из типизированной записи. | Applies the specified field values from a typed record.
+BoundKitForm.setErrors | Передаёт сообщения внешней проверки модели связанных полей. | Supplies external validation messages to the bound fields.
+BoundKitForm.validate | Асинхронно проверяет форму без запуска отправки. | Validates the form asynchronously without submitting.
+BoundKitForm.close | Закрывает привязки редакторов и сообщает число освобождённых привязок. | Closes editor bindings and returns the number released.
+BoundKitForm.build | Собирает поля и действия формы с текущей доступностью кнопок. | Builds form fields and actions using current button availability.
+[std/ui/kit/hold_drag]
+HoldDrag.make | Создаёт распознаватель перетаскивания после удержания с заданными или стандартными порогами. | Creates a hold-to-drag recognizer with custom or default thresholds.
+HoldDrag.reset | Сбрасывает ожидающее удержание и прекращает распознавание текущего жеста. | Resets any pending hold and stops tracking the current gesture.
+HoldDrag.handle | Принимает событие элемента с захватом указателя и передаёт распознанное действие в `notify`. | Processes a pointer-capturing control’s event and sends the recognized action to `notify`.
+[std/ui/kit/interaction]
+overlayManager | Создаёт стек модальных панелей с функцией восстановления фокуса. | Creates a modal overlay stack with a focus restoration callback.
+OverlayManager.depth | Читает число открытых панелей в реактивном стеке. | Reads the number of open overlays in the reactive stack.
+OverlayManager.open | Добавляет панель с уникальным ключом на вершину стека до 16 слоёв. | Pushes a uniquely keyed panel onto a stack of up to 16 layers.
+OverlayManager.dismiss | Закрывает верхнюю панель по ключу и причине. Учитывает запрет закрытия по Escape или нажатию снаружи. | Dismisses the matching top panel by reason, respecting Escape and outside-click restrictions.
+OverlayManager.portal | Строит общее дерево из базового содержимого и открытых диалогов в порядке стека. | Combines base content and open dialogs into a tree in stack order.
+focusTrap | Создаёт замкнутый порядок обхода из 1–256 уникальных ключей и запоминает ключ возврата. | Builds a closed focus loop from 1–256 unique keys and remembers a restore key.
+FocusTrap.active | Проверяет, действует ли сейчас ограничение фокуса. | Checks whether the focus loop is active.
+FocusTrap.depth | Считает все зарегистрированные позиции обхода, включая временно отключённые. | Counts all registered focus positions, including temporarily disabled ones.
+FocusTrap.restoreKey | Возвращает ключ для восстановления фокуса после закрытия панели. | Reads the target key for restoring focus after the overlay closes.
+FocusTrap.activeKey | Читает ключ в фокусе или ноль при отсутствии текущей цели. | Gets the focused key or zero without an active target.
+FocusTrap.activate | Начинает обход с предпочтительного доступного ключа или выбирает запасную позицию. | Starts traversal at an enabled preferred key or selects a fallback.
+FocusTrap.key | Распознаёт Tab, Shift+Tab и Escape перед обработкой клавиши компонентом. | Interprets Tab, Shift+Tab and Escape before component key handling.
+FocusTrap.next | Переносит фокус на следующую доступную позицию по кругу. | Cycles to the next enabled focus target.
+FocusTrap.previous | Переносит фокус на предыдущую доступную позицию по кругу. | Cycles backward to the previous enabled target.
+FocusTrap.first | Выбирает первый доступный элемент в порядке обхода. | Selects the first enabled element in traversal order.
+FocusTrap.last | Выбирает последний доступный элемент в порядке обхода. | Selects the last enabled element in traversal order.
+FocusTrap.setDisabled | Меняет доступность элемента и переносит фокус при отключении активной позиции. | Changes target availability and moves focus when disabling the active item.
+FocusTrap.deactivate | Завершает обход и однократно выдаёт действие восстановления фокуса при наличии ключа возврата. | Ends traversal and emits a restore action once when a restore key exists.
+focusTrapStack | Создаёт стек ограничений фокуса для вложенных диалогов. | Creates a stack of focus loops for nested dialogs.
+FocusTrapStack.depth | Считает уровни вложенных ограничений фокуса. | Counts nested focus loops.
+FocusTrapStack.top | Возвращает активный ключ верхнего уровня или ноль для пустого стека. | Returns the top loop’s focused key or zero for an empty stack.
+FocusTrapStack.push | Добавляет активированное ограничение и выдаёт билет для последующего закрытия. | Pushes an activated loop and returns its dismissal ticket.
+FocusTrapStack.pop | Снимает верхнее ограничение по билету и возвращает ключ восстановления. Закрытие нижнего уровня даёт ошибку. | Pops the top loop by ticket and returns its restore key. Closing a lower layer fails.
+FocusTrapStack.next | Переводит фокус вперёд внутри верхнего диалога. | Moves focus forward in the topmost dialog.
+FocusTrapStack.previous | Переводит фокус назад внутри верхнего диалога. | Moves focus backward in the topmost dialog.
+FocusTrapStack.key | Преобразует клавишу в действие для верхнего уровня, включая запрос закрытия по Escape. | Maps a key to a top-layer action including an Escape dismissal request.
+accessibilityAnnouncer | Создаёт локальную очередь объявлений для компонентов без подключения платформенного диктора. | Creates a component announcement queue independent of a platform screen reader.
+AccessibilityAnnouncer.pending | Считает ожидающие озвучивания сообщения в очереди компонентов. | Counts component messages awaiting announcement.
+AccessibilityAnnouncer.active | Проверяет готовность очереди принимать новые объявления. | Checks whether the queue still accepts announcements.
+AccessibilityAnnouncer.announce | Добавляет объявление или обновляет существующее по ключу, сохраняя порядок в очереди. | Adds an announcement or updates an existing key in place, retaining queue order.
+AccessibilityAnnouncer.next | Извлекает первое объявление для передачи адаптеру или возвращает `null`. | Pops the first announcement for forwarding, or returns `null`.
+AccessibilityAnnouncer.clear | Удаляет ожидающие объявления, оставляя очередь открытой. | Clears pending announcements and leaves the queue open.
+AccessibilityAnnouncer.close | Прекращает приём объявлений и возвращает число отброшенных сообщений. | Stops accepting announcements and returns the number discarded.
+portalHost | Создаёт реестр слоёв над содержимым одного окна с управлением по билетам. | Creates a ticket-based registry of layers above one window’s content.
+PortalHost.depth | Возвращает число подключённых слоёв портала. | Counts mounted portal layers.
+PortalHost.mount | Подключает слой с уникальным ключом и порядком `z` от −1000 до 1000. Возвращает билет этого подключения. | Mounts a uniquely keyed layer with `z` from −1000 to 1000 and returns its ticket.
+PortalHost.update | Обновляет слой по билету с сохранением логического ключа. Для устаревшего билета возвращает `Ok(false)`. | Updates a ticketed layer while preserving its logical key. A stale ticket returns `Ok(false)`.
+PortalHost.unmount | Снимает слой по билету и вызывает его обработчик закрытия один раз. | Unmounts a layer by ticket and calls its close handler once.
+PortalHost.collect | Собирает кадры по возрастанию `z`, сохраняя порядок равных слоёв. После ошибки вызовите `close`. | Collects frames by increasing `z` with stable ties. Call `close` after a failure.
+PortalHost.close | Освобождает слои в обратном порядке подключения, продолжая очистку при ошибке обработчика. | Releases layers in reverse mount order and continues cleanup after a callback error.
+
+[std/ui/kit/markdown]
+markdownView | Строит дерево интерфейса из разобранного документа Markdown и заданных стилей. | Renders a parsed Markdown document into a UI tree using the supplied style.
+applyMarkdownFormat | Применяет форматирование к выделению одним отменяемым изменением с сохранением направления выделения. | Formats a selection as a single undoable edit while preserving selection direction.
+markdownFormatBar | Создаёт панель форматирования для редактора с ключом возврата фокуса и сообщением о результате. | Builds an editor formatting toolbar with a focus return key and a result callback.
+[std/ui/kit/motion]
+rollingGlyphs | Рассчитывает положение сменяющихся цифр по прогрессу от 0 до 1. Совпадающие разряды остаются неподвижными. | Computes rolling digit positions at progress from 0 to 1. Unchanged digits stay in place.
+RollingNumber.build | Строит счётчик с прокруткой цифр, синхронизированный с сигналом прогресса. | Builds a rolling number display driven by a progress signal.
+[std/ui/kit/navigation]
+drawer | Создаёт модель выдвижной панели заданной ширины и стороны с подписью. | Creates a labeled drawer model with an edge and width.
+Drawer.placement | Вычисляет координату панели, видимость и затемнение по прогрессу и безопасным отступам. | Computes drawer position, visibility and dimming from progress and safe insets.
+Drawer.semantics | Описывает раскрытие навигационной панели для средств доступности. | Exposes navigation drawer expansion to accessibility services.
+measureDrawer | Ограничивает ширину содержимого доступным местом. Если минимальная ширина не помещается, возвращает ошибку. | Clamps content width to available space and fails if even the minimum cannot fit.
+hoverCardState | Создаёт состояние карточки с задержками появления и скрытия при наведении и фокусе. | Initializes delayed hover and focus feedback for a hover card.
+HoverCardState.open | Читает текущую видимость карточки после обработки задержек. | Reads card visibility after delay handling.
+HoverCardState.enterHover | Отмечает вход указателя и время начала ожидания показа в миллисекундах. | Records pointer entry and a millisecond timestamp for delayed display.
+HoverCardState.leaveHover | Отмечает уход указателя, позволяя выдержать паузу перед закрытием. | Records pointer exit so the card can wait before closing.
+HoverCardState.focus | Сообщает карточке о получении фокуса для показа с клавиатуры. | Records focus acquisition for keyboard-triggered display.
+HoverCardState.blur | Снимает условие показа по фокусу, учитывая текущее наведение. | Clears the focus trigger while accounting for hover state.
+HoverCardState.tick | Сверяет время с задержками показа и скрытия и сообщает об изменении видимости. | Checks show and hide delays against time and reports a visibility change.
+HoverCardState.forceClose | Немедленно закрывает карточку и очищает ожидания показа. | Closes the card immediately and clears pending display state.
+loadingOverlay | Подготавливает слой ожидания с текстовой подписью. | Prepares a loading overlay with a text label.
+LoadingOverlay.show | Показывает индикатор с заданной долей выполнения или с `null` для неопределённого прогресса. | Shows the overlay with a completion fraction or `null` for indeterminate progress.
+LoadingOverlay.update | Меняет долю завершения видимого индикатора загрузки. | Updates the completion fraction of a visible loading overlay.
+LoadingOverlay.hide | Скрывает слой загрузки и сообщает, изменилась ли видимость. | Hides the loading overlay and reports a visibility change.
+LoadingOverlay.semantics | Описывает состояние ожидания и прогресс для системного индикатора доступности. | Exposes loading state and progress to the accessibility adapter.
+affix | Настраивает закрепление узла у верхнего или нижнего края области прокрутки. | Configures content to stick to the top or bottom of a scroll viewport.
+Affix.place | Вычисляет положение по естественной координате и прокрутке с учётом безопасных зон. | Computes placement from the natural position and scroll offset with safe areas.
+tour | Собирает подсказки по интерфейсу из 1–32 шагов с уникальными ключами и целевыми элементами. | Builds a walkthrough from 1–32 uniquely keyed steps with target controls.
+Tour.depth | Возвращает общее число шагов подсказок. | Returns the total number of walkthrough steps.
+Tour.index | Читает текущий индекс шага от нуля. | Reads the current zero-based step index.
+Tour.finished | Показывает, завершён ли показ, в том числе при пропуске. | Reports whether the walkthrough ended, including a skip.
+Tour.skipped | Отличает явный пропуск подсказок от обычного завершения. | Distinguishes an explicit skip from normal completion.
+Tour.current | Возвращает текущую подсказку или `null` после завершения показа. | Gets the current hint or `null` after the walkthrough ends.
+Tour.next | Продвигает подсказки на один шаг и возвращает следующий шаг, если он есть. | Advances one step and returns the next hint when available.
+Tour.previous | Переходит к предыдущему шагу. На первом шаге даёт `Ok(null)`. | Moves back one step, yielding `Ok(null)` at the start.
+Tour.finish | Помечает показ завершённым, сохраняя признак обычного завершения. | Marks the walkthrough complete without recording a skip.
+Tour.skip | Завершает показ и сохраняет явный выбор пользователя пропустить подсказки. | Ends the walkthrough and records the user’s explicit skip.
+Tour.semantics | Сообщает текущий шаг в виде статуса для средств доступности. | Reports the current walkthrough step as an accessible status.
+[std/ui/kit/selection]
+orderedSelection | Создаёт упорядоченный выбор по строковым ключам с положительным лимитом. Порядок не зависит от сортировки экрана. | Builds a bounded selection by string key whose order survives view sorting.
+OrderedSelection.ordinal | Возвращает порядковый номер выбранного элемента от единицы или ноль для невыбранного. | Returns a one-based selection number or zero for an unselected key.
+OrderedSelection.toggle | Добавляет ключ в конец выбора и возвращает `true` либо снимает выбор и возвращает `false`. Переполнение даёт ошибку. | Appends a key and returns `true` or removes it and returns `false`. Exceeding capacity is an error.
+OrderedSelection.clear | Очищает выбранные ключи и публикует пустой список. | Clears selected keys and publishes an empty list.
+[std/ui/kit/tags]
+TagsInput.add | Обрезает пробелы и добавляет уникальную метку. Повторное значение возвращает `Ok(false)`. | Trims whitespace and adds a distinct tag. A duplicate returns `Ok(false)`.
+TagsInput.remove | Удаляет метку по постоянному числовому ключу, если поле доступно для изменения. | Removes a tag by stable numeric key when editing is allowed.
+TagsInput.handleKey | Обрабатывает создание по Enter и удаление последней метки по Backspace в пустом редакторе, пропуская композицию IME. | Handles Enter to create and Backspace in an empty editor to remove the last tag, skipping IME composition.
+TagsInput.build | Строит список меток с текстовым редактором и действиями удаления. | Builds a tag list with an editor and remove actions.
+mentionRange | Находит начатое через `@` упоминание перед курсором при пустом выделении и завершённой композиции. | Finds an `@` mention before the caret when selection is collapsed and composition inactive.
+applyMention | Заменяет актуальный диапазон на упоминание с пробелом. Изменившийся после поиска текст не перезаписывает. | Replaces a current match with a mention and a space, leaving stale matches untouched.
+[std/ui/kit/timeline]
+PageEdge.render | Отмечает границу подгрузки внутри секции, когда несколько лент делят одну область прокрутки. | Marks a paging boundary inside a section when several feeds share one scroll viewport.
+TimelineRows.push | Добавляет непосредственного ребёнка прокрутки с необязательным ключом для сохранения позиции. | Adds a direct scroll child with an optional anchoring key.
+pageDirection | Выбирает направление подгрузки по изменению позиции, близости к краям и наличию соседних страниц. | Chooses a paging direction from scroll movement, edge proximity and adjacent page availability.
+TimelineViewport.make | Создаёт состояние ленты в режиме последних записей с настройками подгрузки и слежения. | Creates a latest-page viewport with paging and follow thresholds.
+TimelineViewport.pageRevision | Возвращает версию страницы для обнаружения смены набора записей. | Gets the page revision to detect content replacement.
+TimelineViewport.reset | Сбрасывает позицию и привязку к записи, возвращая слежение за концом ленты. | Resets position and anchor and resumes following the feed end.
+TimelineViewport.useLatest | Переключает ленту на последние записи и обновляет версию страницы. | Switches to recent entries and advances the page revision.
+TimelineViewport.useHistory | Переводит ленту в режим истории с сохранением текущего смещения. | Switches to history mode while retaining the current offset.
+TimelineViewport.showHistoryPage | Начинает показ страницы истории со сбросом прежнего смещения. | Starts a history page after clearing the previous offset.
+TimelineViewport.focus | Переключается на историю и задаёт запись, которую нужно показать по идентификатору. | Switches to history and targets a specific entry by ID.
+TimelineViewport.anchor | Читает идентификатор целевой записи и версию запроса позиционирования. | Reads the target entry ID and positioning request revision.
+TimelineViewport.latest | Проверяет, показана ли страница последних записей, независимо от положения прокрутки. | Checks whether the latest page is shown regardless of scroll position.
+TimelineViewport.followsLatest | Проверяет и режим последних записей, и близость к концу ленты для автоматической прокрутки. | Checks both latest-page mode and proximity to the end before following new items.
+TimelineViewport.record | Сохраняет вертикальное смещение и пересчитывает близость к концу списка. | Stores the vertical offset and updates proximity to the list end.
+TimelineViewport.scrolled | Обновляет позицию и вызывает подходящий обработчик загрузки предыдущей или следующей страницы. | Records a scroll event and invokes the appropriate earlier or later page callback.
+[std/ui/kit/virtual]
+VirtualList.build | Строит видимые строки фиксированной высоты и запасные строки вокруг них. Возвращает ошибки геометрии. | Builds visible fixed-height rows and overscan, returning geometry errors.
+VirtualList.render | Создаёт виртуальный список в JSX. Используйте `build` для обработки ошибочных параметров. | Renders a virtual list in JSX. Use `build` for recoverable configuration errors.
+virtualListWithLayout | Виртуализирует строки разной высоты по подготовленной раскладке с запасом в точках. | Virtualizes variable-height rows from a prepared layout with point-based overscan.
+virtualListPositions | Создаёт ограниченную историю положений в области, сохраняя идентификаторы строк и отступы. | Creates bounded, scoped position history using row identities and insets.
+VirtualGrid.visible | Вычисляет видимый диапазон элементов и параметры сетки до построения узлов. | Computes visible item range and grid geometry before building nodes.
+VirtualGrid.build | Создаёт только нужную часть сетки с учётом прокрутки, запасных рядов и ключей элементов. | Creates the required portion of a grid using scroll position, overscan and item keys.
+VirtualGrid.render | Выводит виртуальную сетку в JSX. Ошибка построения вызывает `panic`. | Renders a virtual grid in JSX. A construction error triggers `panic`.
+VirtualListPositions.reset | Очищает историю прокрутки для следующего набора данных. | Clears scroll history for a new data set.
+VirtualListPositions.offset | Восстанавливает позицию по строке и отступу. Если строка удалена, использует сохранённое смещение. | Restores a row and inset, falling back to the saved offset if the row disappeared.
+VirtualListPositions.revision | Читает версию хранилища позиций для отслеживания сброса. | Reads the scroll position generation to detect resets.
+[std/ui/kit/virtual-range]
+virtualRange | Вычисляет полуоткрытый диапазон строк и размеры пустого пространства сверху и снизу с учётом запаса. | Computes a half-open row range and leading and trailing spacer sizes including overscan.
+[std/ui/kit/wheel_picker]
+wheelPickerState | Создаёт сохраняемое состояние движения колеса выбора. | Creates persistent motion state for a picker wheel.
+WheelPickerState.reset | Сбрасывает движение колеса при программном изменении выбора. | Resets wheel motion after programmatic selection changes.
+WheelPicker.build | Строит селектор с пятью видимыми строками, перетаскиванием и клавиатурной навигацией. | Builds a five-row wheel selector with dragging and keyboard navigation.

@@ -1,0 +1,45 @@
+import { messagePool, on, when } from "std/net/messages";
+import { event, reaction, store } from "std/reactivity";
+import { expect } from "std/testing";
+
+struct Post {
+    title: string;
+    pinned: bool;
+}
+
+test "a rejected payload does not interrupt later messages" {
+    const posts = event<Post>();
+    const pins = event<string>();
+    const inbox = messagePool([
+        on("post", posts),
+        when(
+            packet => packet.event == "post" && packet.data.boolOr("pinned", false),
+            pins,
+            packet => packet.data.textOr("title", "")
+        ),
+    ]);
+
+    const last = store("");
+    const pinned = store("");
+    const errors = store(0);
+    const received = reaction(posts, post => {
+        last.value = post.title;
+    });
+    const marked = reaction(pins, title => {
+        pinned.value = title;
+    });
+    const failed = reaction(inbox.failed, _ => {
+        errors.value += 1;
+    });
+
+    inbox.dispatch("{\"type\":\"post\",\"data\":{}}")?;
+    expect(errors.value).toBe(1);
+    inbox.dispatch("{\"type\":\"post\",\"data\":{\"title\":\"Moon\",\"pinned\":true}}")?;
+    inbox.dispatch("{\"type\":\"post\",\"data\":{\"title\":\"Sun\",\"pinned\":false}}")?;
+    expect(last.value).toBe("Sun");
+    expect(pinned.value).toBe("Moon");
+
+    received.stop();
+    marked.stop();
+    failed.stop();
+}

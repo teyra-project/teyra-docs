@@ -1,0 +1,20 @@
+import { LottieLoopMode, LottieTimeline, lottieFramePacer, lottiePlayback } from "std/media/lottie/player";
+import { expect } from "std/testing";
+
+test "a 30 fps composition can reuse a frame on a 60 Hz display" {
+    const timeline = new LottieTimeline {
+        width: 32, height: 32,
+        inFrame: 0, outFrameExclusive: 60,
+        frameRate: 30.0, frameCount: 60, durationMillis: 2000
+    };
+    let animation = lottiePlayback(LottieLoopMode.Loop);
+    let frames = lottieFramePacer(60)?;
+
+    const first = frames.tick(animation, &timeline, 0)?;
+    const same = frames.tick(animation, &timeline, 16667)?;
+    const next = frames.tick(animation, &timeline, 50000)?;
+    expect(first.frameIndex).toBe(0);
+    expect(same.duplicate).toBeTrue();
+    expect(next.frameIndex).toBe(1);
+    expect(next.dropped).toBe(1);
+}

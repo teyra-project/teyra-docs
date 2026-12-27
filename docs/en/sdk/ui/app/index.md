@@ -24,3 +24,13 @@ teyra app run . --target android
 ~~~
 
 iOS requires Xcode. Physical devices also require signing and device trust. Use the Android SDK and Gradle setup from the generated template for Android. Pass `--device` to select a connected device or a configured simulator.
+
+## Check handler order without a window
+
+Handlers added with `on` run in registration order. This test invokes `app.lifecycle` to simulate event delivery to handlers alone. `WindowMounted` arrives between start and shutdown. It adds no log entry because there is no matching handler.
+
+<<< @/../examples/app-events-test.te{te}
+
+During a regular run the host delivers events. Use `Started` for initialization, `Background` to save state and `Active` to resume work. Release screen resources when their [scope](/en/sdk/state/scopes/) ends. If draft writes wait until `Terminating`, recent edits may go unsaved.
+
+On main, `UIApplication.dispatchLifecycle` also updates system preferences before calling handlers. This is useful for custom hosts.

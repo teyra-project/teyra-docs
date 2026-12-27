@@ -1,0 +1,22 @@
+import { LinearAlgebraError, Matrix, Vector } from "std/math/linalg";
+import { expect, fail } from "std/testing";
+
+fn checkSystem(): Result<null, LinearAlgebraError> {
+    const a = Matrix.fromRows(2, 2, [
+        1.0, 1.0,
+        1.0, -1.0
+    ])?;
+    const b = Vector.fromArray([7.0, 1.0])?;
+    const x = a.solve(b)?;
+
+    expect(x.toArray()).toEqual([4.0, 3.0]);
+    expect(a.mulVector(x)?.toArray()).toEqual(b.toArray());
+    return Ok(null);
+}
+
+test "a solution reproduces the right hand side" {
+    match checkSystem() {
+        Ok(_) => {},
+        Err(error) => { fail(error.message); }
+    }
+}

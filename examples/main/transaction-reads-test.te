@@ -1,0 +1,37 @@
+import { read, share, write } from "std/memory";
+import { computed, store, transactionResult } from "std/reactivity";
+import { expect } from "std/testing";
+
+test "the transaction sees each new total before observers do" {
+    const quantity = store(1);
+    const price = store(2);
+    const total = computed(() => quantity.value * price.value);
+    const history = share<int[]>([]);
+    const stop = total.subscribe((amount, _) => {
+        write(history, log => { log.push(amount); });
+    });
+
+    expect(total.value).toBe(2);
+    const accepted = transactionResult((): Result<null, string> => {
+        quantity.set(3)?;
+        expect(total.value).toBe(6);
+        price.set(4)?;
+        expect(total.value).toBe(12);
+        expect(read(history, log => log.length)).toBe(0);
+        return Ok(null);
+    });
+    expect(accepted).toBeOk();
+    expect(read(history, log => log.length)).toBe(1);
+    expect(read(history, log => log[0])).toBe(12);
+
+    const rejected = transactionResult((): Result<null, string> => {
+        price.set(5)?;
+        expect(total.value).toBe(15);
+        return Err("Price changed");
+    });
+    expect(rejected).toBeErr();
+    expect(price.value).toBe(4);
+    expect(total.value).toBe(12);
+    expect(read(history, log => log.length)).toBe(1);
+    stop();
+}

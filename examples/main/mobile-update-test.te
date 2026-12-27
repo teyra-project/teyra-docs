@@ -1,0 +1,49 @@
+import { store } from "std/reactivity";
+import { expect } from "std/testing";
+import { Node } from "std/ui";
+import { mobileAppNode } from "std/ui/app_update";
+import {
+    MobileAppControl,
+    MobileAppControlKind,
+    MobileAppScreen,
+    MobileAppView
+} from "std/update";
+
+test "a tap carries the revision that created the button" {
+    const view = new MobileAppView {
+        revision: u64(8),
+        state: 0,
+        screen: new MobileAppScreen {
+            route: 1,
+            title: "Library",
+            controls: [
+                new MobileAppControl {
+                    id: 4,
+                    kind: MobileAppControlKind.Action,
+                    text: "Refresh"
+                }
+            ],
+            request: null
+        }
+    };
+    const revision = store(u64(0));
+    const action = store(0);
+    const tree = mobileAppNode(&view, (current: u64, id: int) => {
+        revision.value = current;
+        action.value = id;
+    });
+
+    expect(action.value).toBe(0);
+    match &tree {
+        Node.Column(column) => {
+            match &column.children[1] {
+                Node.Button(button) => button.onClick(),
+                _ => panic("expected Refresh")
+            }
+        },
+        _ => panic("expected a column")
+    }
+
+    expect(revision.value).toBe(u64(8));
+    expect(action.value).toBe(4);
+}

@@ -1,0 +1,324 @@
+
+[std/ui/kit/controls]
+AccordionGroup.build | Строит группу сворачиваемых секций с управляемым набором раскрытых панелей. | Builds collapsible sections with an externally supplied set of open panels.
+AccordionGroup.validate | Проверяет ключи и до 64 секций, включая запрет нескольких открытых панелей в одиночном режиме. | Checks keys and up to 64 sections, rejecting multiple open panels in single mode.
+AccordionGroup.semantics | Описывает раскрытие, фокус и доступность заголовков секций. | Describes expansion, focus and availability of section headers.
+ActionBar.build | Строит полосу действий со статусом и необязательной кнопкой закрытия. | Builds an action strip with status text and an optional dismiss button.
+ActionBar.validate | Проверяет набор действий, длину статуса, подпись закрытия и границы панели. | Checks actions, status length, dismissal label and bar dimensions.
+ActionBar.semantics | Описывает видимость панели и доступные в ней действия. | Describes bar visibility and the actions it exposes.
+ActionIcon.build | Строит кнопку с векторной иконкой и текстовой меткой для доступности. | Builds an icon button with a vector path and an accessible name.
+ActionIcon.validate | Проверяет ключ, непустую подпись, векторный путь и размеры иконки. | Checks key, nonempty label, path data and icon dimensions.
+ActionIcon.semantics | Описывает роль кнопки, метку и доступность действия без текстовой надписи на экране. | Describes button role, label and availability of the icon-only action.
+Alert.build | Строит панель предупреждения с сообщением, заголовком и возможностью закрытия. | Builds an alert panel with message, title and optional dismissal.
+Alert.validate | Проверяет непустое сообщение, ограничения заголовка и подпись закрытия. | Checks the required message, title bounds and dismiss label.
+Alert.semantics | Описывает содержимое, тон и видимость предупреждения. | Describes alert content, tone and visibility.
+AlphaSlider.build | Строит ползунок непрозрачности от 0 до 1. | Builds an opacity slider from 0 to 1.
+AlphaSlider.validate | Проверяет допустимость непрозрачности, шага и размеров ползунка. | Checks opacity, step and slider dimensions.
+AlphaSlider.semantics | Описывает текущее значение альфа-канала, границы и шаг для средств доступности. | Describes alpha value, limits and step for accessibility.
+Anchor.build | Строит интерактивную текстовую ссылку с обработчиком активации. | Builds an interactive text link with an activation handler.
+Anchor.validate | Проверяет ключ, подпись до 256 единиц UTF-16 и размеры ссылки. | Checks key, label up to 256 UTF-16 units and link dimensions.
+Anchor.semantics | Описывает текст ссылки и доступность перехода. | Describes link text and whether navigation is enabled.
+AngleSlider.build | Строит ползунок выбора угла от 0 до 360 градусов. | Builds a slider for angles from 0 to 360 degrees.
+AngleSlider.validate | Проверяет угол, шаг изменения и размеры области ввода. | Checks angle, adjustment step and input geometry.
+AngleSlider.semantics | Описывает значение угла, диапазон и шаг изменения. | Describes angle, range and adjustment step.
+AppShell.build | Строит каркас с шапкой, навигацией, основным содержимым, боковой областью и подвалом. | Builds an app frame with header, navigation, main content, aside and footer.
+AppShell.validate | Проверяет ограничения вложенных узлов и размеры каждой зоны каркаса. | Checks child limits and dimensions of the shell regions.
+AppShell.semantics | Описывает состав заполненных областей экрана для обхода интерфейса. | Describes populated screen regions for UI traversal.
+AspectRatio.build | Строит контейнер, высота которого вычисляется по ширине и соотношению сторон. | Builds a container whose width and aspect ratio determine its height.
+AspectRatio.validate | Проверяет ширину, пропорцию и допустимость вычисленной высоты. | Checks width, aspect ratio and the resulting height.
+AspectRatio.semantics | Описывает ширину и пропорции области содержимого. | Describes width and proportions of the content area.
+Autocomplete.build | Строит поле ввода со списком подходящих к тексту вариантов. | Builds a text field with suggestions matching the query.
+Autocomplete.validate | Проверяет от 1 до 128 вариантов, подпись, модель и выбранное значение. | Checks 1 to 128 suggestions, the label, model and selected value.
+Autocomplete.semantics | Описывает введённый запрос, текущий выбор и видимые подсказки. | Describes typed query, selection and visible suggestions.
+Avatar.build | Строит аватар с обозначением пользователя и его присутствия. | Builds a user avatar with a presence indicator.
+Avatar.validate | Проверяет наличие видимого символа в имени, размер аватара и границу. | Checks name for a non-whitespace grapheme, avatar size and border.
+Avatar.semantics | Описывает имя, форму, размер и статус присутствия. | Describes user name, shape, size and presence.
+Badge.build | Строит компактную метку состояния с необязательной точкой. | Builds a compact status badge with an optional dot.
+Badge.validate | Проверяет подпись длиной 1–128 единиц UTF-16 и размеры метки. | Checks a label of 1–128 UTF-16 units and badge geometry.
+Badge.semantics | Описывает подпись, тон, вариант и наличие точки. | Describes label, tone, variant and dot presence.
+Blockquote.build | Строит блок цитаты с указанием источника. | Builds a quotation block with attribution.
+Blockquote.validate | Проверяет длину цитаты до 4096 единиц UTF-16, авторство и оформление. | Checks quote length up to 4096 UTF-16 units, attribution and presentation.
+Breadcrumbs.build | Строит цепочку навигации по родительским разделам. | Builds a breadcrumb trail through parent sections.
+Breadcrumbs.validate | Проверяет от 1 до 16 звеньев, разделитель и размеры текста. | Checks 1 to 16 items, the separator and typography.
+Breadcrumbs.semantics | Описывает звенья пути и доступные переходы. | Describes trail entries and available navigation actions.
+Burger.build | Строит кнопку переключения меню с разными подписями для открытия и закрытия. | Builds a menu toggle with separate open and close labels.
+Burger.validate | Проверяет обе подписи, ключ и размеры линий значка меню. | Checks both labels, key and menu glyph dimensions.
+Burger.semantics | Описывает открытое состояние меню, подпись действия и ограничения ввода. | Describes menu state, action label and input restrictions.
+Card.build | Строит карточку с шапкой, основной частью и подвалом. | Builds a card with header, body and footer.
+Card.validate | Проверяет общий предел в 128 дочерних узлов, отступы, границы и размеры. | Checks the combined 128-child limit, spacing, borders and dimensions.
+Center.build | Строит область с центрированным содержимым. | Builds a region with centered content.
+Center.validate | Проверяет коэффициент растяжения и размеры области центрирования. | Checks flex factor and centering region dimensions.
+CheckboxGroup.build | Строит группу флажков с независимым выбором нескольких значений. | Builds a checkbox group with multiple independent choices.
+CheckboxGroup.validate | Проверяет от 1 до 32 вариантов, ключ, метку и выбранные значения. | Checks 1 to 32 options, key, label and selected values.
+CheckboxGroup.semantics | Описывает отметки и доступность отдельных флажков в группе. | Describes checked and disabled states for the individual boxes.
+Chip.build | Строит переключаемую метку с необязательным действием удаления. | Builds a selectable chip with an optional remove action.
+Chip.validate | Проверяет высоту текста относительно метки и настройки удаления. | Checks text size against chip height and removal settings.
+Chip.semantics | Описывает выбранное состояние, доступность и возможность удаления метки. | Describes chip selection, enabled state and removability.
+CloseButton.build | Строит кнопку закрытия с готовым значком. | Builds a dismiss button with a built-in glyph.
+CloseButton.validate | Проверяет параметры действия закрытия по правилам кнопки с иконкой. | Checks dismissal settings using the icon button constraints.
+CloseButton.semantics | Описывает имя и доступность действия закрытия. | Describes label and availability of the dismissal action.
+Code.build | Строит оформленный блок моноширинного текста для кода. | Builds a styled monospaced code block.
+Code.validate | Проверяет длину кода от 1 до 4096 единиц UTF-16 и размеры блока. | Checks code length from 1 to 4096 UTF-16 units and block dimensions.
+Collapse.build | Строит область, показывающую содержимое при раскрытии. | Builds a collapsible region showing content when open.
+Collapse.validate | Проверяет ограничение в 128 дочерних узлов, размеры и отступы области. | Checks the 128-child limit, region dimensions and spacing.
+Collapse.semantics | Описывает открытое состояние сворачиваемой области и её содержимое. | Describes expansion state and collapsible content.
+ColorInput.build | Строит редактор шестнадцатеричного цвета с необязательным образцом. | Builds a hexadecimal color editor with an optional swatch.
+ColorInput.validate | Проверяет ключи, подпись, подсказку и размеры поля и образца. | Checks keys, label, placeholder and field and swatch dimensions.
+ColorInput.semantics | Описывает текст цвета из модели и доступность образца. | Describes color draft and swatch availability.
+ColorPicker.build | Строит сетку образцов для выбора одного цвета из палитры. | Builds a swatch grid for choosing one palette color.
+ColorPicker.validate | Проверяет от 1 до 32 образцов, число колонок, активный и выбранный цвет. | Checks 1 to 32 swatches, column count, active and selected colors.
+ColorPicker.semantics | Описывает варианты палитры с фокусом и текущим выбором. | Describes palette options with focus and selection.
+ColorSwatch.build | Строит образец одного цвета с подписью для средств доступности. | Builds a single color swatch with an accessible label.
+ColorSwatch.validate | Проверяет размер от 12 до 128 точек, подпись, ключ и толщину границы. | Checks a 12–128 point size, label, key and border width.
+ColorSwatch.semantics | Описывает значение цвета и название образца. | Describes color value and swatch name.
+Combobox.build | Строит поле с раскрывающимся списком и выбором из доступных вариантов. | Builds a field with a popup list for selecting an available option.
+Container.build | Строит вертикальный контейнер с управляемыми отступами и размерами. | Builds a vertical container with configurable spacing and dimensions.
+Container.validate | Проверяет до 128 дочерних узлов, отступы, ширину и высоту. | Checks up to 128 child nodes, spacing, width and height.
+Container.semantics | Описывает состав дочерних элементов контейнера. | Describes the container’s child content.
+DataList.build | Строит список подписанных значений с пояснениями по строкам. | Builds a list of labeled values with per-row descriptions.
+DataList.validate | Проверяет от 1 до 64 строк, длины подписей, значений и пояснений. | Checks 1 to 64 rows and the lengths of labels, values and descriptions.
+Disclosure.build | Строит заголовок, раскрывающий или скрывающий содержимое секции. | Builds a header that expands or hides a section.
+Disclosure.validate | Проверяет ключ, ширину, размеры и отступы раскрываемой секции. | Checks key, width, sizing and spacing of a disclosure.
+Disclosure.semantics | Описывает подпись, доступность и раскрытие секции. | Describes label, availability and expanded state.
+Divider.build | Строит разделительную линию заданной длины и толщины. | Builds a divider with a specified length and thickness.
+Divider.validate | Проверяет толщину от 1 до 8 точек и допустимость длины. | Checks a thickness of 1 to 8 points and a valid length.
+EmptyState.build | Строит заглушку для пустого раздела с пояснением и предлагаемым действием. | Builds an empty state with an explanation and suggested action.
+EmptyState.validate | Проверяет обязательные заголовок и описание, иллюстрацию и размеры. | Checks required title and description, illustration and dimensions.
+EmptyState.semantics | Описывает содержимое пустого состояния и доступное действие. | Describes empty-state content and available action.
+Fieldset.build | Строит группу связанных полей с легендой и описанием. | Builds a group of related controls with a legend and description.
+Fieldset.validate | Проверяет легенду, описание, оформление и ограничение в 64 дочерних узла. | Checks legend, description, styling and the 64-child limit.
+Fieldset.semantics | Описывает подпись группы, пояснение и состав полей. | Describes group legend, description and member controls.
+
+[std/ui/kit/controls]
+Grid.build | Строит сетку с независимыми интервалами между строками и колонками. | Builds a grid with separate row and column gaps.
+Grid.validate | Проверяет от 1 до 128 ячеек и от 1 до 12 колонок, а также место для строк после вычета отступов. | Checks 1 to 128 cells, 1 to 12 columns and remaining row space after padding and gaps.
+Grid.semantics | Описывает число строк и столбцов по фактическому набору ячеек. | Describes row and column counts for the supplied cells.
+Group.build | Строит горизонтальную группу с выравниванием и распределением свободного места. | Builds a horizontal group with alignment and space distribution.
+Group.validate | Проверяет предел 128 узлов, выравнивание, интервалы и размеры группы. | Checks the 128-node limit, alignment, gaps and group dimensions.
+Highlight.build | Строит текст с выделенными совпадениями поисковой строки. | Builds text with matching search terms highlighted.
+Highlight.validate | Проверяет длину текста и запроса, кегль и ограничение числа строк. | Checks text and query lengths, font size and line limit.
+Highlight.semantics | Описывает выделенные фрагменты текста по текущему запросу. | Describes text matches for the current query.
+HueSlider.build | Строит ползунок выбора оттенка на цветовом круге. | Builds a slider for hue on the color wheel.
+HueSlider.validate | Проверяет оттенок от 0 до 360, шаг изменения и размеры. | Checks hue from 0 to 360, step and dimensions.
+HueSlider.semantics | Описывает текущий оттенок, шаг и границы шкалы. | Describes current hue, step and scale limits.
+Indicator.build | Строит цветной маркер рядом с текстовой подписью. | Builds a colored marker next to a label.
+Indicator.validate | Проверяет подпись до 128 единиц UTF-16 и размер маркера от 4 до 24 точек. | Checks label up to 128 UTF-16 units and marker size of 4 to 24 points.
+Indicator.semantics | Описывает подпись, цвет и размер маркера. | Describes marker label, color and size.
+JsonInput.build | Строит редактор JSON с обратной связью при разборе текста. | Builds a JSON editor with parsing feedback.
+JsonInput.validate | Проверяет параметры поля и ограничение черновика в 16 384 единицы UTF-16. | Checks field settings and the 16,384 UTF-16 unit draft limit.
+JsonInput.semantics | Описывает длину черновика, признак корректности и ошибку разбора. | Describes draft length, validity and parse error.
+Kbd.build | Строит стилизованную клавишу для пояснения сочетаний клавиш. | Builds a keycap for documenting keyboard shortcuts.
+Kbd.validate | Проверяет длину подписи от 1 до 32 единиц UTF-16 и кегль от 8 до 64 точек. | Checks label length of 1 to 32 UTF-16 units and font size from 8 to 64 points.
+List.build | Строит маркированный или нумерованный список строк с дополнительным текстом. | Builds a bulleted or ordered list with optional secondary text.
+List.validate | Проверяет от 1 до 64 пунктов, начальный номер и длину текста каждого пункта. | Checks 1 to 64 entries, starting number and per-item text lengths.
+Loader.build | Строит индикатор ожидания с подписью загрузки. | Builds a loading indicator with a status label.
+Loader.validate | Проверяет ключ, подпись и размер индикатора от 12 до 128 точек. | Checks key, label and indicator size from 12 to 128 points.
+Loader.semantics | Описывает занятость и подпись индикатора загрузки. | Describes busy state and loading label.
+Mark.build | Строит текст с выделением всего фрагмента. | Builds a text run highlighted as a whole.
+Mark.validate | Проверяет длину выделенного текста до 4096 единиц UTF-16 и параметры строк. | Checks marked text up to 4096 UTF-16 units and line settings.
+Mark.semantics | Описывает содержимое выделенного фрагмента. | Describes the content of the marked text.
+Menu.build | Строит кнопку вызова и всплывающее меню действий. | Builds a trigger button and popup menu of actions.
+Menu.validate | Проверяет до 64 пунктов, непустые подписи и уникальность ключей действий. | Checks up to 64 items, nonempty labels and unique action keys.
+Menu.semantics | Описывает раскрытие меню и состояния его пунктов. | Describes menu expansion and individual item states.
+Menubar.build | Строит строку меню с корневыми пунктами и всплывающими командами. | Builds a menu bar with top-level entries and popup commands.
+Menubar.validate | Проверяет корневые меню, состояние выбора, размеры строк и ширину всплывающей панели. | Checks root menus, selection state, row geometry and popup width.
+MultiSelect.build | Строит список с одновременным выбором нескольких значений. | Builds a list that supports multiple selections.
+MultiSelect.validate | Проверяет от 1 до 64 вариантов, допустимые ключи и значения выбора. | Checks 1 to 64 options, key range and selected values.
+MultiSelect.semantics | Описывает выбранные варианты, активный пункт и ограничения выбора. | Describes selected options, active entry and selection restrictions.
+MultiSelectPopup.build | Строит раскрывающийся список с возможностью выбрать несколько вариантов. | Builds a popup list for selecting multiple options.
+NavLink.build | Строит навигационную ссылку с состоянием текущего раздела. | Builds a navigation link with a current-section state.
+NavLink.validate | Проверяет ключ, подпись, необязательное описание и размеры ссылки. | Checks key, label, optional description and link geometry.
+NavLink.semantics | Описывает имя ссылки и признаки активного и недоступного раздела. | Describes link name, active section and disabled state.
+Notification.build | Строит уведомление с сообщением, действиями и возможностью закрытия. | Builds a notice with a message, actions and optional dismissal.
+Notification.validate | Проверяет длины заголовка и сообщения, действия и оформление уведомления. | Checks title and message lengths, actions and notification styling.
+Notification.semantics | Описывает содержимое, тон, видимость и команды уведомления. | Describes notice content, tone, visibility and actions.
+NumberFormatter.build | Строит текст целого числа с разделителями групп, префиксом и суффиксом. | Builds an integer label with digit grouping, prefix and suffix.
+NumberFormatter.validate | Проверяет длину разделителя до 4 и длины префикса и суффикса до 64 единиц UTF-16. | Checks separator up to 4 and affixes up to 64 UTF-16 units.
+NumberFormatter.semantics | Описывает итоговое строковое представление числа. | Describes formatted number text.
+NumberInput.build | Строит числовое поле с кнопками уменьшения и увеличения значения. | Builds a numeric editor with decrement and increment buttons.
+NumberInput.validate | Проверяет настройки поля, шаг и границы. Для введённого значения проверьте `semantics().inRange` после обработки результата. | Checks field settings, step and bounds. Inspect `inRange` in the semantics result for the actual input.
+NumberInput.semantics | Описывает корректность числа, попадание в диапазон и доступность кнопок шага. | Describes number validity, range membership and availability of step actions.
+OverflowList.build | Строит ограниченный ряд элементов с указателем количества скрытых. | Builds a bounded row with a count of hidden items.
+OverflowList.validate | Проверяет до 128 элементов и предел видимых элементов от 1 до 64. | Checks up to 128 items and a visible limit from 1 to 64.
+Pagination.build | Строит переключатель страниц с нумерацией от единицы. | Builds a page selector with one-based page numbers.
+Pagination.validate | Проверяет число страниц от 1 до 64 и номер текущей страницы в пределах списка. | Checks a page count from 1 to 64 and a current page within that range.
+Pagination.semantics | Описывает подпись, номер страницы и общее число страниц. | Describes label, current page and total page count.
+Paper.build | Строит фоновую панель с отступами, рамкой и скруглением. | Builds a surface panel with padding, border and rounded corners.
+Paper.validate | Проверяет до 128 узлов и геометрию поверхности с границей. | Checks up to 128 nodes and the surface and border geometry.
+PhoneInput.build | Строит поле для ввода номера в международном формате. | Builds a field for entering an international phone number.
+PhoneInput.validate | Проверяет подпись, подсказку и параметры отображения поля телефона. | Checks label, placeholder and phone field presentation.
+PhoneInput.semantics | Описывает результат разбора, нормализованный номер и число цифр. | Describes parse validity, canonical phone number and digit count.
+Pill.build | Строит компактную текстовую метку с необязательной кнопкой удаления. | Builds a compact text tag with an optional remove button.
+Pill.validate | Проверяет ключ с запасом для удаления, текст и подпись кнопки. | Checks key space for removal, tag text and button label.
+Pill.semantics | Описывает подпись метки и возможность её удалить. | Describes tag label and removability.
+PillGroup.build | Строит ряд текстовых меток с индивидуальными действиями удаления. | Builds a row of text tags with individual removal actions.
+PillGroup.validate | Проверяет от 1 до 64 меток, промежутки и пересечения ключей действий. | Checks 1 to 64 tags, gaps and collisions between action keys.
+PillGroup.semantics | Описывает состав группы и доступные действия с метками. | Describes group members and available tag actions.
+PinInput.build | Строит строку ячеек для ввода кода с возможностью скрыть цифры. | Builds a row of code entry cells with optional masking.
+PinInput.validate | Проверяет от 4 до 8 ячеек, цифры ASCII, активный индекс и символ маски. | Checks 4 to 8 cells, ASCII digits, active index and mask character.
+PinInput.semantics | Описывает заполнение, фокус и режим маскирования кода. | Describes completion, focus and code masking state.
+Popover.build | Строит всплывающую область рядом с привязанным к ней узлом. | Builds a floating panel attached to an anchor node.
+Popover.validate | Проверяет наличие якоря, до 128 узлов содержимого и параметры панели. | Checks a required anchor, up to 128 content nodes and panel settings.
+Popover.semantics | Описывает видимость, якорь и содержимое всплывающей области. | Describes popup visibility, anchor and content.
+Progress.build | Строит составную полосу прогресса из нескольких секций. | Builds a progress strip with multiple sections.
+Progress.validate | Проверяет от 1 до 16 секций, их доли и геометрию полосы. | Checks 1 to 16 sections, their shares and bar geometry.
+Progress.semantics | Описывает прогресс по секциям с общей подписью. | Describes section progress and a shared label.
+ProgressBar.build | Строит линейный индикатор одной доли выполнения. | Builds a linear indicator for one completion fraction.
+ProgressBar.validate | Проверяет конечное значение от 0 до 1 и размеры полосы. | Checks a finite fraction from 0 to 1 and bar dimensions.
+ProgressBar.semantics | Описывает подпись и долю выполненной работы. | Describes label and completed fraction.
+RadioGroup.build | Строит группу взаимоисключающих вариантов с клавиатурной навигацией. | Builds mutually exclusive choices with keyboard navigation.
+RadioGroup.validate | Проверяет уникальность значений, диапазон ключей и предел в 65 536 вариантов. | Checks unique values, key range and the 65,536-option limit.
+RadioGroup.semantics | Описывает ориентацию, выбранный вариант и фокус каждой кнопки. | Describes orientation, selected option and per-button focus.
+RangeSlider.build | Строит двухпозиционный ползунок для выбора отрезка шкалы. | Builds a two-thumb slider for choosing part of a scale.
+RangeSlider.validate | Проверяет границы шкалы, шаг, порядок значений и минимальное расстояние между ними. | Checks scale bounds, step, value ordering and minimum separation.
+RangeSlider.semantics | Описывает оба ограничителя диапазона, их значения и активность. | Describes both thumbs, their values and active state.
+Rating.build | Строит шкалу оценки из заполненных и пустых значков. | Builds a rating scale with filled and empty glyphs.
+Rating.validate | Проверяет от 1 до 10 делений, значение, индексы и символы оценки. | Checks 1 to 10 entries, rating, indices and glyphs.
+Rating.semantics | Описывает варианты оценки, выбор и состояние фокуса. | Describes rating choices, selection and focus state.
+RingProgress.build | Строит кольцевой индикатор с подписью в центре. | Builds a ring progress indicator with a center label.
+RingProgress.validate | Проверяет значение, диаметр, толщину кольца и центральную надпись. | Checks value, diameter, ring thickness and center text.
+RingProgress.semantics | Описывает заполнение кольца, его размер и толщину. | Describes ring progress, size and thickness.
+
+[std/ui/kit/controls]
+SegmentedControl.build | Строит ряд или колонку сегментов с одиночным выбором. | Builds a row or column of segments with a single selection.
+SegmentedControl.validate | Проверяет от 1 до 32 вариантов, выбранный сегмент, ориентацию и размеры. | Checks 1 to 32 choices, current segment, orientation and geometry.
+SegmentedControl.semantics | Описывает ориентацию, фокус и выбор среди сегментов. | Describes segment orientation, focus and selection.
+Select.build | Строит раскрывающийся список одного значения с обработкой ошибок через `Result`. | Builds a single selection popup with errors returned via `Result`.
+Select.validate | Проверяет до 256 вариантов, уникальность значений и наличие выбранного значения. | Checks up to 256 options, value uniqueness and membership of the current selection.
+Select.semantics | Описывает открытие списка, выбранный и активный варианты. | Describes popup visibility, selected value and active option.
+SemiCircleProgress.build | Строит полукруговую шкалу выполнения с центральным текстом. | Builds a semicircular progress gauge with center text.
+SemiCircleProgress.validate | Проверяет значение шкалы, размер, толщину дуги и надпись. | Checks gauge value, size, arc thickness and text.
+SemiCircleProgress.semantics | Описывает значение, подпись и параметры полукруговой шкалы. | Describes value, label and semicircle geometry.
+SimpleGrid.build | Строит сетку с единым интервалом между строками и колонками. | Builds a grid with a common row and column gap.
+SimpleGrid.validate | Проверяет от 1 до 128 ячеек, от 1 до 12 колонок и общий интервал. | Checks 1 to 128 cells, 1 to 12 columns and the shared gap.
+SimpleGrid.semantics | Описывает число рядов и колонок простой сетки. | Describes row and column counts for the uniform grid.
+Skeleton.build | Строит временную фигуру на месте загружаемого содержимого. | Builds a placeholder shape while content loads.
+Skeleton.validate | Проверяет положительность размеров и равенство сторон у круга. | Checks positive dimensions and equal sides for a circle.
+Skeleton.semantics | Описывает видимость и размеры заглушки загрузки. | Describes placeholder visibility and size.
+Space.build | Строит пустой промежуток фиксированной ширины или высоты. | Builds a blank spacer with fixed width or height.
+Space.validate | Проверяет неотрицательные размеры, из которых хотя бы один положителен. | Checks nonnegative dimensions with at least one positive side.
+Splitter.build | Строит две области с перетаскиваемой границей между ними. | Builds two panes separated by a draggable divider.
+Splitter.validate | Проверяет геометрию разделителя, шаг и упорядоченные границы доли строго между 0 и 1. | Checks divider geometry, step and ordered ratio bounds strictly between 0 and 1.
+Splitter.semantics | Описывает долю первой области, её пределы и ограничения ввода. | Describes first-pane ratio, bounds and input restrictions.
+Spoiler.build | Строит свёрнутый текст с кнопками раскрытия и обратного сворачивания. | Builds a text excerpt with expand and collapse actions.
+Spoiler.validate | Проверяет длину текста до 16 384 единиц UTF-16, число строк и подписи действий. | Checks text up to 16,384 UTF-16 units, collapsed line count and action labels.
+Spoiler.semantics | Описывает метку и состояние раскрытия текста. | Describes label and expansion state of the text.
+Stack.build | Строит вертикальную группу элементов с настраиваемым промежутком. | Builds a vertical group with configurable spacing.
+Stack.validate | Проверяет до 128 детей, выравнивание, отступы и размеры вертикальной группы. | Checks up to 128 children, alignment, spacing and stack size.
+Stepper.build | Строит навигацию по шагам с выделением текущего шага. | Builds step navigation that highlights the current stage.
+Stepper.validate | Проверяет от 1 до 32 шагов, активный индекс и подписи. | Checks 1 to 32 steps, active index and labels.
+Stepper.semantics | Описывает список шагов и текущую позицию. | Describes step list and current position.
+Table.build | Строит таблицу с заголовками и выровненными по колонкам значениями. | Builds a table with headers and column-aligned values.
+Table.validate | Проверяет от 1 до 16 колонок, до 64 строк и соответствие строк заголовкам. | Checks 1 to 16 columns, up to 64 rows and consistent row widths.
+Table.semantics | Описывает заголовки столбцов и размеры таблицы. | Describes column headers and table dimensions.
+TableOfContents.build | Строит оглавление с отступами по уровню заголовка. | Builds a contents list indented by heading level.
+TableOfContents.validate | Проверяет от 1 до 128 пунктов, подпись и размеры строк оглавления. | Checks 1 to 128 entries, label and contents row dimensions.
+TableOfContents.semantics | Описывает структуру и пункты оглавления. | Describes structure and entries of the contents list.
+ThemeIcon.build | Строит иконку на оформленной подложке. | Builds an icon on a themed background.
+ThemeIcon.validate | Проверяет векторный путь, соотношение размеров значка и подложки, толщину линий. | Checks path, icon and background sizes, and stroke widths.
+Timeline.build | Строит вертикальную последовательность событий с маркерами и пояснениями. | Builds a vertical sequence of events with markers and descriptions.
+Timeline.validate | Проверяет от 1 до 64 событий, длины заголовков и текстов, размеры маркеров. | Checks 1 to 64 events, title and body lengths and marker sizes.
+Title.build | Строит заголовок с ограничением строк и ширины. | Builds a heading with line and width limits.
+Title.validate | Проверяет текст до 4096 единиц UTF-16 и предел строк от 0 до 64. | Checks text up to 4096 UTF-16 units and a line limit of 0 to 64.
+Toolbar.build | Строит горизонтальную или вертикальную панель команд. | Builds a horizontal or vertical command bar.
+Toolbar.validate | Проверяет от 1 до 16 действий, ориентацию и оформление панели. | Checks 1 to 16 actions, orientation and toolbar styling.
+Toolbar.semantics | Описывает ориентацию и доступные команды панели. | Describes orientation and available toolbar actions.
+Tooltip.build | Строит всплывающую подсказку с управляемой видимостью. | Builds a tooltip with externally controlled visibility.
+Tooltip.validate | Проверяет ключи, непустое описание, размеры и отступ подсказки. | Checks keys, required description, size and tooltip gap.
+Tooltip.semantics | Описывает текст и видимость подсказки. | Describes tooltip contents and visibility.
+Tree.build | Строит дерево из видимых строк с отступом на каждом уровне. | Builds a tree of visible rows indented by depth.
+Tree.validate | Проверяет ключи, подпись, до 128 видимых строк и их геометрию. | Checks keys, label, up to 128 visible rows and their geometry.
+Tree.semantics | Описывает доступные узлы и активную строку дерева. | Describes available nodes and the active tree row.
+TreeSelect.build | Строит раскрывающийся выбор из иерархического набора вариантов. | Builds a popup selector for hierarchical options.
+Typography.build | Строит текст с настроенными весом, высотой строки и межбуквенным интервалом. | Builds text with weight, line height and tracking settings.
+Typography.validate | Проверяет вес 100–900, неотрицательную высоту строки и допустимость интервала букв. | Checks weight from 100 to 900, nonnegative line height and supported letter spacing.
+Typography.semantics | Описывает вариант типографики, текст и параметры начертания. | Describes typography variant, content and font traits.
+UnstyledButton.build | Строит интерактивную кнопку без предустановленного декора. | Builds an interactive button without preset decoration.
+UnstyledButton.validate | Проверяет ключ, подпись от 1 до 256 единиц UTF-16 и размеры кнопки. | Checks key, label of 1 to 256 UTF-16 units and button size.
+UnstyledButton.semantics | Описывает роль кнопки, метку и возможность активации. | Describes button role, label and availability.
+VirtualTree.build | Строит прокручиваемое дерево с отрисовкой видимого диапазона строк. | Builds a scrollable tree that draws the visible range.
+VirtualTree.semantics | Описывает дерево по подготовленным элементам с учётом состояния виртуального списка. | Describes the tree using indexed items and virtual list state.
+
+[std/ui/kit/controls]
+controlledChip | Принимает выбор метки извне и передаёт изменения в `onChange`. | Takes the chip’s selected flag from the caller and forwards edits to `onChange`.
+storeChip | Читает и обновляет выбор метки через переданное хранилище. | Reads and updates the chip’s selected flag through the supplied store.
+controlledCheckboxGroup | Принимает набор отмеченных флажков извне и передаёт изменения в `onChange`. | Takes the checked option list from the caller and forwards edits to `onChange`.
+storeCheckboxGroup | Читает и обновляет набор отмеченных флажков через переданное хранилище. | Reads and updates the checked option list through the supplied store.
+controlledColorPicker | Принимает выбранный цвет палитры извне и передаёт изменения в `onChange`. | Takes the selected palette color from the caller and forwards edits to `onChange`.
+storeColorPicker | Читает и обновляет выбранный цвет палитры через переданное хранилище. | Reads and updates the selected palette color through the supplied store.
+controlledMultiSelect | Принимает список выбранных значений извне и передаёт изменения в `onChange`. | Takes the list of selected options from the caller and forwards edits to `onChange`.
+storeMultiSelect | Читает и обновляет список выбранных значений через переданное хранилище. | Reads and updates the list of selected options through the supplied store.
+controlledPin | Принимает строку введённого кода извне и передаёт изменения в `onChange`. | Takes the code entry string from the caller and forwards edits to `onChange`.
+storePin | Читает и обновляет строку введённого кода через переданное хранилище. | Reads and updates the code entry string through the supplied store.
+controlledRadio | Принимает значение выбранного переключателя извне и передаёт изменения в `onChange`. | Takes the selected radio value from the caller and forwards edits to `onChange`.
+storeRadio | Читает и обновляет значение выбранного переключателя через переданное хранилище. | Reads and updates the selected radio value through the supplied store.
+controlledRangeSlider | Принимает пару границ интервала извне и передаёт изменения в `onChange`. | Takes the two range endpoints from the caller and forwards edits to `onChange`.
+storeRangeSlider | Читает и обновляет пару границ интервала через переданное хранилище. | Reads and updates the two range endpoints through the supplied store.
+controlledRating | Принимает число выбранных делений оценки извне и передаёт изменения в `onChange`. | Takes the numeric rating from the caller and forwards edits to `onChange`.
+storeRating | Читает и обновляет число выбранных делений оценки через переданное хранилище. | Reads and updates the numeric rating through the supplied store.
+controlledSegment | Принимает выбранный сегмент извне и передаёт изменения в `onChange`. | Takes the selected segment from the caller and forwards edits to `onChange`.
+storeSegment | Читает и обновляет выбранный сегмент через переданное хранилище. | Reads and updates the selected segment through the supplied store.
+controlledSelect | Принимает текущее значение списка извне и передаёт изменения в `onChange`. | Takes the selected list value from the caller and forwards edits to `onChange`.
+storeSelect | Читает и обновляет текущее значение списка через переданное хранилище. | Reads and updates the selected list value through the supplied store.
+controlledSplitter | Принимает долю ширины первой панели извне и передаёт изменения в `onChange`. | Takes the first pane’s width ratio from the caller and forwards edits to `onChange`.
+storeSplitter | Читает и обновляет долю ширины первой панели через переданное хранилище. | Reads and updates the first pane’s width ratio through the supplied store.
+controlledSpoiler | Принимает признак раскрытия текста извне и передаёт изменения в `onChange`. | Takes the text expansion flag from the caller and forwards edits to `onChange`.
+storeSpoiler | Читает и обновляет признак раскрытия текста через переданное хранилище. | Reads and updates the text expansion flag through the supplied store.
+controlledToggle | Принимает состояние переключателя извне и передаёт изменения в `onChange`. | Takes the switch state from the caller and forwards edits to `onChange`.
+storeToggle | Читает и обновляет состояние переключателя через переданное хранилище. | Reads and updates the switch state through the supplied store.
+controlledAutocomplete | Принимает выбор из предложенных подсказок извне и передаёт изменения в `onChange`. | Takes the selected suggestion from the caller and forwards edits to `onChange`.
+storeAutocomplete | Читает и обновляет выбор из предложенных подсказок через переданное хранилище. | Reads and updates the selected suggestion through the supplied store.
+AccordionState.activeIndex | Возвращает индекс активного заголовка аккордеона для клавиатурной навигации. | Reads the active accordion header index for keyboard navigation.
+Avatar.draw | Рисует аватар непосредственно на переданном холсте. | Paints an avatar directly on a supplied canvas.
+ColorInput.parsed | Разбирает текущий текст поля цвета в каналы и упакованное значение ARGB. | Parses the color field draft into channels and a packed ARGB value.
+JsonInput.parsed | Проверяет конфигурацию редактора и разбирает текущий черновик в дерево JSON. | Checks editor settings and parses the current draft into a JSON tree.
+MenuState.activeIndex | Возвращает индекс активной команды меню. | Reads the active menu command index.
+MultiSelectState.activeIndex | Читает индекс активной строки при навигации по списку с множественным выбором. | Reads the active row index while navigating a multiple selection list.
+NumberFormatter.formattedValue | Форматирует целое число с заданными префиксом, суффиксом и группировкой цифр. | Formats an integer with the configured affixes and digit grouping.
+NumberInput.parsedValue | Разбирает текст в число. Для проверки границ поля используйте также `inRange` из `semantics`. | Parses the draft as a number. Also inspect `inRange` in `semantics` to check field bounds.
+NumberInput.stepDown | Уменьшает значение на шаг с ограничением снизу. Возвращает ошибку, если шаг невозможен. | Decreases by one step, clamping to the minimum and reporting when no step is possible.
+NumberInput.stepUp | Увеличивает значение на шаг с ограничением сверху. Возвращает ошибку, если шаг невозможен. | Increases by one step, clamping to the maximum and reporting when no step is possible.
+PhoneInput.parsed | Проверяет формат введённого номера и возвращает каноническую запись с количеством цифр. | Checks the phone draft and returns its canonical spelling and digit count.
+PinInputState.activeIndex | Возвращает индекс активной ячейки кода. | Gets the active code cell index.
+PinInputState.focused | Показывает, находится ли ввод кода в фокусе. | Reports whether the code entry is focused.
+RadioGroup.focusKey | Определяет ключ активного доступного переключателя или ноль, если фокус поставить некуда. | Finds the active enabled radio key or zero if there is no focus target.
+RadioGroup.handleKey | Обрабатывает клавишу для переключателя в фокусе и сообщает, приняла ли её группа. | Processes a key for a focused radio and reports whether the group handled it.
+SegmentedControlState.activeIndex | Возвращает позицию активного сегмента при навигации. | Reads the active segment position during navigation.
+SegmentedControlState.focused | Проверяет, принадлежит ли фокус группе сегментов. | Checks whether the segmented control holds focus.
+Select.render | Разрешает стили JSX и создаёт узел списка. При ошибке вызывает `panic`, для обработки ошибок используйте `build`. | Resolves JSX styles and creates the list node. Errors panic here, so use `build` for a recoverable result.
+SelectState.activeIndex | Читает позицию подсвеченного варианта, который пользователь ещё может не выбрать. | Reads the highlighted option index before the user commits a choice.
+SelectState.isOpen | Проверяет, раскрыт ли список выбора. | Checks whether the selection popup is open.
+Toggle.render | Создаёт узел переключателя из настроек и привязки логического значения. | Builds a switch node from the control settings and Boolean binding.
+Toggle.semantics | Сообщает состояние переключателя, подпись и ограничения изменения. | Reports switch state, label and editing restrictions.
+Tooltip.handle | Обрабатывает событие в границах подсказки и запрашивает изменение её видимости. | Handles an event against tooltip bounds and requests a visibility change.
+VirtualTreeState.activeKey | Читает стабильный ключ активного узла дерева либо `null`. | Reads the active tree node’s stable key or `null`.
+virtualTreeItems | Индексирует до 50 000 строк дерева по уникальным ключам для поиска в видимом диапазоне. | Indexes up to 50,000 tree rows by unique key for visible range lookups.
+virtualTreeState | Создаёт состояние прокрутки и активности виртуального дерева с начальным ключом. | Creates scroll and selection state for a virtual tree from an initial key.
+TreeState.activeIndex | Читает индекс активной видимой строки дерева. | Reads the active visible tree row index.
+accordionState | Создаёт состояние навигации по заголовкам с заданной начальной позицией. | Initializes accordion header navigation at the supplied index.
+actionButtonState | Создаёт состояние нажатия кнопки указателем и клавиатурой. | Initializes pointer and keyboard press state for an action button.
+chipState | Создаёт состояние фокуса для переключаемой метки. | Creates a focus tracker for a selectable chip.
+colorPickerState | Задаёт начальную позицию активного образца в палитре. | Initializes the active swatch position in a palette.
+formatIntegerNumber | Разделяет цифры целого числа на тройки справа, сохраняя знак. Пустая строка отключает группировку. | Groups integer digits in threes from the right and preserves the sign. An empty separator disables grouping.
+menuState | Инициализирует активный пункт меню заданным индексом. | Initializes menu navigation at the supplied item index.
+multiSelectState | Создаёт состояние навигации по вариантам множественного выбора. | Initializes option navigation for a multiselect.
+parseColorInput | Разбирает `#RRGGBB` или `#RRGGBBAA`. В упакованном `argb` байт прозрачности расположен первым. | Parses `#RRGGBB` or `#RRGGBBAA`. The packed `argb` puts alpha first.
+parseNumberInput | Читает десятичное число в пределах ±10⁹ с точкой и до девяти знаков дробной части. | Parses a decimal within ±10⁹ using a decimal point and up to nine fractional digits.
+parsePhoneInput | Разбирает международную запись с плюсом и до 15 цифр. Убирает разрешённые разделители. | Parses an international number starting with plus and up to 15 digits, removing allowed separators.
+pinInputState | Выбирает исходную ячейку для навигации по цифрам кода. | Selects the initial cell for code digit navigation.
+radioGroupState | Создаёт отдельное состояние клавиатурного фокуса группы переключателей. | Initializes independent keyboard focus state for a radio group.
+rangeSliderState | Задаёт начальный активный ограничитель и состояние перетаскивания диапазона. | Sets the active range thumb and initializes drag tracking.
+ratingState | Задаёт начальную позицию фокуса на шкале оценки. | Initializes the focus position on a rating scale.
+segmentedControlState | Задаёт активный сегмент и начальное состояние фокуса. | Initializes active segment and focus state.
+selectState | Создаёт состояние раскрытия и навигации по вариантам списка. | Initializes popup visibility and list option navigation.
+splitterState | Создаёт состояние перетаскивания разделителя для повторного использования между кадрами. | Creates divider drag state to reuse across frames.
+treeState | Задаёт начальный активный индекс и состояние клавиш для обычного дерева. | Initializes the active row and key state of a regular tree.
+ComboboxState.close | Закрывает список и отменяет связанную асинхронную работу. Возвращает `Ok(false)` для уже закрытого списка. | Closes the popup and releases pending work. Returns `Ok(false)` for an already closed list.
+ComboboxState.isOpen | Проверяет видимость списка в привязанной области. Освобождённая область считается закрытой. | Reads popup visibility in its bound scope, treating a disposed scope as closed.
+asyncComboboxState | Привязывает асинхронную загрузку подсказок комбинированного поля к времени жизни области. | Binds asynchronous combobox suggestions to a scope’s lifetime.
+asyncTreeSelectState | Подключает асинхронную загрузку элементов дерева выбора в указанной области. | Supplies a scoped tree selector with an asynchronous item provider.
+comboboxState | Создаёт состояние комбинированного поля для локального списка вариантов. | Creates combobox state for a local option list.
+menubarState | Создаёт состояние строки меню с исходным индексом корневого пункта. | Creates a menu bar state with an initial top-level index.
+MenubarState.activeItemIndex | Читает индекс активной команды внутри меню. | Reads the active command index inside the menu.
+MenubarState.highlightedRootIndex | Читает индекс подсвеченного заголовка строки меню. | Reads the highlighted top-level menu index.
+MenubarState.openRootIndex | Возвращает индекс раскрытого корневого меню. | Returns the index of the open top-level menu.

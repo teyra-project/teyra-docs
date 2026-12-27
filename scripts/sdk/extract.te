@@ -8,7 +8,9 @@ import { Map } from "std/maps";
 import { clone } from "std/memory";
 import { Source, Span } from "../compiler/source";
 import { parseModule } from "../compiler/parser";
-import { ModuleItem, ModuleTree, ModuleItemKind, MacroTemplate } from "../compiler/ast";
+import {
+    ModuleItem, ModuleTree, ModuleItemKind, MacroTemplate, Parameter, GenericParameter
+} from "../compiler/ast";
 import { selectTemplateTarget } from "../compiler/cfg";
 import { Target } from "../compiler/target";
 
@@ -21,6 +23,27 @@ fn optionalRange(value: &(Span | null)): Json {
         span: Span => range(span),
         null => Json.Null,
     };
+}
+
+fn parameterList(items: &Parameter[]): Json {
+    let rows: Json[] = [];
+    for (let i = 0; i < items.length; i += 1) {
+        const param = &items[i];
+        rows.push(Json.Array([
+            range(param.name), number(param.mode), range(param.typeSyntax), optionalRange(param.defaultSpan)
+        ]));
+    }
+
+    return Json.Array(rows);
+}
+
+fn typeNames(items: &GenericParameter[]): Json {
+    let rows: Json[] = [];
+    for (let i = 0; i < items.length; i += 1) {
+        rows.push(range(items[i].name));
+    }
+
+    return Json.Array(rows);
 }
 
 fn activeItems(tree: &ModuleTree): Result<Map<int, int>, string> {
@@ -78,7 +101,13 @@ fn describe(tree: &ModuleTree, item: &ModuleItem, mask: int): Json {
             if value.bodyStart >= item.span.start && value.globalAccess == 0 {
                 end = value.bodyStart;
             }
-            declaration(kind, item, value.name, end, value.exported, mask, optionalRange(value.owner))
+            const info = Json.Array([
+                optionalRange(value.owner), typeNames(value.ownerGenerics), typeNames(value.generics),
+                parameterList(value.parameters), optionalRange(value.result), optionalRange(value.borrowResult),
+                Json.Boolean(value.asynchronous), Json.Boolean(value.unsafeBody), Json.Boolean(value.nativeExport),
+                number(item.span.end)
+            ]);
+            declaration(kind, item, value.name, end, value.exported, mask, info)
         },
         ModuleItemKind.Structure(value) => {
             let fields: Json[] = [];
@@ -108,7 +137,19 @@ fn describe(tree: &ModuleTree, item: &ModuleItem, mask: int): Json {
             }
             declaration("enum", item, value.name, item.span.end, value.exported, mask, Json.Array(members))
         },
-        ModuleItemKind.Interface(value) => declaration("interface", item, value.name, item.span.end, value.exported, mask, Json.Null),
+        ModuleItemKind.Interface(value) => {
+            let methods: Json[] = [];
+            for (let i = 0; i < value.methods.length; i += 1) {
+                const method = &value.methods[i];
+                methods.push(Json.Array([
+                    range(method.name), number(method.name.line), typeNames(method.generics),
+                    parameterList(method.parameters), range(method.result)
+                ]));
+            }
+
+            declaration("interface", item, value.name, item.span.end, value.exported, mask,
+                Json.Array([typeNames(value.generics), Json.Array(methods)]))
+        },
         ModuleItemKind.Alias(value) => declaration("type", item, value.name, item.span.end, value.exported, mask, Json.Null),
         ModuleItemKind.MacroDefinition(value) => declaration("macro", item, value.name, item.span.end, value.exported, mask, Json.Null),
         ModuleItemKind.Import(value) => {

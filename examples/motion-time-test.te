@@ -1,0 +1,26 @@
+import { expect } from "std/testing";
+import { MotionStep, motionSequence, sampleSequence } from "std/ui/animation/composition";
+import { Easing } from "std/ui/animation/math";
+import { RefreshProfile, framePacer } from "std/ui/animation/perf";
+
+test "two passes with the second in reverse" {
+    const steps = [
+        new MotionStep { target: 1.0, durationMillis: 200, easing: Easing.Linear }
+    ];
+    const fade = motionSequence(0.0, steps, 2, true)?;
+    expect(fade.totalDurationMillis()?).toBe(400);
+    expect(sampleSequence(fade, 100)?.value).toBe(0.5);
+    expect(sampleSequence(fade, 200)?.value).toBe(1.0);
+    expect(sampleSequence(fade, 400)?.settled).toBeTrue();
+    expect(fade.finalValue()?).toBe(0.0);
+}
+
+test "one callback can cover two target intervals" {
+    let clock = framePacer(RefreshProfile.Hz120)?;
+    const step = clock.targetMicros();
+    expect(clock.advanceMicros(0)?).toBe(0);
+    expect(clock.advanceMicros(step)?).toBe(1);
+    expect(clock.advanceMicros(3 * step)?).toBe(2);
+    expect(clock.report().coalescedFrames).toBe(1);
+    expect(clock.advanceMicros(step)).toBeErr();
+}

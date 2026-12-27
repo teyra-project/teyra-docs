@@ -1,0 +1,32 @@
+import {
+    LogClock, LogError, LogField, LogLevel, LogRecord, LogSink, Logger,
+} from "std/observability/log";
+import { expect } from "std/testing";
+
+fn must<T>(result: Result<T, LogError>): T => match result {
+    Ok(value) => value,
+    Err(_) => panic("log failed"),
+};
+
+test "filter debug messages and redact a credential field" {
+    const logger = must(Logger.makeDefault(LogClock.fixed(1250), LogSink.discard()));
+    expect(logger.enabled(LogLevel.Debug)).toBeFalse();
+    const ignored = must(logger.debug("unreachable details", []));
+    expect(ignored == null).toBeTrue();
+
+    const entry = must(logger.info("session updated", [
+        LogField.text("token", "demo-secret"),
+        LogField.integer("attempt", i64(2)),
+    ]));
+    match entry {
+        record: LogRecord => {
+            expect(record.timestampMillis()).toBe(i64(1250));
+            expect(record.redactedFields()).toBe(1);
+            const text = must(record.renderJson());
+            expect(text.indexOf("demo-secret") < 0).toBeTrue();
+            expect(text.indexOf("[REDACTED]") >= 0).toBeTrue();
+        },
+        null => panic("expected a record"),
+    }
+    expect(logger.emitted()).toBe(u64(1));
+}

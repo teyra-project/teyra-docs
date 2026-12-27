@@ -1,0 +1,35 @@
+import { NearbyTarget, PeripheralDescriptor } from "std/system/nearby";
+import {
+    GattCharacteristic, NearbyIoPort, bleGattSessionPlan, nearbyIoSession
+} from "std/system/nearby/platform";
+import { expect } from "std/testing";
+
+test "read one byte from a simulated battery" {
+    const sensor = new PeripheralDescriptor {
+        id: "sensor-1", name: "Desk", rssi: -62, services: ["180f"]
+    };
+    const battery = new GattCharacteristic {
+        uuid: "2a19",
+        readable: true,
+        writable: false,
+        writableWithoutResponse: false,
+        notifying: true
+    };
+    const plan = bleGattSessionPlan(NearbyTarget.Android, &sensor, "180f", [battery])?;
+    const port = new NearbyIoPort {
+        open: plan => Ok(u64(7)),
+        read: (token, uuid, maximum) => Ok([82]),
+        write: (token, uuid, bytes) => Err("read only"),
+        subscribe: (token, uuid) => Ok(null),
+        close: token => Ok(null)
+    };
+
+    const link = nearbyIoSession(&plan, port)?;
+    const sample = link.read("2a19", 1)?;
+    expect(sample[0]).toBe(u8(82));
+    link.subscribe("2a19")?;
+    expect(link.write("2a19", [100])).toBeErr();
+    link.lost();
+    expect(link.close()?).toBeTrue();
+    expect(link.close()?).toBeFalse();
+}

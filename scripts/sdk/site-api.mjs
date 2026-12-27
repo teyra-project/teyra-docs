@@ -5,17 +5,17 @@ import { pageLink } from '../../docs/.vitepress/sections.mjs';
 import { site } from '../../landing/src/site.mjs';
 import { descriptions, groupFor, groups, guideFor } from './groups.mjs';
 
+import { prepare, renderCall, escape, id, codeBlock, sourceUrl, inline } from './render-calls.mjs';
+import { importFor, isFunction, callKey } from './call-examples.mjs';
+
 const base = new URL(site.url);
 const root = resolve(import.meta.dirname, '../..');
 const langs = ['ru', 'en'];
 const assetFolder = 'assets/sdk-reference';
-const repository = 'https://github.com/teyra-project/teyra';
-const href = (locale, ...parts) => base.pathname + pageLink(locale, ...parts).slice(1);
-const apiHref = (locale, ...parts) => href(locale, 'sdk', 'api', ...parts);
+export const href = (locale, ...parts) => base.pathname + pageLink(locale, ...parts).slice(1);
+export const apiHref = (locale, ...parts) => href(locale, 'sdk', 'api', ...parts);
 const xml = value => escape(value);
-const escape = value => String(value)
-  .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
-const id = name => 'item-' + Array.from(name, char => /[A-Za-z0-9_.-]/.test(char) ? char : '~' + char.codePointAt(0).toString(16)).join('');
+
 const kinds = {
   struct: ['Структуры', 'Structs'], entity: ['Сущности', 'Entities'], enum: ['Перечисления', 'Enums'],
   type: ['Типы', 'Types'], interface: ['Интерфейсы', 'Interfaces'], function: ['Функции', 'Functions'],
@@ -27,7 +27,10 @@ const kinds = {
 const text = {
   ru: {
     title: 'Справочник API', book: 'Книга', guides: 'Гайды SDK', modules: 'Все модули', constants: 'Все константы',
-    search: 'Найти модуль или объявление', placeholder: 'Например, std/ui/theme или UiMotion',
+    search: 'Поиск по имени, типу или назначению', placeholder: 'Например, графема, Store или std/net',
+    version: 'Версия', allVersions: 'Все версии', allSystems: 'Все цели', overload: 'Вариант',
+    onPage: 'В этом модуле', onPagePlaceholder: 'Имя, тип или назначение', toIndex: 'К началу модуля',
+    scope: 'Без пометки версии объявление есть и в Preview, и в main. Примеры вызова проверены на исходниках main. Разверните пример с типами, чтобы увидеть контекст.',
     filtered: 'Найдено', empty: 'Совпадений нет', more: 'Показать ещё', loadFail: 'Индекс поиска недоступен. Откройте модуль из списка ниже.',
     import: 'Импорт', declarations: 'Объявления', section: 'Разделы', targets: 'Цели', source: 'Объявлено в', code: 'Исходник',
     targetNote: 'Цели показывают, где доступно объявление. Для запуска могут потребоваться системные библиотеки, разрешения или SDK.',
@@ -39,7 +42,10 @@ const text = {
   },
   en: {
     title: 'API reference', book: 'Book', guides: 'SDK guides', modules: 'All modules', constants: 'All constants',
-    search: 'Find a module or declaration', placeholder: 'For example, std/ui/theme or UiMotion',
+    search: 'Search by name, type, or purpose', placeholder: 'Try grapheme, Store or std/net',
+    version: 'Version', allVersions: 'All versions', allSystems: 'All targets', overload: 'Variant',
+    onPage: 'In this module', onPagePlaceholder: 'Name, type or purpose', toIndex: 'Back to module',
+    scope: 'Unmarked declarations are shared by Preview and main. Example calls are checked against main. Expand a typed example to see its context.',
     filtered: 'Found', empty: 'No matches', more: 'Show more', loadFail: 'The search index is unavailable. Open a module from the list below.',
     import: 'Import', declarations: 'Declarations', section: 'Sections', targets: 'Targets', source: 'Declared in', code: 'Source',
     targetNote: 'Targets describe where a declaration is available. Runtime use can require system libraries, permissions, or an SDK.',
@@ -113,6 +119,7 @@ function shell(locale, path, title, content, description) {
   </div>
 </header>
 <main id="content" class="api-content">${content}</main>
+<script type="module" src="${base.pathname}${assetFolder}/reference.js"></script>
 </body>
 </html>`;
 }
@@ -149,7 +156,7 @@ function createIndex(locale, catalog) {
   const content = `
 <h1>${copy.title}</h1>
 <p class="lead">${escape(status)} <span class="api-tag">${escape(catalog.version)}</span></p>
-<form class="api-search" role="search" data-sdk-search data-index="${base.pathname}${assetFolder}/search.json"
+<form class="api-search" role="search" data-sdk-search data-index="${base.pathname}${assetFolder}/search.json" data-details="${base.pathname}${assetFolder}/descriptions-${locale}.json"
  data-root="${apiHref(locale)}" data-found="${copy.filtered}" data-empty="${copy.empty}" data-failure="${escape(copy.loadFail)}">
 <label for="query">${copy.search}</label>
 <div class="search-tools">
@@ -159,65 +166,94 @@ function createIndex(locale, catalog) {
   <option value="module">${copy.modules}</option>
   ${Object.entries(kinds).map(([value, labels]) => '<option value="' + value + '">' + escape(labels[langIndex - 1]) + '</option>').join('')}
 </select>
+<select name="version" aria-label="${copy.version}">
+  <option value="">${copy.allVersions}</option>
+  <option value="preview">Preview</option>
+  <option value="main">main</option>
+</select>
+<select name="target" aria-label="${copy.targets}">
+  <option value="">${copy.allSystems}</option>
+  ${catalog.targets.map(([os, arch, label]) => '<option value="' + os + '-' + arch + '">' + escape(label) + '</option>').join('')}
+</select>
 </div>
 <p data-count aria-live="polite"></p>
 <ul class="api-results" data-results hidden></ul>
 <button class="api-button" type="button" data-more hidden>${copy.more}</button>
 </form>
+<p class="api-origin">${copy.scope}</p>
 <h2>${copy.capabilities}</h2>
 <p class="api-links"><a href="${apiHref(locale, 'constants')}">${copy.constants}</a><a href="${href(locale, 'sdk')}">${copy.guides}</a></p>
-<div class="families">${groupsHtml}</div>
-<script type="module" src="${base.pathname}${assetFolder}/search.js"></script>`;
+<div class="families">${groupsHtml}</div>`;
   return shell(locale, [], copy.title, content, status);
 }
 
 function importExample(module, item) {
   const variant = item.variants.find(record => record.versions & 1) ?? item.variants[0];
-  if (!variant || variant.kind === 'unavailable' || variant.kind === 'intrinsic' && !variant.signature) return '';
-  const symbol = item.name.split('.')[0];
-  if (!/^[A-Za-z_][A-Za-z_0-9]*$/.test(symbol)) return '';
-  return 'import { ' + symbol + ' } from "' + module.path + '";';
+  if (!variant || ['unavailable', 'field', 'variant'].includes(variant.kind)) return '';
+  if (variant.kind === 'intrinsic' && !variant.signature || variant.call?.native) return '';
+  return importFor(module, item, variant);
 }
 
-function renderVariant(locale, variant, module, catalog) {
+// Keep overload URLs stable when other overloads are added or reordered.
+export function variantId(module, item, variant) {
+  return 'variant-' + id(item.name).slice(5) + '-' + callKey(module, item, variant);
+}
+
+function renderVariant(locale, item, variant, module, catalog, context, index) {
   const copy = text[locale];
-  const chunks = [];
+  const key = variantId(module, item, variant);
+  const chunks = ['<div class="api-variant" id="' + key + '">'];
+  const anchor = item.variants.length > 1
+    ? '<a class="variant-link" href="#' + key + '">' + copy.overload + ' ' + (index + 1) + '</a>' : '';
   const tags = versions(variant, locale, catalog) + platforms(variant.mask, catalog);
-  if (tags) chunks.push('<p class="api-tags">' + tags + '</p>');
-  if (variant.signature) {
-    const code = '<pre class="signature"><code>' + escape(variant.signature) + '</code></pre>';
-    chunks.push(variant.signature.length > 1800
-      ? '<details class="long-signature"><summary>' + (locale === 'ru' ? 'Полное объявление' : 'Full declaration') + '</summary>' + code + '</details>' : code);
+  if (anchor || tags) chunks.push('<p class="api-tags">' + anchor + tags + '</p>');
+  if (isFunction(variant)) {
+    chunks.push(renderCall(locale, module, item, variant, catalog, context));
+  } else {
+    if (variant.signature) {
+      const label = locale === 'ru' ? 'Объявление' : 'Declaration';
+      const code = codeBlock(variant.signature, locale, label, '', context.lookup(locale, module, variant));
+      chunks.push(variant.signature.length > 1800
+        ? '<details class="long-signature"><summary>' + (locale === 'ru' ? 'Полное объявление' : 'Full declaration') + '</summary>' + code + '</details>' : code);
+    }
+    if (variant.doc) chunks.push('<p class="api-doc" lang="en">' + inline(variant.doc) + '</p>');
   }
-  if (variant.doc) chunks.push('<p class="api-doc">' + escape(variant.doc).replaceAll('\n', '<br>') + '</p>');
   if (variant.replacement) {
     const [packageName, symbol] = variant.replacement;
-    const actual = catalog.modules.find(item => item.path === packageName && item.api.some(value => value.name === symbol));
-    if (actual) chunks.push('<p class="api-origin">' + copy.catalogOnly + ' <a href="'
-      + apiHref(locale, ...routeOf(actual)) + '#' + id(symbol) + '"><code>' + escape(packageName + ' · ' + symbol) + '</code></a></p>');
+    const actual = context.byPath.get(packageName);
+    if (actual && actual.api.some(entry => entry.name === symbol)) {
+      chunks.push('<p class="api-origin">' + copy.catalogOnly + ' <a href="'
+        + apiHref(locale, ...routeOf(actual)) + '#' + id(symbol) + '"><code>' + escape(packageName + ' · ' + symbol) + '</code></a></p>');
+    }
   }
-  const underlying = catalog.modules.find(item => item.path === variant.definingModule);
+  const originParts = [];
+  const underlying = context.byPath.get(variant.definingModule);
   if (underlying && underlying !== module) {
+    const origin = underlying.api.find(entry => entry.name === (variant.importName ?? item.name));
     let code = '';
-    const origin = underlying.api.find(item => item.name === variant.importName);
     if (origin) code = ' <a href="' + apiHref(locale, ...routeOf(underlying)) + '#' + id(origin.name) + '"><code>' + escape(origin.name) + '</code></a>';
-    chunks.push('<p class="api-origin">' + copy.source + ' ' + moduleLink(locale, underlying) + code + '</p>');
+    originParts.push(copy.source + ' ' + moduleLink(locale, underlying) + code);
   }
-  const ref = variant.versions & 1 ? catalog.version : catalog.revision;
-  if (ref && variant.source && variant.line > 0) {
-    const path = variant.source.split('/').map(encodeURIComponent).join('/');
-    chunks.push('<p class="api-origin"><a href="' + repository + '/blob/' + ref + '/' + path
-      + '#L' + variant.line + '">' + copy.code + '</a></p>');
+  const source = (ref, path, line, label) => {
+    if (!ref || !path || !line) return;
+    originParts.push('<a href="' + escape(sourceUrl(ref, path, line)) + '">' + copy.code + ' · ' + escape(label) + ' ↗</a>');
+  };
+  if (variant.versions & 2) source(catalog.revision, variant.source, variant.line, 'main');
+  if (variant.versions & 1) {
+    source(catalog.version, variant.previewSource ?? variant.source, variant.previewLine ?? variant.line, 'Preview');
   }
+  if (originParts.length) chunks.push('<div class="api-origin origin-links">' + originParts.map(x => '<span>' + x + '</span>').join('') + '</div>');
+  chunks.push('</div>');
   return chunks.join('');
 }
 
-function renderModule(locale, module, catalog) {
+export function renderModule(locale, module, catalog, context) {
   const copy = text[locale];
   const langIndex = locale === 'ru' ? 0 : 1;
   const kindGroups = new Map();
   for (const item of module.api) {
     const kind = item.variants.find(value => value.versions & 1)?.kind ?? item.variants[0].kind;
+    if (!Object.hasOwn(kinds, kind)) throw new Error('Unknown declaration kind ' + kind);
     if (!kindGroups.has(kind)) kindGroups.set(kind, []);
     kindGroups.get(kind).push(item);
   }
@@ -229,20 +265,37 @@ function renderModule(locale, module, catalog) {
 ${kindGroups.get(kind).map(item => `
 <article class="declaration" id="${id(item.name)}">
 <h3><a href="#${id(item.name)}"><code>${escape(item.name)}</code></a></h3>
-${item.variants.map(variant => renderVariant(locale, variant, module, catalog)).join('')}
+${item.variants.map((variant, index) => renderVariant(locale, item, variant, module, catalog, context, index)).join('')}
 </article>`).join('')}
 </section>`).join('');
   const category = groupFor(module.path);
   const guide = href(locale, ...guideFor(module.path, category));
   const sample = module.api.map(item => importExample(module, item)).find(Boolean);
+  const options = groupsHtml.map(([kind, label]) => `
+<div class="index-group">
+<a href="#kind-${kind}">${escape(label[langIndex])}</a>
+${kindGroups.get(kind).map(item => '<a data-jump href="#' + id(item.name) + '"><code>' + escape(item.name) + '</code></a>').join('')}
+</div>`).join('');
+  const nav = options && `<aside class="local-toc">
+<details class="api-nav-tree" open>
+<summary>${copy.onPage}<span class="family-count">${module.api.length}</span></summary>
+<label class="local-search" hidden><input type="search" data-local aria-label="${copy.onPage}" placeholder="${copy.onPagePlaceholder}" spellcheck="false"></label>
+<nav aria-label="${copy.declarations}">${options}
+<span class="muted" data-empty hidden>${copy.empty}</span>
+</nav>
+</details>
+<a class="back-top" href="#content">↑ ${copy.toIndex}</a>
+</aside>`;
   const content = `
 <p class="breadcrumbs"><a href="${apiHref(locale)}">${copy.title}</a> <span aria-hidden="true">/</span>
 <a href="${apiHref(locale)}#group-${category[0]}">${escape(category[langIndex + 1])}</a></p>
 <h1><code>${escape(module.path)}</code></h1>
-<p class="lead">${copy.targetNote}</p>
 <div class="api-links"><a href="${guide}">${copy.guide}</a>${toc}</div>
-${sample ? '<section class="import-block"><h2>' + copy.import + '</h2><pre class="signature"><code>' + escape(sample) + '</code></pre></section>' : ''}
-${body || '<p>' + escape(copy.noMembers) + '</p>'}`;
+<p class="api-origin">${copy.targetNote} ${copy.scope}</p>
+<div class="module-layout">${nav}<div class="api-entries">
+${sample ? '<section class="import-block">' + codeBlock(sample, locale, copy.import) + '</section>' : ''}
+${body || '<p>' + escape(copy.noMembers) + '</p>'}
+</div></div>`;
   return shell(locale, routeOf(module), module.path, content, module.path + ' · ' + copy.title);
 }
 
@@ -276,18 +329,27 @@ export function referenceRoutes(catalog) {
 
 export async function renderReference(dist) {
   const catalog = await readCatalog();
+  const context = prepare(catalog, apiHref);
   const output = join(dist, assetFolder);
   await mkdir(output, { recursive: true });
   const assets = join(import.meta.dirname, 'assets');
   await copyFile(join(assets, 'style.css'), join(output, 'style.css'));
   await copyFile(join(assets, 'search.mjs'), join(output, 'search.js'));
+  await copyFile(join(assets, 'reference.mjs'), join(output, 'reference.js'));
   const search = catalog.modules.map(module => [
     module.path,
-    module.api.map(item => [item.name, item.variants[0].kind, id(item.name)]),
+    module.api.map(item => [item.name, item.variants[0].kind, id(item.name),
+      item.variants.map(v => [v.versions, v.mask, item.variants.length > 1 ? variantId(module, item, v) : ''])]),
   ]);
   await writeFile(join(output, 'search.json'), JSON.stringify(search));
   await Promise.all(langs.map(async locale => {
     const folder = join(dist, apiHref(locale).slice(base.pathname.length));
+    // The larger language-specific index is loaded only after a textual query.
+    const descriptions = catalog.modules.map(m => m.api.map(i => i.variants.map(v => [
+      context.data.get(v)?.note[locale] ?? v.doc ?? '',
+      isFunction(v) ? v.signature.replace(/\s+/g, ' ') : '',
+    ])));
+    await writeFile(join(output, 'descriptions-' + locale + '.json'), JSON.stringify(descriptions));
     await mkdir(join(folder, 'constants'), { recursive: true });
     await writeFile(join(folder, 'index.html'), createIndex(locale, catalog));
     await writeFile(join(folder, 'constants/index.html'), constantsPage(locale, catalog));
@@ -296,7 +358,7 @@ export async function renderReference(dist) {
       await Promise.all(catalog.modules.slice(index, index + 32).map(async module => {
         const path = join(folder, ...routeOf(module), 'index.html');
         await mkdir(dirname(path), { recursive: true });
-        await writeFile(path, renderModule(locale, module, catalog));
+        await writeFile(path, renderModule(locale, module, catalog, context));
       }));
     }
   }));

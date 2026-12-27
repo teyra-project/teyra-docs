@@ -1,0 +1,21 @@
+import { expect } from "std/testing";
+import { HostReceiverPort, hostReceiverDispatcher } from "std/system/host/runtime";
+
+test "a receiver retries after one second" {
+    const queue = hostReceiverDispatcher(1)?;
+    const start = i64(5000);
+    expect(queue.enqueue("job1", "sync", "refresh", start)?).toBeTrue();
+    expect(queue.enqueue("job1", "sync", "refresh", start)?).toBeFalse();
+
+    const offline = new HostReceiverPort { deliver: item => Err("offline") };
+    const first = queue.dispatch(offline, start, 5)?;
+    expect(first.failed).toBe(1);
+    const waiting = queue.pending();
+    expect(waiting[0].nextAttemptMillis).toBe(i64(6000));
+
+    const online = new HostReceiverPort { deliver: item => Ok(null) };
+    const second = queue.dispatch(online, i64(6000), 5)?;
+    expect(second.delivered).toBe(1);
+    expect(second.pending).toBe(0);
+    expect(queue.close()?).toBe(0);
+}

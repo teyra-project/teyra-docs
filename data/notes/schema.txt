@@ -1,0 +1,143 @@
+
+[std/schema]
+parse Schema.parse | Разбирает JSON и создаёт значение `T` по схеме типа. Ошибка содержит путь к проблемному месту. | Parses JSON into a value of `T` using its type schema. An error carries the path to the problem.
+fromJson | Декодирует уже разобранное поддерево JSON по схеме `T` без промежуточной строки. | Decodes an already parsed JSON subtree using the schema of `T` without an intermediate string.
+project | Выбирает поля `T`, игнорируя дополнительные ключи и во вложенных структурах. Проверки известных полей сохраняются. | Selects the fields of `T` while ignoring extra keys even in nested records. Known fields still undergo validation.
+projectWithDefaults | При несовпадении вида JSON разрешает литеральное значение по умолчанию у простого поля без `null`. Нарушение диапазона остаётся ошибкой. | Allows a non-nullable primitive field's literal default on a JSON kind mismatch. Range violations still fail.
+refine | Проверяет дополнительные условия приложения на готовом значении и возвращает его при успехе. | Applies an application-specific check to a constructed value and returns it on success.
+parseRefined | Сначала декодирует JSON по схеме, затем проверяет условия вроде согласованности двух полей. | Decodes JSON against the schema, then checks conditions such as consistency between two fields.
+property | Выбирает поле типа по имени, известному при компиляции, для типизированного чтения и замены. | Selects a field by a compile-time name for typed reads and replacement.
+Property.name | Возвращает имя поля `K` в объявлении владельца. | Returns the field name `K` in the owner declaration.
+Property.ownerType | Даёт дескриптор конкретного типа, на котором выбрано свойство. | Retrieves the concrete type descriptor for the property owner.
+Property.valueType | Показывает фактический тип значения выбранного поля с учётом параметров владельца. | Reports the field's concrete value type after applying the owner's type arguments.
+Property.get | Читает выбранное поле из заимствованной записи и возвращает результат с типом этого поля. | Reads the selected field from a borrowed record and returns a result typed for that field.
+Property.replace | Записывает новое значение типа поля в изменяемую запись после проверки дескриптора. | Writes a new value of the field's type to a mutable record after checking its descriptor.
+toJson Schema.toJson | Преобразует типизированное значение в дерево JSON с внешними именами полей, например после `@rename`. | Converts a typed value into a JSON tree using wire names, including fields with `@rename`.
+encode Schema.encode | Кодирует значение по схеме сразу в строку JSON для передачи или хранения. | Encodes the typed value directly to JSON text for transport or storage.
+schemaOf | Получает сгенерированный компилятором дескриптор схемы для конкретного типа. | Retrieves the compiler-generated schema handle for a concrete type.
+Schema.identity | Возвращает идентификатор нативного типа в текущем реестре типов. Для обмена версиями предусмотрен `SchemaId`. | Returns the native type identity in its type store. Use `SchemaId` for portable version labels.
+Schema.nativeType | Даёт дескриптор типа для проверки совместимости с другими типизированными API. | Exposes the native type handle for checking compatibility with other typed APIs.
+Schema.sameSchema | Сравнивает дескрипторы по идентичности нативного типа. Текст схемы при этом не строится. | Compares handles by native type identity without generating schema text.
+Schema.jsonSchemaText | Генерирует документ JSON Schema для публикации контракта полного значения. | Generates JSON Schema text for publishing the contract of a complete value.
+Schema.jsonSchema | Возвращает JSON Schema в виде дерева для дальнейшей обработки или включения в документ. | Returns JSON Schema as a tree to inspect or embed in a larger document.
+Schema.openApiComponentsText | Генерирует текст компонентов OpenAPI из объявления типа. | Generates OpenAPI component text from the type declaration.
+Schema.openApiComponents | Создаёт дерево компонентов OpenAPI для объединения с описанием маршрутов. | Builds an OpenAPI components tree to combine with route definitions.
+Schema.partial | Создаёт схему частичного обновления. Можно пропустить поля верхнего уровня, вложенные записи сохраняют свои требования. | Creates a shallow patch schema. Root fields may be omitted while nested records keep their required fields.
+PartialSchema.jsonSchemaText | Описывает частичное обновление текстом JSON Schema с необязательными верхними полями. | Describes a patch as JSON Schema text with optional root properties.
+PartialSchema.jsonSchema | Даёт дерево JSON Schema для редактора частичных обновлений. | Produces a JSON Schema tree for a partial-update editor.
+PartialSchema.openApiComponentsText | Формирует текст компонентов OpenAPI для частичного тела запроса. | Generates OpenAPI components text for a partial request body.
+PartialSchema.openApiComponents | Возвращает компоненты частичной схемы как JSON для включения в описание API. | Returns partial-schema components as JSON for embedding in an API description.
+PartialSchema.validate | Проверяет переданные поля обновления без применения значений по умолчанию или создания полного `T`. | Checks supplied patch fields without applying defaults or constructing a full `T`.
+schemaTextLength | Считает кодовые точки для ограничений длины JSON Schema. Суррогатная пара даёт одну позицию. | Counts code points for JSON Schema length constraints. A surrogate pair contributes one position.
+SchemaId.key | Читает заданное приложением имя версионируемого контракта. | Reads the application-defined key of a versioned contract.
+SchemaId.version | Извлекает положительный номер версии схемы, выбранный при регистрации. | Retrieves the positive schema version chosen at registration.
+SchemaId.identity | Собирает ключ с версией в переносимую метку для обмена между процессами. | Exposes the key and version as a portable label for interprocess exchange.
+SchemaRegistry.make | Создаёт пустой реестр соответствий ключей и версий конкретным схемам. | Creates an empty registry mapping keys and versions to concrete schemas.
+SchemaRegistry.length | Считает зарегистрированные сочетания имени и версии. | Counts registered key and version pairs.
+SchemaRegistry.register | Связывает ключ и положительную версию со схемой. Повтор с другим типом или хранилищем типов отклоняется. | Binds a key and positive version to a schema. Reuse with a different type or type store fails.
+SchemaRegistry.contains | Проверяет наличие пары ключа и версии до запроса конкретного типа. | Checks for a key and version before requesting a particular type.
+SchemaRegistry.lookup | Ищет схему по ключу и версии, сверяя точный тип `T` и его хранилище. | Looks up a key and version and verifies the exact type `T` and its store.
+[std/schema/typed_json]
+decode | Проверяет JSON через схему `T` и сохраняет нормализованное дерево для доступа по известным ключам. | Validates text against `T` and retains a normalized JSON tree for access by known keys.
+decodeValue | Проверяет готовое дерево через типизированный кодек после сериализации в текст. | Checks a JSON tree through the typed codec after serializing it to text.
+TypedJson.json | Копирует нормализованный JSON. Для полей с `@rename` ищите в нём внешнее имя. | Copies the normalized JSON. Look up renamed fields here using their wire names.
+TypedJson.has | Ищет в нормализованном объекте ключ с именем поля типа. После `@rename` внешний ключ может отличаться. | Checks the normalized object for a key matching a native field name. A renamed wire key may differ.
+TypedJson.jsonField | Возвращает поддерево под проверенным именем поля. Если ключ переименован, обратитесь к `json()` с внешним именем. | Retrieves the subtree under a checked field name. For renamed keys, use the wire name with `json()`.
+TypedJson.field | Декодирует значение ключа по собственной схеме типа поля. Вложенная структура должна поддерживать эту схему. | Decodes a key using the field type's own schema. A nested record must support that schema.
+
+[std/schema_value]
+defaultLimits | Задаёт стандартные ограничения на размер и глубину схемы, входные данные и объём работы при проверке. | Supplies the default limits for schema size and depth, input data and validation work.
+SchemaValue.any | Допускает любое значение JSON в пределах общих ограничений проверки. | Accepts any JSON value within the overall validation limits.
+SchemaValue.never | Задаёт заведомо недопустимое значение для запрета ветки в динамической схеме. | Builds a schema that rejects every value, useful for disabling a dynamic branch.
+SchemaValue.nullValue | Допускает только явное значение JSON `null`. | Accepts only an explicit JSON `null`.
+SchemaValue.boolean | Ограничивает ввод логическими значениями JSON `true` и `false`. | Restricts input to the JSON booleans `true` and `false`.
+SchemaValue.integer | Задаёт целочисленное поле, к которому затем можно добавить границы. | Starts an integer field schema to which numeric bounds can be added.
+SchemaValue.number | Разрешает JSON-числа, в том числе дробные. | Allows JSON numbers, including fractional values.
+SchemaValue.string | Создаёт правило для текста с возможностью добавить длину и регулярное выражение. | Starts a text rule that can be constrained by length and pattern.
+SchemaValue.array | Проверяет форму массива без задания отдельной схемы его элементов. | Requires an array without imposing a separate item schema.
+SchemaValue.object | Начинает описание объекта. По умолчанию построитель отклоняет необъявленные поля. | Starts an object schema. Builder-created objects reject additional fields by default.
+SchemaValue.arrayOf | Применяет одну переданную схему к каждому элементу массива. | Applies the supplied schema to each element of an array.
+SchemaValue.constant | Требует совпадения с одним заданным значением JSON, например тегом сообщения. | Requires equality to one JSON value, such as a message tag.
+SchemaValue.enumeration | Ограничивает значение непустым набором уникальных вариантов JSON. | Restricts a value to a nonempty set of distinct JSON choices.
+SchemaValue.kind | Определяет вид динамического правила для обхода или визуализации схемы. | Identifies the kind of rule for schema traversal or display.
+SchemaValue.isNullable | Читает флаг разрешения явного `null`, установленный через `nullable`. | Reads the flag set by `nullable` for permitting an explicit `null`.
+SchemaValue.isOptional | Проверяет пометку перед добавлением поля. После `field` обязательность хранится в родителе. | Checks the optional marker before insertion. After `field` the parent records requiredness.
+SchemaValue.fieldCount | Возвращает число объявленных полей для безопасного обхода по индексам. | Returns the number of declared fields for bounded iteration by index.
+SchemaValue.fieldName | Находит имя поля по индексу, возвращая пустую строку при выходе за границы. | Retrieves a field name by index, returning an empty string outside the range.
+SchemaValue.fieldRequired | Проверяет обязательность поля объекта. Индекс за пределами списка даёт `false`. | Checks whether an object field is required. An invalid index gives `false`.
+SchemaValue.fieldSchema | Копирует схему указанного поля. Для неверного индекса возвращает правило `never`. | Copies the indexed field schema. An invalid index yields a `never` rule.
+SchemaValue.field | Добавляет именованное поле к объекту и переносит пометку `optional` на это поле. Повтор имени даёт ошибку. | Adds a named object field and transfers its `optional` marker to that property. Duplicate names fail.
+SchemaValue.optional | Разрешает пропустить поле объекта. Для явного `null` отдельно используйте `nullable`. | Allows omission of an object field. Use `nullable` separately for explicit `null`.
+SchemaValue.required | Снимает пометку `optional` перед добавлением поля к объекту. | Clears the `optional` marker before adding a field to an object.
+SchemaValue.nullable | Добавляет `null` к допустимым значениям, сохраняя текущую обязательность поля. | Adds `null` to the accepted values, preserving the field's presence requirement.
+SchemaValue.min | Задаёт включительную нижнюю границу числа, длины текста или количества элементов массива. | Sets an inclusive minimum for a number, string length or array item count.
+SchemaValue.max | Задаёт включительную верхнюю границу числа, длины текста или количества элементов массива. | Sets an inclusive maximum for a number, string length or array item count.
+SchemaValue.minNumber | Принимает нижнюю числовую границу текстом, чтобы сохранить точную десятичную запись. | Takes a lower numeric bound as text to preserve the decimal spelling.
+SchemaValue.maxNumber | Задаёт верхнюю границу текстом, например для целого числа за пределами `int`. | Sets an upper numeric bound in text, useful for integers beyond the range of `int`.
+SchemaValue.minLength | Требует минимальную длину строки в кодовых точках Unicode. | Requires a minimum string length measured in Unicode code points.
+SchemaValue.maxLength | Ограничивает число кодовых точек Unicode в строке. | Caps the number of Unicode code points in a string.
+SchemaValue.length | Устанавливает одинаковые минимум и максимум длины текста в кодовых точках. | Sets the same minimum and maximum string length in code points.
+SchemaValue.minCodeUnits | Задаёт минимум длины в единицах UTF-16, как у свойства `string.length`. | Sets the minimum in UTF-16 units, the measure used by `string.length`.
+SchemaValue.maxCodeUnits | Ограничивает длину UTF-16. Один символ за пределами базовой плоскости занимает две единицы. | Caps UTF-16 length. A character outside the basic plane consumes two units.
+SchemaValue.pattern | Добавляет проверку регулярным выражением. Для всей строки укажите границы `^` и `$`. | Adds a regular expression constraint. Use `^` and `$` to anchor a whole-string check.
+SchemaValue.minItems | Требует хотя бы указанное количество элементов массива. | Requires at least the specified number of array items.
+SchemaValue.maxItems | Ограничивает размер массива по числу элементов. | Caps array size by the number of items.
+SchemaValue.additionalProperties | Переключает допуск дополнительных ключей объекта по логическому параметру. | Sets whether the object accepts additional properties using a boolean flag.
+SchemaValue.allowAdditionalProperties | Разрешает дополнительные ключи при проверке объекта с известными полями. | Allows extra keys while checking a record's known fields.
+SchemaValue.denyAdditionalProperties | Отклоняет неизвестные поля, например чтобы обнаружить опечатку в конфигурации. | Rejects undeclared keys, useful for catching configuration typos.
+fromJsonValueBounded | Превращает готовое дерево JSON Schema в проверяемые правила в пределах переданного бюджета. | Compiles a JSON Schema tree into runtime rules under the supplied budget.
+fromJsonValue | Загружает поддерживаемые правила из дерева JSON Schema с исходными ограничениями. | Loads the supported rules from a JSON Schema tree with default bounds.
+fromJsonSchemaBounded | Разбирает текст схемы под ограничениями. Неподдерживаемое ключевое слово приводит к ошибке. | Parses schema text under explicit limits, reporting unsupported keywords.
+fromJsonSchema | Читает поддерживаемое подмножество JSON Schema из строки со стандартными лимитами. | Loads the supported JSON Schema subset from text using default limits.
+toJsonSchemaBounded | Сериализует динамические правила в документ JSON Schema в пределах указанного бюджета. | Serializes runtime rules into a JSON Schema document under explicit limits.
+toJsonSchema SchemaValue.toJsonSchema | Экспортирует правила в текст JSON Schema для сохранения или передачи. | Exports rules as JSON Schema text for storage or exchange.
+validateBounded | Проверяет дерево JSON по динамической схеме и возвращает копию при успехе, контролируя бюджет работы. | Checks a JSON tree under a work budget and returns a copy on success.
+validate SchemaValue.validate | Проверяет уже разобранное значение JSON и возвращает проверенную копию. | Validates an already parsed JSON value and returns the checked copy.
+validateTextBounded | Разбирает входной текст и проверяет полученное дерево с явными ограничениями. | Parses input text and checks the resulting tree with explicit validation limits.
+validateText | Разбирает текст JSON и проверяет его по динамической схеме с лимитами по умолчанию. | Parses JSON text and checks it against a runtime schema under default limits.
+SchemaValue.fromTyped | Строит динамические правила из JSON Schema, которую компилятор вывел для `T`. | Builds runtime rules from the compiler-generated JSON Schema for `T`.
+fromTypedSchema | Преобразует существующий дескриптор `Schema<T>` в динамическую схему через его документ JSON Schema. | Converts an existing `Schema<T>` handle into a runtime schema through its JSON Schema document.
+
+[std/schema/cli]
+field | Начинает описание именованного параметра с заданным типом данных для JSON и CLI. | Starts a named option with a specified data kind for both JSON and CLI input.
+Field.rename | Изменяет внешнее имя поля в документе. Для отдельного имени длинного флага есть `long`. | Changes the wire property name. Use `long` to choose a separate long option name.
+Field.long | Задаёт длинный флаг. Передавайте имя без начальных дефисов. | Sets a long option name. Supply the name without leading dashes.
+Field.short | Выбирает однобуквенное сокращение, например `p` для `-p`. | Sets a single-letter shortcut such as `p` for `-p`.
+Field.help | Добавляет пояснение параметра в справку, которую увидит пользователь. | Adds the option description shown in generated help.
+Field.required | Делает поле обязательным. Нельзя сочетать со значением по умолчанию, пропуском или раскрытием вложенной записи. | Requires the field, rejecting combinations with a default, skip or flatten.
+Field.defaultValue | Разбирает текст значения по объявленному типу поля и использует результат при пропуске параметра. | Parses a textual default according to the declared field kind for use when input is omitted.
+Field.skip | Исключает поле из обработки входных данных декларации. | Marks a field to be skipped when processing declaration input.
+Field.flatten | Поднимает поля вложенной записи в окружающий объект и набор параметров. | Lifts nested record fields into the surrounding object and option set.
+record | Создаёт именованное описание записи, в которую затем добавляются поля. | Starts a named record declaration to populate with fields.
+Record.field | Регистрирует поле в записи с проверкой конфликтов имён и параметров. | Adds a field to a record while checking for name and option collisions.
+Record.denyUnknownFields Decl.denyUnknownFields | Отклоняет неизвестные ключи во входном JSON, помогая обнаружить опечатки. | Rejects unknown input properties to catch misspellings in JSON.
+Record.allowUnknownFields Decl.allowUnknownFields | Разрешает входному JSON содержать ключи за пределами объявления. | Allows input JSON to contain keys outside the declaration.
+Record.name | Возвращает имя вложенного описания для диагностики и генерации схемы. | Reports the nested record's name for diagnostics and schema generation.
+Record.fieldCount | Считает непосредственно зарегистрированные в записи поля. | Counts fields registered directly on this record.
+Record.rejectsUnknownFields | Показывает, включён ли строгий контроль неизвестных полей записи. | Reports whether the record rejects undeclared fields.
+command | Описывает именованную подкоманду и её назначение для общей справки. | Starts a named subcommand with a description for the top-level help.
+Command.option | Добавляет параметр в набор конкретной подкоманды. | Registers an option on this particular subcommand.
+Command.name | Читает имя, по которому выбирают подкоманду в строке запуска. | Returns the name used to select a subcommand on the command line.
+Command.description | Читает пояснение подкоманды для отображения в справке. | Reads the description shown for this subcommand in help.
+declaration | Создаёт корневое описание программы с именем и версией для разбора ввода и генерации справки. | Creates the application's root declaration with name and version for parsing and help generation.
+Decl.about | Задаёт краткое описание назначения утилиты для вывода `--help`. | Sets a short purpose statement for the tool's `--help` output.
+Decl.option | Регистрирует поле в корневом наборе параметров программы. | Registers a field among the program's top-level options.
+Decl.command | Включает подготовленную подкоманду в объявление приложения. | Adds a prepared subcommand to the application declaration.
+Decl.name | Возвращает имя программы из корневого объявления. | Retrieves the program name from the root declaration.
+Decl.version | Читает версию программы без добавления имени утилиты. | Retrieves the program version alone without the tool name.
+Decl.description | Возвращает описание утилиты, заданное через `about`. | Returns the tool description set through `about`.
+Decl.optionCount | Возвращает число параметров, зарегистрированных в корне команды. | Returns the number of options registered at the root.
+Decl.commandCount | Считает доступные подкоманды для перечисления или проверки объявления. | Counts registered subcommands for listing or verifying a declaration.
+jsonSchema | Строит дерево JSON Schema для данных, принимаемых корневой декларацией. | Builds a JSON Schema tree describing input accepted by the root declaration.
+jsonSchemaText | Формирует строку JSON Schema, которую можно сохранить рядом с конфигурацией. | Generates JSON Schema text to save alongside a configuration file.
+parseJson | Читает строку JSON по декларации и возвращает нормализованное дерево с применёнными правилами полей. | Parses JSON text and returns a normalized tree after applying declared field rules.
+normalizeJson | Применяет к готовому JSON правила записи, включая внешние имена и значения по умолчанию. | Applies record rules to an existing JSON tree, including wire names and defaults.
+parseArgs | Разбирает массив аргументов в настройки, запрос справки или запрос версии. | Parses an argument vector into settings, a help request or a version request.
+versionText | Формирует строку из имени и версии для ответа на `--version`. | Combines the tool name and version for `--version` output.
+helpText | Создаёт общую справку со списком параметров и подкоманд. | Renders top-level help listing options and subcommands.
+commandHelpText | Выводит справку для выбранной по имени подкоманды. | Renders help for a subcommand selected by name.
+parseJsonTyped Decl.parseJson | Нормализует текст JSON по декларации и декодирует результат в структуру `T` с `@derive(Schema)`. | Normalizes JSON text using the declaration, then decodes it as a `T` record with `@derive(Schema)`.
+normalizeJsonTyped | Проверяет готовое дерево по описанию записи и возвращает значение типа `T`. | Validates an existing tree against a record declaration and returns a value of type `T`.
+parseArgsTyped Decl.parseArgs | Возвращает `Parsed(T)` для запуска и отдельные варианты `Help` и `Version` для служебных флагов. | Returns `Parsed(T)` for a normal invocation and separate `Help` and `Version` variants for information flags.
+Decl.decode | Применяет параметры корневой декларации к готовому дереву JSON и строит `T`. | Applies the root option declaration to an existing JSON tree and constructs `T`.
+CliOutcome.decode | Декодирует разобранные аргументы в `T`. Для ответа со справкой или версией возвращает ошибку. | Decodes parsed options into `T`, rejecting help and version outcomes.

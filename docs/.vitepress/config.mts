@@ -22,8 +22,8 @@ function locale(lang: 'ru' | 'en') {
     label: en ? 'English' : 'Русский',
     lang: en ? 'en' : 'ru-RU',
     description: en
-      ? 'Learn Teyra and build native applications with the Teyra SDK.'
-      : 'Изучите Teyra и создавайте нативные приложения с Teyra SDK.',
+      ? 'Learn Teyra through programs for the terminal, servers, native interfaces and data processing.'
+      : 'Изучайте Teyra на примерах консольных утилит, серверов, нативных интерфейсов и обработки данных.',
     themeConfig: {
       logoLink: { link: base + home.slice(1), target: '_self' },
       nav: [
@@ -42,6 +42,7 @@ function locale(lang: 'ru' | 'en') {
           { text: en ? 'SDK overview' : 'Обзор SDK', link: sdkRoute },
           ...sdk.map(([id, ru, english, topics]) => ({
             text: en ? english : ru,
+            collapsed: true,
             items: topics.map(([slug, labelRU, labelEN]) => item(en ? labelEN : labelRU, 'sdk', id, slug)),
           })),
           item(en ? 'API reference' : 'Справочник API', 'sdk', 'api'),

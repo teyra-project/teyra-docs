@@ -1,0 +1,115 @@
+
+[std/fs]
+readText | Загружает весь файл и проверяет кодировку UTF-8. Для файла неизвестного размера есть `readFileTextBounded`. | Loads a whole file and validates its UTF-8 encoding. Use `readFileTextBounded` when the size is unknown.
+writeText | Кодирует строку в UTF-8 и записывает её вместо текущего содержимого файла. | Encodes a string as UTF-8 and writes it in place of the current file contents.
+readBytes | Читает файл целиком в массив байтов для двоичного декодера. | Loads the complete file into a byte array for a binary decoder.
+writeBytes | Записывает байты без перекодирования. Для публикации готового файла целиком есть `std/fs/atomic`. | Writes the bytes verbatim. Use `std/fs/atomic` to publish a complete file in one step.
+appendBytes | Дописывает байты в конец файла или создаёт его. Синхронизацию нескольких авторов организует вызывающий код. | Appends bytes, creating a missing file. Coordinate concurrent writers in the caller.
+canonicalize | Запрашивает у файловой системы канонический путь к существующей записи с разрешением ссылок. | Asks the filesystem to resolve an existing entry to its canonical path, including links.
+metadata | Снимает тип, размер файла в байтах и время изменения в секундах. Отсутствующей записи соответствует `null`. | Takes a snapshot of kind, file size in bytes and modification time in seconds. A missing entry yields `null`.
+kind | Отличает файл и каталог от других записей, включая ссылки. При отсутствии записи возвращает `Ok(null)`. | Distinguishes files and directories from other entries including links. Returns `Ok(null)` for a missing entry.
+exists | Проверяет наличие записи на момент вызова. Последующее открытие всё равно может завершиться ошибкой. | Checks for a directory entry at the time of the call. A later open can still fail.
+createDirectory | Создаёт один каталог внутри существующего родительского каталога. | Creates one directory beneath an existing parent.
+readDirectory | Читает имена непосредственных дочерних записей. Для обхода в глубину используйте `std/fs/walk`. | Lists the names directly beneath a directory. Use `std/fs/walk` to descend into subdirectories.
+removeFile | Удаляет запись файла. Для пустых каталогов используйте `removeDirectory`. | Removes a file entry. Use `removeDirectory` for an empty directory.
+removeDirectory | Удаляет пустой каталог. Очистите дочерние записи отдельно. | Removes an empty directory. Clear its children separately.
+readFileBounded | Читает обычный файл целиком, считая превышение лимита байтов ошибкой. | Reads an entire regular file and reports an error if it exceeds the byte budget.
+readFileTextBounded | Ограничивает размер файла в байтах перед декодированием UTF-8. Подходит для конфигурации. | Caps the file size in bytes before decoding UTF-8, useful for configuration files.
+readFileRange | Читает до `limit` байтов с позиции `start` без перехода по ссылкам. Файл может измениться между вызовами. | Reads up to `limit` bytes at byte offset `start` without following links. The file can change between calls.
+readFileRangeSupported | Проверяет наличие на целевой платформе чтения диапазона обычного файла без перехода по ссылкам. | Checks whether the target supports no-follow range reads on regular files.
+readPreopenedChunk | Читает порцию данных по пути относительно заранее открытого каталога WASI. Код ошибки возвращается числом. | Reads a chunk relative to a preopened WASI directory, reporting a numeric error code.
+[std/fs_private]
+createPrivateDirectory | Запрашивает создание каталога с правами владельца. Существующую запись оставляет нетронутой. | Requests an owner-only directory and leaves any existing entry untouched.
+[std/fs/atomic]
+writeBytesAtomic | Записывает данные во временный файл рядом с целью. Режим `CreateNew` отклоняет занятую цель, `Replace` заменяет её. | Stages bytes next to the destination. `CreateNew` rejects an occupied path and `Replace` replaces it.
+writeTextAtomic | Готовит файл UTF-8 и публикует его одним переименованием. Удобно для обновления конфигурации. | Stages a UTF-8 file for atomic publication, useful when updating configuration.
+replaceBytesAtomicPreservingMode | Атомарно обновляет содержимое с сохранением битов режима доступа на поддерживаемых системах. | Replaces the bytes atomically while preserving permission bits on supported systems.
+replaceTextAtomicPreservingMode | Обновляет текст UTF-8 с сохранением режима доступа, например при форматировании исполняемого скрипта. | Replaces UTF-8 text while preserving the access mode, for example when formatting an executable script.
+copyFileAtomic | Копирует стабильный источник порциями, проверяет ожидаемое число байтов и публикует результат в `path`. | Copies a stable source in chunks, checks the expected byte count and publishes the result at `path`.
+[std/fs/find_up]
+defaultOptions | Создаёт исходные ограничения поиска по предкам. Задайте `stopAt` для границы проекта. | Creates the initial ancestor search limits. Set `stopAt` to bound the search to a project.
+findUp | Ищет маркер проекта от начального каталога вверх. В ближайшем подходящем каталоге побеждает первое имя из списка. | Searches upward for a project marker. The first listed name in the nearest matching directory wins.
+[std/fs/mmap]
+open | Отображает обычный файл в память с настройками по умолчанию. После работы вызовите `close`. | Maps a regular file with default options. Call `close` when finished.
+openWith | Выбирает диапазон файла и режим доступа. Длина `-1` охватывает остаток после смещения. | Selects the mapped file range and access mode. Length `-1` covers the rest of the file after the offset.
+MappedFile.length | Показывает длину отображённого участка в байтах. Смещения операций отсчитываются от его начала. | Reports the mapped byte length. Operations use offsets relative to the start of this range.
+MappedFile.writable | Помогает проверить, разрешена ли запись в это отображение. | Checks whether this mapping was opened for writes.
+MappedFile.closed | Проверяет, закрывал ли уже кто-нибудь общее отображение. | Checks whether any handle has already closed the shared mapping.
+MappedFile.read | Копирует заданный диапазон отображения в самостоятельный массив байтов. | Copies a range of the mapping into an independent byte array.
+MappedFile.write | Копирует байты в доступное для записи отображение в пределах его фиксированной длины. | Copies bytes into a writable mapping within its fixed bounds.
+MappedFile.flush | Просит систему записать изменённые страницы на диск, оставляя отображение открытым. | Asks the system to write back dirty pages while keeping the mapping open.
+MappedFile.close | Сбрасывает изменения записываемого участка и освобождает отображение для всех его владельцев. | Flushes a writable range and releases the mapping for every handle.
+[std/fs/scope]
+nativeFilesystemAdapter | Упаковывает операции `std/fs` в адаптер для доступа через общий интерфейс. | Wraps `std/fs` operations in an adapter for use through the shared interface.
+filesystemScope | Соединяет корень с адаптером и проверяет относительные пути до вызова адаптера. Разрешение ссылок зависит от адаптера. | Pairs a root with an adapter and checks relative paths before dispatch. Link handling depends on the adapter.
+nativeFilesystemScope | Создаёт область доступа к реальной файловой системе с проверкой синтаксиса относительных путей. | Creates a scope over the host filesystem with lexical checks on relative paths.
+filesystemPathValid | Проверяет правила пути области, включая запрет абсолютного пути, сегментов `.` и `..`. | Tests the scope's path grammar, which excludes absolute paths and `.` or `..` components.
+ScopedFilesystem.root | Возвращает копию базового пути, к которому адаптер добавляет проверенные имена. | Returns a copy of the base path used to resolve validated names.
+ScopedFilesystem.readText | Загружает текст через адаптер по проверенному имени относительно корня. | Loads text through the adapter using a validated root-relative name.
+ScopedFilesystem.writeText | Передаёт адаптеру проверенный путь и текст длиной до 16 Ми единиц UTF-16. | Passes a validated path and up to 16 Mi UTF-16 units of text to the adapter.
+ScopedFilesystem.exists | Проверяет через адаптер наличие записи под заданным относительным именем. | Checks for an entry under a relative name through the adapter.
+ScopedFilesystem.list | Выводит содержимое подкаталога области через настроенный адаптер. | Lists a subdirectory of the scope using its configured adapter.
+ScopedFilesystem.remove | Удаляет запись по относительному пути. Системный адаптер возвращает `false` при её отсутствии. | Removes a relative entry. The native adapter returns `false` when it is absent.
+ScopedFilesystem.ensureDirectory | Передаёт проверенный путь каталога адаптеру для создания внутри области. | Passes a validated directory path to the adapter for creation inside the scope.
+[std/fs/temp]
+defaultDirectory | Узнаёт путь к системному каталогу временных файлов без создания записей. | Locates the system temporary directory without creating any entries.
+createFile | Создаёт пустой файл со случайным именем. Завершите работу явным `cleanup` или `adopt`. | Creates an empty file with a random name. Finish with an explicit `cleanup` or `adopt`.
+createDirectory | Создаёт отдельный временный каталог для набора файлов. Уборка выполняется по запросу. | Creates a dedicated temporary directory for a set of files. Cleanup is explicit.
+TempEntry.path | Возвращает исходный путь даже после удаления или передачи записи во владение вызывающему коду. | Returns the original path even after cleanup or adoption by the caller.
+TempEntry.isDirectory | Помогает выбрать обработку отдельного файла либо дерева временных данных. | Distinguishes a temporary directory tree from a single file.
+TempEntry.adopted | Проверяет, взял ли вызывающий код на себя дальнейшее хранение записи. | Checks whether the caller has taken responsibility for keeping the entry.
+TempEntry.cleaned | Показывает, отмечена ли запись как очищенная у всех копий дескриптора. | Checks the cleanup state shared by all copies of the handle.
+TempEntry.adopt | Сохраняет запись, возвращает её путь и отключает удаление через `cleanup` у всех копий. | Keeps the entry, returns its path and disables removal via `cleanup` across handle copies.
+TempEntry.cleanup | Удаляет временный файл или ограниченное дерево каталога без перехода по символическим ссылкам. | Removes a temporary file or a bounded directory tree without following symbolic links.
+[std/fs/walk]
+walk | Собирает отсортированные записи дерева в пределах заданных ограничений. В каталоги по ссылкам обход не заходит. | Collects sorted entries within traversal limits, skipping descent through symbolic links.
+[std/fs/walk std/glob]
+glob | Ищет по дереву с правилами включения и исключения. Образцы используют разделитель `/` на всех системах. | Searches a directory tree with include and exclude rules. Patterns use `/` on every system.
+[std/fs/watch]
+open | Снимает начальные метаданные для последующего опроса путей. Фонового потока у наблюдателя нет. | Captures initial metadata for polling a set of paths. The watcher has no background thread.
+Watcher.poll | Сравнивает метаданные в вызывающем потоке до тайм-аута. Изменения с прежним размером и временем могут пройти незамеченными. | Compares metadata on the caller's thread up to a timeout. Changes with identical size and timestamps can go undetected.
+Watcher.close | Завершает наблюдение. Закрытый наблюдатель больше не принимает вызовы `poll`. | Stops observation. A closed watcher rejects subsequent `poll` calls.
+Watcher.closed | Проверяет, можно ли продолжать цикл опроса этого наблюдателя. | Reports whether the watch handle has been closed, so a polling loop can stop.
+Watcher.paths | Возвращает корни, для которых наблюдатель собирает снимки метаданных. | Lists the roots included in the watcher's metadata snapshots.
+
+[std/glob]
+defaultLimits | Даёт исходный бюджет длины, числа сегментов и вариантов шаблона. | Supplies the initial limits on lengths, path segments and pattern alternatives.
+defaultOptions | Готовит настройки сопоставления путей для компиляции шаблона или обхода дерева. | Supplies matching options to customize before compiling a pattern or walking a tree.
+defaultIgnoreLimits | Задаёт начальные ограничения на файл правил исключения и его шаблоны. | Supplies the initial bounds on an ignore file and its patterns.
+compile | Разбирает шаблон один раз для повторных проверок. Отдельный сегмент `**` допускает любое число каталогов. | Parses a pattern once for repeated use. A standalone `**` segment can span zero or more directories.
+GlobPattern.text | Возвращает исходный шаблон для показа в диагностике сопоставления. | Retrieves the original pattern for matching diagnostics.
+GlobPattern.alternativeCount | Показывает число вариантов после раскрытия альтернатив в фигурных скобках. | Counts alternatives after brace expansion.
+GlobPattern.matches | Сопоставляет относительный путь с готовым шаблоном без обращения к диску. | Matches a relative path against the compiled pattern without accessing the disk.
+compileSet | Объединяет отбор и исключения для повторной проверки списка файлов. Исключения имеют приоритет. | Compiles includes and exclusions for repeated checks over a file list. Exclusions take priority.
+GlobSet.includeCount | Считает включающие шаблоны в наборе, независимо от числа найденных файлов. | Counts include patterns in the set independently of the number of matching files.
+GlobSet.excludeCount | Показывает число шаблонов, отбрасывающих пути из результата. | Counts patterns used to exclude paths from the result.
+GlobSet.matches | Проверяет один путь по всем правилам набора. Любое совпавшее исключение отменяет включение. | Tests one path against the set. Any matching exclusion overrides inclusion.
+parseIgnore | Читает построчные правила игнорирования с ограничениями и сохраняет порядок их применения. | Parses a bounded list of ignore rules, preserving the order in which they apply.
+IgnoreSet.ruleCount | Считает действующие правила после разбора файла исключений. | Counts effective rules after parsing an ignore file.
+IgnoreSet.isIgnored | Проверяет путь и родительские каталоги. Флаг каталога нужен для правил с завершающим `/`. | Checks the path and its ancestor directories. The directory flag matters for rules ending in `/`.
+[std/pathlib]
+Path.make | Проверяет строку по правилам путей текущей платформы и сохраняет исходное написание. | Validates a string using native path rules and preserves its original spelling.
+Path.makeFor | Задаёт стиль Windows или POSIX явно, например для обработки путей из чужого проекта. | Selects Windows or POSIX syntax explicitly, useful for paths from another platform.
+Path.of | Создаёт путь текущей платформы из заимствованной строки, оставляя её у вызывающего кода. | Builds a native path from a borrowed string while the caller retains the source.
+Path.text Path.asText | Возвращает сохранённое написание пути. Для устранения лишних сегментов сначала вызовите `normalize`. | Retrieves the stored spelling. Call `normalize` first to remove redundant components.
+Path.style | Показывает, по правилам какой платформы разбираются компоненты пути. | Identifies which platform's rules govern the path components.
+Path.isAbsolute | Проверяет абсолютность пути по сохранённому стилю без чтения диска. | Tests whether the path is absolute under its stored style without disk access.
+Path.equals == | Сравнивает стиль и точное написание двух путей. Ссылки и эквивалентные написания отдельно не разрешаются. | Compares both style and exact spelling. No link resolution or normalization takes place.
+Path.join | Присоединяет строку к пути по его правилам разделителей и возвращает новый путь. | Joins a string to the path using its separator rules and returns a new path.
+Path.joinPath | Объединяет два пути одного стиля. Смесь Windows и POSIX приводит к ошибке. | Joins paths of the same style, reporting an error for a mix of Windows and POSIX.
+ / | Сокращает вызов `join` или `joinPath` и сохраняет проверяемый результат `Result`. | Provides shorthand for `join` or `joinPath` and preserves their checked `Result`.
+Path.normalize | Упрощает путь лексически, без проверки наличия файла или раскрытия ссылок. | Simplifies the path lexically without checking existence or resolving links.
+Path.parent | Возвращает путь родителя либо `null`, если подняться выше нельзя. | Returns the parent path or `null` where there is no parent.
+Path.fileName | Извлекает последний компонент при его наличии, сохраняя расширение. | Extracts the final component when present, including its extension.
+Path.suffix | Извлекает последнее расширение вместе с точкой или возвращает `null`. | Extracts the final extension including its dot, or returns `null`.
+Path.withName | Заменяет имя последнего компонента. Разделители пути в новом имени запрещены. | Replaces the last component with a name that cannot contain path separators.
+Path.withSuffix | Меняет расширение на строку с ведущей точкой. Пустая строка убирает расширение. | Replaces the extension with a dot-prefixed string. An empty string removes the extension.
+Path.relativeTo | Вычисляет путь внутри заданного основания. При совпадении возвращает `.`, при выходе за пределы — ошибку. | Finds the path beneath a base. Equal paths give `.` and targets outside the base produce an error.
+Path.readText | Загружает файл по сохранённому пути и декодирует его как UTF-8. | Loads the file at the stored path and decodes it as UTF-8.
+Path.writeText | Записывает по этому пути строку UTF-8 через системную файловую библиотеку. | Writes UTF-8 text at this path through the host filesystem library.
+Path.readBytes | Читает весь файл по сохранённому имени в массив байтов. | Reads the entire file at this path into a byte array.
+Path.writeBytes | Заменяет содержимое файла по сохранённому пути переданными байтами. | Replaces the contents at this path with the supplied bytes.
+Path.exists | Проверяет существование записи файловой системы под сохранённым именем. | Checks for a filesystem entry with the stored name.
+Path.isFile | Проверяет, соответствует ли путь обычному файлу на диске. | Checks whether the path identifies a regular file on disk.
+Path.isDir | Проверяет тип записи перед работой с путём как с каталогом. | Checks whether this path is a directory before using it as one.
+Path.glob glob | Ищет в базовом каталоге по шаблону и сортирует найденные пути по их написанию. | Searches a base directory using a pattern and returns paths sorted by spelling.

@@ -19,6 +19,40 @@ const fields = ['', 'owns ', 'borrow ', 'borrow mut ', 'shared ', 'weak ', 'borr
 const json = path => JSON.parse(readFileSync(path, 'utf8'));
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 
+const modes = ['value', 'read', 'write', 'move'];
+
+function callable(crop, [owner, ownerTypes, types, args, result, borrows, asynchronous, unsafe, native]) {
+  return {
+    ...(owner ? { owner: crop(owner), ownerTypes: ownerTypes.map(crop) } : {}),
+    generics: types.map(crop),
+    params: args.map(([name, mode, type, initial]) => ({
+      name: crop(name), mode: modes[mode], type: crop(type),
+      ...(initial ? { default: crop(initial) } : {}),
+    })),
+    result: result ? crop(result) : 'void',
+    ...(borrows ? { borrows: crop(borrows) } : {}),
+    ...(asynchronous ? { async: true } : {}),
+    ...(unsafe ? { unsafe: true } : {}),
+    ...(native ? { native: true } : {}),
+  };
+}
+
+// Only a contiguous block of /// comments belongs to the declaration.
+// Read just those lines, not the entire prefix of a potentially large module.
+function comment(bytes, start) {
+  const lines = [];
+  let end = bytes.lastIndexOf(10, start - 1);
+  if (!start || end < 0 || bytes.subarray(end + 1, start).toString().trim()) return '';
+  while (end > 0) {
+    const prev = bytes.lastIndexOf(10, end - 1);
+    const line = bytes.subarray(prev + 1, end).toString().trim();
+    if (!line.startsWith('///') || line.startsWith('////')) break;
+    lines.unshift(line.slice(3).replace(/^ /, ''));
+    end = prev;
+  }
+  return lines.join('\n');
+}
+
 function declarationsText(bytes, [kind, nameRange, exported, mask, start, end, line, detail]) {
   const crop = ([a, b]) => bytes.subarray(a, b).toString('utf8');
   if (kind === 'import') {
@@ -26,7 +60,8 @@ function declarationsText(bytes, [kind, nameRange, exported, mask, start, end, l
     return { kind, from, exported, mask, bindings: bindings.map(([original, alias]) => [crop(original), crop(alias)]) };
   }
   const member = crop(nameRange);
-  const owner = kind === 'method' && detail ? crop(detail) : '';
+  const call = ['function', 'method'].includes(kind) ? callable(crop, detail) : undefined;
+  const owner = call?.owner;
   const name = owner ? owner + '.' + member : member;
   let signature = crop([start, end]).trim();
   const members = new Map();
@@ -50,18 +85,21 @@ function declarationsText(bytes, [kind, nameRange, exported, mask, start, end, l
       if (constant) declaration += ' = ' + crop(constant);
       members.set(key, { kind: 'variant', signature: declaration });
     }
+  } else if (kind === 'interface') {
+    const [ownerTypes, methods] = detail;
+    for (const [methodName, methodLine, types, args, result] of methods) {
+      const method = crop(methodName);
+      members.set(method, {
+        kind: 'method', name: name + '.' + method, exported, mask, line: methodLine,
+        signature: crop([methodName[0], result[1]]), doc: comment(bytes, methodName[0]),
+        call: { ...callable(crop, [nameRange, ownerTypes, types, args, result]), contract: true },
+      });
+    }
   } else if (kind === 'macro') {
     const body = signature.search(/=>|\{(?=\s*(?:\(|\n))/);
     if (body >= 0) signature = signature.slice(0, body).trimEnd();
   }
-  // Triple-slash comments are part of the API. Ordinary implementation comments stay in source.
-  const leading = bytes.subarray(0, start).toString('utf8').split('\n');
-  if (/^\s*$/.test(leading.at(-1))) leading.pop();
-  const docs = [];
-  while (leading.at(-1)?.trimStart().startsWith('///') && !leading.at(-1)?.trimStart().startsWith('////')) {
-    docs.unshift(leading.pop().trim().slice(3).replace(/^ /, ''));
-  }
-  return { kind, name, exported, mask, line, signature, doc: docs.join('\n'), members };
+  return { kind, name, exported, mask, line, signature, doc: comment(bytes, start), members, call };
 }
 
 function exportMask(osMask) {
@@ -173,8 +211,11 @@ function runExtractor(extractor, filenames, temp) {
         imports.push(descriptor);
         continue;
       }
-      if (!symbols.has(descriptor.name)) symbols.set(descriptor.name, []);
-      symbols.get(descriptor.name).push(descriptor);
+      const items = descriptor.kind === 'interface' ? [descriptor, ...descriptor.members.values()] : [descriptor];
+      for (const item of items) {
+        if (!symbols.has(item.name)) symbols.set(item.name, []);
+        symbols.get(item.name).push(item);
+      }
     }
     return [file, { symbols, imports }];
   }));
@@ -196,6 +237,7 @@ function resolveSymbol(name, moduleName, modules, parsed, seen = new Set()) {
       kind: alias ? 'method' : item.kind, mask: item.mask,
       signature: alias ? item.signature.replace(alias, 'Array.' + name) : item.signature,
       doc: item.doc, source, line: item.line, definingModule: moduleName,
+      call: alias ? { ...item.call, arrayMethod: true } : item.call,
     }));
     if (resolved.length) return resolved;
     const dot = name.indexOf('.');
@@ -203,7 +245,7 @@ function resolveSymbol(name, moduleName, modules, parsed, seen = new Set()) {
       const owner = name.slice(0, dot);
       const member = name.slice(dot + 1);
       for (const item of ast.symbols.get(owner) ?? []) {
-        const nested = item.members.get(member);
+        const nested = item.members?.get(member);
         if (nested) resolved.push({
           ...nested, mask: item.mask, source, line: item.line, doc: '', definingModule: moduleName,
         });
@@ -258,11 +300,15 @@ function normalize(variants, allowed) {
 
 function apiItem(name, preview, development) {
   const byDeclaration = new Map();
-  for (const [versions, values] of [[1, preview], [2, development]]) {
+  for (const [versions, values] of [[2, development], [1, preview]]) {
     for (const value of values) {
       const signature = JSON.stringify([value.kind, value.signature, value.doc, value.mask, value.definingModule, value.importName]);
       const previous = byDeclaration.get(signature);
-      if (previous) previous.versions |= versions;
+      if (previous) {
+        previous.versions |= versions;
+        previous.previewSource = value.source;
+        previous.previewLine = value.line;
+      }
       else byDeclaration.set(signature, { ...value, versions });
     }
   }
@@ -279,12 +325,13 @@ function standardItem(name, preview, current) {
       item.importName === value.importName
     );
     if (!published) return { ...value, versions: 2 };
-    return { ...value, source: published.source, line: published.line, versions: 3 };
+    return { ...value, versions: 3, previewSource: published.source, previewLine: published.line };
   });
   return { name, variants };
 }
 
-function publicExports(module, imports, parsed) {
+function publicExports(moduleName, modules, imports, parsed) {
+  const module = modules.paths.get(moduleName);
   const result = new Map(imports ?? []);
   if (!module?.publicPackage) return result;
   const ast = parsed.get(module.file);
@@ -296,15 +343,28 @@ function publicExports(module, imports, parsed) {
     for (const item of ast.imports) {
       if (item.exported) for (const [, alias] of item.bindings) result.set(alias, module.mask & item.mask);
     }
-  } else {
-    // Public associated methods are available through the exported owner and
-    // are not always enumerated as free imports in the compact catalog.
-    for (const [symbol, declarations] of ast.symbols) {
-      const [owner, member] = symbol.split('.');
-      if (!member || !result.has(owner) || result.has(symbol)) continue;
-      const mask = declarations.reduce((bits, item) =>
-        bits | (item.exported && item.kind === 'method' ? item.mask : 0), 0);
-      if (mask) result.set(symbol, mask & result.get(owner));
+  }
+  // A re-export of a type also exposes its public methods. Follow the same
+  // import chain as the symbol resolver, preserving aliases and target masks.
+  const attach = (symbols, base, as, allowed) => {
+    for (const [symbol, declarations] of symbols) {
+      if (!symbol.startsWith(base + '.')) continue;
+      const path = as + symbol.slice(base.length);
+      if (imports?.has(path)) continue; // the manifest can be more restrictive
+      const bits = declarations.reduce((mask, item) =>
+        mask | (item.exported && item.kind === 'method' ? item.mask : 0), 0) & allowed;
+      if (bits) result.set(path, (result.get(path) ?? 0) | bits);
+    }
+  };
+  for (const [owner, allowed] of [...result]) {
+    if (owner.includes('.')) continue;
+    const variants = resolveSymbol(owner, moduleName, modules, parsed);
+    for (const type of variants) {
+      if (!['struct', 'entity', 'enum', 'interface', 'type'].includes(type.kind)) continue;
+      const origin = modules.paths.get(type.definingModule);
+      const symbols = parsed.get(origin?.file)?.symbols;
+      if (symbols) attach(symbols, type.importName ?? owner, owner, allowed & type.mask);
+      if (origin !== module) attach(ast.symbols, owner, owner, allowed & type.mask);
     }
   }
   return result;
@@ -328,7 +388,10 @@ export function generateCatalog({ preview, source, previewNative, extractor, tem
     if ((release?.kind ?? development?.kind) === 'native' && !release?.publicPackage && !development?.publicPackage) continue;
     if (release?.file !== development?.file || release?.mask !== development?.mask
       || released.has(name) !== checked.has(name)) changedModules.push(name);
-    const versions = [publicExports(release, released.get(name), parsed), publicExports(development, checked.get(name), parsed)];
+    const versions = [
+      publicExports(name, maps[0], released.get(name), parsed),
+      publicExports(name, maps[1], checked.get(name), parsed),
+    ];
     const api = [];
     const names = standard ? versions[1].keys() : new Set(versions.flatMap(catalog => [...catalog.keys()]));
     for (const exported of names) {
@@ -351,6 +414,24 @@ export function generateCatalog({ preview, source, previewNative, extractor, tem
     entries.push({ path: name, kind: release?.kind ?? development?.kind ?? 'standard', api });
   }
   entries.sort((a, b) => a.path.localeCompare(b.path, 'en'));
+  // Preserve the meaning of type names at their declaration site. A local
+  // alias can identify a different type than an identically named SDK export.
+  const publicTypes = new Map(entries.map(row => [row.path, new Set(
+    row.api.filter(item => item.variants.some(v =>
+      ['struct', 'entity', 'enum', 'interface', 'type'].includes(v.kind)
+    )).map(item => item.name)
+  )]));
+  for (const entry of entries) {
+    const sourceEntry = maps[1].paths.get(entry.path);
+    const ast = parsed.get(sourceEntry?.file);
+    const refs = [];
+    for (const { from, bindings, mask } of ast?.imports ?? []) {
+      for (const [original, local] of bindings) {
+        if (publicTypes.get(from)?.has(original)) refs.push([local, from, original, mask]);
+      }
+    }
+    if (refs.length) entry.typeImports = refs;
+  }
   const payload = { version, revision, targets, modules: entries };
   mkdirSync(dirname(output), { recursive: true });
   writeFileSync(output, gzipSync(JSON.stringify(payload)));

@@ -1,0 +1,23 @@
+import {
+    expectProperty,
+    intGen,
+    property,
+    PropertyConfig
+} from "std/testing/property";
+import { toString } from "std/text";
+import { PlainDate } from "std/time";
+
+fn roundTrip(days: &int): bool {
+    return match PlainDate.fromEpochDays(i64(days)) {
+        Ok(date) => date.toEpochDays() == i64(days),
+        Err(_) => false
+    };
+}
+
+test "epoch days survive a calendar round trip" {
+    const config = new PropertyConfig { seed: u64(47), iterations: 128 };
+    const days = intGen(-50000, 50000)?;
+    const check = property<int>(roundTrip, value => toString(value));
+
+    expectProperty(config, days, check);
+}

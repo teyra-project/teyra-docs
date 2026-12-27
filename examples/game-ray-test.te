@@ -1,0 +1,19 @@
+import { MathError, Ray2, Rect2, Vec2 } from "std/game/math";
+import { expect } from "std/testing";
+
+fn checked<T>(result: Result<T, MathError>): T => match result {
+    Ok(value) => value,
+    Err(error) => panic(error.message)
+};
+
+test "the ray parameter depends on direction length" {
+    const origin = Vec2.make(2.0, 3.0);
+    const ray = checked(Ray2.make(origin, Vec2.make(2.0, 0.0)));
+    const target = Rect2.make(10.0, 1.0, 4.0, 4.0);
+    const result = checked(ray.intersectsRect2(&target));
+
+    expect(result.hit).toBe(true);
+    expect(result.t).toBe(4.0);
+    expect(result.point.x).toBe(10.0);
+    expect(target.contains(&result.point)).toBe(true);
+}

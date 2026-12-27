@@ -1,0 +1,42 @@
+import {
+    ContactsBackend, ContactRecord, DataDomain, DataPermission,
+    contactsSession, dataReadAllowed, dataWriteAllowed
+} from "std/system/contacts";
+import { expect } from "std/testing";
+
+test "limited access depends on the data domain" {
+    const access = DataPermission.Limited;
+    expect(dataReadAllowed(DataDomain.Contacts, access)).toBeTrue();
+    expect(dataWriteAllowed(DataDomain.Contacts, access)).toBeFalse();
+    expect(dataReadAllowed(DataDomain.Calendar, access)).toBeFalse();
+    expect(dataWriteAllowed(DataDomain.Calendar, access)).toBeTrue();
+
+    const backend = new ContactsBackend {
+        list: limit => Ok([new ContactRecord {
+            id: "c1",
+            givenName: "Mira",
+            familyName: "",
+            organization: "",
+            emails: [],
+            phones: [],
+            revision: u64(1)
+        }]),
+        save: record => Ok(record),
+        remove: id => Ok(true)
+    };
+    let contacts = contactsSession(access);
+    const page = match contacts.list(&backend, 20) {
+        Ok(records) => records,
+        Err(error) => { panic(error.message); }
+    };
+    expect(page[0].givenName).toBe("Mira");
+    match contacts.list(&backend, 101) {
+        Ok(_) => { panic("page too large"); },
+        Err(_) => {}
+    }
+    match contacts.remove(&backend, "c1") {
+        Ok(_) => { panic("read-only access"); },
+        Err(_) => {}
+    }
+    contacts.close();
+}

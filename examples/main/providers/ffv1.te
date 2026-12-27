@@ -1,0 +1,19 @@
+import { FfmpegFrameSequence } from "std/media/ffmpeg";
+import {
+    encodeFramesToNut,
+    FfmpegEncodeResult,
+    ffmpegEncodeMuxBoundary,
+    ffmpegInterruptFlag
+} from "std/media/ffmpeg/encode";
+
+export fn saveClip(frames: &FfmpegFrameSequence, path: &string): Result<FfmpegEncodeResult, string> {
+    const bridge = ffmpegEncodeMuxBoundary();
+    if !bridge.symbolsPresent || !bridge.fieldsPresent {
+        return Err(bridge.reason);
+    }
+
+    let flag = ffmpegInterruptFlag()?;
+    const result = encodeFramesToNut(frames, path, 8388608, &flag);
+    flag.close()?;
+    return result;
+}

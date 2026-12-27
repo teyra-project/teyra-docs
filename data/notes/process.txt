@@ -1,0 +1,51 @@
+
+[std/process]
+args | Возвращает аргументы, переданные программе после имени исполняемого файла. В модуле разработки они могут быть недоступны. | Reads arguments following the executable name. Dev modules may lack the original process arguments.
+run | Запускает программу с массивом аргументов, дожидается завершения и возвращает код выхода. | Runs a program with an argument array, waits for it and returns the exit status.
+output | Собирает код выхода, stdout, stderr и признак тайм-аута. Каждый поток ограничен 64 МиБ. | Collects exit status, stdout, stderr and a timeout flag with a 64 MiB cap per stream.
+outputLimited | Запускает программу с заданным каталогом, тайм-аутом и отдельным пределом байтов для каждого выходного потока. | Runs a command with a working directory, timeout and byte limit for each output stream.
+outputLimitedAsync | Асинхронно собирает ограниченный вывод процесса. После ожидания проверьте `timedOut` и `status`. | Captures bounded process output asynchronously. Check `timedOut` and `status` after awaiting it.
+start | Открывает интерактивный дочерний процесс с унаследованным окружением. Завершите цикл работы через `stop`. | Starts an interactive child with the inherited environment. Finish its lifetime with `stop`.
+startWithEnvironment | Запускает процесс в собственной группе с явно переданным списком переменных окружения. | Starts a child in its own group with an explicit environment list.
+startWithOptions | Позволяет независимо выбрать подмену окружения и выделение собственной группы процессов. | Controls environment replacement and creation of a dedicated process group independently.
+poll | Получает доступные байты двух потоков, признаки EOF и состояние выхода. После выхода могут оставаться непрочитанные данные. | Retrieves available bytes from both streams, EOF flags and exit state. Output can remain unread after exit.
+write | Пишет в stdin начиная с первого неотправленного байта. Используйте число записанных байтов для следующего смещения. | Writes to stdin starting at the first unsent byte. Advance the next offset by the returned byte count.
+closeInput | Закрывает stdin, чтобы процесс увидел конец ввода. Выходные потоки остаются доступными. | Closes stdin to deliver end of input while leaving the output streams available.
+tryWait | Проверяет завершение без ожидания. `null` означает, что код выхода пока недоступен. | Checks for exit without waiting. `null` means no exit status is available yet.
+childProcessId | Возвращает PID для сопоставления с системными метриками. Управляйте процессом через дескриптор `Child`. | Reports the PID for correlating system metrics. Keep the child handle for process control.
+residentBytes | Запрашивает резидентную память дочернего процесса в байтах, когда измерение доступно. | Queries the child's resident memory in bytes where a measurement is available.
+terminate | Посылает запрос завершения прямому потомку без ожидания. Завершите освобождение ресурсов вызовом `stop`. | Signals the direct child without waiting. Finish resource cleanup with `stop`.
+terminateGroup | Запрашивает завершение группы, которую создали вместе с дочерним процессом. | Requests termination of the group created with the child.
+stop | Останавливает прямого потомка, дожидается его и закрывает общие ресурсы работы с ним. | Stops and reaps the direct child and releases its shared process resources.
+stopGroup | Останавливает собственную группу и освобождает ресурсы прямого дочернего процесса. | Stops the owned group and releases the direct child's resources.
+stopAsync | Запускает завершение процесса или его группы и возвращает будущий результат освобождения ресурсов. | Initiates child or group shutdown and returns a future for cleanup.
+[std/process/capture]
+captureOutput | Собирает stdout и stderr раздельно в асинхронной задаче с настройками окружения, времени и размера. | Collects separate stdout and stderr in an async task with environment, timeout and size options.
+[std/process/windows]
+windowsChildProcessIdentity | Читает данные запущенного процесса Windows для проверки личности сервера именованного канала. | Reads the running Windows child's identity for verifying a named pipe server.
+runWindows | Запускает команду на Windows и ждёт её код завершения без сбора вывода в память. | Runs a Windows command and waits for its exit code without capturing output in memory.
+captureWindows | Собирает вывод программы Windows с ограничениями времени и размера. | Captures a Windows command's output with time and size limits.
+captureWindowsAsync | Асинхронно собирает ограниченный вывод через каналы Windows для использования в цикле задач. | Captures bounded output through Windows pipes asynchronously for the task loop.
+pendingWindowsPipeOperations | Считает незавершённые операции с каналами для диагностики задержки остановки процессов. | Counts outstanding pipe operations to diagnose delayed process shutdown.
+startWindowsChild | Запускает интерактивную программу Windows с перенаправленными потоками в указанном каталоге. | Starts an interactive Windows child with redirected streams in the specified directory.
+startWindowsChildWithOptions | Настраивает собственную группу процесса Windows и явный либо унаследованный блок окружения. | Configures Windows child grouping and an explicit or inherited environment block.
+pollWindowsChild | Собирает очередную порцию вывода Windows и сведения о закрытии потоков и выходе процесса. | Collects the next Windows output chunk together with stream closure and exit state.
+writeWindowsChild | Передаёт следующую часть массива в стандартный ввод Windows начиная со смещения `at`. | Sends the next bytes to the Windows child's stdin starting at offset `at`.
+closeWindowsChildInput | Закрывает входной канал дочернего процесса Windows, оставляя каналы чтения вывода. | Closes the Windows child's input pipe while retaining the pipes for output.
+tryWaitWindowsChild | Проверяет код выхода процесса Windows без блокирующего ожидания. | Checks for a Windows child exit code without a blocking wait.
+terminateWindowsChild | Запрашивает завершение одного процесса по сохранённому дескриптору Windows. | Requests termination of a single child through its retained Windows handle.
+terminateWindowsChildGroup | Запрашивает завершение процессов в созданной для потомка группе Windows. | Requests termination of processes in the group created for the Windows child.
+stopWindowsChild | Синхронно останавливает прямого потомка Windows и закрывает связанные дескрипторы. | Stops the direct Windows child synchronously and closes associated handles.
+stopWindowsChildGroup | Завершает группу Windows с очисткой ресурсов и сообщает ошибку через `Result`. | Shuts down the Windows group, cleans up resources and reports errors via `Result`.
+stopWindowsChildAsync | Возвращает ожидаемый результат остановки процесса или группы без синхронного ожидания освобождения дескрипторов. | Returns a future for stopping a child or group and retiring Windows handles asynchronously.
+windowsChildProcessId | Читает PID дочернего процесса Windows для вывода в журнал и сопоставления с диагностикой ОС. | Reads the Windows child PID for logging and correlation with OS diagnostics.
+[std/log]
+requestLogger | Настраивает запись HTTP-запросов через существующий журнал с правилами выборки и полей. | Configures HTTP request logging over an existing logger with sampling and field options.
+RequestLogger.logger | Возвращает используемый журнал, чтобы писать сопутствующие прикладные сообщения в тот же приёмник. | Retrieves the underlying logger for sending application messages to the same sink.
+RequestLogger.stats | Показывает число событий, записей, решений выборки и ошибок журнала запросов. | Reports observed events, written records, sampling counts and request logging failures.
+RequestLogger.logEvent | Записывает подготовленное событие с учётом уровня и выборки. Если запись пропущена, возвращает `null`. | Emits a prepared event subject to level and sampling, returning `null` when skipped.
+RequestLogger.observer | Создаёт наблюдателя, который получает завершённый результат маршрута и передаёт его в журнал. | Builds an observer that passes completed route outcomes to the request log.
+RequestLogger.install | Устанавливает наблюдателя журнала на маршрутизатор через `setObserver`. | Attaches the request log observer to a router through `setObserver`.
+RequestLogger.middleware | Выводит начальную строку запроса на уровне Debug до обработчика. Для статуса ответа подключите наблюдателя. | Logs an initial Debug line before the handler. Attach an observer to capture the response status.
+RequestLogEvent.fromObservation | Преобразует наблюдение маршрутизатора в событие для журнала запросов. | Converts a router observation into a request logging event.
+RequestLogEvent.withTrace | Добавляет контекст трассировки к событию, чтобы связать запись с обработкой запроса. | Attaches trace context to correlate a log event with request processing.

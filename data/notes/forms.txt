@@ -1,0 +1,163 @@
+
+[std/forms/internal/field]
+field createField | Создаёт поле с начальным значением и собственными состояниями фокуса, изменений и проверки в каждой реактивной области. | Creates a field with an initial value and independent focus, change and validation state per reactive scope.
+fieldType | Готовит неизменяемую фабрику полей с общими настройками. Подходит для повторного использования правил ввода. | Defines an immutable field factory with reusable input rules.
+FieldType.extend | Создаёт производную фабрику с изменёнными настройками, сохраняя исходную для других полей. | Derives a factory with modified options while preserving the original for other fields.
+FieldType.validate | Добавляет синхронное правило. Верните список сообщений или пустой массив для корректного значения. | Adds a synchronous rule. Return a list of messages or an empty array for valid input.
+FieldType.validateAsync | Добавляет асинхронную проверку, например доступности имени. Потребитель может наблюдать за состоянием ожидания поля. | Adds an asynchronous check such as username availability. Consumers can observe the field’s pending state.
+FieldType.normalize | Добавляет преобразование ввода после уже заданного нормализатора, например обрезку пробелов. | Chains an input conversion after the existing normalizer, useful for trimming whitespace.
+FieldType.create | Создаёт отдельное поле по правилам фабрики. У каждого поля собственные снимок и проверка. | Builds a fresh field using the factory’s rules. Each field has an independent snapshot and validation.
+control | Представляет типизированное поле через общий интерфейс, чтобы объединять разные типы полей в одной операции. | Exposes a typed field through the common control interface for operations on mixed field types.
+Field.get_value | Читает текущее значение через `field.value` с отслеживанием прочитанного пути. | Reads the current `field.value` while tracking the accessed path.
+Field.set_value | Записывает `field.value` через обычную нормализацию и проверку поля. Соседние присваивания объединяются. | Writes `field.value` through the normal field update and validation path. Adjacent assignments are batched.
+Field.get_snapshot | Возвращает сигнал сохранённого значения, с которым сравниваются правки и к которому возвращает сброс. | Exposes the saved baseline as a signal for change detection and reset.
+Field.get_innerErrors | Даёт сигнал сообщений локальной проверки поля. | Exposes local field validation messages as a signal.
+Field.get_outerErrors | Даёт сигнал ошибок, полученных извне, например из ответа сервера при отправке. | Exposes errors supplied externally, such as a server response during submission.
+Field.get_errors | Даёт общий сигнал локальных и внешних сообщений для вывода под полем. | Combines local and external messages into one signal for inline feedback.
+Field.get_isValid | Возвращает сигнал корректности поля для управления доступностью действий. | Exposes field validity as a signal for enabling or disabling actions.
+Field.get_isChanged | Возвращает сигнал различия между вводом и сохранённым снимком. | Exposes whether the input differs from its saved baseline as a signal.
+Field.get_isTouched | Даёт сигнал взаимодействия с полем, чтобы показывать подсказки после первого касания или потери фокуса. | Exposes interaction state for delaying feedback until the field is touched or blurred.
+Field.get_isFocused | Позволяет подписаться на получение и потерю фокуса полем. | Exposes focus state so a view can follow focus and blur.
+Field.get_isValidationPending | Даёт сигнал незавершённой проверки, например для индикатора ожидания рядом с полем. | Exposes pending validation as a signal, useful for a per-field progress indicator.
+Field.focus | Отмечает получение фокуса. При включённом `validateOnFocus` запускает проверку на переходе в фокус. | Records focus and starts validation on the transition into focus if `validateOnFocus` is enabled.
+Field.blur | Снимает фокус и вызывает `touch`, включая настроенную проверку при уходе с поля. | Clears focus and calls `touch`, including any configured blur validation.
+Field.touch | Помечает поле посещённым и учитывает настройку `validateOnBlur`. | Marks the field as touched and honors the `validateOnBlur` option.
+Field.fill | Нормализует новое значение, отменяет предыдущую проверку и очищает локальные ошибки. При `validateOnChange` запускает новую проверку. | Normalizes input, cancels prior validation and clears local errors. Starts a fresh check when `validateOnChange` is enabled.
+Field.applyValue | Сравнивает значение по правилу поля и вызывает `fill` только при изменении. Так групповая запись сохраняет состояние неизменённых полей. | Compares values using the field’s equality rule and calls `fill` only on change, preserving unaffected fields during group writes.
+Field.reset Field.tryReset | Восстанавливает снимок, очищает сообщения и флаги фокуса и посещения. Ожидающая проверка отменяется. | Restores the snapshot, clears errors, focus and touch state, and cancels pending validation.
+Field.onReset | Подписывает редактор на сброс, даже если значение осталось прежним. Результат содержит функцию отписки. | Notifies an editor of resets even when the underlying value is unchanged. Returns an unsubscribe handle on success.
+Field.setErrors | Задаёт внешние ошибки строкой или списком. Для обработки сбоя записи используйте `applyErrors`. | Sets external errors from one string or a list. Use `applyErrors` for explicit write error handling.
+Field.applyErrors | Принимает строку или список внешних сообщений и возвращает результат записи. | Accepts a string or list of external messages and returns the write result.
+Field.setInnerErrors | Заменяет сообщения внутренней проверки, сохраняя внешние ошибки. | Replaces local validation messages while preserving external errors.
+Field.setOuterErrors | Устанавливает список внешних ошибок отдельно от сообщений локального валидатора. | Sets the external error list independently of local validation messages.
+Field.local | Получает ресурс, принадлежащий полю в текущей области. Подходит для повторного использования редактора при отрисовке. | Retrieves a resource local to the field and active scope, useful for reusing an editor across renders.
+Field.weak | Возвращает функцию получения поля по слабой ссылке. После удаления поля она вернёт `null`. | Returns a weak lookup function that yields `null` after the field is released.
+
+[std/forms/internal/*]
+*.valid | Читает текущий признак корректности {owner}. Для запуска проверки вызовите `validate`. | Reads the current validity of {owner}. Call `validate` to run a new check.
+*.changed | Проверяет, отличается ли текущее состояние {owner} от сохранённого снимка. | Checks whether {owner} differs from its saved baseline.
+*.pending | Проверяет, осталась ли у {owner} незавершённая работа проверки. | Reports outstanding validation work for {owner}.
+*.validate | Запускает проверку {owner}. Результат `false` означает, что данные не прошли правила. Ошибка выполнения передаётся отдельно. | Validates {owner}. A `false` result indicates invalid data. Execution failures are reported separately.
+*.clearInnerErrors | Очищает локальные сообщения {owner}, сохраняя внешние ошибки. | Clears local validation messages on {owner} while preserving external errors.
+*.clearOuterErrors | Снимает внешние ошибки {owner}, оставляя сообщения локальных проверок. | Removes external errors on {owner} while keeping local validation messages.
+*.forceUpdateSnapshot | Делает текущие данные {owner} новой точкой сравнения и сброса, например после успешного сохранения. | Makes the current {owner} data the new baseline for change detection and reset, useful after saving.
+*.cancelValidation | Отменяет ожидающую проверку {owner}, например перед удалением поля из формы. | Cancels pending validation for {owner}, useful before removing a field.
+*.bind | Связывает {owner} с редактором через текущее значение и обработчик `onChange`. | Connects {owner} to an editor through its current value and an `onChange` handler.
+*.messages | Собирает текущие сообщения {owner} в плоский список для общей сводки ошибок. | Collects {owner} messages into a flat list for an error summary.
+
+[std/forms]
+group | Объединяет поля и начальные значения в одну группу. Подходит для секции адреса внутри общей формы с одной отправкой. | Combines fields and initial values into a group, useful for an address section inside a form with one submit action.
+defineField | Описывает составное поле через дочерние поля, проекцию значения и обратную запись. Например, день, месяц и год могут образовать дату. | Defines a composite field through child controls, a value projection and a reverse assignment. Day, month and year can represent a single date.
+form | Строит форму по записи значений и готовых полей. Доступ к контролам идёт через `fields`, к данным для отправки — через `values`. | Builds a form from a record of values and field definitions. Access controls through `fields` and submission data through `values`.
+formControl | Передаёт форму через протокол `FormControl`, например для включения в шаг мастера. | Adapts a form to the `FormControl` protocol for use as a wizard step.
+FieldGroup.bind | Подключает составное поле к редактору через значение группы и функцию обратной записи. | Binds a composite field to an editor through its projected value and a write-back function.
+FieldGroup.messages | Собирает сообщения группы для вывода общей ошибки секции. | Collects group messages for a section-level error summary.
+*.get_fields | Даёт типизированную запись дочерних полей {owner} для доступа к фокусу, ошибкам и привязкам редакторов. | Exposes the typed child controls of {owner} for focus, error state and editor bindings.
+FieldGroup.get_value | Вычисляет составное значение из текущих дочерних полей. Чтение отслеживает выбранный путь. | Computes the aggregate value from current child fields and tracks the selected path.
+FieldGroup.set_value | Распределяет присвоенное значение по полям группы через правило обратной записи. | Distributes an assignment across group fields using its reverse projection.
+FieldGroup.applyValue | Применяет значение к выбранному пути группы и передаёт ошибку записи вызывающему коду. | Applies a value to the selected group path and propagates assignment failures.
+FieldGroup.applyErrors | Устанавливает общее сообщение группы или передаёт именованные сообщения дочерним полям. | Sets a group-wide message or forwards named errors to individual child fields.
+FieldGroup.cancelValidation | Останавливает текущие проверки дочерних контролов группы. | Cancels checks running on the group’s child controls.
+RecordForm.get_values | Собирает типизированные данные из полей. Через `form.values` можно прочитать всю запись или отдельное поле. | Collects typed form data. Read the whole record or a single field through `form.values`.
+RecordForm.set_values | Присваивает все данные или обновляет поле через `form.values.name`. При полной записи учитываются значения по умолчанию типа. | Replaces the record or updates a path through `form.values.name`. Whole-record assignments respect type defaults.
+*.valid | Читает сводный признак корректности {owner} без запуска новой проверки. | Reads the current aggregate validity of {owner} without starting validation.
+*.changed | Проверяет, есть ли в {owner} изменения относительно сохранённых снимков. | Checks for changes to {owner} since the saved baselines.
+*.pending | Показывает, продолжается ли работа {owner}, чтобы интерфейс мог обозначить ожидание. | Reports work in progress for {owner} so the interface can indicate a pending operation.
+*.clearInnerErrors | Очищает сообщения локальной проверки полей {owner}. | Clears local validation errors on the fields in {owner}.
+*.clearOuterErrors | Удаляет внешние сообщения из {owner}, оставляя результаты локальных проверок. | Removes externally supplied errors from {owner} while keeping local validation results.
+*.forceUpdateSnapshot | Сохраняет текущие данные {owner} как исходное состояние для сброса и сравнения. | Saves the current {owner} data as the baseline for reset and change detection.
+*.validate | Проверяет поля {owner} и возвращает будущее с итоговым признаком корректности. | Checks the fields of {owner} and returns a future of the aggregate validity.
+*.reset | Возвращает все или выбранные поля {owner} к сохранённым снимкам. Для явной обработки сбоев доступен `tryReset`. | Restores all or selected fields in {owner} to their saved baselines. Use `tryReset` for explicit failure handling.
+
+[std/forms std/forms/internal/submission]
+*.get_errors | Даёт текущие ошибки {owner} с доступом по типизированным именам полей. | Exposes the current errors of {owner} indexed by typed field names.
+*.get_firstError | Находит первое сообщение {owner} для краткой подсказки. При отсутствии ошибок возвращает `null`. | Finds the first message in {owner} for a short hint, returning `null` if there are no errors.
+*.fill | Заполняет {owner} полным значением через настроенные поля или адаптер. Возвращает результат записи. | Fills {owner} from a complete value through its configured fields or adapter and reports the write result.
+*.trySetValues | Пишет только переданные поля {owner} и возвращает результат. Ошибка одной записи откатывает изменения этой группы. | Applies only the supplied fields of {owner}. A failed write rolls back the group and returns an error.
+*.setValues | Обновляет перечисленные поля {owner}, сохраняя остальные значения. Для явной обработки ошибки используйте `trySetValues`. | Updates the named fields of {owner} and keeps the remaining values. Use `trySetValues` for explicit errors.
+*.trySetErrors | Заменяет внешние ошибки {owner} и возвращает результат, сохраняя сообщения внутренней проверки. | Replaces external errors on {owner} and reports failures, preserving local validation messages.
+*.setErrors | Назначает новый набор внешних ошибок {owner} по именам полей, например после ответа сервера. | Replaces the external errors on {owner} by field name, useful after a server response.
+*.clearErrors | Снимает внешние ошибки {owner} перед новой отправкой или редактированием. | Clears external errors from {owner} before another edit or submission.
+*.submit | Запускает проверку и отправку {owner}. Возвращает будущее с типизированным значением формы или ошибкой операции. | Starts validation and submission of {owner}, returning a future of the typed form data or operation failure.
+*.tryReset | Восстанавливает снимки {owner} и позволяет обработать ошибки сброса вложенных полей. | Restores saved baselines in {owner} and propagates errors from resetting child fields.
+
+[std/forms/internal/collections]
+arrayField createArrayField | Создаёт упорядоченное поле-массив. У каждого элемента есть собственное поле и состояние взаимодействия. | Creates an ordered array control. Each element has its own field and interaction state.
+arrayFieldBy | Принимает фабрику элементов для списка составных или пользовательских полей. | Builds a list using a custom factory for composite or user-defined controls.
+arrayControl | Представляет массив полей как общий контрол для проверки и сброса вместе с другими полями. | Adapts a list to the common control interface for validation and reset alongside other controls.
+shapeField | Создаёт набор однотипных полей с динамическими строковыми ключами, например для произвольных атрибутов. | Creates a set of homogeneous fields with dynamic string keys, useful for user-defined attributes.
+FieldList.get_values | Возвращает сигнал значений всех строк списка в текущем порядке. | Exposes the ordered list of row values as a signal.
+FieldList.get_value | Читает массив данных списка с отслеживанием зависимостей. Для доступа к самим полям используйте `items`. | Reads the list’s data array with dependency tracking. Use `items` for the actual controls.
+FieldList.set_value | Применяет присваивание к данным списка, синхронизируя состав полей. | Applies a list value assignment, synchronizing the child controls.
+FieldList.get_length | Читает текущее число строк, например для проверки границ перед перестановкой. | Reads the current row count, useful for checking bounds before reordering.
+FieldList.fill | Заполняет список по позициям, переиспользуя существующие поля. Допускает до 4096 элементов. | Fills by position, reusing existing fields. Accepts up to 4,096 items.
+FieldList.applyValue | Записывает данные списка с учётом пути из охватывающей группы, чтобы обновить выбранную часть. | Writes list data using the enclosing group’s path to select the affected portion.
+FieldList.append FieldList.push | Добавляет в конец новое поле, созданное из переданного значения. | Appends a new field built from the supplied value.
+FieldList.insert | Вставляет новое поле по индексу и сдвигает следующие элементы. | Inserts a field at an index, shifting later entries.
+FieldList.replace | Отменяет проверку прежней строки и создаёт на её месте новое поле. | Cancels validation of the old row and creates a new control in its place.
+FieldList.remove | Убирает поле по индексу и прекращает его проверку. Неверный индекс возвращает ошибку. | Removes a row and cancels its validation. An invalid index yields an error.
+FieldList.move | Переносит строку на другую позицию с сохранением её идентичности, ошибок и состояния взаимодействия. | Moves a row while preserving its identity, errors and interaction state.
+FieldList.swap | Меняет два поля местами вместе с их состоянием. | Swaps two controls together with their state.
+FieldList.unshift | Создаёт поле из значения и вставляет его на первую позицию. | Creates a field from the value and prepends it to the list.
+FieldList.pop | Удаляет последнюю строку. Пустой список даёт успешный результат без изменений. | Removes the last row. An empty list succeeds without changes.
+FieldList.clear | Удаляет все текущие строки. Для восстановления сохранённого состава используйте `reset`. | Removes all current rows. Use `reset` to restore saved membership.
+ShapeField.get_value | Собирает текущие значения динамических полей в словарь по строковым ключам. | Collects dynamic field values into a string-keyed map.
+ShapeField.set_value | Согласует динамические поля с присвоенным словарём значений. | Reconciles dynamic fields with the assigned map of values.
+ShapeField.get_isValid | Возвращает сигнал общей корректности набора полей. | Exposes aggregate validity of the dynamic fields as a signal.
+ShapeField.get_isValidationPending | Сигнализирует, есть ли незавершённые проверки среди текущих полей. | Signals whether any current field has validation in progress.
+ShapeField.get_errors | Возвращает сигнал сообщений для набора динамических полей. | Exposes error messages for the dynamic field set as a signal.
+ShapeField.get | Ищет сам объект поля по ключу. Возвращает `null`, если ключ отсутствует. | Retrieves a control by key or returns `null` for an absent key.
+ShapeField.add | Добавляет готовое поле под новым ключом. Повтор ключа возвращает ошибку. | Registers an existing field under a new key and rejects duplicate keys.
+ShapeField.set | Обновляет значение существующего поля или создаёт поле для нового ключа через фабрику. | Fills an existing field or uses the factory to add one under a new key.
+ShapeField.replace | Меняет сам объект поля по существующему ключу, предварительно отменяя старую проверку. | Replaces the control at an existing key after cancelling the old validation.
+ShapeField.remove | Удаляет поле по ключу и прекращает связанную проверку. | Removes the keyed control and cancels its validation.
+ShapeField.fill | Согласует до 4096 полей с входным словарём, сохраняя объекты для совпавших ключей. | Reconciles up to 4,096 fields with an input map, preserving controls for matching keys.
+ShapeField.applyValue | Передаёт словарь значений в механизм записи составных контролов и сообщает об ошибке обновления. | Applies a value map through the composite control write protocol and reports update errors.
+ShapeField.clear | Удаляет все текущие ключи из динамического набора полей. | Removes every current key from the dynamic field set.
+*.applyErrors | Применяет сообщение или список внешних ошибок ко всему {owner} и возвращает результат. | Applies one or more external errors to {owner} as a whole and returns the result.
+*.setErrors | Задаёт внешние сообщения для {owner}. Чтобы обработать сбой записи, используйте `applyErrors`. | Sets external messages on {owner}. Use `applyErrors` to handle a write failure.
+*.reset *.tryReset | Восстанавливает сохранённый состав {owner} и исходное состояние его полей. | Restores the saved membership of {owner} and resets its child fields.
+
+[std/forms/internal/submission]
+Form.get_value | Собирает типизированное значение из подключённых контролов формы. | Collects the typed value from the form’s connected controls.
+Form.set_value | Передаёт присваивание `.value` адаптеру заполнения формы. Для явной обработки ошибки используйте `fill`. | Routes a `.value` assignment through the form’s fill adapter. Use `fill` to handle errors explicitly.
+Form.reset | Возвращает подключённые контролы к сохранённым значениям и передаёт ошибку сброса вызывающему коду. | Restores connected controls to their saved values and reports reset failures.
+Form.abort | Запрашивает отмену и отправки формы, и её проверки. | Requests cancellation of both submission and validation.
+FormErrors.empty | Создаёт пустой набор ошибок для строго типизированной записи значений. | Creates an empty error set for a typed record of values.
+FormErrors.from | Собирает ошибки из записи сообщений по полям. Поля без сообщений можно опустить. | Builds an error set from field messages. Fields without messages may be omitted.
+FormErrors.get | Возвращает все сообщения выбранного поля или пустой список. Имя проверяется по ключам типа формы. | Returns all messages for a field or an empty list. The field name is checked against the form type’s keys.
+FormErrors.any | Проверяет, остались ли в наборе поля с ошибками. | Checks whether any field still has errors.
+FormErrors.project | Переносит сообщения между записью контролов и соответствующей записью значений с теми же ключами. | Projects messages between a control record and a value record with matching keys.
+selectedFieldCount | Вычисляет число выбранных полей по типам записи и частичного обновления. Для пустого обновления даёт ноль. | Counts selected fields from the record and partial-update types. An empty update selects none.
+createForm | Собирает форму из явных адаптеров чтения, записи и проверки. Полезно, когда данные не повторяют структуру контролов. | Builds a form from explicit read, write and validation adapters when data and controls have different layouts.
+_sameErrors | Сравнивает два набора ошибок для подавления одинаковых уведомлений формы. | Compares two error sets to suppress duplicate form notifications.
+_allValid | Проверяет корректность каждого контрола в списке, останавливаясь на первом невалидном. | Checks the control list for aggregate validity, stopping at the first invalid control.
+_changed | Определяет, изменился ли хотя бы один вложенный контрол формы. | Detects whether any nested form control has changed.
+_pending | Проверяет, выполняется ли проверка хотя бы одного дочернего контрола. | Checks whether any child control still has validation in progress.
+_buildForm | Внутренний конструктор формы с дополнительной функцией готовности для составных адаптеров. | Internal form constructor with an extra readiness predicate for composed adapters.
+
+[std/forms/internal/control]
+FormControl.tryReset | Реализует общий протокол сброса с передачей ошибок от конкретного контрола. | Resets a control through the shared protocol and propagates implementation-specific failures.
+_messages | Приводит одну строку и массив строк к единому виду для обработки ошибок поля. | Normalizes a message or an array of messages to the shared field-error representation.
+_requireWrite | Превращает неуспешный результат записи в `panic` для методов присваивания без возвращаемого значения. | Converts a failed write into a `panic` for assignment helpers without a return value.
+_bind | Строит пару из текущего значения и обработчика записи для адаптера редактора. | Pairs a current value with a write callback for an editor adapter.
+_selection | Выделяет текущую часть закодированного пути и остаток для вложенного контрола. | Splits an encoded write path into the current selector and a tail for the child control.
+
+[std/forms/internal/wizard]
+step | Даёт контролу строковый идентификатор для переходов в многошаговой форме. | Associates a control with a string identifier for wizard navigation.
+createWizard | Создаёт модель пошаговой формы с текущим, посещёнными и завершёнными шагами. | Builds a wizard model tracking the current, visited and completed steps.
+Wizard.start | Отмечает текущий шаг посещённым. Повторный вызов сохраняет единственную запись в истории. | Marks the current step visited without duplicating it on repeated calls.
+Wizard.goTo | Переходит к шагу по имени. При движении вперёд проверяет промежуточные видимые шаги и останавливается на ошибке. | Navigates by step ID. Moving forward validates intervening visible steps and stops on failure.
+Wizard.next | Идёт к следующему видимому шагу с проверкой текущего. При невозможности перехода возвращает `false` внутри результата. | Advances to the next visible step after validating the current one. An unavailable transition yields `false` in the result.
+Wizard.back | Возвращает на предыдущий видимый шаг без препятствий со стороны незаполненных полей текущего шага. | Goes back to the previous visible step even when current fields are incomplete.
+Wizard.reset | Сбрасывает контролы всех шагов, историю посещения и отметки о завершении. | Resets every step’s controls, visit history and completion marks.
+Wizard.complete | Проверяет все видимые шаги перед завершением. Скрытые шаги пропускаются. | Validates all visible steps before completion, skipping hidden steps.
+
+[std/forms/properties]
+propertyField | Создаёт поле из типизированного свойства объекта. Редактирование идёт отдельно от исходного объекта. | Initializes a field from a typed property. Editing remains independent of the original object.
+applyPropertyField | Явно записывает значение поля из указанной области в свойство владельца. Проверку можно выполнить до записи. | Explicitly writes a scoped field value back to the owner’s property. Validate before applying if needed.
+
+[std/forms/schema]
+schemaField | Подключает правила схемы к полю с уже известным начальным значением. | Connects schema rules to a field initialized with a typed value.
+parseField | Разбирает JSON по схеме и создаёт поле только при успешном декодировании. | Parses JSON against a schema and creates a field only after decoding succeeds.
+fillFieldJson | Декодирует JSON и заполняет существующее поле. Различает ошибку схемы и ошибку записи. | Decodes JSON into an existing field, distinguishing schema and write failures.

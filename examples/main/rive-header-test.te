@@ -1,0 +1,14 @@
+import { detectMediaContainer, MediaContainer } from "std/media/containers";
+import { inspectRive } from "std/media/rive";
+import { expect } from "std/testing";
+
+test "read a Rive prefix without opening a renderer" {
+    const prefix: u8[] = [82, 73, 86, 69, 7, 0, 129, 1, 0, 42];
+    expect(detectMediaContainer(&prefix)).toBe(MediaContainer.Rive);
+    const header = inspectRive(&prefix, 64)?;
+    expect(header.major).toBe(7);
+    expect(header.fileId).toBe(u64(129));
+    expect(header.headerBytes).toBe(9);
+    expect(header.payloadBytes).toBe(1);
+    expect(inspectRive(&prefix, 8)).toBeErr();
+}

@@ -1,0 +1,194 @@
+
+[std/search]
+defaultLimits | Возвращает начальные ограничения размера индекса, запросов и объёма работы поиска. | Get the default index, query and search work limits.
+tokenize | Разбивает текст на поисковые термы в нижнем регистре с обычными ограничениями. | Split text into lowercase search terms under the default bounds.
+tokenizeBounded | Применяет токенизацию индекса с заданными ограничениями длины текста и термов. | Tokenize with the same rules as the index under explicit text and term bounds.
+levenshtein | Считает расстояние редактирования в пределах порога. Если порог превышен, возвращает `maxDistance + 1`. | Compute bounded edit distance. A distance above the cutoff is reported as `maxDistance + 1`.
+levenshteinWithin | Проверяет, достаточно ли указанного числа правок для превращения одной строки в другую. | Check whether one string can become the other within the allowed edit count.
+trigrams | Возвращает перекрывающиеся тройки в нижнем регистре. Непустой текст короче трёх единиц остаётся целым. | Generate overlapping lowercase triples. Keep a nonempty string shorter than three units as one term.
+trigramSimilarity | Считает сходство по коэффициенту Дайса с учётом повторяющихся триграмм. | Compute Dice similarity with repeated trigrams counted.
+fuzzyScore | Объединяет сходство по правкам с весом 60% и по триграммам с весом 40% для ранжирования подсказок. | Rank suggestions using 60% normalized edit similarity and 40% trigram similarity.
+PrefixIndex.make | Создаёт упорядоченный индекс для поиска по началу ключа с ограничением объёма. | Build a bounded sorted index for prefix lookups.
+PrefixIndex.count | Считает пары ключа и идентификатора в индексе подсказок. | Count key and ID pairs in the suggestion index.
+PrefixIndex.clear | Удаляет все подсказки и сохраняет настройки индекса. | Remove all suggestions while keeping the index limits.
+PrefixIndex.entries | Копирует записи в порядке ключей и идентификаторов. | Copy the entries ordered by key and ID.
+PrefixIndex.insert | Добавляет пару ключа и ID. Возвращает `false`, если обновлено значение существующей пары. | Insert a key and ID pair. Updating the value of an existing pair returns `false`.
+PrefixIndex.remove | Удаляет точную пару ключа и ID и сообщает, присутствовала ли она. | Remove the exact key and ID pair and report whether it existed.
+PrefixIndex.lookup | Выбирает до `maxResults` упорядоченных записей с указанным началом ключа. | Retrieve up to `maxResults` ordered entries whose keys start with the prefix.
+FullTextIndex.make | Создаёт ограниченный индекс в памяти с позициями слов для поиска по фразе. | Create a bounded in-memory inverted index with word positions for phrase search.
+FullTextIndex.documentCount | Возвращает число документов в текущем поисковом индексе. | Count the documents currently held by the search index.
+FullTextIndex.postingCount | Считает записи о вхождениях термов для оценки заполнения индекса. | Track the number of postings against the index capacity.
+FullTextIndex.termCount | Возвращает число различных термов в словаре индекса. | Count distinct terms in the index vocabulary.
+FullTextIndex.clear | Удаляет документы, словарь и данные о позициях термов. | Clear documents, term vocabulary and positional postings.
+FullTextIndex.text | Читает сохранённый текст по ID документа или возвращает `null`, если его нет. | Look up stored document text by ID or return `null` when missing.
+FullTextIndex.remove | Убирает документ и его записи из индекса, сообщая, был ли такой ID. | Delete a document and its postings and report whether the ID existed.
+FullTextIndex.insert | Индексирует документ по ID. При превышении лимита отклоняет изменение целиком. | Index text by document ID. A rejected insertion leaves the index unchanged.
+FullTextIndex.search | Ранжирует документы по термам, фразе или подстроке. При равном счёте порядок определяется ID. | Rank documents by terms, phrase or substring. Document ID breaks score ties.
+[std/storage]
+custom | Принимает готовую реализацию `StorageBox`, чтобы подставить собственное хранилище. | Use an application-supplied `StorageBox` as a custom storage implementation.
+open | Открывает синхронное хранилище MMKV с переданными параметрами. | Open an MMKV-backed store synchronously with the supplied options.
+openAsync | Открывает хранилище MMKV и возвращает будущий результат инициализации. | Open MMKV and return a future for the initialization result.
+memory | Создаёт изолированное хранилище строк в памяти для временных данных и тестов. | Create an isolated in-memory string store for transient state and tests.
+jsonCodec | Возвращает пару функций для сохранения `Json` как строки и восстановления значения. | Get a codec for saving a `Json` value as text and reading it back.
+persist | Восстанавливает значение из хранилища или записывает начальное и связывает ключ с реактивным Store в заданной области. | Restore a stored value or save the initial one, then synchronize the key with a scoped reactive store.
+Persistence.stop | Прекращает синхронизацию в обе стороны, оставляя последнее сохранённое значение. | Stop synchronization in both directions and keep the last persisted value.
+watchResult | Подписывается на изменения ключа с передачей значения, удаления или ошибки и возвращает функцию отписки. | Subscribe to key updates, removals and errors and get a function to unsubscribe.
+[std/storage/kv]
+defaultKvLimits | Задаёт начальные пределы ключей, значений и размера страницы перебора. | Get initial bounds on keys, values and listing page size.
+defaultKvPolicy | Возвращает стандартную политику срока хранения записей. | Get the default expiration policy for stored entries.
+openKv | Проверяет ограничения и подключает выбранный адаптер хранения ключей и значений. | Validate limits and attach an injected key-value backend.
+memoryKvBackend | Создаёт ограниченное хранилище в памяти для передачи в `openKv`. | Create a bounded in-memory backend for `openKv`.
+KvEntry.isExpired | Сравнивает время вызывающего кода в наносекундах со сроком истечения записи. | Test the entry deadline against the caller’s nanosecond clock.
+KvStore.bounds | Возвращает ограничения ключей, значений и перебора этого хранилища. | Read the store’s key, value and listing bounds.
+KvStore.ttlPolicy | Показывает действующие правила назначения времени жизни записей. | Inspect how this store assigns entry lifetimes.
+KvStore.get | Читает значение с ревизией или возвращает `null` для отсутствующей или просроченной записи. | Read a revisioned entry, returning `null` if it is missing or expired.
+KvStore.put | Сохраняет байты с указанными условиями и временем жизни, возвращает запись с новой ревизией. | Write bytes under the chosen conditions and TTL and receive the newly revisioned entry.
+KvStore.delete | Удаляет запись с учётом заданного условия и сообщает, была ли она удалена. | Delete under the requested precondition and report whether an entry was removed.
+KvStore.list | Читает страницу актуальных записей и возвращает данные для продолжения перебора. | List a page of live entries and obtain the continuation for the next page.
+KvStore.compareAndSwap | Записывает новое значение только при совпадении ожидаемой ревизии, чтобы не затереть чужую запись. | Write only if the expected revision still matches, avoiding a lost update.
+KvStore.close | Завершает работу хранилища и передаёт закрытие используемому адаптеру. | Close the store and delegate resource cleanup to its backend.
+validateKvLimits | Проверяет допустимость границ размера данных и перебора ключей до открытия хранилища. | Validate data size and listing bounds before opening a store.
+validateKvPolicy | Проверяет согласованность настроек TTL перед созданием хранилища. | Check TTL policy consistency before constructing a store.
+validateKvKey | Проверяет ключ на соответствие ограничениям хранилища до обращения к адаптеру. | Check a key against store limits before contacting the backend.
+validateKvValue | Проверяет, укладывается ли массив байтов в ограничение размера значения. | Check a byte array against the maximum stored value size.
+compareKvKeys | Сравнивает ключи по байтам UTF-8 для детерминированного порядка при переборе. | Compare keys by UTF-8 bytes for deterministic listing order.
+[std/storage/cache]
+defaultCachePolicy | Возвращает начальную вместимость, политику вытеснения и поведение при чтении. | Get the default capacity, eviction policy and recency behavior on reads.
+newCache | Добавляет к хранилищу ключей и значений ограниченный индекс недавних обращений. | Add a bounded recency index over a key-value store.
+Cache.settings | Возвращает политику, с которой создан этот кэш. | Inspect the policy used to construct this cache.
+Cache.get | Читает актуальные байты и учитывает попадание. Обновление порядка LRU зависит от политики. | Read live bytes and record hits. The policy controls whether reads refresh LRU recency.
+Cache.put | Записывает значение и при заполнении применяет политику LRU или отказа. | Cache bytes and apply the LRU or rejection policy when capacity is reached.
+Cache.delete | Удаляет ключ из хранилища и индекса недавних обращений. | Remove a key from storage and the recency index.
+Cache.clear | Очищает отслеживаемые записи и сообщает число удалённых ключей. | Clear tracked entries and report how many keys were removed.
+Cache.stats | Возвращает счётчики работы кэша для оценки попаданий, промахов и вытеснений. | Inspect cache hit, miss and eviction counters.
+Cache.close | Закрывает объект кэша и освобождает индекс обращений. Общее хранилище остаётся открытым. | Invalidate the cache and clear its recency index. The shared backing store stays open.
+
+[std/storage/auth]
+authenticatedStorage | Добавляет проверку подлинности строк к существующему хранилищу, привязывая записи к его ID и ключу. | Add record authentication to an existing string store, binding each value to the store ID and key.
+[std/storage/records]
+sealRecord | Упаковывает значение с проверочным кодом для указанного хранилища и ключа. Содержимое остаётся читаемым. | Attach an authentication tag to a value for a specific store ID and key. The payload remains readable.
+verifyRecord | Проверяет запись с тем же секретом, ID хранилища и ключом и возвращает значение при успехе. | Verify a record against the secret, store ID and key and return its value on success.
+[std/storage/encrypted_cache]
+EncryptedFileCache.make | Задаёт пространство имён, формат и политику файлового кэша до привязки к секрету. | Set the namespace, format and file policy before binding the cache to a secret.
+EncryptedFileCache.unbound | Возвращает копию настроек без активного сеанса и ключа. Содержимое на диске сохраняется. | Copy the settings without an active session or key, leaving disk contents intact.
+EncryptedFileCache.withSecret | Возвращает кэш для данного домена и секрета, сохраняя данные других владельцев. | Bind a cache to a domain and secret while preserving other owners’ data.
+EncryptedFileCache.sameBinding | Сравнивает пространство имён, формат и идентификатор сеанса двух кэшей. | Compare namespace, format and session identity across two caches.
+EncryptedFileCache.clear | Удаляет содержимое файлового кэша текущей привязки. | Remove files associated with the current cache binding.
+EncryptedFileCache.readBytes | Проверяет и расшифровывает запись. Возвращает `null`, если данных для ID нет. | Authenticate and decrypt a cached byte record, returning `null` for a miss.
+EncryptedFileCache.readText | Возвращает расшифрованную строку UTF-8 или `null` при отсутствии записи. | Read a decrypted UTF-8 string or get `null` for a missing entry.
+EncryptedFileCache.writeText | Кодирует строку в UTF-8 и сохраняет зашифрованную запись по ID. | Encode text as UTF-8 and store the encrypted record by ID.
+EncryptedFileCache.writeBytes | Сохраняет зашифрованные байты с привязкой к формату кэша и идентификатору записи. | Store encrypted bytes bound to the cache format and entry identifier.
+EncryptedFileCache.remove | Удаляет запись по ID из текущего зашифрованного кэша. | Remove one entry by ID from the current encrypted cache.
+EncryptedFileCache.hasEntries | Проверяет наличие файлов. Недоступный каталог или сбой статистики даёт `false`. | Test for cached files. An unavailable directory or failed stats lookup gives `false`.
+[std/storage/file_cache]
+fileCacheAvailable | Сообщает, реализован ли файловый кэш на текущей платформе. | Check whether this target implements a file cache.
+openFileCache | Открывает выделенный каталог для восстанавливаемых данных с ограничением объёма и срока хранения. | Open a dedicated directory for regenerable data with size and age limits.
+openApplicationFileCache | Находит каталог кэша по ID приложения и применяет заданные ограничения. | Resolve a cache directory by application ID and apply the requested policy.
+FileCache.load | Читает байты по ключу. Отсутствие или истечение срока даёт `null`. | Load bytes by key. Missing or expired files yield `null`.
+FileCache.put | Атомарно публикует содержимое файла, применяет ограничения кэша и возвращает статистику. | Publish file contents atomically, enforce cache bounds and return updated statistics.
+FileCache.remove | Удаляет файл кэша для выбранного ключа. | Remove the file associated with one cache key.
+FileCache.clear | Удаляет файлы, которыми управляет этот экземпляр кэша. | Clear the files managed by this cache.
+FileCache.stats | Возвращает количество файлов и занимаемый ими объём в байтах. | Inspect file count and total cached bytes.
+[std/storage/migration]
+migratePayload | Последовательно переводит старое значение или версионированную запись к целевой версии в памяти. | Apply version steps to a legacy payload or versioned record in memory.
+migrateStoredValue | Проверяет исходную запись ещё раз перед записью результата. Возвращает `false`, если обновление не потребовалось. | Recheck the source before saving a migration. Return `false` when no update was needed.
+[std/storage/mmkv]
+mmkv | Создаёт строковое хранилище через установленную нативную библиотеку MMKV. | Open a string store through the installed native MMKV library.
+mmkvAsync | Возвращает Future открытия MMKV с выбранными настройками хранилища. | Start opening MMKV with the given store configuration and return its future.
+rekeySnapshot | Переносит снимок MMKV в целевое хранилище с заменой ключа шифрования. | Copy an MMKV snapshot to its destination under a new encryption key.
+[std/storage/object]
+defaultObjectLimits | Возвращает начальные пределы ключей, тел объектов, метаданных и страниц списка. | Get initial limits on keys, object bodies, metadata and listing pages.
+defaultObjectRetryPolicy | Задаёт стандартные пределы числа попыток и задержки между ними. | Get default bounds on attempt count and retry delays.
+objectRetryDelayNanos | Рассчитывает ограниченную сверху экспоненциальную задержку для номера попытки от единицы. | Calculate capped exponential backoff in nanoseconds for a one-based attempt number.
+retryObject | Повторяет операцию при ошибке с признаком `retryable`. Время и ожидание предоставляет приложение. | Retry errors marked `retryable` using a clock and wait function supplied by the caller.
+openObjectStore | Объединяет адаптер, ограничения, политику повторов и часы для единообразной работы с объектами. | Combine a backend, limits, retry policy and clock behind one object store.
+s3ObjectBackend | Подключает корзину S3 и переданный транспорт к единому интерфейсу объектов. | Adapt an S3 bucket and injected transport to the object store interface.
+ObjectStore.bounds | Возвращает ограничения запросов и данных данного хранилища объектов. | Read the request and payload bounds of this object store.
+ObjectStore.retryPolicy | Показывает, когда и сколько раз хранилище может повторить операцию. | Inspect when and how often this store can retry an operation.
+ObjectStore.head | Запрашивает метаданные объекта по ключу без загрузки тела. | Fetch object metadata by key without downloading its body.
+ObjectStore.get | Читает объект целиком или указанный диапазон байтов вместе с метаданными. | Read an entire object or a requested byte range along with its metadata.
+ObjectStore.put | Проверяет размер и метаданные, затем записывает тело объекта по ключу. | Validate size and metadata before writing object bytes under a key.
+ObjectStore.delete | Запрашивает удаление объекта по ключу с указанными параметрами операции. | Request deletion of one object by key with the supplied options.
+ObjectStore.list | Возвращает страницу метаданных объектов и данные для продолжения списка. | Retrieve a page of object metadata and its listing continuation.
+validateObjectLimits | Сверяет настройки размеров данных и метаданных с предельными значениями адаптера. | Check configured data and metadata bounds against hard limits.
+validateObjectRetryPolicy | Проверяет число попыток, множитель задержки и ограничения по времени до первого обращения. | Check attempt count, delay multiplier and time bounds before the first operation.
+[std/storage/s3]
+makeS3Client | Проверяет параметры конечной точки, региона и адресации для запросов к S3. | Validate endpoint, region and addressing settings for S3 requests.
+S3HttpRequest.header S3HttpResponse.header S3SignedRequest.header | Получает значение заголовка HTTP по имени или `null` при его отсутствии. | Look up an HTTP header by name, returning `null` if it is absent.
+validateRegion | Проверяет допустимость обозначения региона для формирования запроса S3. | Check the region identifier before constructing an S3 request.
+validateBucket | Проверяет имя корзины по ограничениям клиента S3. | Validate a bucket name against the S3 client’s naming rules.
+validateObjectKey | Проверяет допустимость ключа объекта перед формированием пути S3. | Validate an object key before constructing the S3 path.
+encodeS3Key | Кодирует ключ объекта как путь запроса S3 с сохранением разделителей пути. | Encode an object key as an S3 request path while preserving slash separators.
+s3CanonicalHeaders | Нормализует заголовки и формирует список имён, участвующих в подписи запроса. | Normalize request headers and build the list of signed header names.
+s3CanonicalQueryString | Кодирует и упорядочивает параметры запроса для канонической строки S3. | Encode and sort query parameters for S3’s canonical query string.
+s3SignRequest | Подготавливает подписанный запрос S3 на заданный момент времени для передачи транспорту. | Produce a signed S3 request at the supplied timestamp for a transport to send.
+s3Presign | Формирует временную ссылку для конкретной операции S3 с заданным сроком действия. | Create a time-limited URL for a particular S3 operation.
+redactS3Url | Маскирует известные параметры авторизации в URL S3. Путь объекта остаётся видимым. | Mask recognized S3 authorization parameters in a URL. The object path remains visible.
+[std/storage/r2]
+defaultR2Capabilities | Описывает поддерживаемое адаптером R2 подмножество операций S3. | Get the S3 feature subset supported by this R2 adapter.
+makeR2Client | Подготавливает клиент R2 с привязкой к аккаунту, корзине и доступным возможностям. | Prepare an R2 client bound to an account, bucket and capability set.
+R2Capabilities.supports | Проверяет поддержку конкретной функции до создания запроса R2. | Test a feature before building an R2 request.
+R2Capabilities.require | Возвращает ошибку `Unsupported` для функции, недоступной через адаптер R2. | Return an `Unsupported` error for a feature unavailable through R2.
+validateR2AccountId | Проверяет идентификатор аккаунта перед построением адреса R2. | Validate the account ID before building an R2 endpoint.
+validateR2Bucket | Сверяет имя корзины с ограничениями R2. | Check a bucket name against R2 naming constraints.
+r2Endpoint | Строит адрес сервиса R2 для проверенного идентификатора аккаунта. | Build the R2 service endpoint for a validated account ID.
+r2Presign | Создаёт временный подписанный URL для поддерживаемой операции в корзине R2. | Create a temporary signed URL for a supported operation on the R2 bucket.
+[std/storage/s3]
+s3GetObject | Загружает байты и метаданные объекта из S3 через переданный транспорт. | Download object bytes and metadata from S3 through the supplied transport.
+s3HeadObject | Запрашивает заголовки и метаданные объекта S3 без скачивания содержимого. | Fetch S3 object headers and metadata without transferring the payload.
+s3PutObject | Загружает байты в корзину S3 под указанным ключом и проверяет ответ. | Upload bytes to the S3 bucket under a key and check the response.
+s3DeleteObject | Отправляет запрос на удаление указанного объекта S3 и разбирает результат. | Submit a delete request for an S3 object and decode the response.
+s3ListObjects | Читает одну страницу списка объектов в корзине S3 с параметрами выборки. | Fetch a page of S3 objects using the requested listing options.
+[std/storage/r2]
+r2GetObject | Загружает байты и метаданные объекта из R2 через переданный транспорт. | Download object bytes and metadata from R2 through the supplied transport.
+r2HeadObject | Запрашивает заголовки и метаданные объекта R2 без скачивания содержимого. | Fetch R2 object headers and metadata without transferring the payload.
+r2PutObject | Загружает байты в корзину R2 под указанным ключом и проверяет ответ. | Upload bytes to the R2 bucket under a key and check the response.
+r2DeleteObject | Отправляет запрос на удаление указанного объекта R2 и разбирает результат. | Submit a delete request for an R2 object and decode the response.
+r2ListObjects | Читает одну страницу списка объектов в корзине R2 с параметрами выборки. | Fetch a page of R2 objects using the requested listing options.
+
+[std/storage/gcs]
+makeGcsClient | Проверяет настройки запросов к JSON API Google Cloud Storage. Транспорт передаётся при вызове операции. | Validate Google Cloud Storage JSON API settings. Supply the transport at operation time.
+parseGcsServiceAccount | Читает параметры сервисного аккаунта из переданного документа JSON. | Parse service account settings from supplied JSON text.
+gcsSignedUrl | Готовит ссылку с ограниченным временем действия для указанной операции над объектом GCS. | Create a time-limited signed URL for a specific GCS object operation.
+GcsServiceAccount.redacted | Возвращает копию с замаскированным закрытым ключом. Адрес аккаунта и ID проекта сохраняются. | Copy the account with the private key masked. The email address and project ID remain visible.
+GcsCredentials.invalidate | Сбрасывает локальный токен, чтобы следующее обращение запросило новый. | Clear the local token so the next access obtains a new one.
+GcsCredentials.accessToken | Возвращает ещё действующий токен из кэша или выполняет обмен через переданный транспорт. | Reuse a live token or exchange credentials through the caller’s transport.
+validateGcsBucket | Проверяет имя корзины перед формированием запроса к GCS. | Check the bucket name before assembling a GCS request.
+validateGcsObjectKey | Проверяет допустимость имени объекта GCS до кодирования в URL. | Validate a GCS object name before URL encoding.
+encodeGcsObjectName | Кодирует имя объекта как единый компонент пути JSON API. | Encode an object name as a single JSON API path component.
+newGcsCredentials | Создаёт состояние сервисного аккаунта с локальным кэшем токена. | Set up service account credentials with a local access token cache.
+GcsTokenCache.cached | Возвращает токен, если указанное время в секундах предшествует его истечению, иначе `null`. | Read the token before its expiry in seconds, otherwise get `null`.
+GcsTokenCache.expiresAt | Показывает момент истечения токена в секундах или ноль для пустого кэша. | Get the stored token expiry in seconds or zero for an empty cache.
+gcsJwtAssertion | Подготавливает утверждение JWT сервисного аккаунта для обмена на токен доступа. | Prepare a service account JWT assertion for an access token exchange.
+gcsExchangeServiceAccount | Запрашивает токен доступа и время его действия через транспорт приложения. | Exchange service account credentials for an access token and lifetime through the supplied transport.
+gcsGetObject | Читает содержимое объекта из корзины GCS с переданным токеном доступа. | Download object contents from a GCS bucket using the supplied access token.
+gcsGetMetadata | Запрашивает свойства объекта GCS отдельно от его содержимого. | Fetch GCS object properties independently of the payload.
+gcsListObjects | Загружает страницу объектов корзины с заданными параметрами отбора. | Retrieve a page of objects from a GCS bucket using the supplied list options.
+gcsInsertObject | Загружает массив байтов в GCS и возвращает метаданные созданного объекта. | Upload bytes to GCS and receive metadata for the stored object.
+gcsDeleteObject | Запрашивает удаление объекта из корзины GCS и сообщает исход операции. | Request deletion of a GCS object and inspect the operation result.
+redactGcsSignedUrl | Убирает значение параметра `X-Goog-Signature` и следующий за ним текст. Предыдущие параметры остаются видимыми. | Mask the `X-Goog-Signature` value and the rest of the URL. Earlier parameters remain visible.
+[std/storage/azure_blob]
+azureBlobConfig | Собирает проверенную конфигурацию Azure Blob из адреса, аккаунта и ключа в Base64. | Build checked Azure Blob settings from an endpoint, account and Base64 key.
+validateAzureBlobConfig | Проверяет уже собранные параметры клиента до подписания запросов Azure Blob. | Validate an existing client configuration before signing Azure Blob requests.
+encodeAzureBlobComponent | Кодирует компонент URL и по флагу сохраняет разделители пути в имени объекта. | Encode a URL component, optionally preserving slash separators in a blob name.
+azureBlobRequestUrl | Объединяет конечную точку, путь и параметры подготовленного запроса Azure Blob. | Combine the endpoint, path and query parameters of a prepared Azure Blob request.
+signAzureBlobRequest | Подписывает готовый запрос методом SharedKey с датой RFC 1123 от приложения. | Sign the prepared request with SharedKey using a caller-supplied RFC 1123 date.
+azureCreateContainerRequest | Формирует запрос создания контейнера с метаданными для последующего подписания. | Build a container creation request with metadata for later signing.
+azureDeleteContainerRequest | Готовит запрос удаления всего контейнера без отправки по сети. | Prepare a whole-container deletion request without sending it.
+azurePutBlobRequest | Формирует запрос загрузки блочного объекта с типом содержимого, контрольной суммой и метаданными. | Build a block blob upload request with content type, checksum and metadata.
+azureGetBlobRequest | Готовит запрос загрузки содержимого объекта по имени контейнера и объекта. | Prepare a blob download request using container and blob names.
+azureGetBlobPropertiesRequest | Формирует запрос HEAD для чтения свойств объекта без его тела. | Build a HEAD request for blob properties without downloading the body.
+azureSetBlobMetadataRequest | Готовит запрос замены набора метаданных объекта. | Prepare a request to replace the blob’s metadata collection.
+azureDeleteBlobRequest | Формирует запрос удаления одного объекта из контейнера. | Construct a delete request for one blob in a container.
+azureListBlobsRequest | Готовит запрос страницы списка объектов с префиксом, маркером продолжения и выбором метаданных. | Build a listing request with prefix, continuation marker and metadata options.
+AzureBlobClient.make | Открывает клиент и его транспорт libcurl по проверенной конфигурации. | Initialize the client and its libcurl transport from validated settings.
+AzureBlobClient.createContainer | Отправляет подписанный запрос создания контейнера с начальным набором метаданных. | Send a signed request to create a container with initial metadata.
+AzureBlobClient.deleteContainer | Отправляет запрос удаления указанного контейнера целиком. | Send a request to delete the entire named container.
+AzureBlobClient.putBlob | Загружает блочный объект и возвращает его свойства из ответа сервера. | Upload a block blob and return its properties from the server reply.
+AzureBlobClient.getBlob | Скачивает содержимое и свойства указанного объекта Azure Blob. | Download the requested Azure blob and its properties.
+AzureBlobClient.getBlobProperties | Читает свойства и метаданные объекта без передачи его содержимого. | Retrieve blob properties and metadata without transferring the content.
+AzureBlobClient.setBlobMetadata | Заменяет метаданные объекта на сервере и проверяет ответ. | Replace the blob metadata on the server and check the response.
+AzureBlobClient.deleteBlob | Отправляет запрос удаления одного объекта по имени в контейнере. | Delete one named blob from the selected container.
+AzureBlobClient.listBlobs | Получает страницу объектов и маркер для продолжения перебора в контейнере. | Fetch a page of container blobs and a marker to continue listing.
+AzureBlobClient.closed | Проверяет, был ли уже закрыт транспорт клиента. | Check whether the client transport has already closed.
+AzureBlobClient.close | Освобождает транспорт. При повторном вызове возвращает `false`. | Release the client transport. Repeated calls return `false`.

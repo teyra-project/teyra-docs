@@ -1,0 +1,37 @@
+import {
+    MediaCommand, MediaMetadata, MediaSessionBackend, PlaybackState, mediaSessionController
+} from "std/system/media_session";
+import { expect } from "std/testing";
+
+test "a rejected seek keeps the published track" {
+    const backend = new MediaSessionBackend {
+        publish: snapshot => {
+            if snapshot.positionMillis > i64(0) {
+                return Err("player unavailable");
+            }
+
+            return Ok(null);
+        },
+        clear: () => Ok(null)
+    };
+    const track = new MediaMetadata {
+        title: "Forest",
+        artist: "Field recordings",
+        album: null,
+        durationMillis: i64(8000),
+        artworkUri: null
+    };
+    const player = mediaSessionController(backend, &track, i64(0))?;
+    player.play()?;
+    const revision = player.snapshot().revision;
+
+    expect(player.seek(i64(2000))).toBeErr();
+    expect(player.snapshot().positionMillis).toBe(i64(0));
+    expect(player.snapshot().revision).toBe(revision);
+
+    player.interrupt("phone call")?;
+    expect(player.command(MediaCommand.Toggle, i64(0))).toBeErr();
+    expect(player.snapshot().state).toBe(PlaybackState.Interrupted);
+    player.resume()?;
+    expect(player.close()?).toBe(1);
+}

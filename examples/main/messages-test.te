@@ -1,0 +1,29 @@
+import { MessageCatalog, PluralForms } from "std/i18n";
+import { i18n } from "std/i18n/reactive";
+import { store } from "std/reactivity";
+import { expect } from "std/testing";
+
+test "translation follows the quantity and locale" {
+    let messages = MessageCatalog.make();
+    expect(messages.addPlural("en", "pages", new PluralForms {
+        one: "{count} page",
+        other: "{count} pages"
+    })).toBeOk();
+    expect(messages.addPlural("ru", "pages", new PluralForms {
+        one: "{count} страница",
+        few: "{count} страницы",
+        many: "{count} страниц",
+        other: "{count} страницы"
+    })).toBeOk();
+
+    const locale = store("en");
+    const count = store(1);
+    const translator = i18n(messages, locale);
+    const label = translator.plural("pages", count);
+
+    expect(label.value).toBe("1 page");
+    count.value = 3;
+    expect(label.value).toBe("3 pages");
+    locale.value = "ru-RU";
+    expect(label.value).toBe("3 страницы");
+}

@@ -1,0 +1,24 @@
+import { event, effect, reaction, scope, store } from "std/reactivity";
+import { runReady } from "std/tasks";
+import { expect } from "std/testing";
+
+test "a checkout stops accepting orders when its owner ends" {
+    const ordered = event<int>();
+    const quote = effect<int, int, string>((quantity, context) => Ok(quantity * 250));
+    const total = store(0);
+
+    scope(owner => {
+        reaction(ordered, quantity => quote.call(quantity));
+        reaction(quote.doneData, price => total.set(price));
+
+        ordered.emit(3);
+        expect(quote.pending.get()).toBeTrue();
+        const _ = runReady(64);
+        expect(quote.pending.get()).toBeFalse();
+        expect(total.get()).toBe(750);
+    });
+
+    ordered.emit(4);
+    runReady(64)?;
+    expect(total.get()).toBe(750);
+}

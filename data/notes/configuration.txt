@@ -1,0 +1,40 @@
+
+[std/config]
+defaultLimits | Создаёт исходный набор ограничений на объём, вложенность и количество элементов конфигурации. | Supplies initial limits on configuration size, nesting and item counts.
+defaultMergePolicy | Включает рекурсивное объединение таблиц и замену массивов значениями из более позднего источника. | Selects recursive table merging and array replacement by the later source.
+defaultLoadOptions | Собирает исходные лимиты и политику объединения для загрузки одного или нескольких источников. | Combines the default limits and merge policy for loading one or more sources.
+load | Загружает источники в заданном порядке. Поздние значения заменяют ранние по выбранной политике. | Loads sources in order, applying later values over earlier ones under the chosen policy.
+loadText | Разбирает строку TOML, INI или JSON. Имя источника попадает в диагностику. | Parses a TOML, INI or JSON string. The source name appears in diagnostics.
+loadFile | Читает один файл с ограничением размера и разбирает его в указанном формате. | Reads a size-bounded file and parses it using the specified format.
+loadFiles | Применяет файлы по порядку с форматом для каждого, например общую конфигурацию и локальные настройки. | Applies files in order using each file's declared format, useful for base and local settings.
+merge | Объединяет два документа, отдельно регулируя конфликты таблиц и массивов. | Merges two documents with separate policies for table and array conflicts.
+validate | Сверяет итоговый документ со списком обязательных ключей и ожидаемых типов. | Checks the final document against required keys and expected value types.
+readProcessEnvironment | Читает только имена, перечисленные в настройках привязок с учётом префикса. | Reads only the process variables named by the configured prefix and bindings.
+overlayEnvironment | Применяет переданный снимок переменных к указанным ключам с проверкой типов. Удобно для тестов без изменения окружения. | Applies a supplied variable snapshot to bound keys with type checks. Tests can pass a snapshot without altering the environment.
+redacted | Создаёт копию для вывода, заменяя значения ключей с указанными именами на всех уровнях вложенности. | Builds a display copy, replacing values of matching key names at every nesting level.
+toJson | Сериализует документ в JSON. Для вывода в журнал сначала скройте чувствительные значения через `redacted`. | Serializes the document as JSON. Before logging, mask sensitive values with `redacted`.
+ConfigDocument.get | Делит ключ по точкам для поиска вложенного значения и возвращает `null` при отсутствии. | Splits a dotted key to find a nested value, yielding `null` on a miss.
+ConfigDocument.getPath | Принимает массив буквальных имён, поэтому ключ с точкой можно передать одним сегментом. | Takes an array of literal names so a key containing a dot can be passed as one segment.
+ConfigDocument.has | Проверяет наличие пути из имён через точку до извлечения типизированного значения. | Checks a dotted path for presence before reading a typed value.
+ConfigValue.kind | Определяет вариант значения для обработки конфигурации с разными типами полей. | Identifies the value variant when processing a configuration with mixed field types.
+ConfigValue.get | Ищет один буквальный ключ в текущей таблице. Точка внутри ключа остаётся частью имени. | Looks up a single literal key in the current table. A dot remains part of the name.
+ConfigValue.getPath | Спускается от текущей таблицы по переданным именам сегментов и возвращает `null` при отсутствии пути. | Descends from the current table by literal segments, returning `null` for a missing path.
+ConfigDocument.getInteger | Читает целое число `i64` по пути через точку. Ошибки отсутствия ключа и несовпадения типа различаются. | Reads an `i64` integer by dotted path, distinguishing a missing key from a type mismatch.
+ConfigValue.asInteger | Извлекает целое число `i64` из найденного значения. Другой тип даёт `TypeMismatch`. | Extracts an `i64` integer from the located value. A different kind yields `TypeMismatch`.
+ConfigDocument.getString | Читает строку по пути через точку. Ошибки отсутствия ключа и несовпадения типа различаются. | Reads a string by dotted path, distinguishing a missing key from a type mismatch.
+ConfigValue.asString | Извлекает строку из найденного значения. Другой тип даёт `TypeMismatch`. | Extracts a string from the located value. A different kind yields `TypeMismatch`.
+ConfigDocument.getBoolean | Читает логическое значение по пути через точку. Ошибки отсутствия ключа и несовпадения типа различаются. | Reads a boolean by dotted path, distinguishing a missing key from a type mismatch.
+ConfigValue.asBoolean | Извлекает логическое значение из найденного значения. Другой тип даёт `TypeMismatch`. | Extracts a boolean from the located value. A different kind yields `TypeMismatch`.
+ConfigDocument.getFloat | Читает число с плавающей точкой по пути через точку. Ошибки отсутствия ключа и несовпадения типа различаются. | Reads a floating-point number by dotted path, distinguishing a missing key from a type mismatch.
+ConfigValue.asFloat | Извлекает число с плавающей точкой из найденного значения. Другой тип даёт `TypeMismatch`. | Extracts a floating-point number from the located value. A different kind yields `TypeMismatch`.
+ConfigDocument.getArray | Читает массив значений по пути через точку. Ошибки отсутствия ключа и несовпадения типа различаются. | Reads an array of values by dotted path, distinguishing a missing key from a type mismatch.
+ConfigValue.asArray | Извлекает массив значений из найденного значения. Другой тип даёт `TypeMismatch`. | Extracts an array of values from the located value. A different kind yields `TypeMismatch`.
+ConfigDocument.getTable | Читает таблицу в виде списка записей по пути через точку. Ошибки отсутствия ключа и несовпадения типа различаются. | Reads a table as a list of entries by dotted path, distinguishing a missing key from a type mismatch.
+ConfigValue.asTable | Извлекает таблицу в виде списка записей из найденного значения. Другой тип даёт `TypeMismatch`. | Extracts a table as a list of entries from the located value. A different kind yields `TypeMismatch`.
+[std/config/dotenv]
+defaultLimits | Создаёт ограничения длины строк, имён и значений для разбора `.env`. | Supplies line, key and value bounds for parsing `.env` text.
+defaultOptions | Выбирает исходные лимиты и политику повторов `LastWins`, при которой побеждает последнее значение. | Starts with default limits and `LastWins` duplicate handling so the final occurrence wins.
+parse | Разбирает текст `.env` с кавычками и комментариями. Выражения `$NAME` сохраняются буквально. | Reads quoted values and comments in `.env` text. Expressions such as `$NAME` remain literal.
+parseToPairs | Сразу получает из текста пары для передачи в `overlayEnvironment`. | Parses text directly into name and value pairs for `overlayEnvironment`.
+toConfigPairs | Преобразует уже разобранный документ в снимок для `std/config`. | Converts an already parsed document into an environment snapshot for `std/config`.
+overlay | Применяет значения `.env` к документу по объявленным привязкам, сохраняя окружение процесса без изменений. | Overlays a parsed `.env` using declared bindings, leaving the process environment unchanged.

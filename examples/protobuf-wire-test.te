@@ -1,0 +1,22 @@
+import { decodeSInt32Value, encodeSInt32Field } from "std/protobuf/codec";
+import { encodeWireFields, scanWireFields } from "std/protobuf/message";
+import { decodeFieldKey, validFieldNumber, validWireFieldNumber } from "std/protobuf/wire";
+import { expect } from "std/testing";
+
+test "decode a tagged value and preserve the following unknown field" {
+    const encoded = encodeSInt32Field(1, i32(-2), 16)?;
+    expect(encoded).toEqual([u8(8), u8(3)]);
+
+    const bytes = [u8(8), u8(3), u8(16), u8(7)];
+    const key = decodeFieldKey(bytes, 0, bytes.length)?;
+    expect(key.number).toBe(1);
+    const delta = decodeSInt32Value(bytes, key.nextOffset, bytes.length)?;
+    expect(delta.value).toBe(i32(-2));
+    expect(delta.nextOffset).toBe(2);
+
+    const fields = scanWireFields(bytes, 16, 2)?;
+    expect(encodeWireFields(fields, 16)?).toEqual(bytes);
+    expect(scanWireFields(bytes, 16, 1)).toBeErr();
+    expect(validFieldNumber(19000)).toBeFalse();
+    expect(validWireFieldNumber(19000)).toBeTrue();
+}

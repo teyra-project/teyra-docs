@@ -1,0 +1,19 @@
+
+import { DecodedVideoFrame, FfmpegTimeBase } from "std/media/ffmpeg";
+import { readBytes } from "std/fs";
+import { expect } from "std/testing";
+
+test "save one RGBA pixel column" {
+    const sequence = new FfmpegFrameSequence {
+        width: 1, height: 3,
+        timeBase: new FfmpegTimeBase { numerator: 1, denominator: 30 },
+        frames: [new DecodedVideoFrame {
+            width: 1, height: 3, pts: 0, timeBaseNumerator: 1, timeBaseDenominator: 30,
+            rgba: [1, 2, 3, 4, 56, 78, 123, 255, 220, 128, 93, 0]
+        }]
+    };
+    const report = saveClip(&sequence, "example.nut")?;
+    expect(report.framesEncoded).toBe(1);
+    expect(report.packetsWritten).toBe(1);
+    expect(readBytes("example.nut")?.length).toBe(report.outputBytes);
+}

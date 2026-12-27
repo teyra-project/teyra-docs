@@ -1,0 +1,21 @@
+import { expect } from "std/testing";
+import { SceneChangeKind, SceneProperty, retainedScene, sceneNodeId } from "std/ui/scene";
+
+test "two writes produce one change and a failed delivery leaves it queued" {
+    const scene = retainedScene();
+    const id = sceneNodeId(1, 42)?;
+    expect(scene.retain(id)?).toBeTrue();
+    const setup = scene.takeChanges();
+    expect(setup[0].kind).toBe(SceneChangeKind.Retained);
+
+    expect(scene.set(id, SceneProperty.Opacity, 0.25)?).toBeTrue();
+    expect(scene.set(id, SceneProperty.Opacity, 0.75)?).toBeTrue();
+    expect(scene.pendingChangeCount()).toBe(1);
+
+    const delivery = scene.consumeChanges(changes => Err("surface unavailable"));
+    expect(delivery).toBeErr();
+    const retry = scene.takeChanges();
+    expect(retry.length).toBe(1);
+    expect(retry[0].value).toBe(0.75);
+    expect(scene.pendingChangeCount()).toBe(0);
+}

@@ -1,0 +1,19 @@
+import { decodeBase64 } from "std/encoding";
+import { createDirectory, TempOptions } from "std/fs/temp";
+import { wasmEngine } from "std/interop/engines";
+import { expect } from "std/testing";
+
+test "evaluate n * 2 + 1 without rounding a 64-bit integer" {
+    const root = createDirectory(new TempOptions {})?;
+    defer { const _ = root.cleanup(); }
+
+    const engine = wasmEngine(root.path(), "node", 10000)?;
+    // (func (export "evaluate") (param i64) (result i64)
+    //   local.get 0 i64.const 2 i64.mul i64.const 1 i64.add)
+    const module = decodeBase64(
+        "AGFzbQEAAAABBgFgAX4BfgMCAQAHDAEIZXZhbHVhdGUAAAoMAQoAIABCAn5CAXwL"
+    )?;
+    expect(engine.evalInteger(&module, "evaluate", 20)?).toBe(i64(41));
+    const large = engine.evalInteger(&module, "evaluate", 4503599627370496)?;
+    expect(large).toBe(i64(9007199254740993));
+}

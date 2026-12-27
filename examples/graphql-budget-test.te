@@ -1,0 +1,37 @@
+import { GraphqlField } from "std/graphql/execute";
+import {
+    GraphqlLimits, GraphqlTelemetry, executeBoundedGraphql, prepareGraphqlDocument,
+} from "std/graphql/limits";
+import { Json } from "std/json";
+import { expect } from "std/testing";
+
+test "set a budget before resolving the title" {
+    const fields = [
+        new GraphqlField {
+            parent: "Query",
+            name: "title",
+            resultType: "String",
+            required: true,
+            list: false,
+            itemRequired: false,
+            parameters: [],
+            resolve: (root, args) => Ok(Json.String("Atlas")),
+        },
+    ];
+    const limits = new GraphqlLimits { maxAliases: 1 };
+    match prepareGraphqlDocument("{ a: title b: title }", null, &fields, &limits) {
+        Ok(_) => panic("expected an alias limit"),
+        Err(error) => { expect(error.code).toBe("GRAPHQL_ALIAS_LIMIT"); },
+    }
+
+    const root = Json.Object([]);
+    const telemetry = new GraphqlTelemetry {};
+    const result = match executeBoundedGraphql(
+        &fields, [], "{ title }", null, &root, &root, &limits, &telemetry,
+    ) {
+        Ok(value) => value,
+        Err(error) => panic(error.code),
+    };
+    expect(result.errors.length).toBe(0);
+    expect(result.data.textOr("title", "")).toBe("Atlas");
+}

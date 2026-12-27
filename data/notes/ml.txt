@@ -1,0 +1,295 @@
+
+[std/ml/batch]
+validateBatchConfig | Проверяет размер набора до миллиона, размер пакета от 1 до 65 536, начальное число перемешивания и номер эпохи. | Checks the dataset size up to one million, batch size from 1 through 65,536, shuffle seed and epoch.
+newBatchCursor | Создаёт курсор на начало эпохи. При `shuffle` одинаковые настройки, `seed` и эпоха воспроизводят порядок индексов. | Creates a cursor at the start of an epoch. With `shuffle`, the same settings, seed and epoch reproduce the index order.
+BatchCursor.next | Сдвигает курсор и выдаёт индексы очередного пакета. При `dropLast` пропускает неполный хвост. В конце возвращает `Ok(null)`. | Advances the cursor and yields the next batch of indices. Skips an incomplete tail with `dropLast` and returns `Ok(null)` at the end.
+BatchCursor.snapshot | Сериализует настройки, порядок индексов и позицию в JSON для продолжения эпохи. Данные выборки остаются у вызывающего кода. | Serializes settings, index order and position to JSON for resuming an epoch. The caller keeps the dataset.
+restoreBatchCursor | Восстанавливает курсор при совпадении настроек. Проверяет границы позиции и перестановку по `seed` и эпохе. | Restores a cursor if settings match. Validates the offset and checks the permutation against the seed and epoch.
+[std/ml/metadata]
+dtypeSize | Даёт размер одного элемента заданного типа в байтах, например 4 для `F32`. | Gives the byte width of one element of the specified type, such as 4 for `F32`.
+elementCount | Перемножает размеры осей с проверкой переполнения. Пустой список осей задаёт скаляр из одного элемента, нулевая ось даёт ноль. | Multiplies axis sizes with overflow checks. An empty shape denotes one scalar and a zero-sized axis gives zero elements.
+storageBytes | Вычисляет байтовый диапазон до конца последнего адресуемого элемента с учётом промежутков. Шаги задаются в элементах. | Computes the byte span through the last addressable element, including gaps. Strides count elements.
+contiguousStrides | Вычисляет шаги плотного массива в построчном порядке, где последняя ось меняется быстрее остальных. | Computes dense row-major strides with the last dimension changing fastest.
+validateMetadata | Сверяет ранг формы и шагов, проверяет размер хранилища и требует номер устройства 0 для CPU. | Checks matching shape and stride ranks, representable storage size and a device ordinal of zero for CPU.
+[std/ml/sequential]
+sequential | Связывает описание `model` с именованными весами линейных слоёв. Проверяет форму матриц в порядке выходов и входов, смещения и параметры слоёв. | Binds a `model` descriptor to named linear weights. Checks matrix shape in output-by-input order, bias sizes and layer parameters.
+Sequential.forward | Вычисляет на CPU выходы для строк входной матрицы признаков. Читает представления по логическим индексам и пропускает `Dropout` при выводе. | Runs CPU inference on rows of input features. Reads views in logical order and treats `Dropout` as identity during inference.
+[std/ml/stream]
+readyTensorStream | Создаёт одноразовое разрешение передачи для уже готовых данных. Подтверждение завершения работы устройства лежит на адаптере. | Creates a one-use handoff token for data already known to be ready. The adapter must establish device completion.
+pendingTensorStream | Создаёт маркер ожидания. Попытка передачи вернёт `Pending` и оставит маркер неизрасходованным. | Creates a pending token. A handoff attempt returns `Pending` and leaves the token unconsumed.
+TensorStreamToken.readiness | Возвращает заявленное при создании состояние готовности. За фактом передачи обращайтесь к `consumed`. | Reads the readiness declared at creation. Use `consumed` to tell whether a handoff occurred.
+TensorStreamToken.consumed | Показывает, использован ли общий маркер через любой из его экземпляров. | Reports whether any alias has used the shared token.
+TensorStreamToken.handoff | Передаёт значение один раз через готовый маркер. Отклоняет повторное использование даже через другую ссылку. | Transfers a value once with a ready token. Rejects reuse even through another alias.
+handoffReadyCpuF32 | Перемещает уже подготовленный `CpuTensor` через одноразовый маркер. Функция полагается на вызывающий код при выборе формата F32. | Moves an already prepared `CpuTensor` through a single-use token. Relies on the caller to supply F32 data.
+[std/ml/tensor]
+cpuTensorFromBytes | Создаёт хранилище байт на CPU. Требует точного совпадения размера с диапазоном адресов, заданным формой, шагами и типом. | Creates CPU byte storage. Requires the exact span described by shape, strides and element type.
+CpuTensor.metadata | Возвращает описание типа, осей, шагов и устройства принадлежащего тензору массива байт. | Returns the element type, dimensions, strides and device of the owned byte array.
+CpuTensor.byteLength | Считает байты физического хранилища вместе с промежутками между элементами. | Counts bytes in physical storage, including gaps between elements.
+CpuTensor.byteAt | Читает байт по смещению от начала физического хранилища с проверкой границ. | Reads a byte at a checked offset from the start of physical storage.
+CpuTensor.copyBytes | Копирует физическое хранилище целиком с сохранением расположения элементов и промежутков. | Copies the entire backing store, preserving layout and gaps.
+CpuTensor.logicalElementBytesAt | Переводит плоский логический индекс в смещение по шагам осей и копирует байты одного элемента. | Maps a flat logical index through the axis strides and copies one element’s bytes.
+CpuTensor.copyLogicalBytes | Упаковывает байты элементов в логическом порядке без промежутков. Сначала проверяет лимит `maxBytes`. | Packs the element bytes in logical order without gaps. Checks `maxBytes` before copying.
+cpuTensorFromF32 | Создаёт плотный тензор CPU из значений `f32` в построчном порядке. Число значений должно совпадать с произведением размеров осей. | Creates a dense CPU tensor from row-major `f32` values. The value count must equal the product of dimensions.
+CpuF32Tensor.metadata | Описывает форму и шаги текущего представления в единицах `f32`. После перестановки осей шаги меняются вместе с формой. | Describes the current view’s shape and strides in `f32` elements. Transposition permutes the strides with the axes.
+CpuF32Tensor.at | Читает элемент по одному индексу на ось с учётом смещения и шагов представления. | Reads an element at one index per dimension, honoring view offset and strides.
+CpuF32Tensor.narrow | Оставляет `count` элементов вдоль одной оси, начиная с `start`, и разделяет исходное хранилище. | Selects `count` entries along one axis starting at `start` and shares the original storage.
+CpuF32Tensor.transpose | Меняет местами две оси и их шаги без копирования самих значений. | Swaps two axes and their strides without copying the values.
+CpuF32Tensor.sharesStorage | Проверяет, ссылаются ли два представления на один массив. Диапазоны элементов при этом могут различаться. | Checks whether two views refer to the same backing array. Their element ranges may differ.
+CpuF32Tensor.isContiguous | Сравнивает шаги представления с ожидаемыми для плотного построчного размещения. | Compares view strides against the expected dense row-major strides.
+CpuF32Tensor.reshape | Меняет форму плотного представления с сохранением числа элементов, смещения и хранилища. | Reshapes a contiguous view while preserving element count, offset and storage.
+CpuF32Tensor.copyF32Values | Копирует значения представления в логическом порядке. Лимит `maxElements` измеряется в элементах. | Copies view values in logical order. The `maxElements` budget counts elements.
+CpuF32Tensor.contiguous | Создаёт независимую плотную копию даже для уже плотного представления. Используйте перед `reshape` после перестановки осей. | Makes an independent dense copy even for an already contiguous view. Use before `reshape` after transposition.
+[std/ml/train]
+validateSgdConfig | Проверяет конечную положительную скорость обучения и коэффициент инерции в диапазоне от 0 включительно до 1 исключительно. | Checks a finite positive learning rate and momentum in the half-open interval from 0 to 1.
+sgdStep | Обновляет веса по градиенту с учётом инерции и возвращает новые скорости и счётчик шагов. | Updates weights from a gradient with momentum and returns new velocities and the step counter.
+saveSgdCheckpoint | Заменяет файл контрольной точки SGD атомарной записью весов, настроек и состояния оптимизатора. | Atomically replaces an SGD checkpoint file with weights, configuration and optimizer state.
+loadSgdCheckpoint | Читает файл с весами, настройками и инерцией SGD для продолжения обучения. Для чтения используйте исправленную версию в `main`. | Reads weights, settings and SGD momentum from a file for resuming training. Use the corrected reader on `main`.
+encodeSgdCheckpoint | Кодирует веса, настройки, номер шага и скорости SGD в JSON после проверки размерностей. | Encodes weights, configuration, step and SGD velocities as JSON after checking dimensions.
+decodeSgdCheckpoint | Разбирает JSON контрольной точки SGD и проверяет числа и длины векторов. В `main` исправлено чтение полей через `Json.get`. | Parses an SGD checkpoint from JSON and checks numbers and vector lengths. The `main` reader fixes field access through `Json.get`.
+[std/ml/workflow]
+requireComputePrecision | Проверяет, объявил ли вычислительный модуль поддержку выбранного формата Float32, Float16 или BFloat16. | Checks whether the provider advertises support for the chosen Float32, Float16 or BFloat16 format.
+validateLossScale | Проверяет множитель градиента от 1 до 2²⁴ и положение счётчика в интервале роста. | Validates a gradient scale from 1 through 2²⁴ and the counter position within its growth interval.
+scaledSgdStep | Снимает масштаб градиента перед шагом SGD. При переполнении пропускает обновление и снижает масштаб. Проверяйте `applied`. | Unscales gradients before SGD. On overflow it skips the update and reduces the scale. Check `applied`.
+encodeTrainingCheckpoint | Сохраняет состояние оптимизатора, курсор эпохи и динамический масштаб градиента в одной строке JSON. | Captures optimizer state, epoch cursor and dynamic gradient scale in one JSON string.
+decodeTrainingCheckpoint | Восстанавливает обучение, проверяя совпадение параметров пакетов. Для чтения контрольной точки используйте `main`. | Resumes training after checking that the batch settings match. Use `main` to read checkpoints.
+saveTrainingCheckpoint | Атомарно заменяет файл общим снимком SGD, позиции в наборе данных и масштаба градиента. | Atomically replaces a file with a joint snapshot of SGD, dataset position and gradient scale.
+loadTrainingCheckpoint | Читает общий снимок с диска и сверяет конфигурацию выборки для продолжения с нужного пакета. Для чтения используйте `main`. | Reads the combined snapshot from disk and checks batch configuration to resume at the correct batch. Use `main` for the reader.
+
+[std/ml/safetensors]
+defaultLimits | Возвращает стандартные ограничения файла, заголовка, количества тензоров, ранга, имён и метаданных. | Returns default limits for file size, header, tensor count, rank, names and metadata.
+defaultParseOptions | Создаёт настройки строгого чтения со стандартными лимитами и запретом лишних байт в конце файла. | Creates strict reader settings with default budgets and trailing bytes disabled.
+safetensorsDTypeSize | Возвращает ширину элемента типа Safetensors в байтах для расчёта диапазона данных. | Returns the byte width of a Safetensors element type for sizing data spans.
+safetensorsDTypeName | Преобразует тип элемента в обозначение заголовка файла, например `F32` или `BOOL`. | Converts an element type to its file header spelling, such as `F32` or `BOOL`.
+safetensorsDTypeFromName | Разбирает имя типа в заголовке и явно сообщает о неподдерживаемом формате. | Parses an element type name from the header and reports unsupported formats.
+safetensorsElementCount | Проверяет произведение размеров осей в пределах `u64` перед выделением места под тензор. | Checks that the product of dimensions fits in `u64` before allocating tensor storage.
+safetensorsTensorBytes | Рассчитывает размер данных плотного тензора по осям и типу с проверкой переполнения. | Calculates dense tensor byte size from shape and type with overflow checks.
+parseSafetensors | Разбирает заголовок и проверяет, что диапазоны тензоров покрывают данные без пропусков и перекрытий. | Reads the header and checks that tensor ranges cover the payload without gaps or overlaps.
+parseSafetensorsWithOptions | Читает файл с заданными лимитами. `allowTrailingBytes` разрешает хвост за пределами объявленных данных. | Reads a file under custom limits. `allowTrailingBytes` permits a suffix beyond the declared data.
+SafetensorsFile.tensorCount | Считает дескрипторы тензоров, включая тензоры нулевой длины. Записи метаданных считаются отдельно. | Counts tensor descriptors including zero-length tensors. Metadata entries are separate.
+SafetensorsFile.tensorAt | Возвращает описание тензора по индексу с нуля или `null` за границами списка. | Returns a descriptor by zero-based index or `null` outside the tensor list.
+SafetensorsFile.tensor | Находит описание по точному имени. При отсутствии тензора возвращает `null`. | Looks up a descriptor by exact name and returns `null` for a missing tensor.
+SafetensorsFile.tensorNames | Перечисляет имена для выбора весов до копирования массивов данных. | Lists names so callers can select weights before copying their data.
+SafetensorsFile.metadataEntries | Возвращает строковые пары из раздела `__metadata__` заголовка. | Returns the string pairs from the header’s `__metadata__` section.
+SafetensorsFile.metadataValue | Ищет строку по ключу метаданных файла. Отсутствующий ключ даёт `null`. | Looks up a file metadata string by key. A missing key yields `null`.
+SafetensorsFile.headerBytes | Возвращает размер JSON-заголовка в байтах без восьмибайтового поля длины. | Reports the JSON header byte count excluding the eight-byte length prefix.
+SafetensorsFile.dataStart | Даёт абсолютное смещение начала данных в файле, равное 8 плюс размер заголовка. | Gives the absolute start of the payload in the file, equal to 8 plus the header size.
+SafetensorsFile.payloadBytes | Считает байты объявленных данных тензоров, исключая заголовок и разрешённый хвост. | Counts declared tensor data bytes, excluding the header and any permitted trailing data.
+SafetensorsFile.totalBytes | Возвращает полный размер входного буфера с префиксом, заголовком и данными. | Returns the full input buffer size including prefix, header and payload.
+SafetensorsFile.copyTensorBytes | Проверяет диапазон дескриптора и копирует данные одного тензора в пределах `maxBytes`. | Checks the descriptor span and copies one tensor’s data within `maxBytes`.
+SafetensorsFile.tensorByteAt | Читает один байт по смещению относительно выбранного тензора без копирования всего массива. | Reads one byte relative to the selected tensor without copying the whole array.
+SafetensorsFile.copyBytes | Копирует байты от `start` включительно до `end` исключительно. Оба смещения отсчитываются от начала данных файла. | Copies bytes from `start` inclusive to `end` exclusive. Both offsets are relative to the payload.
+SafetensorsFile.copyPayload | Копирует всю объявленную область данных тензоров, если её размер укладывается в лимит. | Copies the full declared tensor payload if it fits the supplied limit.
+SafetensorsTensorInfo.byteLength | Вычисляет длину диапазона данных выбранного дескриптора в байтах и проверяет порядок границ. | Computes the descriptor’s data span in bytes and checks endpoint order.
+SafetensorsTensorInfo.elementCount | Считает логические элементы описанного тензора по его форме без чтения значений. | Counts logical elements from the descriptor shape without reading the values.
+encodeSafetensors | Собирает файл из тензоров и строковых метаданных. Передайте данные каждого тензора в порядке байт little-endian. | Builds a file from tensors and string metadata. Supply each tensor’s raw bytes in little-endian order.
+encodeSafetensorsWithLimits | Проверяет входные массивы и формирует файл в заданных пределах размера, ранга и числа записей. | Checks the input arrays and builds a file under custom size, rank and entry limits.
+[std/ml/tokenizers]
+defaultLimits | Задаёт пределы текста модели, размера словаря, слияний, входного текста и выходной последовательности. | Provides budgets for model text, vocabulary, merges, input text and output sequence.
+defaultEncodeOptions | Создаёт режим кодирования без добавления BOS и EOS, обрезки и выравнивания длины. | Creates encoding options with no BOS or EOS insertion, truncation or padding.
+defaultDecodeOptions | Включает пропуск специальных токенов и замену недопустимых последовательностей UTF-8. | Enables skipping special tokens and replacing invalid UTF-8 sequences.
+parseTokenizerJson | Загружает словарь BPE, упорядоченные слияния и четыре обязательных специальных токена из JSON. | Loads a BPE vocabulary, ranked merges and four required special tokens from JSON.
+parseTokenizerJsonBounded | Разбирает модель в пределах заданных бюджетов и сохраняет лимиты для последующих вызовов. | Parses a model under the supplied budgets and retains those limits for later calls.
+Tokenizer.vocabSize | Считает записи словаря с учётом специальных токенов. Идентификаторы могут иметь пропуски. | Counts vocabulary entries including special tokens. IDs may have gaps.
+Tokenizer.mergeCount | Возвращает количество пар символов с заданным приоритетом слияния BPE. | Returns the number of symbol pairs with a BPE merge rank.
+Tokenizer.byteFallback | Показывает, кодируется ли неизвестный символ токенами его байтов UTF-8 вместо `unk`. | Reports whether unknown characters expand to UTF-8 byte tokens instead of `unk`.
+Tokenizer.limits | Копирует действующие ограничения токенизатора для проверки размеров до кодирования. | Copies the active tokenizer limits for sizing inputs before encoding.
+Tokenizer.specialIds | Возвращает номера начала, конца, заполнения и неизвестного токена в словаре модели. | Returns the model’s start, end, padding and unknown token IDs.
+Tokenizer.tokenId | Ищет точную строку в словаре без разбиения на части. Если записи нет, возвращает `null`. | Looks up an exact vocabulary string without segmentation. Returns `null` for a missing entry.
+Tokenizer.tokenText | Находит текст одного токена по номеру, возвращая `null` для пропусков и неизвестных номеров. | Looks up one token’s text by ID, returning `null` for gaps and unknown IDs.
+Tokenizer.isSpecialId | Проверяет, относится ли номер к обязательным или дополнительно отмеченным специальным токенам. | Checks whether the ID denotes a required or user-marked special token.
+Tokenizer.isSpecialToken | Проверяет по точной строке, выделит ли токенизатор специальный токен до слияний BPE. | Checks by exact spelling whether a token is recognized as special before BPE merging.
+Tokenizer.addSpecialToken | Помечает существующую запись словаря как специальную, сохраняя её номер. Неизвестная строка даёт ошибку. | Marks an existing vocabulary entry as special and keeps its ID. An unknown spelling is an error.
+Tokenizer.removeSpecialToken | Снимает дополнительную отметку, сохраняя запись словаря. Четыре обязательных токена защищены от удаления. | Clears an added special marker while keeping the vocabulary entry. The four required tokens cannot be removed.
+Tokenizer.encode | Разбивает текст на токены, применяя доступные слияния BPE по приоритету без автоматических BOS и EOS. | Tokenizes text using available BPE merges in rank order without adding BOS or EOS.
+Tokenizer.encodeWithOptions | Управляет BOS и EOS, обрезкой и дополнением последовательности слева или справа. Лимит `maxTokens` применяется до `padTo`. | Controls BOS, EOS, truncation and left or right padding. `maxTokens` applies before `padTo`.
+Tokenizer.decode | Собирает текст из номеров, пропуская специальные токены. Неизвестный номер даёт ошибку. | Rebuilds text from IDs while skipping special tokens. Unknown IDs are errors.
+Tokenizer.decodeWithOptions | Задаёт обработку специальных токенов и повреждённых последовательностей UTF-8 при сборке текста. | Controls special tokens and malformed UTF-8 handling during text reconstruction.
+
+[std/ml/llama]
+defaultContextOptions | Выбирает размер контекста модели, пакет до 2048 токенов в пределах контекста и четыре потока вычислений. | Selects the model context size, a batch up to 2,048 tokens within that context and four compute threads.
+defaultTokenizeOptions | Включает добавление служебных токенов модели. Текстовые обозначения специальных токенов во входе по умолчанию читаются как текст. | Enables adding the model’s special tokens. Literal spellings of special tokens in input are treated as ordinary text by default.
+defaultDetokenizeOptions | Задаёт ограничение выходных байт и исходный режим преобразования специальных токенов в текст. | Supplies an output byte limit and the default handling of special tokens during text reconstruction.
+defaultSamplerConfig | Создаёт жадный выбор наиболее вероятного токена. Отключите `greedy` для применения top-k, top-p и температуры. | Selects the most probable token greedily. Disable `greedy` to apply top-k, top-p and temperature.
+defaultGenerateOptions | Ограничивает ответ 128 токенами с жадным выбором и пустыми списками дополнительных условий остановки. | Budgets 128 output tokens with greedy selection and no extra stop tokens or strings.
+validateSamplerConfig | Проверяет диапазоны параметров выборки даже в жадном режиме, до создания нативной цепочки. | Checks sampling parameter bounds even in greedy mode, before creating the native sampler chain.
+validateContextOptions | Проверяет размер контекста, пакета и число потоков до обращения к модели. | Checks the context size, batch size and thread counts before accessing a model.
+validateGenerateOptions | Проверяет бюджеты вывода, параметры выборки и условия остановки без загрузки весов. | Checks output budgets, sampling settings and stop conditions without loading weights.
+llamaAvailable | Проверяет, удаётся ли загрузить библиотеку провайдера. Для проверки инициализации вычислений вызовите `llamaBackendAvailable`. | Checks whether the provider library can be loaded. Use `llamaBackendAvailable` to test backend initialization.
+llamaProviderInfo | Возвращает строку версии найденного провайдера без инициализации вычислительного модуля. | Reads the detected provider’s version string without initializing the compute backend.
+llamaBackendInfo | Инициализирует вычислительный модуль один раз на процесс и сообщает о поддержке отображения файлов, фиксации памяти, GPU и RPC. | Initializes the backend once per process and reports support for memory mapping, memory locking, GPU offload and RPC.
+llamaBackendAvailable | Проверяет, прошла ли инициализация вычислительного модуля. Для причины ошибки используйте `llamaBackendInfo`. | Checks whether backend initialization succeeds. Use `llamaBackendInfo` for the failure reason.
+probeLlamaProvider | Проверяет ABI библиотеки по заданному пути для диагностики. Основная загрузка моделей продолжает использовать штатный поиск провайдера. | Probes the ABI at a supplied library path for diagnostics. Normal model loading keeps its standard provider lookup.
+llamaCancellation | Создаёт общий маркер запроса отмены. Передайте один экземпляр циклу генерации и обработчику остановки. | Creates a shared cancellation flag. Give the generation loop and stop handler the same token.
+LlamaModel.load | Загружает веса из локального файла и возвращает владельца модели. Закройте его после всех созданных контекстов. | Loads weights from a local file and returns a model owner. Close it after all its contexts.
+LlamaModel.close | Освобождает нативную модель. При наличии живого контекста возвращает ошибку занятости. | Frees the native model. Reports a busy error while a context is live.
+LlamaModel.closed | Проверяет, был ли уже освобождён общий дескриптор модели. | Checks whether the shared model handle has already been released.
+LlamaModel.info | Читает число параметров, слоёв, размер словаря и контекста, наличие кодировщика и декодировщика. | Reads parameter and layer counts, vocabulary and context sizes, and encoder and decoder availability.
+LlamaModel.tokenize | Преобразует текст в идентификаторы из словаря загруженной модели с заданным пределом числа токенов. | Converts text to IDs in the loaded model’s vocabulary under a token limit.
+LlamaModel.tokenCount | Считает токены запроса с учётом выбранных служебных токенов для оценки бюджета контекста. | Counts prompt tokens including configured special tokens for context budgeting.
+LlamaModel.detokenize | Восстанавливает строку из идентификаторов модели с ограничением числа выходных байт. | Reconstructs a string from model IDs within an output byte limit.
+LlamaModel.createContext | Создаёт контекст вычислений с собственным состоянием и удерживает модель до закрытия контекста. | Creates a compute context with its own state and keeps the model live until context closure.
+LlamaContext.close | Освобождает контекст и снимает его зависимость от модели. Предварительно закройте генерацию. | Frees the context and releases its claim on the model. Close the generation first.
+LlamaContext.closed | Проверяет состояние закрытия контекста, общее для всех ссылок. | Reads the context’s closed state shared by all aliases.
+LlamaContext.info | Возвращает фактические размеры контекста и пакета и число потоков после разрешения значений по умолчанию. | Reports context size, batch size and thread count after defaults are resolved.
+LlamaContext.reset | Очищает память вычислений перед новым запросом. Пока генерация активна, сброс запрещён. | Clears context memory for a new prompt. Reset is refused while a generation is active.
+LlamaContext.beginGeneration | Проверяет токены и вместимость контекста для запроса и ответа, обрабатывает запрос и открывает одну генерацию. | Checks prompt tokens and context capacity for input plus output, evaluates the prompt and opens one generation.
+LlamaGeneration.promptTokenCount | Возвращает число входных токенов, с которыми началась эта генерация. | Returns the number of input tokens used to start this generation.
+LlamaGeneration.finished | Показывает, завершён ли цикл выбора токенов. После завершения всё равно вызовите `close`. | Reports whether the sampling loop has ended. Call `close` even after completion.
+LlamaGeneration.stopReason | Различает конец модели, стоп-токен, стоп-строку, исчерпание бюджета и отмену. До остановки возвращает `None`. | Distinguishes model end, stop token, stop string, token limit and cancellation. Returns `None` before stopping.
+LlamaGeneration.generatedTokens | Копирует принятые выходные токены без запроса и отдельного стоп-токена. Прочитайте до закрытия генерации. | Copies accepted output tokens excluding the prompt and a dedicated stop token. Read before closing the generation.
+LlamaGeneration.text | Собирает текст из накопленных выходных байт до освобождения буферов генерации. | Reconstructs text from accumulated output bytes before the generation buffers are released.
+LlamaGeneration.nextToken | Делает один шаг с проверкой отмены. Проверяйте `finished` и `reason`, поскольку выбранный токен может оказаться условием остановки. | Takes one step with a cancellation check. Inspect `finished` and `reason` because the sampled token can itself signal a stop.
+LlamaGeneration.generate | Синхронно выполняет оставшиеся шаги до остановки и возвращает токены, текст и причину завершения. | Runs remaining steps synchronously until stopping and returns tokens, text and stop reason.
+LlamaGeneration.close | Освобождает буферы и механизм выборки, разрешая повторное использование или закрытие контекста. | Releases buffers and sampler so the context can be reused or closed.
+LlamaGeneration.closed | Отличает освобождённую генерацию от завершённой, результаты которой ещё можно прочитать. | Distinguishes a released generation from a finished one whose results can still be read.
+LlamaCancellation.cancel | Устанавливает общий флаг остановки. Повторный вызов сохраняет запрос отмены. | Sets the shared stop flag. Calling it again leaves cancellation requested.
+LlamaCancellation.cancelled | Показывает, запрошена ли остановка через этот маркер или одну из его копий. | Reports whether a stop has been requested through this token or an alias.
+
+[std/ml/libtorch]
+tensorFromF32 | Создаёт одномерный тензор LibTorch из значений `f32` на CPU. Владелец освобождает его через `close`. | Creates a one-dimensional LibTorch CPU tensor from `f32` values. Its owner releases it with `close`.
+withTensor | Передаёт тензор функции и закрывает его после возврата, включая ветку ошибки. При двойном сбое сохраняет код ошибки очистки. | Lends a tensor to a callback and closes it on either return path. Retains the cleanup status if both fail.
+withCreatedTensor | Принимает результат создания тензора, вызывает обработчик только при успехе и закрывает полученный ресурс. | Accepts a tensor construction result, invokes the callback on success and closes the acquired resource.
+Tensor.metadata | Копирует сохранённые описание типа, формы, шагов и устройства без обращения к данным тензора. | Copies the recorded type, shape, strides and device without reading tensor values.
+Tensor.shape | Копирует размеры осей для проверки совместимости входов. | Copies axis sizes for checking input compatibility.
+Tensor.length | Возвращает полное число элементов по всем осям. У скаляра один элемент. | Returns the total number of elements across all axes. A scalar has one element.
+Tensor.close | Освобождает нативный дескриптор тензора и закрывает доступ через его копии. | Releases the native tensor handle and invalidates access through aliases.
+Tensor.fill | Заполняет текущий тензор одним значением на месте. Представления общей памяти видят изменение. | Fills the current tensor in place. Views of the same storage observe the change.
+Tensor.subtract | Создаёт тензор поэлементных разностей левого и правого операндов. Результат закрывается отдельно. | Creates a tensor of elementwise left-minus-right differences. Close the result separately.
+Tensor.narrow1D | Выделяет непустой одномерный диапазон по началу и длине. Представление имеет собственный дескриптор. | Selects a nonempty one-dimensional range by start and length. The view has its own handle.
+Tensor.amaxAxis0 | Сводит одномерный тензор к максимуму по оси 0 и возвращает скалярный тензор. | Reduces a rank-one tensor to its maximum along axis 0 and returns a scalar tensor.
+Tensor.copyF32Values | Читает значения с CPU в самостоятельный массив Teyra, который можно использовать после закрытия тензора. | Copies CPU values to an independent Teyra array usable after tensor closure.
+Tensor.requiresGradient | Включает или отключает накопление градиента для тензора перед построением вычисления. | Enables or disables gradient tracking for a tensor before recording operations.
+Tensor.backward | Запускает обратный проход с единичным начальным градиентом для результата из одного элемента. | Starts backpropagation with an implicit unit gradient for a single-element output.
+Tensor.square | Вычисляет поэлементные квадраты в новом тензоре с учётом отслеживания градиентов. | Computes elementwise squares in a new tensor, respecting gradient tracking.
+Tensor.gradient | Открывает тензор накопленного градиента после обратного прохода. Освободите его отдельно. | Opens the accumulated gradient tensor after backpropagation. Release its handle separately.
+Tensor.detach | Создаёт дескриптор значений без связи с графом вычислений. Исходный тензор остаётся доступен. | Creates a handle to values detached from the computation graph. The original remains available.
+Tensor.sgdStep | Вычитает градиент с заданной скоростью и возвращает новый лист с включённым отслеживанием. Старый вес и градиент остаются доступны. | Subtracts the gradient scaled by the learning rate and returns a new tracked leaf. The prior weight and gradient remain accessible.
+Tensor.saveArchive | Записывает нативный архив тензора для последующего чтения через `loadTensorArchive`. | Writes a native tensor archive for later reading with `loadTensorArchive`.
+loadTensorArchive | Загружает сохранённый тензор LibTorch и передаёт вызывающему коду отдельный дескриптор. | Loads a saved LibTorch tensor and gives the caller a separate handle.
+Tensor.exportReadyDlpackCpuF32 | Создаёт экспорт готового CPU-тензора F32 для передачи потребителю DLPack с собственным сроком жизни. | Creates an independently owned DLPack export of a ready CPU F32 tensor for a consumer.
+[std/ml/onnx]
+openOnnxCpuSession | Открывает сеанс ONNX на CPU из байтов модели. Профиль отклоняет `RequireCuda` и явно отмечает переход на CPU при разрешённой замене. | Opens a CPU ONNX session from model bytes. This profile rejects `RequireCuda` and reports CPU fallback when the policy permits it.
+OnnxCpuSession.close | Освобождает сеанс ONNX на CPU и делает все его копии недействительными. | Releases the ONNX CPU session and invalidates all aliases.
+OnnxCpuSession.runF32 | Передаёт плотный вход F32 под указанным именем и возвращает форму, значения и провайдер выбранного выхода. | Feeds a named dense F32 input and returns shape, values and provider for the requested output.
+OnnxCpuSession.providerSelection | Показывает запрошенную политику, фактический провайдер и причину перехода на CPU, если он произошёл. | Reports requested policy, effective provider and the reason for a CPU fallback if one occurred.
+openOnnxCoreMlSession | Проверяет назначение графа провайдеру Core ML. При разрешённой политике может открыть сеанс CPU, если назначение невозможно. | Checks Core ML assignment of the graph. Can open a CPU session when assignment fails and the policy permits fallback.
+OnnxCoreMlSession.close | Закрывает выбранный сеанс и освобождает нативные ресурсы Core ML или резервного CPU. | Closes the selected session and releases native resources for Core ML or the CPU fallback.
+OnnxCoreMlSession.runF32 | Выполняет именованный запрос F32 через выбранный провайдер и возвращает реальные размеры выхода. | Executes a named F32 request through the selected provider and returns actual output dimensions.
+OnnxCoreMlSession.providerSelection | Позволяет проверить выбор Core ML или CPU и причину замены до первого вычисления. | Lets callers inspect Core ML or CPU selection and the reason for fallback before inference.
+[std/ml/mlx]
+scalarAddF32 | Складывает два скаляра на CPU через нативный MLX и считывает результат `f32`. | Adds two scalars on CPU via native MLX and reads back the `f32` result.
+vectorMultiplyF32 | Вычисляет поэлементное произведение векторов на CPU и копирует значения MLX в массив Teyra. | Multiplies vectors elementwise on CPU and copies MLX values to a Teyra array.
+scalarValueAndGradientF32 | Вычисляет значение и производную скалярной модели MLX по одному входу. Передайте действительный нативный указатель модели. | Evaluates an MLX scalar model and its derivative for one input. Supply a valid native model pointer.
+[std/ml/mlx/async]
+openMlxSession | Открывает один поток MLX на CPU или Metal с общим лимитом выделенных элементов. | Opens one MLX stream on CPU or Metal with a shared element allocation budget.
+MlxSession.arrayF32 | Создаёт массив на устройстве сеанса и резервирует под него часть бюджета до закрытия. | Creates an array on the session device and reserves its share of the budget until closure.
+MlxSession.addF32 | Ставит сложение векторов F32 в очередь потока и возвращает объект для наблюдения за завершением. | Queues F32 vector addition on the stream and returns a submission for tracking completion.
+MlxSession.multiplyF16 | Приводит оба входа к F16, перемножает и расширяет округлённый результат до F32 для чтения. | Casts both inputs to F16, multiplies and widens the rounded result to F32 for readback.
+MlxSubmission.poll | Проверяет доступность результата без ожидания в цикле. При завершении снимает ограничения с участвующих массивов. | Checks result availability without a wait loop. Releases in-flight claims on involved arrays once complete.
+MlxSubmission.output | Возвращает дескриптор выходного массива без ожидания. Перед чтением убедитесь в завершении операции. | Returns a handle to the output array without waiting. Confirm completion before reading values.
+MlxSubmission.wait | Асинхронно проверяет готовность с паузами и возвращает завершённый выходной массив. | Asynchronously polls with pauses and returns the completed output array.
+MlxF32Array.values | Копирует готовые значения в массив Teyra. Если операция ещё выполняется, возвращает ошибку. | Copies ready values into a Teyra array. Returns an error while the array is in flight.
+MlxF32Array.close | Освобождает нативный массив и его долю бюджета после завершения использующих его операций. | Releases the native array and its share of the budget once dependent operations finish.
+MlxSession.close | Синхронизирует поток, освобождает массивы и закрывает устройство. При ошибке синхронизации сохраняет ресурсы незавершённой работы. | Synchronizes the stream, releases arrays and closes the device. Retains resources for unfinished work if synchronization fails.
+[std/ml/tensorflow]
+createScalarTrainer | Создаёт тренер одного веса и записывает начальное значение в нативную контрольную точку TensorFlow. | Creates a single-weight trainer and writes the initial value to a native TensorFlow checkpoint.
+resumeScalarTrainer | Восстанавливает тренер одного веса из нативной контрольной точки с указанным префиксом. | Restores a single-weight trainer from the native checkpoint at the supplied prefix.
+withTrainer | Обрабатывает результат открытия тренера и закрывает успешно созданный экземпляр после вызова функции. | Handles trainer construction and closes a successfully created trainer after the callback.
+ScalarTrainer.weight | Читает текущее значение веса открытого тренера без шага обучения. | Reads the open trainer’s current weight without performing an update.
+ScalarTrainer.close | Закрывает доступ к тренеру через общие ссылки, сохраняя контрольную точку на диске. | Closes trainer access through shared aliases while retaining its on-disk checkpoint.
+ScalarTrainer.trainStep | Вычисляет ошибку и градиент, делает шаг SGD и обновляет состояние после успешной записи веса. Возвращает ошибку до и после шага. | Computes loss and gradient, applies SGD and commits state after saving the weight. Returns loss before and after the step.
+tensorflowCpuScalarAdd | Выполняет маленький граф сложения двух констант для проверки доступности TensorFlow на CPU. | Runs a small graph adding two constants to check TensorFlow availability on CPU.
+tensorflowUnknownOperationError | Проверяет обработку нативного статуса TensorFlow, запрашивая неизвестную операцию и возвращая текст диагностики. | Exercises TensorFlow status handling by requesting an unknown operation and returning the diagnostic text.
+tensorflowCpuSquaredErrorGradient | Вычисляет в графе TensorFlow производную квадрата ошибки по скалярному весу для заданных входа и цели. | Computes the squared-error derivative with respect to a scalar weight in a TensorFlow graph for the given input and target.
+tensorflowCpuSgdStep | Получает градиент в TensorFlow и вычисляет следующий скалярный вес без записи контрольной точки. | Obtains a gradient from TensorFlow and computes the next scalar weight without saving a checkpoint.
+tensorflowSaveScalarCheckpoint | Записывает скаляр F32 нативной операцией Save в формате контрольной точки TensorFlow V1. | Writes an F32 scalar via the native Save operation in TensorFlow V1 checkpoint format.
+tensorflowRestoreScalarCheckpoint | Читает скалярную контрольную точку TensorFlow V1 через нативную операцию Restore. | Reads a TensorFlow V1 scalar checkpoint via the native Restore operation.
+tensorflowCpuTrainStepFromCheckpoint | Загружает нативный вес, выполняет один шаг SGD и сохраняет результат под тем же префиксом. | Restores a native weight, applies one SGD step and saves the result under the same prefix.
+saveTensorflowScalarCheckpoint | Сериализует один вес в JSON Teyra. Для чтения этого формата используйте `loadTensorflowScalarCheckpoint`. | Serializes one weight to Teyra JSON. Read this format with `loadTensorflowScalarCheckpoint`.
+loadTensorflowScalarCheckpoint | Разбирает JSON-файл скалярного веса, созданный `saveTensorflowScalarCheckpoint`. | Reads the single-weight JSON file produced by `saveTensorflowScalarCheckpoint`.
+[std/ml/tensorflow/graph]
+openTensorflowGraphDef | Создаёт сеанс CPU из байтов сериализованного GraphDef и передаёт ответственность за `close` вызывающему коду. | Creates a CPU session from serialized GraphDef bytes. The caller owns the resulting `close` obligation.
+TensorflowGraphSession.close | Закрывает нативный сеанс и граф, делая все ссылки на сеанс недействительными. | Closes the native session and graph and invalidates all session aliases.
+TensorflowGraphSession.runF32 | Подаёт плотный F32-тензор на указанный вход и читает выход с индексом 0 вместе с формой из нативного результата. | Feeds a dense F32 tensor to a named input and reads output index 0 with the shape of the native result.
+
+[std/ml/cuda]
+openCudaSession | Открывает сеанс для CUDA-устройства с указанным номером и общим бюджетом памяти в байтах. | Opens a session for the numbered CUDA device with a shared allocation budget in bytes.
+CudaSession.allocateF32 | Резервирует на устройстве буфер из заданного числа значений F32. Каждое занимает четыре байта бюджета. | Allocates a buffer of the specified number of F32 values on the device. Each uses four bytes of the budget.
+CudaSession.createStream | Создаёт поток команд в контексте сеанса. Между разными потоками указывайте зависимости через `waitFor`. | Creates a command stream in the session context. Express cross-stream dependencies with `waitFor`.
+CudaSession.acquireContext | Временно удерживает контекст и его потоки для внешнего нативного провайдера. Завершите использование вызовом `release`. | Pins the context and its streams for a native provider. End the lease with `release`.
+CudaSession.isClosed | Показывает, завершена ли работа устройства и закрыт ли приём команд. Внешние провайдеры могут ещё удерживать контекст. | Reports confirmed device drain and closed admission. External providers can still hold context leases.
+CudaSession.close | Дожидается завершения потоков перед освобождением ресурсов сеанса. Обработайте ошибку синхронизации. | Drains streams before releasing session resources. Handle any synchronization failure.
+CudaSession.deviceOrdinal | Возвращает номер устройства сеанса для сверки с внешними метаданными тензора. | Returns the session device index for checking external tensor metadata.
+CudaContextLease.release | Снимает удержание контекста после завершения работы нативного клиента. Повтор не освобождает ресурс дважды. | Releases the context pin after the native client finishes. Repeating the call cannot release it twice.
+CudaContextLease.matchesStream | Сверяет принадлежность потока тому сеансу, который удерживает клиент. | Checks that the stream belongs to the session pinned by the client.
+withCudaContext | Активирует удерживаемый контекст на время нативного вызова и пытается восстановить прежний контекст потока. | Activates the leased context for a native callback and attempts to restore the thread’s prior context.
+CudaF32Buffer.upload | Копирует значения с CPU в свободный буфер на устройстве. Длина массива должна совпадать с размером буфера. | Copies values from CPU to an idle device buffer. The array length must match the buffer’s element count.
+CudaF32Buffer.download | Копирует свободный буфер устройства в массив F32 на CPU. Сначала завершите связанные операции. | Copies an idle device buffer into a CPU F32 array. Complete its pending operations first.
+CudaF32Buffer.length | Возвращает число значений F32, выделенных под буфер устройства. | Returns the number of F32 values allocated in the device buffer.
+CudaF32Buffer.close | Освобождает буфер после завершения работы в потоках и возвращает его размер в бюджет сеанса. | Frees the buffer after stream work completes and returns its bytes to the session budget.
+CudaStream.waitFor | Вставляет ожидание события производителя в этот поток и регистрирует порядок повторного использования буферов. | Enqueues a wait for a producer event on this stream and records the ordering for buffer reuse.
+CudaStream.sgemm | Вычисляет `C = αAB + βC` в трёх разных буферах. Матрицы `m×k`, `k×n` и `m×n` хранятся по столбцам. | Computes `C = αAB + βC` in three distinct buffers. The `m×k`, `k×n` and `m×n` matrices use column-major layout.
+loadCudaKernelPtx | Загружает скомпилированный PTX и точную схему параметров `teyra.gpu.nvptx/v1`. Вызывающий код отвечает за соответствие программы этой схеме. | Loads compiled PTX and its exact `teyra.gpu.nvptx/v1` parameter layout. The caller must ensure that the program follows that contract.
+CudaStream.launchKernel | Проверяет аргументы и запускает ядро в одномерной сетке блоков. Возвращает событие для ожидания или передачи зависимости. | Checks arguments and launches a kernel in a one-dimensional grid of blocks. Returns a submission for waiting or expressing a dependency.
+CudaSubmission.poll | Проверяет событие на устройстве и снимает удержание ресурсов у операций с подтверждённым завершением. | Queries the device event and retires resource pins for operations proven complete.
+CudaSubmission.retired | Читает уже зафиксированное завершение события или остановку сеанса без нового запроса к устройству. | Reads recorded event completion or session shutdown without a new device query.
+CudaSubmission.wait | Асинхронно ждёт подтверждения события. Отмена ожидания оставляет задействованные буферы у сеанса. | Waits asynchronously for event confirmation. Cancelling the wait leaves in-flight buffers owned by the session.
+submitCudaNative | Передаёт нативному провайдеру поток и адреса проверенных буферов, регистрируя операцию в очереди сеанса. | Gives a native provider the stream and checked buffer addresses and tracks its submission in the session.
+submitCudaNativeWithCompletion | Связывает нативную отправку с обработчиком завершения для освобождения ресурсов, нужных до конца операции. | Associates a native submission with a terminal callback for releasing resources needed through completion.
+copyCudaExternalF32 | Ставит копирование внешней памяти устройства в буфер сеанса. Удерживайте источник и его код до вызова `onTerminal`. | Queues a copy from external device storage into a session buffer. Keep the source and its code alive until `onTerminal`.
+retainCudaSessionForNativeFailure | Навсегда удерживает ресурсы сеанса, если после нативного сбоя нельзя исключить отправку новых команд. Применяется при аварийной обработке провайдера. | Permanently retains session resources when a native failure leaves future submissions possible. Intended for provider failure handling.
+[std/ml/cuda/order]
+cudaOrdering | Создаёт пустую модель зависимостей потоков на CPU. Обращения к драйверу CUDA выполняет адаптер. | Creates an empty host-side model of stream dependencies. The adapter handles actual CUDA driver calls.
+CudaOrdering.createStream | Выдаёт индекс потока с собственной историей ожиданий. Модель поддерживает до 64 потоков. | Allocates a stream index with its own wait history. The model allows up to 64 streams.
+CudaOrdering.canUse | Проверяет уникальность номеров буферов и наличие зависимостей от их незавершённых использований в других потоках. | Validates distinct buffer IDs and dependencies on outstanding uses in other streams.
+CudaOrdering.record | Регистрирует операцию и фиксирует её предшественников в момент отправки. Возвращает индекс события. | Records an operation with its predecessors at submission time. Returns the event index.
+CudaOrdering.canHandoff | Проверяет, зарегистрированы ли принимающий поток и передаваемое событие, без изменения зависимостей. | Checks that the receiving stream and event exist without changing dependencies.
+CudaOrdering.handoff | Добавляет зависимость от события после успешного нативного ожидания. Событие при этом может ещё выполняться. | Adds an event dependency after the native wait is queued successfully. The event can still be in flight.
+CudaOrdering.complete | Отмечает подтверждённое событие и его предшественников завершёнными. Возвращает только впервые завершившиеся индексы. | Marks a confirmed event and its predecessors complete. Returns only newly completed IDs.
+CudaOrdering.isComplete | Проверяет состояние зарегистрированного события по данным модели без опроса драйвера. | Reads a recorded event’s completion state from the model without polling the driver.
+[std/ml/cudnn]
+cudnnF32NchwElements | Проверяет размеры пакета, каналов, высоты и ширины и рассчитывает число элементов плотного NCHW-тензора. | Checks batch, channel, height and width dimensions and computes the dense NCHW element count.
+openCudnnRelu | Открывает провайдер ReLU, привязанный к сеансу CUDA, и удерживает его нативную библиотеку. | Opens a ReLU provider bound to a CUDA session and retains its native library.
+CudnnRelu.forwardF32 | Ставит применение ReLU к данным F32 в формате NCHW в очередь заданного потока и возвращает объект ожидания. | Queues ReLU over NCHW F32 data on the given stream and returns a submission.
+CudnnRelu.close | Закрывает владельца библиотеки. Отправленные операции сохраняют нужные ресурсы до завершения. | Closes the library owner. Submitted work retains the resources it needs through completion.
+CudnnRelu.retireAfterShutdown | Освобождает оставшиеся дескрипторы после подтверждённой остановки CUDA. Для открытого сеанса возвращает `false`. | Disposes of remaining descriptors after confirmed CUDA shutdown. Returns `false` for an open session.
+CudnnSubmission.poll | Проверяет событие CUDA и завершает очистку ресурсов этой операции ReLU при готовности. | Checks the CUDA event and completes cleanup for this ReLU operation when ready.
+CudnnSubmission.wait | Асинхронно ожидает завершения ReLU и очистки её нативных дескрипторов. | Asynchronously waits for ReLU completion and cleanup of its native descriptors.
+
+[std/ml/distributed]
+agreeDistributedCheckpoint | Проверяет единственное подтверждение от каждого участника группы. Размер группы, эпоха, шаг и отпечаток должны совпадать у всех. | Verifies one acknowledgment per rank. World size, epoch, step and digest must agree across the entire group.
+nextDistributedEpoch | Проверяет согласованную контрольную точку и новый размер группы от 1 до 4096, затем увеличивает номер эпохи с проверкой переполнения. | Validates the checkpoint and a new world size of 1 through 4,096, then increments the epoch with overflow checks.
+ncclUniqueId | Создаёт 128 байт для общей инициализации NCCL. Передайте их всем процессам и сохраните процесс-источник до конца подключения группы. | Creates 128 bytes for collective NCCL initialization. Distribute them to all ranks and keep the originating process alive until the group joins.
+openNcclRank | Подключает один процесс к группе NCCL с заданным рангом и эпохой. Инициализация синхронизируется с другими участниками. | Joins an NCCL group at a given rank and epoch. Initialization synchronizes with the other ranks.
+NcclCommunicator.close | Закрывает владельца коммуникатора. Фактическое завершение очистки можно проверить через `cleanupStatus`. | Closes the communicator owner. Inspect `cleanupStatus` for actual cleanup completion.
+NcclCommunicator.abort | Запрашивает аварийную остановку коммуникатора при сбое участника или коллективной операции. | Requests communicator abort when a rank or collective operation fails.
+NcclCommunicator.asyncError | Запрашивает у NCCL отложенную ошибку группы в контексте соответствующего устройства. | Queries NCCL for delayed group errors in the corresponding device context.
+NcclCommunicator.allReduceF32Sum | Суммирует соответствующие значения F32 всех участников текущей эпохи и записывает сумму в тот же буфер у каждого. | Sums corresponding F32 values across ranks in the current epoch and writes the result back to each rank’s buffer in place.
+NcclCommunicator.retireAfterShutdown | Снимает удержание ресурсов операций только после подтверждения остановки сеанса CUDA. | Releases operation leases only once the CUDA session has confirmed shutdown.
+NcclCommunicator.retireFailedAfterShutdown | Освобождает удержанные после сбоя ресурсы через тот же механизм, что и `retireAfterShutdown`. | Retires resources retained after failure through the same mechanism as `retireAfterShutdown`.
+NcclCommunicator.cleanupStatus | Возвращает признак завершения очистки либо запомненную нативную ошибку освобождения. | Returns the cleanup completion flag or the recorded native disposal error.
+NcclSubmission.retire | Снимает удержание коммуникатора у завершённой операции CUDA. Для результата вычисления используйте `poll` или `wait`. | Releases the communicator pin for retired CUDA work. Use `poll` or `wait` for the collective outcome.
+NcclSubmission.abort | Прерывает коммуникатор этой коллективной операции. Остановка затрагивает группу, использующую его. | Aborts this collective’s communicator. This affects the group using that communicator.
+NcclSubmission.poll | Проверяет событие CUDA и состояние NCCL, сохраняя исход операции для повторного чтения. | Checks the CUDA event and NCCL state and caches the outcome for subsequent queries.
+NcclSubmission.wait | Асинхронно ожидает результата коллективной операции с учётом отложенных ошибок NCCL. | Asynchronously waits for the collective result, including deferred NCCL errors.
+[std/ml/dlpack]
+takeReadyDlpackCpuF32 | Принимает обязанность освободить готовый CPU-дескриптор DLPack F32. С момента передачи производитель больше не использует дескриптор. | Assumes the release obligation for a ready CPU F32 DLPack descriptor. The producer must stop using that descriptor on transfer.
+DlpackCpuF32.view | Открывает представление и удерживает память производителя до явного `release`. | Opens a view that keeps producer storage alive until explicit `release`.
+DlpackCpuF32.close | Закрывает доступ для новых представлений. Существующие представления удерживают данные до освобождения. | Closes admission for new views. Existing views retain data until released.
+DlpackCpuF32.withView | Передаёт временное представление обработчику и снимает удержание по завершении вызова, включая возврат ошибки. | Lends a view to a callback and releases its pin on return, including the error path.
+DlpackCpuF32View.release | Завершает пользование представлением. Повторный вызов через копию не снимает удержание дважды. | Ends use of a view. A repeated call through an alias cannot release its lease twice.
+DlpackCpuF32View.metadata | Копирует проверенные размеры осей, шаги и тип представления CPU. | Copies the validated dimensions, strides and type of the CPU view.
+DlpackCpuF32View.at | Считывает один F32 по координатам с учётом шагов импортированного тензора и срока жизни представления. | Reads one F32 at checked coordinates with the imported tensor’s strides and view lifetime.
+DlpackCpuF32View.copyF32Values | Копирует живое представление в независимый построчный массив, ограничивая число элементов. | Copies a live view to an independent row-major array under an element limit.
+ownReadyDlpackCpuF32Export | Принимает управляемый дескриптор только для чтения и признак копирования. Нативная функция освобождения должна владеть всеми данными. | Adopts a read-only managed descriptor and its copy flag. Its native deleter must own all referenced storage.
+DlpackCpuF32Export.metadata | Позволяет узнать форму и шаги экспортируемого массива до однократной передачи дескриптора. | Exposes the exported shape and strides before the descriptor’s one-time transfer.
+DlpackCpuF32Export.close | Освобождает невостребованный экспорт. Возвращает `false`, если дескриптор уже передан или закрыт. | Disposes of an unused export. Returns `false` if already transferred or closed.
+DlpackCpuF32Export.importReady | Потребляет экспорт и создаёт владельца CPU-данных Teyra. Повторный импорт через копию отклоняется. | Consumes an export into a Teyra CPU data owner. Reimporting through an alias is rejected.
+transferReadyDlpackCpuF32 | Однократно передаёт указатель нативному потребителю. После извлечения вызывающий код должен передать владение или вызвать нативное освобождение. | Extracts the native pointer once. The caller must transfer ownership to a consumer or invoke the native deleter.
+[std/ml/dlpack/cuda]
+dlpackCudaF32Elements | Проверяет номер устройства CUDA, F32, ранг до восьми и плотные шаги, затем возвращает ненулевое число элементов. | Checks CUDA device index, F32 type, rank up to eight and dense strides, then returns a nonzero element count.
+consumeDlpackCudaF32 | Удерживает код производителя, потребляет дескриптор и ставит копирование на устройство после события готовности. Производитель сохраняет данные до вызова освобождения. | Pins producer code, consumes the descriptor and queues a device copy after the readiness event. The producer must preserve data until the deleter runs.
+DlpackCudaF32Copy.metadata | Копирует параметры проверенного снимка устройства без ожидания переноса данных. | Copies validated device snapshot metadata without waiting for the data transfer.
+DlpackCudaF32Copy.buffer | Возвращает дескриптор буфера назначения. Синхронизируйте чтение через `poll` или `wait`. | Returns the destination buffer handle. Synchronize readback through `poll` or `wait`.
+DlpackCudaF32Copy.poll | Опрашивает событие переноса в буфер потребителя и переводит ошибку CUDA в строку. | Queries the transfer event for the consumer buffer and translates a CUDA error to a string.
+DlpackCudaF32Copy.wait | Асинхронно ждёт копирования и возвращает готовый независимый буфер CUDA. | Asynchronously waits for the copy and returns the ready independent CUDA buffer.

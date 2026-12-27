@@ -1,0 +1,13 @@
+import { SECRET_REDACTED, secretString } from "std/security/secrets";
+import { expect } from "std/testing";
+
+test "redaction hides text and cleanup clears this wrapper" {
+    let token = match secretString("example-only") {
+        Ok(value) => value,
+        Err(_) => panic("invalid token"),
+    };
+    expect(token.toString()).toBe(SECRET_REDACTED);
+    expect(token.length()).toBe(12);
+    expect(token.zeroize()).toBe(12);
+    expect(token.length()).toBe(0);
+}

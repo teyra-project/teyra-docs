@@ -1,0 +1,41 @@
+import { expect } from "std/testing";
+import { RtcRtpPacket, decodeRtcRtpPacket } from "std/rtc/rtp_packet";
+import { RtcEndpointLimits, RtcEndpointRole, RtcMediaEnvelope } from "std/webrtc/server/endpoint";
+import { RtcSfuEndpointBridge } from "std/webrtc/sfu_endpoint";
+
+fn deliver(item: &RtcMediaEnvelope): Result<bool, string> {
+    const packet = decodeRtcRtpPacket(&item.payload)?;
+    expect(item.track).toBe(3);
+    expect(packet.ssrc).toBe(u32(91));
+    expect(packet.payload).toBe([16, 1, 2, 3]);
+    return Ok(true);
+}
+
+test "a camera packet reaches the viewer under a new SSRC" {
+    const limits = new RtcEndpointLimits {
+        maxPeers: 2,
+        maxQueuedItems: 4,
+        maxQueuedBytes: 4800,
+        maxMessageBytes: 1200
+    };
+    let room = RtcSfuEndpointBridge.make(&limits)?;
+    const camera = room.admit("cam", "s1", RtcEndpointRole.Publisher)?;
+    const viewer = room.admit("viewer", "s2", RtcEndpointRole.Subscriber)?;
+    room.publish(&camera, 900, 96)?;
+    room.subscribe(&viewer, &camera, 900, 3, 91, 96)?;
+
+    const input = new RtcRtpPacket {
+        ssrc: 900,
+        payloadType: 96,
+        timestamp: 30000,
+        sequenceNumber: 10,
+        marker: true,
+        payload: [16, 1, 2, 3]
+    };
+    expect(room.forward(&camera, &input)?.sent).toBe(1);
+    expect(room.stats().queuedMedia).toBe(1);
+    expect(room.stats().deliveredMedia).toBe(u64(0));
+    expect(room.drain(&viewer, 4, deliver)?.delivered).toBe(1);
+    expect(room.stats().deliveredMedia).toBe(u64(1));
+    expect(room.close()).toBe(0);
+}

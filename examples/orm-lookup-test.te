@@ -1,0 +1,67 @@
+import { Note, noteCatalog } from "./orm";
+import { DbError } from "std/db/core";
+import { CompareOperator } from "std/db/query";
+import {
+    SqliteConnection, SqliteStep, bind, close, finalize, open, prepare, step,
+} from "std/db/sqlite";
+import { entitySchema } from "std/orm/checked_metadata";
+import { decodeCheckedEntity } from "std/orm/entity_decode";
+import { checkedOrmSchema, checkedOrmSelect } from "std/orm/provider_profiles";
+import { materializeCheckedSqliteRow } from "std/orm/result_decode";
+import { expect } from "std/testing";
+
+fn findNote(db: &SqliteConnection, key: i64): Result<Note | null, DbError> {
+    const catalog = noteCatalog()?;
+    const schema = entitySchema<Note>();
+    const fields = checkedOrmSchema<Note>(&schema)?;
+    const id = fields.field<"id">()?;
+    const title = fields.field<"title">()?;
+
+    const select = checkedOrmSelect(&catalog, &schema)?;
+    const projection = select.select(&id)?.select(&title)?;
+    const filtered = projection.where(&id, CompareOperator.Equal, key)?;
+    const plan = filtered.compile()?;
+
+    const statement = prepare(db, &plan.query.sql)?;
+    defer {
+        const _ = finalize(&statement);
+    }
+
+    bind(&statement, &plan.query.parameters)?;
+    match step(&statement)? {
+        SqliteStep.Row(row) => {
+            const checked = materializeCheckedSqliteRow(&plan, &row)?;
+            const note = decodeCheckedEntity<Note>(&schema, &checked)?;
+            return Ok(note);
+        },
+        SqliteStep.Done => {
+            return Ok(null);
+        },
+    }
+}
+
+fn must<T>(result: Result<T, DbError>): T => match result {
+    Ok(value) => value,
+    Err(error) => panic(error.message),
+};
+
+test "the title field maps to heading, and missing IDs return null" {
+    const db = must(open(":memory:"));
+    const create = must(prepare(&db, "CREATE TABLE notes (id INTEGER PRIMARY KEY, heading TEXT NOT NULL)"));
+    const _ = must(step(&create));
+    must(finalize(&create));
+
+    const insert = must(prepare(&db, "INSERT INTO notes VALUES (7, 'Field notes')"));
+    const _ = must(step(&insert));
+    must(finalize(&insert));
+
+    match must(findNote(&db, i64(7))) {
+        note: Note => {
+            expect(note.id).toBe(i64(7));
+            expect(note.title).toBe("Field notes");
+        },
+        null => panic("Expected a note"),
+    }
+    expect(must(findNote(&db, i64(8))) == null).toBeTrue();
+    must(close(&db));
+}

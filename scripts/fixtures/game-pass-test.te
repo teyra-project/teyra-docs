@@ -1,0 +1,28 @@
+
+import { defaultRaylibWindowConfig } from "std/game/raylib";
+import { expect } from "std/testing";
+fn checked<T>(result: Result<T, GameError>): T => match result {
+    Ok(value) => value,
+    Err(error) => panic(error.rule + " " + error.message)
+};
+
+test "a rendered preview leaves camera, target, frame and resources in order" {
+    let config = defaultRaylibWindowConfig();
+    config.hidden = true;
+    config.width = 120;
+    config.height = 120;
+    const window = checked(RaylibWindow.open(&config));
+    const target = checked(RaylibRenderTarget.load(&window, 80, 80));
+
+    checked(drawPreview(&window, &target));
+    expect(window.cameraMode()).toBe(RaylibCameraMode.None);
+    expect(window.inFrame()).toBe(false);
+    expect(window.targetActive()).toBe(false);
+    expect(checked(target.close())).toBe(true);
+    match drawPreview(&window, &target) {
+        Err(_) => {},
+        Ok(_) => panic("closed target accepted")
+    }
+    expect(window.inFrame()).toBe(false);
+    expect(checked(window.close())).toBe(true);
+}

@@ -1,0 +1,223 @@
+
+[std/web/compression]
+compressionName | Получает имя алгоритма для заголовка `Content-Encoding`. | Get the codec name for the `Content-Encoding` header.
+validateCompressionOptions | Проверяет набор алгоритмов и допустимые размеры тела для сжатия. | Check the configured codecs and response size limits.
+contentTypeCompressible | Определяет, подходит ли тип содержимого для встроенного сжатия текста, JSON или XML. | Check whether a content type matches the built-in text, JSON or XML compression rules.
+selectCompressionCodec | Выбирает допустимый алгоритм по весам клиента и порядку приоритетов сервера. | Select an accepted codec by client quality weights and server preference order.
+compressBody | Сжимает байты тела выбранным алгоритмом в пределах заданных ограничений. | Compress body bytes with the chosen codec under explicit bounds.
+compressResponse | Согласует сжатие по запросу и обновляет тело и заголовки подходящего ответа. | Negotiate compression and update the body and headers of an eligible response.
+compressionHandler | Оборачивает HTTP-обработчик автоматическим сжатием его ответов. | Wrap an HTTP handler with automatic response compression.
+compressionPlugin | Подключает согласование сжатия к приложению `std/app` через плагин. | Build an application plugin for negotiated response compression.
+[std/web/cookies]
+cookieDate | Форматирует время Unix в секундах для атрибута `Expires`. | Format Unix seconds for the cookie `Expires` attribute.
+serializeCookie | Проверяет имя, значение и атрибуты перед сборкой одной строки Set-Cookie. | Validate name, value and attributes and serialize one Set-Cookie value.
+clearCookie | Формирует значение Set-Cookie с истекшим сроком для удаления cookie с заданной областью. | Expire a cookie in the specified scope using a Set-Cookie value.
+CookieJar.get | Находит значение cookie по имени или возвращает `null`. | Look up a cookie by name or return `null`.
+CookieJar.has | Отличает отсутствующую cookie от присутствующей с пустым значением. | Distinguish a missing cookie from a present one with an empty value.
+CookieJar.size | Возвращает число записей разобранного набора cookie. | Count entries in the parsed cookie jar.
+CookieJar.names | Возвращает имена доступных cookie без их значений. | List cookie names without exposing their values.
+parseCookieJar | Собирает поля Cookie из заголовков. По умолчанию повтор имени отклоняется. | Parse Cookie header fields into a jar. Duplicate names are rejected by default.
+cookieJarFromRequest | Разбирает все заголовки Cookie принятого HTTP-запроса. | Parse Cookie headers directly from an incoming request.
+signCookieValue | Формирует подписанное значение, связывая его с именем cookie. | Produce a signed value bound to the cookie name.
+verifyCookieValue | Проверяет подпись для данного имени и возвращает исходное значение при успехе. | Verify the signature for the cookie name and return its value on success.
+setCookieHeader | Упаковывает одну cookie с атрибутами в заголовок ответа HTTP. | Build one HTTP response header for a cookie and its attributes.
+appendSetCookieHeader | Добавляет отдельный заголовок Set-Cookie, сохраняя уже назначенные cookie. | Append a separate Set-Cookie header, keeping earlier cookies intact.
+cookieGuardMiddleware | Проверяет заголовки Cookie на входе в цепочку серверных обработчиков. | Validate incoming Cookie headers as server middleware.
+cookieGuardPlugin | Добавляет проверку cookie к входным запросам приложения. | Attach request cookie validation through an application plugin.
+[std/web/cors]
+canonicalOrigin | Нормализует схему и имя узла Origin и убирает стандартный порт. | Normalize the origin scheme and host and omit a default port.
+validateCorsOptions | Проверяет согласованность разрешённых источников, методов и заголовков. | Validate allowed origins, methods and header settings.
+corsPreflightHeaders | Строит ответные заголовки на предварительную проверку источника, метода и имён полей. | Build preflight response headers for a requested origin, method and header names.
+corsMiddleware | Проверяет правила CORS и предварительные запросы в цепочке роутера. | Apply origin checks and preflight handling as router middleware.
+corsHandler | Оборачивает HTTP-обработчик проверкой источника и добавлением заголовков CORS. | Wrap an HTTP handler with origin checks and CORS response headers.
+corsPlugin | Устанавливает политику CORS для приложения через плагин. | Install application-level CORS handling through a plugin.
+[std/web/crud]
+crudId | Извлекает параметр `id` и требует положительное число в пределах CRUD. | Read the `id` parameter as a positive integer within the CRUD range.
+crudIdNamed | Проверяет именованный параметр как идентификатор ресурса от 1 до `CRUD_MAX_ID`. | Check a named resource ID against the range 1 through `CRUD_MAX_ID`.
+[std/web/multipart]
+parseStream | Читает multipart по частям, сохраняя файлы во временном каталоге. После успеха вызовите `cleanup`. | Parse multipart chunks, spooling file parts to temporary files. Call `cleanup` on success.
+parseMultipart | Разбирает буфер тела формы по границе из Content-Type с заданными лимитами. | Parse a buffered multipart body using its Content-Type boundary and limits.
+parseRequest | Берёт тип содержимого и буфер тела из HTTP-запроса и возвращает форму. | Parse a form from an HTTP request's content type and buffered body.
+sourceFromBytes | Превращает готовый буфер в источник порций фиксированного максимального размера. | Adapt a buffer into a source that emits chunks of at most the given size.
+MultipartForm.fileCount | Считает файловые части принятой формы. | Count uploaded file parts in the parsed form.
+MultipartForm.field | Читает текстовое поле по имени или возвращает `null`. | Find a text field by name or return `null`.
+MultipartForm.file | Находит файловую часть по имени поля формы. | Look up an uploaded file by form field name.
+MultipartForm.cleanup | Удаляет временные файлы формы и сообщает число удалённых файлов. | Remove the form's temporary uploads and return the removal count.
+MultipartFile.read | Загружает содержимое временного файла в память с явным пределом байтов. | Read a temporary upload into memory with an explicit byte bound.
+MultipartFile.tempPath | Возвращает путь временной копии до её очистки. | Get the spooled file path while the temporary entry is live.
+MultipartFile.byteLength | Возвращает длину принятого файла в байтах без повторного чтения. | Get the uploaded byte count without rereading the file.
+MultipartFile.cleanup | Удаляет временную копию одного файла и сообщает, потребовалось ли удаление. | Remove one temporary upload and report whether it was removed.
+[std/web/negotiation]
+parseQValue | Переводит коэффициент предпочтения HTTP в целые тысячные от 0 до 1000. | Parse an HTTP quality value into integer thousandths from 0 to 1000.
+parseAccept | Разбирает диапазоны типов данных и коэффициенты из заголовка Accept. | Parse media ranges and quality weights in Accept.
+selectMedia | Согласует формат ответа по Accept и доступным вариантам с учётом точных исключений. | Select a response format from the offers and Accept ranges, including specific exclusions.
+parseAcceptLanguage | Разбирает языковые диапазоны и приоритеты Accept-Language. | Parse language ranges and weights from Accept-Language.
+selectLanguage | Выбирает язык из доступных по предпочтениям и точности совпадения. | Select an offered language using preference weights and match specificity.
+parseAcceptEncoding | Разбирает имена способов кодирования и веса Accept-Encoding. | Parse coding names and weights from Accept-Encoding.
+selectEncoding | Выбирает разрешённое клиентом кодирование из списка сервера. | Choose a client-acceptable content coding from the server list.
+mediaTypeBase | Проверяет тип содержимого и выделяет основную пару типа и подтипа без параметров. | Validate a media type and extract its base type and subtype without parameters.
+validateNegotiationPolicy | Проверяет наборы разрешённых входных и выходных форматов. | Validate the configured sets of input and output formats.
+negotiationCheck | Сверяет запрос с политикой входных форматов и доступных ответов. | Check a request against input and response format policy.
+negotiationRejection | Преобразует ошибку согласования формата в HTTP-ответ. | Map a negotiation failure to an HTTP response.
+notAcceptableResponse | Готовит ответ 406, если клиент не принимает ни один из вариантов сервера. | Return 406 when no server representation is acceptable.
+unsupportedMediaTypeResponse | Готовит ответ 415 для неподдерживаемого типа входных данных. | Build a 415 response for an unsupported request media type.
+negotiationMiddleware | Проверяет согласование форматов на входе в цепочку роутера. | Apply content negotiation as incoming router middleware.
+negotiationHandler | Оборачивает обработчик проверкой форматов запросов и ответов. | Wrap a handler with request and response format checks.
+negotiationPlugin | Подключает политику согласования содержимого к приложению. | Install content negotiation policy on an application.
+[std/web/routing]
+Router.make | Создаёт пустой роутер с проверкой HTTP-методов и шаблонов пути. | Build an empty router with method-aware path matching.
+Router.withOptions | Проверяет параметры сопоставления и создаёт настроенный роутер. | Check matching options and create a configured router.
+Router.addPath | Связывает уже скомпилированный шаблон пути с методом и обработчиком. | Bind a compiled path pattern to a method and handler.
+Router.add | Компилирует строковый шаблон и добавляет маршрут с проверкой конфликтов. | Compile a path template and check for conflicts during registration.
+Router.get | Связывает шаблон URL с обработчиком GET. | Map a URL pattern to a GET handler.
+Router.post | Связывает шаблон URL с обработчиком POST. | Map a URL pattern to a POST handler.
+Router.put | Связывает шаблон URL с обработчиком PUT. | Map a URL pattern to a PUT handler.
+Router.patch | Связывает шаблон URL с обработчиком PATCH. | Map a URL pattern to a PATCH handler.
+Router.delete | Связывает шаблон URL с обработчиком DELETE. | Map a URL pattern to a DELETE handler.
+Router.size | Считает зарегистрированные маршруты для всех методов. | Count registered routes across all methods.
+Router.dispatch | Находит маршрут и возвращает ответ либо типизированную ошибку диспетчеризации. | Match a route and return a response or a typed dispatch error.
+Router.dispatchResponse | Вызывает обработчик и сразу преобразует ошибки маршрутизации в ответы HTTP. | Dispatch and convert route failures directly to HTTP responses.
+Router.handler | Адаптирует таблицу маршрутов к функции обработки входящего запроса. | Adapt the routing table to a request handler function.
+dispatchErrorStatus | Выбирает код HTTP для ошибки диспетчеризации. | Map a routing error to an HTTP status.
+dispatchErrorText | Возвращает читаемое описание причины ошибки маршрутизации. | Describe a routing failure in text.
+[std/web/static]
+StaticSite.make | Проверяет настройки и канонический корневой каталог статических файлов. | Validate options and the canonical static file root.
+StaticSite.handle | Строит ответ по пути запрошенного файла с учётом настроек сайта. | Serve the requested file according to the site's options.
+StaticSite.matches | Проверяет принадлежность запроса маршрутам статического сайта. | Test whether the request matches the static site's routes.
+StaticSite.middleware | Предоставляет выдачу файлов как промежуточный обработчик роутера. | Expose file serving as router middleware.
+StaticSite.install | Устанавливает выдачу файлов через перехватчик приложения. | Install file serving through an application interceptor.
+httpDate | Форматирует время Unix в секундах для HTTP-заголовков даты. | Format Unix seconds as an HTTP date.
+parseHttpDate | Преобразует дату из заголовка HTTP в секунды Unix. | Convert an HTTP date into Unix seconds.
+staticCanonicalize | Разрешает путь файловой системы в канонический путь или возвращает ошибку. | Resolve a filesystem path to its canonical form or return an error.
+[std/web/templates]
+defaultTemplateOptions | Задаёт стандартные лимиты шаблона и политику отсутствующих полей. | Get default template limits and missing-field behavior.
+escapeHtml | Заменяет специальные символы текста сущностями HTML. | Escape special characters in text as HTML entities.
+SafeHtml.trusted | Явно помечает подготовленную доверенную разметку для вывода без экранирования. | Mark trusted, prepared markup for output without escaping.
+SafeHtml.text | Возвращает исходный текст доверенной разметки. | Get the underlying text of trusted markup.
+TemplateValue.fromJson | Переводит дерево JSON в значения шаблона с обычным экранированием строк. | Convert a JSON tree to template values with regular string escaping.
+render | Подставляет данные в HTML-шаблон с ограничениями глубины, шагов и объёма вывода. | Render data into an HTML template with depth, step and output bounds.
+
+[std/web/rate_limit]
+validateRateLimitPolicy | Проверяет окно и бюджет запросов до обращения к часам и хранилищу. | Checks the window and request budget before consulting a clock or store.
+RateLimitClock.fixed | Возвращает одни и те же миллисекунды при каждой проверке, чтобы воспроизвести границу окна в тесте. | Returns the same millisecond reading on each check for repeatable window-boundary tests.
+RateLimitClock.system | Измеряет интервалы монотонными часами в миллисекундах. | Reads monotonic milliseconds for measuring elapsed time.
+MemoryRateLimitStore.make | Резервирует бюджет ключей и меток на ключ. Произведение лимитов должно укладываться в миллион. | Sets the key and per-key timestamp budgets. Their product may be at most one million.
+MemoryRateLimitStore.counter | Даёт счётчик поверх того же хранилища, чтобы несколько обработчиков делили один лимит. | Adapts this store to a counter so several handlers can enforce a shared limit.
+MemoryRateLimitStore.count | Считает сохранённые записи обоих видов окон до следующей очистки. | Counts retained entries for both window modes before the next cleanup.
+MemoryRateLimitStore.prune | Убирает истёкшие записи на заданный момент и возвращает число удалённых ключей. | Drops entries expired at the supplied time and reports how many keys were removed.
+MemoryRateLimitStore.clear | Сбрасывает учёт всех клиентов и возвращает число удалённых записей. | Resets every client's budget and returns the removed entry count.
+rateLimitCheck | Учитывает запрос по ключу и сообщает, разрешён ли он, сколько запросов осталось и когда повторить. | Checks one key against its budget and reports admission, remaining requests and retry timing.
+keyFromHeader | Берёт ключ из единственного заголовка с указанным именем. Дубликаты и пропуски дают `null`. | Extracts a key from a single named header. Missing or repeated headers yield `null`.
+keyFromFirstHeader | Берёт первый элемент списка в одном заголовке. Для адресов используйте только данные доверенного прокси. | Takes the first item in a single list header. Use only trusted proxy data for client addresses.
+keyFromClientAddress | Делит бюджет по адресу соединения, который определяет переданная функция. | Groups requests by peer address using a connection lookup supplied by the server.
+keyFromUser | Делит бюджет по идентификатору уже аутентифицированного пользователя. | Groups requests by an already authenticated user ID.
+rateLimitHeaders | Превращает решение счётчика в HTTP-заголовки для клиента. | Converts the counter decision into HTTP response headers for the client.
+rateLimitMiddleware | Строит промежуточный обработчик, который проверяет бюджет до вызова следующего звена. | Builds middleware that checks the request budget before delegating.
+rateLimitHandler | Ограничивает один готовый обработчик с заданными часами, счётчиком и ключом. | Wraps an existing handler with a clock, counter and key extractor.
+rateLimitPluginWith | Подключает ограничение к приложению со своим общим счётчиком и источником времени. | Installs an application limiter with a caller-supplied counter and clock.
+rateLimitPlugin | Подключает локальный счётчик с ограниченной памятью и монотонными часами. | Installs a bounded process-local counter backed by a monotonic clock.
+
+[std/web/sse]
+encodeEvent | Кодирует событие в байты SSE с разделителями строк и завершающей пустой строкой. | Encodes one event into SSE bytes, including line separators and the final blank line.
+encodeComment | Кодирует комментарий для поддержания соединения без пользовательского события. | Encodes a keepalive comment without producing application event data.
+mount | Регистрирует поток SSE на GET-маршруте и возвращает обновлённый роутер. | Registers a GET endpoint for an SSE stream and returns the updated router.
+SseConnection.make | Создаёт очередь событий с лимитами на размер кадров и объём накопленных данных. | Builds an event queue with bounds on frame size and buffered data.
+SseConnection.send | Ставит событие в очередь и возвращает размер закодированного кадра в байтах. | Queues an event and returns its encoded frame length in bytes.
+SseConnection.sendAt | Ставит кадр в очередь и при положительной метке обновляет время последней активности в миллисекундах. | Queues a frame and uses a positive millisecond timestamp to update the last activity time.
+SseConnection.heartbeat | Ставит в очередь комментарий для поддержания потока и возвращает его размер в байтах. | Enqueues a keepalive comment and returns its encoded byte count.
+SseConnection.heartbeatIfDue | Проверяет интервал бездействия и сообщает, удалось ли поставить очередной комментарий в очередь. | Checks the idle interval and reports whether a keepalive was queued.
+SseConnection.next | Забирает очередной фрагмент. Для открытого пустого потока возвращает `WouldBlock`. | Pops a chunk. An empty, open stream reports `WouldBlock`.
+SseConnection.tryNext | Забирает доступный фрагмент без ожидания или возвращает `null`. | Returns an immediately available chunk or `null` without waiting.
+SseConnection.close | Запрещает новые события, оставляя возможность дочитать очередь. | Stops new writes while allowing queued events to drain.
+SseConnection.cancel | Прерывает поток и отбрасывает неотправленные кадры. | Aborts the stream and discards unsent frames.
+SseConnection.closed | Показывает, прекращён ли приём новых данных в очередь. | Reports whether the queue is closed to further writes.
+SseConnection.cancelled | Позволяет отличить отмену с потерей остатка от штатного закрытия. | Identifies cancellation that discards pending data, as distinct from a graceful close.
+SseConnection.queuedFrames | Считает кадры, которые потребитель ещё не забрал. | Counts frames waiting for the consumer.
+SseConnection.queuedBytes | Возвращает объём очереди после кодирования в байтах. | Reports the current queued payload size in encoded bytes.
+SseConnection.serverResponse | Подключает очередь к потоковому ответу серверного роутера с выбранным статусом. | Adapts the queue to a router streaming response with the supplied status.
+SseConnection.httpResponse | Даёт HTTP-серверу потоковый ответ, который читает эту очередь. | Builds an HTTP streaming response that pulls from this queue.
+SseParser.make | Создаёт декодер потока с лимитами на поступающие данные. | Creates a streaming decoder with explicit input limits.
+SseParser.feed | Добавляет порцию байтов и возвращает все завершённые события, сохраняя неполный хвост. | Feeds bytes and emits complete events while retaining a partial tail.
+SseParser.finish | Проверяет конец потока. Незаконченная строка или событие дают ошибку. | Validates end of stream and reports an unfinished line or event as an error.
+SseParser.lastEventId | Возвращает последний принятый идентификатор для возобновления потока. | Reads the latest event ID for resuming the stream.
+
+[std/web/session]
+defaultVerifyOptions | Задаёт проверку без допуска по времени. Поле начала действия можно не передавать. | Sets zero clock leeway and keeps the not-before claim optional.
+defaultCookieOptions | Возвращает настройки cookie с `HttpOnly`, `Secure`, `SameSite=Lax` и путём `/`. | Sets `HttpOnly`, `Secure`, `SameSite=Lax` and path `/` for the session cookie.
+encode | Подписывает переданную структуру сессии с уже заполненными метками времени. Содержимое остаётся читаемым. | Signs a complete session payload using the timestamps supplied by the caller. The contents remain readable.
+decode | Проверяет подпись перед разбором данных. Для проверки срока действия вызывайте `verify`. | Authenticates the signature before decoding the payload. Use `verify` to check expiry.
+verify | Проверяет подпись, срок действия и указанную нижнюю границу времени на заданную секунду Unix. | Checks the signature, expiry and any not-before claim at a given Unix second.
+issue | Создаёт подписанную сессию с идентификатором, данными и сроком жизни от 1 до 315360000 секунд. | Issues a signed session with an ID, data and a lifetime of 1 to 315360000 seconds.
+reissue | Продлевает действующую сессию, сохраняя её идентификатор, субъекта и данные. | Refreshes a valid session while preserving its ID, subject and data.
+rotate | Выпускает токен для действующей сессии с новым идентификатором. Отзыв старого токена остаётся задачей приложения. | Renews a valid session under a new ID. The application remains responsible for revoking the old token.
+serializeCookie | Собирает значение `Set-Cookie` для подписанного токена и заданной области действия. | Builds a `Set-Cookie` value for a signed token and its cookie scope.
+clearCookie | Создаёт заголовок удаления cookie. Укажите тот же путь и домен, что и при установке. | Builds a cookie removal header. Supply the same path and domain used when setting it.
+parseCookie | Извлекает значение по имени из заголовка `Cookie`. Отсутствующий токен даёт `null`. | Reads a named value from the `Cookie` request header, yielding `null` when absent.
+MemorySessionStore.make | Создаёт локальное хранилище с ограничением на число сессий. | Creates a process-local session store with a fixed entry limit.
+SessionStore.get MemorySessionStore.get | Читает JSON по идентификатору на заданный момент. Для истёкшей или отсутствующей сессии возвращает `null`. | Fetches JSON by ID at a specified time. Expired or missing sessions yield `null`.
+SessionStore.put MemorySessionStore.put | Сохраняет данные сессии с абсолютным сроком истечения в секундах Unix. | Stores session data with an absolute expiry in Unix seconds.
+SessionStore.remove MemorySessionStore.remove | Удаляет данные сессии по ключу и сообщает, была ли такая запись. | Removes session data by key and reports whether the entry existed.
+SessionStore.prune MemorySessionStore.prune | Освобождает место, удаляя сессии, истёкшие к заданной секунде Unix. | Reclaims space by removing sessions expired by the specified Unix second.
+MemorySessionStore.count | Считает сохранённые записи, включая ещё не удалённые истёкшие сессии. | Counts stored entries including expired sessions awaiting cleanup.
+MemorySessionStore.clear | Очищает все локальные сессии и возвращает число удалённых записей. | Clears every local session and returns the number removed.
+
+[std/web/middleware]
+MiddlewareClock.fixed | Подставляет фиксированную секунду Unix при выпуске и проверке токенов в тесте. | Supplies a fixed Unix second for deterministic token tests.
+MiddlewareClock.system | Читает текущее время в секундах Unix для проверки срока действия. | Reads Unix time in seconds for expiration checks.
+MiddlewareRandom.system | Подключает системный генератор байтов для одноразовых значений и идентификаторов. | Provides system random bytes for nonces and request identifiers.
+CsrfKeys.make | Проверяет ключ и сохраняет его копию для выпуска и проверки CSRF-токенов. | Validates and copies one key for CSRF issuance and verification.
+CsrfKeys.makeRotating | Принимает текущий ключ для выпуска и предыдущий для проверки ранее выданных токенов. | Uses the current key for issuance and keeps the previous key for verifying outstanding tokens.
+CsrfKeys.rotate | Устанавливает новый ключ и оставляет последний действовавший ключ для проверки. | Installs the next key and retains the most recent prior key for verification.
+csrfIssue | Выпускает ограниченный по времени CSRF-токен с одноразовым значением и необязательной привязкой к сессии. | Issues a time-limited CSRF token with a nonce and optional session binding.
+csrfVerify | Проверяет подпись, время и привязку токена с заданным допуском на расхождение часов. | Checks a token's signature, validity window and binding with explicit clock skew.
+csrfExtract | Ищет токен в разрешённых источниках. Несколько источников считаются неоднозначностью. | Finds a token in the permitted sources and rejects ambiguity across sources.
+csrfCheck | Проверяет токен для защищённых методов. Для остальных возвращает `null` без извлечения токена. | Verifies tokens on protected methods and returns `null` without extracting a token for other methods.
+CspPolicy.make | Создаёт пустой набор директив Content Security Policy. | Starts an empty set of Content Security Policy directives.
+CspPolicy.add | Проверяет и добавляет именованную директиву CSP со списком значений. | Validates and adds a named CSP directive with its list of values.
+CspPolicy.render | Собирает значение заголовка CSP из добавленных директив. | Serializes the configured directives as a CSP header value.
+PermissionsPolicy.make | Создаёт пустую политику доступа к возможностям браузера. | Starts an empty policy for browser feature permissions.
+PermissionsPolicy.add | Связывает возможность браузера со списком разрешённых источников. | Associates a browser feature with its allowed origins.
+PermissionsPolicy.render | Формирует значение заголовка `Permissions-Policy` из правил доступа. | Renders the feature rules as a `Permissions-Policy` header value.
+securityHeaders | Формирует включённые защитные заголовки в стабильном порядке. Пустая политика даёт пустой список. | Builds enabled security headers in stable order. An empty policy produces an empty list.
+requestIdValidate | Проверяет длину и допустимые символы идентификатора для сопоставления записей журнала. | Checks the length and character set of a request ID used for log correlation.
+requestIdGenerate | Создаёт идентификатор из случайных байтов и проверяет результат по заданным правилам. | Generates a request ID from random bytes and validates it against the policy.
+requestIdFrom | Читает один допустимый идентификатор запроса. Дубликаты и запрещённые входящие значения дают ошибку. | Reads a single valid request ID and rejects duplicates or disallowed incoming IDs.
+requestIdEnsure | Сохраняет допустимый входящий идентификатор или создаёт отсутствующий, если это разрешено политикой. | Preserves a valid inbound request ID or generates a missing one when policy allows.
+validateOriginPolicy | Проверяет список хостов и настройки доверенных прокси до обработки первого запроса. | Validates allowed hosts and trusted proxy settings before serving requests.
+isStateChangingMethod | Распознаёт `POST`, `PUT`, `PATCH` и `DELETE` без учёта регистра. | Recognizes `POST`, `PUT`, `PATCH` and `DELETE` case-insensitively.
+checkOrigin | Сверяет хост и источник защищённых запросов. Учитывает пересланные заголовки только доверенных узлов. | Checks the host and the origin of protected requests, considering forwarded headers only from trusted peers.
+csrfMiddleware | Включает проверку CSRF перед обработчиком с переданными часами и функцией привязки сессии. | Applies CSRF checks before the handler using the supplied clock and session binding lookup.
+requestIdMiddleware | Проверяет входящий идентификатор по правилам приложения перед передачей запроса обработчику. | Checks inbound request IDs against application policy before forwarding requests.
+originGuardMiddleware | Применяет политику источников с явной схемой соединения и определением адреса клиента. | Enforces origin policy with an explicit connection scheme and peer address lookup.
+securityHeadersHandler | Оборачивает обработчик и добавляет включённые защитные заголовки к ответам. | Wraps a handler to attach enabled security headers to responses.
+requestIdHandler | Оборачивает обработчик для согласования идентификатора запроса и ответа. | Wraps a handler to keep request and response identifiers consistent.
+
+[std/web/webhooks]
+WebhookAllowlist.make | Формирует точный список разрешённых источников доставки с явным выбором поддержки HTTP. | Builds an exact origin allowlist with an explicit choice about plain HTTP.
+WebhookAllowlist.check | Разбирает адрес доставки и возвращает проверенный адрес с каноническим источником или причину отказа. | Parses a delivery URL and returns its validated destination and canonical origin or a rejection reason.
+WebhookAllowlist.permits | Проверяет допустимость адреса без возврата подробной причины отказа. | Tests whether a destination passes the allowlist when no diagnostic is needed.
+webhookSecretBytes | Декодирует Base64 после `whsec_` или читает строку в UTF-8 и проверяет размер ключа в байтах. | Decodes the Base64 suffix of `whsec_` or uses raw UTF-8, then checks key length in bytes.
+webhookSign | Подписывает идентификатор, секунду Unix и исходные байты тела, возвращая полное значение заголовка `v1,…`. | Signs the ID, Unix second and original body bytes and returns the complete `v1,…` header value.
+verifyWebhookSignature | Проверяет подпись и допустимое отклонение времени без хранения истории принятых событий. | Checks the signature and timestamp tolerance without retaining a history of accepted messages.
+WebhookVerifier.make | Создаёт проверяющий объект с часами в миллисекундах, допуском в секундах и лимитом сохранённых идентификаторов. | Creates a verifier with a millisecond clock, tolerance in seconds and bounded ID tracking.
+WebhookVerifier.verify | Проверяет подпись и время события, затем отклоняет повторно предъявленный идентификатор в окне проверки. | Checks signature and time, then rejects an ID already recorded inside the replay window.
+WebhookVerifier.toleranceSeconds | Возвращает разрешённую разницу времени сообщения и часов получателя в секундах. | Reads the allowed gap in seconds between message and receiver time.
+WebhookVerifier.tracked | Считает идентификаторы в памяти для защиты от повторной доставки. | Counts message IDs retained for replay detection.
+validateWebhookRetryPolicy | Проверяет число попыток, диапазон задержек и процент разброса до первой отправки. | Checks attempt count, delay bounds and jitter percentage before sending.
+WebhookRetryPolicy.delayMillis | Вычисляет задержку после неудачной попытки с номером от единицы. Разброс воспроизводим для данного сообщения и начального значения. | Computes the delay after a one-based failed attempt with deterministic jitter for each message ID and seed.
+WebhookMessage.withTimeout | Копирует подготовленное сообщение с новым тайм-аутом доставки в миллисекундах. | Copies a prepared message with a different delivery timeout in milliseconds.
+WebhookSender.make | Настраивает отправитель с переданными часами, генератором идентификаторов, транспортом, лимитами и повторами. | Builds a sender with injected clock, ID generator, transport, limits and retry policy.
+WebhookSender.register | Привязывает уникальное имя получателя к разрешённому URL и ключу подписи. | Registers a unique endpoint ID with an allowed URL and signing key.
+WebhookSender.unregister | Убирает получателя из таблицы и сообщает, существовал ли он. | Removes a destination and reports whether it was registered.
+WebhookSender.endpointCount | Считает зарегистрированные адреса доставки. | Counts currently registered delivery destinations.
+WebhookSender.prepare | Готовит подписанное сообщение с новым идентификатором и текущим временем без сетевого запроса. | Prepares a signed message with a new ID and current timestamp without sending a request.
+WebhookSender.prepareWith | Готовит подписанное сообщение с явным ключом идемпотентности, который получатель может использовать для устранения дублей. | Prepares a signed message with an optional idempotency key for receiver-side deduplication.
+WebhookSender.deliver | Делает одну попытку без ожидания. При временной ошибке смотрите `nextRetryAtMillis` в результате. | Makes one attempt without sleeping. Inspect `nextRetryAtMillis` on a transient failure.
+WebhookSender.deliverWithRetry | Повторяет временно неудачную доставку в рамках лимита, вызывая переданную функцию ожидания между попытками. | Retries transient failures up to the configured limit, calling the supplied sleeper between attempts.
+WebhookSender.logEntries | Копирует записи ограниченного журнала для просмотра статуса доставки. | Snapshots the bounded log for inspecting delivery state.
+WebhookSender.logSize | Считает хранимые записи доставки без копирования журнала. | Counts retained delivery records without copying the log.
+WebhookSender.delivery | Находит запись по идентификатору сообщения или возвращает `null`, если записи уже нет в журнале. | Looks up one message ID, yielding `null` if no record remains in the log.
+WebhookSender.stats | Возвращает снимок накопленных счётчиков отправителя для наблюдения за доставкой. | Returns a snapshot of cumulative sender counters for delivery monitoring.
+
+[std/web/webhooks_curl]
+curlWebhookTransport | Подключает libcurl с проверкой TLS, запретом переходов по перенаправлениям и лимитом размера ответа. | Adapts libcurl for delivery with TLS verification, redirects disabled and a bounded response body.

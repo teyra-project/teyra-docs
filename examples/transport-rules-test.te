@@ -1,0 +1,37 @@
+import { H3Limits, H3Request, H3Url, h3ErrorText, planH3Redirect } from "std/net/http3/types";
+import {
+    QuicStreamState, finishQuicStreamRead, finishQuicStreamWrite, quicStreamReadable, quicStreamWritable,
+} from "std/net/quic/types";
+import { expect } from "std/testing";
+
+test "a QUIC stream can still receive a reply after sending FIN" {
+    const state = finishQuicStreamWrite(QuicStreamState.Open)?;
+    expect(quicStreamWritable(state)).toBeFalse();
+    expect(quicStreamReadable(state)).toBeTrue();
+    const closed = finishQuicStreamRead(state)?;
+    expect(closed == QuicStreamState.Closed).toBeTrue();
+    expect(finishQuicStreamRead(closed)).toBeErr();
+}
+
+test "an HTTP redirect can change both the method and the body" {
+    const limits = new H3Limits {};
+    const request = new H3Request {
+        url: new H3Url { scheme: "https", authority: "example.org", path: "/upload" },
+        method: "POST",
+        headers: [],
+        body: [u8(42)],
+    };
+    const seeOther = match planH3Redirect(&request, 303, "/result", &limits, 0) {
+        Ok(value) => value,
+        Err(error) => panic(h3ErrorText(&error)),
+    };
+    expect(seeOther.method).toBe("GET");
+    expect(seeOther.body.length).toBe(0);
+
+    const temporary = match planH3Redirect(&request, 307, "/new", &limits, 0) {
+        Ok(value) => value,
+        Err(error) => panic(h3ErrorText(&error)),
+    };
+    expect(temporary.method).toBe("POST");
+    expect(temporary.body).toEqual(request.body);
+}

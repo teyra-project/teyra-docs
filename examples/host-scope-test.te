@@ -1,0 +1,24 @@
+import { expect } from "std/testing";
+import { HostRole, HostScopeState, hostScopeRegistry, withHostScope } from "std/system/host";
+
+test "an extension failure leaves the main app running" {
+    const registry = hostScopeRegistry();
+    const app = registry.open("example.app", HostRole.App)?;
+    app.activate()?;
+    const render = withHostScope<string>(
+        &registry,
+        "example.widget",
+        HostRole.Extension,
+        scope => {
+            scope.activate()?;
+            return Err("missing snapshot");
+        }
+    );
+    expect(render).toBeErr();
+    expect(registry.activeCount()).toBe(1);
+    expect(app.status()).toBe(HostScopeState.Active);
+
+    const retry = registry.open("example.widget", HostRole.Extension)?;
+    expect(retry.status()).toBe(HostScopeState.Starting);
+    expect(registry.closeAll()).toBe(2);
+}

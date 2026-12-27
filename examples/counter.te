@@ -11,7 +11,10 @@ fn counterView(): Node {
         <Column gap={12.0} padding={20.0}>
             <Text value={"Count: " + toString(count.get())} />
             <Button key={1} onClick={() => {
-                count.update(value => { value += 1; });
+                match count.update(value => { value += 1; }) {
+                    Ok(_) => {},
+                    Err(message) => print(message),
+                }
             }} value="+1" />
         </Column>
     );

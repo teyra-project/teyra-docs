@@ -1,0 +1,22 @@
+import { Cache, CacheError, CachePolicy } from "std/cache";
+import { expect, fail } from "std/testing";
+
+fn checkExpiry(): Result<null, CacheError> {
+    const policy = new CachePolicy { maxEntries: 2 };
+    const cache = Cache<string, int>.make(policy, (key, value) => 1)?;
+    cache.putWithTtl("draft", 42, i64(50), u64(100))?;
+    expect(cache.contains("draft", u64(149))).toBeTrue();
+    expect(cache.contains("draft", u64(150))).toBeFalse();
+    expect(cache.purgeExpired(u64(150))).toBe(1);
+    expect(cache.size()).toBe(0);
+    expect(cache.close()).toBeFalse();
+    expect(cache.isClosed()).toBeTrue();
+    return Ok(null);
+}
+
+test "expiry is exclusive and closing an idle cache cancels no loads" {
+    match checkExpiry() {
+        Ok(_) => {},
+        Err(error) => { fail(error.message); }
+    }
+}

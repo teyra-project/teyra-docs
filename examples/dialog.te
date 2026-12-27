@@ -1,15 +1,23 @@
 import { Button, Column, Dialog, Node, Text } from "std/ui";
 import { store } from "std/reactivity";
+import { print } from "std/io";
 
 const showing = store(false);
+
+fn setDialog(open: bool) {
+    match showing.set(open) {
+        Ok(_) => {},
+        Err(message) => print(message),
+    }
+}
 
 export fn view(): Node {
     return (
         <Column>
-            <Button key={1} onClick={() => { showing.set(true); }} value="Details" />
-            <Dialog key={2} onDismiss={() => { showing.set(false); }} open={showing.get()}>
+            <Button key={1} onClick={() => setDialog(true)} value="Details" />
+            <Dialog key={2} onDismiss={() => setDialog(false)} open={showing.get()}>
                 <Text value="Saved locally" />
-                <Button key={3} onClick={() => { showing.set(false); }} value="Close" />
+                <Button key={3} onClick={() => setDialog(false)} value="Close" />
             </Dialog>
         </Column>
     );

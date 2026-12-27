@@ -1,0 +1,39 @@
+import {
+    CommandBuffer,
+    ComponentId,
+    EcsError,
+    World,
+    defaultEcsLimits
+} from "std/game/ecs";
+import { clone } from "std/memory";
+import { expect } from "std/testing";
+
+fn checked<T>(result: Result<T, EcsError>): T => match result {
+    Ok(value) => value,
+    Err(error) => panic(error.message)
+};
+
+test "destroy an entity after visiting the current query" {
+    let world = checked(World.make(defaultEcsLimits()));
+    const id = checked(ComponentId.make(u32(1)));
+    const health = checked(world.register<int>(id, 16));
+    const player = checked(world.create());
+    checked(health.add(clone(player), 0));
+
+    let commands = checked(CommandBuffer.make(16));
+    const actors = checked(world.query([health.componentId()], [], []));
+    for (let i = 0; i < actors.length; i += 1) {
+        const value = checked(health.get(clone(actors[i]))) ?? -1;
+        if value == 0 {
+            checked(commands.destroy(clone(actors[i])));
+        }
+    }
+
+    expect(world.isAlive(clone(player))).toBe(true);
+    const created = checked(commands.apply(&mut world));
+    expect(created.length).toBe(0);
+    expect(health.count()).toBe(0);
+    const replacement = checked(world.create());
+    expect(replacement.index()).toBe(player.index());
+    expect(world.isAlive(player)).toBe(false);
+}

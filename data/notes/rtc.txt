@@ -1,0 +1,634 @@
+
+[std/rtc/udp]
+RtcUdpSocket.bind | Привязывает сокет к локальному IPv4-адресу. Порт 0 просит систему выбрать свободный порт. | Binds to a local IPv4 address. Port 0 asks the system to allocate an available port.
+RtcUdpSocket.connect | Назначает сокету удалённый адрес с числовым IPv4 и портом для последующих вызовов `send`. | Sets a numeric IPv4 peer and port as the destination for subsequent `send` calls.
+RtcUdpSocket.localPort | Читает фактический номер локального порта после привязки или подключения сокета. | Reads the actual local port after binding or connecting the socket.
+RtcUdpSocket.send | Отправляет одну датаграмму до 65 507 байт заранее назначенному получателю. | Sends one datagram of up to 65,507 bytes to the configured peer.
+RtcUdpSocket.sendTo | Отправляет одну датаграмму на указанный IPv4-адрес и порт, например для ответа отправителю. | Sends a datagram to an explicit IPv4 address and port, for example to reply to a sender.
+RtcUdpSocket.receive | Ждёт от 0 до 60 000 мс. Возвращает пакет с адресом отправителя либо `null`, если срок истёк. | Waits 0–60,000 ms and returns a packet with its sender address, or `null` on timeout.
+RtcUdpSocket.close | Закрывает общий дескриптор. На поддерживаемой платформе повторный вызов возвращает `false`. | Closes the shared descriptor. A repeated close on a supported platform returns `false`.
+RtcUdpSocket.closed | Проверяет, закрыт ли сокет, в том числе через другую ссылку на тот же дескриптор. | Checks whether the socket was closed, including through another handle to the same descriptor.
+[std/sip/core]
+sipHeader | Читает первое значение заголовка без учёта регистра имени. При отсутствии возвращает пустую строку. | Gets the first value for a case-insensitive header name, or an empty string when absent.
+sipHeaderAll | Собирает все значения повторяющегося заголовка по порядку появления. | Collects all occurrences of a header in message order.
+parseSipMessage | Разбирает запрос или ответ SIP/2.0 с обязательными заголовками и текстовым телом. | Parses a SIP/2.0 request or reply with its required headers and text body.
+serializeSipMessage | Собирает стартовую строку, заголовки и тело. В main пересчитывает длину тела в байтах UTF-8. | Writes the start line, headers and body. On main this recomputes the body length in UTF-8 bytes.
+parseSipInt | Читает неотрицательное десятичное значение из поля протокола, отклоняя недопустимые цифры и длину. | Reads a nonnegative decimal protocol field, rejecting invalid digits and lengths.
+sipBranch | Строит воспроизводимое значение `branch` для Via из Call-ID, номера CSeq и метода. | Derives a repeatable Via `branch` from the Call-ID, CSeq number and method.
+parseSipDigestChallenge | Разбирает параметры запроса аутентификации Digest из ответа SIP со статусом 401 или 407. | Parses Digest challenge parameters from a 401 or 407 SIP response.
+sipDigestAuthorization | Создаёт значение заголовка ответа Digest. При `qop=auth` передайте счётчик из восьми шестнадцатеричных цифр и клиентский nonce. | Builds a Digest authorization value. For `qop=auth` provide an eight-digit lowercase hexadecimal count and a client nonce.
+[std/sip/dns]
+encodeSipDnsQuery | Собирает двоичный DNS-запрос записей SRV или NAPTR с заданным идентификатором. | Encodes a DNS SRV or NAPTR query with an explicit transaction ID.
+parseSipDnsSrvResponse | Проверяет идентификатор DNS-ответа и извлекает цели SRV с портом, приоритетом и весом. | Checks the DNS response ID and reads SRV targets with ports, priorities and weights.
+parseSipDnsNaptrResponse | Проверяет идентификатор ответа и извлекает записи NAPTR для выбора транспорта SIP. | Checks the response ID and extracts NAPTR records for choosing a SIP transport.
+resolveSipSrv | Запрашивает SRV по UDP у явно указанного DNS-сервера, ограничивая ожидание в миллисекундах. | Queries SRV over UDP at the supplied DNS server with a timeout in milliseconds.
+resolveSipNaptr | Запрашивает NAPTR для домена через указанный DNS-сервер. Истечение срока ожидания возвращает ошибку. | Queries NAPTR for a domain via the supplied DNS server, returning an error on timeout.
+sipNaptrSrvTarget | Выбирает имя для запроса SRV по полям `order` и `preference` среди записей `s` для SIP+D2U или SIP+D2T. | Chooses an SRV query name by `order` and `preference` among `s` records for SIP+D2U or SIP+D2T.
+
+[std/sip/transaction]
+SipClientTransaction.make | Запускает модель таймеров запроса по монотонным часам. T1 задаёт первый интервал в миллисекундах, T2 ограничивает паузу. | Starts a request timer model on a monotonic clock. T1 sets the initial interval in milliseconds and T2 caps the delay.
+SipClientTransaction.kind | Отличает транзакцию INVITE от остальных запросов, которым не требуется ACK. | Distinguishes an INVITE transaction from requests that need no ACK.
+SipClientTransaction.state | Читает фазу транзакции без продвижения часов и отправки запроса. | Reads the transaction phase without advancing time or sending a request.
+SipClientTransaction.retransmits | Считает выданные команды повтора без учёта первого запроса. | Counts retransmission actions excluding the original request.
+SipClientTransaction.nextDeadlineMs | Возвращает абсолютное время следующего вызова `tick` в миллисекундах тех же часов. | Returns the absolute time of the next `tick` in milliseconds on the same clock.
+SipClientTransaction.onResponse | Учитывает статус ответа и меняет расписание в зависимости от промежуточного или окончательного результата. | Applies a response status and reschedules timers for a provisional or final result.
+SipClientTransaction.acknowledge | Отмечает отправленный вызывающим кодом ACK после итогового ответа INVITE. | Records the caller’s ACK after the final INVITE response.
+SipClientTransaction.tick | По текущему времени решает, ждать, повторить запрос или завершить транзакцию. Сетью управляет вызывающий код. | Uses the current time to decide whether to wait, retransmit or terminate. The caller performs network I/O.
+[std/sip/transport]
+SipStreamFramer.make | Создаёт буфер для выделения полных сообщений из потока с пределом от 1 024 до 131 072 байт. | Creates a stream frame buffer with a limit of 1,024 to 131,072 bytes.
+SipStreamFramer.pending | Показывает число сохранённых байтов незаконченного сообщения. | Counts buffered bytes of the unfinished message.
+SipStreamFramer.push | Принимает очередной фрагмент потока и выдаёт целые сообщения по `Content-Length`. Сохраняет остаток до следующего фрагмента. | Accepts a stream chunk, emits whole messages according to `Content-Length` and buffers the incomplete tail.
+parseSipDatagram | Проверяет размер, UTF-8 и структуру сообщения из одной датаграммы и возвращает исходный текст. | Checks the size, UTF-8 and SIP structure of one datagram and returns its original text.
+SipRegistrar.make | Настраивает пользователя, домен и контакт для REGISTER на срок от 60 до 86 400 секунд. | Configures a user, domain and contact for a REGISTER lifetime of 60 to 86,400 seconds.
+SipRegistrar.request | Собирает REGISTER из Call-ID, номера CSeq и ветви Via. Для первого запроса передайте `null` вместо данных авторизации. | Builds REGISTER from a Call-ID, CSeq number and Via branch. Pass `null` for credentials on the first request.
+SipRegistrar.handleResponse | Интерпретирует ответ регистрации и подготавливает данные повтора при статусе 401 или 407. | Interprets the registration reply and prepares a credentialed retry on 401 or 407.
+SipUdpTransport.connect | Устанавливает адрес назначения для отправки SIP через UDP на числовой IPv4-адрес. | Sets a numeric IPv4 destination for SIP over UDP.
+SipUdpTransport.bind | Открывает локальный UDP-порт для получения SIP-запросов от разных отправителей. | Opens a local UDP port for SIP requests from multiple senders.
+SipUdpTransport.localPort | Возвращает порт, выбранный системой при привязке к порту 0. | Reads the port assigned by the system after binding to port 0.
+SipUdpTransport.send | Сериализует сообщение и отправляет его получателю, заданному при подключении. | Serializes a SIP message and sends it to the configured peer.
+SipUdpTransport.sendTo | Отправляет сообщение SIP по адресу и порту, например из результата `receiveFrom`. | Sends SIP to an explicit address and port, for instance those returned by `receiveFrom`.
+SipUdpTransport.receive | Читает одно сообщение SIP или возвращает `null` по истечении времени ожидания в миллисекундах. | Reads one SIP message or returns `null` when the millisecond timeout expires.
+SipUdpTransport.receiveFrom | Возвращает разобранное сообщение, исходный текст и адрес для ответа, либо `null` по таймауту. | Returns the parsed message, original text and reply address, or `null` on timeout.
+SipUdpTransport.close | Закрывает UDP-сокет транспорта. Возвращает `true` при первом закрытии. | Closes the underlying UDP socket, returning `true` on the first close.
+
+[std/rtc/session]
+RtcSession.make | Создаёт WebRTC-сеанс с ролью, идентификатором и ограниченной очередью событий для потока владельца. | Creates a WebRTC session with a role, an ID and a bounded event queue for the owning thread.
+RtcSession.makeWithBindAddress | Привязывает сбор локальных кандидатов ICE к указанному адресу при создании сеанса. | Creates the session with local ICE gathering bound to a specified address.
+RtcSession.makeWithIce | Создаёт сеанс с явной конфигурацией ICE для выбора сетевого пути между участниками. | Opens a session with explicit ICE settings for selecting a network path between peers.
+RtcSession.createDataChannel | До отправки предложения создаёт надёжный канал данных с заданной меткой. Каналом владеет сеанс. | Creates a reliable labeled data channel before the offer. The session owns the channel.
+RtcSession.createDataChannelWith | Задаёт порядок и надёжность доставки при создании канала данных. | Sets ordering and delivery reliability when creating a data channel.
+RtcSession.addSendTrack | Регистрирует исходящую дорожку до предложения. Описание SDP и тип полезной нагрузки RTP должны соответствовать кодеку. | Registers an outgoing track before the offer. Supply SDP and an RTP payload type matching the codec.
+RtcSession.beginOffer | Запускает подготовку предложения только для новой сессии с ролью `Offerer`. | Starts offer generation for a new session in the `Offerer` role.
+RtcSession.poll | Обрабатывает до 128 событий в потоке владельца и возвращает новую фазу. Потеря событий переводит сеанс в ошибку. | Processes up to 128 events on the owner thread and returns the new phase. Dropped events fail the session.
+RtcSession.takeOffer | Извлекает готовое предложение SDP в конверте со временем выпуска и окончания действия в миллисекундах. | Takes the prepared SDP offer in an envelope with issue and expiry times in milliseconds.
+RtcSession.takeAnswer | Получает готовый ответ SDP с заданным сроком действия для передачи через сигнализацию приложения. | Gets a time-limited SDP answer for delivery through application signaling.
+RtcSession.acceptSignal | Проверяет входящий сигнал относительно состояния сеанса и часов. `true` означает, что сигнал применён. | Checks incoming signaling against the session state and clock. A `true` result means it was applied.
+RtcSession.makeHangup | Формирует сигнал завершения и переводит сеанс в режим закрытия. Отправьте конверт до `close`. | Produces a hangup signal and enters the closing phase. Send the envelope before `close`.
+RtcSession.phase | Читает текущую фазу без обработки накопленных событий. | Reads the current phase without pumping queued events.
+RtcSession.role | Возвращает роль участника, создающего предложение или отвечающего на него. | Returns whether this participant offers or answers.
+RtcSession.gatheringComplete | Проверяет, завершён ли сбор кандидатов ICE для локального описания. | Checks whether ICE gathering for the local description is complete.
+RtcSession.channels | Копирует список идентификаторов каналов, которыми владеет сеанс. | Copies the IDs of data channels owned by the session.
+RtcSession.isDataChannelOpen | Проверяет принадлежность канала активному сеансу и его готовность к обмену. | Checks both membership in the active session and channel readiness.
+RtcSession.sendData | Отправляет двоичное сообщение по каналу этого сеанса. Для явного контроля очереди используйте `trySendData`. | Sends a binary message on a session channel. Use `trySendData` for explicit queue control.
+RtcSession.trySendData | Пытается отправить байты в пределах бюджета очереди. По результату решите, отложить ли повтор. | Attempts to send bytes under a queue budget. Inspect the result to decide whether to retry later.
+RtcSession.sendText | Передаёт строку как текстовое сообщение по каналу активного сеанса. | Sends a string as a text message on an active session channel.
+RtcSession.trySendText | Учитывает размер строки в UTF-8 при проверке лимита очереди до отправки. | Accounts for the UTF-8 size of a string when checking the queue budget before sending.
+RtcSession.receiveData | Читает следующее двоичное сообщение. Возвращает `null` при пустой очереди и ошибку для текста. | Reads the next binary message. An empty queue yields `null` and a text message yields an error.
+RtcSession.receiveMessage | Получает текстовое или двоичное сообщение с признаком типа либо `null`, если очередь пуста. | Reads a typed text or binary message, or `null` if the queue is empty.
+RtcSession.mediaTracks | Возвращает снимок зарегистрированных медиадорожек и их параметров. | Returns a snapshot of registered media tracks and their parameters.
+RtcSession.isMediaTrackOpen | Проверяет, что дорожка известна сеансу и открыта для передачи. | Checks that the session knows the track and that it is open.
+RtcSession.enableRemoteSend | Разрешает обратную передачу по удалённой двусторонней дорожке для типа нагрузки, указанного в SDP. | Enables the return path on a remote bidirectional track for a payload type declared in SDP.
+RtcSession.sendRtp | Проверяет параметры RTP-пакета, кодирует его и отправляет по указанной медиадорожке. | Checks and encodes an RTP packet for transmission on the specified media track.
+RtcSession.sendRtcp | Отправляет проверенный управляющий пакет RTCP по дорожке сеанса. | Sends a validated RTCP control packet on the session track.
+RtcSession.enableRtcpNackResponder | Включает на исходящей дорожке кэш до 128 RTP-пакетов для повторной передачи по NACK. | Enables a cache of up to 128 outgoing RTP packets for NACK-driven retransmission.
+RtcSession.receiveRtp | Принимает и разбирает RTP с проверкой ожидаемого типа нагрузки. Управляющие пакеты читайте через `takeRtcpControl`. | Receives and parses RTP with the expected payload type. Read control packets with `takeRtcpControl`.
+RtcSession.takeRtcpControl | Извлекает один сохранённый при приёме пакет RTCP или `null` при отсутствии данных. | Takes one RTCP packet buffered during reception, or `null` if none is available.
+RtcSession.close | Закрывает каналы, дорожки и соединение с ожиданием завершения нативных обработчиков. | Closes the channels, tracks and peer and waits for native callbacks to finish.
+
+[std/sip/transport]
+SipRegistrar.retry | Строит новый REGISTER по результату 401 или 407. Второй случай использует `Proxy-Authorization`. Передайте новый CSeq и ветвь Via. | Builds a new REGISTER for a 401 or 407 challenge. A 407 uses `Proxy-Authorization`. Provide a fresh CSeq and Via branch.
+
+[std/rtc/encoder]
+rtcEncoderAvailability | Помогает выбрать кодек перед захватом. В main проверяет символы Opus и профиль ABI libvpx для VP8. Поле `reason` поясняет ограничения. | Helps select a codec before capture. On main it probes the Opus symbols and libvpx ABI for VP8. See `reason` for limitations.
+RtcVideoEncoder.make | Создаёт кодировщик VP8. Ширина и высота I420 должны быть чётными от 16 до 4096, частота от 1 до 120 кадров в секунду. | Creates a VP8 encoder. Use even I420 dimensions from 16 to 4096 and a frame rate from 1 to 120 fps.
+RtcVideoEncoder.encodeI420 | Кодирует кадр из плотных плоскостей Y, U и V. На каждую цветовую плоскость приходится четверть числа отсчётов Y. Метки времени идут в шагах кадров. | Encodes tightly packed Y, U and V planes. Each chroma plane has one quarter as many samples as Y. Timestamps count frame intervals.
+RtcVideoEncoder.close | Освобождает контекст VP8 и буфер кадра. Повторное закрытие возвращает `false`. | Releases the VP8 context and frame storage. A repeat close returns `false`.
+RtcOpusEncoder.make | Открывает Opus для одного или двух каналов с частотой 48 кГц. | Opens an Opus encoder for mono or stereo audio at 48 kHz.
+RtcOpusEncoder.encode | Преобразует 20 мс PCM16 в пакет Opus. Передайте 960 отсчётов на канал с чередованием каналов. | Converts 20 ms of PCM16 into an Opus packet. Supply 960 interleaved samples per channel.
+RtcOpusEncoder.close | Освобождает кодировщик Opus. Возвращает `true` при первом закрытии. | Releases the Opus encoder. Returns `true` on the first close.
+
+[std/rtc/internal/library]
+RtcLibrary.load | Загружает указанную версию библиотеки RTC из набора SDK. Успешные загрузки используются повторно до завершения процесса. | Opens a versioned library from the SDK’s RTC set. Successful handles are reused for the process lifetime.
+RtcLibrary.symbol | Ищет точку входа в загруженной библиотеке. Полученный адрес требует точного соответствия сигнатуре нативной функции. | Finds an entry point in the loaded library. A call through the returned address must match the native signature exactly.
+
+[std/rtc/native_artifact]
+parseRtcNativeManifest | Разбирает описание нативных зависимостей RTC и отклоняет неизвестные поля и неверные значения. | Parses an RTC dependency manifest and rejects unknown fields and invalid values.
+rtcNativeArtifactManifest | Возвращает встроенный перечень версий и файлов по целевым платформам. Проверьте статус файла перед загрузкой. | Lists the SDK’s pinned versions and files per target. Check the artifact status before loading.
+RtcNativeManifest.artifact | Ищет запись по движку, ОС и архитектуре. Возвращает `null`, если точного совпадения нет. | Looks up an engine, OS and architecture tuple. Returns `null` when there is no exact match.
+rtcNativeArtifactPath | Строит путь к библиотеке из корня установки и проверенного описания файла. | Builds a library path from the installation root and validated artifact metadata.
+selectRtcNativeArtifact | Выбирает библиотеку под целевую платформу и сверяет размер файла, контрольную сумму и необходимые символы перед использованием. | Selects the target library and checks file size, digest and required symbols before use.
+
+[std/rtc/libdatachannel]
+RtcPeer.make | Создаёт соединение с ограниченной очередью событий. Если ошибка содержит `recovery`, повторите закрытие оставшегося соединения. | Creates a peer with a bounded event mailbox. If the error carries `recovery`, retry closing that peer.
+RtcPeer.makeWithBindAddress | Ограничивает сбор ICE-кандидатов локальным адресом, например при тестировании на одном интерфейсе. | Restricts ICE gathering to a local address, useful when testing a single interface.
+RtcPeer.makeWithIce | Создаёт соединение с заданными настройками ICE. Проверяет параметры до регистрации нативных обработчиков. | Creates a peer with explicit ICE settings. Validates the options before registering native callbacks.
+RtcPeer.selectedPath | Показывает, использует ли каждая сторона ретранслятор, без раскрытия адресов. До выбора пары кандидатов возвращает `null`. | Reports relay use on each side without exposing addresses. Returns `null` until a candidate pair is selected.
+RtcPeer.id | Возвращает идентификатор нативного соединения для сопоставления событий с владельцем. | Reads the native peer ID for correlating events with their owner.
+RtcPeer.drainEvents | Снимает с очереди до `limit` событий нативного соединения для обработки в потоке владельца. | Takes up to `limit` native peer events from the mailbox for processing on the owner thread.
+RtcPeer.droppedEvents | Возвращает счётчик событий, которые не удалось доставить через ограниченную очередь. | Reads the count of events lost when the bounded mailbox could not accept them.
+RtcPeer.quiesce | Удаляет нативное соединение и дожидается завершения обработчиков. Очередь остаётся доступной для последнего чтения. | Deletes the native peer and waits for callbacks to finish. Leaves the mailbox available for a final drain.
+RtcPeer.createDataChannel | Открывает именованный канал данных с настройками доставки по умолчанию. Запомните его идентификатор для отправки и закрытия. | Creates a labelled data channel with default delivery settings. Keep its ID for sending and closing.
+RtcPeer.createDataChannelWith | Выбирает порядок доставки и ограничение по числу повторов либо по времени жизни сообщения в миллисекундах. | Chooses delivery ordering and a retransmission count or message lifetime in milliseconds.
+rtcDataChannelOptions | Читает режим упорядочивания и надёжности из уже созданного канала. | Reads delivery ordering and reliability from an existing data channel.
+RtcPeer.addTrack | Добавляет медиадорожку по описанию SDP до создания локального предложения. Выбор кодека остаётся за приложением. | Adds a media track from SDP before the local offer. The application chooses the codec.
+RtcPeer.setLocalDescription | Запускает создание локального предложения или ответа SDP. Дождитесь окончания сбора кандидатов перед чтением полного описания. | Starts a local SDP offer or answer. Wait for ICE gathering to finish before reading the complete description.
+RtcPeer.setRemoteDescription | Передаёт движку полученное от собеседника описание SDP и его тип для согласования соединения. | Applies the remote SDP and its type to negotiate the connection.
+RtcPeer.addRemoteCandidate | Добавляет один удалённый ICE-кандидат. Движок выбирает секцию медиа. | Adds one remote ICE candidate and lets the engine select the media section.
+RtcPeer.localDescription | Копирует локальный SDP после события завершения сбора кандидатов. Преждевременный запрос может вернуть ошибку. | Copies the local SDP after gathering completes. An early read can return an error.
+RtcPeer.close | Останавливает соединение и освобождает очередь. Если нужны последние события, сначала вызовите `quiesce` и `drainEvents`. | Shuts down the peer and releases its mailbox. Call `quiesce` and `drainEvents` first if you need final events.
+closeRtcDataChannel | Закрывает канал и удаляет его нативный объект. Прекратите пользоваться идентификатором после успеха. | Closes a data channel and deletes the native object. Retire its ID on success.
+rtcDataChannelIsOpen | Проверяет готовность канала данных перед отправкой. Состояние может измениться до вызова отправки. | Checks whether a data channel is open. It can still close before the next send.
+rtcTrySendData | Пытается отправить до 65 536 байт с учётом лимита очереди. При нехватке места возвращает `sent = false` и размер буфера. | Tries to send up to 65,536 bytes within a queue budget. Insufficient space yields `sent = false` and the buffered byte count.
+rtcSendData | Отправляет двоичное сообщение. Возвращает ошибку, если очередь превысила бы 262 144 байта. | Sends a binary message. Returns an error if the queue would exceed 262,144 bytes.
+rtcTrySendText | Учитывает длину текста в байтах UTF-8. Если лимит очереди не позволяет отправку, проверьте `sent` перед повтором. | Accounts for the text’s UTF-8 byte length against the queue limit. Check `sent` before retrying.
+rtcSendText | Отправляет текст длиной до 65 536 байт UTF-8 и сообщает о переполнении очереди через `Err`. | Sends up to 65,536 UTF-8 bytes of text and reports a full queue through `Err`.
+rtcReceiveData | Считывает одно двоичное сообщение или `null` при пустой очереди. Для текста используйте `rtcReceiveMessage`. | Reads one binary message or `null` for an empty queue. Use `rtcReceiveMessage` for text.
+rtcReceiveMessage | Различает текст и двоичные данные на одном канале. Возвращает `null`, если сообщения пока нет. | Distinguishes text from binary data on one channel. Returns `null` when no message is pending.
+rtcSendRtp | Отправляет уже сформированный пакет RTP по открытой медиадорожке. | Sends an already packetized RTP payload over an open media track.
+rtcSendRtcp | Проверяет структуру составного управляющего пакета RTCP размером от 8 до 1200 байт и отправляет его по дорожке. | Validates and sends a compound RTCP control packet of 8 to 1,200 bytes on a track.
+rtcEnableRtcpNackResponder | Сохраняет от 1 до 128 исходящих пакетов RTP для автоматической повторной отправки по запросу NACK. | Keeps 1 to 128 outgoing RTP packets for automatic retransmission on NACK.
+rtcReceiveRtp | Читает очередной двоичный пакет дорожки размером до 1200 байт. Возвращает `null`, пока данных нет. | Reads the next binary track packet up to 1,200 bytes. Returns `null` when there is no data.
+closeRtcTrack | Удаляет нативную медиадорожку. После успеха её идентификатор больше не действует. | Deletes a native media track. Its ID is no longer valid after success.
+rtcTrackIsOpen | Проверяет, открыта ли нативная дорожка для обмена медиапакетами. | Checks whether a native track is open for media packets.
+rtcTrackDirection | Читает направление дорожки. Значения 1–4 означают отправку, приём, оба направления и отсутствие передачи. | Reads track direction. Values 1–4 indicate send, receive, duplex and inactive respectively.
+rtcTrackDescription | Копирует описание SDP отдельной дорожки с проверкой размера до 262 144 байт. | Copies the SDP of one track with a 262,144-byte size bound.
+
+[std/rtc/audio_route]
+RtcAudioRouteController.make | Проверяет таблицу маршрутов и источник PCM. Выбирает доступный маршрут по умолчанию или первый доступный в списке. | Validates the route table and PCM source. Selects the default route if available, otherwise the first available entry.
+RtcAudioRouteController.activeRoute | Возвращает выбранный маршрут вывода, например динамик или гарнитуру. | Returns the selected output route, such as speaker or headset.
+RtcAudioRouteController.sourceKind | Показывает, откуда контроллер запрашивает PCM. Возможны микрофон, файл и тишина. | Identifies the current PCM source as microphone, file or silence.
+RtcAudioRouteController.generation | Читает номер изменения состояния. Сравните с сохранённым значением, чтобы распознать устаревшие события. | Reads the state generation. Compare it with a saved value to detect stale events.
+RtcAudioRouteController.blocks | Считает только полностью полученные блоки PCM16. | Counts only complete PCM16 blocks successfully read.
+RtcAudioRouteController.suspended | Проверяет, приостановлена ли выдача блоков PCM. | Checks whether PCM delivery is suspended.
+RtcAudioRouteController.events | Забирает до 64 последних изменений маршрута и состояния и очищает очередь. | Drains up to 64 recent route and state changes from the event queue.
+RtcAudioRouteController.selectRoute | Переключает вывод на доступный маршрут. Возвращает `false` при повторном выборе текущего маршрута. | Selects an available output route. Returns `false` if the route is already selected.
+RtcAudioRouteController.replaceSource | Устанавливает новый источник PCM и сообщает о смене. В main можно переключаться между двумя файлами одного типа. | Installs a PCM source and emits a change event. On main a file can be replaced by another file of the same kind.
+RtcAudioRouteController.suspend | Приостанавливает чтение без смены источника. Повторная пауза возвращает `false`. | Pauses reads without replacing the source. A repeated pause returns `false`.
+RtcAudioRouteController.resume | Возобновляет выдачу блоков после паузы, если контроллер ещё открыт. | Resumes delivery after a pause while the controller is open.
+RtcAudioRouteController.pullPcm16 | Читает 960 стереокадров PCM16, то есть 3840 байт за 20 мс при 48 кГц. Неполный блок считается ошибкой. | Reads 960 PCM16 stereo frames, 3,840 bytes for 20 ms at 48 kHz. A partial block is an error.
+RtcAudioRouteController.stop | Завершает выдачу звука и один раз добавляет событие остановки. | Ends audio delivery and emits a single stop event.
+silenceRtcPcmSource | Создаёт источник нулевых отсчётов для пауз и тестов микшера. | Creates a source of zero samples for gaps and mixer tests.
+fileRtcPcmSource | Берёт готовые байты PCM16 из памяти. В main копии источника читают последовательно с общей позиции. Для перемотки создайте новый источник. | Accepts PCM16 bytes already in memory. On main source copies read sequentially from one cursor. Create a new source to rewind.
+microphoneRtcPcmSource | Обозначает источник микрофона. Чтение вернёт ошибку, пока приложение не предоставит собственный адаптер захвата. | Represents a microphone source. Reads report an error until the application supplies a capture adapter.
+rtcAudioRoutePlatformName | Преобразует вариант маршрута в стабильное имя, например `speaker` или `bluetooth`. | Converts a route into a stable name such as `speaker` or `bluetooth`.
+
+[std/rtc/profile]
+rtcProcessCpuNanos | Читает накопленное процессорное время процесса в наносекундах. Вычтите начальный отсчёт для замера операции. | Reads cumulative process CPU time in nanoseconds. Subtract a baseline to measure one operation.
+RtcProfileRecorder.make | Фиксирует начальные показания монотонных часов и процессорного времени для замера сеанса. | Captures baseline monotonic and CPU clocks for a session measurement.
+RtcProfileRecorder.record | Прибавляет к профилю число отправленных пакетов и байтов за очередной интервал. | Adds the packets and bytes sent in one interval to the profile.
+RtcProfileRecorder.finish | Считает прошедшее время, загрузку процессора и среднюю исходящую скорость в битах в секунду по накопленным счётчикам. | Computes elapsed time, CPU usage and average outgoing bits per second from the recorded totals.
+
+[std/rtc/rtp_packet]
+isRtcCompoundRtcpPacket | Проверяет заголовки и границы частей RTCP, чтобы отличить управляющие пакеты от медиаданных. | Checks RTCP headers and subpacket boundaries to distinguish control data from media.
+encodeRtcRtpPacket | Упаковывает заголовок RTP версии 2 и полезные данные в пакет до 1200 байт. | Packs a version 2 RTP header and payload into a packet of at most 1,200 bytes.
+decodeRtcRtpPacket | Извлекает базовые поля RTP и медиаданные после проверки границ CSRC, расширения и заполнения. | Extracts base RTP fields and media after checking CSRC, extension and padding bounds.
+
+[std/rtc/rtcp_feedback]
+parseRtcFeedback | Разбирает один отчёт REMB или TWCC. Составной пакет заранее разделите на отдельные отчёты. | Parses one REMB or TWCC report. Split a compound packet into reports first.
+encodeRtcRemb | Кодирует оценку пропускной способности приёмника в битах в секунду для указанного списка SSRC. | Encodes the receiver’s estimated bitrate in bits per second for the listed SSRCs.
+encodeRtcTwcc | Формирует отчёт о доставке пакетов по начальной последовательности и статусам приёма TWCC. | Builds transport-wide congestion feedback from a base sequence and packet reception statuses.
+rtcFeedbackLossPermille | Вычисляет долю потерь по статусам TWCC в тысячных долях. | Computes packet loss per thousand from TWCC statuses.
+
+[std/rtc/vp8_frame]
+makeRtcVp8FrameAssembler | Создаёт сборщик одного потока VP8 с ограничением 65 536 байт на кадр. | Creates a single-stream VP8 assembler with a 65,536-byte frame limit.
+packetizeRtcVp8Frame | Делит уже закодированный кадр VP8 на пакеты RTP и ставит маркер на последнем. | Splits an encoded VP8 frame into RTP packets and marks the last one.
+pushRtcVp8FramePacket | Принимает следующий пакет VP8. Возвращает `null` до завершения кадра, затем байты кадра без заголовков RTP. | Accepts the next VP8 packet. Returns `null` until complete, then the encoded frame without RTP headers.
+
+[std/rtc/h264_frame]
+makeRtcH264FrameAssembler | Готовит состояние для приёма одиночных NAL, агрегатов STAP-A и фрагментов FU-A. | Prepares state for single NAL units, STAP-A aggregates and FU-A fragments.
+splitRtcH264AnnexB | Делит поток Annex B на NAL по трёхбайтным и четырёхбайтным стартовым кодам. | Splits Annex B on three-byte and four-byte start codes into NAL units.
+rtcH264IsKeyframe | Ищет в наборе NAL срез IDR, с которого можно начать запись H.264. | Looks for an IDR slice in the NAL units to identify a possible H.264 recording start.
+rtcH264HasParameterSets | Проверяет наличие обоих наборов параметров SPS и PPS в списке NAL. | Checks for both SPS and PPS parameter sets in a NAL list.
+assembleRtcH264AnnexB | Соединяет NAL в поток Annex B с четырёхбайтными стартовыми кодами. | Joins NAL units into an Annex B stream with four-byte start codes.
+packetizeRtcH264Frame | Пакетирует один блок доступа H.264 для RTP. Крупные NAL разбивает на фрагменты FU-A. | Packetizes one H.264 access unit for RTP, splitting large NAL units into FU-A fragments.
+pushRtcH264FramePacket | Добавляет пакет и возвращает список NAL в порядке передачи при получении маркера. До этого возвращает `null`. | Adds a packet and returns NAL units in transmission order on the marker packet. Returns `null` until then.
+
+[std/rtc/av1_frame]
+makeRtcAv1FrameAssembler | Создаёт сборщик AV1 для одного потока RTP с лимитом 1024 фрагмента. | Creates an AV1 assembler for one RTP stream with a 1,024-fragment budget.
+packetizeRtcAv1Frame | Разбивает готовый временной блок AV1 на пакеты RTP. При `sequenceStart` первый пакет помечает начало последовательности. | Splits an encoded AV1 temporal unit into RTP packets. With `sequenceStart` the first packet marks a new sequence.
+pushRtcAv1FramePacket | Снимает заголовки агрегации AV1 и возвращает закодированный блок после последнего фрагмента. | Strips AV1 aggregation headers and returns the encoded unit after the final fragment.
+
+[std/rtc/mp4_muxer]
+RtcMp4Recording.make | Настраивает запись фрагментированного MP4 в памяти для H.264 или AV1. Задайте размеры, частоту временной шкалы и лимиты. | Configures an in-memory fragmented MP4 recording for H.264 or AV1. Set dimensions, time scale and limits.
+RtcMp4Recording.codec | Показывает, в каком кодеке запись ожидает входные кадры. | Identifies the codec expected for input frames.
+RtcMp4Recording.frameCount | Возвращает число уже принятых видеокадров. | Counts video samples accepted so far.
+RtcMp4Recording.bytes | Показывает объём накопленных медиаданных до добавления служебных структур MP4. | Reports accumulated sample bytes before MP4 container overhead.
+RtcMp4Recording.append | Добавляет закодированный кадр с SSRC и меткой времени. Для старта H.264 нужны IDR, SPS и PPS, для AV1 нужен заголовок последовательности. | Appends an encoded frame with SSRC and timestamp. Start H.264 with IDR, SPS and PPS, or AV1 with a sequence header.
+RtcMp4Recording.finish | Завершает запись и возвращает готовые байты MP4 с отдельным фрагментом для каждого кадра. | Finalizes the recording and returns MP4 bytes with one fragment per video sample.
+
+[std/rtc/srtp]
+RtcSrtpContext.make | Создаёт контекст SRTP по согласованным ключевым данным шлюза. Обмен ключами выполняется отдельно. | Creates an SRTP context from negotiated gateway key material. Key exchange is a separate step.
+RtcSrtpContext.protect | Защищает исходящий пакет RTP с переданным счётчиком переполнений номера последовательности. | Protects an outbound RTP packet with the supplied sequence rollover counter.
+RtcSrtpContext.unprotect | Проверяет входной пакет SRTP с текущим счётчиком переполнений и возвращает RTP при успехе. | Verifies an incoming SRTP packet with the current rollover counter and returns RTP on success.
+
+[std/rtc/e2ee/keyexchange]
+rtcE2eeKeyExchangeAvailable | Проверяет, удалось ли загрузить библиотеку, необходимую для обмена ключами RTC. | Checks whether the RTC key exchange provider can be loaded.
+RtcE2eeIdentity.make | Создаёт новую локальную пару ключей X25519 для сеанса RTC. | Generates a new local X25519 key pair for RTC.
+RtcE2eeIdentity.fromPrivate | Восстанавливает локальную идентичность из сохранённого 32-байтного закрытого ключа. | Restores the local identity from a stored 32-byte private key.
+RtcE2eeIdentity.publicKey | Возвращает копию открытого ключа для передачи второй стороне. | Returns a copy of the public key to send to the peer.
+RtcE2eeIdentity.fingerprint | Вычисленный по открытому ключу отпечаток позволяет сверить идентичность собеседника. | Returns the public key fingerprint for comparing peer identities.
+deriveRtcE2eeEpoch | Получает материал ключа для указанной эпохи из локальной пары и открытого ключа собеседника. | Derives key material for a specified epoch from the local identity and the peer’s public key.
+
+[std/rtc/portal]
+encodePortalCreateSession | Кодирует тело запроса ScreenCast CreateSession для D-Bus с токенами сеанса и запроса. | Encodes a D-Bus ScreenCast CreateSession body with session and request tokens.
+encodePortalSelectSources | Собирает параметры выбора источника экрана, режима курсора и разрешения на множественный выбор для портала. | Sets the screen source types, cursor mode and multiple-selection flag for the portal request.
+encodePortalStartResponse | Строит тестовый ответ портала Start по списку потоков, чтобы проверить обработчик без захвата экрана. | Builds a fixture Start response from streams to test portal handling without screen capture.
+parsePortalStartResponse | Извлекает из ответа Start идентификаторы узлов и поддерживаемые свойства потоков PipeWire. | Extracts node IDs and supported PipeWire stream properties from a Start response.
+portalStreamProperty | Ищет свойство потока по ключу и возвращает `null` при отсутствии. | Looks up a stream property by key and returns `null` when missing.
+
+[std/rtc/capture/android]
+rtcAndroidGrantValid | Проверяет код результата, номер запроса, дескрипторы проекции и поверхности, размеры кадра и отметку времени. | Checks the activity result, request ID, projection and surface handles, frame dimensions and timestamp.
+rtcAndroidProjectionAvailable | Проверяет уровень API, наличие Android Activity и возможность опросить разрешения. Согласие на конкретный захват запрашивается отдельно. | Checks the API level, Android Activity and permission query path. Each projection still needs consent.
+rtcAndroidGrantProjection | Регистрирует полученное от Android разрешение на захват. В main один номер запроса можно использовать для одного запуска до отзыва. | Registers a MediaProjection grant from Android. On main each request ID admits a single start until revoked.
+rtcAndroidRevokeProjection | Убирает разрешение по номеру запроса. Возвращает `false` для неизвестного номера. | Removes the projection grant for a request ID. Returns `false` for an unknown ID.
+rtcAndroidProjectionGrant | Возвращает копию разрешения и параметров поверхности или `null`, если запрос не зарегистрирован. | Reads a copy of the grant and surface metadata, or `null` for an unregistered request.
+rtcAndroidCameraPermission | Проверяет разрешение CAMERA у текущей Activity. Статус `Prompting` означает, что доступ ещё не подтверждён. | Checks CAMERA on the current Activity. A `Prompting` result means access has yet to be confirmed.
+rtcAndroidMicrophonePermission | Проверяет доступ RECORD_AUDIO перед началом захвата звука с микрофона. | Checks RECORD_AUDIO access before starting microphone capture.
+rtcAndroidCaptureBackend | Связывает разрешения Android с обработчиком кадров хоста. В main передайте десятичный номер запроса как идентификатор проекции. | Connects Android permissions to the host frame reader. On main use the decimal request ID as the projection source ID.
+rtcAndroidProjectionHostResult | Нативная точка входа для передачи результата MediaProjection и параметров поверхности из Activity в SDK. | Native entry point for forwarding the Activity’s MediaProjection result and surface details to the SDK.
+
+[std/rtc/capture/avfoundation]
+rtcAvfAvailability | Проверяет загрузку AVFoundation и перечисление камер. В ответе есть число устройств и причина недоступности. | Checks AVFoundation loading and camera enumeration, reporting the device count and any availability issue.
+rtcAvfDevices | Перечисляет камеры или микрофоны и возвращает их имена и уникальные идентификаторы для выбора источника. | Lists cameras or microphones with display names and unique IDs for source selection.
+rtcAvfPermission | Читает текущий статус доступа к камере или микрофону без системного диалога. | Reads camera or microphone authorization without showing a prompt.
+rtcAvfRequestPermission | Запрашивает доступ к камере или микрофону только при неопределённом решении. Ожидание ответа ограничено десятью секундами. | Prompts for undetermined camera or microphone access and waits up to ten seconds for a decision.
+rtcAvfNextFrame | Копирует кадр активной камеры или микрофона. В main возвращает `null`, если новый образец ещё не готов или буфер занят. | Copies a camera or microphone sample. On main returns `null` when no new sample is ready or the slot is busy.
+rtcAvfScreenAvailable | Проверяет действующее разрешение macOS на захват экрана через ScreenCaptureKit. | Checks current macOS authorization for ScreenCaptureKit screen capture.
+rtcAvfScreenDeviceCount | Считает доступные дисплеи внутри сеанса macOS. При ошибке перечисления возвращает ноль. | Counts available displays within a macOS screen capture session. Returns zero if enumeration fails.
+rtcAvfWindowDeviceCount | Считает окна текущего приложения, доступные для снимка на macOS. | Counts the calling application’s windows available for snapshots on macOS.
+rtcAvfNextScreenFrame | Получает снимок дисплея macOS в формате RGBA с заданными размерами. | Takes an RGBA snapshot of a macOS display at the requested size.
+rtcAvfNextWindowFrame | Делает снимок собственного окна приложения по идентификатору окна macOS. | Captures one of the application’s own windows by its macOS window ID.
+rtcAvfCaptureBackend | Подключает управление устройствами AVFoundation к `RtcCapturePlatform`. Для снимков экрана и окна используйте отдельные методы. | Connects AVFoundation device control to `RtcCapturePlatform`. Use the separate snapshot functions for screens and windows.
+
+[std/rtc/capture/pipewire]
+rtcPipeWireGrantValid | Проверяет идентификатор узла PipeWire, дескриптор и допустимые размеры видеопотока. | Checks the PipeWire node ID, descriptor and stream dimensions.
+rtcPipeWireAvailable | Загружает libpipewire на Linux и проверяет наличие функций для создания потока и цикла обработки событий. | Probes libpipewire on Linux for the stream and main loop entry points.
+rtcPortalBusAvailable | Проверяет наличие стандартного сокета пользовательской шины D-Bus для обращения к порталу. | Checks for the standard per-user D-Bus socket used to contact the portal.
+rtcRegisterPipeWireGrant | Привязывает полученные от портала узел и дескриптор к идентификатору источника. | Associates the node and descriptor from the portal with a source ID.
+rtcPipeWireGrant | Ищет параметры разрешённого потока по идентификатору источника. | Looks up an authorized stream by source ID.
+rtcPipeWireCaptureBackend | Создаёт адаптер Linux для портала и обработчика кадров PipeWire. Выбор окна или экрана выполняет хост. | Creates the Linux portal adapter with a host-supplied PipeWire frame reader. The host handles screen or window selection.
+
+[std/rtc/capture/windows]
+rtcWindowsGrantValid | Проверяет идентификатор, дескрипторы выбранного объекта и поверхности и размеры кадра захвата. | Checks the source ID, capture item and surface handles, and frame size.
+rtcWindowsCaptureAvailable | Сверяет сборку Windows с минимальной 18362 и проверяет доступность создания устройства D3D11. | Checks the Windows build against the minimum of 18362 and probes D3D11 device creation support.
+rtcWindowsMediaFoundationAvailable | Проверяет доступность функций Media Foundation для сеанса и чтения медиаисточника. | Probes Media Foundation for the session and source reader entry points.
+rtcRegisterWindowsCaptureGrant | Запоминает выбранный в Windows объект захвата и поверхность под идентификатором источника. | Registers the Windows capture item and surface under the source ID.
+rtcWindowsCaptureGrant | Возвращает параметры захвата по идентификатору или `null` после отзыва. | Looks up capture details by source ID, returning `null` after revocation.
+rtcWindowsRevokeCaptureGrant | Удаляет регистрацию объекта захвата. Освобождением нативных дескрипторов управляет хост. | Unregisters a capture item. The host remains responsible for releasing native handles.
+rtcWindowsCaptureBackend | Объединяет проверки Windows Graphics Capture с получением готовых кадров из хоста. | Combines Windows Graphics Capture checks with a host-supplied frame reader.
+
+[std/webrtc/capture_platform]
+RtcCapturePlatform.make | Соединяет контроллер захвата с платформенным адаптером. Для нативного адаптера проверяет доступность опроса устройств. | Pairs a capture controller with a backend and checks device enumeration for native adapters.
+RtcCapturePlatform.backendKind | Сообщает, какой адаптер управляет устройствами в этом сеансе. | Identifies the backend managing capture devices.
+RtcCapturePlatform.controller | Даёт ссылку для чтения состояния общего контроллера без передачи владения. | Borrows the underlying controller for read-only inspection.
+RtcCapturePlatform.deniedCount | Считает отказы и ограничения доступа, полученные при запросах захвата. | Counts denied and restricted permission decisions on capture requests.
+RtcCapturePlatform.revokedCount | Считает уведомления об отзыве разрешений у действующих источников. | Counts permission revocation events for bound sources.
+RtcCapturePlatform.deviceLossCount | Считает переходы сеансов в состояние ошибки при потере устройства. | Counts session failures caused by device loss.
+RtcCapturePlatform.request | Создаёт сеанс, проверяет разрешение и запускает устройство. Проверьте состояние `Live` перед чтением, так как отказ тоже возвращает сведения о сеансе. | Requests permission and starts the device. Check for `Live` before reading because a denial also returns session information.
+RtcCapturePlatform.revoke | Прекращает приём кадров от источника и запрашивает остановку устройства. В main ошибка нативной остановки не восстанавливает доступ. | Revokes frame admission and asks the device to stop. On main a native stop failure leaves access revoked.
+RtcCapturePlatform.deviceLost | Сообщает о потере устройства и переводит связанный сеанс в состояние ошибки без автоматического возобновления. | Reports device loss and fails the bound session without automatic recovery.
+RtcCapturePlatform.stop | Останавливает устройство и сеанс по идентификатору. В main можно повторить неудачное нативное закрытие. | Stops the device and session by ID. On main a failed native close can be retried.
+RtcCapturePlatform.suspend | Приостанавливает сеанс и сообщает адаптеру, что источник больше не должен поставлять кадры. | Suspends the session and asks the adapter to pause delivery.
+RtcCapturePlatform.resume | Возобновляет захват и возвращает новый номер поколения. Передавайте его с последующими кадрами. | Resumes capture and returns a fresh generation to use with subsequent frames.
+RtcCapturePlatform.suspendAll | Ставит на паузу все привязанные активные источники и возвращает число изменившихся сеансов. | Pauses all active bound sources and counts the sessions that changed.
+RtcCapturePlatform.pushFrame | Принимает метаданные кадра от хоста и возвращает число поверхностей, которым он представлен. При `present = false` результат равен нулю. | Admits metadata for a host-delivered frame and returns how many surfaces presented it. The result is zero when `present = false`.
+RtcCapturePlatform.nextFrame | Читает байты из обработчика активного источника и при необходимости отмечает показ. Пустой ответ обработчика превращается в `Ok(null)`. | Pulls bytes from the active source’s reader and optionally records presentation. An empty result from the reader becomes `Ok(null)`.
+[std/webrtc/*]
+RtcCapturePlatform.createSurface RtcCaptureController.createSurface | Регистрирует поверхность предпросмотра, показа экрана или композиции с уникальным именем и размерами. | Registers a preview, screen-share or composite surface with a unique ID and dimensions.
+RtcCapturePlatform.attachSurface RtcCaptureController.attachSurface | Привязывает поверхность к текущему поколению активного сеанса. После возобновления привяжите её заново. | Pins a surface to the live session generation. Reattach after resuming.
+RtcCapturePlatform.detachSurface RtcCaptureController.detachSurface | Отвязывает поверхность без её удаления. Возвращает `false`, если привязки уже нет. | Detaches a surface without deleting it. Returns `false` if it was already detached.
+RtcCapturePlatform.surface RtcCaptureController.surface | Возвращает снимок параметров поверхности, привязки и счётчика показанных кадров. | Reads surface metadata, session binding and presentation count.
+RtcCapturePlatform.session RtcCaptureController.session | Возвращает состояние сеанса, разрешение, поколение и счётчики принятых и отброшенных кадров. | Returns the session state, permission, generation and counts of admitted and dropped frames.
+[std/webrtc/capture_platform]
+RtcCapturePlatform.close | Останавливает связанные устройства и закрывает контроллер вместе с поверхностями. | Stops bound devices and closes the controller and surfaces.
+injectedRtcCaptureBackend | Создаёт адаптер с заданным решением о доступе и числом устройств для тестов жизненного цикла без камеры. | Builds a backend with a fixed permission decision and device count for lifecycle tests without a camera.
+
+[std/webrtc/capture_session]
+RtcCaptureController.make | Настраивает лимиты сеансов, поверхностей и байтов на кадр до выбора платформенного адаптера. | Sets session, surface and per-frame byte limits before choosing a backend.
+RtcCaptureController.limits | Возвращает копию ограничений, заданных при создании контроллера. | Returns a copy of the configured capture limits.
+RtcCaptureController.sessionCount | Показывает число записей в таблице сеансов, включая сохранённые завершённые сеансы. | Counts entries in the session table, including retained terminal sessions.
+RtcCaptureController.surfaceCount | Считает созданные поверхности независимо от наличия активной привязки. | Counts registered surfaces whether attached or detached.
+RtcCaptureController.request | Регистрирует источник и формат в состоянии `Requesting`. Для запуска ещё требуется решение о доступе. | Registers a source and format in `Requesting` state. A permission decision is still required.
+RtcCaptureController.permissionResult | Фиксирует решение для ожидающего сеанса. При разрешении выдаёт поколение запуска, при отказе завершает сеанс. | Records the pending decision. A grant supplies the start generation and a denial ends the session.
+RtcCaptureController.started | Подтверждает запуск для конкретного поколения и разрешает приём кадров. | Confirms device start for a specific generation and enables frame admission.
+RtcCaptureController.pushFrame | Проверяет размер кадра и поколение источника, обновляет счётчики и возвращает решение о приёме. | Checks frame size and source generation, updates counters and returns an admission decision.
+RtcCaptureController.revoke | Отзывает доступ для всех сеансов одного источника и снимает привязки поверхностей. | Revokes access for sessions of one source and detaches their surfaces.
+RtcCaptureController.stop | Завершает сеанс, сбрасывает его разрешение и делает прежние метки поколения недействительными. | Ends a session, clears permission and invalidates its prior generation.
+RtcCaptureController.deviceLost | Помечает сеанс устройства как неработоспособный. После восстановления запросите новый сеанс. | Marks the device session as failed. Request a new session when the device returns.
+RtcCaptureController.suspend | Прекращает приём кадров запускающегося или активного сеанса до возобновления. | Pauses frame admission for a starting or live session until resume.
+RtcCaptureController.resume | Меняет поколение при выходе из паузы. Перед приёмом кадров подтвердите запуск через `started`. | Advances the generation after suspension. Confirm with `started` before admitting frames.
+RtcCaptureController.suspendAll | Приостанавливает сразу все запускающиеся и активные сеансы контроллера. | Suspends all starting and live sessions in this controller.
+RtcCaptureController.selectScreen | Закрепляет единственный выбор дисплея и окна и выдаёт токен поколения для освобождения. | Reserves one display and window selection with a generation token for release.
+RtcCaptureController.selectedScreen | Возвращает копию текущего выбора экрана или `null`. | Reads a copy of the current screen selection or `null`.
+RtcCaptureController.releaseScreen | Снимает выбор только по совпадающему поколению. Просроченный токен вызывает ошибку. | Releases the selection only for the matching generation. A stale token is an error.
+RtcCaptureController.present | Отмечает показ кадра на поверхностях активного поколения и возвращает их число. | Records presentation on surfaces bound to the live generation and returns their count.
+RtcCaptureController.destroySurface | Удаляет запись поверхности, чтобы её идентификатор и место в таблице можно было использовать снова. | Deletes a surface entry, freeing its ID and table slot for reuse.
+RtcCaptureController.close | Очищает сеансы, поверхности и выбор экрана. Новые запросы отклоняются. | Clears sessions, surfaces and screen selection. Further requests are rejected.
+
+[std/webrtc/pcm]
+RtcPcmWindow.epoch | Возвращает идентификатор источника, поколение захвата и версию режима тишины для проверки отложенного пакета. | Keep source ID, capture generation and mute epoch with a packet queued for later.
+RtcPcmWindow.rtpTimestamp | Берёт младшие 32 бита позиции первого стереокадра для часов RTP 48 кГц. | Use the low 32 bits of the first stereo frame position as a 48 kHz RTP timestamp.
+RtcPcmFramer.make | Готовит очередь на 1–16 окон по 20 мс. Передайте ненулевое поколение и позицию первого стереокадра. | Allocate a queue of 1–16 windows of 20 ms each. Supply a nonzero generation and first stereo frame position.
+RtcPcmFramer.closed | Проверяет, перестала ли очередь принимать и выдавать звук. | Check whether the queue has stopped accepting and producing audio.
+RtcPcmFramer.push | Принимает непрерывную последовательность стереокадров S16LE и возвращает их число. При разрыве позиция остаётся прежней. | Append contiguous S16LE stereo frames and return the count accepted. A gap leaves the cursor unchanged.
+RtcPcmFramer.take | Забирает 3840 байт с позицией начала. Пока не собралось 20 мс звука, возвращает `Ok(null)`. | Take 3840 bytes and the starting position. Returns `Ok(null)` until 20 ms of audio is buffered.
+
+[std/webrtc/capture_pcm]
+RtcCapturePcmFramer.make | Привязывает очередь PCM к метке источника захвата, чтобы сохранить сведения о часах при нарезке. | Bind the PCM queue to a capture source stamp so clock metadata survives framing.
+RtcCapturePcmFramer.push | Передаёт блок захваченного звука вместе с его временной меткой в очередь для кодирования. | Queue captured samples with their observation time for the encoder.
+RtcCapturePcmFramer.take | Собирает 20 мс звука с меткой первого наблюдения и наименьшей точностью часов среди вошедших блоков. | Assemble 20 ms with the first observation stamp and the least precise clock quality of the contributing chunks.
+
+[std/webrtc/pcm std/webrtc/capture_pcm]
+*.queuedFrames | Возвращает число стереокадров в очереди, включая неполное окно. В 20 мс помещается 960 кадров. | Count queued stereo frames including a partial window. A full 20 ms window holds 960 frames.
+*.writableFrames | Показывает, сколько стереокадров можно принять целиком. После закрытия возвращает ноль. | Check how many more stereo frames fit in one push. A closed queue reports zero.
+*.accepts | Перед кодированием проверяет, что окно ещё принадлежит текущему источнику и режиму микрофона. | Check that a window still belongs to the current source and mute state just before encoding.
+*.acceptsEpoch | Отбрасывает устаревшую работу по метке, даже если само окно уже освободили. | Reject stale work by its stamp even after releasing the original window.
+*.setMuted | При смене режима делает выданные окна недействительными. В режиме тишины обнуляет очередь и новые отсчёты. | Invalidate issued windows on a mute change. Muting silences both queued samples and new input.
+*.replaceSource | Очищает очередь и начинает отсчёт с указанной позиции. Требуется более новое поколение источника. | Empty the queue and restart at the given frame position. The source generation must increase.
+*.close | Затирает накопленный PCM и запрещает последующую выдачу окон. Повторный вызов возвращает `false`. | Scrub buffered PCM and stop issuing windows. Subsequent calls return `false`.
+
+[std/webrtc/voice]
+RtcVoiceCodec.make | Создаёт на macOS кодек Opus на 48 кГц и эхоподавитель SpeexDSP. Оба провайдера должны быть доступны. | Create a 48 kHz Opus codec and SpeexDSP echo canceller on macOS. Both providers must be available.
+RtcVoiceCodec.encode | Подавляет эхо по выровненному во времени сигналу динамиков и сжимает 20 мс стереозвука микрофона в Opus. | Cancel echo using time-aligned speaker output and encode 20 ms of stereo microphone audio as Opus.
+RtcVoiceCodec.encodeWithoutAec | Кодирует окно S16LE без эхоподавления, когда нет достоверной записи воспроизведения. | Encode an S16LE window without echo cancellation when no reliable playout reference exists.
+RtcVoiceCodec.decode | Восстанавливает стерео PCM из Opus. Для компенсации потери передайте пустую нагрузку и `lost = true`. | Decode Opus to stereo PCM. Pass an empty payload and `lost = true` for packet loss concealment.
+RtcVoiceCodec.packet | Собирает RTP-пакет из Opus и согласованных параметров потока. Динамический тип нагрузки лежит в диапазоне 96–127. | Wrap Opus in RTP with the negotiated stream parameters and a dynamic payload type from 96 to 127.
+RtcVoiceCodec.resetCapture | Сбрасывает память кодировщика и эхоподавителя при смене источника. В случае успеха декодер продолжает работу. | Reset the encoder and echo history on a source change. Successful resets preserve the decoder.
+RtcVoiceCodec.close | Освобождает общее состояние кодека. Закрытие видно всем копиям дескриптора. | Release shared codec state. Closing the handle affects all its copies.
+
+[std/webrtc/voice_sender]
+RtcVoiceSender.make | Связывает очередь микрофона, кодировщик и начальные номера пакетов одного RTP-потока. | Pair the microphone queue and encoder with initial sequence and clock values for one RTP stream.
+RtcVoiceSender.push | Принимает очередной блок с меткой захвата и сообщает число принятых стереокадров. | Feed the next stamped capture block and return the number of stereo frames accepted.
+RtcVoiceSender.nextCaptureOnly | По готовности 20 мс звука выдаёт пакет без эхоподавления. Проверяйте его актуальность перед передачей. | Produce a packet without echo cancellation once 20 ms is ready. Recheck its validity before transmission.
+RtcVoiceSender.accepts | Отсеивает пакет, если отправитель закрыт, пользователь переключил микрофон или изменил режим тишины. | Discard a packet after sender close, source replacement or a change to the mute state.
+RtcVoiceSender.setMuted | Меняет режим микрофона и сбрасывает историю кодирования, чтобы старый звук не попал в следующие пакеты. | Change mute state and clear encoding history to keep earlier audio out of subsequent packets.
+RtcVoiceSender.replaceSource | Переключает источник на новое поколение и заданную метку RTP с сохранением нумерации пакетов. | Switch to a newer source generation and RTP time while keeping the packet sequence.
+RtcVoiceSender.source | Копирует текущую метку источника для сопоставления с блоками захвата. | Copy the current source stamp to correlate incoming capture chunks.
+RtcVoiceSender.close | Закрывает захват и кодек отправителя и отменяет пригодность уже выданных пакетов. | Close the sender’s framing and codec state and invalidate packets already issued.
+
+[std/webrtc/voice_jitter]
+RtcVoiceJitterBuffer.make | Готовит воспроизведение Opus с начальной задержкой в 1–8 пакетов по 20 мс. | Start buffering Opus with an initial delay of 1–8 packets of 20 ms each.
+RtcVoiceJitterBuffer.push | Проверяет SSRC, тип и такт RTP. Дубликат или опоздавший пакет даёт `false`, скачок больше 31 позиции требует нового буфера. | Validate SSRC, payload type and RTP time. Late or duplicate packets return `false`. A jump over 31 slots requires a new buffer.
+RtcVoiceJitterBuffer.next | Вызывается каждые 20 мс. До заполнения возвращает `null`, после старта скрывает до пяти потерь подряд. | Poll every 20 ms. Returns `null` while priming, then conceals up to five consecutive losses.
+
+[std/webrtc/transcode]
+ulawEncodeSample | Сжимает один знаковый PCM16-отсчёт в байт G.711 μ-law для телефонного канала. | Compress a signed PCM16 sample to a G.711 μ-law byte for a telephony channel.
+ulawDecodeSample | Восстанавливает линейную амплитуду из кода μ-law. Квантование округляет исходный отсчёт. | Recover a linear amplitude from a μ-law code. Quantization rounds the original sample.
+alawEncodeSample | Кодирует знаковую амплитуду PCM16 в один байт G.711 A-law. | Encode a signed PCM16 amplitude as one G.711 A-law byte.
+alawDecodeSample | Разворачивает байт A-law в знаковый отсчёт для дальнейшего микширования. | Expand an A-law byte to a signed sample for mixing.
+resamplePcm16 | Меняет частоту чередующихся PCM16-каналов линейной интерполяцией. Передайте полные кадры с частотами от 8 до 192 кГц. | Resample interleaved PCM16 channels by linear interpolation. Supply whole frames and rates from 8 to 192 kHz.
+RtcTranscoder.make | Проверяет пару форматов перед обработкой. Для Opus и видео допустима только передача без изменения формата. | Check a format pair before processing. Opus and video require identical input and output formats.
+RtcTranscoder.source | Возвращает копию принятого формата на входе, включая частоту и число каналов. | Copy the accepted input format including sample rate and channel count.
+RtcTranscoder.destination | Возвращает формат результата для настройки следующего звена обработки. | Get the output format to configure the next processing stage.
+RtcTranscoder.passThrough | Проверяет, совпадают ли форматы и можно ли обойтись без перекодирования. | Check whether the formats match so re-encoding can be skipped.
+RtcTranscoder.transcode | Преобразует один блок PCM16 или G.711 с сохранением числа каналов. При совпадении форматов возвращает копию. | Convert a PCM16 or G.711 payload while preserving channel count. Matching formats yield a copy.
+
+[std/webrtc/connection]
+makeRtcConnectionPolicy | Проверяет лимиты одного сообщения, общей очереди, числа каналов и повторных подключений. Размер очереди должен вмещать одно сообщение. | Validate message, total queue, channel and retry limits. The queue must hold at least one complete message.
+rtcChannelOptions | Проверяет метку и переводит выбранную надёжность в параметры транспорта. Можно ограничить число повторов или срок доставки. | Validate a label and map reliability to transport settings. Limit retransmissions or delivery lifetime.
+RtcConnectionSupervisor.make | Начинает учёт состояния соединения с поколения 1 по ранее проверенной политике. Сетевые вызовы выполняет приложение. | Track a connection from generation 1 under a validated policy. The host performs network I/O.
+RtcConnectionSupervisor.status | Возвращает фазу, поколение, число открытых каналов, объём очереди и срок следующей попытки. | Read phase, generation, open channel count, queued bytes and the next retry deadline together.
+RtcConnectionSupervisor.generation | Даёт номер текущего транспорта. Сохраните его при регистрации обработчика отложенных событий. | Get the current transport generation. Capture it when registering a callback that may run late.
+RtcConnectionSupervisor.phase | Сообщает, в какой фазе находится согласование или восстановление соединения. | Inspect the current negotiation or recovery phase.
+RtcConnectionSupervisor.bufferedBytes | Суммирует байты, зарезервированные всеми каналами для отправки. | Read the total outbound bytes reserved across channels.
+RtcConnectionSupervisor.begin | Один раз выбирает роль инициатора предложения или отвечающей стороны при установлении соединения. | Start negotiation once as the offerer or the answering peer.
+RtcConnectionSupervisor.onTransport | Применяет состояние текущего поколения. Потеря связи запускает отсрочку, а устаревший вызов возвращает `false`. | Apply a state from the current generation. A disconnect schedules backoff and a stale callback returns `false`.
+RtcConnectionSupervisor.reconnectDue | Проверяет по часам приложения в миллисекундах, настал ли срок повторного подключения. | Test whether the retry deadline has elapsed on the host’s millisecond clock.
+RtcConnectionSupervisor.beginReconnect | После паузы меняет поколение и сбрасывает старые каналы. Зарегистрируйте их заново на новом транспорте. | Advance the generation after backoff, invalidating old channels. Register them again on the replacement transport.
+RtcConnectionSupervisor.registerChannel | Закрепляет уникальные идентификатор и метку за каналом этого поколения и выдаёт параметры для адаптера. | Reserve a unique ID and label in this generation and obtain options for the channel adapter.
+RtcConnectionSupervisor.nextChannelId | Выделяет положительный номер, если канал создаётся до присвоения номера транспортом. | Allocate a positive ID when the host creates a channel before the transport assigns one.
+RtcConnectionSupervisor.channelOpened | Разрешает резервировать отправки в зарегистрированный канал после подтверждения открытия. | Mark a registered channel ready for send reservations when its open event arrives.
+RtcConnectionSupervisor.channelClosed | Закрывает канал и возвращает число байтов, которые освобождены из его очереди. | Mark a channel closed and return the bytes released from its queue.
+RtcConnectionSupervisor.reservePayload | Перед отправкой резервирует место с проверкой поколения, состояния канала и обоих лимитов байтов. | Reserve space before sending, checking generation, channel state and both byte limits.
+RtcConnectionSupervisor.releasePayload | Снимает резерв после передачи или отказа. Нельзя вернуть больше байтов, чем занято каналом. | Release space after delivery or refusal. Releasing more than the channel reserved is an error.
+RtcConnectionSupervisor.channelOpen | Проверяет по идентификатору, подтвердил ли транспорт открытие канала. | Check whether the transport has acknowledged the channel as open.
+RtcConnectionSupervisor.close | Прекращает повторы, закрывает локальные каналы и возвращает объём освобождённых резервов. Сам транспорт освобождает приложение. | Stop retries, close local channel state and report the bytes released. The host disposes of the native transport.
+
+[std/webrtc/pacer]
+RtcPacer.make | Задаёт стартовую скорость и запас для короткой серии пакетов. В исходном запасе должно быть не меньше 1500 байт. | Set the initial bitrate and burst budget. The starting budget must accommodate at least 1500 bytes.
+RtcPacer.bitrate | Читает текущую цель отправки в битах в секунду для настройки кодировщика. | Read the current target in bits per second to configure the encoder.
+RtcPacer.capacityBytes | Показывает предельный размер мгновенной серии в байтах при текущей скорости. | Read the largest burst in bytes at the current target rate.
+RtcPacer.availableBytes | Показывает целые байты, оставшиеся на момент последнего расчёта. Для обновления передайте время в `admit`. | Read whole bytes left at the last update. Pass a new timestamp to `admit` to refill the budget.
+RtcPacer.setBitrate | Начисляет запас по прежней скорости до `nowUs`, затем пересчитывает ёмкость для новой цели. | Refill at the previous rate up to `nowUs`, then recompute capacity for the new target.
+RtcPacer.applyRemb | Устанавливает скорость из оценки приёмника REMB, если она попадает в разрешённый диапазон. | Set a target from the receiver’s REMB estimate when it falls within the allowed range.
+RtcPacer.applyTwcc | Корректирует скорость по доле потерь в промилле и времени обхода в микросекундах. | Adjust the target from loss in parts per thousand and round-trip time in microseconds.
+RtcPacer.admit | Резервирует весь пакет или сообщает, сколько микросекунд подождать до новой попытки. Сам пакет отправляет вызывающий код. | Debit a complete packet or get a retry delay in microseconds. The caller transmits the packet.
+RtcPacer.recordSent | Учитывает фактически переданные байты и время успешной отправки отдельно от допуска. | Record bytes and the timestamp of a successful transmission separately from admission.
+RtcPacer.recordDropped | Увеличивает число отброшенных пакетов для следующего отчёта. | Count a discarded packet in subsequent reports.
+RtcPacer.stats | Снимает текущий запас, счётчики отправки и сумму предложенных пауз. | Snapshot the current budget, transmission counters and accumulated suggested wait time.
+RtcPacer.profile | Делит все учтённые с начала работы байты на заданный интервал для сравнения фактической скорости с целевой. | Derive actual bitrate from cumulative recorded bytes over the supplied duration and compare it to the target.
+RtcPacer.reset | Заполняет запас и переносит точку отсчёта. Накопленная статистика сохраняется. | Refill the budget and rebase the clock. Counters remain cumulative.
+RtcPacer.limits | Копирует ограничения с текущей скоростью в роли начальной для следующего ограничителя. | Copy the limits with the current rate as the starting value for another pacer.
+
+[std/webrtc/diagnostics]
+RtcNetworkSimulator.make | Готовит повторяемый сценарий потерь, дубликатов и задержек с вероятностями в миллионных долях. Нулевая скорость снимает ограничение. | Seed a repeatable loss, duplication and delay scenario with probabilities in parts per million. Zero bandwidth means unlimited.
+RtcNetworkSimulator.stats | Показывает, сколько пакетов предложено, пропущено, отброшено и продублировано. | Inspect offered, delivered, dropped and duplicated packet counts.
+RtcNetworkSimulator.admit | Для пакета заданного размера рассчитывает решение о доставке и задержку. Планирование фактической доставки остаётся у теста. | Decide whether and when to deliver a packet of this size. The test harness schedules actual delivery.
+RtcLatencyHistogram.make | Создаёт гистограмму с шагом 1 мс и последним интервалом для 2048 мс и более. | Create 1 ms buckets with a final bucket for 2048 ms and above.
+RtcLatencyHistogram.record | Записывает неотрицательную задержку в микросекундах и возвращает номер миллисекундного интервала. | Record a nonnegative latency in microseconds and return its millisecond bucket.
+RtcLatencyHistogram.count | Считает принятые отсчёты после последнего сброса. | Count accepted samples since the last reset.
+RtcLatencyHistogram.meanUs | Вычисляет среднее по исходным микросекундам с округлением вниз. Для пустой выборки возвращает ноль. | Average raw microseconds, rounding down. An empty histogram yields zero.
+RtcLatencyHistogram.percentileMs | Находит интервал для процентиля от 1 до 99. Сначала нужно записать хотя бы один отсчёт. | Look up a percentile from 1 to 99 by bucket. Record at least one sample first.
+RtcLatencyHistogram.reset | Обнуляет интервалы, сумму и счётчик для следующего замера без пересоздания массива. | Clear buckets, sum and count for the next measurement while reusing the array.
+RtcResilienceSupervisor.make | Создаёт автомат восстановления с бюджетом от 0 до 16 перезапусков транспорта. | Start a recovery state machine with a budget of 0–16 transport restarts.
+RtcResilienceSupervisor.snapshot | Уточняет фазу восстановления, поколение захвата, число перезапусков и отсчётов задержки. | Read recovery phase, capture generation, restart and latency sample counts.
+RtcResilienceSupervisor.recordLatency | Добавляет замер в микросекундах в гистограмму текущего сеанса. | Add a microsecond measurement to the session latency histogram.
+RtcResilienceSupervisor.latencyPercentileMs | Получает миллисекундную оценку хвоста задержек сеанса, например p95. | Estimate a session latency percentile such as p95 in milliseconds.
+RtcResilienceSupervisor.onCaptureRevoked | При потере разрешения выдаёт команду заново получить источник и номер нового запроса. | On permission loss request reacquisition and issue a new capture generation.
+RtcResilienceSupervisor.onCaptureReady | Завершает восстановление захвата только для ожидаемого поколения. | Complete capture recovery only for the expected generation.
+RtcResilienceSupervisor.onSuspend | При переходе в фон запоминает время и запрашивает приостановку медиа. Повторный сигнал не требует действий. | Record the background timestamp and request media suspension. Duplicate notifications require no action.
+RtcResilienceSupervisor.onResume | После выхода из фона проверяет порядок времени и запрашивает возобновление медиа. | Check clock order and request media resumption on return to the foreground.
+RtcResilienceSupervisor.onTransportFailed | Предлагает перезапустить ICE или завершить сеанс при исчерпании бюджета. | Request an ICE restart or fail the session once its retry budget is exhausted.
+RtcResilienceSupervisor.onConnected | Возвращает сеанс в рабочую фазу. Бюджет перезапусков остаётся общим для всего сеанса. | Return the session to its stable phase. The restart budget covers the entire session.
+RtcPerformanceWindow.make | Открывает интервал измерения производительности с указанной начальной меткой в микросекундах. | Start an observation interval at an explicit microsecond timestamp.
+RtcPerformanceWindow.record | Учитывает доставленный пакет по его размеру в байтах и задержке в микросекундах. | Add one delivered packet by size in bytes and latency in microseconds.
+RtcPerformanceWindow.recordDrop | Включает потерю в число попыток без добавления вымышленных байтов и задержки. | Count a loss as an attempt without adding bytes or a latency sample.
+RtcPerformanceWindow.finish | Вычисляет скорость, потери на миллион попыток и p50, p95, p99. Нужны положительный интервал и хотя бы одна доставка. | Calculate bitrate, losses per million attempts and p50, p95 and p99. Requires positive elapsed time and at least one delivery.
+
+[std/webrtc/congestion]
+RtcCongestionController.make | Проверяет границы битрейта, пороги потерь и задержки, затем устанавливает начальную цель отправки. | Validate bitrate bounds, loss and delay thresholds and set the initial send target.
+RtcCongestionController.state | Возвращает текущую цель, оценки REMB и TWCC, сглаженную задержку и счётчики реакций на отчёты. | Read the target, REMB and TWCC estimates, smoothed delay and feedback counters.
+RtcCongestionController.applyRemb | Ограничивает битрейт оценкой приёмника в пределах заданного диапазона. Повышение потолка допускает дальнейший рост. | Bound the target by the receiver estimate within the configured range. Raising the ceiling permits later recovery.
+RtcCongestionController.applyTwcc | Вычисляет потери и интервалы по отчёту TWCC. При перегрузке умножает скорость на заданный коэффициент, при восстановлении прибавляет шаг. | Derive loss and arrival intervals from TWCC. Apply the configured reduction factor during congestion or add one recovery step.
+RtcCongestionController.observeLoss | Обновляет целевую скорость по готовым потерям в промилле и величине колебаний задержки в микросекундах. | Update the rate using measured loss per thousand and jitter in microseconds.
+simulateRtcNetwork | Воспроизводит потери, задержки и перестановки по заданному начальному числу. Передайте до 100 000 номеров пакетов. | Reproduce loss, jitter and reordering from a seed for up to 100,000 packet sequence numbers.
+
+[std/webrtc/media]
+RtcMediaController.make | Готовит общий учёт дорожек с ограничениями на количество, размер кадра, скорость и частоту кадров. | Track media under explicit track count, frame size, bitrate and frame rate limits.
+RtcMediaController.limits | Возвращает копию установленных лимитов для настройки источника и кодировщика. | Copy current limits to configure the source and encoder.
+RtcMediaController.addTrack | Регистрирует вид потока, кодек, направление и источник до получения кадров. Возвращает идентификатор дорожки. | Register kind, codec, direction and source before receiving frames. Returns a track ID.
+RtcMediaController.track | Копирует состояние одной дорожки, включая поколение захвата и счётчики кадров. | Copy one track’s capture generation, frame counters and current state.
+RtcMediaController.tracks | Получает снимок всех описаний дорожек, например для списка участников. | Snapshot track descriptions for a view such as a participant list.
+RtcMediaController.startCapture | Начинает ожидание разрешения на захват и выдаёт поколение, которое нужно передать в `captureReady`. | Start waiting for capture authorization and get the generation to pass to `captureReady`.
+RtcMediaController.captureReady | Открывает приём кадров после подтверждения готовности источника нужного поколения. | Admit frames after readiness is confirmed for the expected source generation.
+RtcMediaController.suspend | Приостанавливает захват на время ухода в фон с сохранением идентификатора дорожки. | Suspend capture in the background while retaining the track ID.
+RtcMediaController.resume | Запрашивает новое поколение захвата для приостановленной дорожки. Подтвердите его перед первым кадром. | Request a fresh capture generation for a suspended track. Confirm it before the first frame.
+RtcMediaController.revokeSource | Останавливает приём кадров на всех дорожках, использующих отозванный источник. Сообщает число изменений. | Stop accepting frames on every track using the revoked source and count the changes.
+RtcMediaController.replaceSource | Сохраняет идентификатор дорожки при смене камеры или микрофона и возвращает новое поколение. | Keep the track ID across camera or microphone replacement and return the new generation.
+RtcMediaController.setMuted | Включает отбрасывание кадров этой дорожки или возобновляет приём. Повтор того же значения даёт `false`. | Enable or end frame suppression on a track. Repeating the current value returns `false`.
+RtcMediaController.pushFrame | Проверяет поколение и бюджет перед отправкой кадра. Смотрите отдельно на допуск `accepted` и рекомендацию `action`. | Check generation and budget before sending a frame. Inspect `accepted` separately from the adaptation advice in `action`.
+RtcMediaController.requestKeyframe | Регистрирует запрос ключевого кадра на принимающей дорожке после потери или сброса декодера. | Count a keyframe request on a receiving track after loss or decoder reset.
+RtcMediaController.stopTrack | Окончательно останавливает дорожку и очищает её окно подсчёта скорости. | Stop one track permanently and clear its rate accounting window.
+RtcMediaController.summary | Сводит состояния захвата, принятые и пропущенные кадры и объём данных по дорожкам. | Aggregate capture states, admitted and dropped frames and bytes across tracks.
+RtcMediaController.suspendAll | Приостанавливает дорожки для перехода приложения в фон и возвращает число затронутых. | Suspend tracks for a background transition and count those affected.
+RtcMediaController.close | Переводит оставшиеся дорожки в остановленное состояние и возвращает их число. | Mark all remaining tracks stopped and return the number changed.
+rtcAvSync | Сопоставляет часы RTP звука и видео с двумя метками хоста. По рассинхронизации предлагает показать, задержать или отбросить кадр. | Align audio and video RTP clocks to host anchors. Use the measured drift to present, wait or discard a frame.
+
+[std/webrtc/engine/matrix]
+rtcEngineMatrix | Возвращает описания выбранных движков, их платформ, ролей и кодеков. Фактическую доступность библиотек проверяйте на устройстве. | Read the configured engines, targets, roles and codecs. Check installed libraries separately on the device.
+validateRtcEngineMatrix | Проверяет полноту профилей, версии зависимостей и согласованность заявленных возможностей движка. | Check profile completeness, dependency versions and consistency of advertised engine capabilities.
+rtcRoleSupported | Проверяет, есть ли в таблице движок с требуемой ролью участника сеанса. | Check whether the table contains an engine supporting the requested session role.
+rtcCodecSupported | Ищет кодек в объявленных возможностях движков до выбора профиля. | Look up a codec among advertised engine capabilities before choosing a profile.
+rtcPacketizerProfiles | Перечисляет профили разбиения кадров VP8, H.264 и AV1 с пределами размера и числа частей. | List VP8, H.264 and AV1 packetization profiles with frame and fragment limits.
+rtcPacketizerSupported | Проверяет, доступен ли в переданной таблице упаковщик для нужного кодека. | Test the supplied table for a packetizer matching the selected codec.
+validateRtcPacketizerProfiles | Проверяет наличие трёх требуемых форматов и границы размера кадра и числа фрагментов. | Validate all three required formats and the frame size and fragment count bounds.
+
+[std/webrtc/signaling]
+SignalReceiverState.make | Инициализирует для одного сеанса позицию чтения и набор уже принятых ICE-кандидатов. | Initialize the sequence cursor and the set of seen ICE candidates for one session.
+encodeSignal | Проверяет поля и кодирует предложение, ответ, кандидата или завершение сеанса в JSON. | Validate and serialize an offer, answer, candidate or termination envelope to JSON.
+decodeSignal | Разбирает JSON с проверкой версии, полей и срока действия по часам сеанса в миллисекундах. | Parse JSON and validate version, fields and lifetime against the session clock in milliseconds.
+acceptSignal | Решает, передавать ли сообщение дальше. Сохраните возвращённое состояние даже для повторного кандидата с новым номером. | Decide whether to deliver the envelope. Keep the returned state even for a repeated candidate under a fresh sequence.
+signalPostRequest | Собирает HTTP POST с JSON-сообщением и необязательным заголовком авторизации для выбранного транспорта. | Build a JSON POST request with an optional authorization header for the chosen transport.
+signalEventsRequest | Готовит запрос GET для потока событий с типом `text/event-stream`. | Build a GET request accepting a `text/event-stream` response.
+postSignalWith | Кодирует и отправляет сообщение через переданную функцию. Статус HTTP вне успешного диапазона даёт ошибку. | Serialize and send an envelope through an injected function. Non-success HTTP responses return an error.
+postSignal | Запускает отправку одного сообщения через `std/net` и возвращает задачу для ожидания результата. | Start sending one envelope through `std/net` and return a future for its outcome.
+listenSignalEvents | Подписывается на поток SSE и передаёт обработчику исходные события. Проверяйте данные в `decodeSignalEvent`. | Subscribe to SSE and forward raw events to the handler. Validate their data with `decodeSignalEvent`.
+listenSignalEventsWith | Подключает свой обработчик подписки, например для тестов с записью событий вместо сети. | Supply a custom subscription function, for example to replay recorded events in a test.
+decodeSignalEvent | Извлекает оболочку из поля `data` события SSE, отклоняя истёкшие сообщения. | Read a signaling envelope from the SSE `data` field and reject expired messages.
+
+[std/webrtc/signaling_session]
+RtcSignalSession.make | Связывает устройства, роль и авторизацию с ограниченным по времени сеансом. Работайте с ним из одного потока. | Bind two devices, role and authorization to a time-limited session. Use it from one owner thread.
+RtcSignalSession.snapshot | Получает состояние переговоров, номера поколений и сроки действия для диагностики. | Snapshot negotiation state, generations and deadlines for diagnostics.
+RtcSignalSession.phase | Определяет, ожидается ли первое предложение, ответ или повторное согласование. | Inspect whether the session is waiting for an offer, an answer or renegotiation.
+RtcSignalSession.closed | Проверяет, закрыта ли локальная сторона переговоров. | Check whether the local signaling session has closed.
+rtcSignalAuthorizationHeader | Проверяет формат токена и добавляет схему `Bearer` для заголовка `Authorization`. | Check token syntax and prepend the `Bearer` scheme for the `Authorization` header.
+RtcSignalSession.createOffer | Формирует исходящее SDP-предложение и выдаёт поколение для сопоставления ответа. Параллельное предложение отклоняется. | Prepare an outbound SDP offer and return the generation to match its answer. A second outstanding offer is refused.
+RtcSignalSession.acceptOffer | Разрешает одновременные предложения. Инициатор оставляет своё, вызываемая сторона уступает и принимает входящее. | Resolve simultaneous offers. The caller keeps its proposal while the callee yields to the incoming one.
+RtcSignalSession.createAnswer | Формирует ответ на принятое предложение заданного поколения с ограниченным сроком действия. | Issue a time-limited SDP answer for a specific accepted offer generation.
+RtcSignalSession.acceptAnswer | Применяет ответ к ожидающему локальному предложению с учётом поколения и версии транспорта. | Apply an answer to the outstanding local offer using generation and transport epoch.
+RtcSignalSession.acceptCandidate | Принимает нового ICE-кандидата после проверки сеанса, последовательности и эпохи удалённого транспорта. | Accept a new ICE candidate after session, sequence and remote transport epoch checks.
+RtcSignalSession.endCandidates | Отмечает окончание поступления ICE-кандидатов для текущего транспорта. | Mark the end of remote ICE candidates for the current transport.
+RtcSignalSession.hangup | Обрабатывает входящее сообщение завершения и обновляет фазу сеанса. | Process an incoming hangup envelope and advance the session phase.
+RtcSignalSession.beginHandoff | При смене сети выдаёт план нового согласования ICE. Курсор сообщений сохраняется, список кандидатов очищается. | Plan a fresh ICE negotiation after a network change. Preserve the sequence cursor and reset candidates.
+RtcSignalSession.acceptRemoteHandoff | Регистрирует новую эпоху и точку подключения собеседника, чтобы отсеивать старые события. | Register the peer’s new transport epoch and endpoint to filter out old callbacks.
+RtcSignalSession.markConnected | Подтверждает, что нижележащий транспорт подключился после ответа или смены сети. | Confirm native transport connection after an answer or network handoff.
+RtcSignalSession.close | Завершает локальный сеанс. Если удалённой стороне нужно уведомление, отправьте его заранее. | End the local session. Send a remote hangup first if the other party needs notification.
+RtcSignalSession.checkExpiry | Переводит сеанс в состояние ошибки, если истекла авторизация или закончился срок самого сеанса. | Fail the session if authorization or the session lifetime has expired.
+rtcIceProfile | Выбирает режим соединения. Для `RelayOnly` нужны действующие реквизиты TURN, `Direct` исключает их. | Choose an ICE mode. `RelayOnly` requires a live TURN grant and `Direct` omits credentials.
+RtcTurnGrant.expiresInSeconds | Вычисляет оставшийся срок доступа к TURN в секундах относительно часов сервера. | Compute remaining TURN access in seconds relative to the server clock.
+
+[std/webrtc/turn]
+issueRtcTurnCredential | На сервере выпускает временные реквизиты TURN для участника. Время и срок действия передаются в секундах. | Issue temporary TURN credentials for a participant on the server. Supply time and lifetime in seconds.
+
+[std/webrtc/e2ee]
+RtcE2eeKeyring.make | Создаёт пустой набор ключей для формата кадров Teyra. Согласование ключей выполняет приложение. | Create an empty keyring for the Teyra frame format. The application handles key agreement.
+RtcE2eeKeyring.addKey | Сохраняет 32 байта ключа под ненулевым номером эпохи. Повторный номер возвращает `false` и сохраняет прежнюю запись. | Store a 32-byte key under a nonzero epoch. A duplicate returns `false` and preserves the installed entry.
+RtcE2eeKeyring.setActive | Выбирает одну из установленных эпох как текущую для отправителя. | Select one installed epoch as the sender’s active epoch.
+RtcE2eeKeyring.removeKey | Удаляет запись завершившейся эпохи. Перед удалением текущей нужно выбрать другую. | Retire an epoch entry. Select another active epoch before removing the current one.
+RtcE2eeKeyring.activeEpoch | Читает выбранную эпоху для подготовки заголовка кадра. До установки ключа возвращает ноль. | Read the selected epoch for a frame header. Returns zero before the first key is installed.
+RtcE2eeKeyring.epochs | Перечисляет установленные номера эпох для согласования перехода между ключами. | List installed epoch numbers to coordinate a key transition.
+RtcE2eeKeyring.seal | Защищает полезную нагрузку и привязывает к ней дополнительные данные кадра. Для каждого ключа используйте уникальные номера. | Protect payload and bind associated frame data. Use unique sequence numbers for each key.
+RtcE2eeKeyring.open | Проверяет подлинность и извлекает содержимое кадра по его эпохе и дополнительным данным. Для сетевого потока используйте `RtcE2eeReceiver`. | Authenticate and open a frame using its epoch and associated data. Use `RtcE2eeReceiver` for a network stream.
+rtcE2eeRewrap | На доверенном шлюзе открывает входящий кадр и защищает его для другого получателя. Шлюз получает доступ к содержимому. | Open a frame on a trusted gateway and protect it for a different recipient. This gives the gateway access to the content.
+encodeRtcE2eeFrame | Сериализует версию, эпоху, номер, длину, шифротекст и метку в двоичный формат кадра Teyra. | Serialize version, epoch, sequence, length, ciphertext and tag into the Teyra binary frame format.
+decodeRtcE2eeFrame | Разбирает границы полей кадра. После разбора вызовите `open` для проверки подлинности. | Parse frame field boundaries. Call `open` afterwards to authenticate the contents.
+RtcE2eeReceiver.make | Создаёт приёмник с отдельным журналом последних 64 номеров пакетов для одного потока. | Create a receiver with a 64-packet replay window for one stream.
+RtcE2eeReceiver.install | Добавляет ключ новой эпохи в набор приёмника до прихода первых кадров с этим номером. | Install the new epoch key on the receiver before its first frames arrive.
+RtcE2eeReceiver.setActive | Переключает активную эпоху приёмника на уже установленный ключ. | Switch the receiver’s active epoch to an installed key.
+RtcE2eeReceiver.open | Проверяет кадр и его номер перед выдачей данных. Повторы и номера за пределами окна отклоняются. | Check frame authenticity and sequence before delivery. Reject duplicates and packets outside the replay window.
+RtcE2eeReceiver.rejected | Возвращает накопленное число отказов при приёме защищённых кадров. | Read the accumulated count of rejected protected frames.
+
+[std/webrtc/server/endpoint]
+RtcServerEndpoint.make | Создаёт очереди для сервера без интерфейса с пределами числа участников, сообщений и байтов. | Create headless server queues with participant, message and byte limits.
+RtcServerEndpoint.limits | Копирует пределы для проверки размера сообщения или выбора порции обработки. | Read the limits to size a message or choose a processing batch.
+RtcServerEndpoint.admit | Регистрирует уже проверенного участника с уникальным сеансом и выдаёт пару из токена и поколения. | Admit an already authenticated peer with a unique session and issue a token and generation.
+RtcServerEndpoint.peer | Проверяет токен и поколение и возвращает состояние очередей конкретного участника. | Check token and generation and return the corresponding peer’s queue state.
+RtcServerEndpoint.stats | Суммирует очереди участников и показывает счётчики приёма, отказов и обработки. | Aggregate queue sizes and inspect admission, rejection and processing counters.
+RtcServerEndpoint.enqueueData | Копирует сообщение в очередь канала и возвращает новую длину очереди данных участника. | Copy a channel message into the peer’s data queue and return its new depth.
+RtcServerEndpoint.enqueueMedia | Ставит блок дорожки в очередь медиа. Её байтовый бюджет общий с очередью данных участника. | Enqueue a track payload. Media and data share the same per-peer byte budget.
+RtcServerEndpoint.drainData | Передаёт обработчику до `budget` сообщений. Только `Ok(true)` снимает текущее сообщение с очереди. | Process up to `budget` messages. Only `Ok(true)` removes the current item from the queue.
+RtcServerEndpoint.drainMedia | Выдаёт порцию медиа по порядку. При отказе или ошибке текущий блок остаётся для повторной попытки. | Deliver a batch of media in order. A refusal or error leaves the current block queued for retry.
+RtcServerEndpoint.leave | По актуальному токену удаляет участника и сообщает число освобождённых байтов двух очередей. | Remove a live peer by token and report bytes released from both queues.
+RtcServerEndpoint.close | Очищает очереди всех участников и возвращает суммарное число освобождённых байтов. | Clear every peer’s queues and report the total number of bytes released.
+
+[std/webrtc/server/peer]
+RtcPeerPump.make | Привязывает сеанс RTC к обработчику пакетов с общей защитой от вложенного чтения. | Wrap an RTC session in a packet pump with a shared guard against nested drains.
+RtcPeerPump.data | Извлекает до 64 сообщений канала за проход. `false` останавливает чтение после извлечённого сообщения. | Read up to 64 channel messages per pass. Returning `false` stops after the message already read.
+RtcPeerPump.media | Читает пакеты RTP дорожки с ожидаемым типом нагрузки и сообщает об опустевшей очереди или отмене. | Read track RTP for the expected payload type and report an empty queue or cancellation.
+
+[std/webrtc/server/recording]
+RtcVp8Recording.make | Начинает запись одного потока VP8 в IVF с фиксированными размерами кадра, SSRC и бюджетом памяти. | Start a bounded IVF recording for one VP8 stream with fixed dimensions and SSRC.
+RtcVp8Recording.append | Добавляет полный кадр с меткой RTP на шкале 90 кГц. Начните с ключевого кадра нужных размеров. | Append a complete frame with a 90 kHz RTP timestamp. Start with a matching keyframe.
+RtcVp8Recording.finish | Заполняет число кадров в заголовке IVF и однократно выдаёт готовый файл в байтах. | Patch the IVF frame count and return the finished file bytes once.
+
+[std/webrtc/server/mcu]
+RtcMcuMixer.make | Настраивает микшер PCM16 на один или два канала с общей длиной кадра и начальной меткой RTP. | Configure a mono or stereo PCM16 mixer with a common frame size and initial RTP timestamp.
+RtcMcuMixer.limits | Возвращает число каналов и отсчётов и пределы, которым должны соответствовать входные блоки. | Read channel count, sample count and limits that incoming blocks must satisfy.
+RtcMcuMixer.nextFrameIndex | Даёт номер следующего общего интервала для выравнивания входов участников. | Read the next shared interval index to align participant inputs.
+RtcMcuMixer.join | Выдаёт участнику новое поколение с исходным усилением 1 и включённым звуком. | Admit a participant under a fresh generation at unity gain and unmuted.
+RtcMcuMixer.leave | Убирает участника указанного поколения вместе с ожидающим блоком звука. | Remove this participant generation and its pending audio block.
+RtcMcuMixer.setMuted | Включает или выключает вклад участника в общий звук без изменения его уровня усиления. | Toggle a participant’s contribution to the mix while preserving its gain.
+RtcMcuMixer.setGain | Задаёт усиление в Q8. Значения 128, 256 и 512 означают половинную, исходную и двойную амплитуду. | Set Q8 gain. Values 128, 256 and 512 give half, unity and double amplitude.
+RtcMcuMixer.push | Помещает блок S16LE в единственное место участника. Запоздавший или повторный номер даёт `false`. | Stage an S16LE block in the member’s single slot. A late or repeated index returns `false`.
+RtcMcuMixer.mix | Складывает отсчёты одного интервала, ограничивая амплитуду диапазоном PCM16. Если нет ни одного блока, выдаёт `null`. | Sum one interval with PCM16 clipping. Return `null` if no member has a pending block.
+RtcMcuMixer.stats | Возвращает число участников, ожидающих кадров, обработанных интервалов и отсчётов с ограничением амплитуды. | Inspect members, pending frames, mixed intervals and clipped samples.
+RtcMcuMixer.close | Завершает работу микшера и возвращает число удалённых участников. | Stop mixing and return the number of members removed.
+RtcWavRecording.make | Готовит ограниченную запись моно или стерео PCM16 в WAV, включая место для заголовка. | Start a bounded mono or stereo PCM16 WAV recording with room for its header.
+RtcWavRecording.append | Добавляет сведённый кадр с проверкой размера и шага временных меток RTP. | Append a mixed frame after checking its size and RTP timestamp spacing.
+RtcWavRecording.finish | Формирует заголовок RIFF и возвращает данные WAV. Пустую или уже выданную запись завершить нельзя. | Build the RIFF header and return WAV bytes. Empty or already consumed recordings fail.
+RtcWavRecording.bytesRecorded | Показывает объём накопленного PCM без заголовка. После `finish` буфер пуст. | Read the buffered PCM size excluding the header. The buffer is empty after `finish`.
+RtcGateway.make | Создаёт пустую таблицу сопоставления входящих и исходящих RTP-потоков шлюза. | Start an empty table of inbound and outbound RTP stream mappings.
+RtcGateway.setOpaqueE2ee | Помечает медиапуть как непрозрачный для шлюза, чтобы исключить операции с недоступным содержимым. | Mark the media path opaque so the gateway can exclude operations that require plaintext.
+RtcGateway.canMix | Проверяет, допускает ли выбранный режим работу микшера с открытыми отсчётами. | Check whether the selected gateway mode allows mixing decoded samples.
+RtcGateway.register | Связывает направление вызова, входной и выходной SSRC и типы RTP-нагрузки с поколением маршрута. | Associate a call leg, inbound and outbound SSRC and payload types with a route generation.
+RtcGateway.translate | Переписывает заголовок RTP по активному маршруту, сохраняя закодированные данные. | Rewrite RTP header fields according to a live route while preserving encoded data.
+RtcGateway.remove | Удаляет маршрут по номеру вызова и поколению, не затрагивая новую регистрацию. | Remove a call route by ID and generation without retiring a newer registration.
+RtcGateway.routes | Возвращает число активных сопоставлений для контроля ёмкости шлюза. | Count active mappings to monitor gateway capacity.
+
+[std/webrtc/transport]
+nativeRtcTrackSendPort | Выбирает нативный способ отправки готовых пакетов RTP через дорожку libdatachannel. | Select the native port for sending complete RTP packets over a libdatachannel track.
+RtcTrackTransport.make | Связывает согласованную дорожку с адаптером отправки и начинает учёт передач. | Bind a negotiated track to a send adapter and start tracking transmissions.
+RtcTrackTransport.track | Читает исходный идентификатор дорожки для сопоставления с нативным событием. | Get the underlying track ID for matching native callbacks.
+RtcTrackTransport.open | Проверяет и локальный признак закрытия, и готовность нативной дорожки. | Check both local close state and native track readiness.
+RtcTrackTransport.stats | Возвращает число отправок и ошибок, объём переданных байтов и последнюю ошибку порта. | Read send and failure counts, bytes sent and the latest port error.
+RtcTrackTransport.send | Сериализует структурированный RTP-пакет и передаёт его порту. При `Ok(false)` проверьте статистику ошибок. | Encode an RTP packet and submit it to the port. On `Ok(false)` inspect the failure statistics.
+RtcTrackTransport.sendBytes | Передаёт готовые байты RTP с исходной нумерацией и заголовком. | Send pre-encoded RTP bytes preserving sequence and header.
+RtcTrackTransport.drain | Читает ограниченную порцию RTP-пакетов, пропуская RTCP и останавливаясь на повреждённых данных. | Read a bounded batch of RTP, skipping RTCP and stopping at malformed packets.
+RtcTrackTransport.close | Закрывает дорожку через адаптер. Повторное закрытие допускается. | Close the track through the adapter. Repeated closes are allowed.
+sendRtcForwardPlan | Выполняет план рассылки через заданный порт и возвращает результаты для учёта неудачных получателей. | Execute a forwarding plan through the supplied port and return delivery results including failed destinations.
+
+[std/webrtc/server/sfu]
+RtcSfuRoom.make | Готовит комнату пересылки RTP на одном потоке с пределом 32 участника и 128 подписок. | Create a single-owner RTP forwarding room for up to 32 members and 128 subscriptions.
+RtcSfuRoom.join | Регистрирует участника с отдельными правами публикации и подписки и выдаёт поколение для дальнейших операций. | Grant publish and subscribe rights separately and return the member generation for later operations.
+RtcSfuRoom.publish | Объявляет один входящий поток по SSRC и типу нагрузки без дополнительных уровней качества. | Advertise a single inbound stream by SSRC and payload type without additional quality levels.
+RtcSfuRoom.subscribe | Привязывает поток источника к дорожке получателя и выходным значениям SSRC и типа нагрузки. | Map a source stream to a recipient track, outgoing SSRC and payload type.
+RtcSfuRoom.forward | Рассылает RTP через обработчик подходящим подписчикам и сразу учитывает результат отправки. | Send RTP to matching subscribers through the callback and account for delivery immediately.
+RtcSfuRoom.leave | Удаляет участника, его опубликованные слои и связанные с ним подписки в обоих направлениях. | Remove a member, its published layers and subscriptions in either direction.
+RtcSfuRoom.keyframeRequest | Находит источник дорожки получателя и формирует RTCP PLI для запроса ключевого кадра. | Resolve a recipient track back to its source and build an RTCP PLI keyframe request.
+RtcSfuRoom.unsubscribe | Снимает подписку по участнику и выходной дорожке. При отсутствии соответствия возвращает `false`. | Remove a subscription by recipient and outbound track. Return `false` if no mapping exists.
+RtcSfuRoom.unpublish | Снимает публикацию источника по SSRC и удаляет зависимые подписки. | Withdraw a published SSRC and remove its dependent subscriptions.
+RtcSfuRoom.publishLayer | Регистрирует отдельный поток simulcast с уровнем качества, скоростью и размерами кадра. | Advertise one simulcast stream with its quality tier, bitrate and frame dimensions.
+RtcSfuRoom.layers | Возвращает описания всех доступных слоёв указанного источника. | List layer descriptors available from a publisher.
+RtcSfuRoom.subscribeLayer | Открывает подписку с заданным начальным уровнем качества simulcast. | Start a subscription at a particular simulcast quality tier.
+RtcSfuRoom.selectLayer | Переключает выходную дорожку на другой поток качества и готовит запрос ключевого кадра. | Switch an outbound track to a different simulcast stream and prepare a keyframe request.
+RtcSfuRoom.applyCongestion | Подбирает доступный слой по оценке скорости получателя с запасным выбором низкого качества. | Choose a layer from the receiver’s available bitrate, falling back to low quality.
+RtcSfuRoom.telemetry | Читает общие счётчики входа, доставки, потерь, смен качества и запросов ключевых кадров. | Inspect cumulative ingress, delivery, drop, layer switch and keyframe request counters.
+RtcSfuRoom.publishSvcLayer | Объявляет пространственный слой SVC с общей для нескольких разрешений меткой SSRC. | Publish an SVC spatial layer sharing its SSRC with other resolutions.
+RtcSfuRoom.subscribeSvc | Создаёт подписку на масштабируемый поток с ограничением пространственного слоя приёмника. | Subscribe to a scalable stream with a spatial layer limit for the receiver.
+RtcSfuRoom.selectSvcLayer | Меняет пространственный слой подписки и сообщает, какой ключевой кадр запросить. | Change the subscription’s spatial layer and identify the keyframe to request.
+RtcSfuRoom.forwardSvc | Пересылает пакет с учётом пространственного слоя и ожидания ключевого кадра после переключения. | Forward a packet subject to its spatial layer and the keyframe gate after a switch.
+RtcSfuRoom.plan | Формирует список адресатов и выходных пакетов для отдельной отправки. После передачи учтите результат через `account`. | Build destination packets for a separate send step. Report the result afterwards with `account`.
+RtcSfuRoom.planSvc | Формирует план пересылки SVC с учётом слоя и признака ключевого кадра. | Plan SVC forwarding using the layer and keyframe flag.
+RtcSfuRoom.account | Прибавляет результат внешней отправки к статистике комнаты. Вызывайте один раз на выполненный план. | Add an external send result to room telemetry. Call once per executed plan.
+RtcSfuRoom.egressProfile | Сопоставляет накопленные входящие и исходящие байты с указанной длительностью в миллисекундах. | Compute ingress and egress bitrates from cumulative payload bytes over the supplied millisecond interval.
+
+[std/webrtc/sfu_endpoint]
+RtcSfuEndpointBridge.make | Соединяет комнату SFU с ограниченными очередями участников, чтобы отделить выбор адресатов от отправки. | Connect an SFU room to bounded peer queues to separate routing from transport delivery.
+RtcSfuEndpointBridge.admit | Регистрирует участника одновременно в комнате и очередях с правами выбранной роли. | Admit a peer to both room and queues using the rights of its selected role.
+RtcSfuEndpointBridge.peer | Читает текущую загрузку очередей и сведения сеанса по выданной регистрации. | Inspect current queue occupancy and session details for an admitted peer.
+RtcSfuEndpointBridge.leave | Удаляет участника и его маршруты, освобождая входящие и исходящие резервы очередей. | Remove a member and its routes and release that peer’s queued data and media.
+RtcSfuEndpointBridge.publish | Связывает допущенного отправителя с базовым потоком RTP. | Bind an admitted publisher to a base RTP stream.
+RtcSfuEndpointBridge.publishLayer | Объявляет у отправителя отдельный SSRC с размерами и скоростью одного уровня simulcast. | Register one publisher simulcast SSRC with its dimensions and bitrate.
+RtcSfuEndpointBridge.publishSvcLayer | Добавляет пространственный слой общего SVC-потока допущенного отправителя. | Add a spatial layer to an admitted publisher’s shared SVC stream.
+RtcSfuEndpointBridge.subscribe | Создаёт маршрут от входящего SSRC к выходной дорожке конкретного получателя. | Route an incoming SSRC to an outbound track on one recipient.
+RtcSfuEndpointBridge.subscribeSvc | Настраивает маршрут SVC для указанного получателя и начального пространственного ограничения. | Set up SVC routing for one receiver and its initial spatial constraint.
+RtcSfuEndpointBridge.selectLayer | Переводит подписчика на другой уровень simulcast и возвращает данные для обратной связи. | Switch the subscriber to another simulcast tier and return feedback details.
+RtcSfuEndpointBridge.selectSvcLayer | Выбирает новый пространственный слой выходной дорожки без смены участника. | Change the spatial layer of an outbound track while keeping the same recipient.
+RtcSfuEndpointBridge.forward | Кодирует пакеты по подпискам и ставит их в очереди. Счётчик `sent` отражает постановку в очередь. | Encode subscription packets and queue them. The `sent` count measures successful enqueues.
+RtcSfuEndpointBridge.forwardSvc | Помещает подходящие пакеты SVC в очереди с проверкой ключевого кадра при смене слоя. | Queue eligible SVC packets while checking keyframe readiness after a layer change.
+RtcSfuEndpointBridge.drain | Передаёт накопленные пакеты выбранного получателя транспортному обработчику с ограничением размера порции. | Send a bounded batch from the selected peer’s media queue to a transport callback.
+RtcSfuEndpointBridge.stats | Показывает в одном снимке пересылки комнаты, заполнение очередей и фактическую обработку медиа. | Combine room forwarding, queue occupancy and actual media processing in one snapshot.
+RtcSfuEndpointBridge.room | Получает независимую копию состояния комнаты для анализа публикаций и маршрутов. | Copy the room state for independent inspection of publications and routes.
+RtcSfuEndpointBridge.endpointStats | Читает статистику приёма участников и очередей отдельно от маршрутизации. | Inspect endpoint admission and queue statistics independently of routing.
+RtcSfuEndpointBridge.telemetry | Возвращает счётчики только комнаты, включая смены слоя и запросы ключевых кадров. | Read room telemetry including layer switches and keyframe requests.
+RtcSfuEndpointBridge.close | Освобождает очереди и регистрации. В основной ветке результат в байтах имеет тип `i64`. | Release queued data and memberships. On main the byte count has type `i64`.

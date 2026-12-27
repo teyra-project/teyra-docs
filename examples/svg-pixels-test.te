@@ -1,0 +1,13 @@
+import { inspectSvg, renderSvg } from "std/media/svg";
+import { utf8 } from "std/text";
+import { expect } from "std/testing";
+
+test "a two-pixel badge needs eight RGBA bytes" {
+    const svg = utf8(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"2\" height=\"1\">" +
+        "<rect width=\"2\" height=\"1\" fill=\"#336699\"/></svg>"
+    )?;
+    expect(inspectSvg(&svg, 2, 1, 1024, 2, 7)).toBeErr();
+    const image = renderSvg(&svg, 2, 1, 1024, 2, 8)?;
+    expect(image.rgba).toEqual([51, 102, 153, 255, 51, 102, 153, 255]);
+}

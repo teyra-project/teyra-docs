@@ -1,0 +1,33 @@
+import { AudioDevice, defaultAudioConfig } from "std/game/audio";
+import { GameError, Sdl3, Sdl3Subsystem } from "std/game/sdl3";
+import { expect } from "std/testing";
+
+fn checked<T>(result: Result<T, GameError>): T => match result {
+    Ok(value) => value,
+    Err(error) => panic(error.message)
+};
+
+test "submit only complete stereo frames" {
+    const runtime = checked(Sdl3.initWith([Sdl3Subsystem.Audio]));
+    defer {
+        const _ = runtime.quit();
+    }
+
+    const config = defaultAudioConfig();
+    let audio = checked(AudioDevice.open(&runtime, &config));
+    defer {
+        const _ = audio.close();
+    }
+
+    expect(audio.frameBytes()).toBe(4);
+    const partial: u8[] = [0, 0, 0];
+    expect(audio.queue(&partial)).toBeErr();
+    expect(audio.pendingBytes()).toBe(0);
+
+    const silence: u8[] = [0, 0, 0, 0];
+    expect(checked(audio.queue(&silence))).toBe(4);
+    expect(checked(audio.pump())).toBe(4);
+    expect(audio.pendingBytes()).toBe(0);
+    checked(audio.resume());
+    expect(checked(audio.paused())).toBe(false);
+}

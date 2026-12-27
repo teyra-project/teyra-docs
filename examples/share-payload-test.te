@@ -1,0 +1,13 @@
+import { shareFiles, shareText, validateSharePayload } from "std/system/share";
+import { expect } from "std/testing";
+
+test "validate one share payload at a time" {
+    const text = shareText("Directions");
+    expect(validateSharePayload(&text)).toBeOk();
+
+    const files = shareFiles(["/exports/report.pdf", "/exports/diagram.png"]);
+    expect(validateSharePayload(&files)).toBeOk();
+
+    const empty = shareFiles([]);
+    expect(validateSharePayload(&empty)).toBeErr();
+}

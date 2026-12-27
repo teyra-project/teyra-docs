@@ -1,0 +1,42 @@
+import { TempOptions, createDirectory } from "std/fs/temp";
+import { join } from "std/path";
+import {
+    DurableEdit, DurableError, DurableId, DurableMailbox, DurablePhase, DurableRequest,
+    openDurableJournal,
+} from "std/service/durable";
+import { expect } from "std/testing";
+
+fn must<T>(result: Result<T, DurableError>): T => match result {
+    Ok(value) => value,
+    Err(_) => panic("journal operation failed"),
+};
+
+test "return the committed reply after losing a response" {
+    const folder = createDirectory(new TempOptions { prefix: "inbox-test-" })?;
+    defer { const _ = folder.cleanup(); }
+    const base = folder.path();
+    const path = join(&base, "inbox.sqlite")?;
+    const command = new DurableRequest {
+        id: new DurableId { tenant: "store", caller: "checkout", token: "order-42" },
+        method: "reserve",
+        version: 1,
+        payload: [u8(1)],
+        deadline: 100,
+        retainUntil: 200,
+    };
+    const journal = must(openDurableJournal(&path, 8));
+    expect(must(journal.submitInbox(&command, 1)).phase).toBe(DurablePhase.Pending);
+    const edits = [new DurableEdit { key: "stock", expectedRevision: 0, value: [u8(9)] }];
+    const _ = must(journal.finishRequest(
+        DurableMailbox.Inbox, &command, 2, false, [u8(7)], &edits, null,
+    ));
+    must(journal.close());
+
+    const reopened = must(openDurableJournal(&path, 8));
+    defer { must(reopened.close()); }
+    const receipt = must(reopened.submitInbox(&command, 3));
+    expect(receipt.phase).toBe(DurablePhase.Succeeded);
+    expect(receipt.replyBytes()).toEqual([u8(7)]);
+    expect(must(reopened.record("store", "stock")).revision).toBe(i64(1));
+    expect(must(reopened.depth(DurableMailbox.Inbox))).toBe(0);
+}

@@ -1,0 +1,99 @@
+
+[std/system/location]
+locationSession | Создаёт локальный сеанс с заданной точностью. Первое измерение можно передать после предоставления доступа. | Create a local session at the requested accuracy. Grant access before feeding it a fix.
+LocationSession.state | Показывает, ожидает ли сеанс разрешения, получает координаты или приостановлен. | Inspect whether the session awaits permission, accepts updates or is paused.
+LocationSession.permission | Возвращает последнее известное сеансу разрешение, без опроса устройства. | Read the last permission known to this session without querying the device.
+LocationSession.accuracy | Показывает уровень точности, запрошенный при создании сеанса. | Read the accuracy level requested at session creation.
+LocationSession.updates | Считает успешно принятые измерения за время жизни сеанса. | Count fixes accepted over the lifetime of this session.
+LocationSession.start | Применяет уже известное разрешение и при наличии доступа переводит сеанс в активное состояние. | Apply an existing permission and activate the session if access is granted.
+LocationSession.requestPermissionWith | Вызывает переданный запрос разрешения. Для `NotDetermined` сеанс продолжает ждать ответа. | Run the supplied permission prompt. A `NotDetermined` response leaves the session waiting.
+LocationSession.permissionChanged | Применяет ответ системы, в том числе отзыв разрешения во время работы. | Apply a permission change, including revocation while tracking.
+LocationSession.pause | Временно прекращает приём координат в активном сеансе. | Suspend acceptance of fixes in an active session.
+LocationSession.resume | Снова разрешает приём измерений после паузы, если доступ сохранён. | Resume accepting fixes after a pause if access is still granted.
+LocationSession.stop | Завершает приём измерений, сохраняя статус отказа или ограничения доступа. | Stop accepting updates while preserving denied or restricted status.
+LocationSession.accept | Проверяет состояние сеанса, координаты, время и точность измерения перед выдачей копии. | Validate session state, coordinates, timestamp and accuracy before returning a copy of a fix.
+geofenceManager | Создаёт локальный реестр геозон для проверки границ и повторных событий. | Create a local registry to validate geofence definitions and filter duplicate events.
+GeofenceManager.add | Добавляет геозону с уникальным именем и радиусом 100–1000 м. Одновременно можно зарегистрировать до 20 зон. | Register a unique fence with a radius of 100–1000 metres. The registry holds up to 20 fences.
+GeofenceManager.replace | Меняет координаты, радиус или направления оповещений существующей зоны по её идентификатору. | Update an existing fence’s coordinates, radius or notification directions by ID.
+GeofenceManager.remove | Удаляет зону и отметки о доставленных событиях. Для неизвестного идентификатора возвращает `false`. | Remove a fence and its delivery records. An unknown ID returns `false`.
+GeofenceManager.count | Возвращает число зарегистрированных геозон. | Count registered geofences.
+GeofenceManager.fences | Копирует описания зон для сохранения и последующего восстановления. | Copy the current fence definitions for persistence and restoration.
+GeofenceManager.generation | Возвращает номер текущего цикла наблюдения, начиная с нуля. | Read the current monitoring generation, starting at zero.
+GeofenceManager.restart | Сбрасывает историю переходов, продвигает поколение и возвращает зоны для повторной регистрации. | Clear delivery history, advance the generation and return the fences for re-registration.
+GeofenceManager.close | Очищает локальный список геозон и историю доставки. | Clear the local fence list and delivery history.
+GeofenceManager.cross | Проверяет направление и доступ для перехода. Каждое направление выдаётся один раз на зону за поколение. | Check direction and authorization for a reported crossing. Each direction is delivered once per fence per generation.
+currentLocation | Асинхронно запрашивает одну позицию через мобильную службу. При выходе прекращает ожидание отложенного ответа. | Request a single fix from the mobile service asynchronously. Release a pending request when the operation ends.
+[std/system/location/platform]
+locationProviderSupport | Перечисляет возможности указанной платформы, включая фоновый доступ и геозоны. | Look up platform capabilities, including background access and geofencing.
+locationProviderPlan | Подбирает параметры платформы для требуемой точности, фонового режима и фильтра смещения в метрах. | Choose platform options for the requested accuracy, background mode and distance filter in metres.
+unsupportedLocationProviderPort | Создаёт порт, который явно сообщает об отсутствии службы геопозиции при каждой операции. | Create a port whose operations report that the location service is unavailable.
+locationProvider | Соединяет локальный сеанс и реестр геозон с переданными функциями платформы. | Connect a local session and fence registry to the supplied platform callbacks.
+LocationProvider.permission | Читает последнее разрешение, полученное через порт. | Inspect the last permission received through the port.
+LocationProvider.state | Показывает состояние локального сеанса приёма координат. | Inspect the local fix processing state.
+LocationProvider.requestPermission | Запрашивает разрешение у платформы и обновляет сеанс. Укажите, нужен ли доступ в фоне. | Request foreground or background access from the platform and apply the response to the session.
+LocationProvider.start | Запускает наблюдение с порогом перемещения в метрах и возвращает токен платформы. | Start tracking with a movement threshold in metres and return the platform token.
+LocationProvider.pause | Приостанавливает приём данных в сеансе. Чтобы отключить системное наблюдение, вызовите `stop`. | Pause local processing of fixes. Use `stop` to end system tracking.
+LocationProvider.resume | Возобновляет обработку координат после локальной паузы. | Resume processing fixes after a local pause.
+LocationProvider.acceptFix | Проверяет поступившее от адаптера измерение перед передачей приложению. | Validate a fix received from the adapter before passing it to the application.
+LocationProvider.stop | Останавливает системное наблюдение за координатами, сохраняя отдельные регистрации зон. | Stop platform location updates while keeping geofence registrations.
+LocationProvider.addFence | Проверяет зону и передаёт её платформе, возвращая токен наблюдения. | Validate a fence and register it with the platform to obtain a monitoring token.
+LocationProvider.cross | Проверяет сообщение платформы о входе или выходе с учётом текущего разрешения. | Validate an entry or exit report against the session’s current permission.
+LocationProvider.removeFence | Отменяет наблюдение по имени зоны. Отсутствующая регистрация даёт `false`. | Cancel monitoring by fence ID. A missing registration returns `false`.
+LocationProvider.fenceCount | Показывает, сколько зон хранит текущий провайдер. | Count fences held by this provider.
+LocationProvider.close | Освобождает наблюдение за зонами и координатами и возвращает число снятых регистраций зон. | Release fence monitors and location updates and return the number of fence registrations removed.
+LocationProvider.restoreFences | Заново регистрирует сохранённые зоны, заменяя совпадающие идентификаторы. | Re-register persisted fences, replacing matching IDs.
+LocationProvider.fences | Возвращает снимок определений зон для восстановления при следующем запуске. | Snapshot fence definitions for restoration on the next launch.
+locationProviderAdapter | Выбирает системный адаптер для целевой платформы и сообщает о недоступном провайдере. | Select the system adapter for the requested target and report an unavailable provider.
+
+[std/system/location/android]
+androidLocationPermission | Проверяет разрешения активной Activity на точное и приблизительное местоположение без показа диалога. | Check the active Activity for fine or coarse location permission without opening a prompt.
+androidRequestLocationPermission | Принимает уже выданный приблизительный доступ. В `main` запрашивает оба уровня точности одним диалогом. При `Ok(false)` дождитесь ответа с этим `requestId`. | Accept an existing approximate grant. On `main` request both accuracy levels in one prompt. On `Ok(false)` wait for the response matching this `requestId`.
+androidLastKnownLocation | Читает кэш без запуска датчиков. В `main` выбирает самую свежую точку среди доступных источников. Для пустого кэша возвращает `Ok(null)`. Проверьте дату перед использованием. | Read cached fixes without starting sensors. On `main` select the newest point across available providers. An empty cache returns `Ok(null)`. Check the timestamp before use.
+androidFenceDistanceMeters | Вычисляет расстояние по сфере от координат до центра зоны в метрах. | Compute the great-circle distance from the supplied coordinates to the centre of a fence in metres.
+androidLocationAdapter | Создаёт адаптер геопозиции для Android с доступом к текущей Activity. | Create an Android location adapter for use with the current Activity.
+AndroidLocationAdapter.port | Предоставляет порт Android. Для системного наблюдения за зонами потребуется адаптер `PendingIntent`. | Expose Android location callbacks. System geofencing requires a `PendingIntent` adapter.
+[std/system/location/linux]
+linuxGeoClueStatus | Проверяет доступность службы GeoClue через системную шину D-Bus. | Probe the GeoClue service through the system D-Bus.
+linuxLocationFix | Ожидает одно измерение GeoClue в течение заданного интервала от 100 до 600 000 мс. | Wait for a GeoClue fix using a timeout from 100 to 600,000 ms.
+linuxFenceDistanceMeters | Вычисляет расстояние до центра зоны в метрах для проверки пересечения по измерениям. | Measure the distance to a fence centre in metres for software crossing detection.
+linuxLocationAdapter | Создаёт адаптер Linux для запросов к GeoClue. | Construct the Linux adapter for GeoClue requests.
+LinuxLocationAdapter.port | Подключает GeoClue к общему провайдеру. Пересечения зон вычисляет приложение по полученным координатам. | Connect GeoClue to the provider. The application determines fence crossings from the fixes it receives.
+[std/system/location/windows]
+windowsLocationRequestAccess | Запрашивает у Windows доступ к геопозиции через `Geolocator`. | Request Windows location access through `Geolocator`.
+windowsLocationAvailability | Проверяет доступность интерфейсов определения позиции и наблюдения за геозонами Windows. | Inspect Windows location and geofencing availability.
+windowsLocationFix | Запрашивает отдельное измерение у WinRT с тайм-аутом 100–600 000 мс. | Request one WinRT fix with a timeout of 100–600,000 ms.
+windowsGeofenceRestore | Передаёт сохранённые зоны системному монитору Windows и возвращает число регистраций. | Restore persisted regions in the Windows geofence monitor and return the registration count.
+windowsGeofenceRemove | Снимает системную регистрацию геозоны Windows по её идентификатору. | Remove a Windows geofence registration by its ID.
+windowsGeofencePoll | Получает накопленные отчёты монитора и переводит их в события пересечения геозон. | Read pending monitor reports and translate them into geofence crossings.
+windowsLocationAdapter | Создаёт адаптер местоположения и геозон для WinRT. | Create a WinRT location and geofence adapter.
+WindowsLocationAdapter.port | Предоставляет порт разрешений и геозон. Отдельные координаты запрашивайте через `windowsLocationFix`. | Expose the permission and geofence port. Request individual fixes with `windowsLocationFix`.
+WindowsLocationAdapter.restoreFences | Регистрирует сохранённые зоны в Windows и учитывает их в адаптере. | Restore fences in Windows and record their registrations in the adapter.
+WindowsLocationAdapter.poll | Читает сообщения о переходах из монитора геозон Windows. | Collect crossing reports from the Windows geofence monitor.
+[std/system/location/macos std/system/location/ios]
+locationProviderAvailability | Проверяет, какие службы геолокации доступны через Core Location. | Check which Core Location services are available.
+locationAuthorizationStatus | Читает текущее разрешение Core Location без нового запроса. | Read the existing Core Location authorization without triggering a prompt.
+locationPrecision | Различает точное и приблизительное местоположение, разрешённое пользователем. | Distinguish full from reduced location accuracy granted by the user.
+[std/system/location/macos]
+macLocationAdapter | Создаёт менеджер Core Location для macOS и подключает делегат. После работы вызовите `close`. | Create a Core Location manager and delegate on macOS. Call `close` when done.
+MacLocationAdapter.permission | Читает разрешение менеджера на получение координат. | Inspect the manager’s current location permission.
+MacLocationAdapter.events | Получает ожидающие события делегата, включая измерения и сообщения об ошибках. | Collect pending delegate events, including fixes and errors.
+MacLocationAdapter.restoreFences | Возобновляет наблюдение Core Location за сохранёнными круговыми областями. | Resume Core Location monitoring of persisted circular regions.
+MacLocationAdapter.monitoredRegions | Перечисляет идентификаторы областей под наблюдением менеджера. | List the IDs of regions monitored by this manager.
+MacLocationAdapter.port | Подключает менеджер и его регистрации областей к общему `LocationProvider`. | Connect the manager and its region monitors to a shared `LocationProvider`.
+MacLocationAdapter.close | Завершает работу менеджера и освобождает ресурсы делегата Core Location. | Shut down the manager and release Core Location delegate resources.
+[std/system/location/ios]
+iosLocationAdapter | Создаёт менеджер Core Location для iOS и подключает делегат. После работы вызовите `close`. | Create a Core Location manager and delegate on iOS. Call `close` when done.
+IOSLocationAdapter.permission | Читает разрешение менеджера на получение координат. | Inspect the manager’s current location permission.
+IOSLocationAdapter.events | Получает ожидающие события делегата, включая измерения и сообщения об ошибках. | Collect pending delegate events, including fixes and errors.
+IOSLocationAdapter.restoreFences | Возобновляет наблюдение Core Location за сохранёнными круговыми областями. | Resume Core Location monitoring of persisted circular regions.
+IOSLocationAdapter.monitoredRegions | Перечисляет идентификаторы областей под наблюдением менеджера. | List the IDs of regions monitored by this manager.
+IOSLocationAdapter.port | Подключает менеджер и его регистрации областей к общему `LocationProvider`. | Connect the manager and its region monitors to a shared `LocationProvider`.
+IOSLocationAdapter.close | Завершает работу менеджера и освобождает ресурсы делегата Core Location. | Shut down the manager and release Core Location delegate resources.
+[std/system/location/macos]
+vsdk_location_did_update | Обрабатывает вызов делегата с обновлёнными координатами устройства. | Handle the delegate callback carrying updated device coordinates.
+vsdk_location_did_fail | Передаёт ошибку определения позиции в очередь событий адаптера. | Forward a location failure to the adapter’s event queue.
+vsdk_location_auth_changed | Принимает от делегата статус доступа, переданный отдельным аргументом. | Receive the authorization status supplied as a separate delegate argument.
+vsdk_location_auth_changed_modern | Перечитывает статус доступа при уведомлении менеджера об изменении разрешения. | Re-read authorization when the manager signals a permission change.
+vsdk_location_did_enter | Обрабатывает вход в область, зарегистрированную в Core Location. | Handle entry into a region monitored by Core Location.
+vsdk_location_did_exit | Обрабатывает выход из области, зарегистрированной в Core Location. | Handle exit from a region monitored by Core Location.
+vsdk_location_monitor_failed | Передаёт ошибку мониторинга конкретной области в очередь событий адаптера. | Forward a region monitoring failure to the adapter event queue.

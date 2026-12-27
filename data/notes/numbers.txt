@@ -1,0 +1,160 @@
+
+[std/math]
+abs | Вычисляет модуль `int` или `i64`. Для минимального отрицательного числа возвращает `null` из-за переполнения. | Takes the absolute value of an `int` or `i64`. The minimum signed integer yields `null` because its magnitude cannot fit.
+absFloat | Вычисляет модуль числа двойной точности, включая преобразование −0 в +0. | Takes a double-precision absolute value, mapping −0 to +0.
+absF32 | Вычисляет модуль с сохранением одинарной точности `f32`. | Takes an absolute value while keeping `f32` precision.
+min | Выбирает меньшее число. Для плавающей точки распространяет `NaN` и предпочитает отрицательный ноль. | Selects the smaller number. Floating inputs propagate `NaN` and favor negative zero.
+max | Выбирает большее число. Для плавающей точки распространяет `NaN` и предпочитает положительный ноль. | Selects the larger number. Floating inputs propagate `NaN` and favor positive zero.
+clamp | Ограничивает число включительным диапазоном. Переставленные границы дают ошибку. | Constrains a value to an inclusive interval. Reversed bounds are an error.
+sign | Возвращает знак числа в том же числовом типе для определения направления изменения. | Returns the sign in the same numeric type to determine the direction of a change.
+gcd | Находит наибольший общий делитель двух знаковых целых и проверяет представимость результата. | Finds the greatest common divisor of two signed integers and checks that the result fits.
+lcm | Вычисляет наименьшее общее кратное с проверкой переполнения, например для совмещения периодов. | Computes a checked least common multiple, useful for aligning cycles.
+pow | Возводит целое в неотрицательную целую степень и сообщает о переполнении. | Raises an integer to a nonnegative integer exponent with overflow checking.
+isqrt | Находит целую часть квадратного корня неотрицательного целого без перехода к `float`. | Computes the floor square root of a nonnegative integer using integer arithmetic.
+isFinite | Проверяет, что значение с плавающей точкой конечно, исключая `NaN` и обе бесконечности. | Tests for a finite floating-point value, excluding `NaN` and both infinities.
+isNaN | Обнаруживает неопределённое числовое значение `NaN` перед дальнейшими вычислениями. | Detects `NaN` before further numeric processing.
+trunc | Отбрасывает дробную часть в сторону нуля, сохраняя тип числа. | Discards the fractional part toward zero while retaining the numeric type.
+floor | Округляет вниз к ближайшему целому в исходном типе. Для −1,2 результат равен −2. | Rounds down within the original type. For −1.2 the result is −2.
+ceil | Округляет вверх до целого в исходном типе, например при расчёте количества страниц. | Rounds upward to a whole number in the original type, useful for computing page counts.
+round | Округляет до ближайшего целого. Ровно половина округляется от нуля, поэтому −1,5 даёт −2. | Rounds to the nearest whole number with ties away from zero, so −1.5 becomes −2.
+
+[std/math/bigint]
+defaultLimits | Возвращает стандартные ограничения длины числа и величины показателя для операций `BigInt`. | Returns default digit and exponent limits for `BigInt` operations.
+BigInt.fromInt | Создаёт точное большое целое из машинного целого со знаком. | Promotes a signed machine integer to an exact large integer.
+BigInt.zero | Создаёт канонический ноль для накопления сумм. | Constructs canonical zero for a sum accumulator.
+BigInt.one | Создаёт единицу для начального значения произведения. | Constructs one as the initial value of a product.
+BigInt.parse | Разбирает десятичное целое со знаком и проверяет стандартный предел числа цифр. | Reads a signed decimal integer under the default digit limit.
+BigInt.parseBounded | Разбирает десятичный ввод с собственным пределом длины, например при чтении файла. | Parses decimal text with caller-controlled length limits, useful for file input.
+BigInt.parseHex | Читает шестнадцатеричное целое с проверкой синтаксиса и размера. | Reads a hexadecimal integer with syntax and size checks.
+BigInt.parseHexBounded | Ограничивает вход и итоговое число десятичных цифр при разборе шестнадцатеричного числа. | Applies limits to both the hexadecimal input and the decimal width of the converted value.
+BigInt.isZero | Проверяет точное равенство большого целого нулю. | Tests whether the large integer is exactly zero.
+BigInt.isNegative | Проверяет отрицательный знак числа. У нуля знак неотрицательный. | Tests for a negative value. Canonical zero is nonnegative.
+BigInt.sign | Возвращает −1, 0 или 1 по знаку большого целого. | Returns −1, 0 or 1 according to the integer’s sign.
+BigInt.digitCount | Вычисляет количество десятичных цифр модуля без знака. | Counts decimal digits in the magnitude, excluding the sign.
+BigInt.toString | Записывает точное целое в десятичной форме без потери старших разрядов. | Writes an exact decimal representation preserving all digits.
+BigInt.toHex | Форматирует число в шестнадцатеричной форме с префиксом `0x`. | Formats the integer in hexadecimal with a `0x` prefix.
+BigInt.compare | Сравнивает два больших целых со знаком для упорядочения. | Orders two signed large integers.
+BigInt.equals | Проверяет точное числовое равенство двух больших целых. | Tests exact numeric equality of two large integers.
+BigInt.negate | Меняет знак большого целого, сохраняя единственное представление нуля. | Reverses the sign while preserving the canonical zero representation.
+BigInt.abs | Возвращает неотрицательную величину большого целого. | Returns the nonnegative magnitude of the integer.
+BigInt.toI64 | Преобразует в `i64` с явной ошибкой при выходе за его границы. | Converts to `i64` and reports an error if the integer is out of range.
+BigInt.add | Точно складывает два больших целых в пределах стандартной длины результата. | Adds two large integers exactly under the default result size limit.
+BigInt.addBounded | Складывает два больших целых с заданным пределом числа цифр. | Adds two large integers under a custom digit limit.
+BigInt.sub | Вычисляет точную разность больших целых с сохранением знака. | Computes the exact signed difference between large integers.
+BigInt.subBounded | Вычитает большое целое с указанным ограничением длины числа. | Subtracts a large integer under a caller-specified digit bound.
+BigInt.mul | Вычисляет точное произведение в пределах стандартного лимита разрядов. | Computes an exact product under the default digit limit.
+BigInt.mulBounded | Умножает с явным ограничением роста числа цифр результата. | Multiplies while explicitly bounding growth of the result’s digit count.
+BigInt.divMod | За одно деление возвращает частное с усечением к нулю и остаток со знаком делимого. | Returns a quotient truncated toward zero and a remainder with the dividend’s sign in one division.
+BigInt.divModBounded | Вычисляет частное и остаток при переданных ограничениях и отклоняет деление на ноль. | Finds quotient and remainder under custom limits and rejects a zero divisor.
+BigInt.div | Возвращает целое частное с усечением к нулю. Деление на ноль даёт ошибку. | Returns the integer quotient truncated toward zero. A zero divisor produces an error.
+BigInt.divBounded | Выполняет целочисленное деление с собственным ограничением длины чисел. | Performs integer division under a custom digit bound.
+BigInt.mod | Вычисляет остаток как у целочисленного `%`. Для −7 и 2 результат равен −1. | Computes the remainder using integer `%` semantics. For −7 and 2 the result is −1.
+BigInt.modBounded | Вычисляет знаковый остаток с проверкой переданных пределов. | Computes a signed remainder subject to the supplied limits.
+BigInt.pow | Возводит большое целое в неотрицательную степень с проверкой роста результата. | Raises the integer to a nonnegative power while checking result growth.
+BigInt.powBounded | Ограничивает и показатель, и число десятичных цифр при возведении в степень. | Bounds both exponent and decimal digit count during exponentiation.
+
+[std/math/decimal]
+Decimal.fromUnits | Создаёт точное число `units / 10^scale` с масштабом от 0 до 18. | Constructs exactly `units / 10^scale` with a scale from 0 to 18.
+Decimal.fromInt | Переводит целое в десятичное значение с нулём дробных знаков. | Converts a whole number to a decimal with zero fractional digits.
+Decimal.money | Задаёт две цифры после точки. Аргумент — число минимальных единиц, поэтому 125 даёт `1.25`. | Uses two fractional digits. The input counts minor units, so 125 produces `1.25`.
+Decimal.zero | Создаёт нулевое значение с заданным числом дробных знаков для вывода или накопления. | Creates a zero with a chosen number of fractional digits for display or accumulation.
+Decimal.units | Извлекает знаковый целочисленный коэффициент. Для восстановления исходного числа сохраните и `scale()`. | Extracts the signed integer coefficient. Retain `scale()` as well to reconstruct the original decimal.
+Decimal.scale | Возвращает число дробных разрядов, включая сохранённые конечные нули. | Returns the number of fractional places including retained trailing zeros.
+Decimal.parse | Разбирает десятичную строку с возможным показателем степени без промежуточного `float`. | Parses decimal text with an optional exponent directly into fixed-point form.
+Decimal.toString | Форматирует десятичное число без экспоненты, сохраняя число дробных знаков. | Writes plain decimal notation preserving the stored number of fractional places.
+Decimal.normalize | Удаляет незначащие нули в конце дробной части, сохраняя числовое значение. | Removes trailing fractional zeros while preserving numeric value.
+Decimal.isZero | Проверяет равенство нулю при любом масштабе. | Tests for zero regardless of scale.
+Decimal.sign | Возвращает знак целочисленного коэффициента как −1, 0 или 1. | Returns the coefficient’s sign as −1, 0 or 1.
+Decimal.negate | Меняет знак с проверкой представимости нового коэффициента. | Flips the sign and checks whether the new coefficient fits.
+Decimal.abs | Находит модуль с сохранением масштаба и проверкой переполнения. | Computes a scale-preserving absolute value with overflow checking.
+Decimal.compare | Сравнивает значения с учётом разного числа дробных знаков. | Orders decimal values while accounting for different scales.
+Decimal.equals | Проверяет числовое равенство, поэтому `1.50` и `1.5` считаются равными. | Tests numeric equality, so `1.50` and `1.5` are equal.
+Decimal.lessThan | Проверяет строгое неравенство `self < other` с учётом масштаба. | Tests `self < other` after accounting for the scales.
+Decimal.lessThanOrEqual | Проверяет включительную верхнюю границу для десятичного числа. | Tests an inclusive upper bound on a decimal.
+Decimal.greaterThan | Проверяет строгое превышение второго десятичного значения. | Tests whether this decimal strictly exceeds another.
+Decimal.greaterThanOrEqual | Проверяет включительную нижнюю границу для десятичного числа. | Tests an inclusive lower bound on a decimal.
+Decimal.add | Складывает значения точно, сохраняя больший из двух масштабов. | Adds exactly and keeps the larger input scale.
+Decimal.sub | Вычитает с приведением обоих коэффициентов к большему масштабу. | Subtracts after aligning both coefficients to the larger scale.
+Decimal.mul | Умножает точно. Сумма масштабов должна помещаться в допустимый диапазон. | Multiplies exactly. The sum of scales must fit the supported range.
+Decimal.mulInt | Умножает коэффициент на целое без изменения числа дробных знаков. | Multiplies by an integer without changing the number of fractional places.
+Decimal.mulRound | Умножает и округляет произведение до выбранного масштаба по явному правилу. | Multiplies and rounds the product to a target scale using an explicit rule.
+Decimal.rescale | Меняет число дробных знаков с заданным правилом округления при потере разрядов. | Changes fractional precision using the selected rounding rule when digits are discarded.
+Decimal.div | Делит два десятичных числа с заданным масштабом и режимом округления частного. | Divides two decimals using a chosen quotient scale and rounding mode.
+Decimal.divInt | Делит на целое с явным числом дробных знаков и правилом округления. | Divides by an integer with explicit fractional precision and rounding.
+Decimal.allocate | Делит сумму по неотрицательным весам и распределяет остаток, сохраняя точное исходное количество единиц. | Splits an amount by nonnegative weights and assigns spare units so the original total is preserved.
+
+[std/math/fft]
+defaultLimits | Возвращает ограничения длины преобразования и отдельный лимит для алгоритма Блюстейна. | Returns transform length limits including a separate cap for Bluestein’s algorithm.
+complex | Собирает действительную и мнимую части в одно комплексное значение. | Combines real and imaginary components into a complex value.
+Complex.add | Складывает действительные и мнимые части двух комплексных чисел. | Adds real and imaginary components of two complex numbers.
+Complex.sub | Вычисляет комплексную разность, например для выделения разностного сигнала. | Computes a complex difference, useful for isolating a difference signal.
+Complex.mul | Умножает два комплексных числа с учётом обеих компонент. | Multiplies two complex numbers using both components.
+Complex.scale | Масштабирует обе компоненты на вещественный коэффициент. | Multiplies both components by a real scale factor.
+Complex.conjugate | Меняет знак мнимой части для получения комплексно-сопряжённого значения. | Negates the imaginary component to obtain the complex conjugate.
+Complex.magnitude | Вычисляет модуль комплексного значения по его действительной и мнимой частям. | Finds the magnitude of a complex value from its two components.
+Complex.phase | Возвращает аргумент комплексного числа в радианах с учётом четверти. | Returns the quadrant-aware phase angle in radians.
+fft | Переводит непустой комплексный сигнал длиной в степень двойки в частотный спектр. | Transforms a nonempty power-of-two complex signal into its frequency spectrum.
+fftBounded | Выполняет прямое преобразование для степени двойки с явным пределом размера. | Computes a forward power-of-two transform with an explicit size bound.
+ifft | Восстанавливает комплексные отсчёты из спектра длиной в степень двойки. | Reconstructs complex samples from a power-of-two spectrum.
+ifftBounded | Ограничивает размер обратного комплексного преобразования перед вычислением. | Bounds the size of an inverse complex transform before computing it.
+bluestein | Применяет алгоритм Блюстейна к комплексному сигналу произвольной допустимой длины. | Uses Bluestein’s algorithm for a complex input of any supported length.
+bluesteinBounded | Проверяет ограничения исходной и дополненной длины для преобразования Блюстейна. | Runs Bluestein’s transform with bounds on both original and padded lengths.
+fftAny | Выбирает прямое преобразование по длине сигнала. Для степени двойки используется быстрый путь, иначе алгоритм Блюстейна. | Selects a forward transform by length, using radix two for powers of two and Bluestein otherwise.
+fftAnyBounded | Выбирает алгоритм по длине и применяет переданные ограничения обеих ветвей. | Chooses the transform algorithm by length under caller-supplied bounds for both paths.
+rfft | Преобразует вещественные отсчёты и оставляет `n / 2 + 1` неповторяющихся частотных коэффициентов. | Transforms real samples into `n / 2 + 1` nonredundant frequency bins.
+rfftBounded | Формирует односторонний спектр вещественного сигнала с заданным пределом длины. | Builds a one-sided real-input spectrum under a custom size limit.
+irfft | Восстанавливает вещественные отсчёты по одностороннему спектру. Передайте исходную длину сигнала. | Reconstructs real samples from a one-sided spectrum. Supply the original sample count.
+irfftBounded | Восстанавливает вещественный сигнал с проверкой длины спектра и ограничениями на размер результата. | Reconstructs real samples while checking the spectrum length and bounding the result size.
+magnitude | Получает массив модулей частотных коэффициентов для графика амплитуд. | Extracts bin magnitudes for an amplitude plot.
+phase | Возвращает фазу в радианах для каждого комплексного коэффициента спектра. | Returns the phase in radians for each complex frequency bin.
+power | Возводит модули коэффициентов в квадрат для оценки распределения мощности по частотам. | Squares bin magnitudes to show how power is distributed across frequencies.
+window | Создаёт коэффициенты окна заданного вида и длины. Выберите периодический или симметричный вариант до умножения на отсчёты. | Builds window coefficients of a chosen kind and length. Select periodic or symmetric form before multiplying the samples.
+windowBounded | Строит выбранное окно с явной проверкой допустимого числа коэффициентов. | Creates a window under an explicit coefficient count limit.
+hann | Возвращает симметричное окно Ханна для сглаживания краёв блока отсчётов. | Builds a symmetric Hann window to taper the edges of a sample block.
+hamming | Возвращает симметричное окно Хэмминга для взвешивания блока перед анализом спектра. | Builds a symmetric Hamming window for weighting a block before spectral analysis.
+blackman | Возвращает симметричное окно Блэкмана для подавления боковых лепестков спектра. | Builds a symmetric Blackman window to suppress spectral sidelobes.
+
+[std/math/linalg]
+Vector.fromArray | Проверяет непустой массив конечных чисел и создаёт из него независимый вектор. | Validates a nonempty array of finite values and copies it into a vector.
+Vector.length | Возвращает число координат вектора. | Returns the number of vector coordinates.
+Vector.get | Читает координату по индексу от нуля с проверкой границ. | Reads a coordinate by a checked zero-based index.
+Vector.toArray | Копирует координаты в массив для передачи другим численным функциям. | Copies coordinates into an array for use with other numerical functions.
+Vector.add | Поэлементно складывает векторы одинаковой длины. | Adds equal-length vectors element by element.
+Vector.sub | Вычитает соответствующие координаты векторов одинаковой длины. | Subtracts matching coordinates of equal-length vectors.
+Vector.scale | Умножает все координаты на скаляр и проверяет конечность результата. | Multiplies each coordinate by a scalar and checks for finite results.
+Vector.dot | Вычисляет скалярное произведение двух векторов одинаковой длины. | Computes the dot product of equal-length vectors.
+Vector.cross | Вычисляет векторное произведение двух трёхмерных векторов, например для нормали к плоскости. | Computes the cross product of two three-dimensional vectors, useful for a plane normal.
+Matrix.fromRows | Создаёт матрицу из плоского массива по строкам. Число элементов должно равняться `rows × columns`. | Builds a row-major matrix from a flat array. The element count must equal `rows × columns`.
+Matrix.identity | Создаёт квадратную матрицу с единицами на главной диагонали и нулями вне её. | Creates a square identity matrix with ones on the diagonal and zeros elsewhere.
+Matrix.rows | Возвращает число строк матрицы. | Returns the matrix row count.
+Matrix.columns | Возвращает число столбцов матрицы. | Returns the matrix column count.
+Matrix.get | Читает элемент по строке и столбцу с нулевой нумерацией и проверкой обеих границ. | Reads an element by zero-based row and column, checking both bounds.
+Matrix.toArray | Возвращает плоскую копию элементов по строкам в порядке `row × columns + column`. | Copies matrix values into a flat array in `row × columns + column` order.
+Matrix.add | Складывает соответствующие элементы матриц одинаковой формы. | Adds matching entries of two matrices of the same shape.
+Matrix.sub | Вычитает соответствующие элементы матриц одинаковой формы. | Subtracts matching entries of two matrices of the same shape.
+Matrix.scale | Умножает каждый элемент матрицы на числовой коэффициент. | Scales every matrix entry by one scalar.
+Matrix.transpose | Создаёт матрицу, где строки и столбцы поменялись местами. | Constructs a matrix with rows and columns exchanged.
+Matrix.mul | Умножает матрицы. Число столбцов первой должно равняться числу строк второй. | Multiplies matrices. The left column count must equal the right row count.
+Matrix.mulVector | Применяет линейное преобразование к вектору с длиной по числу столбцов. | Applies the matrix to a vector whose length matches the column count.
+Matrix.trace | Суммирует главную диагональ квадратной матрицы. | Sums the main diagonal of a square matrix.
+Matrix.determinant | Вычисляет определитель квадратной матрицы исключением с частичным выбором главного элемента. | Computes a square matrix determinant by elimination with partial pivoting.
+Matrix.solve | Решает систему `Ax = b` для квадратной матрицы. При вырожденной системе возвращает ошибку. | Solves `Ax = b` for a square matrix, reporting an error for a singular system.
+
+[std/math/stats]
+defaultLimits | Возвращает стандартный предел числа интервалов гистограммы. | Returns the default histogram bin limit.
+sum | Складывает конечные значения с компенсацией потери точности при накоплении. | Adds finite samples using compensated summation to reduce rounding loss.
+mean | Вычисляет среднее с масштабированием и компенсацией для чисел разной величины. | Computes the mean using scaling and compensation for samples of different magnitudes.
+variancePopulation | Оценивает разброс всей совокупности с делителем `n` за один проход. | Computes population variance with divisor `n` in one pass.
+varianceSample | Вычисляет выборочную дисперсию с делителем `n − 1`. Требуется хотя бы два наблюдения. | Computes sample variance with divisor `n − 1`, requiring at least two observations.
+stddevPopulation | Возвращает корень дисперсии совокупности в исходных единицах измерения. | Returns the square root of population variance in the original measurement units.
+stddevSample | Вычисляет выборочное стандартное отклонение для двух и более наблюдений. | Computes sample standard deviation from at least two observations.
+minimum | Находит наименьшее значение в непустой выборке конечных чисел. | Finds the lowest value in a nonempty sample of finite numbers.
+maximum | Находит наибольшее значение в непустой выборке конечных чисел. | Finds the highest value in a nonempty sample of finite numbers.
+minMax | Определяет обе границы диапазона выборки за один проход. | Finds both ends of the sample range in one pass.
+quantile | Сортирует копию выборки и интерполирует по позиции `p × (n − 1)` для вероятности от 0 до 1. | Sorts a copy and interpolates at `p × (n − 1)` for a probability between 0 and 1.
+quantileSorted | Проверяет упорядоченность входа и вычисляет квантиль без повторной сортировки. | Verifies nondecreasing input and computes a quantile without sorting again.
+quantiles | Рассчитывает несколько квантилей по одной сортировке выборки. | Computes several quantiles using a single sort of the samples.
+mode | Возвращает все наиболее частые значения по возрастанию. Совпадение чисел проверяется точно. | Returns all most frequent values in ascending order, grouping by exact numeric equality.
+median | Сортирует копию и находит середину распределения, усредняя два центральных значения при чётном размере. | Sorts a copy and finds the middle value, averaging the middle pair for an even sample size.
+histogram | Распределяет значения по полуоткрытым интервалам. Максимум входит в последний интервал. | Counts values in half-open bins. The last bin includes the maximum.
+histogramBounded | Строит гистограмму с проверкой явно заданного максимума числа интервалов. | Builds a histogram under a caller-supplied bin count bound.

@@ -1,0 +1,29 @@
+import { expect } from "std/testing";
+import { Negotiated, NegotiationError, parseQValue, selectLanguage, selectMedia } from "std/web/negotiation";
+
+fn must<T>(result: Result<T, NegotiationError>): T => match result {
+    Ok(value) => value,
+    Err(error) => panic(error.message),
+};
+
+test "an explicit exclusion takes precedence over a wildcard" {
+    expect(must(parseQValue("0.85"))).toBe(850);
+    const formats = ["text/html", "application/json"];
+    const matchType = must(selectMedia("text/html;q=0, */*;q=0.8", &formats));
+    match matchType {
+        option: Negotiated => {
+            expect(option.value).toBe("application/json");
+            expect(option.q).toBe(800);
+        },
+        null => panic("Expected an acceptable representation"),
+    }
+
+    const languages = ["ru", "en"];
+    const choice = must(selectLanguage("en;q=0.4, ru;q=0.9", &languages));
+    match choice {
+        option: Negotiated => {
+            expect(option.value).toBe("ru");
+        },
+        null => panic("Expected a language match"),
+    }
+}

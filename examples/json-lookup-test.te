@@ -1,0 +1,23 @@
+import { Json, JsonAccessErrorKind, parse } from "std/json";
+import { expect } from "std/testing";
+
+test "missing, null and zero have different meanings" {
+    const body = parse("{\"name\":null,\"attempts\":0}")?;
+
+    expect(match body.get("city") {
+        Err(error) => error.kind == JsonAccessErrorKind.MissingKey,
+        Ok(_) => false
+    }).toBeTrue();
+
+    expect(match body.get("name") {
+        Ok(value) => match value {
+            Json.Null => true,
+            _ => false
+        },
+        Err(_) => false
+    }).toBeTrue();
+
+    expect(body.intOr("attempts", 3)).toBe(0);
+    expect(body.intOr("unknown", 3)).toBe(3);
+    expect(parse("1.0")?.asInt()).toBeErr();
+}

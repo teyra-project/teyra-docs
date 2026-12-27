@@ -1,0 +1,35 @@
+import {
+    GeoJsonError, parseGeometry, pointInGeometry, position, simplifyLineString,
+} from "std/geo";
+import { expect } from "std/testing";
+
+fn must<T>(result: Result<T, GeoJsonError>): T => match result {
+    Ok(value) => value,
+    Err(_) => panic("invalid geometry"),
+};
+
+test "a hole belongs to the bounding box but not to the delivery area" {
+    const outer = "[[0,0],[4,0],[4,4],[0,4],[0,0]]";
+    const hole = "[[1,1],[1,2],[2,2],[2,1],[1,1]]";
+    const text = "{\"type\":\"Polygon\",\"coordinates\":[" + outer + "," + hole + "]}";
+    const area = must(parseGeometry(&text));
+    const box = must(area.bounds());
+    const courtyard = must(position(1.5, 1.5));
+    const gate = must(position(1.0, 1.5));
+
+    expect(box.contains(&courtyard)).toBeTrue();
+    expect(pointInGeometry(&courtyard, &area)).toBeFalse();
+    expect(pointInGeometry(&gate, &area)).toBeTrue();
+}
+
+test "reduce a route while keeping both ends" {
+    const start = must(position(10.0, 45.0));
+    const via = must(position(10.01, 45.00001));
+    const end = must(position(10.02, 45.0));
+    const path = [start, via, end];
+    const simplified = must(simplifyLineString(&path, 0.0001));
+
+    expect(simplified.length).toBe(2);
+    const meters = must(simplified[0].distanceTo(&simplified[1]));
+    expect(meters > 1500.0 && meters < 1600.0).toBeTrue();
+}

@@ -1,0 +1,21 @@
+import { expect } from "std/testing";
+import { CallMultiDeviceCoordinator } from "std/calls/multi_device";
+import { InvitationActionKind, InvitationStatus, makeInvitation } from "std/calls/invitations";
+import { applyInvitationPayload } from "std/calls/invitations/payload";
+
+test "an invitation expires after the client has started ringing" {
+    let server = CallMultiDeviceCoordinator.make();
+    server.registerDevice("phone")?;
+    server.open("call", "host", ["phone"], 50, 500)?;
+    const state = makeInvitation("call", "call", "host", "phone", 500)?;
+    const events = server.pendingDeliveries("phone");
+    const start = applyInvitationPayload(&state, &events[0].invitation, "phone", 51)?;
+    expect(start.transition.action).toBe(InvitationActionKind.Ring);
+
+    expect(server.expire(500)?).toBe(1);
+    const updates = server.pendingDeliveries("phone");
+    expect(updates.length).toBe(1);
+    const end = applyInvitationPayload(&start.transition.state, &updates[0].invitation, "phone", 501)?;
+    expect(end.transition.state.status).toBe(InvitationStatus.Expired);
+    expect(end.transition.action).toBe(InvitationActionKind.StopRinging);
+}

@@ -1,0 +1,23 @@
+import { readBytes } from "std/fs";
+import { inspectPdf, renderPdfPage } from "std/media/pdf";
+import { pdfProviderStatus } from "std/media/pdf/provider";
+import { expect } from "std/testing";
+
+test "render the second page under a 16-byte pixel budget" {
+    const provider = pdfProviderStatus();
+    if !provider.available {
+        return Err(provider.reason);
+    }
+
+    const data = readBytes("examples/assets/two-page-rgb.pdf")?;
+    const info = inspectPdf(&data, 4096, 1)?;
+    expect(info.pageCount).toBe(2);
+
+    const page = renderPdfPage(&data, 1, 2, 2, 4096, 4, 16)?;
+    expect(page.rgba.length).toBe(16);
+    expect(page.rgba[0]).toBe(u8(0));
+    expect(page.rgba[1]).toBe(u8(255));
+    expect(page.rgba[2]).toBe(u8(0));
+    expect(page.rgba[3]).toBe(u8(255));
+    expect(renderPdfPage(&data, 1, 2, 2, 4096, 4, 15)).toBeErr();
+}

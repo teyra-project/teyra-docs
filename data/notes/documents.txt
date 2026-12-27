@@ -1,0 +1,48 @@
+
+[std/media/markdown]
+markdownLimits | Задаёт стандартный бюджет документа по объёму текста, числу блоков, фрагментов и размеру ссылок. | Start with the parser’s default text, block, inline and link budgets.
+validateMarkdownLimits | Проверяет настроенные лимиты перед обработкой текста. Отклоняет в том числе значения выше пределов парсера. | Validate custom budgets before parsing, including the parser’s own upper bounds.
+markdownLinkTarget | Классифицирует HTTPS, mailto и якоря внутри документа. Проверяет форму и длину адреса без сетевого запроса. | Classify HTTPS, mailto and in-page fragments within a size limit without contacting the destination.
+formatMarkdownCodeBlock | Обрамляет код обратными кавычками или тильдами, выбирая ограду, которую строки внутри блока не закроют. | Fence a code sample with enough backticks or tildes to keep embedded markers inside the block.
+parseMarkdown | Разбирает ограниченное подмножество Markdown в блоки и фрагменты. По ошибке можно показать исходник как обычный текст. | Parse a bounded Markdown subset into blocks and inline runs. Fall back to plain text if parsing fails.
+markdownPlainText | Строит текст для предпросмотра по блокам документа, скрывая содержимое спойлеров. | Build a plain-text document preview with spoiler content concealed.
+markdownInlineText | Склеивает один набор фрагментов, заменяя скрытые фрагменты маской. | Flatten one set of inline runs, masking any marked as spoilers.
+markdownLinks | Собирает адреса видимых ссылок в порядке обхода документа, исключая скрытые спойлеры. | Collect visible link destinations in document order, omitting concealed spoilers.
+maskMarkdownSpoilers | Заменяет директивы `:spoiler[…]` на ▒▒▒ прямо в исходном тексте перед кратким показом. | Replace `:spoiler[…]` directives in the source with ▒▒▒ for a short preview.
+markdownHasSpoilers | Помогает решить, нужна ли кнопка раскрытия спойлеров у разобранного документа. | Check whether the parsed document needs a spoiler reveal control.
+[std/media/rich_text/ui]
+defaultRichTextStyle | Готовит типографику для ширины 32…1 000 000 с отдельными размерами заголовка, текста и кода. | Set up heading, body and code typography for a width from 32 to 1,000,000.
+layoutMarkdown | Раскладывает строки и ячейки таблиц по координатам, запрашивая ширину текста у переданного измерителя. | Position lines and table cells using your text width callback for wrapping.
+validateRichTextStyle | Проверяет размеры шрифтов, множитель высоты строки, отступ абзаца и доступную ширину до вёрстки. | Check font sizes, line-height factor, paragraph gap and available width before layout.
+[std/media/text_shaping]
+textShapingBackend | Сопоставляет имени ОС семейство движка для текста. Наличие нативных библиотек проверяется при открытии. | Map an OS name to its text backend family. Opening a shaper tests library availability.
+openTextShaper | Открывает измеритель для семейства шрифтов через Pango на Linux и Windows. Для Apple используйте измерения хоста. | Open a Pango measurer for a font family on Linux or Windows. Use host font metrics on Apple targets.
+TextShaper.backend | Показывает, какой движок отвечает за метрики данного измерителя. | Identify the engine that supplies metrics for this measurer.
+TextShaper.measure | Возвращает ширину и высоту раскладки в пикселях для размера шрифта от 1 до 256. | Measure layout width and height in pixels at a font size from 1 to 256.
+TextShaper.close | Завершает работу с измерителем. Сохраните числовые метрики перед закрытием. | Finish using the shaper. Retain any numeric measurements you still need.
+[std/media/pdf]
+inspectPdf | Читает число страниц и размеры указанной страницы с нулевой нумерацией в пределах бюджета входного файла. | Read page count and dimensions of a zero-based page within an encoded file budget.
+renderPdfPage | Растеризует одну страницу в RGBA заданной ширины и высоты с отдельными лимитами пикселей и байтов. | Rasterize one page to an exact RGBA size with separate pixel and decoded-byte caps.
+[std/media/pdf/pdfium]
+inspectPdfium | Проверяет лимиты файла и числа страниц через PDFium и возвращает размеры выбранной страницы. | Check input size and page count with PDFium and read dimensions for the selected page.
+pdfiumStatus | Проверяет загрузку PDFium и наличие функций открытия, рендера и освобождения документа без чтения файла. | Probe PDFium loading and its document, rendering and cleanup entry points without opening a document.
+renderPdfiumPage | Рисует выбранную страницу на белом фоне и переводит байты BGRA из PDFium в RGBA. | Render a page on white and reorder PDFium’s BGRA bytes into RGBA.
+[std/media/pdf/preview]
+pdfPreviewAvailable | Проверяет доступность платформенного предпросмотра перед показом действия в интерфейсе. | Check platform preview support before offering a preview action.
+previewPdfPage | Асинхронно вписывает страницу в ограничение по длинной стороне и бюджету пикселей. Возвращает также число страниц. | Fit a page within a longest-edge and pixel budget asynchronously, returning the page count too.
+[std/media/pdf/provider]
+pdfProviderName | Даёт короткое имя провайдера для журнала или настроек. | Format a provider identifier for logs or preferences.
+pdfProviderStatus | Возвращает выбранный движок PDF и причину недоступности для диагностики установки. | Query the selected PDF engine and an explanation if it is unavailable.
+[std/media/rive]
+inspectRive | Читает сигнатуру RIVE, версию, идентификатор и длину заголовка без создания сцены. | Read the RIVE magic, version, file ID and header length without building a scene.
+riveProviderStatus | Ищет восемь обязательных точек входа C-моста. Совместимость сигнатур и фабрики проверяет хост. | Look up the bridge’s eight required C symbols. The host must ensure signature and factory compatibility.
+riveRuntimeProviderName | Возвращает постоянное имя `rive` для выбора адаптера независимо от наличия библиотеки. | Get the stable `rive` adapter key regardless of runtime availability.
+openRiveRuntime | Импортирует файл и открывает начальную сцену. Хост обязан передать живую нативную фабрику совместимого моста и сохранить её до закрытия. | Import a file and open its default scene. Supply a compatible live native factory and retain it until close.
+RiveRuntime.artboardCount | Запрашивает число монтажных областей открытого файла, отклоняя значения вне 0…4096. | Read the open file’s artboard count, rejecting values outside 0–4096.
+RiveRuntime.advance | Передвигает сцену на интервал от 0 до 60 секунд и передаёт флаг нативного движка. | Step the scene by 0 to 60 seconds and return the bridge’s boolean result.
+RiveRuntime.draw | Передаёт сцену нативному рендереру. Адрес должен оставаться действительным и соответствовать фабрике сцены. | Draw the scene using a live renderer address compatible with the scene’s factory.
+RiveRuntime.close | Закрывает сцену и файл. Вызовите при завершении работы до освобождения фабрики. | Close the scene and file before releasing the host factory.
+[std/media/internal/library]
+openMediaLibrary | Загружает первую доступную динамическую библиотеку из доверенного списка. При загрузке выполняется её нативный код. | Load the first available library from trusted candidates. Loading can run native initializers.
+MediaLibrary.symbol | Ищет адрес символа в открытой библиотеке. Ноль означает отсутствие адреса, после закрытия вызывать код нельзя. | Resolve a symbol address or zero. Never call the address after closing the library.
+MediaLibrary.close | Освобождает дескриптор загрузчика для всех копий. Завершите вызовы и обработчики до закрытия. | Release the loader handle for all aliases after calls and callbacks have finished.

@@ -1,0 +1,22 @@
+import { expect } from "std/testing";
+import { RtcPcmFramer } from "std/webrtc/pcm";
+
+test "a pending packet cannot outlive a mute change" {
+    let capture = RtcPcmFramer.make("mic", u64(1), u64(0), 2)?;
+    let samples: u8[] = [];
+    for (let i = 0; i < 3840; i += 1) {
+        samples.push(1);
+    }
+
+    expect(capture.push(u64(1), u64(0), &samples)?).toBe(960);
+    const window = capture.take()?;
+    if window == null {
+        panic("expected one window");
+    }
+
+    const stamp = window.epoch();
+    expect(capture.acceptsEpoch(&stamp)).toBeTrue();
+    capture.setMuted(true)?;
+    expect(capture.acceptsEpoch(&stamp)).toBeFalse();
+    expect(capture.close()).toBeTrue();
+}

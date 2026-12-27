@@ -1,0 +1,14 @@
+import { guid } from "std/interop/foreign";
+import { iidAsyncInfo } from "std/interop/winrt";
+import { expect } from "std/testing";
+
+test "IAsyncInfo has the expected GUID layout" {
+    const id = guid(0x36, 0, 0, 0xc000000000000046);
+    expect(id.equal(iidAsyncInfo())).toBeTrue();
+
+    const bytes = id.toBytes();
+    expect(bytes.length).toBe(16);
+    expect(bytes[0]).toBe(u8(0x36));
+    expect(bytes[8]).toBe(u8(0xc0));
+    expect(bytes[15]).toBe(u8(0x46));
+}

@@ -1,0 +1,12 @@
+
+import { expect } from "std/testing";
+
+test "run a kernel on Metal and read the changed storage buffer" {
+    const bundle = makeKernel()?;
+    const output = match addThree(&bundle) {
+        Ok(value) => value,
+        Err(error) => panic(error.message)
+    };
+    const expected: u8[] = [4, 5, 6, 7];
+    expect(output).toEqual(expected);
+}

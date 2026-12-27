@@ -1,0 +1,19 @@
+import {
+    LlamaGenerateOptions,
+    llamaCancellation,
+    validateGenerateOptions
+} from "std/ml/llama";
+import { expect } from "std/testing";
+
+test "check a generation budget before loading weights" {
+    const options = new LlamaGenerateOptions { maxTokens: 32 };
+    match validateGenerateOptions(&options) {
+        Ok(valid) => expect(valid).toBe(true),
+        Err(error) => panic(error.message)
+    }
+
+    const stop = llamaCancellation();
+    expect(stop.cancelled()).toBe(false);
+    stop.cancel();
+    expect(stop.cancelled()).toBe(true);
+}

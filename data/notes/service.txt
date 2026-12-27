@@ -1,0 +1,181 @@
+
+[std/service]
+ChildSpec.make | Связывает имя и функции запуска и остановки с политикой перезапуска, бюджетом попыток и задержками. | Combines a name and start and stop callbacks with a restart policy, attempt budget and backoff.
+Supervisor.make | Создаёт локальный диспетчер дочерних сервисов с ограничением их числа. Время передаёт владелец. | Creates a bounded local supervisor whose owner supplies the clock readings.
+Supervisor.size | Считает все добавленные сервисы, включая остановленные и ожидающие перезапуска. | Counts all registered children, including stopped ones and those waiting to restart.
+Supervisor.running | Считает работающие дочерние сервисы с действующими дескрипторами. | Counts running children with live handles.
+Supervisor.pending | Считает дочерние сервисы в состоянии `Backoff`, ожидающие повторного запуска. | Counts children in `Backoff` waiting for another start attempt.
+Supervisor.add | Регистрирует описание дочернего сервиса под уникальным именем без немедленного запуска. | Registers a uniquely named child specification without starting it yet.
+Supervisor.names | Возвращает имена всех зарегистрированных дочерних сервисов. | Lists the names of all registered children.
+Supervisor.status | Читает состояние и счётчики запусков по имени или возвращает `null` для неизвестного сервиса. | Reads a child's state and start counters by name, returning `null` if unknown.
+Supervisor.lookup | Выдаёт дескриптор только работающего сервиса. На время перезапуска возвращает `null`. | Returns a handle only for a running child. During restart backoff it returns `null`.
+Supervisor.nextDeadlineMs | Возвращает ближайший срок перезапуска в миллисекундах для таймера цикла событий. | Returns the earliest restart deadline in milliseconds for the event-loop timer.
+Supervisor.start | Запускает остановленные сервисы и возвращает сводку успешных и неудачных попыток. | Starts stopped children and reports successful and failed attempts.
+Supervisor.tick | Повторяет только запуски, срок которых наступил к переданной миллисекунде. | Retries only children whose restart deadline has arrived by the supplied millisecond reading.
+Supervisor.reportFailure | Останавливает сбойный экземпляр один раз и выбирает ожидание перезапуска или окончательную ошибку по политике. | Stops a failing instance once and applies its policy to schedule a retry or mark failure.
+Supervisor.stop | Останавливает именованный сервис, снимает ожидающий повтор и сбрасывает счётчик перезапусков. | Stops one named child, removes its pending retry and resets its restart counter.
+Supervisor.shutdown | Останавливает работающих потомков и очищает запланированные перезапуски, возвращая сводку. | Stops running children and clears scheduled restarts, returning a report.
+ServiceRegistry.make | Создаёт таблицу соответствия имён дескрипторам с ограничением числа записей. | Creates a bounded table mapping service names to handles.
+ServiceRegistry.size | Считает занятые записи таблицы сервисов. | Counts occupied service registry entries.
+ServiceRegistry.isFull | Проверяет, исчерпана ли ёмкость таблицы для новых имён. | Checks whether the registry has room for any more names.
+ServiceRegistry.register | Привязывает новое имя к дескриптору и отклоняет повторную регистрацию имени. | Associates a new name with a handle and rejects duplicate registrations.
+ServiceRegistry.lookup | Ищет необязательный дескриптор сервиса по имени. Для отсутствующего имени возвращает `null`. | Looks up an optional service handle by name, yielding `null` if absent.
+ServiceRegistry.require | Ищет обязательный сервис и возвращает ошибку `UnknownService` при отсутствии имени. | Looks up a required service, reporting `UnknownService` when the name is absent.
+ServiceRegistry.remove | Удаляет связь имени с дескриптором и сообщает, существовала ли она. | Removes a name-to-handle association and reports whether it existed.
+ServiceRegistry.names | Перечисляет зарегистрированные в таблице имена сервисов. | Lists service names currently present in the registry.
+[std/service/framing]
+decodeServiceFrameLength | Читает длину данных из четырёх байтов в сетевом порядке и проверяет лимит до выделения буфера. | Reads a four-byte network-order payload length and checks the limit before buffer allocation.
+encodeServiceFrame | Добавляет к полезной нагрузке четырёхбайтовую длину после проверки ограничения размера. | Checks the payload bound and prepends a four-byte network-order length.
+[std/service/compatibility]
+checkServiceReplayCompatibility | Проверяет, сможет ли новый контракт proto3 принять записанные ранее вызовы без потери прежних полей. | Checks whether a candidate proto3 contract can replay recorded calls while retaining previous fields.
+checkServiceEvolutionCompatibility | Проверяет изменение контракта, разрешая удаление обычного поля при резервировании и номера, и имени. | Checks schema evolution, permitting retirement of an ordinary field when both number and name are reserved.
+checkServiceReplaySourceSetCompatibility | Сравнивает два набора исходных файлов контракта на совместимость воспроизведения прежних вызовов. | Checks replay compatibility across two sets of contract source files.
+[std/service/deployment]
+makeDeploymentProfile | Проверяет и группирует конечные точки сервисов одного арендатора. | Validates and groups service endpoints belonging to one tenant.
+makeServiceDeployment | Запускает сервисы профиля со своими реестрами и ограничителями входящих вызовов. | Starts the configured services with separate discovery and admission state.
+ServiceDeployment.services | Перечисляет имена сервисов в текущем профиле развёртывания. | Lists service names in the current deployment profile.
+ServiceDeployment.status | Возвращает состояние сервиса и число его точек подключения либо `null` для неизвестного имени. | Returns a service's running state and endpoint count or `null` for an unknown name.
+ServiceDeployment.running | Проверяет, запущен ли сервис в данном развёртывании. | Checks whether a service is running in this deployment.
+ServiceDeployment.resolve | Ищет работающую точку подключения строго для запрошенной версии контракта. | Resolves a running endpoint for the exact contract version requested.
+ServiceDeployment.admit | Проверяет вызов на выбранном сервисе и выдаёт разрешение, которое нужно освободить после работы. | Checks a call against the selected service and grants a lease to release after use.
+ServiceDeployment.start | Запускает отдельный сервис в уже созданном развёртывании. | Starts one service in an existing deployment.
+ServiceDeployment.stop | Закрывает приём новых вызовов одного сервиса, сохраняя маршруты остальных. | Drains one service while leaving the other services' routes intact.
+ServiceDeployment.shutdown | Останавливает все работающие сервисы профиля и возвращает их число. | Stops all running services in the profile and returns their count.
+ServiceDeployment.tenant | Возвращает идентификатор арендатора, закреплённого за развёртыванием. | Returns the tenant ID bound to this deployment.
+ServiceDeployment.reload | Подготавливает изменения профиля до замены, сохраняя неизменённые сервисы и старое состояние при ошибке. | Stages profile changes before swapping, retaining unchanged services and the old state on failure.
+[std/service/discovery]
+makeServiceDiscovery | Создаёт ограниченный реестр экземпляров сервиса из доверенной конфигурации. | Creates a bounded registry of service instances for trusted configuration.
+ServiceDiscovery.publish | При нулевой ожидаемой ревизии создаёт экземпляр. Для обновления требует точного совпадения ревизии и выдаёт новую. | Creates an instance for expected revision zero. Updates require an exact revision match and return a new revision.
+ServiceDiscovery.resolve | Убирает истёкшие записи и по кругу выбирает экземпляр нужного арендатора, сервиса и версии. | Prunes expired entries and rotates among instances matching tenant, service and version.
+ServiceDiscovery.remove | Удаляет регистрацию только при совпадении ожидаемой ревизии. | Removes a registration only when its expected revision matches.
+ServiceDiscovery.size | Считает сохранённые регистрации без продвижения времени реестра. | Counts stored registrations without advancing the registry clock.
+ServiceDiscovery.snapshot | Снимает копию каталога с ревизиями для последующего восстановления. | Snapshots the catalog and its revisions for later restoration.
+restoreServiceDiscovery | Проверяет снимок и восстанавливает реестр с заданной вместимостью и последовательностью ревизий. | Validates a snapshot and restores a bounded registry with its revision sequence.
+[std/service/discovery/store]
+saveServiceDiscovery | Атомарно заменяет файл JSON со снимком каталога и возвращает число записей. | Atomically replaces the JSON catalog snapshot and returns its entry count.
+loadServiceDiscovery | Читает доверенный файл каталога и проверяет записи перед восстановлением реестра. | Reads a trusted catalog file and validates entries before restoring the registry.
+[std/service/discovery/health]
+validateHealthPolicy | Проверяет период, тайм-аут, пороги последовательных результатов и предел задержки проверок. | Checks interval, timeout, consecutive result thresholds and the probe backoff ceiling.
+healthMonitor | Создаёт монитор до 1024 экземпляров. Сетевую проверку выполняет приложение. | Creates a monitor for up to 1024 instances. The application runs each network probe.
+healthKey | Формирует ключ мониторинга из арендатора, сервиса, версии и экземпляра. | Derives a monitoring key from tenant, service, version and instance.
+HealthMonitor.track | Добавляет конечную точку или сбрасывает состояние при новой ревизии и планирует немедленную проверку. | Tracks a new endpoint or resets a newer revision for an immediate probe.
+HealthMonitor.nextDeadline | Возвращает ближайшую метку плановой проверки в миллисекундах или `null` при отсутствии работы. | Reads the earliest scheduled probe time in milliseconds or `null` when none is due.
+HealthMonitor.begin | Выдаёт задания наступивших проверок с уникальными номерами, не допуская двух проверок одного экземпляра одновременно. | Issues tickets for due probes, keeping at most one outstanding per endpoint.
+HealthMonitor.complete | Применяет результат к соответствующей проверке, обновляет доступность и задержку следующей попытки. | Applies a matching probe result and updates availability and the next retry delay.
+HealthMonitor.available | Проверяет, что экземпляр успешно прошёл проверки и его регистрация ещё действует. | Checks that an endpoint passed health checks and its registration is still valid.
+HealthMonitor.record | Читает состояние, счётчики и ожидающую проверку одного отслеживаемого экземпляра. | Reads the state, counters and in-flight probe of one tracked instance.
+HealthMonitor.untrack | Удаляет экземпляр из наблюдения и сообщает, присутствовала ли запись. | Removes an instance from monitoring and reports whether it was tracked.
+HealthMonitor.close | Прекращает наблюдение и возвращает число освобождённых записей. | Stops monitoring and returns the number of released records.
+
+[std/service/runtime]
+makeServiceRuntime | Проверяет маршруты, права вызывающей стороны и бюджеты параллелизма, длительности и частоты вызовов. | Validates routes, caller policies and the concurrency, duration and request-rate budgets.
+ServiceRuntime.admit | Проверяет маршрут и лимиты для удостоверенного транспортом клиента, выдавая разрешение на один вызов. | Checks the route and limits for a transport-authenticated peer and grants a one-call lease.
+ServiceRuntime.admitUnix | Сверяет UID клиента и путь сокета Unix с маршрутом до выдачи разрешения. | Matches the peer UID and Unix socket path against the route before granting a lease.
+ServiceRuntime.admitPipe | Сверяет проверенный SID клиента и имя канала Windows с правилами маршрута. | Matches the verified peer SID and Windows pipe name against the route policy.
+ServiceRuntime.admitMutualTls | Проверяет отпечаток удостоверенного клиента и адрес mTLS для допуска к методу. | Checks the authenticated peer fingerprint and mTLS endpoint for method admission.
+ServiceRuntime.drain | Прекращает приём новых вызовов, позволяя завершить уже выданные разрешения. | Stops new admissions while letting outstanding leases finish.
+ServiceRuntime.active | Суммирует активные разрешения всех маршрутов для контроля завершения работы. | Totals active leases across all routes for drain monitoring.
+ServiceLease.target | Возвращает выбранную транспортную точку подключения для допущенного вызова. | Reads the selected transport target for this admitted call.
+ServiceLease.deadline | Даёт абсолютный срок в миллисекундах с учётом ограничения длительности маршрута. | Reads the absolute millisecond deadline capped by the route duration limit.
+ServiceLease.release | Возвращает место в бюджете параллелизма один раз, даже если разрешение скопировано. | Returns one concurrency slot exactly once, including across copies of the lease.
+[std/service/durable]
+openDurableJournal | Открывает локальный журнал входящих и исходящих запросов с выделенным соединением SQLite и лимитом вместимости. | Opens a bounded local inbox and outbox journal over a dedicated SQLite connection.
+DurableJournal.close | Закрывает соединение журнала с SQLite и сообщает об ошибке освобождения. | Closes the journal's SQLite connection and propagates release failures.
+DurableJournal.status | Читает квитанцию вызова по очереди и идентификатору на заданный момент времени. | Reads a call receipt by mailbox and ID at the supplied time.
+DurableJournal.statusRequest | Проверяет соответствие исходному запросу перед возвратом квитанции для защиты от переиспользования ключа. | Checks the original request identity before returning a receipt to guard against key reuse.
+DurableJournal.submit | Сохраняет запрос в выбранной очереди с проверкой повторной подачи по идентификатору. | Submits a request to the selected mailbox with duplicate identity checks.
+DurableJournal.record | Читает запись прикладных данных в пространстве указанного арендатора. | Reads a business data record within the selected tenant's namespace.
+DurableJournal.finish | Фиксирует приём или отказ, ответ и изменения записей в одной транзакции. | Commits acceptance or rejection, the reply and record edits in one transaction.
+DurableJournal.finishAndEnqueue | Одновременно завершает входящий запрос и создаёт событие в исходящей очереди. | Completes an inbox request and schedules an outbox event atomically.
+DurableJournal.finishRequest | Перед завершением сверяет полную исходную заявку, затем фиксирует ответ, изменения и необязательное событие. | Verifies the full original request before committing the reply, edits and optional event.
+DurableJournal.nextPending | Находит очередную незавершённую заявку в выбранной очереди или возвращает `null`. | Finds the next pending request in a mailbox or returns `null`.
+DurableJournal.prune | Удаляет только завершённые записи с истёкшим сроком хранения и возвращает число удалённых строк. | Deletes completed records past their retention time and returns the affected row count.
+DurableJournal.limitPages | Ограничивает число страниц основного файла SQLite. Размер файла WAL регулируется отдельно. | Caps the primary SQLite file in pages. The WAL has separate growth behavior.
+DurableJournal.submitInbox | Записывает полученную команду во входящую очередь для последующей обработки. | Persists a received command in the inbox for later processing.
+DurableJournal.submitOutbox | Записывает событие в исходящую очередь до фактической доставки. | Persists an outbound event before attempting delivery.
+DurableJournal.nextInbox | Получает следующую ожидающую обработки входящую команду. | Reads the next inbox command awaiting processing.
+DurableJournal.nextOutbox | Получает следующее исходящее событие, для которого ещё требуется доставка. | Fetches the next outbox event awaiting delivery.
+DurableJournal.depth | Считает незавершённые записи указанной очереди без счёта сохранённых ответов. | Counts pending mailbox entries, excluding retained completed replies.
+DurableJournal.acknowledgeOutbox | Отмечает исходящее событие доставленным после подтверждения получателя. | Marks an outbox event delivered after receiving the recipient's acknowledgment.
+DurableJournal.finishBusiness | Выполняет действия приложения в транзакции вместе с сохранением ответа и необязательного исходящего события. | Runs business operations in the same transaction as the saved reply and optional outbox event.
+DurableUnitOfWork.execute | Выполняет параметризованное изменение в открытой транзакции журнала и возвращает число затронутых строк. | Executes a parameterized change inside the journal transaction and returns the affected row count.
+DurableUnitOfWork.executeCompiled | Выполняет заранее собранный запрос вместе с его параметрами в той же транзакции. | Runs a compiled query and its parameters in the same transaction.
+DurableUnitOfWork.query | Читает типизированные значения SQL внутри транзакции с заданным пределом строк. | Reads SQL values within the transaction under an explicit row limit.
+DurableReceipt.replyBytes | Копирует сохранённые байты ответа для повторной выдачи результата. | Copies stored reply bytes for returning a prior result.
+[std/service/replicated]
+openReplicatedJournal | Открывает журнал PostgreSQL с двумя заданными резервными узлами для подтверждения репликации. | Opens a PostgreSQL journal with two configured standbys for replication acknowledgments.
+ReplicatedJournal.close | Закрывает соединение реплицируемого журнала с PostgreSQL. | Closes the replicated journal's PostgreSQL connection.
+ReplicatedJournal.submit | Регистрирует запрос в реплицируемой очереди и возвращает состояние подтверждения записи. | Submits work to a replicated mailbox and reports acknowledgment state.
+ReplicatedJournal.status | Проверяет состояние вызова и наличие подтверждения репликации по идентификатору. | Checks call and replication acknowledgment status by ID.
+ReplicatedJournal.record | Читает прикладную запись арендатора из реплицируемого журнала. | Reads a tenant data record from the replicated journal.
+ReplicatedJournal.finish | Фиксирует исход, ответ и изменения записей с проверкой подтверждения резервным узлом. | Commits outcome, reply and edits and checks standby acknowledgment.
+ReplicatedJournal.finishAndEnqueue | Сохраняет результат входящего вызова и исходящее событие в одной реплицируемой транзакции. | Stores the inbox result and outbox event in one replicated transaction.
+ReplicatedJournal.nextPending | Выбирает незавершённую работу из очереди с учётом подтверждения репликации. | Selects pending work subject to replication acknowledgment.
+ReplicatedJournal.prune | Удаляет устаревшие записи и различает подтверждённую очистку и ожидание резервного узла. | Prunes expired entries and distinguishes confirmed cleanup from awaiting a standby.
+[std/service/internal/errors]
+rpcError | Строит типизированную ошибку вызова по категории и сообщению без данных предметной области. | Creates a typed call error from a category and message without domain data.
+rpcDomainError | Добавляет типизированную причину приложения к общей категории ошибки RPC. | Attaches a typed domain cause to a general RPC error category.
+rpcErrorFromStatus | Преобразует удалённый статус и сообщение в общую модель ошибки сервиса. | Maps a remote status and message to the shared service error model.
+RpcError.isRetryable | Читает признак возможности повтора. Решение о повторе зависит также от идемпотентности операции. | Reads the retry hint. The caller must also consider operation idempotency.
+RpcError.hasDomain | Проверяет, приложена ли к ошибке типизированная причина приложения. | Checks whether the error includes a typed domain cause.
+[std/service/internal/contracts]
+validateGrpcServiceContract | Сверяет описание сервиса с разобранной схемой Protobuf, включая методы и достижимые типы сообщений. | Checks a service descriptor against parsed Protobuf schema, including methods and reachable message types.
+makeCheckedUnaryRequest | Строит запрос для проверенного одиночного метода по его индексу. | Builds a request for a validated unary method selected by index.
+decodeCheckedH2UnaryRequest | Сверяет входной HTTP/2-запрос с методом контракта и ожидаемой схемой соединения. | Checks an inbound HTTP/2 request against a contract method and expected transport scheme.
+ValidatedGrpcService.method | Возвращает описание метода по индексу с проверкой диапазона. | Returns a method descriptor after checking the index bounds.
+ValidatedGrpcService.fullName | Возвращает полное имя сервиса с именем пакета для построения пути RPC. | Reads the package-qualified service name used for RPC paths.
+ValidatedGrpcService.methodCount | Считает проверенные методы контракта сервиса. | Counts validated methods in the service contract.
+[std/service/internal/declarations]
+loadLocalContract | Читает локальный исходный контракт в заданном бюджете байтов и сверяет его контрольную сумму. | Reads a bounded local contract source and verifies its expected digest.
+loadGitContract | Проверяет уже полученный файл контракта, привязанный к коммиту и контрольной сумме. Сетевой запрос не выполняется. | Checks an already materialized contract file pinned to a commit and digest without network access.
+ServiceContractSource.origin | Определяет происхождение исходного контракта для проверки способа загрузки. | Reports the origin of a loaded contract source.
+ServiceContractSource.commit | Возвращает закреплённый коммит Git или `null` для локального источника. | Returns the pinned Git commit or `null` for a local source.
+ServiceContractSource.digest | Читает проверенную контрольную сумму содержимого контракта. | Reads the verified digest of the contract contents.
+ServiceContractSource.text | Возвращает текст загруженного контракта для разбора схемы. | Provides the loaded contract text for schema parsing.
+declareService | Проверяет точную пару пакета и сервиса и связывает её с ревизией контракта приложения. | Checks an exact package and service pair and binds it to an application contract revision.
+checkDeclaredContractsReplay | Сравнивает объявления для воспроизведения старых вызовов на новой версии. | Compares declarations for replaying previous calls against a new version.
+negotiateServiceVersion | Выбирает наибольшую общую поддерживаемую ревизию клиента и сервера без отката к устаревшей. | Selects the highest shared supported client and server revision without falling back to deprecated ones.
+makeUnaryStub | Находит одиночный метод по имени и подготавливает вызов на проверенном контракте. | Looks up a unary method by name and prepares a stub for its validated contract.
+UnaryStub.path | Возвращает путь выбранного метода для запроса gRPC. | Reads the selected method's gRPC request path.
+UnaryStub.build | Формирует проверенный запрос из байтов сообщения для закреплённого метода. | Builds a checked request from payload bytes for the bound method.
+UnaryStub.decodeRequest | Проверяет адресацию и транспорт входного запроса и возвращает байты сообщения. | Validates inbound request routing and transport and extracts the payload bytes.
+checkDeclarationParity | Сверяет объявление сервиса с проверенным контрактом для обнаружения расхождений до запуска. | Compares a service declaration with its validated contract to detect drift before startup.
+[std/service/internal/perf]
+summarizeServicePerf | Вычисляет процентили методом ближайшего ранга и суммирует счётчики по выборке измерений. | Computes nearest-rank percentiles and counter totals across performance samples.
+
+[std/service/grpc/durable]
+bindDurableGrpcMethod | Привязывает проверенный одиночный метод и версию контракта к журналу повторяемых вызовов. | Binds a checked unary method and contract version for journal-backed calls.
+DurableGrpcBinding.enqueue | Проверяет входной запрос и регистрирует вызов по переданным сервером данным клиента и срокам. | Validates an incoming request and queues the call under server-supplied caller identity and deadlines.
+DurableGrpcBinding.recover | Восстанавливает вызов только для совпадающей записи журнала без создания новой работы. | Recovers a matching journal entry without submitting new work.
+DurableGrpcCall.request | Копирует исходную заявку вместе с идентификатором и сроками для обработки. | Copies the original request, including its identity and deadlines, for processing.
+DurableGrpcCall.status | Сверяет заявку с текущей записью и возвращает квитанцию вызова. | Checks the request against the current entry and returns its receipt.
+DurableGrpcCall.finish | Завершает исходный вызов с ответом, изменениями записей и необязательным исходящим событием. | Completes the original call with a reply, record edits and an optional outbox event.
+DurableGrpcCall.response | Собирает ответ HTTP/2 из сохранённых байтов только для успешно завершённого вызова. | Builds an HTTP/2 response from the saved bytes of a successful call.
+[std/service/grpc/transport]
+currentGrpcTraceParent | Читает родительский контекст трассировки текущего вызова или `null` при его отсутствии. | Reads the current call's parent trace context, yielding `null` when absent.
+bindGrpcMtlsUnary | Связывает проверенный одиночный метод с маршрутом mTLS и лимитом нагрузки в байтах. | Binds a checked unary method to an mTLS route with a payload byte cap.
+bindTypedGrpcMtlsUnary | Создаёт типизированный диспетчер вызова из описания сервиса, кодеков и реализации метода. | Builds a typed dispatcher from the service descriptor, message codecs and method implementation.
+dispatchGrpcMtlsUnary | Проверяет допуск по удостоверению транспорта, вызывает обработчик байтов и отправляет результат. | Checks admission against transport identity, runs the byte handler and sends the result.
+dispatchGrpcMtlsUnaryWithMetadata | Передаёт обработчику входные метаданные и сохраняет начальные и заключительные поля ответа. | Gives the handler incoming metadata and carries its initial and trailing response fields.
+dispatchGrpcMtlsUnaryIntercepted | Включает переданный перехватчик в обработку одиночного вызова с метаданными. | Applies a supplied interceptor to a metadata-aware unary call.
+dispatchGrpcMtlsUnaryTraced | Передаёт родительскую трассировку в контекст обработчика одиночного вызова. | Propagates parent trace information into the unary handler's context.
+bindGrpcMtlsServerStream | Связывает маршрут mTLS с методом, который принимает один запрос и выдаёт поток сообщений. | Binds an mTLS route to a server-streaming method with one request.
+dispatchGrpcMtlsServerStream | После допуска передаёт запрос производителю ответов и завершает поток итоговым статусом. | Admits a request, supplies it to the response producer and finalizes the stream with a status.
+GrpcMtlsServerStreamWriter.send | Отправляет сообщение и позволяет дождаться готовности транспорта к продолжению записи. | Sends one message and lets the producer await transport flow control.
+bindGrpcMtlsClientStream | Связывает маршрут mTLS с методом, который принимает поток запросов и выдаёт один ответ. | Binds an mTLS route to a client-streaming method with one reply.
+dispatchGrpcMtlsClientStream | Вызывает получателя потока запросов и перед успешным ответом проверяет завершение чтения. | Runs the request consumer and checks input completion before sending a successful reply.
+GrpcMtlsClientStreamReader.next | Читает очередное сообщение. `null` подтверждает штатное завершение клиентской записи. | Reads a message. `null` confirms a validated client half-close.
+bindGrpcMtlsBidi | Связывает маршрут mTLS с двунаправленным методом и бюджетом потока. | Binds an mTLS route to a bidirectional method with a stream budget.
+dispatchGrpcMtlsBidi | Передаёт обработчику независимые чтение и запись и контролирует завершение двунаправленного вызова. | Gives the handler independent read and write paths and manages bidirectional call completion.
+[std/service/transport/pipe]
+listenPrivateServicePipe | Создаёт локальный защищённый именованный канал Windows для одного метода с портом завершения операций. | Creates a private local Windows named pipe bound to a method and completion port.
+ServicePipeListener.name | Возвращает имя канала для передачи локальному клиенту. | Returns the listener's pipe name to pass to a local client.
+ServicePipeListener.serveUnary | Принимает один локальный вызов через канал с проверкой допуска и тайм-аутом. | Serves one local pipe call with admission checks and a timeout.
+callServicePipe | Проверяет удостоверение сервера канала и выполняет один обмен с лимитом кадра и времени. | Checks pipe server identity and exchanges one bounded request and reply with a timeout.
+[std/service/transport/unix]
+listenServiceUnix | Открывает сокет Unix по пути приложения. Владелец пути отвечает за каталог и удаление имени после закрытия. | Listens on an application-supplied Unix path. Its owner manages directory access and removes the pathname after closing.
+listenPrivateServiceUnix | Создаёт слушающий сокет в отдельном каталоге, которым управляет SDK. | Creates a listening Unix socket in a private SDK-managed directory.
+ServiceUnixListener.path | Возвращает фактический путь сокета для подключения клиента. | Returns the actual socket path for client connections.
+ServiceUnixListener.close | Закрывает сокет и очищает путь и каталог, созданные приватным слушателем. | Closes the socket and cleans up the path and directory owned by a private listener.
+ServiceUnixListener.serveUnary | Принимает один запрос, проверяет клиента и метод через среду сервиса и возвращает ответ. | Accepts one request, checks peer and method admission through the service runtime and sends the reply.
+callServiceUnix | Сверяет UID сервера и выполняет один ограниченный по размеру и времени обмен через сокет Unix. | Checks the server UID and performs one size- and time-bounded Unix socket exchange.

@@ -1,0 +1,22 @@
+import { WebPAnimationTimeline, WebPLoopMode, webpPlayback } from "std/media/webp/timeline";
+import { expect } from "std/testing";
+
+test "frame boundaries and reverse playback" {
+    const frames = new WebPAnimationTimeline {
+        width: 32,
+        height: 32,
+        frameCount: 3,
+        durationMillis: 300,
+        loopCount: 0,
+        timestamps: [80, 200, 300]
+    };
+    let player = webpPlayback(WebPLoopMode.Loop);
+    const atBoundary = player.advance(&frames, 80)?;
+    expect(atBoundary.frameIndex).toBe(1);
+
+    const reverse = player.advanceRated(&frames, 90, -1000)?;
+    expect(reverse.elapsedMillis).toBe(290);
+    expect(reverse.frameIndex).toBe(2);
+    player.cancel()?;
+    expect(player.sample(&frames)).toBeErr();
+}

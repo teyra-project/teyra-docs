@@ -1,0 +1,80 @@
+
+[std/net/amqp]
+defaultAmqpLimits | Возвращает ограничения кадров, тел и таблиц полей AMQP 0-9-1. | Get default AMQP 0-9-1 frame, body and field table bounds.
+validateAmqpLimits | Проверяет согласованность ограничений перед приёмом или кодированием кадров. | Check that the selected bounds are valid before encoding or receiving frames.
+encodeAmqpMethod | Кодирует метод AMQP вместе с идентификаторами класса и метода в данные кадра. | Encode an AMQP method with its class and method identifiers as frame payload.
+decodeAmqpMethod | Разбирает данные кадра метода с проверкой типов и границ полей. | Parse a method payload, checking its field types and bounds.
+encodeAmqpFrame | Упаковывает тип, канал и данные в законченный кадр AMQP. | Pack type, channel and payload into a complete AMQP frame.
+encodeAmqpContent | Формирует заголовок содержимого и разделяет тело сообщения по размеру кадра. | Build a content header and split a message body at the frame size limit.
+decodeAmqpFrame | Разбирает первый кадр из буфера, отличая неполный ввод от повреждения. | Decode the first frame in a buffer, distinguishing incomplete input from malformed data.
+amqpConnect | Согласует параметры соединения и открывает канал AMQP. Транспорт остаётся у вызывающего кода. | Negotiate the AMQP connection and open a channel. The caller retains the transport.
+AmqpClient.declareQueue | Объявляет очередь с параметрами хранения и доступа и ждёт `queue.declare-ok`. | Declare a queue with durability and access options and wait for `queue.declare-ok`.
+AmqpClient.publish | Посылает сообщение в обменник по ключу маршрутизации. Подтверждение публикации не запрашивается. | Send a message to an exchange with a routing key. Publisher confirms are not requested.
+AmqpClient.consume | Регистрирует потребителя очереди и ждёт подтверждение с его тегом. | Register a queue consumer and wait for confirmation with its consumer tag.
+AmqpClient.ack | Подтверждает доставку по тегу. `multiple` включает предыдущие неподтверждённые доставки канала. | Acknowledge a delivery tag. `multiple` includes earlier unacknowledged deliveries on the channel.
+AmqpClient.pollDelivery | Читает полную доставку потребителю, пропуская служебные кадры heartbeat. | Read a complete consumer delivery while skipping heartbeat frames.
+AmqpClient.serviceHeartbeat | Отправляет heartbeat при наступлении согласованного срока и сообщает, была ли отправка. | Send a heartbeat when the negotiated interval elapses and report whether one was sent.
+AmqpClient.heartbeatWaitMillis | Вычисляет задержку до следующего heartbeat для таймера цикла опроса. | Compute milliseconds until the next heartbeat for a polling loop timer.
+AmqpClient.close | Посылает `connection.close` и ждёт `close-ok`. Сам транспорт остаётся открытым. | Send `connection.close` and wait for `close-ok`, leaving the transport open.
+AmqpClient.closeTransport | Закрывает нижележащий транспорт после завершения сеанса или при ошибке. | Close the underlying transport after shutdown or on failure.
+AmqpClient.state | Возвращает текущую фазу протокола AMQP. | Inspect the current AMQP protocol phase.
+AmqpClient.negotiatedChannelMax | Возвращает согласованный с брокером предел каналов соединения. | Read the connection channel limit negotiated with the broker.
+AmqpClient.negotiatedFrameMax | Возвращает согласованный предел размера кадра в байтах. | Read the negotiated maximum frame size in bytes.
+AmqpClient.heartbeatSeconds | Возвращает согласованный интервал heartbeat в секундах. | Get the negotiated heartbeat interval in seconds.
+AmqpClient.channelNumber | Сообщает номер канала клиента для сопоставления кадров. | Get the client channel number for matching frames.
+connectAmqpTcp | Устанавливает TCP-соединение с брокером до согласования сеанса AMQP. | Establish the TCP connection to a broker before the AMQP handshake.
+[std/net/mqtt]
+validateMqttLimits | Проверяет пределы размеров пакетов и очереди ожидающих сообщений MQTT. | Validate MQTT packet size and pending message queue bounds.
+defaultMqttLimits | Задаёт начальные ограничения на пакеты и накопленные сообщения MQTT. | Get the initial limits for MQTT packets and queued messages.
+defaultMqttClientOptions | Формирует настройки сеанса MQTT 3.1.1 для заданного идентификатора клиента. | Build MQTT 3.1.1 session options for the given client ID.
+encodeMqttPacket | Сериализует один пакет MQTT с проверкой допустимого размера и полей. | Encode one MQTT packet after validating its fields and size.
+decodeMqttPacket | Читает один пакет из начала буфера. `NeedMore` позволяет дождаться остатка без потери данных. | Read one packet from the buffer prefix. On `NeedMore` retain the input for the next chunk.
+mqttConnect | Выполняет обмен CONNECT и CONNACK через переданный транспорт. | Exchange CONNECT and CONNACK over the supplied transport.
+MqttClient.publish | Для QoS 0 возвращает 0 после отправки. Для QoS 1 ждёт PUBACK и возвращает номер пакета. | Return zero after a QoS 0 send. For QoS 1 wait for PUBACK and return the packet ID.
+MqttClient.subscribe | Регистрирует фильтры тем и получает решения брокера в SUBACK. | Subscribe to topic filters and read the broker's SUBACK decisions.
+MqttClient.ack | Отправляет PUBACK по идентификатору принятой публикации QoS 1. | Send PUBACK for the packet ID of an incoming QoS 1 publication.
+MqttClient.serviceKeepalive | Посылает PINGREQ, когда подошёл срок и нет ожидающего ответа. | Send a due PINGREQ when no ping reply is already pending.
+MqttClient.poll | Получает событие из очереди или транспорта, ограничивая ожидание миллисекундами. | Obtain an event from the queue or transport with a millisecond wait bound.
+MqttClient.disconnect | Отправляет DISCONNECT и переводит сеанс в отключённое состояние. Транспорт закройте отдельно. | Send DISCONNECT and mark the session disconnected. Close the transport separately.
+MqttClient.close | Однократно закрывает транспорт и переводит клиент в состояние `Closed`. | Close the transport once and mark the client `Closed`.
+MqttClient.state | Показывает фазу MQTT-сеанса перед следующей операцией. | Inspect the MQTT session phase before the next operation.
+MqttClient.queuedCount | Считает поступившие публикации, ожидающие обработки клиентом. | Count incoming publications queued for the client.
+MqttClient.queuedBytes | Показывает объём очереди принятых сообщений в байтах. | Read the number of bytes in the incoming message queue.
+MqttClient.keepAliveDue | Проверяет по переданному времени, подошёл ли срок отправки PINGREQ. | Check whether a PINGREQ is due at the supplied time.
+MqttClient.keepaliveWaitMillis | Рассчитывает ожидание до обслуживания keepalive в миллисекундах. | Compute the millisecond wait until keepalive service is needed.
+connectMqttTcp | Открывает TCP-транспорт для последующего обмена MQTT с брокером. | Open a TCP transport for an MQTT session with a broker.
+connectMqttTlsTransport | Открывает защищённый транспорт с настройками TLS и таймаутом подключения. | Open a secure transport with TLS settings and a connection timeout.
+[std/net/mqtt std/net/amqp]
+*.connect | Проверяет готовность {owner} к начальному обмену с брокером. | Establish readiness of {owner} for the initial broker exchange.
+*.send | Передаёт закодированные байты протокола через {owner}. | Send encoded protocol bytes through {owner}.
+*.receive | Принимает ограниченную порцию байтов через {owner} с таймаутом в миллисекундах. | Read a bounded chunk through {owner} with a millisecond timeout.
+*.close | Освобождает соединение {owner} без дополнительного обмена пакетами протокола. | Release the {owner} connection without further protocol packets.
+*.closed | Показывает, закрыт ли транспорт {owner}. | Check whether the {owner} transport is closed.
+
+[std/net/centrifugo]
+connectCentrifugo | Открывает WebSocket и выполняет начальный обмен JSON с Centrifugo без токена подключения. | Establish a WebSocket and perform the initial Centrifugo JSON exchange without a connection token.
+connectCentrifugoWithToken | Подключается к Centrifugo и передаёт токен соединения в команде connect. | Connect to Centrifugo using a token in the connect command.
+CentrifugoClient.connectInfo | Читает сохранённые сведения о подключении без запроса к серверу. | Read the stored connection information without a server round trip.
+CentrifugoClient.refreshConnection | Обновляет токен соединения и возвращает новые параметры его действия. | Refresh the connection token and read the updated expiry information.
+CentrifugoClient.subscribe | Создаёт единственную подписку на канал. Для нескольких используйте `subscribeChannel`. | Subscribe in single-channel mode. Use `subscribeChannel` for multiple subscriptions.
+CentrifugoClient.subscribeChannel | Добавляет канал к набору подписок текущего соединения. | Add a channel to the connection's subscription set.
+CentrifugoClient.subscribeChannelWithToken | Подписывает на конкретный канал с его токеном и возвращает данные подписки. | Add a channel using its subscription token and return subscription metadata.
+CentrifugoClient.subscribeWithToken | Открывает единственную подписку с отдельным токеном канала. | Open a single subscription with a channel-specific token.
+CentrifugoClient.refreshSubscription | Продлевает единственную подписку с помощью нового токена. | Renew the single subscription with a refreshed token.
+CentrifugoClient.subscriptionInfo | Возвращает сведения об одиночной подписке из состояния клиента. | Read the cached single-subscription information.
+CentrifugoClient.refreshChannelSubscription | Продлевает подписку выбранного канала, сохраняя остальные подписки. | Renew one channel subscription while preserving the others.
+CentrifugoClient.subscriptionInfoFor | Ищет действующую подписку по имени канала и возвращает её параметры. | Look up the active subscription metadata by channel name.
+CentrifugoClient.subscriptionInfos | Возвращает снимок списка каналов и состояния подписок. | Take a snapshot of subscribed channels and their metadata.
+CentrifugoClient.subscribeFromPosition | Запрашивает восстановление пропущенных публикаций по эпохе и смещению канала. | Request recovery of missed publications using a channel epoch and offset.
+CentrifugoClient.subscribeWithTokenFromPosition | Запрашивает восстановление с заданной позиции и токеном канала. | Request recovery at a saved position using a channel token.
+CentrifugoClient.unsubscribe | Снимает одиночную подписку на указанный канал. | Remove a subscription in single-channel mode.
+CentrifugoClient.unsubscribeChannel | Исключает один канал из набора подписок. | Remove one channel from the subscription set.
+CentrifugoClient.publish | Отправляет JSON в канал от имени подключённого клиента и проверяет ответ. | Publish JSON to a channel as the connected client and check the reply.
+CentrifugoClient.historyChannel | Читает ограниченную историю канала с выбором позиции и направления. | Read a bounded channel history from a position in the chosen direction.
+CentrifugoClient.nextPush | Получает следующее серверное уведомление из очереди или соединения. | Take the next server push from the queue or connection.
+CentrifugoClient.close | Завершает сеанс Centrifugo и закрывает его WebSocket. | End the Centrifugo session and close its WebSocket.
+reconnectCentrifugoWithRecovery | Создаёт новое подключение и пытается восстановить подписку с последней обработанной позиции. | Reconnect and attempt to recover a subscription from the last processed position.
+[std/net/centrifugo/http_api]
+defaultCentrifugoPublishLimits | Задаёт начальные ограничения для публикации через HTTP API Centrifugo. | Get default bounds for publishing through the Centrifugo HTTP API.
+newCentrifugoHttpApiClient | Проверяет адрес, ключ API и лимиты серверного клиента публикации. | Validate endpoint, API key and limits for a server-side publishing client.
+publishCentrifugoWith publishCentrifugo | Посылает JSON через переданный HTTP-транспорт и проверяет подтверждение Centrifugo. | Send JSON through the supplied HTTP transport and validate the Centrifugo acknowledgement.

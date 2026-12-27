@@ -1,0 +1,22 @@
+import { ImageTransformError, RgbaImage, make } from "std/media/image_transform";
+import { decodePng, encodeStoredRgbaPng } from "std/media/png";
+import { expect } from "std/testing";
+
+fn pixels(result: Result<RgbaImage, ImageTransformError>): RgbaImage => match result {
+    Ok(image) => image,
+    Err(error) => panic(error.message),
+};
+
+test "fit a two-pixel strip on a transparent square" {
+    const redBlue: u8[] = [255, 0, 0, 255, 0, 0, 255, 255];
+    const strip = pixels(make(2, 1, &redBlue));
+    const square = pixels(strip.resizeContain(4, 4));
+
+    const png = encodeStoredRgbaPng(4, 4, &square.rgba, 1024)?;
+    const decoded = decodePng(&png, 1024, 16, 64)?;
+    expect(decoded.rgba.length).toBe(64);
+    expect(decoded.rgba[3]).toBe(u8(0));
+    expect(decoded.rgba[19]).toBe(u8(255));
+    expect(decoded.rgba[63]).toBe(u8(0));
+    expect(decodePng(&png, 1024, 16, 63)).toBeErr();
+}

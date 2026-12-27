@@ -1,0 +1,26 @@
+import { expect } from "std/testing";
+import {
+    MobileIdiom,
+    MobileNavigationMetrics,
+    MobileSplitMode,
+    contentHeight,
+    preservesSelection,
+    splitMode
+} from "std/mobile_navigation_layout";
+
+test "a tablet chooses columns using the safe width" {
+    let viewport = new MobileNavigationMetrics {
+        width: 720.0,
+        height: 800.0,
+        leftInset: 12.0,
+        rightInset: 12.0,
+        topInset: 24.0,
+        bottomInset: 16.0
+    };
+    expect(splitMode(MobileIdiom.Pad, &viewport)).toBe(MobileSplitMode.Single);
+    viewport.width = 724.0;
+    expect(splitMode(MobileIdiom.Pad, &viewport)).toBe(MobileSplitMode.TwoColumn);
+    expect(contentHeight(&viewport, MobileIdiom.Pad)?).toBe(712.0);
+    const tabs = ["inbox", "saved"];
+    expect(preservesSelection(&tabs, &tabs, "saved")).toBeTrue();
+}

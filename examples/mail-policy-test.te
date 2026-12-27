@@ -1,0 +1,13 @@
+import { evaluatePolicy, parseAuthenticationResults } from "std/mail/policy";
+import { expect } from "std/testing";
+
+test "a temporary error can defer delivery" {
+    const trusted = "mx.example.org; spf=pass; dmarc=temperror header.from=example.net";
+    const results = match parseAuthenticationResults(&trusted) {
+        Ok(value) => value,
+        Err(error) => panic(error.rule),
+    };
+    const policy = evaluatePolicy(&results, "example.net", "example.net");
+    expect(policy.deferred()).toBeTrue();
+    expect(policy.accepted()).toBeFalse();
+}

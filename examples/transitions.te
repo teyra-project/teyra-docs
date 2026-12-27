@@ -1,10 +1,14 @@
 import { Button, Column, Node, Row, SharedElement, SharedTransitionBoundary, Text } from "std/ui";
 import { store } from "std/reactivity";
+import { print } from "std/io";
 
 const expanded = store(false);
 
 fn toggle() {
-    expanded.set(!expanded.get());
+    match expanded.set(!expanded.get()) {
+        Ok(_) => {},
+        Err(message) => print(message),
+    }
 }
 
 fn preview(): Node {

@@ -1,0 +1,50 @@
+import { expect } from "std/testing";
+import {
+    BackgroundConditions, BackgroundConstraints, BackgroundJob, BackgroundJobState,
+    BackgroundNetwork, BackgroundPower, BackgroundPriority,
+    backgroundScheduler
+} from "std/system/background";
+
+test "wait for an unmetered network and retry after a minute" {
+    const update = new BackgroundJob {
+        identifier: "dev.example.catalogue",
+        kind: "refresh",
+        payload: "{}",
+        intervalSeconds: 0,
+        deadlineMillis: null,
+        constraints: new BackgroundConstraints {
+            network: BackgroundNetwork.Unmetered,
+            power: BackgroundPower.Any,
+            deviceIdle: false
+        },
+        priority: BackgroundPriority.Utility,
+        maxAttempts: 2,
+        attempts: 0,
+        state: BackgroundJobState.Pending,
+        nextRunMillis: i64(100),
+        lastError: null
+    };
+    const queue = backgroundScheduler([update], i64(10))?;
+    let conditions = new BackgroundConditions {
+        networkAvailable: true,
+        unmetered: false,
+        charging: false,
+        batteryNotLow: true,
+        deviceIdle: false
+    };
+
+    const blocked = queue.dispatch(&conditions, i64(100), 1)?;
+    expect(blocked.jobs.length).toBe(0);
+
+    conditions.unmetered = true;
+    const batch = queue.dispatch(&conditions, i64(150), 1)?;
+    expect(batch.jobs.length).toBe(1);
+    expect(queue.failed("dev.example.catalogue", "offline", i64(150))?).toBeTrue();
+    const early = queue.dispatch(&conditions, i64(60149), 1)?;
+    expect(early.jobs.length).toBe(0);
+
+    const retry = queue.dispatch(&conditions, i64(60150), 1)?;
+    expect(retry.jobs.length).toBe(1);
+    expect(queue.complete(&retry.jobs[0].identifier, i64(60160))?).toBeTrue();
+    expect(queue.pendingCount()).toBe(0);
+}

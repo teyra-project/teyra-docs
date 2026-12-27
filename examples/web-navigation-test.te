@@ -1,0 +1,18 @@
+import { expect } from "std/testing";
+import { webNavigation, webOrigin } from "std/ui/webview/policy";
+
+test "only the current main frame may deliver messages" {
+    const origin = webOrigin("https://reader.example")?;
+    const engineOrigin = origin.text();
+    let navigation = webNavigation(origin);
+    const first = navigation.begin("https://reader.example/chapter/1")?;
+    navigation.commit(first, "https://reader.example/chapter/1")?;
+    const second = navigation.begin("https://reader.example/chapter/2")?;
+    expect(navigation.receive(first, true, engineOrigin, "old")).toBeErr();
+
+    navigation.commit(second, "https://reader.example/chapter/2")?;
+    expect(navigation.receive(second, false, engineOrigin, "child")).toBeErr();
+    expect(navigation.receive(second, true, engineOrigin, "ready")?).toBe("ready");
+    navigation.close();
+    expect(navigation.receive(second, true, engineOrigin, "late")).toBeErr();
+}

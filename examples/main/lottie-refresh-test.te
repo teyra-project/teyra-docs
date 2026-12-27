@@ -1,0 +1,19 @@
+import { lottieDisplayPacer, lottiePacingAdvance } from "std/media/lottie/pacing";
+import { expect } from "std/testing";
+
+test "separate the requested refresh rate from the measured one" {
+    let pacer = lottieDisplayPacer(120)?;
+    const origin = i64(864000000000000);
+    const initial = pacer.observe(origin)?;
+    expect(initial.measuredHzPermille).toBe(0);
+
+    const normal = pacer.observe(origin + 8333333)?;
+    expect(normal.slots).toBe(1);
+    expect(pacer.acceptsMeasuredHz(10)).toBeTrue();
+
+    const late = pacer.observe(origin + 33333333)?;
+    expect(late.slots).toBe(3);
+    expect(late.dropped).toBe(2);
+    expect(pacer.trace().droppedSlots).toBe(2);
+    expect(lottiePacingAdvance(1000000, 120)?.slots).toBe(120);
+}

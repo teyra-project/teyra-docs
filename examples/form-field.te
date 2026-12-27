@@ -11,12 +11,21 @@ fn validateName(value: &string): string[] {
 async fn edit(): Result<null, string> {
     const name = createField("", new FieldOptions<string> { validate: validateName });
     name.fill("A")?;
-    await name.validate();
-    print(name.errors.get()[0]);
+    match await name.validate() {
+        Ok(valid) => {
+            const errors = name.errors.get();
+            if !valid && errors.length > 0 {
+                print(errors[0]);
+            }
+        },
+        Err(_) => { return Err("Validation could not finish"); },
+    }
 
     name.fill("Ada")?;
-    await name.validate();
-    print(name.isValid.get());
+    match await name.validate() {
+        Ok(valid) => print(valid),
+        Err(_) => { return Err("Validation could not finish"); },
+    }
     return Ok(null);
 }
 

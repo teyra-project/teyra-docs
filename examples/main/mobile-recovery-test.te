@@ -1,0 +1,18 @@
+import { repeat } from "std/text";
+import { expect } from "std/testing";
+import { begin, confirm, initial, stage } from "std/update/internal/state";
+
+test "an interrupted trial keeps the previous release" {
+    const stable = repeat("1", 64);
+    const update = repeat("2", 64);
+    const first = begin(stage(initial(), &stable, 1)?, repeat("a", 64))?;
+    const saved = confirm(&first.journal, &stable, &first.token)?;
+    const trial = begin(stage(&saved, &update, 2)?, repeat("b", 64))?;
+    expect(trial.trial).toBe(true);
+
+    const next = begin(&trial.journal, repeat("c", 64))?;
+    expect(next.trial).toBe(false);
+    expect(next.selected).toBe(stable);
+    expect(next.journal.rejected[0]).toBe(update);
+    expect(next.journal.highwater).toBe(2);
+}

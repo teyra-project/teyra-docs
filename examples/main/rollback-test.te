@@ -1,0 +1,24 @@
+import { read, share, write } from "std/memory";
+import { store, transactionResult } from "std/reactivity";
+import { expect } from "std/testing";
+
+test "an unsuccessful transfer publishes no balance changes" {
+    const debit = store(30);
+    const credit = store(0);
+    const changes = share(0);
+    const stop = debit.subscribe((_, _) => {
+        write(changes, count => { count += 1; });
+    });
+
+    const result = transactionResult((): Result<null, string> => {
+        debit.set(10)?;
+        credit.set(20)?;
+        return Err("Transfer declined");
+    });
+
+    expect(result).toBeErr();
+    expect(debit.value).toBe(30);
+    expect(credit.value).toBe(0);
+    expect(read(changes, count => count)).toBe(0);
+    stop();
+}

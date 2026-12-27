@@ -1,0 +1,61 @@
+
+[std/ui/accessibility]
+defaultAccessibilityBounds | Задаёт стандартные ограничения дерева доступности, включая 4096 узлов и глубину 64. | Supplies standard accessibility tree bounds including 4096 nodes and depth 64.
+accessibilityTree | Создаёт дерево метаданных элементов по устойчивым ключам с ограничениями глубины и размера. | Creates a depth- and size-bounded metadata tree keyed by stable control IDs.
+AccessibilityTree.size | Считает зарегистрированные узлы доступности. | Counts registered accessibility nodes.
+AccessibilityTree.isEmpty | Проверяет, добавлено ли хоть одно описание элемента. | Checks whether the tree is still empty.
+AccessibilityTree.bounds | Возвращает действующие ограничения узлов, глубины и длины текстов. | Reads the current node, depth and text limits.
+AccessibilityTree.nodes | Копирует записи дерева для обхода или передачи платформенному адаптеру. | Copies tree records for traversal or a platform adapter.
+AccessibilityTree.node | Ищет метаданные по ключу интерфейса и возвращает `null` для отсутствующего элемента. | Finds metadata by UI key, returning `null` for a missing entry.
+AccessibilityTree.add | Проверяет и вставляет описание элемента. Повторное использование ключа в дереве запрещено. | Validates and inserts a record, rejecting duplicate keys in the tree.
+AccessibilityTree.attach | Добавляет роль, подпись и сведения о фокусе к ключу уже нарисованного контрола. | Attaches role, label and focus metadata to a painted control’s key.
+AccessibilityTree.attachState | Переносит готовое семантическое состояние компонента в запись дерева доступности. | Converts a control’s existing semantic state into an accessibility tree record.
+AccessibilityTree.depth | Измеряет глубину элемента по цепочке родителей и сообщает об ошибке связи. | Measures depth through parent links, reporting invalid relationships.
+AccessibilityTree.audit | Проверяет подписи, связи, порядок фокуса и допустимость состояний для назначенных ролей. | Audits labels, parent links, focus order and role-specific states.
+AccessibilityTree.focusOrder | Возвращает последовательность ключей для клавиатурного обхода доступных элементов. | Returns keys in keyboard traversal order for eligible controls.
+AccessibilityTree.focusNext | Ищет следующий или предыдущий элемент по кругу. При ключе 0 начинает с соответствующего края. | Cycles forward or backward through focus targets. Key 0 starts at the corresponding end.
+AccessibilityAuditReport.passed | Показывает, завершилась ли проверка дерева без замечаний. | Checks whether the tree audit produced no issues.
+AccessibilityAuditReport.count | Считает все замечания к дереву доступности. | Counts all issues in the accessibility audit.
+AccessibilityAuditReport.issues | Возвращает копию замечаний с ключами узлов и идентификаторами правил. | Copies audit issues with node keys and rule IDs.
+AccessibilityAuditReport.hasRule | Ищет замечание по устойчивому коду правила независимо от формулировки сообщения. | Checks for a rule ID independently of diagnostic wording.
+AccessibilityAuditReport.countRule | Считает нарушения одного правила для сравнения отчётов. | Counts issues for one rule when comparing audits.
+accessibilityRoleInteractive | Определяет, предполагает ли роль взаимодействие с пользователем. | Checks whether the role represents an interactive control.
+accessibilityRoleRequiresLabel | Определяет необходимость доступного имени для указанной роли. | Checks whether the role requires an accessible name.
+accessibilityRoleSupportsSelected | Проверяет, можно ли передать признак выбора для этой роли. | Tests whether this role accepts a selected state.
+accessibilityRoleSupportsExpanded | Проверяет совместимость роли с состоянием раскрытия. | Checks whether the role supports an expanded state.
+accessibilityRoleSupportsChecked | Проверяет совместимость роли с отметкой флажка или переключателя. | Checks whether a checked state is meaningful for the role.
+accessibilityRoleSupportsReadOnly | Проверяет поддержку состояния только для чтения данной ролью. | Checks whether the role allows a read-only state.
+accessibilityAction | Определяет действие клавиатуры по роли, коду клавиши, Shift и состоянию раскрытия. | Maps role, key code, Shift and expansion state to a keyboard action.
+accessibilityActionForEvent | Преобразует событие интерфейса в семантическое действие для выбранной роли. | Converts a UI event to an accessibility action for a role.
+liveRegionQueue | Создаёт ограниченную очередь голосовых уведомлений с настраиваемым объединением по ключу. | Builds a bounded live announcement queue with optional coalescing by key.
+LiveRegionQueue.announce | Ставит текст в очередь с приоритетом срочных сообщений. При объединении заменяет текст по ключу. | Queues text with assertive messages first, replacing keyed text when coalescing is enabled.
+LiveRegionQueue.next | Извлекает следующее объявление в порядке доставки или `null` из пустой очереди. | Pops the next announcement in delivery order or `null` if empty.
+LiveRegionQueue.pending | Возвращает число сообщений, ещё не переданных для озвучивания. | Counts messages awaiting announcement.
+LiveRegionQueue.closed | Проверяет, прекращён ли приём новых сообщений для озвучивания. | Checks whether the queue has stopped accepting announcements.
+LiveRegionQueue.clear | Удаляет ожидающие объявления, оставляя очередь доступной для новых. | Discards pending announcements while keeping the queue available.
+LiveRegionQueue.close | Закрывает очередь и возвращает количество отброшенных объявлений. | Closes the queue and returns the number of discarded announcements.
+[std/ui/semantics]
+validateSemanticState | Проверяет длину текстового значения и принадлежность текущего числа упорядоченному конечному диапазону. | Checks text length and that the current number lies in an ordered finite range.
+semanticStatesSupported | Проверяет наличие у хоста поддержки семантических состояний. | Checks whether the host provides a semantic state bridge.
+applySemantics | Применяет семантику в кадре регистрации ключа. `Ok(false)` означает отсутствие системной интеграции. | Applies semantics during the draw that registered the key. `Ok(false)` means the OS bridge is unavailable.
+[std/ui/kit/host]
+focusBroker | Создаёт объект согласования запросов фокуса с нативным хостом для указанной сцены. | Creates a broker for coordinating native focus requests in one scene.
+FocusBroker.request | Выдаёт билет запроса фокуса. Следующий запрос делает предыдущий билет устаревшим. | Issues a focus ticket. A later request supersedes the pending ticket.
+FocusBroker.acknowledge | Сверяет билет и фактический ключ фокуса из ответа хоста. | Checks the ticket and actual focused key reported by the host.
+FocusBroker.reject | Передаёт отказ хоста, отличая актуальный запрос от устаревшего. | Reports a host rejection, distinguishing current and stale requests.
+FocusBroker.sceneChanged | Переключает сцену и отменяет ожидающий запрос фокуса прежнего окна. | Changes scenes and invalidates the pending request for the previous window.
+FocusBroker.sweep | Убирает запрос фокуса, если время ожидания превысило предел в секундах. | Expires a pending focus request after the configured age in seconds.
+FocusBroker.close | Прекращает выдачу билетов и инвалидирует незавершённые запросы фокуса. | Stops issuing tickets and invalidates pending focus requests.
+FocusBroker.snapshot | Снимает состояние запросов фокуса для диагностики ответов хоста. | Captures focus request state for diagnosing host acknowledgments.
+accessibilityForwarder | Создаёт очередь доставки объявлений в переданный адаптер экранного диктора. | Builds an announcement delivery queue around a screen reader sink.
+AccessibilityForwarder.pending | Читает число сообщений, ожидающих передачи диктору. | Reads how many announcements await delivery to the sink.
+AccessibilityForwarder.delivered | Возвращает суммарное число успешно переданных сообщений. | Gets the cumulative number of successful deliveries.
+AccessibilityForwarder.failed | Считает сообщения, исчерпавшие число попыток доставки. | Counts announcements dropped after retry exhaustion.
+AccessibilityForwarder.lastError | Читает последнюю ошибку адаптера. Успешная доставка её сбрасывает. | Reads the last sink error, cleared by a successful delivery.
+AccessibilityForwarder.announce | Добавляет сообщение или обновляет текст и приоритет уже ожидающего сообщения с тем же ключом. | Adds a message or updates the text and priority for an already queued key.
+AccessibilityForwarder.flush | Передаёт сообщения диктору. После трёх неудачных попыток удаляет проблемное сообщение и учитывает отказ. | Forwards queued announcements, dropping and counting an item after three failed attempts.
+AccessibilityForwarder.close | Отключает доставку и сообщает число оставшихся в очереди сообщений при закрытии. | Shuts down delivery and reports the number of pending announcements discarded.
+nativeOverlayPlan | Подготавливает размещение нативных слоёв для окна по размерам и запросам наложения. | Plans native layer placement for a window from viewport dimensions and overlay requests.
+NativeOverlayPlan.hitTest | Находит верхний доступный для нажатия слой под точкой. Вне слоёв возвращает ноль. | Finds the top hit-testable layer at a point, returning zero outside all layers.
+NativeOverlayPlan.focusOrder | Собирает ненулевые ключи фокуса от верхнего слоя к нижнему. | Collects nonzero focus keys from the top layer down.
+NativeOverlayPlan.layer | Возвращает описание слоя по ключу либо `null`, если ключ отсутствует в плане. | Looks up a layer record by key or returns `null` when absent from the plan.

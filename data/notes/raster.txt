@@ -1,0 +1,59 @@
+
+[std/media/bmp]
+inspectBmp | Проверяет заголовок, размеры и раскладку BMP в пределах бюджета. Принимает BI_RGB и вариант V4 с явными масками BGRA sRGB. | Validate BMP headers, dimensions and layout within budget. Accept BI_RGB and V4 with explicit sRGB BGRA masks.
+decodeBmp | Переводит строки BGR и BGRX в непрозрачный RGBA8. Для V4 сохраняет явный альфа-канал. | Convert BGR and BGRX rows to opaque RGBA8. Preserve explicit V4 alpha.
+[std/media/gif]
+inspectGif | Читает параметры первого изображения GIF и проверяет, поместится ли логический экран в бюджет. | Inspect the first GIF image and check that the logical screen fits the budget.
+decodeGif | Декодирует первый полный кадр GIF без чересстрочной развёртки. Для воспроизведения остальных кадров нужен другой путь. | Decode the first complete non-interlaced GIF frame. This still-image API stops before later frames.
+[std/media/jpeg]
+inspectJpeg | Проверяет заголовок и размеры через TurboJPEG до распаковки. Выполняйте разбор вне потока отрисовки. | Validate the header and dimensions through TurboJPEG before decompression. Run inspection off the rendering thread.
+decodeJpeg | Декодирует JPEG в собственный построчный RGBA8 с непрозрачным альфа-каналом. | Decode JPEG into owned, row-major RGBA8 with opaque alpha.
+[std/media/png]
+encodeRgbaPng | Кодирует RGBA8 с помощью системного zlib. Ограничивает размер итогового PNG и различает ошибки параметров, сжатия и превышения бюджета. | Encode RGBA8 using system zlib. Bound the final PNG size and distinguish invalid limits, compression failure and output overflow.
+inspectPng | Проверяет структуру и размеры поддерживаемого PNG без чересстрочной развёртки до выделения пикселей. | Check the supported non-interlaced PNG structure and dimensions before allocating pixels.
+decodePng | Проверяет контейнер, распаковывает данные и отменяет построчные фильтры RGB или RGBA. Результат содержит четыре байта на пиксель. | Validate the container, inflate the data and reverse RGB or RGBA row filters. The result uses four bytes per pixel.
+encodeStoredRgbaPng | Записывает PNG с несжатыми блоками DEFLATE. Предусмотрите место для фильтров строк, заголовков и контрольных сумм сверх длины RGBA. | Write PNG using uncompressed DEFLATE blocks. Budget for row filters, headers and checksums in addition to RGBA bytes.
+inspectStoredRgbaPng | Проверяет узкий вариант PNG, создаваемый `encodeStoredRgbaPng`. Для обычных сжатых PNG используйте `inspectPng`. | Validate the restricted PNG subset emitted by `encodeStoredRgbaPng`. For regular compressed PNGs use `inspectPng`.
+[std/media/pnm]
+inspectPnm | Читает размеры, максимальный отсчёт и вид серого или цветного PNM. Принимает P2, P3, P5 и P6. | Read dimensions, maximum sample value and grayscale or color kind for P2, P3, P5 and P6.
+decodePnm | Приводит текстовые или двоичные отсчёты PGM и PPM с `maxval` от 1 до 65 535 к RGBA8. | Convert text or binary PGM and PPM samples with `maxval` from 1 to 65,535 into RGBA8.
+[std/media/qoi]
+inspectQoi | Читает заголовок QOI v1 и сверяет объявленный растр с лимитами байт и пикселей. | Inspect a QOI v1 header and check the declared raster against byte and pixel limits.
+decodeQoi | Восстанавливает цвета и повторы QOI в собственном буфере RGBA8. | Expand QOI color changes and runs into an owned RGBA8 buffer.
+[std/media/tga]
+inspectTga | Проверяет размеры и тип несжатого TGA, у которого нет обязательной начальной сигнатуры. | Validate dimensions and type for an uncompressed TGA, which lacks a required leading signature.
+decodeTga | Преобразует несжатые BGR, BGRA или оттенки серого в RGBA8 с началом в левом верхнем углу. | Convert uncompressed BGR, BGRA or grayscale data to top-left RGBA8.
+[std/media/tiff]
+inspectTiffPortable | Просматривает каталог страниц TIFF без системного декодера и ограничивает число страниц и пикселей. | Inspect TIFF page directories without a platform decoder and cap the page and pixel counts.
+decodeTiffPagePortable | Декодирует выбранную страницу из полос TIFF без сжатия либо с PackBits, LZW или Deflate. Индекс страницы начинается с нуля. | Decode a zero-based page from uncompressed, PackBits, LZW or Deflate TIFF strips.
+[std/media/tiff/codecs]
+applyHorizontalPredictor | Восстанавливает значения каналов из разностей соседних пикселей при предикторе 2. Для многобайтовых отсчётов важен порядок байтов. | Undo per-channel differences between neighbors for predictor 2. Respect byte order for multi-byte samples.
+decodeDeflate | Распаковывает диапазон полосы TIFF с Deflate и сверяет размер результата с `expected` в байтах. | Inflate a byte range containing a TIFF strip and check its output against `expected` bytes.
+decodeLzw | Распаковывает LZW из указанного участка TIFF, ограничивая выход ожидаемым числом байтов полосы. | Expand an LZW range from a TIFF file with output bounded by the strip's expected byte count.
+[std/media/qr]
+encodeQr | Превращает 1–60 байт в матрицу QR версии 5 с коррекцией Q. При отрисовке оставьте с каждой стороны светлое поле минимум в четыре модуля. | Encode 1–60 bytes as a version 5 QR matrix with Q correction. Draw at least four light modules of padding on every side.
+[std/media/qr_scan]
+qrCameraAvailable | Проверяет доступность платформенного сканера с камерой перед показом кнопки сканирования. | Check for a platform camera scanner before offering a scan action.
+qrImageDecodeAvailable | Проверяет возможность прочесть QR из фотографии без запуска камеры. | Check whether the platform can read QR from a photo without opening the camera.
+scanQrCamera | Открывает мобильный сканер и асинхронно возвращает текст распознанного кода до 2048 байт. | Open the mobile scanner and asynchronously return up to 2,048 bytes of decoded text.
+decodeQrPhoto | Ищет QR в переданных байтах PNG или JPEG размером до 8 МиБ. Обрабатывайте текст как пользовательский ввод. | Look for a QR code in up to 8 MiB of PNG or JPEG data. Treat decoded text as user input.
+[std/media/webp]
+inspectWebP | Читает заголовок неподвижного WebP и проверяет размеры входа и будущего RGBA. | Inspect a still WebP header and check both input size and expected RGBA storage.
+decodeWebP | Распаковывает одно изображение WebP в RGBA8. Для анимированного контейнера вызовите `decodeAnimatedWebP`. | Decode a single WebP image to RGBA8. For an animated container use `decodeAnimatedWebP`.
+decodeAnimatedWebP | Возвращает последовательность готовых к показу кадров и метки времени. Ограничьте суммарный объём кадров, максимум 16 МиБ и 120 кадров. | Return composited frames and timestamps. Bound total frame storage, up to 16 MiB and 120 frames.
+encodeWebPLossless | Кодирует один растр RGBA8 до 4 млн пикселей в WebP без потерь. На выходе — байты файла. | Encode a single RGBA8 raster of up to four million pixels as lossless WebP file bytes.
+webpAnimationProviderStatus | Проверяет совместимость подключённого декодера анимации с закреплённой версией libwebp до загрузки кадров. | Check the animation decoder against the pinned libwebp version before loading frames.
+[std/media/webp/header]
+inspectWebPContainer | Проверяет оболочку RIFF/WebP и возвращает флаг анимации из первого блока VP8X. Сжатые данные проверит декодер. | Validate the RIFF/WebP envelope and read the animation flag from an initial VP8X chunk. The decoder validates compressed data.
+[std/media/webp/player]
+inspectWebPTimeline | Однократно декодирует ограниченную последовательность для построения временной шкалы и освобождает пиксели перед возвратом. | Decode a bounded sequence once to build its timeline, releasing pixels before returning.
+renderWebPPlaybackFrame | Декодирует анимацию и выбирает готовый кадр для текущего времени. Для частой отрисовки выгоднее хранить декодированные кадры в пределах бюджета. | Decode the animation and select a composited frame for the current time. For frequent redraws, retain decoded frames within a budget.
+[std/media/webp/timeline]
+validWebPTimeline | Проверяет размеры, число кадров и строго возрастающие метки конца кадра. Последняя метка должна равняться длительности, максимум 600 000 мс. | Validate dimensions, frame count and strictly increasing frame end times. The last timestamp must equal the duration, up to 600,000 ms.
+webpPlayback | Создаёт часы в позиции ноль с однократным показом или повтором. Вызывающий код передаёт прошедшее время. | Start a caller-driven clock at zero in one-shot or looping mode.
+cancelWebPPlayback WebPPlayback.cancel | Отменяет дальнейшее воспроизведение. После отмены чтение кадра и перемотка возвращают ошибку. | Cancel playback. Subsequent sampling and seeking return an error.
+WebPPlayback.cancelledState | Проверяет отмену перед дорогим декодированием кадра. | Check cancellation before spending time decoding a frame.
+sampleWebPPlayback WebPPlayback.sample | Выбирает индекс кадра, прогресс и признак завершения по текущему времени, оставляя часы на месте. | Get the frame index, progress and completion flag at the current position without advancing time.
+WebPPlayback.seek | Устанавливает позицию в миллисекундах внутри шкалы. При повторе точный конец переходит в начало. | Seek to a position in milliseconds within the timeline. In loop mode the exact end wraps to the start.
+WebPPlayback.advanceRated | Сдвигает часы со скоростью в тысячных от −16 000 до 16 000. Значение −1000 даёт обычную скорость в обратном направлении. Доли миллисекунды сохраняются. | Advance at a signed rate of −16,000 to 16,000 parts per thousand. Use −1000 for normal speed in reverse. Fractional milliseconds carry over.
+advanceWebPPlayback WebPPlayback.advance | Прибавляет интервал в миллисекундах при обычной скорости и возвращает новый кадр с учётом режима повтора. | Add elapsed milliseconds at normal speed and return the new frame sample according to the loop mode.

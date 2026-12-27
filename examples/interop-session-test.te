@@ -1,0 +1,25 @@
+import { InteropAbiOffer, InteropValue, openInteropSession } from "std/interop/core";
+import { expect } from "std/testing";
+
+test "a retained ticket survives release of the original" {
+    const offer = new InteropAbiOffer { major: 1, minMinor: 0, maxMinor: 0, required: 1 };
+    const session = match openInteropSession(&offer, () => {}) {
+        Ok(value) => value,
+        Err(_) => { return Err("incompatible ABI"); }
+    };
+    defer { session.close(); }
+
+    const first = match session.put(InteropValue.Integer(42)) {
+        Ok(id) => id,
+        Err(_) => { return Err("store failed"); }
+    };
+    const second = match session.retain(first) {
+        Ok(id) => id,
+        Err(_) => { return Err("retain failed"); }
+    };
+
+    expect(session.release(first)).toBeTrue();
+    expect(session.readValue(first)).toBeErr();
+    expect(session.readValue(second)).toBeOk();
+    expect(session.release(second)).toBeTrue();
+}

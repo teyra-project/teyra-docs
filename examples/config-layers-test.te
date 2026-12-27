@@ -1,0 +1,48 @@
+import {
+    ConfigEnvBinding,
+    ConfigEnvKind,
+    ConfigEnvPair,
+    ConfigEnvironment,
+    ConfigError,
+    ConfigFormat,
+    ConfigRedaction,
+    ConfigValue,
+    defaultLoadOptions,
+    loadText,
+    overlayEnvironment,
+    redacted
+} from "std/config";
+import { expect, fail } from "std/testing";
+
+fn checkConfig(): Result<null, ConfigError> {
+    const options = defaultLoadOptions();
+    const source = "\"web.port\" = 7\n[web]\nport = 80\ntoken = \"demo\"";
+    const config = loadText(source, ConfigFormat.Toml, "sample", options)?;
+    expect(config.getInteger("web.port")?).toBe(i64(80));
+    match config.getPath(["web.port"]) {
+        entry: ConfigValue => { expect(entry.asInteger()?).toBe(i64(7)); },
+        null => { fail("missing literal key"); }
+    }
+
+    const env = new ConfigEnvironment {
+        prefix: "APP_",
+        bindings: [
+            new ConfigEnvBinding { key: "web.port", name: "PORT", kind: ConfigEnvKind.Integer }
+        ]
+    };
+    const values = [new ConfigEnvPair { name: "APP_PORT", value: "8080" }];
+    const merged = overlayEnvironment(config, env, values, options.limits)?;
+    expect(merged.getInteger("web.port")?).toBe(i64(8080));
+
+    const hidden = redacted(merged, new ConfigRedaction { keys: ["token"] }, options.limits)?;
+    expect(hidden.getString("web.token")?).toBe("[redacted]");
+    expect(merged.getString("web.token")?).toBe("demo");
+    return Ok(null);
+}
+
+test "separate literal keys, environment overlays and display values" {
+    match checkConfig() {
+        Ok(_) => {},
+        Err(error) => { fail(error.message); }
+    }
+}

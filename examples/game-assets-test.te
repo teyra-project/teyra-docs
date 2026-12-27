@@ -1,0 +1,31 @@
+import {
+    AssetCache,
+    AssetError,
+    AssetId,
+    decodeAsset,
+    defaultAssetLimits
+} from "std/game/asset";
+import { expect } from "std/testing";
+
+fn checked<T>(result: Result<T, AssetError>): T => match result {
+    Ok(value) => value,
+    Err(error) => panic(error.message)
+};
+
+test "two users of one cached resource" {
+    const limits = defaultAssetLimits();
+    let cache = checked(AssetCache.make(&limits));
+    const id = checked(AssetId.make("levels/start.bin"));
+    const level = checked(decodeAsset(&id, [4, 8, 15], &limits));
+    const scene = checked(cache.insert(level));
+    const editor = checked(cache.acquire(&id));
+
+    expect(cache.refCount(&id)).toBe(2);
+    checked(scene.release());
+    expect(cache.evictUnused()).toBe(0);
+    expect(checked(editor.record()).encoded()).toEqual([4, 8, 15]);
+
+    checked(editor.release());
+    expect(cache.evictUnused()).toBe(1);
+    expect(cache.usedBytes()).toBe(0);
+}

@@ -1,0 +1,32 @@
+import { Channel, ChannelError, ChannelRead } from "std/channel";
+import { expect, fail } from "std/testing";
+
+async fn checkInbox(inbox: Channel<string>): Result<null, ChannelError> {
+    expect(inbox.trySend("first")?).toBeTrue();
+    expect(inbox.trySend("later")?).toBeFalse();
+    expect(inbox.queued()).toBe(1);
+
+    expect(inbox.close()).toBeTrue();
+    expect(inbox.trySend("closed")).toBeErr();
+
+    const next = (await inbox.receive())?;
+    expect(match next {
+        ChannelRead.Value(text) => text,
+        ChannelRead.Closed => ""
+    }).toBe("first");
+
+    const end = (await inbox.receive())?;
+    expect(match end {
+        ChannelRead.Closed => true,
+        _ => false
+    }).toBeTrue();
+    return Ok(null);
+}
+
+test "a full channel applies backpressure and drains after close" {
+    const inbox = Channel<string>.make(1, 4)?;
+    match await checkInbox(inbox) {
+        Ok(_) => {},
+        Err(_) => { fail("Unexpected channel error"); }
+    }
+}

@@ -1,0 +1,30 @@
+import { query, QueryOptions, trigger } from "std/query";
+import { createScope, EffectContext, event, scoped } from "std/reactivity";
+import { deferred, Future } from "std/tasks";
+import { expect } from "std/testing";
+
+fn measure(text: string, context: EffectContext): Future<Result<int, string>> =>
+    Future<Result<int, string>>.ready(Ok(text.length));
+
+test "a search listens only until disconnected" {
+    const scope = createScope();
+    defer {
+        const _ = scope.dispose();
+    }
+
+    const edited = event<string>();
+    const ready = deferred<int>();
+    const search = query(new QueryOptions {
+        handler: measure,
+        onSuccess: (_, count) => { ready.resolve(count); }
+    });
+
+    const stop = scoped(scope, () => trigger(search, edited.readonly()));
+    scoped(scope, () => edited.emit("notes"));
+    expect(await ready.future()).toBe(5);
+
+    stop();
+    scoped(scope, () => edited.emit("ignored"));
+    expect(await scoped(scope, () => search.refresh())).toBeOk();
+    expect(scoped(scope, () => search.data.value ?? 0)).toBe(5);
+}

@@ -1,0 +1,29 @@
+import {
+    DevPackageError,
+    DevSemver,
+    formatSemver,
+    maxSatisfyingVersion,
+    parseSemver,
+    parseVersionRange
+} from "std/dev/package";
+import { expect } from "std/testing";
+
+fn selectVersion(): Result<string, DevPackageError> {
+    const versions = [
+        parseSemver("1.2.0")?,
+        parseSemver("2.0.0")?,
+        parseSemver("1.4.1")?
+    ];
+    const range = parseVersionRange("^1.2.0")?;
+    return Ok(match maxSatisfyingVersion(versions, range) {
+        candidate: DevSemver => formatSemver(candidate),
+        null => "no match"
+    });
+}
+
+test "choose the latest compatible version from an offline list" {
+    match selectVersion() {
+        Ok(value) => expect(value).toBe("1.4.1"),
+        Err(error) => panic(error.message)
+    }
+}

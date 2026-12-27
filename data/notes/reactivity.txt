@@ -1,0 +1,148 @@
+
+[std/reactivity]
+state | Читает целое по строковому ключу у хоста или в таблице среды выполнения. Первый доступ задаёт начальное значение. | Reads an integer by string key from the host or runtime table. The first access supplies its initial value.
+setState | Сохраняет целое по ключу для следующего вызова `state`. Для отслеживания зависимостей используйте `store`. | Saves an integer for the next `state` lookup. Use `store` for dependency tracking.
+owner | Создаёт владельца ресурсов. Внутри активного владельца новый владелец становится дочерним. | Creates a resource owner. Under an active owner the new owner becomes its child.
+scope | Выполняет тело с временным владельцем и освобождает его при выходе. Подходит для группы подписок на время операции. | Runs the body with a temporary owner and disposes it on exit, useful for subscriptions scoped to an operation.
+scopeResult | Выполняет тело с временным владельцем. Сохраняет ошибку тела, а при успехе может вернуть ошибку очистки. | Runs with a temporary owner. Preserves the body’s error and can return a cleanup error after a successful body.
+getOwner | Находит текущего владельца для регистрации ресурсов или возвращает `null` вне его контекста. | Looks up the active resource owner or returns `null` outside an owner context.
+withOwner | На время вызова связывает регистрации с указанным владельцем. При `null` просто вызывает тело. | Associates registrations with the specified owner for this call. A `null` owner runs the body directly.
+onCleanup registerCleanup | Регистрирует действие при освобождении текущего владельца. Возвращает отмену регистрации. Без владельца регистрация пропускается. | Attaches cleanup to the current owner and returns a function to unregister it. Outside an owner the registration is skipped.
+onCleanupResult | Добавляет очистку, способную вернуть ошибку. В случае успешной регистрации можно снять обработчик заранее. | Registers fallible cleanup. On success the returned function can unregister the handler early.
+Owner.disposed | Проверяет, началось ли освобождение владельца, перед созданием зависимого ресурса. | Checks whether owner disposal has begun before creating a dependent resource.
+Owner.onCleanup | Добавляет действие к конкретному владельцу и возвращает функцию снятия этой регистрации. | Adds an action to a specific owner and returns a function that removes this registration.
+Owner.onCleanupResult | Регистрирует обработчик с `Result`. Его ошибка может дойти до кода, вызвавшего `dispose`. | Registers a cleanup handler returning `Result`. A failure can reach the caller of `dispose`.
+Owner.child | Создаёт дочернего владельца, которого можно закрыть отдельно или вместе с родителем. | Creates a child owner that can be disposed independently or along with its parent.
+Owner.dispose | Освобождает дочерние ресурсы и запускает очистку. Продолжает после ошибки и сообщает о первой. | Disposes children and runs cleanup actions, continuing after failures and reporting the first one.
+createScope | Создаёт изолированный граф с собственными значениями хранилищ. Используйте отдельный граф на запрос, окно или тест. | Creates an isolated graph with its own store values. Use one per request, window or test.
+getCurrentScope | Возвращает явно установленную область. Вне `scoped` возможен `null` даже при доступном графе по умолчанию. | Reads the explicitly active scope. Outside `scoped` it can be `null` even when the default graph is available.
+captureScope | Сохраняет действующую область, включая область по умолчанию, чтобы позже вернуться в неё из обработчика. | Captures the effective scope, including the default, for later reentry from a callback.
+scoped | Делает переданный граф и его владельца текущими на время вызова. Чтобы освободить граф, вызовите `dispose` отдельно. | Activates a graph and its owner during the call. Dispose of the graph separately when its lifetime ends.
+Scope.same | Сравнивает идентичность графов независимо от их текущих значений. | Tests graph identity independently of the values stored in each graph.
+Scope.onCleanup | Привязывает освобождение внешнего ресурса ко времени жизни этого графа. Возвращает отмену регистрации. | Ties external resource cleanup to this graph’s lifetime and returns an unregister function.
+Scope.disposed | Показывает, завершена ли область. Повторный вход в закрытую область недопустим. | Reports whether the scope has been disposed. A disposed scope cannot be entered again.
+Scope.dispose | Завершает работу изолированного графа и освобождает подписки и ресурсы его владельца. | Shuts down the isolated graph and releases its owner’s subscriptions and resources.
+Scope.prune | Удаляет узлы, чьи определения больше не существуют, и возвращает число удалённых узлов. | Removes nodes whose definitions have expired and reports how many were reclaimed.
+Scope.requireEffectOverrides | Требует установить `Effect.use` в этой области перед запуском эффектов. Полезно в тестах, прямые вызовы ввода-вывода остаются доступны. | Requires an `Effect.use` override in this scope before effects can run. Useful in tests. Direct I/O remains available.
+scopedLocal | Создаёт ключ для ленивых ресурсов, изолированных по области и типу. | Creates a key for lazy resources isolated by scope and type.
+ScopedLocal.get | Возвращает ресурс текущей области. Фабрика получает область при первом запросе данного типа. | Retrieves a scope-local resource. The factory receives the active scope on the first request for that type.
+store | Описывает изменяемое значение. В каждом графе чтение начинается с `initial`, а записи публикуются его подписчикам. | Defines mutable state. Each graph starts from `initial` and publishes writes to its own subscribers.
+storeBy | Задаёт собственное сравнение значений, чтобы равнозначные записи не вызывали лишних уведомлений. | Uses a custom equality test to suppress notifications for equivalent writes.
+storeByResult | Создаёт хранилище с проверяемым сравнением. Ошибку `equal` можно обработать через `set`. | Creates a store with fallible equality. Use `set` to handle an error from `equal`.
+computed | Вычисляет производное значение и отслеживает прочитанные зависимости. Тело должно оставаться чистым. | Derives a value and tracks the dependencies read during evaluation. Keep the body pure.
+computedLazy | Откладывает пересчёт до чтения. Прямая подписка включает доставку изменений до её отмены. | Defers recomputation until a read. A direct subscription enables eager delivery until cancellation.
+computedResult | Создаёт вычисление с ошибкой. Читайте его через `tryGet`, чтобы обработать `Err`. | Defines a fallible computation. Read it through `tryGet` to handle `Err`.
+computedBy | Задаёт сравнение результатов вычисления, чтобы пропускать эквивалентные обновления у зависимых узлов. | Compares results with a custom predicate to skip equivalent updates downstream.
+computedByResult | Позволяет и вычислению, и сравнению результатов вернуть ошибку через реактивный граф. | Lets both evaluation and comparison propagate failures through the graph.
+batch | Откладывает доставку уведомлений до окончания группы записей. Подходит для обновления нескольких хранилищ за один проход. | Defers notifications until a group of writes ends, useful for updating several stores in one pass.
+batchResult | Возвращает результат тела и завершает пакет даже при `Err`. Для отката записей выберите `transactionResult`. | Returns the body result and flushes the batch even on `Err`. Choose `transactionResult` for rollback.
+transaction | Объединяет записи в транзакцию графа и проверяет их перед публикацией. Внешние операции ввода-вывода в откат не входят. | Stages reactive writes for validation before publication. External I/O is outside the rollback boundary.
+transactionResult | При `Ok` публикует согласованные изменения. При `Err` тела откатывает записи без уведомления подписчиков. | Publishes consistent updates on success. When the body returns `Err` it rolls back writes without notifying subscribers.
+Signal.same | Сравнивает определения сигналов. Два разных сигнала с одинаковым значением могут иметь разную идентичность. | Compares signal definitions. Distinct signals can hold equal values.
+Signal.isOnlyChange | При пересчёте проверяет, был ли этот сигнал единственной изменившейся прямой зависимостью. Первый расчёт даёт `false`. | During reevaluation checks whether this signal was the only changed direct dependency. The first evaluation returns `false`.
+ReadSnapshot.capture | Запоминает, какие зависимости читает часть вычисления, и возвращает её результат для кеширования. | Records which dependencies a segment of a computation reads and returns its result for caching.
+ReadSnapshot.reuse | Проверяет и заново подключает сохранённые зависимости в том же вычислении. При `false` пересчитайте фрагмент. | Checks and reattaches captured dependencies in the same computation. Recompute the segment on `false`.
+Store.readonly | Даёт сигнал для чтения и подписки без возможности изменять хранилище через выданный объект. | Exposes a signal for reads and subscriptions while keeping writes with the store owner.
+
+[std/reactivity]
+Store.tryGet Signal.tryGet ModelInstance.tryGet | Читает снимок {owner} с проверкой доступности. Возвращает ошибку вместо аварийного завершения при неудачном чтении. | Reads a snapshot of {owner} with availability checks and reports read failures as a result.
+Store.get Signal.get ModelState.get ModelInstance.get | Читает текущее значение {owner} с отслеживанием зависимостей. Ошибка чтения вызывает `panic`. | Reads the current value of {owner} with dependency tracking. A read failure triggers `panic`.
+Store.inspect Signal.inspect | Даёт обработчику ссылку на текущее значение {owner} на время вызова, экономя копирование большого снимка. | Borrows the current value of {owner} during a callback to avoid copying a large snapshot.
+Store.read Signal.read ModelState.read | Вычисляет результат по ссылке на снимок {owner}, например длину списка или одно поле записи. | Computes a result from a borrowed {owner} snapshot, such as a list length or a single field.
+Store.readWith Signal.readWith | Передаёт обработчику и снимок {owner}, и отдельный вход по ссылке. Подходит для поиска по внешнему ключу. | Passes the {owner} snapshot and an additional input by reference, useful for looking up an external key.
+Store.peek Signal.peek ModelState.peek | Читает {owner} без регистрации зависимости. Изменение только этого значения не перезапускает вычисление. | Reads {owner} without tracking a dependency. Changes to this value alone do not rerun the computation.
+Store.set | Заменяет всё значение в текущей области. Возвращает результат записи, чтобы можно было обработать ошибку. | Replaces the entire value in the active scope and returns the write result for explicit error handling.
+Store.setMove | Перемещает новое значение в хранилище, когда вызывающему коду оно больше не нужно. | Moves a replacement value into the store when the caller no longer needs it.
+Store.update ModelState.update ModelInstance.update | Выполняет одно чтение и запись {owner}. Обработчик правит данные по изменяемой ссылке, результат сообщает об ошибках. | Performs one read–modify–write on {owner}. The callback receives a mutable reference and the result reports failures.
+Store.mutate ModelState.mutate ModelInstance.mutate | Меняет несколько полей {owner} за один вызов с политикой ошибок присваивания. Для явной обработки используйте `update`. | Edits fields of {owner} in a single call using assignment’s error policy. Choose `update` for explicit error handling.
+Store.tryPatch ModelState.tryPatch ModelInstance.tryPatch | Обновляет перечисленные поля верхнего уровня {owner}. Имена и типы проверяются при специализации, ошибка записи возвращается в `Result`. | Updates the listed top-level fields of {owner}. Specialization checks names and types, and write errors are reported through `Result`.
+Store.patch ModelState.patch ModelInstance.patch | Заменяет перечисленные поля {owner} одним неглубоким обновлением. Для обработки ошибки используйте `tryPatch`. | Replaces selected fields of {owner} in a single shallow update. Use `tryPatch` to handle errors.
+Store.tryReset | Восстанавливает начальное значение в текущем графе и возвращает результат записи. | Restores the initial value in the current graph and returns the write result.
+Store.reset | Возвращает хранилище к начальному значению с политикой ошибок обычного присваивания. | Resets the store to its initial value with the same failure policy as assignment.
+Store.subscribeResult Signal.subscribeResult | Подписывает обработчик с `Result` на будущие изменения {owner}. Возвращает отмену подписки или ошибку её установки. | Subscribes a fallible handler to future changes of {owner}. Returns an unsubscribe function or a setup error.
+Store.subscribe Signal.subscribe | Подписывает на будущие изменения {owner}. Передаёт новое значение и область. Вызовите возвращённую функцию для отписки. | Observes future changes to {owner}. The handler receives the new value and scope. Call the returned function to unsubscribe.
+Store.map Signal.map ModelState.map | Создаёт сигнал, вычисляющий нужную проекцию {owner}, например имя пользователя из записи профиля. | Derives a signal from {owner}, for example a display name from a profile record.
+Store.get_value Signal.get_value ModelState.get_value | Читает `.value` у {owner}. Компилятор передаёт путь к прочитанному полю, чтобы сузить набор зависимостей. | Reads `.value` on {owner}. The compiler supplies the accessed field path to narrow dependency tracking.
+Store.set_value ModelState.set_value | Обрабатывает присваивание `.value` у {owner}. Присваивание целиком заменяет значение. Соседние записи по полям публикуются вместе. | Handles `.value` assignment on {owner}. Assigning the root replaces the value. Adjacent field writes publish together.
+Store.named Signal.named Event.named EventView.named Effect.named | Задаёт имя {owner} для трассировки и возвращает тот же реактивный объект для дальнейших вызовов. | Labels {owner} for tracing and returns a handle to the same reactive unit for chaining.
+Signal.asView | Даёт сигналу имя и помечает его как представление, чтобы отличать обновления UI в трассировке. | Names a signal and marks it as a view so UI updates stand out in traces.
+event | Создаёт типизированное событие для передачи отдельных сообщений. Для действия без аргументов используйте `event<null>()`. | Creates a typed event for discrete messages. Use `event<null>()` for a zero-argument action.
+Event.subscribeResult EventView.subscribeResult | Регистрирует обработчик {owner}, который может вернуть ошибку. При успешной подписке выдаёт функцию отписки. | Registers a fallible listener on {owner} and returns an unsubscribe function on success.
+Event.subscribe EventView.subscribe | Передаёт обработчику каждое новое сообщение {owner} до отписки или освобождения владельца. | Sends each new {owner} payload to the listener until it unsubscribes or its owner is disposed.
+Event.once EventView.once | Подписывает на ближайшее сообщение {owner}. Возвращённая функция позволяет отменить ожидание заранее. | Listens for the next {owner} payload. The returned function can cancel the listener before it fires.
+Event.closed EventView.closed | Проверяет, прекращена ли доставка сообщений через {owner}. | Checks whether message delivery through {owner} has been closed.
+Event.dispose | Закрывает событие и освобождает подписки. Для отключения одного слушателя вызовите его функцию отписки. | Closes the event and releases listeners. Use the individual unsubscribe function to remove a single listener.
+Event.emitResult | Отправляет сообщение и возвращает результат доставки, включая ошибку обработчика. | Sends a payload and reports delivery failures, including handler errors.
+Event.emitMoveResult | Передаёт сообщение с перемещением и позволяет обработать ошибку доставки. | Moves a payload into the event and lets the caller handle a delivery error.
+Event.emit | Отправляет сообщение подписчикам. Для события с типом `null` можно опустить аргумент. | Dispatches a message to subscribers. Omit the argument for a `null` event.
+Event.emitMove | Передаёт владение сообщением событию, когда отправителю данные больше не нужны. | Transfers ownership of a message to the event when the sender is done with it.
+Event.map EventView.map | Создаёт событие из результатов преобразования каждого сообщения {owner}. | Creates an event from the transformed payload of each {owner} emission.
+Event.filter EventView.filter | Пропускает в новое событие только сообщения {owner}, для которых предикат вернул `true`. | Forwards only {owner} messages that satisfy the predicate into a new event.
+Event.filterMap EventView.filterMap | Фильтрует и преобразует сообщения {owner}. `Ok` отправляет новое значение, `Err(null)` пропускает сообщение. | Filters and transforms {owner} payloads. `Ok` emits a new value and `Err(null)` skips that message.
+Event.readonly | Даёт представление для подписки и преобразования, сохраняя право отправки у владельца события. | Exposes a view for observing and transforming events while keeping emission with the owner.
+effect | Оборачивает синхронный или асинхронный обработчик в операцию с контекстом, отменой и событиями жизненного цикла. | Wraps a synchronous or asynchronous handler as an operation with context, cancellation and lifecycle events.
+Effect.call | Запускает обработчик и возвращает будущее с исходом вызова. Отмена отличается от ошибки предметной области. | Starts the handler and returns a future of the call outcome, distinguishing cancellation from an application error.
+Effect.callMove | Передаёт владение параметрами запускаемому эффекту и возвращает будущее его результата. | Transfers ownership of the input to the running effect and returns its outcome future.
+Effect.callWith | Связывает отдельный запуск эффекта с внешним сигналом отмены, например с запросом пользователя. | Ties one effect invocation to an external cancellation signal, such as the caller’s request.
+Effect.use | Меняет обработчик эффекта в активной области. В тесте можно подставить ответ без обращения к сети. | Replaces the handler in the active scope, useful for supplying an offline response in tests.
+Effect.abort | Запрашивает отмену незавершённых вызовов в текущей области и возвращает число принятых отмен. | Requests cancellation of unfinished calls in the current scope and counts accepted requests.
+Effect.abortWith | Отменяет активные вызовы в текущей области с указанной причиной. | Cancels active invocations in the current scope with a specific reason.
+Effect.dispose | Закрывает эффект и отменяет оставшиеся вызовы этого экземпляра во всех областях. Возвращает число отмен. | Closes this effect instance, cancels its outstanding calls across scopes and returns the cancellation count.
+Effect.variant | Создаёт вариант эффекта с преобразованием входа, чтобы переиспользовать обработчик для другой формы параметров. | Adapts the input type of an effect so another parameter shape can reuse its handler.
+
+[std/reactivity]
+reactionSource | Приводит событие, сигнал, хранилище или запуск эффекта к общему источнику. В один список входят источники с одинаковым типом сообщения. | Adapts an event, signal, store or effect start to a common source. Sources in the same list share one payload type.
+reaction | Без `on` сразу запускает обработчик и отслеживает чтения. С `on` реагирует на заданные источники. Для остановки сохраните возвращённый объект. | Without `on`, runs immediately and tracks reads. With `on`, responds to the specified sources. Keep the returned handle to stop the reaction.
+Reaction.stop | Снимает подписки реакции и отменяет её незавершённые запуски. | Unsubscribes the reaction and cancels its pending runs.
+Reaction.stopped | Проверяет, прекратила ли реакция наблюдение за источниками. | Reports whether the reaction has stopped observing its sources.
+Reaction.dependencies | Возвращает идентификаторы зависимостей, чтобы сопоставить повторный запуск с записями трассировки. | Lists dependency identifiers for correlating a rerun with trace records.
+model | Создаёт определение с ключом `keyBy`. При создании каждого экземпляра `setup` получает его состояние и исходные данные. | Defines a model keyed by `keyBy`. Each new instance runs `setup` with its own state and original input.
+staticModel | Описывает граф модели один раз. При подключении экземпляра привязывает к нему локальные хранилища, реакции и очистку. | Defines a model graph once. Mounting an instance binds its local stores, reactions and cleanup.
+Model.create | Добавляет запись в коллекцию модели текущей области или обновляет данные уже известного ключа. | Adds a record to the current scope’s model collection or updates the data at an existing key.
+ModelState.id | Читает текущий строковый ключ экземпляра, например для запроса к серверу. | Reads the current instance key, useful when requesting its server record.
+ModelState.alive | Показывает, действует ли привязка состояния к экземпляру модели. | Reports whether the model instance binding is still live.
+ModelState.readonly | Выдаёт сигнал текущих данных модели, через который потребитель может читать и подписываться. | Exposes the current model data as a signal that consumers can read and subscribe to.
+ModelState.set | Заменяет данные живого экземпляра с проверкой идентичности. Для смены ключа используйте `rebind`. | Replaces live instance data while checking identity. Use `rebind` to change the key.
+ModelState.onCleanup ModelInstance.onCleanup | Регистрирует действие при удалении экземпляра с восстановлением его привязки. Возвращает функцию для снятия регистрации. | Registers cleanup in the instance’s own binding when it is removed. Returns an unregister function.
+collection | Даёт доступ к экземплярам данного определения в текущей области. В других областях состав коллекции независим. | Opens the current scope’s collection of instances for a definition. Membership is independent across scopes.
+Collection.get | Ищет экземпляр по ключу. Возвращает `null` для отсутствующей записи. | Looks up an instance by key and returns `null` for a missing record.
+Collection.size | Возвращает текущее количество экземпляров коллекции. | Reports the current number of instances in this collection.
+Collection.tryAdd | Добавляет запись или обновляет снимок по существующему ключу без повторного `setup`. Пустой ключ даёт `Err`. | Inserts or refreshes an existing key without rerunning `setup`. An empty key returns `Err`.
+Collection.add | Создаёт экземпляр или обновляет существующий по ключу. При ошибке вызывает `panic`. | Creates or refreshes an instance by key and triggers `panic` if the update fails.
+Collection.remove | Удаляет экземпляр по ключу и освобождает связанные ресурсы. Возвращает `false` для отсутствующей записи. | Removes an instance by key and releases its resources. Returns `false` for a missing record.
+ModelInstance.isAlive | Проверяет, что экземпляр существует и принадлежит текущей области. | Checks that the instance is still live and belongs to the active scope.
+ModelInstance.json | Возвращает текущие данные типа `T`, как `get`. Для получения строки JSON понадобится отдельное кодирование. | Returns the current typed data just like `get`. Encoding a JSON string is a separate operation.
+ModelInstance.run | Выполняет тело с доступом к объектам, возвращённым из `setup`, в контексте выбранного экземпляра. | Runs a callback with the members returned by `setup` in the selected instance’s binding.
+ModelInstance.select | Строит сигнал из полей экземпляра. Если экземпляр недоступен в области, сигнал возвращает `null`. | Derives a signal from instance members. An instance unavailable in the current scope yields `null`.
+ModelInstance.dispose | Удаляет этот экземпляр из коллекции и запускает очистку. Возвращает признак удаления. | Removes this instance from its collection, runs cleanup and reports whether removal occurred.
+ModelInstance.rebind | Заменяет временный ключ и данные подтверждённой записью, сохраняя позицию, ключ UI и локальное состояние. Коллизия возвращает ошибку. | Replaces temporary identity and data with a confirmed record, retaining order, UI key and local state. An identity collision returns an error.
+inspectReactivity | Запускает ограниченную запись событий графа в текущей области. Трасса хранит связи и метки без пользовательских значений. | Starts a bounded trace for the current scope. It records relationships and labels without retaining application payloads.
+ReactiveInspector.active | Показывает, продолжается ли запись в этот буфер. | Checks whether this buffer is still recording.
+ReactiveInspector.stop | Завершает запись, оставляя накопленные данные доступными для разбора. | Stops recording while keeping the captured records available for analysis.
+ReactiveInspector.clear | Очищает записи и обнуляет счётчик вытесненных элементов для следующего замера. | Clears the trace and resets the eviction counter for a new measurement.
+ReactiveInspector.dropped | Возвращает число вытесненных записей. Большое значение указывает, что стоит увеличить ёмкость буфера. | Counts evicted records. A high count suggests using a larger buffer.
+ReactiveInspector.records | Возвращает снимок кольцевого буфера в порядке событий, начиная с самой ранней сохранившейся записи. | Copies the ring buffer in execution order starting with the earliest retained record.
+
+[std/reactivity/inspector]
+traceKindName | Даёт читаемое имя вида события для фильтра и вывода трассы. | Names a trace event kind for display and filtering.
+tracePath | Восстанавливает цепочку причин до записи с указанным идентификатором по сохранившимся родительским связям. | Reconstructs the causal path to a record by following retained parent links.
+formatTrace | Форматирует последовательность записей реактивного графа в текст для отладки. | Formats reactive graph records as text for debugging.
+traceJson | Кодирует снимок инспектора в JSON для разбора другим инструментом. | Encodes an inspector snapshot as JSON for analysis in a separate tool.
+
+[std/reactivity/scenario]
+scenario | Описывает воспроизводимый сценарий модели с подменяемым временем. Создайте запуск через `start`. | Defines a repeatable model scenario with simulated time. Use `start` to create a run.
+ScenarioClock.now | Возвращает текущее логическое время сценария в миллисекундах. | Reads the scenario’s logical time in milliseconds.
+ScenarioClock.schedule | Ставит действие в очередь на указанный логический срок. Проверяет диапазон задержки и предел очереди в 10 000 действий. | Schedules an action after a logical delay, checking the time range and the 10,000-action queue limit.
+ScenarioClock.after | Создаёт будущее, которое выдаст значение при достижении логического срока. Подходит для имитации медленного ответа. | Creates a future that resolves at a logical deadline, useful for simulating a slow response.
+Scenario.step | Добавляет именованный шаг с действием над моделью. Необязательная задержка отсчитывается от предыдущего шага. | Adds a named model action. An optional delay counts from the previous step.
+Scenario.after | Даёт имя состоянию после ожидания без дополнительного действия над моделью. | Names a state reached after a delay without applying an extra action.
+Scenario.length | Считает шаги плана перед запуском. | Counts steps in the plan before the scenario runs.
+Scenario.start | Создаёт новый независимый запуск со своей областью, часами и экземпляром модели. | Creates a fresh run with its own scope, clock and model instance.
+ScenarioRun.run | Выполняет проверку или действие с моделью внутри области сценария. | Runs an assertion or action with the model in the scenario’s scope.
+ScenarioRun.position | Считает уже пройденные шаги. В начале запуска позиция равна нулю. | Counts completed steps. A new run starts at zero.
+ScenarioRun.title | Возвращает название последнего пройденного шага или пустую строку до первого шага. | Returns the last completed step’s title or an empty string before the first step.
+ScenarioRun.next | Переходит к следующему шагу и сообщает, был ли он выполнен. Ошибку можно обработать через `tryNext`. | Advances one step and reports whether it ran. Use `tryNext` to handle errors explicitly.
+ScenarioRun.tryNext | Учитывает уже прошедшее виртуальное время и запускает следующий шаг. Завершённый или закрытый сценарий даёт `Ok(false)`. | Accounts for simulated time already elapsed and runs the next step. A finished or disposed run gives `Ok(false)`.
+ScenarioRun.goTo | Проигрывает шаги вперёд до заданного названия. Для возврата к предыдущему шагу начните новый запуск. | Replays forward to a named state. Start a fresh run to revisit an earlier step.
+ScenarioRun.advance | Сдвигает часы и обрабатывает готовые действия и таймеры, включая поставленные в очередь во время сдвига. | Advances the clock and drains ready actions and timers, including work scheduled during the advance.
+ScenarioRun.dispose | Закрывает область сценария и освобождает запланированные ресурсы. | Disposes of the scenario scope and releases its scheduled resources.

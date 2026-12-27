@@ -1,0 +1,229 @@
+
+[std/syntax/descriptor]
+definitions | Читает JSON-описание группы объявлений, проверяет имена и разбирает до 128 элементов. | Read grouped declarations from JSON, check names and parse up to 128 definitions.
+[std/console/cli]
+CliCommand.validate | Проверяет схему команды, имена параметров и подкоманды до разбора аргументов. | Check the command schema, option names and subcommands before parsing arguments.
+CliCommand.parse | Разбирает аргументы по схеме команды и возвращает типизированные значения или ошибку CLI. | Parse arguments against the command schema and return typed values or a CLI error.
+CliCommand.parseBounded | Разбирает аргументы с явными ограничениями, включая максимальное число токенов. | Parse arguments under explicit limits including a maximum token count.
+CliCommand.usage | Формирует краткую строку запуска для выбранной подкоманды с учётом ширины. | Format a short, width-aware invocation synopsis for the selected command.
+CliCommand.help | Строит развёрнутую справку о команде по пути к ней. | Build full help for a command selected by its path.
+CliResult.commandPath | Возвращает выбранную цепочку команд для передачи управления нужному обработчику. | Read the selected command path to dispatch to a handler.
+CliResult.values | Выбирает все значения ключа в исходном виде CliValue. Отсутствующий ключ даёт пустой массив. | Get all raw CliValue entries for a key. An absent key yields an empty array.
+CliResult.has | Проверяет, получено ли хотя бы одно значение по ключу. | Test whether a key has at least one parsed value.
+CliResult.count | Считает значения параметра, включая повторные вхождения. | Count values for an option, including repetitions.
+CliResult.text | Извлекает ровно одно строковое значение. Отсутствие и повторы дают ошибку. | Read exactly one text value, rejecting missing and repeated entries.
+CliResult.texts | Читает все строковые значения повторяемого параметра, сохраняя порядок. | Read all text values of a repeatable option in order.
+CliResult.integer | Читает одно целое число, например номер порта, и проверяет тип значения. | Read exactly one integer, such as a port number, checking the parsed type.
+CliResult.integers | Извлекает целые числа повторяемого параметра с проверкой каждого элемента. | Collect integers from a repeatable option and check every entry.
+CliResult.float | Извлекает единственное число с плавающей точкой по ключу. | Read exactly one floating-point value by key.
+CliResult.floats | Извлекает последовательность вещественных значений повторяемого параметра. | Read a sequence of floating-point values for a repeatable option.
+CliResult.boolean | Извлекает единственное логическое значение, различая false и отсутствие параметра. | Read a single Boolean and distinguish false from an absent option.
+CliResult.booleans | Возвращает все логические значения указанного параметра по порядку. | Return all Boolean values for a key in order.
+[std/console/command]
+commandFrom | Создаёт схему команды и интерактивные вопросы из описания объявления. | Construct a command schema and interactive questions from a declaration descriptor.
+Command.parse | Разбирает аргументы и дополнительно проверяет допустимый диапазон портов. | Parse arguments and additionally validate port number ranges.
+Command.prompt | Создаёт интерактивный вопрос для именованного поля команды. | Build an interactive prompt for a named command field.
+[std/console/line]
+LineEditor.make | Создаёт однострочный редактор в памяти с заданными ограничениями текста, истории и отмены. | Create an in-memory line editor with explicit text, history and undo limits.
+LineEditor.default | Создаёт однострочный редактор со стандартными ограничениями. | Create a line editor with default limits.
+LineEditor.text | Возвращает весь текущий ввод, включая часть вне видимой области. | Read the entire input, including text outside the visible window.
+LineEditor.cursor | Возвращает смещение каретки в единицах UTF-16. | Read the caret offset in UTF-16 units.
+LineEditor.anchor | Читает неподвижный конец выделения в единицах UTF-16. | Read the fixed end of the selection in UTF-16 units.
+LineEditor.length | Считает единицы UTF-16 в строке редактора. | Count UTF-16 units in the editor buffer.
+LineEditor.graphemeCount | Считает пользовательские символы, объединяя составные графемы. | Count user-perceived characters as grapheme clusters.
+LineEditor.selectionStart | Возвращает меньшее из смещений якоря и каретки. | Read the lower of the anchor and caret offsets.
+LineEditor.selectionEnd | Возвращает большее из смещений якоря и каретки. | Read the higher of the anchor and caret offsets.
+LineEditor.selectedText | Копирует текст текущего выделения в любом направлении. | Copy text selected in either direction.
+LineEditor.hasSelection | Проверяет, выделен ли непустой участок строки. | Check whether the selection spans any text.
+LineEditor.canUndo | Проверяет наличие правки для отмены. | Check whether an edit can be undone.
+LineEditor.canRedo | Проверяет наличие отменённой правки для возврата. | Check whether an undone edit can be reapplied.
+LineEditor.undoDepth | Считает доступные шаги отмены текущей строки. | Count available undo steps for the current line.
+LineEditor.redoDepth | Считает доступные шаги повторного применения правок. | Count available redo steps.
+LineEditor.historyCount | Считает сохранённые в истории строки ввода. | Count lines stored in input history.
+LineEditor.historyIndex | Показывает позицию просмотра истории. Значение −1 обозначает текущий черновик. | Read the history browsing position. A value of −1 denotes the current draft.
+LineEditor.historyAt | Читает одну строку истории по индексу без перехода к ней. | Inspect one history entry by index without navigating to it.
+LineEditor.historyEntries | Возвращает сохранённые строки истории в порядке хранения. | Retrieve input history entries in storage order.
+LineEditor.killText | Читает текст последнего вырезания для последующей вставки через yank. | Read the last killed text available to yank.
+LineEditor.limits | Возвращает ограничения, заданные при создании редактора. | Read the limits used to construct the editor.
+LineEditor.select | Устанавливает якорь и каретку только на границах графем. | Position anchor and caret at grapheme boundaries.
+LineEditor.selectAll | Выделяет весь буфер строки. | Select the entire line buffer.
+LineEditor.clearSelection | Снимает выделение, оставляя каретку на месте. | Clear selection while keeping the caret in place.
+LineEditor.collapseSelection | Сворачивает выделение к его началу или концу. | Collapse the selection to its start or end.
+LineEditor.setText | Заменяет строку целиком и ставит каретку в конец после проверки ограничений. | Validate a replacement line and place the caret at its end.
+LineEditor.clear | Очищает редактируемую строку. | Clear the line being edited.
+LineEditor.insert | Вставляет текст у каретки или заменяет выделение. | Insert at the caret or replace selected text.
+LineEditor.replaceRange | Заменяет заданный диапазон после проверки границ графем и размера результата. | Replace a range after checking grapheme boundaries and the resulting size.
+LineEditor.deleteSelection | Удаляет выделенный фрагмент и сообщает, изменилась ли строка. | Delete the selection and report whether the line changed.
+LineEditor.deleteBackward | Удаляет выделение или графему перед кареткой. | Delete the selection or the grapheme before the caret.
+LineEditor.deleteForward | Удаляет выделение или графему после каретки. | Delete the selection or the grapheme after the caret.
+LineEditor.deleteWordBackward | Удаляет текст до предыдущей границы слова. | Delete back to the previous word boundary.
+LineEditor.deleteWordForward | Удаляет текст до следующей границы слова. | Delete through the next word boundary.
+LineEditor.moveLeft | Перемещает каретку на графему влево с возможностью расширить выделение. | Move left by a grapheme, optionally extending the selection.
+LineEditor.moveRight | Перемещает каретку на графему вправо с возможностью расширить выделение. | Move right by a grapheme, optionally extending the selection.
+LineEditor.moveWordLeft | Переходит к предыдущей границе слова. | Move to the previous word boundary.
+LineEditor.moveWordRight | Переходит к следующей границе слова. | Move to the next word boundary.
+LineEditor.moveLineStart | Переносит каретку в начало строки. | Move the caret to the start of the line.
+LineEditor.moveLineEnd | Переносит каретку в конец строки. | Move the caret to the end of the line.
+LineEditor.addHistory | Сохраняет непустой ввод в истории в пределах её лимитов. | Record a nonempty input line within history limits.
+LineEditor.historyUp | Показывает более ранний ввод, сохраняя черновик при первом переходе. | Show older input and save the draft on the first step.
+LineEditor.historyDown | Переходит к более новой записи или возвращает сохранённый черновик. | Move to a newer entry or restore the saved draft.
+LineEditor.clearHistory | Удаляет накопленные строки истории редактора. | Discard the editor’s stored input history.
+LineEditor.killToEnd | Вырезает текст от каретки до конца строки в буфер yank. | Cut from the caret to the line end into the yank buffer.
+LineEditor.killToStart | Вырезает текст от начала строки до каретки в буфер yank. | Cut from the line start to the caret into the yank buffer.
+LineEditor.killWordBackward | Вырезает предыдущее слово для последующей вставки. | Cut the preceding word for later insertion.
+LineEditor.killWordForward | Вырезает следующее слово для последующей вставки. | Cut the following word for later insertion.
+LineEditor.yank | Вставляет текст из внутреннего буфера вырезания редактора. | Insert the text held in the editor’s kill buffer.
+LineEditor.undo | Восстанавливает текст и выделение до последней правки. | Restore the text and selection before the last edit.
+LineEditor.redo | Повторяет последнюю отменённую правку и восстанавливает выделение. | Reapply the last undone edit and restore its selection.
+LineEditor.applyCompletion | Отбирает подходящие варианты и вставляет единственный ответ или общий префикс. | Filter completion candidates and insert a unique match or common prefix.
+LineEditor.complete | Один раз вызывает функцию подсказок с текущим контекстом и применяет проверенный результат. | Call the completion hook once with the current context and apply its validated result.
+LineEditor.redraw | Строит видимый фрагмент с приглашением и координатами каретки в колонках терминала. | Build a visible line window with a prompt and caret position in terminal columns.
+LineSnapshot.render | Объединяет приглашение и видимую часть строки для вывода. | Combine the prompt and visible line for output.
+LineSnapshot.selectionText | Извлекает видимую часть выделенного текста из снимка. | Extract the visible selected text from the snapshot.
+
+[std/console/ncurses std/console/notcurses]
+defaultLimits | Возвращает стандартные ограничения размеров экрана, окон и очереди событий терминала. | Get default limits for terminal dimensions, windows and event handling.
+defaultOptions | Подбирает стандартные настройки открытия полноэкранного терминала. | Get the default options for opening a full-screen terminal.
+probe | Ищет доступную системную библиотеку терминала по стандартным путям. | Look for a usable terminal provider in the default library locations.
+probePath | Проверяет возможность использовать библиотеку терминала по указанному пути. | Probe the terminal library at an explicit path.
+terminalAvailable | Проверяет интерактивность ввода и вывода и настройки TERM перед открытием экрана. | Check interactive input, output and TERM before opening a screen.
+*.open | Открывает полноэкранный сеанс через системную библиотеку. Закройте его при выходе. | Open a full-screen session through the system provider and close it on exit.
+*.openFrom | Открывает сеанс через конкретную библиотеку с заданными настройками и лимитами. | Open a session through a specified library with options and limits.
+*.close | Освобождает системный ресурс экрана или дочернего окна. | Release the native screen or child window resource.
+*.isClosed | Проверяет, завершена ли работа с этим ресурсом терминала. | Check whether this terminal resource has been closed.
+*.windowCount | Считает открытые дочерние окна экрана. | Count the screen’s open child windows.
+*.width | Возвращает ширину области терминала в колонках. | Get the terminal region width in columns.
+*.height | Возвращает высоту области терминала в строках. | Get the terminal region height in rows.
+*.x | Читает горизонтальную позицию левого края дочернего окна. | Read the left column of a child window.
+*.y | Читает вертикальную позицию верхнего края дочернего окна. | Read the top row of a child window.
+*.setStyle | Устанавливает стиль текста для области терминала. | Set the text style for the terminal region.
+*.putCell | Записывает одну ячейку по колонке x и строке y. | Write one styled cell at column x and row y.
+*.writeText | Пишет строку начиная с указанной ячейки с ограничением по ширине в колонках. | Write text starting at a cell up to a specified column budget.
+*.fill | Заполняет прямоугольник ячеек заданным символом и стилем. | Fill a rectangular cell region with the specified glyph and style.
+*.clear | Очищает содержимое области терминала перед повторным рисованием. | Clear a terminal region before repainting it.
+*.present | Показывает накопленные изменения полноэкранного интерфейса. | Present the accumulated full-screen updates.
+*.setCursor | Задаёт строку, колонку и видимость курсора. Здесь y передаётся раньше x. | Set cursor row, column and visibility. The y argument comes before x.
+*.newWindow | Создаёт дочернюю область заданных размеров в координатах экрана. | Create a child window of a given size at screen coordinates.
+*.poll | Ждёт одно событие в пределах тайм-аута и возвращает null при отсутствии ввода. | Wait up to the timeout for one event and return null when input is absent.
+*.pollBatch | Забирает ограниченную порцию событий с тайм-аутом ожидания. | Collect a bounded batch of input events with a wait timeout.
+*.id | Переводит клавишу в устойчивое текстовое имя для таблицы команд. | Map a key to a stable text identifier for command bindings.
+[std/console/ncurses]
+NcursesKey.fromCode | Интерпретирует код обычного символа или управляющей клавиши терминала. | Interpret a character code or terminal control key.
+NcursesKey.fromKeyCode | Переводит специальный код ncurses, например стрелку, в значение клавиши. | Translate an ncurses special key code such as an arrow to a key value.
+[std/console/notcurses]
+NotcursesKey.fromId | Преобразует числовой идентификатор ввода notcurses в типизированную клавишу. | Convert a numeric notcurses input ID to a typed key.
+[std/console/prompt]
+Prompt.validateQuestion | Проверяет ключ, текст, тип и значение вопроса по умолчанию до показа. | Check the question key, label, kind and default before presentation.
+Prompt.make | Создаёт модель вопроса с заданными лимитами без чтения из терминала. | Initialize a bounded question model without reading terminal input.
+Prompt.question | Возвращает исходное описание вопроса и его правила ввода. | Read the question definition and input policy.
+Prompt.limits | Возвращает ограничения размера ответа и ширины отображения. | Get the configured answer and display width limits.
+Prompt.hasAnswer | Проверяет, сохранён ли результат успешного вызова submit. | Check whether the prompt holds a successfully submitted answer.
+Prompt.answer | Возвращает последний принятый ответ или null до отправки. | Read the last accepted answer or null before submission.
+Prompt.clearAnswer | Сбрасывает сохранённый ответ, оставляя тот же вопрос. | Discard the stored answer while keeping the question.
+Prompt.submit | Проверяет введённую строку, учитывает значение по умолчанию и сохраняет типизированный ответ. | Validate an input string, apply any default and store a typed answer.
+Prompt.maskInput | Заменяет секретный ввод символами маски перед показом. | Mask secret input before displaying it.
+Prompt.echoInput | Форматирует отображаемый ввод с учётом маски и ширины строки. | Format input echo with masking and a display width limit.
+Prompt.render | Готовит текст приглашения с учётом заданных параметров вывода. | Format a question prompt under the supplied display options.
+Prompt.renderAnswer | Форматирует принятый ответ с маской секрета в пределах доступной ширины. | Format the accepted answer within a width, masking secret content.
+PromptAnswer.key | Идентифицирует вопрос, к которому относится ответ. | Identify the question that produced this answer.
+PromptAnswer.kind | Возвращает тип вопроса, определяющий формат ответа. | Read the question kind that determines the answer format.
+PromptAnswer.text | Читает полный текст ответа, в том числе секретного. Для вывода используйте displayText. | Read the full answer text, including secrets. Use displayText for output.
+PromptAnswer.value | Получает разобранное типизированное значение для обработки в программе. | Get the parsed, typed answer for application logic.
+PromptAnswer.source | Различает явный ввод, подставленное значение по умолчанию и пустой ответ. | Distinguish explicit input, a default and an empty answer.
+PromptAnswer.isSecret | Проверяет, требуется ли маскировать ответ при показе. | Check whether the answer requires masking on display.
+PromptAnswer.isDefault | Проверяет, получен ли ответ из значения вопроса по умолчанию. | Test whether the answer came from the question default.
+PromptAnswer.isEmpty | Проверяет, оставлен ли необязательный вопрос без ответа и без значения по умолчанию. | Test whether an optional question lacks both input and a default.
+PromptAnswer.isAnswered | Проверяет наличие явного или подставленного ответа. | Check for an explicit or default answer.
+PromptAnswer.maskedText | Возвращает маску для секретного ответа и исходный текст для обычного. | Get a mask for secret content or the original text for an ordinary answer.
+PromptAnswer.displayText | Выбирает отображаемый вариант ответа с учётом признака секретности. | Get a display version of the answer that respects the secret flag.
+[std/console/table]
+Table.make | Создаёт таблицу по описаниям колонок с правилами ширины и выравнивания. | Build a table from column width and alignment descriptions.
+Table.addRow | Добавляет строку после проверки числа ячеек по схеме таблицы. | Add a row after checking its cell count against the columns.
+Table.render | Выравнивает и экранирует ячейки и возвращает готовую текстовую таблицу. | Align and escape cells to produce a plain text table.
+[std/console/term]
+TermEnvironment.fromPairs | Собирает снимок настроек терминала из переданных пар имён и значений. | Build a terminal environment snapshot from explicit name-value pairs.
+detectCapabilities | Определяет глубину цвета, стили и ширину по снимку окружения и флагам. | Determine color depth, styling and width from a snapshot and flags.
+escape | Экранирует управляющие символы и знаки направления текста для показа в терминале. | Escape controls and bidirectional formatting characters for terminal display.
+strip | Убирает поддерживаемые управляющие последовательности перед работой с обычным текстом. | Strip recognized control sequences before processing plain text.
+measure | Оценивает ширину текста в колонках с учётом составных графем и широких символов. | Estimate display columns using grapheme clusters and wide characters.
+truncate | Укорачивает строку по ширине в колонках, оставляя место для указанного многоточия. | Shorten text by column width and reserve space for the specified ellipsis.
+render | Экранирует входной текст и добавляет только поддерживаемые терминалом стили. | Escape input and apply only styles supported by the terminal.
+
+[std/console/progress]
+ProgressEnvironment.fromPairs | Собирает настройки вывода из заданных пар для воспроизводимого теста. | Build an output environment from explicit pairs for a reproducible test.
+ProgressEnvironment.detect | Читает COLUMNS, NO_COLOR и проверяет, подключён ли stdout к терминалу. | Read COLUMNS and NO_COLOR and test whether stdout is a terminal.
+resolveWidth | Выбирает ширину индикатора по запросу, окружению и допустимым границам. | Resolve indicator width from the request, environment and allowed range.
+ProgressClock.fixed | Возвращает часы с неизменной отметкой в миллисекундах для тестирования. | Create a test clock that always returns a fixed millisecond timestamp.
+ProgressClock.system | Читает системное время в миллисекундах от начала эпохи Unix. | Read Unix time in milliseconds from the system clock.
+ProgressTheme.default | Выбирает стандартное оформление индикаторов прогресса. | Get the default display theme for progress indicators.
+ProgressSink.discard | Принимает и отбрасывает вывод, чтобы проверить события без записи в терминал. | Discard emitted text to test updates without writing to a terminal.
+ProgressSink.stdout | Направляет текст индикатора в стандартный вывод. | Send progress updates to standard output.
+ProgressSink.stderr | Выводит прогресс в stderr, оставляя stdout для результата команды. | Send progress to stderr so stdout can carry the command result.
+formatDuration | Превращает миллисекунды в строку времени. Для неизвестной длительности передайте отрицательное значение. | Format a millisecond duration. Supply a negative value for an unknown duration.
+ProgressBar.make | Создаёт шкалу для задачи с известным объёмом работ. | Create a progress bar for a task with a known total.
+ProgressBar.total | Возвращает число единиц работы для полного завершения. | Get the total number of work units needed for completion.
+ProgressBar.current | Читает количество уже выполненных единиц работы. | Get the number of completed work units.
+ProgressBar.percentage | Возвращает выполненную долю в целых процентах. | Get the completed fraction as an integer percentage.
+ProgressBar.isComplete | Проверяет, достигнут ли заданный объём работы. | Check whether completed work has reached the total.
+ProgressBar.setCurrent | Присваивает абсолютное количество выполненных единиц в пределах шкалы. | Set an absolute completed count within the bar’s range.
+ProgressBar.increment | Меняет счётчик на указанную величину и отклоняет выход за пределы 0…total. | Adjust the count by a delta and reject results outside 0…total.
+ProgressBar.etaMillisAt | Оценивает оставшееся время по переданной отметке. Возвращает −1 при нехватке данных. | Estimate milliseconds remaining at a given timestamp. Insufficient data yields −1.
+*.width | Возвращает текущую ширину вывода в колонках терминала. | Read the current output width in terminal columns.
+*.setWidth | Перенастраивает ширину вывода после изменения размера терминала. | Adjust output width after a terminal resize.
+*.frameAt | Вычисляет кадр индикатора на заданный момент без записи в терминал. | Compute an indicator frame at a supplied timestamp without writing it.
+*.frame | Строит кадр индикатора по показанию настроенных часов. | Build an indicator frame using the configured clock.
+*.renderAt | Форматирует строку индикатора на заданный момент без вывода. | Format an indicator line at a supplied time without emitting it.
+ProgressBar.render Spinner.render | Возвращает готовую строку индикатора для текущего времени. | Format an indicator line using the current clock value.
+*.emitAt | Проверяет интервал обновления и отправляет кадр в приёмник на заданный момент. | Check the refresh interval and emit to a sink at a supplied time.
+*.emit | Обновляет вывод через заданный приёмник с учётом часов и режима терминала. | Update a sink using the configured clock and terminal mode.
+Spinner.make | Создаёт анимированный индикатор для задачи без известного числа шагов. | Build a spinner for work with an unknown number of steps.
+Spinner.interval | Возвращает длительность показа одного кадра в миллисекундах. | Get the duration of one spinner frame in milliseconds.
+Spinner.frames | Копирует строки, образующие цикл индикатора. | Copy the text frames that make up the spinner loop.
+Spinner.isStopped | Проверяет, было ли завершено вращение индикатора. | Test whether the spinner has been stopped.
+Spinner.indexAt | Находит индекс кадра по времени с начала вращения. | Compute a frame index from elapsed spinner time.
+Spinner.stopAt | Останавливает индикатор в указанный момент и однократно выводит итог успеха или ошибки. | Stop at a supplied time and emit one success or failure outcome.
+Spinner.stop | Завершает индикатор по текущим часам и передаёт итог в приёмник. | Finish the spinner at the current clock time and send the outcome to a sink.
+TaskList.make | Создаёт список для показа состояния нескольких задач одновременно. | Create a display list for tracking several tasks at once.
+TaskList.len | Считает все добавленные задачи независимо от состояния. | Count listed tasks in all states.
+TaskList.add | Регистрирует задачу с идентификатором и подписью. | Register a task with an ID and label.
+TaskList.addWithDetail | Добавляет задачу с подписью и поясняющей строкой. | Add a task with a label and detail text.
+TaskList.setStatus | Присваивает задаче по идентификатору заданный статус. | Set a listed task’s status by ID.
+TaskList.setDetail | Обновляет пояснение к задаче без изменения статуса. | Update the detail text while preserving task status.
+TaskList.start | Помечает задачу как выполняющуюся. | Mark a listed task as running.
+TaskList.done | Помечает задачу как успешно завершённую. | Mark a listed task as successfully completed.
+TaskList.fail | Помечает задачу как завершённую с ошибкой. | Mark a listed task as failed.
+TaskList.status | Читает состояние задачи по её идентификатору. | Read the status of a task by ID.
+TaskList.tasks | Получает снимок всех задач для внешнего отчёта. | Get a snapshot of all tasks for external reporting.
+TaskList.render | Форматирует многострочный список задач с их состояниями и подробностями. | Format the task list with status and details across multiple lines.
+[std/console/tui]
+TuiBuffer.make | Выделяет ограниченный буфер ячеек для текстового интерфейса в памяти. | Allocate a bounded in-memory cell buffer for a text UI.
+*.width | Показывает число колонок в сетке ячеек. | Read the number of columns in the cell grid.
+*.height | Показывает число строк в сетке ячеек. | Read the number of rows in the cell grid.
+TuiBuffer.clear | Возвращает все ячейки буфера к пустому состоянию. | Reset every buffer cell to a blank state.
+TuiBuffer.set | Помещает графему со стилем в указанную ячейку с учётом ширины символа. | Set a styled grapheme at cell coordinates while respecting its display width.
+TuiBuffer.write | Пишет текст с ограничением по числу колонок, сохраняя границы графем. | Write text within a column budget while preserving grapheme boundaries.
+TuiBuffer.fill | Заполняет прямоугольную область буфера одинаково оформленными ячейками. | Fill a rectangular buffer region with uniformly styled cells.
+TuiBuffer.get | Читает содержимое и стиль ячейки из редактируемого буфера. | Read a cell’s text and style from the editable buffer.
+TuiBuffer.snapshot | Фиксирует состояние ячеек для вывода или сравнения со следующим кадром. | Capture cell state for display or comparison with the next frame.
+TuiFrame.solve | Вычисляет прямоугольники элементов дерева в пределах терминала заданного размера. | Lay out a widget tree within the supplied terminal dimensions.
+TuiSnapshot.lines | Возвращает текст снимка по строкам. | Get snapshot text as separate lines.
+TuiSnapshot.text | Объединяет строки снимка в единый текстовый блок. | Join snapshot lines into a single text block.
+TuiSnapshot.cells | Возвращает сетку ячеек со стилями и отметками продолжения широких символов. | Return the styled grid including wide-character continuation cells.
+TuiSnapshot.cell | Находит одну ячейку снимка по колонке и строке. | Look up a snapshot cell by column and row.
+TuiSnapshot.render | Превращает рассчитанную раскладку и параметры оформления в снимок ячеек. | Render solved layout and styling options into a cell snapshot.
+TuiFocus.make | Создаёт порядок фокуса из проверенного списка ключей. | Build a focus order from a validated key list.
+TuiFocus.fromTree | Собирает порядок фокуса из доступных элементов дерева. | Derive focus order from focusable nodes in a tree.
+TuiFocus.count | Считает элементы в порядке обхода фокусом. | Count entries in the focus order.
+TuiFocus.keys | Возвращает ключи в порядке перемещения фокуса. | Return keys in focus traversal order.
+TuiFocus.index | Читает позицию текущего элемента в порядке фокуса. | Read the current index in the focus order.
+TuiFocus.current | Возвращает текущий ключ фокуса или null для пустого списка. | Get the focused key or null for an empty list.
+TuiFocus.select | Передаёт фокус элементу по ключу или возвращает ошибку для неизвестного ключа. | Focus a supplied key or report an unknown key.
+TuiFocus.next | Передаёт фокус следующему элементу с переходом от конца к началу. | Advance focus and wrap from the last element to the first.
+TuiFocus.previous | Передаёт фокус предыдущему элементу с переходом от начала к концу. | Move focus back and wrap from the first element to the last.
+TuiKey.id | Даёт клавише стабильное строковое обозначение. | Get a stable string identifier for a key.
+TuiKey.parse | Преобразует текстовое обозначение клавиши в значение для обработки событий. | Parse key text into a value suitable for event dispatch.
+TuiEvent.dispatch | Применяет клавишу к текущему фокусу и раскладке и возвращает действие. | Dispatch a key against focus and layout and return the resulting action.
+TuiDiff.make | Сравнивает текст и стили ячеек двух снимков одинакового размера. | Compare cell text and style in two equally sized snapshots.
+TuiDiff.count | Считает ячейки, требующие перерисовки. | Count cells that need repainting.
+TuiDiff.isEmpty | Проверяет, можно ли пропустить перерисовку всего кадра. | Check whether the entire redraw can be skipped.
+TuiDiff.changes | Возвращает изменившиеся ячейки с координатами для частичного обновления терминала. | Return changed cells and coordinates for a partial terminal update.

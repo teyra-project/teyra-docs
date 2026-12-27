@@ -1,0 +1,93 @@
+
+[native/macos/AppKit]
+NSScreen.mainScreen | Получает сведения о главном экране или `null`, когда AppKit не указывает главный экран. | Get main screen information or `null` when AppKit reports no main screen.
+NSWorkspace.accessibilityDisplayShouldIncreaseContrast | Узнаёт, выбрал ли пользователь повышенный контраст интерфейса. | Check the user’s preference for increased display contrast.
+NSWorkspace.accessibilityDisplayShouldReduceMotion | Читает настройку уменьшения движения для выбора интенсивности анимации. | Read the Reduce Motion setting to adapt animation intensity.
+NSWorkspace.accessibilityDisplayShouldReduceTransparency | Проверяет, следует ли использовать менее прозрачные поверхности интерфейса. | Check whether interface surfaces should reduce transparency.
+NSWorkspace.accessibilityDisplayShouldDifferentiateWithoutColor | Проверяет, нужны ли дополнительные обозначения состояний помимо цвета. | Check whether states should be distinguished by cues in addition to colour.
+NSApplication.effectiveAppearanceName | Возвращает имя текущего оформления приложения с учётом системного режима. | Read the application’s effective appearance name, including the system preference.
+NSWorkspace.openExternalURLString | Передаёт ссылку системному приложению по умолчанию и возвращает результат открытия. | Ask the default system handler to open a URL and report whether it opened.
+NSOpenPanel.withSingleFile | Открывает системный диалог выбора одного файла и передаёт результат обработчику. | Present the system picker for a single file and pass the result to a callback.
+NSOpenPanel.withSelection | Применяет параметры запроса к панели открытия и передаёт выбор обработчику. | Configure an open panel from a request and pass the selection to a callback.
+NSSavePanel.withDestination | Предлагает выбрать место сохранения в соответствии с запросом и передаёт результат обработчику. | Present a save panel configured by a request and deliver its destination to a callback.
+NSSavePanel.withFilename | Предлагает заданное имя файла в системном диалоге сохранения. | Suggest a filename in the system save panel.
+[native/macos/Capture]
+captureSupported | Проверяет наличие нативных средств захвата AVFoundation до открытия сеанса. | Probe AVFoundation capture support before opening a session.
+cameraAuthorized | Проверяет существующее разрешение на доступ к камере. | Read existing camera authorization.
+microphoneAuthorized | Проверяет существующее разрешение на запись с микрофона. | Read existing microphone authorization.
+openCapture | Настраивает сеанс AVFoundation с выбранным устройством, размерами видео или параметрами звука. Для начала вызовите `startCapture`. | Configure AVFoundation with the selected device and video or audio format. Call `startCapture` to begin.
+vsdk_macos_capture_sample | Принимает аудиосэмпл или видеокадр AVFoundation и передаёт данные в ограниченную очередь. | Receive an AVFoundation audio or video sample and forward its data to a bounded queue.
+startCapture | Запускает предварительно настроенный сеанс камеры или микрофона. | Start the configured camera or microphone session.
+stopCapture | Приостанавливает захват, сохраняя дескриптор сеанса для повторного запуска. | Stop capture while retaining the session handle for a restart.
+revokedCapture | Проверяет, не потерял ли активный сеанс доступ к источнику. | Check whether capture access has been revoked for a session.
+pollCaptureFrame | Извлекает ожидающий кадр камеры или `null` до поступления нового кадра. | Retrieve a queued camera frame or `null` if none is ready.
+pollCaptureAudio | Получает очередной блок звука микрофона или `null` при пустой очереди. | Get a pending microphone audio block or `null` when the queue is empty.
+closeCapture | Останавливает захват и освобождает ресурсы нативного сеанса. | Stop capture and release native session resources.
+openCapturePip | Открывает на главном потоке AppKit плавающую панель с предпросмотром камеры. | Open a floating camera preview panel on the main AppKit thread.
+closeCapturePip | Закрывает плавающую панель по дескриптору, возвращённому `openCapturePip`. | Close the floating panel with the handle returned by `openCapturePip`.
+pipActive | Проверяет, активна ли плавающая панель предпросмотра. | Check whether the floating preview panel is active.
+pickScreenSource | Предлагает пользователю выбрать экран или окно для захвата на главном потоке. | Let the user choose a display or window for capture on the main thread.
+[native/macos/DisplayChanges]
+vsdk_display_options_changed | Доставляет уведомление macOS об изменении настроек отображения наблюдателю. | Deliver a macOS display options notification to the observer.
+DisplayChanges.lastError | Читает последнюю ошибку доставки события отображения или `null` при отсутствии ошибок. | Read the last display delivery error or `null` if none occurred.
+DisplayChanges.close | Снимает подписку на изменение настроек отображения до выхода из блока. | End display option observation before the enclosing scope exits.
+DisplayChanges.withSubscription | Подписывает обработчик на изменения настроек отображения на время выполнения блока и снимает подписку при выходе. | Observe display option changes for the duration of a callback and unsubscribe on exit.
+[native/macos/PowerChanges]
+vsdk_system_power_changed | Доставляет подписчику системное уведомление об изменении состояния питания. | Forward a system power notification to its subscriber.
+PowerChanges.lastError | Возвращает последнюю ошибку наблюдения за питанием или `null`, если ошибок нет. | Get the latest power observation error or `null` if none occurred.
+PowerChanges.close | Досрочно снимает установленные наблюдатели событий питания. | Remove the installed power observers before the end of their scope.
+PowerChanges.withSubscription | Наблюдает за событиями питания на время работы переданного блока и освобождает наблюдатели при выходе. | Observe power events during the supplied block and release observers on exit.
+[native/macos/Documents]
+DocumentBookmark.fromData | Восстанавливает закладку документа из сохранённых данных для последующего разрешения пути. | Restore a document bookmark from stored data for later path resolution.
+DocumentBookmark.data | Получает данные закладки для сохранения между запусками приложения. | Get bookmark data to persist across application launches.
+DocumentBookmark.fromAccessiblePath | Создаёт закладку из доступного пути с выбранным режимом доступа и ограничением чтения. | Create a bookmark from an accessible path with security scope and read-only options.
+DocumentBookmark.withAccess | Разрешает закладку и удерживает доступ к документу на время вызова, включая выход с ошибкой. | Resolve a bookmark and hold access for a callback, releasing it even on error.
+DocumentBookmark.startAccess | Открывает явный период доступа к документу. При завершении вызовите `DocumentAccess.close`. | Begin an explicit access period. Call `DocumentAccess.close` when finished.
+DocumentAccess.close | Завершает доступ по закладке и освобождает область доступа, если она была открыта. | End bookmark access and release the security scope if one was opened.
+DocumentAccess.path | Возвращает актуальный путь документа после разрешения закладки. | Get the document’s current path after bookmark resolution.
+DocumentAccess.stale | Проверяет, требуется ли обновить закладку после изменения документа или его расположения. | Check whether the resolved bookmark needs refreshing after a document change or move.
+DocumentAccess.securityScoped | Показывает, связан ли доступ с отдельной областью разрешений macOS. | Inspect whether the document uses macOS security-scoped access.
+DocumentAccess.renew | Создаёт обновлённую закладку из разрешённого документа, чтобы заменить устаревшие данные. | Generate a fresh bookmark from the resolved document to replace stale data.
+[native/macos/Pasteboard]
+NSPasteboard.withGeneral | Предоставляет доступ к общему буферу обмена macOS на время действия. | Lend the general macOS pasteboard to an operation.
+NSPasteboard.withUnique | Предоставляет временный буфер обмена с уникальным именем для изолированной передачи данных. | Use a uniquely named pasteboard for an isolated exchange.
+NSPasteboard.withName | Открывает именованный буфер обмена для переданной функции. | Open a named pasteboard for the supplied function.
+NSPasteboard.readText | Читает строковое содержимое выбранного буфера обмена. | Read the string contents of the selected pasteboard.
+NSPasteboard.writeText | Помещает строку в буфер обмена для вставки в другое приложение. | Put text on the pasteboard for pasting into another application.
+NSPasteboard.writeFiles | Публикует пути как ссылки на файлы для вставки в приложениях macOS. | Publish paths as file references for macOS paste targets.
+NSPasteboard.readFiles | Получает пути к файлам из текущего содержимого буфера обмена. | Retrieve file paths from the current pasteboard contents.
+NSPasteboard.changeCount | Читает счётчик изменений для проверки обновлений буфера без повторного разбора данных. | Check the change counter to detect updates without decoding the contents again.
+NSPasteboard.clear | Удаляет текущее содержимое выбранного буфера обмена. | Clear the selected pasteboard’s current contents.
+NSPasteboard.writeUris | Записывает список URI в буфер обмена для приложений, принимающих ссылки. | Write a list of URIs to the pasteboard for link-aware paste targets.
+
+[native/macos/Links]
+inboundURLCount | Считает ссылки, ожидающие обработки в очереди AppleEvent. | Count URLs waiting in the AppleEvent queue.
+inboundURLDropped | Показывает число входящих ссылок, потерянных при переполнении очереди. | Count incoming URLs dropped at the queue limit.
+inboundURLReadErrors | Считает ошибки извлечения URL из входящих событий macOS. | Count errors reading URLs from incoming macOS events.
+pollInboundURL | Извлекает следующий адрес из очереди или возвращает `null`, если адресов нет. | Pop the next queued URL or return `null` if the queue is empty.
+vsdk_macos_open_url_event | Копирует адрес из AppleEvent в очередь для последующей обработки приложением. | Copy a URL from an AppleEvent into the queue for later application handling.
+installInboundURLHandler | Устанавливает обработчик системных событий открытия URL в процессе приложения. | Install the application process’s handler for system URL open events.
+removeInboundURLHandler | Снимает обработчик AppleEvent для входящих URL. | Unregister the AppleEvent handler for incoming URLs.
+registerURLScheme | Проверяет объявление схемы в `CFBundleURLTypes` и выбор приложения обработчиком по умолчанию. | Check that `CFBundleURLTypes` declares the scheme and the application is its default handler.
+unregisterURLScheme | Проверяет непустое имя схемы. Системная регистрация остаётся привязана к пакету приложения. | Check that the scheme name is nonempty. System registration stays associated with the application bundle.
+installWebAssociations | Сверяет домены универсальных ссылок с подписанными разрешениями приложения и устанавливает приём URL. | Check universal link hosts against signed app entitlements and install URL intake.
+vsdk_macos_hotkey_event | Извлекает числовой идентификатор комбинации клавиш из события Carbon. | Extract the numeric hotkey ID from a Carbon event.
+registerHotkey | Регистрирует глобальную комбинацию клавиши и модификаторов под указанным идентификатором. | Register a global key and modifier combination under the supplied ID.
+unregisterHotkey | Отменяет регистрацию глобальной комбинации по её идентификатору. | Unregister a global hotkey by its ID.
+pollHotkey | Читает очередное срабатывание комбинации клавиш. Ноль означает отсутствие события. | Pop the next hotkey ID. Zero indicates no pending event.
+hotkeySupported | Проверяет доступность нативной регистрации глобальных комбинаций клавиш. | Probe native support for global hotkey registration.
+inboundHandlerInstalled | Показывает, установлен ли обработчик входящих ссылок в процессе. | Check whether the process has installed its inbound URL handler.
+carbonHandlerInstalled | Проверяет наличие обработчика событий Carbon для комбинаций клавиш. | Check whether the Carbon hotkey event handler is installed.
+removeCarbonHandler | Удаляет системный обработчик после снятия всех глобальных комбинаций. | Remove the system event handler after unregistering all global hotkeys.
+[native/macos/ScreenCapture]
+vsdk_screen_content | Принимает список доступного содержимого ScreenCaptureKit или ошибку в нативный пакет операции. | Receive ScreenCaptureKit content or an error into the native operation packet.
+vsdk_screen_image | Передаёт снимок или ошибку ScreenCaptureKit ожидающей операции. | Deliver a ScreenCaptureKit image or error to a pending operation.
+vsdk_screen_context_dispose | Освобождает контекст снимка при окончательном освобождении нативного блока. | Release the screenshot context when the native block is finally disposed.
+screenCaptureAuthorized | Проверяет разрешение и доступность API снимков на главном потоке без системного запроса разрешения. | Check screenshot API availability and permission on the main thread without showing a prompt.
+ScreenCaptureSession.withSession | Проверяет разрешение и ограничивает сеанс временем вызова. Возможность получения снимка проверяется отдельно. | Check permission and scope a session to the call. Capture capability is checked separately.
+ScreenCaptureSession.close | Помечает сеанс закрытым для текущих и следующих операций. | Mark a session closed for current and future operations.
+ScreenCaptureSession.withSessionAsync | Удерживает сеанс на время асинхронной операции, затем закрывает его. Хост должен обслуживать главный цикл и планировщик. | Hold a session through an asynchronous operation, then close it. The host must drive the main loop and task scheduler.
+ScreenCaptureSession.displays ScreenCaptureSession.displaysAsync | Запрашивает список экранов, доступных для снимка. Пока `ownedAddressForeignEntryAvailable()` возвращает `false`, операция завершается с `Err`. | Request displays available for screenshots. The operation returns `Err` while `ownedAddressForeignEntryAvailable()` is `false`.
+ScreenCaptureSession.ownWindows ScreenCaptureSession.ownWindowsAsync | Запрашивает окна текущего процесса. Пока `ownedAddressForeignEntryAvailable()` возвращает `false`, операция завершается с `Err`. | Request windows belonging to this process. The operation returns `Err` while `ownedAddressForeignEntryAvailable()` is `false`.
+ScreenCaptureSession.snapshot ScreenCaptureSession.snapshotAsync | Запрашивает снимок экрана заданного размера с настройкой видимости указателя. Пока `ownedAddressForeignEntryAvailable()` возвращает `false`, операция завершается с `Err`. | Request a sized display snapshot with optional cursor visibility. The operation returns `Err` while `ownedAddressForeignEntryAvailable()` is `false`.
+ScreenCaptureSession.snapshotOwnWindow ScreenCaptureSession.snapshotOwnWindowAsync | Запрашивает снимок окна текущего приложения по идентификатору. Пока `ownedAddressForeignEntryAvailable()` возвращает `false`, операция завершается с `Err`. | Request a snapshot of an application-owned window by ID. The operation returns `Err` while `ownedAddressForeignEntryAvailable()` is `false`.

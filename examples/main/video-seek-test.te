@@ -1,0 +1,27 @@
+import { DecodedVideoFrame, FfmpegFrameSequence, FfmpegSequenceBudget, FfmpegTimeBase } from "std/media/ffmpeg";
+import { videoClock, VideoFrameAction } from "std/media/video/clock";
+import { videoSequencePlayer } from "std/media/video/playback";
+import { expect } from "std/testing";
+
+test "rewind a finished sequence after a day of system uptime" {
+    const time: i64 = 86400000000;
+    let clock = videoClock(0, time)?;
+    clock.setPaused(false, time)?;
+    const sequence = new FfmpegFrameSequence {
+        width: 1,
+        height: 1,
+        timeBase: new FfmpegTimeBase { numerator: 1, denominator: 30 },
+        frames: [new DecodedVideoFrame {
+            width: 1, height: 1, pts: 0,
+            timeBaseNumerator: 1, timeBaseDenominator: 30,
+            rgba: [255, 0, 0, 255]
+        }]
+    };
+    const budget = new FfmpegSequenceBudget { maxFrames: 1, maxTotalBytes: 4 };
+    let player = videoSequencePlayer(&clock, sequence, &budget, 5000)?;
+
+    expect(player.advance(time)?.finished).toBeTrue();
+    player.seek(0, time + 50000)?;
+    expect(player.advance(time + 50000)?.action).toBe(VideoFrameAction.Present);
+    expect(player.statistics().presented).toBe(2);
+}

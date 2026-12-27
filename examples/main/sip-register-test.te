@@ -1,0 +1,27 @@
+import { SipMessage, parseSipMessage, sipBranch, sipHeader } from "std/sip/core";
+import { SipRegistrar, SipRegistrationAction } from "std/sip/transport";
+import { expect } from "std/testing";
+
+test "a proxy challenge requires proxy credentials" {
+    const registrar = SipRegistrar.make("example.org", "a", "test", "192.0.2.1:5060", 600)?;
+    const id = "demo@example.org";
+    const branch = sipBranch(&id, 1, "REGISTER")?;
+    const response = "SIP/2.0 407 Proxy Authentication Required\r\n" +
+        "Via: SIP/2.0/UDP 192.0.2.1:5060;branch=" + branch + "\r\n" +
+        "From: <sip:a@example.org>;tag=a\r\nTo: <sip:a@example.org>;tag=b\r\n" +
+        "Call-ID: " + id + "\r\nCSeq: 1 REGISTER\r\n" +
+        "Proxy-Authenticate: Digest realm=\"Example\", nonce=\"test\", " +
+        "algorithm=SHA-256, qop=\"auth\"\r\nContent-Length: 0\r\n\r\n";
+    const reply = parseSipMessage(&response)?;
+    const action = registrar.handleResponse(&reply, &id, 1, &branch, "00000001", "test")?;
+    expect(action.action).toBe(SipRegistrationAction.RetryWithAuthorization);
+
+    const next = registrar.retry(&id, 2, sipBranch(&id, 2, "REGISTER")?, &action)?;
+    match &next {
+        SipMessage.Request(request) => {
+            expect(sipHeader(&request.headers, "Proxy-Authorization").length > 0).toBeTrue();
+            expect(sipHeader(&request.headers, "Authorization")).toBe("");
+        },
+        _ => { panic("expected a request"); },
+    }
+}

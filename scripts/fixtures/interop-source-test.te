@@ -1,0 +1,13 @@
+
+import { expect } from "std/testing";
+import { createDirectory, TempOptions } from "std/fs/temp";
+import { environment } from "std/platform";
+
+test "compile and reuse the same quote program" {
+    const compiler = environment("TEYRA_EXAMPLE_COMPILER")? ?? "";
+    const root = createDirectory(new TempOptions {})?;
+    defer { const _ = root.cleanup(); }
+    const path = root.path();
+    expect(quote(&compiler, &path, 100)?).toBe(i64(90));
+    expect(quote(&compiler, &path, 210)?).toBe(i64(189));
+}

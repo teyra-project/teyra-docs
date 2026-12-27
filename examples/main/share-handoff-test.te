@@ -1,0 +1,29 @@
+import { shareText } from "std/system/share";
+import {
+    ShareHandoffPort, ShareHandoffState, ShareSurface, ShareTargetInfo,
+    shareHandoff
+} from "std/system/share/platform";
+import { expect } from "std/testing";
+
+test "a destination can finish after the host declines cancellation" {
+    const link = shareText("https://example.org/invite");
+    const mail = new ShareTargetInfo {
+        identifier: "mail",
+        label: "Mail",
+        surface: ShareSurface.MacosSharingService,
+        acceptsText: true,
+        acceptsFiles: false,
+        acceptsUris: false
+    };
+    const port = new ShareHandoffPort {
+        present: plan => Ok(u64(7)),
+        cancel: token => Ok(false)
+    };
+    const handoff = shareHandoff(port);
+    const receipt = handoff.present(&link, &mail)?;
+    expect(receipt.state).toBe(ShareHandoffState.Presented);
+
+    expect(handoff.cancel()?).toBeFalse();
+    expect(handoff.complete(true)?.state).toBe(ShareHandoffState.Completed);
+    expect(handoff.close()?).toBe(0);
+}

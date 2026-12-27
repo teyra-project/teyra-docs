@@ -1,0 +1,28 @@
+import { Json } from "std/json";
+import { JsonRpcDispatcher, JsonRpcError, parseJsonRpcResponse } from "std/rpc/jsonrpc";
+import { expect } from "std/testing";
+
+fn ping(params: &Json): Result<Json, JsonRpcError> => Ok(Json.String("pong"));
+
+test "requests get replies and notifications do not" {
+    let dispatcher = JsonRpcDispatcher.default();
+    match dispatcher.register("ping", ping) {
+        Ok(_) => {},
+        Err(error) => panic(error.message),
+    }
+
+    const frame = dispatcher.dispatchText("{\"jsonrpc\":\"2.0\",\"method\":\"ping\",\"id\":7}");
+    const response = match parseJsonRpcResponse(&frame) {
+        Ok(value) => value,
+        Err(error) => panic(error.message),
+    };
+    expect(response.isError()).toBeFalse();
+    const result = response.resultOrNull() ?? Json.Null();
+    match result {
+        Json.String(value) => { expect(value).toBe("pong"); },
+        _ => panic("expected a string"),
+    }
+
+    const empty = dispatcher.dispatchText("{\"jsonrpc\":\"2.0\",\"method\":\"ping\"}");
+    expect(empty).toBe("");
+}

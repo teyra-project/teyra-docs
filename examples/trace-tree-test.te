@@ -1,0 +1,24 @@
+import { expect } from "std/testing";
+import { Field, Level, Tracer, currentSpanId } from "std/trace";
+
+test "close child spans and restore the current request" {
+    const tracer = match Tracer.makeDefault() {
+        Ok(value) => value,
+        Err(_) => panic("invalid tracing configuration"),
+    };
+    const request = tracer.span("GET /notes");
+    request.inSpan(() => {
+        const read = tracer.spanWith("read", Level.Info, [Field.text("table", "notes")]);
+        expect(read.parentId() ?? u64(0)).toBe(request.id());
+        read.inSpan(() => {
+            expect(currentSpanId() ?? u64(0)).toBe(read.id());
+        });
+        expect(currentSpanId() ?? u64(0)).toBe(request.id());
+    });
+
+    expect(tracer.activeSpans()).toBe(0);
+    const done = tracer.records();
+    expect(done.length).toBe(2);
+    expect(done[0].name).toBe("read");
+    expect(done[1].name).toBe("GET /notes");
+}

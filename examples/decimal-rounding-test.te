@@ -1,0 +1,22 @@
+import { Decimal, DecimalError, RoundingMode } from "std/math/decimal";
+import { expect, fail } from "std/testing";
+
+fn checkSplit(): Result<null, DecimalError> {
+    const price = Decimal.money(i64(100));
+    const share = price.divInt(i64(3), 2, RoundingMode.HalfEven)?;
+    expect(share.toString()).toBe("0.33");
+    expect(share.mulInt(i64(3))?.toString()).toBe("0.99");
+
+    const parts = price.allocate([1, 1, 1])?;
+    const total = parts[0].add(parts[1])?.add(parts[2])?;
+    expect(total.equals(price)).toBeTrue();
+    expect(total.toString()).toBe("1.00");
+    return Ok(null);
+}
+
+test "weighted allocation preserves the original number of units" {
+    match checkSplit() {
+        Ok(_) => {},
+        Err(error) => { fail(error.message); }
+    }
+}

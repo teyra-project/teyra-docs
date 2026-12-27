@@ -1,0 +1,39 @@
+import { RtcEncoderConfig, RtcVideoEncoder, rtcEncoderAvailability } from "std/rtc/encoder";
+import { RtcVp8Recording } from "std/webrtc/server/recording";
+import { expect } from "std/testing";
+
+fn plane(count: int, value: u8): u8[] {
+    let bytes: u8[] = [];
+    bytes.reserve(count);
+    for (let i = 0; i < count; i += 1) {
+        bytes.push(value);
+    }
+    return bytes;
+}
+
+fn record(encoder: &mut RtcVideoEncoder): Result<u8[], string> {
+    const u = plane(32 * 24, u8(96));
+    const v = plane(32 * 24, u8(180));
+    let clip = RtcVp8Recording.make(64, 48, 42, 65536)?;
+    for (let i = 0; i < 10; i += 1) {
+        const y = plane(64 * 48, u8(60 + i * 10));
+        const frames = encoder.encodeI420(&y, &u, &v)?;
+        for (const frame of frames) {
+            const ticks = u32(frame.timestamp * i64(3000));
+            clip.append(42, ticks, &frame.bytes)?;
+        }
+    }
+    return clip.finish();
+}
+
+test "encode ten frames at 30 fps" {
+    expect(rtcEncoderAvailability().vp8).toBeTrue();
+    const config = new RtcEncoderConfig { width: 64, height: 48, fps: 30 };
+    let encoder = RtcVideoEncoder.make(&config)?;
+    const result = record(&mut encoder);
+    expect(encoder.close()).toBeTrue();
+
+    const ivf = result?;
+    expect(ivf.length > 32).toBeTrue();
+    expect(ivf[24]).toBe(u8(10));
+}

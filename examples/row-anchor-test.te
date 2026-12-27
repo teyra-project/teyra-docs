@@ -1,0 +1,17 @@
+import { expect, fail } from "std/testing";
+import { VirtualAnchor, virtualLayout } from "std/ui/layout/virtual";
+
+test "prepend a page and keep the same line on screen" {
+    let rows = virtualLayout([10, 11, 12], 40.0)?;
+    rows.measure(10, 60.0)?;
+    match rows.anchor(65.0)? {
+        pin: VirtualAnchor => {
+            expect(pin.key).toBe(u64(11));
+            expect(pin.within).toBe(5.0);
+            rows.reconcile([8, 9, 10, 11, 12], 40.0)?;
+            expect(rows.offsetFor(pin)?).toBe(145.0);
+            expect(rows.row(2)?.height).toBe(60.0);
+        },
+        null => { fail("missing anchor"); }
+    }
+}

@@ -1,0 +1,34 @@
+import { expect, fail } from "std/testing";
+import { Node, Text, Theme, ThemeTypography, withTheme, withUiTextScale } from "std/ui";
+import { style } from "std/ui/styles";
+
+export style sheet {
+    heading: Text {
+        size: 16px;
+        fontWeight: 650;
+        letterSpacing: -0.025em;
+        lineHeight: 1.25em;
+        color: theme.text;
+    }
+}
+
+fn Heading(): Node => <Text style={sheet.heading} value="Inbox" />;
+
+test "scale once and keep the type proportions" {
+    const theme = new Theme {
+        text: 0xff163042,
+        typography: new ThemeTypography { scale: 1.25 }
+    };
+    const node = withTheme(&theme, () => withUiTextScale(1.5, Heading));
+
+    match &node {
+        Node.Text(label) => {
+            expect(label.color).toBe(theme.text);
+            expect(label.size).toBe(30.0);
+            expect(label.fontWeight).toBe(650);
+            expect(label.letterSpacing).toBe(-0.75);
+            expect(label.lineHeight).toBe(37.5);
+        },
+        _ => { fail("expected text"); }
+    }
+}

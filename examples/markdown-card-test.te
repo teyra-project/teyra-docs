@@ -1,0 +1,20 @@
+import { markdownLimits, markdownLinks, markdownPlainText, parseMarkdown } from "std/media/markdown";
+import { defaultRichTextStyle, layoutMarkdown } from "std/media/rich_text/ui";
+import { expect } from "std/testing";
+
+fn measureAscii(text: &string, size: float): float => f64(text.length) * size * 0.5;
+
+test "turn a note into a preview, links and positioned lines" {
+    const source = "# Tasks\n\n[Read](#intro) page two";
+    const limits = markdownLimits();
+    const note = parseMarkdown(&source, &limits)?;
+    expect(markdownPlainText(&note)).toBe("Tasks\nRead page two\n");
+    expect(markdownLinks(&note)).toEqual(["#intro"]);
+
+    const style = defaultRichTextStyle(80.0)?;
+    const layout = layoutMarkdown(&note, &style, measureAscii)?;
+    expect(layout.lines.length).toBe(3);
+    expect(layout.lines[1].text).toBe("Read page");
+    expect(layout.lines[2].text).toBe("two");
+    expect(layout.lines[2].y > layout.lines[1].y).toBeTrue();
+}

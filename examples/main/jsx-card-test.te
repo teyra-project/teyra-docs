@@ -1,0 +1,45 @@
+import { store } from "std/reactivity";
+import { expect } from "std/testing";
+import { Button, Column, Node, Text } from "std/ui";
+
+const expanded = store(false);
+
+struct HeadingProps {
+    title: string;
+    size: float;
+}
+
+fn Heading({ title, size = 18.0 }: HeadingProps): Node => (
+    <Text size={size}>{title}</Text>
+);
+
+fn Card(): Node => (
+    <Column gap={8.0}>
+        <Heading title="Night sky" />
+        <Button key={1} onClick={() => {
+            expanded.value = !expanded.value;
+        }}>
+            {expanded.value ? "Hide" : "Details"}
+        </Button>
+        {expanded.value && <Text>Exposure 30 s</Text>}
+    </Column>
+);
+
+test "extra content has no empty wrapper when collapsed" {
+    const initial = Card();
+    match &initial {
+        Node.Column(box) => {
+            expect(box.children.length).toBe(2);
+        },
+        _ => panic("expected a column")
+    }
+
+    expanded.value = true;
+    const open = Card();
+    match &open {
+        Node.Column(box) => {
+            expect(box.children.length).toBe(3);
+        },
+        _ => panic("expected a column")
+    }
+}

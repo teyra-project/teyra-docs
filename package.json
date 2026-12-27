@@ -7,8 +7,16 @@
     "dev": "vitepress dev docs",
     "build": "node scripts/build.mjs",
     "preview": "vitepress preview docs",
-    "check": "node scripts/check.mjs && node landing/scripts/check.mjs dist",
-    "check:examples": "node scripts/check-examples.mjs"
+    "check": "pnpm run test:api && pnpm run check:api && node scripts/check.mjs && node landing/scripts/check.mjs dist",
+    "run:examples": "node scripts/run-book-examples.mjs",
+    "check:examples": "node scripts/check-examples.mjs",
+    "check:llama": "node scripts/check-llama-example.mjs",
+    "check:media": "node scripts/check-media-example.mjs",
+    "check:api": "node scripts/sdk/check-reference.mjs",
+    "test:api": "node --test scripts/sdk/tests/*.test.mjs",
+    "check:calls": "node scripts/sdk/check-calls.mjs",
+    "refresh:api": "node scripts/sdk/refresh.mjs",
+    "refresh:examples": "node scripts/sdk/trace-tests.mjs"
   },
   "engines": { "node": ">=20.11" },
   "devDependencies": { "vitepress": "1.6.4", "vue": "3.5.34" }

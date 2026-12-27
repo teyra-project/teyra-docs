@@ -1,0 +1,21 @@
+import { DevLogLevel, DevServiceError, makeDevLogRing } from "std/dev/service";
+import { expect } from "std/testing";
+
+fn record(): Result<null, DevServiceError> {
+    let log = makeDevLogRing(2, 128)?;
+    log.append(100, DevLogLevel.Info, "starting")?;
+    log.append(110, DevLogLevel.Info, "ready")?;
+    log.append(120, DevLogLevel.Warn, "slow request")?;
+
+    expect(log.count()).toBe(2);
+    expect(log.dropped()).toBe(u64(1));
+    expect(log.entries(1)[0].text).toBe("slow request");
+    return Ok(null);
+}
+
+test "the log has a fixed budget" {
+    match record() {
+        Ok(_) => {},
+        Err(error) => panic(error.message)
+    }
+}

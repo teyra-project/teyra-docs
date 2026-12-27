@@ -1,0 +1,39 @@
+import { expect } from "std/testing";
+import { RtcCapturePlatform, injectedRtcCaptureBackend } from "std/webrtc/capture_platform";
+import {
+    RtcCaptureController, RtcCaptureFormat, RtcCaptureKind, RtcCaptureLimits,
+    RtcCaptureSessionState, RtcPermissionState, RtcRenderKind
+} from "std/webrtc/capture_session";
+
+fn next(source: &string, generation: u64): Result<u8[], string> {
+    if source != "demo" { return Err("unknown source"); }
+    return Ok([u8(generation), 80, 120, 255]);
+}
+
+test "a late frame cannot reach a resumed preview" {
+    const limits = new RtcCaptureLimits { maxSessions: 1, maxSurfaces: 1, maxFrameBytes: 4096 };
+    const format = new RtcCaptureFormat {
+        width: 16, height: 16, fps: 30, sampleRate: 0, channels: 0
+    };
+    let backend = injectedRtcCaptureBackend(RtcPermissionState.Granted, 1)?;
+    backend.nextFrame = next;
+    let capture = RtcCapturePlatform.make(RtcCaptureController.make(&limits)?, &backend)?;
+    const camera = capture.request("demo", RtcCaptureKind.Camera, &format, 0)?;
+    expect(camera.state).toBe(RtcCaptureSessionState.Live);
+    capture.createSurface("preview", RtcRenderKind.Preview, 16, 16)?;
+    capture.attachSurface("preview", camera.id)?;
+    match capture.nextFrame(camera.id, true)? {
+        bytes: u8[] => { expect(bytes.length).toBe(4); },
+        null => { panic("no frame"); }
+    }
+
+    capture.suspend(camera.id)?;
+    const generation = capture.resume(camera.id, 20)?;
+    capture.attachSurface("preview", camera.id)?;
+    expect(capture.pushFrame(camera.id, camera.generation, 4, true)?).toBe(0);
+    expect(capture.pushFrame(camera.id, generation, 4, true)?).toBe(1);
+    expect(capture.surface("preview")?.presented).toBe(u64(2));
+    capture.revoke("demo")?;
+    expect(capture.nextFrame(camera.id, false)).toBeErr();
+    capture.close();
+}

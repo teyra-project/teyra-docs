@@ -1,0 +1,239 @@
+
+[std/dev/git]
+defaultLimits | Задаёт стандартные ограничения на пути и объём данных, читаемых из Git. | Set default bounds on paths and data read from Git.
+defaultDiffOptions | Создаёт начальные параметры сравнения для получения патча. | Construct the default comparison settings for a patch.
+defaultLogOptions | Задаёт начальную точку и параметры обхода истории по умолчанию. | Get default starting conditions and limits for commit history traversal.
+defaultBlameOptions | Создаёт стандартные настройки поиска коммитов, меняющих строки файла. | Create default settings for attributing file lines to commits.
+providerAvailable | Проверяет присутствие совместимой системной библиотеки libgit2. | Check for a compatible system libgit2 provider.
+providerVersion | Читает версию загруженной библиотеки libgit2. | Get the version of the loaded libgit2 library.
+probeProvider | Проверяет библиотеку libgit2 по заданному пути и возвращает её версию. | Probe libgit2 at a given path and return its version.
+GitRepository.openWith | Открывает локальный репозиторий с явными ограничениями размера результатов. | Open a local repository with explicit result limits.
+GitRepository.initWith | Создаёт локальный репозиторий с заданными ограничениями и выбором режима bare. | Initialize a local repository with explicit bounds and a choice of bare mode.
+GitRepository.discoverWith | Ищет репозиторий от исходной папки вверх и открывает его с указанными лимитами. | Search upward for a repository and open it under specified limits.
+GitRepository.open | Открывает существующий локальный репозиторий. По завершении вызовите close. | Open an existing local repository. Call close when finished.
+GitRepository.init | Инициализирует обычный репозиторий или bare-репозиторий без рабочего дерева. | Initialize a repository with a working tree or a bare repository.
+GitRepository.discover | Находит локальный репозиторий по пути внутри рабочего дерева. | Locate a local repository from a path inside its working tree.
+GitRepository.close | Освобождает дескриптор репозитория и сообщает, был ли он ещё открыт. | Free the repository handle and report whether it was still open.
+GitRepository.closed | Проверяет, закрыт ли дескриптор репозитория. | Check whether the repository handle has been closed.
+GitRepository.path | Возвращает путь к служебному каталогу репозитория Git. | Get the path to the Git repository directory.
+GitRepository.workdir | Возвращает путь к рабочему дереву обычного репозитория. | Get the working tree path of a non-bare repository.
+GitRepository.isBare | Определяет, создан ли репозиторий без рабочего дерева. | Test whether the repository has no working tree.
+GitRepository.head | Читает состояние HEAD, включая привязку к ветке. | Inspect HEAD and its branch association.
+GitRepository.branches | Перечисляет доступные в репозитории ссылки веток. | List branch references available in the repository.
+GitRepository.tags | Перечисляет локальные ссылки тегов. | List local tag references.
+GitRepository.commit | Разрешает ревизию и возвращает метаданные конкретного коммита. | Resolve a revision and read its commit metadata.
+GitRepository.tree | Перечисляет записи дерева указанной ревизии. | List entries in a revision’s tree.
+GitRepository.log | Обходит историю коммитов в заданных пределах. | Walk commit history using bounded traversal options.
+GitRepository.status | Показывает состояние путей относительно индекса и рабочего дерева. | Read path status across the index and worktree.
+GitRepository.diff | Строит текстовый патч в пределах заданных параметров и лимитов. | Render a unified patch within the supplied options and size bounds.
+GitRepository.blame | Находит коммиты для диапазонов строк файла. | Attribute ranges of file lines to commits.
+GitRepository.checkoutPath | Принудительно восстанавливает один путь из HEAD. Несохранённые правки этого пути будут потеряны. | Force-restore one worktree path from HEAD. Local edits at that path are lost.
+[std/dev/package]
+parseSemver | Разбирает номер пакета с предварительной версией и метаданными сборки. | Parse a package version including prerelease and build metadata.
+formatSemver | Преобразует разобранную версию в текст SemVer для манифеста. | Format a parsed version as SemVer text for a manifest.
+compareSemver | Сравнивает приоритет версий с учётом предварительных выпусков и без метаданных сборки. | Compare version precedence including prereleases and ignoring build metadata.
+semverEquals | Проверяет равенство приоритета двух версий, даже если метки сборки различаются. | Test equal version precedence even when build labels differ.
+parseVersionRange | Разбирает строку ограничений версии в альтернативные наборы сравнений. | Parse a version constraint into alternative sets of comparisons.
+satisfiesVersion | Проверяет, допускает ли диапазон указанную версию пакета. | Test a package version against a parsed version range.
+maxSatisfyingVersion | Выбирает старшую подходящую версию или возвращает null при отсутствии кандидата. | Pick the highest matching version or null if none qualifies.
+encodeManifestJson | Проверяет и сериализует манифест пакета в JSON. | Validate and serialize a package manifest to JSON.
+parseManifestJson | Читает сведения о пакете и зависимостях из JSON-манифеста. | Read package metadata and dependencies from a JSON manifest.
+encodeManifestToml | Преобразует проверенный манифест пакета в текст TOML. | Format a validated package manifest as TOML.
+parseManifestToml | Разбирает TOML-манифест в типизированные данные пакета. | Parse a TOML manifest into typed package metadata.
+encodeLockJson | Сериализует зафиксированные версии зависимостей в канонический JSON. | Serialize the locked dependency set to canonical JSON.
+parseLockJson | Читает и проверяет зафиксированные зависимости в формате JSON. | Read and validate locked dependencies from JSON.
+encodeLockToml | Записывает данные о выбранных версиях зависимостей в строку TOML. | Serialize the resolved dependency versions to a TOML string.
+parseLockToml | Восстанавливает зафиксированное дерево зависимостей из TOML. | Restore the locked dependency graph from TOML.
+defaultPackageLimits | Возвращает стандартные ограничения объёма метаданных и работы поиска версий. | Get default bounds on package metadata and resolution work.
+validatePackageLimits | Проверяет допустимость лимитов до поиска совместимых версий. | Check the configured limits before resolving compatible versions.
+resolvePackageLock | Подбирает согласованные версии из переданных кандидатов без сетевых запросов. | Resolve compatible versions from supplied candidates entirely offline.
+packageReceipt | Возвращает канонический JSON, его SHA-256 и числа пакетов и зависимостей. | Return canonical JSON, its SHA-256 digest and counts of packages and dependencies.
+makeVendorLayout | Проверяет корневой путь для вычисления мест хранения зависимостей без записи файлов. | Validate a root for computing dependency paths without writing files.
+DevVersionRange.text | Возвращает текст разобранного диапазона версий. | Get the text of a parsed version range.
+DevVersionRange.alternatives | Считает альтернативные наборы условий диапазона. | Count alternative constraint sets in a version range.
+DevPackageLock.entry | Ищет зафиксированный пакет по имени. При отсутствии возвращает null. | Look up a locked package by name or return null.
+DevVendorLayout.root | Возвращает корневой каталог схемы размещения пакетов. | Read the root of the package layout.
+DevVendorLayout.vendorRoot | Вычисляет путь к общей папке vendor проекта. | Compute the project’s shared vendor directory.
+DevVendorLayout.vendorPackage | Формирует путь к конкретной версии локально размещённого пакета. | Build the path to a particular vendored package version.
+DevVendorLayout.vendorSource | Вычисляет каталог src для данной версии пакета. | Resolve the src directory of a vendored package version.
+DevVendorLayout.vendorManifest | Строит путь к teyra.toml внутри локальной копии пакета. | Compute the teyra.toml path inside a vendored package.
+DevVendorLayout.vendorReceipt | Строит путь к receipt.json для проверки метаданных выбранной версии. | Compute the receipt.json path for a vendored package version.
+DevVendorLayout.gitCache | Вычисляет путь к кэшированной Git-копии по имени пакета и полному идентификатору коммита. | Compute a Git cache path from a package name and full commit ID.
+DevVendorLayout.localSource | Разрешает относительный каталог локальной зависимости внутри корня. | Resolve the relative path of a local dependency under the root.
+DevVendorLayout.receiptPaths | Перечисляет пути к файлам подтверждения для пакетов из lock-файла. | List receipt paths for locked packages.
+[std/dev/session]
+beginDevSession | Открывает сеанс разработки из входного снимка с отдельным путём для записи результата. | Start a development session from an input snapshot with a separate output path.
+getDevState | Получает значение сеанса по дескриптору или инициализирует его при первом чтении. | Read a session value by descriptor or initialize it on first access.
+setDevState | Записывает совместимое типизированное значение в текущий сеанс разработки. | Write a compatible typed value into the current development session.
+migrateDevState | Переносит значение сеанса между версиями дескриптора через заданное преобразование. | Move a session value between descriptor versions using a supplied migration.
+flushDevSession | Записывает снимок сеанса после завершения активных задач. | Write a session snapshot once pending tasks have settled.
+finishDevSession | Сохраняет итоговый снимок и закрывает сеанс после успешной записи. | Flush the final snapshot and close the session after a successful write.
+initializeDevHostV2 | Читает пути из структуры хоста V2 и открывает сеанс. Передайте действительный указатель ABI хоста. | Read paths from a live V2 host ABI pointer and initialize the session.
+[std/dev/state]
+DevStateStore.make | Создаёт хранилище из проверенного снимка переносимых значений. | Create storage from a validated snapshot of transferable values.
+DevStateStore.snapshot | Снимает текущее состояние хранилища для передачи следующей версии программы. | Capture stored values for transfer to the next program generation.
+DevStateStore.get | Читает значение или устанавливает начальное. При несовпадении версии требует явную миграцию. | Read or initialize a value and require explicit migration on version mismatch.
+DevStateStore.set | Обновляет значение с проверкой ключа, типа и версии дескриптора. | Update a value after checking descriptor key, type and version.
+DevStateStore.migrate | Вызывает преобразование для старой записи и проверяет результат перед заменой. | Transform an older entry and validate the result before replacing it.
+[std/dev/state_wire]
+decodeDevState | Восстанавливает типизированный снимок состояния из переносимого набора байтов. | Decode a typed development snapshot from its portable bytes.
+encodeDevState | Кодирует значения снимка в независимый от адресного пространства формат. | Encode snapshot values independently of process memory addresses.
+legacyDevState | Кодирует снимок в старом формате и отклоняет несовместимые записи. | Encode the legacy format and reject entries it cannot represent.
+projectLegacyDevState | Выбирает для старого формата только представимые в нём записи. | Export only the entries representable in the legacy format.
+mergeLegacyDevState | Объединяет данные дочернего процесса с сохранёнными записями, которых нет в старом формате. | Merge child state with retained entries absent from the legacy format.
+reconcileTypedDevState | Согласует типизированный и старый снимки с последней зафиксированной версией. | Reconcile typed and legacy snapshots against the last committed version.
+migrateDevEntry | Проверяет ключ и версии, разрешая смену типа только с повышением версии записи. | Validate keys and versions, allowing a type change only when the entry version increases.
+
+[std/dev/service]
+makeDevLogRing | Создаёт кольцевой журнал с ограничениями по числу записей и общей длине текста. | Create a ring log bounded by entry count and total text length.
+defaultDevServiceLimits | Возвращает стандартные ограничения служб, попыток запуска и журналов. | Get default service, startup attempt and log limits.
+validateDevServiceLimits | Проверяет совместимость заданных ограничений перед созданием диспетчера служб. | Check limit consistency before constructing a service supervisor.
+makeDevServiceSupervisor | Собирает диспетчер локальных служб с переданными часами, управлением процессами и проверкой готовности. | Build a local service supervisor with injected clock, process control and readiness probes.
+DevLogRing.append | Добавляет запись с отметкой времени и уровнем, вытесняя старые записи при переполнении. | Add a timestamped, leveled entry and evict older entries on overflow.
+DevLogRing.entries | Выбирает последние записи в хронологическом порядке с указанным ограничением. | Retrieve up to the requested number of recent entries in chronological order.
+DevLogRing.count | Считает оставшиеся в журнале записи. | Count entries retained in the ring log.
+DevLogRing.units | Читает суммарную длину сохранённых записей в единицах UTF-16. | Read the total retained log length in UTF-16 units.
+DevLogRing.dropped | Читает накопленное число отброшенных записей журнала. | Read the cumulative count of discarded log entries.
+DevLogRing.capacity | Возвращает максимальное число записей кольцевого журнала. | Get the ring log’s entry capacity.
+DevLogRing.clear | Удаляет записи, сохраняя статистику потерь, и возвращает число удалённых. | Remove entries while keeping drop statistics and return the number removed.
+DevServiceSupervisor.add | Регистрирует описание службы для последующего управления по имени. | Register a service specification for later control by name.
+DevServiceSupervisor.size | Считает зарегистрированные службы. | Count registered services.
+DevServiceSupervisor.names | Перечисляет имена известных диспетчеру служб. | List service names registered with the supervisor.
+DevServiceSupervisor.stateOf | Возвращает текущее состояние службы или null для неизвестного имени. | Read a service state or null for an unknown name.
+DevServiceSupervisor.ready | Проверяет, готова ли указанная служба принимать работу. | Check whether the named service is ready for work.
+DevServiceSupervisor.lastError | Читает последнюю сохранённую причину сбоя службы. | Read the last recorded failure for a service.
+DevServiceSupervisor.status | Собирает подробную сводку состояния службы, процесса и попыток запуска. | Get a detailed service status including process and start attempts.
+DevServiceSupervisor.nextDeadlineMs | Находит ближайший срок следующей работы диспетчера для планирования вызова tick. | Find the earliest pending deadline so the caller can schedule tick.
+DevServiceSupervisor.start | Запускает выбранную службу через подключённый адаптер управления процессами. | Start a named service using the injected process adapter.
+DevServiceSupervisor.startAll | Запускает зарегистрированные службы и возвращает сводный отчёт. | Start registered services and report the combined outcome.
+DevServiceSupervisor.stop | Просит адаптер остановить службу и отмечает, потребовалась ли остановка. | Ask the adapter to stop a service and report whether a stop was needed.
+DevServiceSupervisor.reportExit | Сообщает о завершении процесса для применения правил перезапуска службы. | Report a process exit so the service restart policy can run.
+DevServiceSupervisor.tick | Выполняет очередные проверки готовности и перезапуски, срок которых наступил. | Perform due readiness checks and scheduled restarts.
+DevServiceSupervisor.shutdown | Останавливает службы, закрывает диспетчер и возвращает число остановленных процессов. | Stop services, close the supervisor and return the stopped process count.
+DevServiceSupervisor.log | Записывает сообщение в ограниченный журнал одной службы. | Append a message to a service’s bounded log.
+DevServiceSupervisor.logs | Читает последние записи журнала выбранной службы. | Read recent log entries for a service.
+DevServiceSupervisor.clearLogs | Очищает журнал одной службы и сообщает число удалённых записей. | Clear one service log and report the number of entries removed.
+DevServiceProcessHost.start | Реализуйте запуск процесса по описанию и номеру попытки с возвратом дескриптора. | Implement process launch for the supplied spec and attempt number and return a handle.
+DevServiceProcessHost.stop | Реализуйте остановку процесса по дескриптору с заданным временем на завершение. | Implement process shutdown by handle within the requested grace period.
+DevServiceClock.nowMs | Предоставляет диспетчеру текущее время в миллисекундах для расчёта сроков. | Supply the supervisor’s millisecond clock for deadline calculations.
+DevServiceProbeTransport.probe | Реализуйте один запрос готовности к службе по заданным правилам. | Implement one service readiness check using the supplied probe settings.
+[std/dev/generation]
+ownGenerationService | Связывает версию дочернего процесса с данными, обработчиками жизненного цикла и лимитами. | Bind a process generation to state, lifecycle hooks and limits.
+GenerationService.identity | Читает идентификатор управляемой версии процесса. | Read the managed process generation identity.
+GenerationService.phase | Определяет, на какой стадии жизненного цикла находится версия процесса. | Inspect the process generation’s lifecycle phase.
+GenerationService.lastError | Возвращает последнюю причину сбоя смены стадии или null. | Read the last lifecycle failure or null.
+GenerationService.getState | Читает состояние версии по дескриптору с начальным значением для нового ключа. | Read generation state by descriptor, supplying an initial value for a new key.
+GenerationService.setState | Записывает переносимое значение в состояние текущей версии. | Store a transferable value in the current generation.
+GenerationService.migrateState | Обновляет сохранённое значение под новую версию его дескриптора. | Migrate a stored value to a newer descriptor version.
+GenerationService.snapshot | Создаёт переносимый снимок состояния после проверки фазы процесса. | Capture transferable state after checking the process phase.
+GenerationService.trackResource | Передаёт ресурс под управление жизненным циклом текущей версии процесса. | Attach a resource to the lifetime of this process generation.
+GenerationService.spawn | Запускает задачу, завершение которой отслеживает текущая версия процесса. | Spawn work tracked by the process generation.
+GenerationService.prepare | Готовит новую версию до указанного срока без переключения на неё. | Prepare a new generation by the deadline without making it active.
+GenerationService.activate | Запускает обработчик активации подготовленной версии с ограничением по времени. | Activate a prepared generation through its lifecycle hook under a deadline.
+GenerationService.quiesce | Переводит активную версию в состояние покоя перед переносом данных. | Quiesce the active generation before transferring state.
+GenerationService.resume | Возобновляет работу приостановленной версии, например после отказа кандидата. | Resume a quiescent generation, for example after a candidate fails.
+GenerationService.retire | Завершает работу версии и очищает отслеживаемые ресурсы в пределах срока. | Retire a generation and clean up tracked resources within the deadline.
+GenerationService.pin | Удерживает версию от выгрузки на время именованной операции. | Keep a generation resident during a labeled operation.
+GenerationService.activePins | Считает незавершённые удержания версии процесса. | Count outstanding process generation pins.
+GenerationPin.label | Возвращает подпись операции, удерживающей версию в памяти. | Get the label of the operation keeping this generation resident.
+GenerationPin.released | Проверяет, снято ли удержание версии процесса. | Check whether the generation pin has been released.
+GenerationPin.release | Снимает удержание после завершения операции. | Release the generation pin when the operation finishes.
+[std/dev/generation_protocol]
+encodeGenerationRequest | Формирует строку протокола для команды управления версией процесса. | Encode a process generation command as a protocol line.
+decodeGenerationRequest | Проверяет строку управляющего канала и извлекает команду версии процесса. | Validate a control line and decode the generation command.
+encodeGenerationReply | Формирует ответ с идентификатором операции и итоговым состоянием процесса. | Encode a reply with operation identity and resulting process state.
+decodeGenerationReply | Разбирает подтверждение или сообщение об ошибке дочернего процесса. | Decode an acknowledgment or error from the child process.
+validateGenerationReply | Сверяет версию процесса, nonce, порядковый номер, ожидаемую стадию и путь снимка. | Match the generation, nonce, sequence, expected phase and snapshot path against a request.
+[std/dev/worker]
+serveGeneration | Обрабатывает команды управления дочерней версией программы в режиме разработки. | Serve lifecycle commands in a development worker process.
+[std/dev/transfer]
+validateDescriptors | Проверяет описание переносимых полей и уникальность их ключей до переноса. | Validate transferable fields and unique keys before a transfer.
+transfer | Сопоставляет снимок с целевой схемой и применяет заданный режим миграции. | Match a snapshot to the destination schema and apply the requested migration mode.
+makeGeneration | Создаёт версию схемы состояния с идентификатором и проверенными дескрипторами. | Create a state generation with an ID and validated descriptors.
+DevStateGeneration.id | Возвращает числовой идентификатор версии схемы. | Get the numeric identity of a state generation.
+DevStateGeneration.descriptors | Возвращает описание полей, принимаемых этой версией. | List field descriptors accepted by this generation.
+DevStateGeneration.retired | Проверяет, завершена ли работа с версией схемы. | Test whether the state generation has retired.
+DevStateGeneration.pinCount | Считает активные удержания схемы во время работы с данными. | Count active pins keeping the schema available for state operations.
+DevStateGeneration.transferCount | Возвращает счётчик переносов состояния этой версии. | Read the generation’s state transfer counter.
+DevStateGeneration.pin | Удерживает схему от удаления и выдаёт токен для парного вызова release. | Pin the schema and return the token for a matching release.
+DevStateGeneration.release | Снимает удержание схемы по токену и сообщает, найден ли он. | Release a schema pin by token and report whether it existed.
+DevStateGeneration.retire | Выводит схему из использования после освобождения удержаний. | Retire the state generation after releasing outstanding pins.
+DevStateGeneration.transfer | Переносит снимок в схему этой версии с заданной политикой и функцией миграции. | Transfer a snapshot into this generation’s schema under a migration policy and callback.
+
+[std/dev/hmr]
+makeHost | Создаёт хост горячей замены с ограничениями на одновременно живущие версии и ресурсы. | Create a hot reload host with bounds on resident generations and resources.
+HmrHost.add | Регистрирует кандидат на замену по идентификатору и описанию переносимого состояния. | Register a candidate generation by ID and transferable state descriptors.
+HmrHost.find | Ищет загруженную версию по числовому идентификатору. | Look up a resident generation by numeric ID.
+HmrHost.active | Возвращает текущую активную версию или null до активации. | Get the active generation or null before activation.
+HmrHost.activeId | Читает числовой идентификатор активной версии. | Read the active generation’s numeric ID.
+HmrHost.closed | Проверяет, завершил ли хост работу. | Test whether the reload host has shut down.
+HmrHost.activate | Делает зарегистрированную версию активной после проверки допустимости перехода. | Activate a registered generation after checking the transition.
+HmrHost.switchTo | Переносит состояние и переключает хост на новую версию после проверок. | Transfer state and switch the host to the next generation after validation.
+HmrHost.retire | Выводит из эксплуатации указанную версию после проверки удержаний. | Retire a host generation after checking outstanding pins.
+HmrHost.shutdown | Завершает работу версий и закрывает хост горячей замены. | Retire generations and close the hot reload host.
+HmrHost.stageSwitch | Проверяет перенос в кандидата и готовит переключение до публикации новой версии. | Stage a candidate state transfer and switch before publishing the new generation.
+HmrHost.transferService | Передаёт учёт живого сервиса другой версии и выдаёт токен получателя. | Transfer a live service to a different generation and return the recipient token.
+HmrGeneration.id | Возвращает уникальный для хоста номер версии кода. | Get the code generation’s host-local ID.
+HmrGeneration.phase | Показывает стадию допуска, активации или завершения версии. | Read the generation’s admission, active or retirement phase.
+HmrGeneration.pinCount | Считает удержания, которые препятствуют выгрузке кода. | Count pins preventing code unload.
+HmrGeneration.callbackCount | Считает зарегистрированные токены обратных вызовов. | Count registered callback tokens.
+HmrGeneration.serviceCount | Считает системные сервисы, прикреплённые к этой версии. | Count host services attached to this generation.
+HmrGeneration.descriptorCount | Показывает число дескрипторов переносимого состояния. | Count transferable state descriptors.
+HmrGeneration.pin | Удерживает код в памяти и возвращает токен для release. | Pin code in memory and return a token for release.
+HmrGeneration.release | Снимает существующее удержание кода по токену. | Release a live code pin by token.
+HmrGeneration.lease | Создаёт объект удержания кода с проверкой активности и явным освобождением. | Create a code lease with an activity check and explicit release.
+HmrGeneration.registerCallback | Резервирует токен обратного вызова до его снятия или аннулирования. | Reserve a callback token until release or invalidation.
+HmrGeneration.releaseCallback | Удаляет один токен после прекращения обратных вызовов. | Release a callback token once delivery has stopped.
+HmrGeneration.invalidateCallbacks | Аннулирует все токены обратных вызовов и возвращает их количество. | Invalidate all callback tokens and return the count.
+HmrGeneration.trackService | Регистрирует нативный ресурс для переноса или закрытия вместе с версией. | Register a native resource to transfer or close with the generation.
+HmrGeneration.closeServices | Освобождает привязанные сервисы и возвращает число закрытых. | Release tracked services and return the number closed.
+HmrGeneration.retire | Завершает работу версии, проверяя возможность её выгрузки. | Retire this generation after checking whether it can be unloaded.
+HmrGeneration.pinClosure | Удерживает код замыкания по имени, специализации и идентификатору дескриптора. | Pin closure code by name, specialization and descriptor identity.
+HmrGeneration.releaseClosure | Освобождает удержание конкретного замыкания по его токену. | Release a specific closure pin by token.
+HmrGeneration.closureCount | Считает замыкания, чей код нужно сохранять в памяти. | Count closures keeping their generation resident.
+HmrGeneration.taskPinCount | Считает удержания кода асинхронными задачами. | Count code pins held by asynchronous tasks.
+HmrGeneration.pinTask HmrHost.pinTask | Связывает живую задачу с версией кода и выдаёт токен до завершения задачи. | Bind a live task to a code generation and return a pin token for its lifetime.
+HmrGeneration.releaseTask HmrHost.releaseTask | Сверяет задачу и токен перед освобождением кода. | Match the task and token before releasing its code pin.
+pinSendClosure | Оборачивает передаваемое замыкание удержанием его специализации на время вызовов. | Wrap a sendable closure in a pin that keeps its specialization callable.
+SendPinnedClosure.pin HmrLease.pin | Возвращает токен, удерживающий связанную версию кода. | Read the token pinning the associated code generation.
+SendPinnedClosure.active HmrLease.active | Проверяет, действительно ли ещё удержание кода. | Test whether the code lease is still active.
+SendPinnedClosure.invoke | Передаёт строку замыканию при действующем удержании кода. | Invoke the closure with a string while its code remains pinned.
+SendPinnedClosure.release HmrLease.release | Снимает удержание и сообщает, было ли оно активным. | Release a code pin and report whether it was active.
+[std/dev/hmr_host]
+HmrHost.make | Создаёт хост, управляющий временем жизни загруженных модулей и их обратных вызовов. | Create a host for loaded providers and their retained callbacks.
+HmrHost.lastError | Читает последнюю диагностику хоста горячей замены. | Inspect the host’s most recent reload error.
+HmrHost.activeIdentity | Возвращает строковый идентификатор активного модуля или null. | Get the active provider identity or null.
+HmrHost.generationCount | Считает все версии, остающиеся загруженными в хост. | Count all generations still resident in the host.
+HmrHost.liveCallbacks | Считает живые обратные вызовы у всех версий хоста. | Count live callbacks across the host’s resident generations.
+HmrHost.prepare | Подготавливает модуль и связанную с ним группу обратных вызовов к активации. | Prepare a provider and its callback group for activation.
+HmrHost.activate | Выбирает подготовленную версию для дальнейшей доставки событий. | Select a prepared generation for subsequent event delivery.
+HmrHost.retire | Прекращает использование версии перед отдельным вызовом unload. | Retire a generation before explicitly unloading it.
+HmrHost.unload | Выгружает завершённый модуль после проверки оставшихся обратных вызовов. | Unload a retired provider after checking for outstanding callbacks.
+HmrHost.shutdown | Завершает работу хоста и возвращает число выгруженных версий. | Shut down the host and return the number of unloaded generations.
+HmrHost.rollback | Отклоняет неактивного кандидата с записью причины отката. | Reject an inactive candidate and record the rollback reason.
+HmrGeneration.identity | Читает строковый идентификатор загруженного модуля. | Get the identity of the loaded provider generation.
+HmrGeneration.phase | Читает фазу модуля для принятия решения об активации или выгрузке. | Check provider phase before activation or unload.
+HmrGeneration.lastError | Показывает диагностическое сообщение последней неудачной операции с версией. | Read the last failed operation’s diagnostic for this generation.
+HmrGeneration.liveCallbacks | Считает активные регистрации обратных вызовов одной версии. | Count live callback registrations for one generation.
+HmrGeneration.managedCallbacks | Предоставляет доступ к маршрутизации управляемых обработчиков версии. | Access managed callback routing for the generation.
+HmrGeneration.closeManagedCallbacks | Закрывает управляемые обработчики версии и возвращает их количество. | Close managed callbacks for the generation and return their count.
+HmrCallbackSubscription.lastError | Возвращает последнюю ошибку доставки или закрытия подписки. | Read the latest callback delivery or subscription closure error.
+HmrCallbackSubscription.active | Проверяет, можно ли продолжать чтение очереди подписки. | Check whether this subscription still accepts queue processing.
+HmrCallbackSubscription.pump | Забирает ограниченную порцию нативных событий и передаёт обработчику. | Drain a bounded batch of native events into the handler.
+HmrCallbackSubscription.close | Останавливает источник обратных вызовов и снимает регистрацию. | Stop the native callback source and close its registration.
+HmrCallbackSubscription.dropped | Возвращает число событий, потерянных из-за заполнения очереди. | Read the number of events dropped by the bounded queue.
+HmrCallbackSubscription.drainAndClose | Обрабатывает последнюю порцию событий и затем закрывает подписку даже при ошибке обработки. | Process a final batch and close the subscription even if delivery fails.
+registerHmrCallback | Подключает нативную регистрацию к ограниченной очереди версии с явной остановкой источника. | Register a native callback with a bounded generation queue and explicit source shutdown.
+HmrHost.registerManaged | Привязывает обработчик по идентификатору к указанной версии модуля. | Register a handler ID against a particular provider generation.
+HmrHost.routeManaged | Направляет событие обработчику по идентификатору в текущей активной версии. | Route an event by handler ID to the currently active generation.
+[std/dev/jsx_patch]
+devJsxField | Определяет тип значения, который можно заменить для свойства указанного JSX-тега. | Classify the patchable value type of a JSX tag property.
+devJsxNativeNumber | Определяет допустимый числовой тип для нативного свойства компонента. | Identify the allowed numeric patch type for a native component property.
+watchDevJsx | Запускает наблюдение за обновлениями данных JSX и возвращает функцию остановки. | Watch JSX data changes and return a stop function.
+devJsxValue | Ищет JSON-значение по ключу в текущей ревизии JSX. | Look up a JSON value by key in the current JSX revision.
+devJsxText | Читает текст замены JSX с исходной строкой на случай отсутствия или несовпадения типа. | Resolve a text patch, keeping the original string on a missing or mismatched value.
+devJsxFloat | Извлекает вещественное значение свойства JSX либо возвращает исходное число. | Read a floating-point JSX patch or use the original number.
+devJsxInt | Извлекает целочисленную замену JSX с резервным значением. | Read an integer JSX patch with a fallback.
+devJsxBool | Извлекает логический флаг из обновления JSX или сохраняет исходный. | Read a Boolean JSX patch or keep the original flag.
+devJsxColor | Выбирает допустимую замену цвета или исходное значение u32. | Resolve a valid color patch or retain the original u32.
+devJsxColorValue | Принимает только целое значение JSON в диапазоне u32, иначе возвращает null. | Accept an integral JSON number within u32 bounds or return null.

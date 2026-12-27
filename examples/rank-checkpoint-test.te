@@ -1,0 +1,25 @@
+import {
+    RankCheckpoint,
+    agreeDistributedCheckpoint,
+    nextDistributedEpoch
+} from "std/ml/distributed";
+import { expect } from "std/testing";
+import { repeat } from "std/text";
+
+fn ack(rank: int, digest: &string): RankCheckpoint => new RankCheckpoint {
+    rank: rank,
+    world: 2,
+    epoch: u64(7),
+    step: 48,
+    digest: digest
+};
+
+test "all ranks acknowledge the same weights" {
+    const shared = repeat("a", 64);
+    expect(agreeDistributedCheckpoint([ack(0, &shared)])).toBeErr();
+    expect(agreeDistributedCheckpoint([ack(0, &shared), ack(1, repeat("b", 64))])).toBeErr();
+
+    const checkpoint = agreeDistributedCheckpoint([ack(0, &shared), ack(1, &shared)])?;
+    expect(checkpoint.step).toBe(48);
+    expect(nextDistributedEpoch(&checkpoint, 3)?).toBe(u64(8));
+}

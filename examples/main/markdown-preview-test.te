@@ -1,0 +1,25 @@
+import { markdownLimits, markdownLinks, parseMarkdown } from "std/media/markdown";
+import { defaultRichTextStyle, layoutMarkdown } from "std/media/rich_text/ui";
+import { expect } from "std/testing";
+
+fn fixedWidth(text: &string, size: float): float => f64(text.length) * size * 0.5;
+
+test "hide a spoiler across blocks, then reveal it" {
+    let limits = markdownLimits();
+    limits.directives = true;
+    const note = parseMarkdown("A :spoiler[B\n\n# Secret\n\nC]\n\n[Go](#start)", &limits)?;
+    expect(markdownLinks(&note)).toEqual(["#start"]);
+
+    let style = defaultRichTextStyle(200.0)?;
+    const preview = layoutMarkdown(&note, &style, fixedWidth)?;
+    expect(preview.lines[0].text).toBe("A ▒▒▒");
+    expect(preview.lines[1].text).toBe("Go");
+
+    style.revealSpoilers = true;
+    const opened = layoutMarkdown(&note, &style, fixedWidth)?;
+    expect(opened.lines[1].text).toBe("Secret");
+
+    limits.maxBytes = 3;
+    expect(parseMarkdown("ёж", &limits)).toBeErr();
+    expect(parseMarkdown("☕", &limits)).toBeOk();
+}

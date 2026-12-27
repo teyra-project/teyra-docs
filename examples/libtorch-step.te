@@ -1,0 +1,22 @@
+import { TensorError, tensorFromF32 } from "std/ml/libtorch";
+
+export fn updateWeight(weight: f32): Result<f32, TensorError> {
+    const leaf = tensorFromF32([weight])?;
+    defer {
+        const _ = leaf.close();
+    }
+
+    leaf.requiresGradient(true)?;
+    const loss = leaf.square()?;
+    defer {
+        const _ = loss.close();
+    }
+
+    loss.backward()?;
+    const updated = leaf.sgdStep(0.25)?;
+    defer {
+        const _ = updated.close();
+    }
+
+    return Ok(updated.copyF32Values()?[0]);
+}

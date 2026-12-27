@@ -1,0 +1,20 @@
+import {
+    DragAction, DragPayload, DragState, SharePayloadKind, dragSession
+} from "std/system/share";
+import { expect } from "std/testing";
+
+test "drop the selected text into a new note" {
+    const selection = new DragPayload {
+        kind: SharePayloadKind.Text,
+        text: "Reading list",
+        files: [],
+        uris: [],
+        suggestedAction: DragAction.Copy
+    };
+    const drag = dragSession();
+    drag.begin("title", &selection)?;
+    drag.enter("notes")?;
+    const result = drag.drop("notes", DragAction.Copy)?;
+    expect(result.state).toBe(DragState.Completed);
+    expect(result.target ?? "").toBe("notes");
+}

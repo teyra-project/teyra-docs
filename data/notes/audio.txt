@@ -1,0 +1,100 @@
+
+[std/media/audio/session]
+audioRoute | Описывает пару устройств по ненулевым ID и именам до 256 байт. Укажите частоту 8–384 кГц и 1–8 каналов. | Describe a pair of devices with nonzero IDs and names up to 256 bytes. Supply a rate of 8–384 kHz and 1–8 channels.
+audioRouteTracker | Создаёт наблюдатель без исходного маршрута. Первый снимок задаст точку отсчёта. | Start tracking without a previous route. The first observation establishes the baseline.
+AudioRouteTracker.observe | Сравнивает ID, имена и формат с предыдущим маршрутом и запоминает новый снимок. Первое наблюдение помечает все группы как изменившиеся. | Compare device IDs, names and format with the last route and remember this snapshot. The first call flags every group as changed.
+AudioRouteTracker.reset | Забывает предыдущую пару устройств. Удобно при перезапуске аудиоподсистемы. | Forget the previous device pair before restarting the audio subsystem.
+audioQueuePolicy | Задаёт целевую глубину в кадрах (1–48 000). Нижний порог равен четверти цели с округлением вниз, минимум один кадр. | Set a target of 1–48,000 frames. The low watermark is one quarter of the target rounded down, with a minimum of one frame.
+audioQueueTracker | Проверяет частоту, число каналов и границы очереди. Возвращает пустой счётчик в состоянии `Idle`. | Validate the sample rate, channel count and watermarks. Start with an empty queue in `Idle`.
+AudioQueueTracker.observe | Передайте размер очереди в байтах по четыре байта на канал в каждом кадре. Отклоняет неполный кадр и глубину свыше двух целевых буферов. | Supply the queue size in bytes at four bytes per channel per frame. Reject partial frames and depths above twice the target.
+AudioQueueTracker.writable | Проверяет, поместятся ли ещё `frames` кадров до целевой глубины. В состояниях `Idle`, `Closed` и `Backpressured` запись запрещена. | Check whether another `frames` frames fit below the target. Writes are disabled in `Idle`, `Closed` and `Backpressured`.
+AudioQueueTracker.currentState | Читает последнее состояние очереди без нового замера. | Read the last queue state without taking a new sample.
+AudioQueueTracker.underrunCount | Считает входы в `Starved` при глубине ниже нижнего порога. Несколько замеров подряд в этом состоянии дают одно событие. | Count transitions into `Starved` below the low watermark. Consecutive samples in this state count once.
+AudioQueueTracker.backpressureCount | Считает переходы через верхний порог в `Backpressured`, чтобы оценить, как часто производитель опережает вывод. | Count transitions into `Backpressured` at or above the high watermark to see how often the producer outruns playback.
+AudioQueueTracker.queuePolicy AudioSession.queuePolicy | Возвращает копию действующих настроек частоты, каналов, глубины и порогов в кадрах. | Copy the active rate, channel count, target depth and watermarks in frames.
+audioSession | Объединяет исходный маршрут и контроль очереди. Не открывает устройства и не выделяет буфер со звуком. | Track a route and queue together without opening devices or allocating an audio buffer.
+AudioSession.observeRoute | При смене устройства запрашивает `Drain`, при смене частоты или числа каналов — `Reconfigure`. После закрытия маршрут остаётся прежним. | Request `Drain` for a device change or `Reconfigure` for a rate or channel change. The route stays fixed after closure.
+AudioSession.reconfigure | Принимает новый формат и глубину, обновляет маршрут и сбрасывает счётчики. Некорректные параметры сохраняют прежнее состояние. | Accept a new format and target depth, update the route and reset the counters. Invalid settings leave the old state intact.
+AudioSession.observeQueue | Обновляет очередь 32-битных отсчётов. Возвращает число доступных кадров и действие для текущего замера. Флаг `closed` завершает сессию. | Update the queue of 32-bit samples. Return writable frames and the action for this observation. Passing `closed` ends the session.
+AudioSession.pendingAction | Показывает ожидаемую смену маршрута, перенастройку или закрытие. Временный `Drain` из измерения очереди здесь не сохраняется. | Read a pending route change, reconfiguration or closure. A transient `Drain` from a queue sample is not latched here.
+AudioSession.currentRoute | Копирует последние ID и имена устройств вместе с действующим форматом сессии. | Copy the most recent device IDs and names with the current session format.
+AudioSession.writable | Разрешает запись, если хватает места до целевой глубины и сессия не ждёт обработки маршрута. | Allow writes when the queue has room up to its target and no route action is pending.
+AudioSession.close | Завершает наблюдение за очередью и запрещает последующие записи и перенастройку. Внешними устройствами управляет вызывающий код. | End queue tracking and reject further writes and reconfiguration. The caller owns external devices.
+[std/media/audio/adapter]
+audioProviderStatus | Читает версию SDL и имя активного драйвера. Сначала инициализируйте аудио, например через `listAudioPlaybackDevices`, и проверьте `reason` при отказе. | Read the SDL version and active driver. Initialize audio first, for example with `listAudioPlaybackDevices`, and inspect `reason` if unavailable.
+openAudioSessionRunner | Открывает первую доступную пару вывода и записи под S16LE, 48 кГц, стерео. Укажите целевую глубину в кадрах. Для записи нужно разрешение на микрофон. | Open the first playback and recording pair for 48 kHz stereo S16LE. Specify the target depth in frames. Recording requires microphone permission.
+AudioSessionRunner.playPcm | Ставит в очередь целые стереокадры S16LE и запускает вывод. Результат показывает общее число байт в очереди сразу после записи. | Enqueue complete S16LE stereo frames and start playback. The return value is the total byte count queued immediately after submission.
+AudioSessionRunner.capturePcm | Синхронно считывает 1–250 мс стереозвука S16LE с частотой 48 кГц. Вызывайте вне цикла отрисовки. | Synchronously capture 1–250 ms of 48 kHz S16LE stereo away from the render loop.
+AudioSessionRunner.observeQueue | Передайте количество байт S16LE в выходном потоке. Адаптер пересчитывает каждые четыре байта в один стереокадр для политики очереди. | Pass the output stream's S16LE byte count. The adapter converts each four bytes into a stereo frame for the queue policy.
+AudioSessionRunner.refreshRoute | Перечитывает имена обоих устройств и формат вывода. Если выход больше не поддерживает 48 кГц и два канала, закрывает сессию. При потере устройства закройте её сами. | Read both device names and the output format again. A change away from 48 kHz stereo closes the session. Close it yourself if a device disappears.
+AudioSessionRunner.pendingAction | Показывает, требует ли сессия обработки смены маршрута, без опроса драйвера. | Check whether the session needs a route action without querying the driver.
+AudioSessionRunner.close | Завершает сессию и освобождает потоки ввода и вывода и оба списка устройств. | End the session and release both audio streams and both device snapshots.
+
+[std/media/audio/devices]
+listAudioPlaybackDevices | Перечисляет до 64 выходов SDL с собственными копиями имён. Держите снимок открытым до выбора устройства. | List up to 64 SDL playback devices with owned names. Keep the snapshot open until you select a device.
+listAudioRecordingDevices | Перечисляет до 64 входов SDL, чтобы показать выбор микрофона до начала захвата. | Enumerate up to 64 SDL inputs to offer a microphone choice before capture.
+AudioDeviceSnapshot.isOpen | Проверяет, удерживает ли общий владелец снимка аудиоподсистему. | Check whether the snapshot's shared owner still holds the audio subsystem open.
+AudioDeviceSnapshot.devices | Копирует список ID и имён. Отключение устройства может сделать ID недействительным независимо от срока жизни строки. | Copy the IDs and names. Unplugging a device can invalidate its ID while the copied name stays valid.
+AudioDeviceSnapshot.openPlaybackAt | Открывает выход по индексу с нуля в живом списке воспроизведения. Поток стартует на паузе. | Open the device at a zero-based index in a live playback snapshot. The stream starts paused.
+AudioDeviceSnapshot.openRecordingAt | Открывает вход по индексу с нуля в живом списке записи. Отдельно вызовите `capturePcm`, чтобы считать звук. | Open an input by zero-based index in a live recording snapshot. Call `capturePcm` separately to read sound.
+AudioDeviceSnapshot.close | Освобождает снимок для всех его копий. Уже открытые потоки закрываются отдельно. | Release the snapshot for all aliases. Close any previously opened streams separately.
+[std/media/audio/input]
+openAudioInput | Открывает вход по умолчанию на паузе. Захват выдаёт S16LE, два канала, 48 кГц. | Open the default input paused. Capture produces two channels of S16LE at 48 kHz.
+openAudioInputFor | Открывает конкретный вход по ID устройства SDL. Повторите перечисление, если устройство отключили. | Open the input with a specific SDL device ID. Enumerate again if the device was unplugged.
+AudioInput.isPaused | Проверяет, приостановлен ли поток между вызовами захвата. | Check whether the input stream is paused between capture calls.
+AudioInput.capturePcm | Возобновляет ввод на 1–250 мс, считывает целые стереокадры по четыре байта и возвращает поток на паузу. | Resume input for 1–250 ms, collect whole four-byte stereo frames and pause the stream again.
+AudioInput.close | Закрывает общий поток захвата. Повторное закрытие через копию дескриптора безопасно. | Close the shared capture stream. Closing another copy of the handle is safe.
+[std/media/audio/output]
+openAudioOutput | Открывает стандартный выход SDL на паузе. Заполните очередь и вызовите `resume`. | Open the default SDL output paused. Prime the queue and call `resume`.
+openAudioOutputFor | Открывает выход по ID из снимка устройств воспроизведения и готовит его к приёму S16LE, 48 кГц, стерео. | Open a playback device by its snapshot ID and prepare the stream for 48 kHz stereo S16LE.
+encodeWavS16LeStereo48k | Преобразует до 65 536 декодированных стереокадров 48 кГц в сырые байты S16LE без заголовка WAV. | Convert up to 65,536 decoded 48 kHz stereo frames to raw S16LE bytes without a WAV header.
+encodeWavS16LeStereo48kRange | Преобразует диапазон из 1–65 536 стереокадров 48 кГц начиная с `startFrame`. Удобно для длинных записей. | Convert 1–65,536 stereo frames at 48 kHz starting at `startFrame`. Use ranges for long recordings.
+AudioOutput.queuedBytes | Читает объём данных на входе очереди SDL в байтах. Для числа стереокадров разделите на четыре. | Read the size of SDL's input queue in bytes. Divide by four for stereo frames.
+AudioOutput.queuePcm | Добавляет до 256 КиБ S16LE кратно четырём байтам и возвращает текущий размер очереди в байтах. Лимит очереди — 1 МиБ. | Append up to 256 KiB of S16LE in multiples of four bytes. Return the queue size in bytes. The queue holds up to 1 MiB.
+AudioOutput.queueWav | Преобразует и ставит в очередь весь декодированный стереоклип 48 кГц длиной до 65 536 кадров. | Convert and enqueue a complete decoded 48 kHz stereo clip of up to 65,536 frames.
+AudioOutput.queueWavFrames | Ставит в очередь фрагмент декодированного WAV. Позиция и длина измеряются в кадрах, где один кадр включает оба канала. | Queue part of a decoded WAV. Offset and length count frames, each containing both channels.
+AudioOutput.resume | Запускает потребление данных из очереди после открытия или паузы. | Start draining the queue after opening the output or pausing it.
+AudioOutput.pause | Останавливает воспроизведение с сохранением очереди до `resume` или `clear`. | Pause playback and keep queued audio until `resume` or `clear`.
+AudioOutput.isPaused | Проверяет паузу устройства независимо от наличия данных в очереди. | Check whether the device is paused independently of the amount of queued audio.
+AudioOutput.setGain | Устанавливает линейную громкость потока от 0 (тишина) до 1 (исходный уровень). | Set the stream's linear gain between 0 for silence and 1 for the original level.
+AudioOutput.gain | Читает действующий линейный коэффициент громкости этого потока. | Read the stream's current linear gain.
+AudioOutput.clear | Отбрасывает невоспроизведённые данные перед сменой позиции или клипа. | Discard pending audio before seeking or switching clips.
+AudioOutput.close | Уничтожает общий поток вывода и освобождает его ссылку на аудиоподсистему SDL. | Destroy the shared output stream and release its reference to SDL audio.
+AudioOutput.buffer | Возвращает состояние, накопленные и доступные кадры на стороне приложения. Пустая очередь сама по себе не доказывает пропуск на физическом выходе. | Read the state, queued frames and free frames on the application side. An empty queue alone does not establish a hardware underrun.
+[std/media/audio/wav]
+inspectWav | Проверяет RIFF/WAVE и лимиты файла, кадров и декодированных байт до выделения массива отсчётов. Возвращает параметры формата. | Validate RIFF/WAVE structure and file, frame and decoded byte limits before allocating samples. Return format metadata.
+decodeWav | Декодирует PCM 8/16/24/32 или IEEE float32 в чередующиеся отсчёты `f32`. Поддерживает 1–8 каналов при 8–192 кГц. | Decode 8/16/24/32-bit PCM or IEEE float32 into interleaved `f32` samples. Supports 1–8 channels at 8–192 kHz.
+[std/media/audio/m4a]
+inspectM4a | Проверяет автономную дорожку `mp4a` с локальными данными и читает длительность в миллисекундах. Верхний предел файла — 8 МиБ. | Validate a self-contained `mp4a` track with local data and read its duration in milliseconds. The maximum file size is 8 MiB.
+[std/media/audio/remux]
+remuxM4aInterval | Пересобирает таблицы и данные выбранного интервала M4A без перекодирования. Границы зависят от длительности аудиопакетов. | Rebuild the tables and data for a time range in M4A without re-encoding. Audio packet durations determine the cut points.
+[std/media/audio/trim]
+m4aTrimmingAvailable | Сообщает о наличии обрезки M4A. Встроенная пересборка контейнера доступна и без системного экспортёра. | Check M4A trimming support. Built-in remuxing remains available without a platform exporter.
+trimM4a | Экспортирует отрезок AAC длительностью 250–900 000 мс. Возвращает проверенный M4A до 8 МиБ и фактическую длительность с допуском 200 мс. | Export 250–900,000 ms of AAC. Return a validated M4A up to 8 MiB and its actual duration, allowing a 200 ms difference.
+
+[std/media/audio/desktop]
+desktopAudioAvailable | Проверяет наличие проигрывателя в Linux или Windows перед открытием файла. | Check for a Linux or Windows playback provider before opening a clip.
+openDesktopAudio | Проверяет M4A до 8 МиБ и открывает его во временной папке. До закрытия текущего ID второй вызов вернёт `AUDIO_BUSY`. | Validate up to 8 MiB of M4A data and open a temporary clip. A second open returns `AUDIO_BUSY` until the active ID closes.
+playDesktopAudio | Запрашивает запуск клипа из потока, который его открыл. Если подготовка ещё идёт, команда применяется при готовности. | Request playback on the thread that opened the clip. A pending play request takes effect when preparation completes.
+pauseDesktopAudio | Снимает запрос на запуск и приостанавливает уже играющий клип. | Cancel a pending play request or pause the running clip.
+seekDesktopAudio | Переводит позицию к отметке в миллисекундах от нуля до длительности клипа включительно. | Seek to a position in milliseconds from zero through the clip duration.
+desktopAudioSnapshot | Опрос проигрывателя применяет отложенные команды и возвращает фазу, позицию и длительность. Подготовка дольше 15 с даёт `AUDIO_TIMEOUT`. | Poll the player to apply pending commands and read phase, position and duration. Preparation times out after 15 seconds.
+closeDesktopAudio | Завершает воспроизведение на потоке владельца и очищает временный файл клипа. | End playback on the owning thread and clean up the temporary clip.
+[std/media/audio/player]
+audioPlaybackAvailable | Проверяет наличие системного проигрывателя, чтобы решить, показывать ли кнопку воспроизведения. | Check for a platform player before showing a play control.
+openAudioPlayback | Открывает в потоке интерфейса один сжатый клип размером до 8 МиБ. Полученный дескриптор нужно закрыть даже во время подготовки. | Open one compressed clip of up to 8 MiB on the UI thread. Close the handle even if it is still preparing.
+AudioPlayback.play | Запрашивает запуск или продолжение воспроизведения. Проверяйте фактическую фазу через `snapshot`. | Request playback or resume the clip. Check the actual phase with `snapshot`.
+AudioPlayback.pause | Приостанавливает клип, оставляя дескриптор для продолжения. | Pause the clip and keep its handle available for resuming.
+AudioPlayback.seek | Запрашивает переход к неотрицательной позиции в миллисекундах от начала клипа. | Seek to a nonnegative position in milliseconds from the start of the clip.
+AudioPlayback.snapshot | Читает состояние, позицию и длительность в миллисекундах для индикатора воспроизведения. | Read state, position and duration in milliseconds for a playback indicator.
+AudioPlayback.close | Освобождает проигрыватель при уходе с экрана или перед открытием другого клипа. | Release the player when leaving the screen or switching to another clip.
+[std/media/audio/recorder]
+audioRecordingAvailable | Проверяет поддержку записи на платформе. Разрешение на микрофон запрашивается отдельно. | Check platform recording support. Request microphone permission separately.
+audioRecordingInProgress | Показывает, занят ли рекордер приложения текущей записью. | Check whether a recording already occupies the application recorder.
+startAudioRecording | Начинает запись с микрофона на переднем плане iOS или Android. Укажите лимит от 250 мс до 15 минут. | Start foreground microphone recording on iOS or Android. Set a limit between 250 ms and 15 minutes.
+AudioRecording.active | Проверяет, относится ли действующая запись к этому дескриптору. | Check whether the current recording belongs to this handle.
+AudioRecording.snapshot | Читает фазу записи, длительность без пауз и линейный пик от 0 до 1000 для индикатора уровня. | Read phase, elapsed time excluding pauses and a linear peak from 0 to 1000 for a level meter.
+AudioRecording.pause | Приостанавливает захват и исключает время ожидания из длительности клипа. | Pause capture and exclude the waiting time from the clip duration.
+AudioRecording.resume | Продолжает запись с оставшимся лимитом времени. Повторный вызов на работающем рекордере безопасен. | Resume recording with the remaining time budget. Repeating the call while recording is safe.
+AudioRecording.finish | Завершает захват, проверяет M4A и возвращает до 8 МиБ данных с длительностью. Дескриптор больше не действует. | Finalize capture, validate the M4A and return up to 8 MiB of data with the duration. This consumes the handle.
+AudioRecording.cancel | Отменяет захват и удаляет временный файл без выдачи записи. Используйте при уходе приложения в фон. | Cancel capture and remove the temporary file without producing a clip. Use this when the app moves to the background.

@@ -1,0 +1,38 @@
+import { AmqpDecode, AmqpFrame, decodeAmqpFrame, defaultAmqpLimits, encodeAmqpFrame } from "std/net/amqp";
+import { MqttDecode, MqttPacket, decodeMqttPacket, defaultMqttLimits, encodeMqttPacket } from "std/net/mqtt";
+import { expect } from "std/testing";
+
+test "one MQTT read can contain parts of two packets" {
+    const limits = defaultMqttLimits();
+    const ping = match encodeMqttPacket(MqttPacket.Pingreq, &limits) {
+        Ok(bytes) => bytes,
+        Err(error) => panic(error.message),
+    };
+    expect(ping).toEqual([u8(192), u8(0)]);
+    const buffer = [ping[0], ping[1], ping[0]];
+    const consumed = match decodeMqttPacket(&buffer, &limits) {
+        MqttDecode.Complete(frame) => frame.consumed,
+        _ => panic("Expected a PINGREQ"),
+    };
+    expect(consumed).toBe(2);
+    const tail = buffer.slice(consumed, buffer.length);
+    match decodeMqttPacket(&tail, &limits) {
+        MqttDecode.NeedMore => {},
+        _ => panic("The second packet is incomplete"),
+    }
+}
+
+test "an AMQP heartbeat has its own frame boundary" {
+    const limits = defaultAmqpLimits();
+    const bytes = match encodeAmqpFrame(AmqpFrame.Heartbeat, &limits) {
+        Ok(value) => value,
+        Err(error) => panic(error.message),
+    };
+    expect(bytes.length).toBe(8);
+    match decodeAmqpFrame(&bytes, &limits) {
+        AmqpDecode.Complete(packet) => {
+            expect(packet.consumed).toBe(8);
+        },
+        _ => panic("Expected a heartbeat frame"),
+    }
+}

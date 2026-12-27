@@ -1,0 +1,28 @@
+import {
+    TokenizerEncodeOptions,
+    TokenizerError,
+    parseTokenizerJson
+} from "std/ml/tokenizers";
+import { expect } from "std/testing";
+
+fn checked<T>(result: Result<T, TokenizerError>): T => match result {
+    Ok(value) => value,
+    Err(error) => panic(error.message)
+};
+
+test "merge characters and pad the input" {
+    const model = "{"
+        + "\"vocab\":{\"<s>\":0,\"</s>\":1,\"<pad>\":2,\"<unk>\":3,\"a\":4,\"b\":5,\"ab\":6},"
+        + "\"merges\":[\"a b\"],"
+        + "\"special\":{\"bos\":\"<s>\",\"eos\":\"</s>\",\"pad\":\"<pad>\",\"unk\":\"<unk>\"}"
+        + "}";
+    const tokenizer = checked(parseTokenizerJson(&model));
+    const options = new TokenizerEncodeOptions {
+        addBos: true,
+        addEos: true,
+        padTo: 5
+    };
+    const ids = checked(tokenizer.encodeWithOptions("aba", &options));
+    expect(ids).toEqual([0, 6, 4, 1, 2]);
+    expect(checked(tokenizer.decode(&ids))).toBe("aba");
+}

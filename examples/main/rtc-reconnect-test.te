@@ -1,0 +1,22 @@
+import { expect } from "std/testing";
+import {
+    RtcConnectionSupervisor,
+    RtcTransportState,
+    makeRtcConnectionPolicy
+} from "std/webrtc/connection";
+
+test "only the current transport can complete negotiation" {
+    const policy = makeRtcConnectionPolicy(1024, 4096, 2, 3, 100, 400)?;
+    let call = RtcConnectionSupervisor.make(&policy);
+    call.begin(true)?;
+    const first = call.generation();
+    call.onTransport(RtcTransportState.Connected, first, 0)?;
+    call.onTransport(RtcTransportState.Disconnected, first, 10)?;
+    call.onTransport(RtcTransportState.Failed, first, 20)?;
+
+    expect(call.reconnectDue(109)).toBeFalse();
+    const second = call.beginReconnect(110)?;
+    expect(call.onTransport(RtcTransportState.Connected, first, 111)?).toBeFalse();
+    expect(call.onTransport(RtcTransportState.Connected, second, 112)?).toBeTrue();
+    expect(call.status().staleEvents).toBe(u64(1));
+}

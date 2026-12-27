@@ -1,0 +1,30 @@
+import { expect } from "std/testing";
+import { SseConnection, SseError, SseErrorKind, SseEvent, SseLimits, SseParser } from "std/web/sse";
+
+fn must<T>(result: Result<T, SseError>): T => match result {
+    Ok(value) => value,
+    Err(error) => panic(error.message),
+};
+
+test "a slow subscriber gets bounded buffering and an orderly end" {
+    const limits = new SseLimits { maxQueueFrames: 1 };
+    const stream = must(SseConnection.make(&limits));
+    const change = new SseEvent { event: "change", id: "42", data: "one\ntwo" };
+    must(stream.send(&change));
+    match stream.send(&change) {
+        Err(error) => {
+            expect(error.kind == SseErrorKind.Backpressure).toBeTrue();
+        },
+        Ok(_) => panic("Queue limit was ignored"),
+    }
+
+    expect(stream.close()).toBeTrue();
+    const frame = must(stream.next());
+    expect(frame.final).toBeFalse();
+    const parser = must(SseParser.make(&limits));
+    const events = must(parser.feed(&frame.body));
+    expect(events.length).toBe(1);
+    expect(events[0].data).toBe("one\ntwo");
+    expect(parser.lastEventId()).toBe("42");
+    expect(must(stream.next()).final).toBeTrue();
+}

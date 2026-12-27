@@ -1,0 +1,56 @@
+
+[std/media/image]
+imageIoCapabilities | Узнаёт у системного декодера, доступны ли AVIF, HEIC, HEIF и TIFF на этом устройстве. | Query the system decoder for AVIF, HEIC, HEIF and TIFF support on this device.
+sniffImage | Определяет формат по байтам в пределах входного лимита. Для TGA без сигнатуры применяет отдельную проверку. Полная проверка происходит при разборе или декодировании. | Identify the format from bounded input bytes, using a separate probe for TGA without a signature. Inspection or decoding performs further checks.
+inspectImage | Читает формат и размеры при заданных лимитах байт и пикселей. Для проверок декодированного размера действует предел 64 МиБ. | Read format and dimensions under byte and pixel limits. Decoded-size checks use a 64 MiB ceiling.
+photoPreparationSupports | Проверяет возможность подготовить фотографию к отправке. PNG и JPEG принимаются напрямую, HEIC и HEIF зависят от системного преобразования. | Check whether a photo can be prepared for upload. PNG and JPEG pass through, while HEIC and HEIF require a conversion provider.
+preparePhoto | Сохраняет исходные байты проверенных PNG и JPEG. Для HEIC и HEIF применяет ориентацию и кодирует PNG, при превышении бюджета один раз пробует меньший размер. | Keep validated PNG and JPEG bytes. For HEIC and HEIF, apply orientation and encode PNG, retrying once at a smaller size if the output exceeds the budget.
+decodeImage | Выбирает декодер по содержимому и возвращает принадлежащий приложению буфер RGBA8. Ограничьте вход, число пикселей и байты результата отдельно. | Choose a decoder by content and return an owned RGBA8 buffer. Set separate limits for input, pixels and decoded bytes.
+decodePhoto | Декодирует PNG, JPEG или WebP через платформенный путь для фотографий. Лимиты — до 8 МиБ и 12 582 912 пикселей. | Decode PNG, JPEG or WebP through the platform photo path. The limits allow up to 8 MiB and 12,582,912 pixels.
+decodePhotoThumbnail | Создаёт миниатюру PNG, JPEG или WebP из источника до 8 МиБ. Задайте предел длинной стороны от 1 до 3072 пикселей. | Make a thumbnail from up to 8 MiB of PNG, JPEG or WebP. Set a long-edge limit of 1–3,072 pixels.
+withPhotoThumbnailPixels | Даёт обратному вызову временный адрес строк декодера. Шаг строки может превышать видимую ширину. Читайте только `width * components` байт на строку и не сохраняйте адрес. | Lend the decoder's row address to a callback. Stride can exceed the visible width. Read only `width * components` bytes per row and never retain the address.
+inspectTiff | Определяет число страниц TIFF и размеры изображения до чтения пикселей. Поддерживается до 256 страниц. | Inspect the TIFF page count and image size before reading pixels. Supports up to 256 pages.
+decodeTiffPage | Извлекает одну страницу TIFF в RGBA8 по индексу с нуля. Ограничьте размер результата независимо от объёма файла. | Extract one TIFF page as RGBA8 by zero-based index. Bound the output independently of the file size.
+inspectAvif | Читает размеры AVIF и проверяет допустимый объём растра через доступный провайдер. | Inspect AVIF dimensions and check the raster budget through the available provider.
+decodeAvif | Декодирует неподвижное изображение AVIF. Отсутствующий системный декодер возвращает ошибку. | Decode an AVIF still image. A missing system decoder returns an error.
+inspectHeif | Проверяет содержимое HEIF и допустимые размеры перед выделением выходных пикселей. | Check HEIF content and size limits before allocating output pixels.
+decodeHeif | Распаковывает фотографию HEIF с ограничениями входного файла, числа пикселей и размера RGBA. | Decode a HEIF photo with limits on file size, pixel count and RGBA bytes.
+photoDecodingAvailable | Проверяет наличие платформенного декодера фотографий перед запросом изображения или миниатюры. | Check for a platform photo decoder before requesting an image or thumbnail.
+[std/media/photo_header]
+inspectPhotoHeader | Проверяет структуру одиночного PNG или JPEG и заявленные размеры без распаковки пикселей. Анимированный PNG отклоняется. | Check a single PNG or JPEG container and its declared dimensions without decoding pixels. Reject animated PNG.
+[std/media/photo/desktop]
+desktopPhotoDecodingAvailable | Проверяет наличие загрузчика фотографий для текущего настольного окружения. | Check whether the desktop photo loader is present on this host.
+decodeDesktopPhoto | Декодирует фотографию указанного вида через WIC или GdkPixbuf с ограничением байтов и пикселей. | Decode the specified photo kind with WIC or GdkPixbuf under byte and pixel limits.
+decodeDesktopThumbnail | Получает уменьшенную копию фотографии с ограничением длинной стороны средствами настольного декодера. | Request a reduced photo with a long-edge limit from the desktop decoder.
+withDesktopThumbnailPixels | Открывает заимствованные строки WIC или GdkPixbuf только на время вызова `visit`. Учитывайте шаг и расположение каналов. | Expose borrowed WIC or GdkPixbuf rows for the duration of `visit`. Respect row stride and channel order.
+[std/media/image_source]
+imageCache | Создаёт разделяемый кэш с бюджетом байт и 1–16 параллельными загрузками. Без аргументов используются 32 МиБ и четыре загрузки. | Create a shared byte-budgeted cache with 1–16 concurrent loads. Defaults to 32 MiB and four loads.
+ImageCache.bytes | Читает объём сохранённых пиксельных данных в байтах. | Read the number of bytes occupied by cached pixels.
+ImageCache.count | Считает записи, включая незавершённые загрузки. | Count entries including loads still in progress.
+ImageCache.clear | Удаляет сохранённые изображения, отменяет незавершённые загрузки и меняет поколение кэша. | Drop cached images, cancel pending loads and advance the cache generation.
+ImageCache.load | Запрашивает пиксели, присоединяясь к уже начатой загрузке того же ключа. Только отмена последнего ожидающего останавливает общую задачу. | Request pixels and share an existing load for the same key. Only cancellation by the last waiter stops the shared task.
+nativeImage | Через медиамост загружает до 16 МиБ данных и вписывает изображение в область до 2048 × 2048 по правилу `fit`. | Send up to 16 MiB to the media bridge and fit the result into a box up to 2,048 × 2,048 using `fit`.
+[std/media/image_transform]
+defaultLimits | Возвращает ограничения по умолчанию — до 16 384 на сторону, 16 777 216 пикселей и 64 МиБ на буфер. | Return default bounds of 16,384 per edge, 16,777,216 pixels and 64 MiB per buffer.
+make | Проверяет и копирует плотно упакованные строки RGBA8 сверху вниз. Длина должна равняться `width * height * 4`. | Validate and copy tightly packed top-first RGBA8 rows. Length must equal `width * height * 4`.
+makeBounded | Копирует растр под заданными пределами ширины, высоты, пикселей и байтов. Те же пределы действуют при дальнейших преобразованиях. | Copy a raster within custom dimension, pixel and byte bounds. Subsequent transforms keep these limits.
+fromDecoded | Создаёт отдельный растр для обработки, оставляя декодированное изображение доступным владельцу. | Copy a decoded image into a separate raster for transformation, keeping the original usable.
+fromDecodedOwned | Переносит буфер декодированного изображения в растр без второй полной копии пикселей. | Move the decoded image buffer into a raster without a second full pixel copy.
+fromDecodedBounded | Копирует уже декодированные пиксели, если они помещаются в заданный бюджет. | Copy already decoded pixels if they fit the supplied budget.
+RgbaImage.toDecoded | Копирует пиксели в `DecodedImage` с указанной меткой формата. Для записи в файл нужен отдельный кодировщик. | Copy pixels into a `DecodedImage` carrying the supplied format tag. Writing a file requires a separate encoder.
+RgbaImage.limits | Возвращает ограничения, которые применятся к следующему преобразованию этого растра. | Read the bounds enforced on the next transformation of this raster.
+RgbaImage.pixel | Читает четыре канала RGBA одного пикселя. Первой идёт строка, затем столбец, оба с нуля. | Read four RGBA channels at a zero-based row followed by a column.
+RgbaImage.resizeNearest | Меняет размер без смешивания соседних пикселей. Подходит для масок и пиксельной графики. | Resize without blending adjacent pixels. Useful for masks and pixel art.
+RgbaImage.resizeBilinear | Смешивает соседние значения каждого канала по центрам пикселей и прижимает координаты на границе. | Interpolate each channel from neighboring pixel centers and clamp coordinates at the edges.
+RgbaImage.resizeCover | Заполняет заданную область без искажения пропорций и обрезает лишнее по центру. | Fill the target box while preserving aspect ratio and cropping around the center.
+RgbaImage.resizeContain | Вписывает всё изображение в заданный холст и добавляет прозрачные поля по краям. | Fit the full image onto the requested canvas and center it on transparent padding.
+RgbaImage.resize | Выбирает фильтр изменения размера во время выполнения. Обе стороны результата задаются явно. | Choose a resize filter at runtime. Specify both output dimensions explicitly.
+RgbaImage.crop | Копирует прямоугольник от точки `(x, y)` слева сверху. Выход за границы растра возвращает ошибку. | Copy a rectangle starting at `(x, y)` from the top left. Out-of-bounds rectangles return an error.
+RgbaImage.circleCover | Заполняет квадрат нужного размера и сглаживает альфа-канал на границе круга для аватара. | Fill a square and smooth the alpha channel along a circular edge for an avatar.
+RgbaImage.flipHorizontal | Меняет порядок столбцов для зеркального отражения слева направо. | Reverse columns to mirror the raster left to right.
+RgbaImage.flipVertical | Меняет порядок строк, сохраняя порядок пикселей в каждой строке. | Reverse rows while preserving pixel order within each row.
+RgbaImage.rotateQuarter RgbaImage.rotate90 | Поворачивает на целое число четвертей оборота. Положительное значение задаёт направление по часовой стрелке, отрицательное — против. | Rotate by a whole number of quarter turns. Positive counts go clockwise and negative counts go counterclockwise.
+RgbaImage.rotate90Clockwise | Поворачивает вправо на 90° без интерполяции, меняя ширину и высоту местами. | Turn right by 90° without interpolation, swapping width and height.
+RgbaImage.rotate90CounterClockwise | Поворачивает влево на 90° с точным копированием каналов. | Turn left by 90° while copying channels exactly.
+RgbaImage.rotate180 | Переворачивает растр вверх ногами без изменения размеров. | Turn the image upside down without changing its dimensions.
+RgbaImage.grayscale | Вычисляет серый тон с весами RGB 299/587/114 и сохраняет исходный альфа-канал. | Convert to gray with RGB weights 299/587/114 and preserve the original alpha channel.

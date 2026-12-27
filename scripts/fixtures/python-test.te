@@ -1,0 +1,9 @@
+
+import { expect } from "std/testing";
+import { environment } from "std/platform";
+
+test "embedded CPython" {
+    const path = environment("TEYRA_PYTHON_LIBRARY")? ?? "";
+    if path.length == 0 { return Err("set TEYRA_PYTHON_LIBRARY to a trusted libpython"); }
+    expect(factorial(&path, 5)?).toBe(i64(120));
+}

@@ -1,0 +1,25 @@
+import { decodeWav, inspectWav } from "std/media/audio/wav";
+import { expect } from "std/testing";
+
+test "one second of 8 kHz mono fits in 32,000 decoded bytes" {
+    const rate = 8000;
+    const budget = rate * 4;
+    let source: u8[] = [
+        82, 73, 70, 70, 100, 31, 0, 0, 87, 65, 86, 69,
+        102, 109, 116, 32, 16, 0, 0, 0, 1, 0, 1, 0,
+        64, 31, 0, 0, 64, 31, 0, 0, 1, 0, 8, 0,
+        100, 97, 116, 97, 64, 31, 0, 0
+    ];
+    for (let i = 0; i < rate; i += 1) {
+        source.push(u8(128));
+    }
+
+    const info = inspectWav(&source, 8192, rate, budget)?;
+    expect(info.frameCount).toBe(rate);
+    expect(info.channels).toBe(1);
+
+    const clip = decodeWav(&source, 8192, rate, budget)?;
+    expect(clip.samples.length).toBe(rate);
+    expect(clip.samples[0]).toBe(0.0);
+    expect(inspectWav(&source, 8192, rate, budget - 1)).toBeErr();
+}

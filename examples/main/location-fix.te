@@ -1,0 +1,8 @@
+import { LocationFix, currentLocation } from "std/system/location";
+
+export async fn locateForMap(): Result<LocationFix, string> {
+    return match await currentLocation() {
+        Ok(fix) => Ok(fix),
+        Err(error) => Err(error.message)
+    };
+}

@@ -1,0 +1,15 @@
+import { parse } from "std/json";
+import { expect } from "std/testing";
+
+test "keep an odd identifier above 2^53" {
+    const id = parse("9007199254740993")?;
+    const exact = match id.asI64() {
+        Ok(value) => value,
+        Err(error) => { return Err(error.message); }
+    };
+    expect(exact).toBe(i64(9007199254740993));
+    expect(id.asInt()).toBeErr();
+
+    const overflow = parse("9223372036854775808")?;
+    expect(overflow.asI64()).toBeErr();
+}

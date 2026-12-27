@@ -1,0 +1,23 @@
+import { FrameTimer, GameError } from "std/game";
+import { expect } from "std/testing";
+
+fn checked<T>(result: Result<T, GameError>): T => match result {
+    Ok(value) => value,
+    Err(error) => panic(error.message)
+};
+
+test "estimate the time left for a 50 Hz loop" {
+    let timer = checked(FrameTimer.make(50));
+    const start = checked(timer.tick(u64(1_000_000_000)));
+    expect(start.deltaNanos).toBe(u64(0));
+    expect(timer.delayNanos(u64(1_008_000_000))).toBe(u64(12_000_000));
+
+    const next = checked(timer.tick(u64(1_025_000_000)));
+    expect(next.deltaNanos).toBe(u64(25_000_000));
+    expect(next.behind).toBe(false);
+
+    const late = checked(timer.tick(u64(1_070_000_000)));
+    expect(late.frameIndex).toBe(u64(2));
+    expect(late.behind).toBe(true);
+    expect(timer.frameIndex()).toBe(u64(3));
+}

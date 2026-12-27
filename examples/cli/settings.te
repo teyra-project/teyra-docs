@@ -1,0 +1,23 @@
+import {
+    Decl,
+    FieldKind,
+    SchemaCliError,
+    declaration,
+    field
+} from "std/schema/cli";
+
+@derive(Schema)
+export struct Settings {
+    port: int;
+}
+
+export fn commandLine(): Result<Decl, SchemaCliError> {
+    let port = field("port", FieldKind.Integer())?;
+    port.short("p")?;
+    port.help("Port to listen on")?;
+    port.defaultValue("8080")?;
+    let spec = declaration("serve", "1.0")?;
+    spec.option(port)?;
+    spec.denyUnknownFields();
+    return Ok(spec);
+}

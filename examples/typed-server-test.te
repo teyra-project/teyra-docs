@@ -1,0 +1,53 @@
+import { App } from "std/app";
+import { HttpRequest } from "std/http1_request";
+import { Schema } from "std/schema";
+import { expect } from "std/testing";
+import { fromUtf8 } from "std/text";
+
+@derive(Schema)
+struct NoteKey {
+    id: int;
+}
+
+@derive(Schema)
+struct Display {
+    lines: int = 3;
+}
+
+@derive(Schema)
+struct Preview {
+    id: int;
+    lines: int;
+}
+
+fn get(target: string): HttpRequest => new HttpRequest {
+    method: "GET",
+    target: target,
+    version: "HTTP/1.1",
+    headers: [],
+    body: [],
+    keepAlive: false,
+};
+
+test "the route validates both the path and the query" {
+    const app = App.make("notes").getPathQuery<NoteKey, Display, Preview>(
+        "/notes/{id}",
+        (_ctx, key, options) => Ok(new Preview { id: key.id, lines: options.lines })
+    );
+
+    const response = app.dispatch(get("/notes/5?lines=4"));
+    expect(response.status).toBe(200);
+    const text = fromUtf8(&response.body)?;
+    expect(text.includes("\"lines\":4")).toBeTrue();
+    expect(app.dispatch(get("/notes/abc")).status).toBe(400);
+    expect(app.dispatch(get("/notes/5?lines=many")).status).toBe(400);
+    expect(app.dispatch(get("/notes/5?extra=1")).status).toBe(400);
+
+    const client = app.client("http://localhost:8080")?;
+    const value = match client.get<Preview>("/notes/5") {
+        Ok(note) => note,
+        Err(error) => panic(error.message),
+    };
+    expect(value.id).toBe(5);
+    expect(value.lines).toBe(3);
+}

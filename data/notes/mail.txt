@@ -1,0 +1,209 @@
+
+[std/mail/mime]
+parseMessage | Разбирает письмо с разделителями CRLF на заголовки, тип содержимого, тело и части MIME. | Parses a CRLF message into headers, content type, body and MIME parts.
+serializeMessage | Проверяет модель письма и собирает текст с каноническим заголовком Content-Type. | Validates a message and writes text with a canonical Content-Type header.
+MailMessage.header MailPart.header | Читает заголовок по имени без учёта регистра, возвращая `null` при отсутствии. | Reads a header case-insensitively, returning `null` when absent.
+MailMessage.isMultipart MailPart.isMultipart | Проверяет, начинается ли тип содержимого с `multipart/`. | Checks whether the media type starts with `multipart/`.
+MailMessage.part | Возвращает первую часть с указанным типом содержимого, например `text/plain`. | Returns the first part of a given media type such as `text/plain`.
+parseContentType | Разделяет значение Content-Type на тип и параметры, например `charset` и `boundary`. | Splits Content-Type into a media type and parameters such as charset and boundary.
+serializeContentType | Собирает значение заголовка из типа содержимого и проверенных параметров. | Writes a Content-Type value from a media type and checked parameters.
+defaultMessageContentType | Возвращает `text/plain` с кодировкой `us-ascii` для письма без явного типа. | Supplies `text/plain` with `us-ascii` for a message without an explicit type.
+parseHeaderBlock | Читает блок заголовков с проверкой формата строк и пределов размера. | Parses a header block with line syntax and size checks.
+serializeHeaderBlock | Собирает заголовки MIME в текстовый блок с окончаниями строк CRLF. | Renders MIME headers as a CRLF-delimited block.
+decodeEncodedWords | Декодирует кодированные слова в заголовке с поддержкой US-ASCII и UTF-8. | Decodes US-ASCII and UTF-8 encoded words in a header value.
+parseAddressList | Разбирает простой список адресов. Для групп используйте `parseMailAddressList`. | Reads a simple address list. For groups see `parseMailAddressList`.
+serializeAddressList | Объединяет адреса MIME в проверенную строку почтового заголовка. | Serializes MIME addresses to a validated header value.
+parsePart | Читает заголовки и тело одной части MIME без внешнего письма. | Parses headers and body of a standalone MIME part.
+serializePart | Сериализует одну часть MIME для включения в составное письмо. | Serializes one MIME part for use in a multipart message.
+[std/mail/message]
+decodeHeaderText | Декодирует текст заголовка, включая представление в виде кодированных слов. | Decodes header text including encoded words.
+encodeHeaderText | Подготавливает текст, включая символы вне ASCII, для передачи в почтовом заголовке. | Encodes text including non-ASCII characters for use in a mail header.
+parseMailAddressList | Разбирает адреса с отображаемыми именами, комментариями и именованными группами. | Parses addresses with display names, comments and named groups.
+parseMailDocument | Строит документ с телом MIME и типизированными полями отправителя, получателей и переписки. | Builds a document with a MIME body and typed sender, recipient and thread metadata.
+serializeMailAddressList | Записывает адреса, сохраняя разделение на группы. | Serializes addresses while preserving group structure.
+serializeMailDocument | Собирает почтовый документ в текст сообщения с заголовками и телом. | Renders a mail document to message text with headers and body.
+MailAddressList.mailboxes | Разворачивает группы в плоский список ящиков для доставки. | Expands groups into a flat mailbox list for delivery.
+MailAddressList.count | Считает ящики после разворачивания групп. | Counts mailboxes after group expansion.
+MailAddressList.isEmpty | Проверяет отсутствие элементов верхнего уровня. Пустая группа сама является элементом. | Checks for zero top-level entries. An empty group still counts as an entry.
+MailAddressList.hasGroups | Проверяет наличие хотя бы одной именованной группы в списке. | Tests whether the list contains at least one named group.
+MailAddressList.groups | Считает именованные группы отдельно от адресов внутри них. | Counts named groups separately from the mailboxes they contain.
+MailDocument.refresh | Перечитывает типизированные поля из изменённых заголовков и возвращает обновлённый документ. | Rebuilds the typed envelope from edited headers and returns an updated document.
+MailDocument.textBody | Ищет текстовое содержимое письма и возвращает `null`, если подходящей части нет. | Finds text content and returns `null` when no suitable part exists.
+MailDocument.part | Ищет часть письма по типу содержимого MIME. | Looks up a document part by MIME media type.
+MailDocument.reply | Готовит ответ с получателями, темой и ссылками на исходную переписку согласно параметрам. | Prepares a reply with recipients, subject and thread references according to reply options.
+MailDocument.forward | Составляет пересылаемое письмо с новыми получателями и сопроводительным текстом. | Composes a forward to new recipients with a covering note.
+parseMailboxList | Читает список отдельных почтовых ящиков для полей без групп. | Reads a mailbox list for headers that exclude groups.
+parseMailbox | Проверяет и выделяет единственный адрес и его отображаемое имя. | Validates and extracts one address and its display name.
+serializeMailbox | Преобразует один ящик с именем в текст заголовка. | Renders a single named mailbox as header text.
+serializeMailboxList | Собирает проверенные ящики в строку через запятую. | Combines validated mailboxes into a comma-separated value.
+parseMessageId | Разбирает идентификатор письма для связи сообщений в цепочке. | Parses a message ID for threading related messages.
+serializeMessageId | Записывает проверенный идентификатор в угловых скобках для почтового заголовка. | Renders a validated message ID in angle brackets for a header.
+parseMailEnvelope | Извлекает типизированные адреса и сведения о переписке из заголовков. | Extracts address and thread metadata from parsed headers.
+parseMailHeaders | Разбирает текст заголовков с ошибками уровня модели письма. | Parses header text with errors in the message model’s error type.
+serializeMailHeaders | Преобразует список заголовков в почтовый блок с разделителями CRLF. | Renders a header list as a CRLF mail block.
+mailHeaderValue | Находит первое значение заголовка по имени без учёта регистра. | Finds the first header value by case-insensitive name.
+newMailDocument | Создаёт текстовое письмо из отправителя, списка получателей, темы и тела. | Composes a text message from a sender, recipients, subject and body.
+fromUtf8Bytes | Декодирует байты письма как UTF-8, сообщая ошибку кодировки через `MessageError`. | Decodes mail bytes as UTF-8 with encoding failures reported as `MessageError`.
+[std/mail/eml]
+parseEml | Читает письмо из байтов EML с проверкой UTF-8, размера и окончаний строк. | Parses EML bytes with UTF-8, size and line-ending checks.
+serializeEml | Возвращает готовые для сохранения байты EML. Запись файла выполняет вызывающий код. | Returns EML bytes ready for the caller to save.
+parseEmlText | Читает уже декодированное содержимое EML с каноническими разделителями CRLF. | Parses decoded EML text with canonical CRLF separators.
+serializeEmlText | Формирует текстовую версию EML перед кодированием в байты. | Renders an EML file as text before byte encoding.
+EmlFile.isMultipart | Определяет, состоит ли загруженное письмо из нескольких частей MIME. | Checks whether the imported message uses multipart MIME.
+EmlFile.textBody | Получает текстовую часть загруженного письма для просмотра. | Reads the imported message’s text body for display.
+EmlFile.part | Выбирает из файла часть MIME нужного типа. | Picks a MIME part by media type from the imported file.
+EmlFile.hasTextBody | Проверяет, доступно ли текстовое содержимое письма. | Checks whether the imported message has a text body.
+EmlFile.endsWithCrlf | Проверяет наличие завершающего перевода строки CRLF у письма. | Checks whether the message ends with CRLF.
+
+[std/mail/policy]
+parseAuthenticationResults | Разбирает одно развёрнутое значение `Authentication-Results` от доверенного получателя. Самих проверок не выполняет. | Parses one unfolded `Authentication-Results` value from a trusted receiver. It does not run the checks itself.
+evaluatePolicy | Сводит результаты в одно решение. Если DMARC не дал решения, учитывает отказы, временные ошибки и успехи SPF и DKIM в этом порядке. | Combines the results. When DMARC has no decision, SPF and DKIM rejections take precedence over deferrals, then passes.
+evaluateSpf | Определяет решение по уже вычисленным результатам SPF. | Derives a decision from previously evaluated SPF results.
+evaluateDkim | Интерпретирует результаты DKIM для указанного домена подписи. | Interprets DKIM results for the specified signing domain.
+evaluateDmarc | Применяет результат DMARC к домену заголовка `From`. | Applies the DMARC result to the domain of the `From` header.
+PolicyAuthenticationResults.first | Ищет первый результат указанного механизма, при отсутствии возвращает `null`. | Finds the first result for a mechanism, returning `null` if absent.
+PolicyAuthenticationResults.count | Возвращает число разобранных результатов, включая незнакомые механизмы. | Counts parsed results including unrecognized mechanisms.
+PolicyEvaluation.accepted | Проверяет, разрешила ли политика принять письмо. | Checks whether policy allows accepting the message.
+PolicyEvaluation.rejected | Проверяет, требует ли решение окончательного отказа. | Checks whether policy calls for a permanent rejection.
+PolicyEvaluation.deferred | Проверяет, следует ли отложить доставку до следующей попытки. | Checks whether delivery should wait for a later attempt.
+PolicyResultEntry.property | Ищет свойство результата по имени, например `header.d`. | Looks up a result property by name, such as `header.d`.
+PolicyResultEntry.isPass | Проверяет, что механизм вернул явный успех. | Tests for an explicit pass from this mechanism.
+PolicyResultEntry.isFail | Объединяет `Fail`, `PermError` и `Policy` в один признак отказа. | Groups `Fail`, `PermError` and `Policy` as failures.
+PolicyResultEntry.isTransient | Распознаёт временную ошибку `TempError`. | Detects a temporary `TempError` result.
+policyDecisionName | Получает текстовое имя решения для журнала обработки почты. | Gets a textual decision name for mail processing logs.
+policyResultName | Возвращает обозначение результата отдельной проверки письма. | Names the result of a single message check.
+[std/mail/testing]
+smtpSink | Создаёт локальный транспорт для тестов SMTP. Хранит до 16 писем и 256 записей обмена. | Creates an in-process SMTP test transport that holds up to 16 messages and 256 transcript entries.
+smtpSinkWithLimit | Задаёт ограничение на число записей обмена при создании тестового транспорта. | Creates a test transport with a custom transcript entry limit.
+SmtpSink.send | Обрабатывает команду клиента либо целый блок DATA и ставит ответ в очередь. | Processes a client command or full DATA block and queues a response.
+SmtpSink.receive | Возвращает приветствие или очередной ответ тестового сервера. | Reads the greeting or next response from the simulated server.
+SmtpSink.resetSession | Сбрасывает незавершённый сеанс после ошибки. Сохраняет журнал и уже принятые письма. | Resets an interrupted session after failure, retaining the transcript and captured messages.
+SmtpSink.rejectNextRecipient | Настраивает ответ 550 для указанного адреса. Для отмены вызовите `clearRecipientRejection`. | Configures a 550 response for the specified recipient. Use `clearRecipientRejection` to remove the rule.
+SmtpSink.clearRecipientRejection | Убирает ранее настроенный отказ получателю. | Removes the configured recipient rejection.
+SmtpSink.failNextData | Однократно отклоняет следующий блок DATA, чтобы проверить обработку ошибки отправки. | Rejects the next DATA block once to exercise submission failure handling.
+SmtpSink.messageCount | Возвращает число принятых тестовым сервером писем. | Counts messages accepted by the test server.
+SmtpSink.lastMessage | Возвращает копию последнего принятого письма или `null`, если писем ещё нет. | Copies the last accepted message, or returns `null` before the first one.
+SmtpSink.transcriptText | Собирает текст обмена командами и ответами для проверки последовательности. | Renders the command and reply transcript for sequence assertions.
+SmtpSink.transcriptCount | Показывает, сколько записей журнала обмена уже занято. | Reports the number of transcript entries in use.
+[std/mail/smtp]
+makeSmtpEnvelope | Собирает и проверяет конверт SMTP из обратного адреса, получателей и готового текста письма. | Builds and validates an SMTP envelope from a return path, recipients and a prepared message.
+validateSmtpEnvelope | Проверяет адреса, от 1 до 100 получателей без дублей и допустимость DATA до обращения к транспорту. | Checks addresses, 1–100 distinct recipients and DATA constraints before using the transport.
+smtpSend | Проводит одну отправку от приветствия до QUIT по готовому транспорту. При первом отказе прерывает обмен. | Runs one submission from greeting through QUIT over a supplied transport, stopping at the first rejection.
+SmtpTransport.send | Реализуйте запись одной команды с CRLF или блока данных в подготовленное соединение. | Implement writing one CRLF-terminated command or message block to the prepared connection.
+SmtpTransport.receive | Верните полный ответ SMTP, включая все строки многострочного ответа. | Supply a complete SMTP response including all lines of a multiline reply.
+SmtpResponse.isPositiveCompletion | Проверяет, завершилась ли команда успешно с кодом 2xx. | Tests whether the command completed successfully with a 2xx code.
+SmtpResponse.isPositiveIntermediate | Проверяет, ожидает ли сервер продолжения от клиента после ответа 3xx. | Tests whether a 3xx reply asks the client to continue.
+SmtpResponse.isTransientFailure | Распознаёт временный отказ 4xx, при котором можно повторить попытку позже. | Detects a temporary 4xx failure that may allow a later retry.
+SmtpResponse.isPermanentFailure | Распознаёт постоянный отказ 5xx для текущей команды. | Detects a permanent 5xx rejection of the current command.
+smtpEhlo | Создаёт команду представления клиента с его доменом или адресом. | Builds the client greeting with a domain or address literal.
+smtpMailFrom | Задаёт обратный путь в команде MAIL FROM. | Sets the envelope return path in a MAIL FROM command.
+smtpRcptTo | Создаёт команду добавления одного получателя конверта. | Builds a command to add one envelope recipient.
+smtpData | Запрашивает переход к передаче содержимого письма. | Builds a request to enter the message data phase.
+smtpQuit | Создаёт команду завершения сеанса SMTP. | Builds a command to end an SMTP session.
+serializeSmtpCommand | Проверяет аргументы команды и формирует строку с CRLF для транспорта. | Validates command arguments and builds a CRLF-terminated line for the transport.
+parseSmtpCommand | Распознаёт одну команду SMTP и выделяет её аргумент. | Identifies one SMTP command and extracts its argument.
+parseSmtpResponse | Разбирает полный ответ и проверяет, что код совпадает во всех строках. | Parses a complete reply, checking that every line carries the same status code.
+dotStuffData | Удваивает точку в начале строки перед передачей DATA, проверяя окончания CRLF. | Doubles leading dots for DATA transmission while checking CRLF endings.
+dotUnstuffData | Восстанавливает начальные точки строк в содержимом DATA без терминатора. | Restores leading dots in DATA content supplied without the terminator.
+smtpDataBlock | Экранирует начальные точки и добавляет завершающую строку с одной точкой для отправки. | Escapes leading dots and appends the final single-dot line for transmission.
+
+[std/mail/dkim]
+parseDkimSignature | Разбирает теги одного значения заголовка `DKIM-Signature`. Для проверки письма нужен также ключ. | Parses the tags of a single `DKIM-Signature` header value. Message verification also needs a key.
+serializeDkimSignature | Формирует значение заголовка из полей подписи DKIM. | Formats a DKIM header value from its signature fields.
+canonicalizeDkimHeader | Приводит исходное поле заголовка к байтам по выбранным правилам DKIM. | Converts one raw header field to bytes under the selected DKIM rules.
+canonicalizeDkimBody | Нормализует тело письма по выбранному алгоритму канонизации DKIM. | Normalizes a message body under the chosen DKIM canonicalization algorithm.
+parseDkimKeyRecord | Читает значение записи открытого ключа, полученное вызывающим кодом. DNS-запрос выполняется отдельно. | Reads a public key record supplied by the caller. Resolve the DNS record separately.
+dkimSignatureCount | Подсчитывает заголовки подписи для последующего перебора по индексу. | Counts signature headers for subsequent iteration by index.
+parseDkimMessageSignature | Извлекает из письма подпись по индексу от нуля, например для выбора ключа по селектору. | Extracts a signature by zero-based index, for example to obtain its selector for key lookup.
+verifyDkim | Проверяет первую подпись с переданным ключом. Время передайте в секундах Unix. | Verifies the first signature against the supplied key at a time in Unix seconds.
+verifyDkimAt | Проверяет выбранную по индексу подпись с соответствующим ключом и временем в секундах Unix. | Verifies the indexed signature with the corresponding key and a time in Unix seconds.
+signDkim | Возвращает целое письмо с добавленным заголовком `DKIM-Signature`. | Returns the whole message with a new `DKIM-Signature` header.
+DkimVerification.signedBy | Сравнивает домен подписи с указанным доменом без учёта регистра. | Tests for an exact, case-insensitive match of the signing domain.
+DkimVerification.alignedWith | Принимает совпадение домена подписи или его принадлежность к поддоменам указанного домена. | Tests whether the signing domain equals or is a subdomain of the given domain.
+DkimVerification.identityDomain | Выделяет доменную часть идентификатора, действующего для проверенной подписи. | Extracts the domain of the effective identity for a verified signature.
+DkimKeyRecord.testing | Проверяет тестовый флаг `y` в записи ключа. | Checks the key record for the `y` testing flag.
+DkimKeyRecord.strictIdentity | Проверяет, требует ли ключ совпадения доменов `i=` и `d=`. | Checks whether the key requires matching `i=` and `d=` domains.
+DkimKeyRecord.supportsSha256 | Проверяет, разрешает ли запись ключа проверку подписи с SHA-256. | Checks whether the key record permits SHA-256 signatures.
+DkimKeyRecord.supportsEmail | Уточняет, разрешено ли использование ключа для электронной почты. | Checks whether the key is permitted for the email service.
+DkimSigningKey.kind | Возвращает тип ключа, чтобы выбрать совместимый алгоритм подписи. | Reports the key kind for choosing a compatible signing algorithm.
+dkimRsaPrivateKeyPem | Подготавливает ключ подписи DKIM из закрытого ключа RSA в текстовом формате PEM. | Prepares a DKIM signing key from a PEM-encoded RSA private key.
+dkimRsaPrivateKeyPemFromProvider | Подготавливает ключ RSA в формате PEM с явным путём к библиотеке провайдера. | Prepares a PEM RSA key with an explicit provider library path.
+dkimRsaPrivateKeyDer | Подготавливает ключ подписи DKIM из двоичного представления DER закрытого ключа RSA. | Prepares a DKIM signing key from DER-encoded RSA private key bytes.
+dkimRsaPrivateKeyDerFromProvider | Подготавливает двоичный ключ DER для подписи RSA через указанную библиотеку. | Prepares a DER key for RSA signing with the specified library.
+dkimEd25519PrivateKey | Создаёт ключ подписи Ed25519 из 32 байтов исходного секрета. | Creates an Ed25519 signing key from a 32-byte private seed.
+[std/mail/imap]
+parseImapResponseLine | Разбирает строку ответа IMAP с завершающим CRLF, сохраняя метку и тип ответа. | Parses a CRLF-terminated IMAP reply line, retaining its tag and response kind.
+quoteImapString | Экранирует кавычки и обратную косую черту для строкового аргумента IMAP. | Escapes quotes and backslashes for an IMAP string argument.
+parseImapQuotedString | Проверяет обрамляющие кавычки и восстанавливает значение строкового аргумента. | Validates surrounding quotes and unescapes the string argument.
+imapCapabilityCommand | Создаёт помеченную команду запроса возможностей сервера. | Constructs a tagged server capability query.
+imapNoopCommand | Создаёт команду проверки соединения без изменения почтового ящика. | Builds a connection check without modifying the mailbox.
+imapLogoutCommand | Создаёт помеченную команду завершения сеанса. | Builds a tagged command to end the session.
+imapExpungeCommand | Формирует команду окончательного удаления писем с флагом удаления в выбранном ящике. | Builds a command to purge messages marked for deletion from the selected mailbox.
+imapLoginCommand | Собирает LOGIN с учётными данными. Для журнала используйте `redactImapCommand`. | Builds LOGIN with credentials. Use `redactImapCommand` for logging.
+imapSelectCommand | Формирует команду открытия указанного почтового ящика. | Builds a command to select the specified mailbox.
+imapExamineCommand | Создаёт команду открытия ящика только для чтения. | Builds a command to open a mailbox in read-only mode.
+imapListCommand | Строит запрос имён почтовых ящиков по образцу относительно указанной точки отсчёта. | Builds a mailbox name query relative to a reference and a pattern.
+imapFetchCommand | Перечисляет нужные данные для заданной последовательности номеров писем в команде FETCH. | Specifies which fields to FETCH for a sequence set of messages.
+imapStoreCommand | Создаёт команду замены, добавления или снятия флагов для набора писем. | Builds a command to replace, add or remove flags for a set of messages.
+imapSearchCommand | Упаковывает критерии поиска в помеченную команду SEARCH. | Packages search criteria in a tagged SEARCH command.
+serializeImapCommand | Проверяет метку и аргументы и формирует команду с CRLF для передачи серверу. | Checks the tag and arguments and produces a CRLF-terminated command for the server.
+redactImapCommand | Скрывает имя и пароль LOGIN в текстовом представлении команды. | Masks the LOGIN username and password in the command text.
+imapNextTag | Выделяет следующую метку сеанса начиная с `A0001` и увеличивает счётчик. | Allocates a session tag starting at `A0001` and advances the counter.
+parseImapFetchResponse | Извлекает поля одного сообщения из ответа FETCH. Тело остаётся исходным текстом. | Extracts one message’s fields from a FETCH response, retaining raw body text.
+parseImapListResponse | Выделяет имя, разделитель и атрибуты ящика из ответа LIST. | Reads a mailbox name, delimiter and attributes from a LIST reply.
+imapConnect | Подключает сеанс к готовому транспорту и обрабатывает приветствие сервера. | Attaches a session to a prepared transport and processes the server greeting.
+imapCapability | Запрашивает список поддерживаемых сервером возможностей. | Requests the capabilities advertised by the server.
+imapLogin | Выполняет LOGIN по подготовленному защищённому соединению и обновляет состояние сеанса. | Performs LOGIN over a caller-secured connection and updates the session state.
+imapNoop | Выполняет NOOP, чтобы проверить ответ сервера без команды над письмами. | Issues NOOP to check server responsiveness without a message operation.
+imapLogout | Завершает сеанс IMAP и обрабатывает ответ на LOGOUT. | Ends the IMAP session and processes the LOGOUT reply.
+imapSelect | Открывает ящик и возвращает его состояние для последующих команд с письмами. | Opens a mailbox and returns its state for subsequent message operations.
+imapExamine | Открывает ящик в режиме просмотра и возвращает его состояние. | Opens a mailbox for read-only inspection and returns its state.
+imapList | Возвращает подходящие под образец почтовые ящики вместе с атрибутами. | Lists mailboxes matching the pattern along with their attributes.
+imapFetch | Загружает запрошенные поля писем по номерам. Содержимое MIME разбирайте отдельно. | Retrieves selected fields by message sequence number. Parse any MIME content separately.
+imapStore | Изменяет флаги выбранных писем и возвращает полученные от сервера обновления. | Modifies flags for selected messages and returns the updates supplied by the server.
+imapSearch | Выполняет поиск в открытом ящике и возвращает номера подходящих писем. | Searches the open mailbox and returns matching message sequence numbers.
+imapExpunge | Удаляет помеченные письма и возвращает номера из ответов EXPUNGE. Последующие номера могут измениться. | Purges marked messages and returns EXPUNGE sequence numbers. Subsequent messages can be renumbered.
+ImapResponse.isTagged | Проверяет наличие метки, связывающей ответ с конкретной командой. | Checks for a tag associating the response with a specific command.
+ImapResponse.isUntagged | Распознаёт данные сервера без метки команды с начальным `*`. | Recognizes untagged server data starting with `*`.
+ImapResponse.isContinuation | Определяет, просит ли сервер прислать продолжение знаком `+`. | Detects a server continuation request beginning with `+`.
+ImapTransport.connect | Реализуйте подключение к подготовленному потоку или проверку готовности этого потока. | Attach to a prepared stream or confirm it is ready for the session.
+ImapTransport.send | Отправьте одну целую команду IMAP с завершающим CRLF. | Write one complete IMAP command including its final CRLF.
+ImapTransport.readLine | Верните одну полную строку сервера вместе с CRLF. | Return one complete server line including CRLF.
+ImapTransport.readExact | Прочитайте ровно запрошенное число кодовых единиц UTF-16 для литерала сервера. | Read exactly the requested number of UTF-16 code units for a server literal.
+
+[std/mail/pop3]
+pop3UserCommand | Собирает первый шаг входа по имени пользователя POP3. | Builds the username step of a POP3 login.
+pop3PassCommand | Создаёт команду PASS с паролем. Для записи в журнал применяйте `redactPop3Command`. | Constructs PASS with the password. Use `redactPop3Command` before logging.
+pop3ApopCommand | Собирает APOP из имени и заранее вычисленного значения для ответа серверу. | Builds APOP from the identity and a caller-computed challenge response.
+pop3StatCommand | Создаёт запрос числа сообщений в ящике и их общего размера. | Constructs a request for mailbox message count and total size.
+pop3ListCommand | Создаёт запрос размеров всех доступных писем. | Builds a query for the sizes of all available messages.
+pop3ListMessageCommand | Запрашивает размер одного письма по номеру в команде LIST. | Builds a LIST request for the size of one numbered message.
+pop3UidlCommand | Формирует запрос списка уникальных идентификаторов писем. | Builds a request for the list of unique message IDs.
+pop3UidlMessageCommand | Формирует команду запроса устойчивого идентификатора одного письма по его номеру. | Builds a query for one numbered message’s persistent identifier.
+pop3RetrCommand | Создаёт команду получения письма целиком по его номеру. | Builds a command to retrieve a complete message by number.
+pop3DeleCommand | Создаёт команду пометки письма для удаления. | Builds a command to mark a message for deletion.
+pop3NoopCommand | Создаёт команду проверки доступности сервера в текущем сеансе. | Builds a command to check the current session’s responsiveness.
+pop3RsetCommand | Запрашивает отмену пометок об удалении в текущем сеансе. | Builds a request to clear deletion marks for the current session.
+pop3QuitCommand | Создаёт команду выхода, при котором сервер может применить отложенные удаления. | Builds the exit command that can commit pending server deletions.
+serializePop3Command | Проверяет аргументы и кодирует команду POP3 с завершающим CRLF. | Validates arguments and encodes a POP3 command with a final CRLF.
+parsePop3ResponseLine | Распознаёт `+OK` или `-ERR` и выделяет текст ответа сервера. | Parses `+OK` or `-ERR` and extracts the server’s response text.
+pop3StuffMessage | Удваивает точки в начале строк письма для многострочного ответа POP3. | Doubles leading dots in a message for a multiline POP3 response.
+pop3UnstuffMessage | Восстанавливает исходные строки письма после экранирования начальных точек. | Restores original message lines after leading-dot escaping.
+pop3Connect | Создаёт сеанс POP3 из готового потока и приветствия сервера. | Starts a POP3 session from a supplied stream and the server greeting.
+pop3Login | Выполняет USER и PASS последовательно. Защищённое соединение подготовьте до входа. | Performs USER followed by PASS. Secure the connection before login.
+pop3Apop | Выполняет APOP с готовым ответом на приветствие сервера. | Performs APOP using a precomputed response to the server greeting.
+pop3Stat | Получает число доступных писем и их общий размер без загрузки содержимого. | Reads the available message count and total size without downloading content.
+pop3List | Получает номера и размеры доступных писем для планирования загрузки. | Retrieves message numbers and sizes to plan downloads.
+pop3ListMessage | Возвращает номер и размер конкретного письма в текущем сеансе. | Returns a specific message’s number and size in this session.
+pop3Uidl | Сопоставляет номера писем с устойчивыми идентификаторами для синхронизации. | Maps session message numbers to persistent IDs for synchronization.
+pop3UidlMessage | Запрашивает уникальный идентификатор письма по его текущему номеру. | Fetches a message’s unique ID by its current number.
+pop3Retr | Считывает многострочный ответ RETR и восстанавливает текст письма. | Reads the multiline RETR reply and reconstructs the message text.
+pop3Dele | Помечает письмо к удалению. Пока сеанс открыт, отметку можно снять командой RSET. | Marks a message for deletion. RSET can clear the mark while the session is open.
+pop3Noop | Проверяет, отвечает ли сервер, не загружая содержимое ящика. | Checks whether the server responds without fetching mailbox content.
+pop3Rset | Снимает пометки об удалении перед завершением транзакции. | Clears deletion marks before ending the transaction.
+pop3Quit | Завершает сеанс POP3. При выходе из транзакции сервер применяет помеченные удаления. | Ends a POP3 session. Leaving the transaction commits marked deletions on the server.
+redactPop3Command | Удаляет аргументы USER, PASS и APOP из представления команды для журнала. | Omits USER, PASS and APOP arguments from the command representation for logs.
+Pop3Response.isOk | Проверяет, начинается ли разобранный ответ с `+OK`. | Checks whether the parsed response has positive `+OK` status.
+Pop3Transport.connect | Подключите транспорт к предоставленному потоку POP3 или подтвердите его готовность. | Attach to a supplied POP3 stream or confirm its readiness.
+Pop3Transport.send | Запишите в поток одну полную команду POP3 с CRLF. | Write one complete POP3 command with its final CRLF.
+Pop3Transport.readLine | Прочитайте одну строку POP3, сохранив завершающий CRLF. | Read one POP3 line preserving its final CRLF.

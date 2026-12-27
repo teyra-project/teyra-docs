@@ -1,0 +1,24 @@
+import {
+    MessageError, newMailDocument, parseMailAddressList, parseMailDocument,
+    parseMailbox, serializeMailDocument,
+} from "std/mail/message";
+import { expect } from "std/testing";
+
+fn must<T>(result: Result<T, MessageError>): T => match result {
+    Ok(value) => value,
+    Err(error) => panic(error.rule),
+};
+
+test "compose, serialize and read a text message" {
+    const sender = must(parseMailbox("Archive <archive@example.org>"));
+    const readers = must(parseMailAddressList("reader@example.net"));
+    const document = must(newMailDocument(&sender, &readers, "Index", "3 files\r\n"));
+
+    const wire = must(serializeMailDocument(&document));
+    const copy = must(parseMailDocument(&wire));
+    expect(copy.envelope.subject).toBe("Index");
+    match copy.textBody() {
+        text: string => { expect(text).toBe("3 files\r\n"); },
+        null => { panic("expected a text body"); },
+    }
+}

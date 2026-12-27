@@ -1,0 +1,248 @@
+
+[std/io]
+print | Выводит значение в стандартный поток вывода с переводом строки. Подходит для результата консольной программы. | Prints a value to standard output followed by a newline. Use it for the result of a command.
+eprint | Пишет диагностическую строку в stderr, чтобы не смешивать её с данными для следующей команды. | Writes a diagnostic to stderr so the next stage of a pipeline receives only program output.
+writeStdout | Пишет текст в stdout через WASI и возвращает число записанных байтов или код ошибки. | Writes text to WASI stdout and reports the byte count or an error code.
+writeStderr | Передаёт текст в поток ошибок WASI и позволяет проверить, сколько байтов записано. | Sends text to WASI stderr and lets the caller check how many bytes were written.
+readStdinChunk | Читает не более `maxBytes` байтов из stdin за один вызов. Удобно для потоковой обработки большого ввода. | Reads up to `maxBytes` from stdin so a large input can be processed in chunks.
+
+[std/memory std/mem/shared]
+share | Переносит значение в `Shared<T>`. Копии дескриптора обращаются к одному объекту. | Moves the value into a `Shared<T>`. Cloned handles refer to the same object.
+clone | Получает второе значение, сохраняя исходное. Для `Shared<T>` копируется дескриптор, и данные остаются общими. | Produces another value while keeping the original usable. Cloning a `Shared<T>` copies the handle and shares the payload.
+downgrade | Создаёт слабую ссылку. Используйте для обратной связи с владельцем, чтобы не продлевать его жизнь. | Makes a weak handle for a back reference without extending the lifetime of its owner.
+upgrade | Получает сильную ссылку, пока объект жив. После освобождения последнего владельца возвращает `null`. | Obtains a strong handle if the object is still alive. Returns `null` after the last owner releases it.
+read | Временно даёт функции доступ к общему значению для чтения. Возвращает вычисленный ею результат. | Lends the shared value to a read-only callback and returns what the callback computes.
+write | Открывает общий объект для изменения на время вызова функции. Например, так можно увеличить счётчик и вернуть его новое значение. | Lends the shared object for mutation during the callback. For example, increment a counter and return its new value.
+readWith | Даёт функции общий объект и один заимствованный аргумент для чтения без захвата переменной в замыкании. | Passes the shared object and a borrowed input to a reader without capturing the input in a closure.
+readWith2 | Передаёт читателю две дополнительные ссылки, например ключ и параметры поиска. | Passes two extra borrowed inputs to a reader, such as a key and search options.
+writeWith | Изменяет общий объект с помощью одного дополнительного аргумента. Аргумент остаётся у вызывающего кода. | Updates the shared object using a borrowed input that the caller keeps.
+writeWith2 | Даёт обработчику изменяемый объект и две ссылки на данные для обновления. | Gives an update callback mutable access to the object and two borrowed inputs.
+readWithMove | Передаёт читателю владение дополнительным аргументом, сохраняя доступ к общему объекту только для чтения. | Transfers the extra argument into the callback while lending the shared object for reading.
+writeWithMove | Переносит входное значение в обработчик изменения. Так можно поместить его в общий объект без клонирования. | Moves an input into a write callback so it can be stored in the shared object without cloning.
+replace | Записывает новое значение и возвращает прежнее. Ячейка остаётся заполненной на протяжении обмена. | Installs a new value and returns the previous one, keeping the slot initialized.
+same | Проверяет, указывают ли два сильных дескриптора на один объект. Содержимое при этом не сравнивается. | Tests whether two strong handles refer to the same allocation, regardless of payload equality.
+sameWeak | Сравнивает идентичность двух слабых дескрипторов без получения сильной ссылки. | Compares the identities of two weak handles without upgrading them.
+
+[std/memory]
+owned | Передаёт значение единственному владельцу `Owned<T>`. Подходит, например, для узла рекурсивной структуры. | Puts a value under a single `Owned<T>` owner, for example to store a node in a recursive structure.
+into | Потребляет `Owned<T>` и возвращает само значение для передачи следующему владельцу. | Consumes an `Owned<T>` and returns its payload to the next owner.
+take | Извлекает содержимое `Owned<T>` и оставляет в исходной ячейке `null`. Повторный вызов на пустой ячейке вернёт `null`. | Takes the payload out of an optional `Owned<T>` and clears the slot. A second take on the empty slot yields `null`.
+ownedRef | Заимствует содержимое для чтения. Владелец должен оставаться доступным до последнего использования ссылки. | Borrows the payload for reading. Keep the owner alive through the last use of the reference.
+ownedRefMut | Заимствует содержимое для изменения без перемещения в другую ячейку. | Borrows the payload for in-place mutation without moving it out of the owner.
+
+[std/bytes]
+byteLength | Считает байты массива или представления строки в UTF-8. Полезно для расчёта размера перед записью. | Counts array bytes or the UTF-8 bytes of a string. Use it to size a write.
+byteAt | Читает байт по смещению от нуля. Для строки смещение относится к UTF-8. За пределами данных возвращает `null`. | Reads a byte at a zero-based offset in an array or UTF-8 string. Returns `null` outside the data.
+toArray | Копирует байты в отдельный массив. Строку кодирует в UTF-8 с заменой некорректных суррогатов. | Copies the bytes to an independent array. Strings use UTF-8 with replacement for unpaired surrogates.
+sameBytes | Сравнивает две последовательности, даже если одна передана строкой, а другая массивом байтов. | Compares byte sequences even when one is a string and the other a byte array.
+byteParts | Рассчитывает разбиение буфера на части для порционной обработки. Последняя часть может быть короче. | Plans a buffer split for chunked processing. The last part may be shorter.
+ByteParts.count | Возвращает количество частей для цикла или индикатора прогресса. | Reports the number of chunks for iteration or a progress indicator.
+ByteParts.at | Вычисляет диапазон байтов части по её номеру, не копируя данные. | Computes the byte range for one chunk without copying the input.
+ByteParts.copy | Копирует выбранную часть исходного массива в отдельный буфер после проверки границ. | Copies one chunk into a separate buffer after checking the range.
+
+[std/options]
+map | Применяет преобразование к имеющемуся значению. Для `null` пропускает вызов. | Transforms a present value and skips the callback for `null`.
+andThen | Соединяет операции, каждая из которых может не найти значение. Цепочка прерывается на `null`. | Chains lookups that may each return no value, stopping at the first `null`.
+orElse | Вызывает запасной поиск только при отсутствии значения. Он тоже может вернуть `null`. | Tries a second lookup only when the first value is absent. The fallback may also return `null`.
+okOr | Превращает отсутствие значения в ошибку. Создаёт ошибку только при `null`. | Turns a missing value into an error, constructing the error only for `null`.
+unwrapOr | Подставляет готовое значение по умолчанию вместо `null`. | Substitutes an already available default for `null`.
+unwrapOrElse | Вычисляет значение по умолчанию только при `null`. Подходит для дорогой инициализации. | Computes the default only for `null`. Use it when building the default is expensive.
+inspect | Выполняет действие над ссылкой на имеющееся значение и возвращает исходное значение для продолжения цепочки. | Invokes a side effect on a borrowed value when present and passes the original value along.
+transpose | Преобразует необязательный результат в `Result`. Отсутствие становится `Ok(null)`, ошибка сохраняется. | Moves the optional layer inside `Result`. Absence becomes `Ok(null)` and errors pass through.
+
+[std/results]
+map | Меняет содержимое `Ok` и передаёт `Err` дальше без изменений. | Transforms the `Ok` payload and passes any `Err` through unchanged.
+mapErr | Переводит ошибку в тип вызывающего кода, сохраняя успешный результат. | Converts an error to the caller’s error type while preserving success.
+andThen | Передаёт успех следующей операции с тем же типом ошибки. При первой ошибке останавливается. | Feeds a success to another fallible operation with the same error type. Stops on the first error.
+orElse | Вызывает обработчик только для `Err`. Он может восстановить значение или вернуть другую ошибку. | Runs a recovery callback only on `Err`. It can produce a value or a different error.
+unwrapOr | Возвращает содержимое `Ok` либо заранее подготовленное значение при ошибке. | Returns the `Ok` payload or a precomputed fallback on error.
+unwrapOrElse | Вычисляет запасное значение из ошибки, только если операция завершилась неудачно. | Derives a fallback from the error only when the operation fails.
+inspect | Позволяет, например, записать в журнал успешный результат и затем передать его дальше. | Observes a success by reference, for example to log it, and forwards the original result.
+inspectErr | Даёт доступ к ошибке для диагностики, сохраняя её для следующего обработчика. | Borrows the error for diagnostics while keeping it available to the next handler.
+flatten | Объединяет два уровня `Result` с одинаковым типом ошибки. Сохраняет первую встреченную ошибку. | Flattens two nested results with the same error type, preserving the first failure.
+transpose | Превращает `Ok(null)` в отсутствие результата. Ошибки и присутствующие значения остаются в `Result`. | Converts `Ok(null)` to absence while keeping errors and present values wrapped in `Result`.
+ok | Извлекает успешное значение. При ошибке возвращает `null` и теряет её подробности. | Extracts the success value. An error becomes `null` and its details are discarded.
+err | Извлекает ошибку либо возвращает `null` в случае успеха. | Extracts the error or returns `null` for a success.
+
+[std/tuples]
+get | Читает элемент кортежа по индексу времени компиляции. Тип результата зависит от позиции. | Reads a tuple element at a compile-time index. The position determines the return type.
+set | Записывает в кортеж значение, тип которого соответствует статически выбранной позиции. | Writes a value of the exact type required at a statically selected tuple position.
+
+[std/types]
+isType | Проверяет, соответствует ли значение типу `Target`. Удобно для ветвления перед приведением. | Checks whether a value matches `Target` before choosing a branch.
+tryCast | Пытается получить значение нужного типа, сохраняя исходное. Несовпадение типа возвращает как ошибку. | Tries to obtain a value of the requested type while keeping the input. A type mismatch returns an error.
+tryView | Заимствует конкретное значение из динамического интерфейса. Срок жизни ссылки ограничен владельцем. | Borrows the concrete value behind a dynamic interface. The reference is valid only while its owner lives.
+takeCast | Переносит значение в целевой тип. При несовпадении возвращает исходное значение в `Err`, чтобы его можно было обработать иначе. | Moves the value into the target type. On mismatch `Err` returns the original value for another handler.
+nativeType | Получает дескриптор типа, чтобы сравнить точные идентификаторы типов во время выполнения. | Obtains a type descriptor for exact runtime type comparisons.
+NativeType.sameStore | Проверяет, что дескрипторы выпущены одним хранилищем типов. | Checks whether two descriptors come from the same type store.
+NativeType.sameType | Сравнивает и хранилище, и дескриптор. Используйте при выборе обработчика по точному типу. | Compares both the store and the descriptor when dispatching on an exact type.
+NativeType.identity | Возвращает строковое имя для диагностики или схемы. Для проверки равенства используйте `sameType`. | Returns a string identity for diagnostics and schema mapping. Use `sameType` to compare types.
+mapRecord | Строит новую запись, подбирая типизированный метод `map` для каждого поля. Поля могут иметь разные типы. | Builds a new record by selecting a typed `map` method for each field. Fields may have different types.
+zipRecord | Объединяет поля двух записей по имени. Во второй записи могут быть дополнительные поля. | Combines two records by matching field names. The second record can have extra fields.
+mapFields | Преобразует однородные публичные поля в порядке объявления и сохраняет их имена. Удобно для построения формы из значений. | Maps homogeneous public fields in declaration order and retains their names, for example when creating a form from values.
+
+[std/views]
+span | Заимствует участок массива без копирования элементов. Правая граница исключается, отрицательные границы отсчитываются с конца. | Borrows an array range without copying its elements. The end is exclusive and negative bounds count from the end.
+mutSpan | Даёт исключительный доступ к диапазону массива. Записи через это представление меняют исходный массив. | Borrows an array range exclusively. Writes through the view modify the original array.
+stringSpan | Заимствует диапазон кодовых единиц UTF-16. Можно выделить фрагмент текста и отложить создание строки. | Borrows a range of UTF-16 code units so a substring can be selected before allocating a string.
+memory | Передаёт массив в общее хранилище. Его срезы могут пережить область, где создан массив. | Moves the array into shared storage. Slices can outlive the scope that created the array.
+*.length | Считает элементы в пределах текущего представления. | Counts the elements within the current view.
+StringSpan.length | Возвращает длину фрагмента в кодовых единицах UTF-16. | Reports the length of the fragment in UTF-16 code units.
+*.isEmpty | Проверяет, совпадают ли границы диапазона. | Tests whether the view covers an empty range.
+*.at | Возвращает элемент по относительному индексу или `null` за пределами диапазона. Индекс `-1` выбирает последний элемент. | Gets a value at a relative index or `null` outside the view. Index `-1` selects the last element.
+StringSpan.at | Читает одну кодовую единицу UTF-16 как строку или возвращает `null` за границей фрагмента. | Reads one UTF-16 unit as a string or returns `null` outside the fragment.
+Span.first | Читает первый элемент среза или возвращает `null`, если срез пуст. | Reads the first element or returns `null` for an empty view.
+Span.last | Читает последний элемент среза, в том числе когда длина заранее неизвестна. Для пустого среза возвращает `null`. | Reads the last element without computing an index. Empty views return `null`.
+*.slice | Выделяет поддиапазон без копирования, ограничивая границы длиной {owner}. При обратном порядке границ результат пуст. | Selects a subrange without copying, clamping both bounds to the length of {owner}. Reversed bounds produce an empty view.
+*.toArray | Копирует только элементы текущего диапазона в самостоятельный массив. | Copies just the visible range into an independent array.
+StringSpan.toString | Создаёт строку из выбранного фрагмента. После этого исходное представление можно отпустить. | Materializes the selected text as a string that can be used after releasing the view.
+MutSpan.set | Заменяет элемент в исходном массиве через индекс среза. При недопустимом индексе возвращает `false`. | Replaces an element in the original array using a view-relative index. Returns `false` for an invalid index.
+MutSpan.swap | Меняет местами два элемента в заимствованном диапазоне, если оба индекса допустимы. | Swaps two elements in the borrowed range when both indices are valid.
+
+[std/path]
+nativeStyle | Выбирает правила разбора путей целевой системы. Для пути из чужого архива задайте `PathStyle` явно. | Selects the target platform’s path rules. Choose a `PathStyle` explicitly for paths from an archive made elsewhere.
+normalize | Упрощает разделители, `.` и `..` лексически, без чтения диска и разрешения символьных ссылок. | Simplifies separators, `.` and `..` lexically without reading the filesystem or resolving symlinks.
+normalizeFor | Приводит путь к выбранной записи Windows или POSIX с учётом корня и относительных сегментов. | Simplifies a path using explicit Windows or POSIX rules for roots and relative components.
+join | Присоединяет путь по правилам текущей платформы. Полный путь во втором аргументе заменяет базу. | Joins paths under the current platform rules. A fully qualified second argument replaces the base.
+joinFor | Соединяет пути по указанным правилам. В Windows дочерний путь от корня может сохранить диск базы. | Joins paths using the selected syntax. A rooted Windows child can inherit the base drive.
+fileName | Выделяет последний компонент пути без завершающих разделителей. Для корня возвращает `null`. | Extracts the last component after trimming trailing separators. A root yields `null`.
+fileNameFor | Находит имя файла по разделителям выбранной системы, не проверяя наличие файла. | Extracts the file name using the selected path syntax, independent of file existence.
+parent | Убирает последний компонент пути. Для корня или отдельного относительного имени возвращает `null`. | Removes the final path component. A root or a lone relative name has no parent and yields `null`.
+parentFor | Вычисляет родительский каталог, сохраняя префикс корня по правилам `style`. | Finds the parent directory while preserving the root prefix according to `style`.
+extension | Возвращает последнее расширение вместе с точкой. У имени `.env` расширения нет. | Returns the last extension including the dot. A name such as `.env` has no extension.
+extensionFor | Ищет последнюю точку в имени по правилам `style`. Точки в именах каталогов пропускаются. | Finds the last extension under the specified path style, ignoring dots in directory names.
+isFullyQualified | Проверяет, задаёт ли сам путь полный корень без участия рабочего каталога. | Checks whether a path supplies a complete root independently of the working directory.
+isFullyQualifiedFor | Проверяет полноту пути в выбранной системе, в том числе различает запись с диском и путь относительно диска Windows. | Checks qualification under an explicit syntax, distinguishing absolute and drive-relative Windows paths.
+
+[std/text]
+normalize | Приводит Unicode к выбранной форме NFC, NFD, NFKC или NFKD перед сравнением и хранением. | Converts Unicode to NFC, NFD, NFKC or NFKD before comparison or storage.
+graphemeBoundaries | Вычисляет границы графем в единицах UTF-16, включая конец строки. Подходит для движения курсора. | Computes grapheme boundaries as UTF-16 offsets including the end of the string, useful for caret movement.
+graphemeCount | Считает расширенные графемы, чтобы сочетание буквы с диакритикой занимало одну позицию. | Counts extended grapheme clusters so a letter with combining marks occupies one position.
+graphemeSlice | Вырезает диапазон графем до `end` исключительно. Отрицательные позиции отсчитывает от конца. | Slices whole graphemes up to but excluding `end`. Negative indices count from the end.
+graphemes | Разбивает текст на графемы, сохраняя составные эмодзи и буквы с комбинируемыми знаками. | Splits text into graphemes, keeping compound emoji and combining marks together.
+graphemeAt | Возвращает одну графему или `null` за границами строки. Индекс `-1` выбирает последнюю. | Reads one grapheme or returns `null` outside the string. Index `-1` picks the last.
+toLowerCase | Применяет стандартные правила нижнего регистра Unicode независимо от локали процесса. | Applies Unicode default lowercase mappings independently of the process locale.
+toUpperCase | Применяет верхний регистр Unicode. Длина результата может измениться. | Applies Unicode uppercase mappings. The output length can change.
+caseFold | Сводит варианты регистра к общей записи для поиска и сравнения без учёта регистра. | Folds case variants to a common representation for caseless search and comparison.
+toTurkicLowerCase | Переводит текст в нижний регистр по правилам турецкого и азербайджанского, включая буквы I и İ. | Lowercases text under Turkish and Azerbaijani rules for dotted and dotless I.
+toTurkicUpperCase | Использует турецкие и азербайджанские правила верхнего регистра, различая i и ı. | Uppercases text using Turkish and Azerbaijani rules for i and ı.
+codeUnitAt | Читает числовое значение одной единицы UTF-16. Выход за границы возвращает ошибку. | Reads a numeric UTF-16 code unit, reporting an error for an invalid index.
+fromCodeUnit | Строит строку из одной единицы UTF-16 в диапазоне 0…65535. Суррогат может остаться одиночным. | Constructs a string from a single UTF-16 unit in 0…65535. A surrogate may remain unpaired.
+codeUnits | Выгружает единицы UTF-16, в том числе обе половины суррогатных пар, для обмена с внешними API. | Exposes UTF-16 units including both halves of surrogate pairs for interoperability.
+fromCodeUnits | Собирает строку из массива UTF-16 с сохранением исходных единиц. | Reconstructs a string from a UTF-16 array while preserving its units.
+slice | Вырезает диапазон единиц UTF-16 до `end` исключительно. Отрицательные границы задаются от конца. | Slices UTF-16 units up to but excluding `end`. Negative bounds count back from the end.
+substring | Ограничивает позиции границами строки и меняет их местами, если начало больше конца. Без `end` берёт остаток. | Clamps positions to the string, swaps reversed bounds and takes the suffix when `end` is omitted.
+indexOf | Возвращает смещение первого совпадения в UTF-16 или `-1`. Для продолжения поиска передайте начальную позицию. | Returns the first matching UTF-16 offset or `-1`. Pass a start position to continue searching.
+lastIndexOf | Находит последнее вхождение подстроки и возвращает его позицию в UTF-16 либо `-1`. | Finds the last occurrence of a substring and returns its UTF-16 offset or `-1`.
+at | Читает одну единицу UTF-16, допускает отсчёт от конца и возвращает `null` при выходе за границы. | Reads a UTF-16 unit, supports indexing from the end and returns `null` out of range.
+charAt | Возвращает единицу UTF-16 как строку, а для отсутствующей позиции — пустую строку. | Returns a UTF-16 unit as a string, falling back to the empty string outside the range.
+toString | Получает строковое представление значения для вывода или составления сообщения. | Converts a value to text for display or for inclusion in a message.
+utf8 | Кодирует текст в UTF-8. Сообщает об ошибке, если UTF-16 содержит одиночный суррогат. | Encodes text as UTF-8 and reports unpaired UTF-16 surrogates.
+utf8Lossy | Кодирует в UTF-8 с заменой повреждённых последовательностей на символ U+FFFD. | Encodes text as UTF-8, replacing malformed input with U+FFFD.
+fromUtf8 | Строго декодирует байты UTF-8. Позволяет отклонить повреждённый текст на границе протокола. | Strictly decodes UTF-8 bytes so a protocol can reject malformed text at its boundary.
+fromUtf8Lossy | Декодирует UTF-8 с заменой ошибок на U+FFFD, например для показа повреждённого лога. | Decodes UTF-8 with U+FFFD substitutions, useful when displaying a damaged log.
+isValidUtf8 | Проверяет весь массив на корректность UTF-8 без создания строки. | Validates the entire byte array as UTF-8 without constructing a string.
+scalars | Декодирует пары суррогатов в скалярные значения Unicode. На одиночном суррогате возвращает ошибку. | Combines surrogate pairs into Unicode scalar values and reports an unpaired surrogate.
+fromScalar | Кодирует одно скалярное значение Unicode, проверяя диапазон и исключая суррогаты. | Encodes one Unicode scalar after checking its range and excluding surrogate code points.
+fromScalars | Преобразует последовательность скалярных значений в строку с проверкой каждого значения. | Converts a sequence of Unicode scalars to a string, validating each value.
+isWellFormed | Проверяет правильность пар суррогатов в строке UTF-16. | Checks a UTF-16 string for correctly paired surrogates.
+toWellFormed | Заменяет одиночные суррогаты на U+FFFD и сохраняет корректные пары. | Replaces lone surrogates with U+FFFD and preserves valid pairs.
+split | Делит по точному разделителю. `limit` ограничивает число частей, пустой разделитель даёт единицы UTF-16. | Splits on a literal separator. `limit` caps the output count and an empty separator yields UTF-16 units.
+replace | Подставляет заданную строку вместо первого точного совпадения. | Substitutes the supplied text for the first literal match.
+replaceAll | Заменяет все неперекрывающиеся совпадения подстроки за один проход по исходному тексту. | Replaces all non-overlapping matches in the original text.
+replaceWith | Вычисляет замену для первого совпадения, передавая функции найденный текст и его смещение. | Computes a replacement for the first match using its text and offset.
+replaceAllWith | Передаёт текст и смещение каждого совпадения обработчику, чтобы получить индивидуальные замены. | Passes each match and offset to a callback for per-occurrence replacements.
+tryReplaceWith | Вычисляет замену первого совпадения с возможностью вернуть ошибку обработчика. | Computes the first replacement and propagates any callback error.
+tryReplaceAllWith | Заменяет совпадения до первой ошибки и передаёт её вызывающему коду без частичного результата. | Computes replacements until the first error, returning that error without a partial result.
+startsWith | Проверяет точное совпадение в начале строки или с указанной позиции. | Tests for a literal prefix at the start of the string or at the supplied position.
+endsWith | Проверяет суффикс всей строки или префикса до указанной позиции. | Checks a suffix of the whole string or of the portion ending at the given position.
+includes | Проверяет наличие подстроки, при необходимости пропуская начало текста до `position`. | Tests for a substring, optionally skipping the prefix before `position`.
+repeat | Собирает строку из указанного числа повторений исходного текста. | Builds a string by repeating the input the requested number of times.
+padStart | Дополняет слева до заданной длины в UTF-16, повторяя заполнитель или пробелы. | Pads on the left to a target UTF-16 length using repeated fill text or spaces.
+padEnd | Дополняет справа до заданной длины в UTF-16. Уже длинная строка остаётся целой. | Pads on the right to the target UTF-16 length, leaving longer strings intact.
+trim | Удаляет пробельные символы и переводы строк с обоих концов, сохраняя внутренние пробелы. | Removes whitespace and line breaks at both ends while preserving internal spacing.
+trimStart | Убирает начальные пробельные символы, сохраняя конец строки. | Strips leading whitespace and keeps the trailing text intact.
+trimEnd | Убирает пробельные символы в конце, сохраняя отступ слева. | Strips trailing whitespace while preserving indentation.
+concat | Создаёт строку из двух фрагментов без разделителя. | Combines two fragments into a string without inserting a separator.
+TextBuilder.make | Создаёт буфер для последовательного накопления фрагментов строки в цикле. | Creates a buffer for accumulating string fragments in a loop.
+TextBuilder.length | Возвращает число накопленных единиц UTF-16 до сборки строки. | Reports the accumulated UTF-16 unit count before materializing the string.
+TextBuilder.reserve | Резервирует место под ожидаемый общий размер текста в единицах UTF-16. | Reserves space for the expected total UTF-16 unit count.
+TextBuilder.clear | Удаляет накопленный текст, чтобы использовать буфер для следующего сообщения. | Clears accumulated text so the builder can be reused for another message.
+TextBuilder.appendRange | Добавляет диапазон `[start, end)` без промежуточной подстроки. Неверные границы вызывают `panic`. | Appends `[start, end)` without an intermediate substring. Invalid bounds trigger `panic`.
+TextBuilder.append | Добавляет весь фрагмент в конец накопленного текста. | Appends the entire fragment to the accumulated text.
+TextBuilder.appendUnit | Добавляет ровно одну единицу UTF-16, например при разборе потока кодовых единиц. | Appends one UTF-16 unit, useful when parsing a stream of code units.
+TextBuilder.build | Создаёт строку из текущего содержимого, оставляя буфер доступным для продолжения. | Takes a string snapshot and leaves the builder available for further appends.
+TextBuilder.finish | Завершает сборку строки, потребляя буфер. | Produces the final string and consumes the builder.
+
+[std/internal/text_access]
+codeUnit | Читает кодовую единицу UTF-16 по индексу с проверкой границ. Один символ может занимать несколько единиц. | Reads a UTF-16 code unit at a checked index. One character may span several units.
+
+[std/ffi]
+nullPointer | Создаёт нулевой указатель для необязательного аргумента внешней функции. | Creates a null pointer for an optional foreign function argument.
+fromAddress | Восстанавливает указатель из числового адреса. Вызывающий код отвечает за происхождение и срок жизни памяти. | Reconstitutes a pointer from an address. The caller is responsible for provenance and storage lifetime.
+Pointer.isNull | Проверяет нулевой адрес перед передачей или чтением указателя. | Tests for a null address before passing or reading a pointer.
+Pointer.address | Извлекает числовой адрес для передачи через ABI. Число не удерживает память живой. | Extracts a numeric address for ABI transport. The number carries no storage lifetime.
+utf8 | Выделяет строку UTF-8 с завершающим нулём для C. Встроенный NUL отклоняется. Освободите буфер через `free`. | Allocates a NUL-terminated UTF-8 string for C and rejects embedded NUL. Release the buffer with `free`.
+readUtf8 | Копирует UTF-8 до NUL в пределах `maxBytes`. Обеспечьте доступ на чтение до разделителя или до лимита. | Copies UTF-8 up to a NUL within `maxBytes`. Ensure readability up to the terminator or limit.
+bytes | Упаковывает копию массива в непрерывный буфер с дополнительным нулевым байтом. После вызова внешней функции освободите буфер. | Packs an array copy into contiguous storage with an extra zero byte. Free the buffer after its final foreign use.
+readBytes | Копирует ровно `length` доступных байтов во владеющий массив, включая внутренние нули. | Copies exactly `length` readable bytes, including embedded zeros, into an owned array.
+free | Освобождает принятый во владение совместимый буфер один раз. После этого все его адреса недействительны. | Releases an owned compatible allocation once. All aliases become invalid afterward.
+utf16 | Упаковывает строку в выделенный буфер UTF-16 с нулевым окончанием. Встроенный NUL даёт ошибку. Освободите через `free`. | Allocates a NUL-terminated UTF-16 buffer. Embedded NUL fails. Release with `free`.
+readUtf16 | Читает строку UTF-16 до нуля в пределах `maxUnits`. Лимит измеряется в доступных 16-битных единицах. | Reads UTF-16 through a terminator within `maxUnits`, measured in readable 16-bit units.
+readUtf16Units | Копирует ровно заданное число единиц UTF-16 из доступной памяти, в том числе встроенные нули. | Copies an exact count of readable UTF-16 units including embedded zero units.
+
+[std/ffi/resource]
+ownNativeResource | Принимает ненулевой нативный адрес и действие освобождения. Закрывайте ресурс на исполнителе владельца. | Wraps a non-null native address and its disposer. Close the resource on its owning executor.
+NativeResource.acquire | Регистрирует одно использование нативного ресурса до `release`. После начала закрытия новые выдачи запрещены. | Leases the native resource for one operation until `release`. Closing prevents new leases.
+NativeResource.close | Запрещает новые выдачи и откладывает освобождение адреса до возврата последнего активного разрешения. | Prevents new leases and defers disposal until the last active lease returns.
+NativeResource.closed | Проверяет, завершено ли фактическое освобождение ресурса. Одного запроса `close` для этого может быть мало. | Checks whether disposal actually finished. A close request may still be waiting on active leases.
+NativeResource.onClosed | Регистрирует уведомление о завершении освобождения. Возвращённая функция снимает только подписку. | Registers a notification after disposal. The returned function removes only the subscription.
+NativeLease.release | Завершает одно использование. Последний возврат позволяет исполнить ожидающее освобождение ресурса. | Ends one use of the resource. Returning the last lease permits pending disposal.
+nativeLeaseAddress | Получает адрес при активном разрешении. Завершите все обращения к памяти до `release`. | Retrieves the address under a live lease. Finish all memory access before `release`.
+
+[std/random]
+randomBytes | Запрашивает указанное количество случайных байтов у среды выполнения. Обработайте числовую ошибку источника перед использованием данных. | Requests the specified number of random bytes from the runtime. Handle the numeric source error before using any data.
+
+[std/hash]
+seed | Создаёт начальный ключ для новой хеш-таблицы. Сохраните его для последующих поисков в той же таблице. | Produces a seed for a new hash table. Reuse it for subsequent lookups in that table.
+hash | Вычисляет 64-битный хеш ключа с заданной затравкой для выбора корзины таблицы. | Computes a seeded 64-bit key hash for selecting a table bucket.
+hashBytes | Хеширует последовательность байтов с переданным ключом без создания промежуточного массива. | Hashes bytes under the supplied seed without building an intermediate array.
+keyEqual | Сравнивает ключи по правилам хеш-таблицы, чтобы различать совпавшие хеши. | Compares keys using hash-table equality to disambiguate equal hash values.
+
+[std/hash/blake3]
+Blake3.make | Создаёт потоковое состояние BLAKE3 для последовательного чтения частей файла. | Starts a streaming BLAKE3 digest for successive chunks of a file.
+Blake3.makeKeyed | Создаёт потоковое состояние BLAKE3 с ключом длиной ровно 32 байта. | Starts keyed BLAKE3 processing with an exactly 32-byte key.
+Blake3.makeDeriveKey | Инициализирует режим вывода ключа с отдельным непустым контекстом назначения. Материал передавайте через `update`. | Initializes key derivation with a nonempty purpose-specific context. Supply material through `update`.
+Blake3.update | Добавляет очередной блок байтов к текущему состоянию с проверкой пределов размера. | Feeds the next byte chunk into the current state under size limits.
+Blake3.digest | Снимает 32-байтовый результат на текущей позиции. После чтения можно добавлять данные дальше. | Reads a 32-byte digest of the current prefix. The stream remains open for more input.
+Blake3.digestXof | Читает расширенный результат указанной допустимой длины, сохраняя состояние потока. | Reads a bounded extended output while keeping the stream usable.
+Blake3.total | Показывает суммарное число байтов, принятых через `update`. | Counts all bytes accepted through `update`.
+blake3 | Вычисляет 32-байтовый BLAKE3 для целого буфера за один вызов. | Computes a 32-byte BLAKE3 digest of a complete buffer in one call.
+blake3Xof | Вычисляет расширенный результат BLAKE3 для буфера с явно выбранной длиной в байтах. | Computes BLAKE3 extended output for one buffer at a chosen byte length.
+blake3Keyed | Вычисляет BLAKE3 в ключевом режиме для одного буфера. Входной ключ должен содержать 32 байта. | Computes a keyed BLAKE3 digest for one buffer with a 32-byte key.
+blake3KeyedXof | Возвращает ключевой результат BLAKE3 заданной длины с проверкой размера ключа и выхода. | Produces keyed BLAKE3 output with explicit key and output length checks.
+blake3DeriveKey | Получает 32 байта из входного материала в режиме вывода ключа для заданного контекста. | Derives 32 bytes from input material in BLAKE3 derivation mode for the given context.
+blake3DeriveKeyXof | Получает указанное количество байтов из входного материала в контексте назначения. | Derives a selected number of bytes from input material under a purpose-specific context.
+
+[std/hash/crc]
+Crc32.make | Создаёт потоковый расчёт контрольной суммы с выбранным вариантом CRC. | Starts a streaming checksum for the chosen CRC variant.
+Crc32.update | Добавляет очередную порцию данных к контрольной сумме. | Incorporates another data chunk into the checksum.
+Crc32.digest | Возвращает контрольную сумму всех принятых к этому моменту байтов. | Reads the checksum of all bytes accepted so far.
+Crc32.total | Возвращает длину уже учтённого префикса в байтах. | Reads the byte length of the processed prefix.
+Crc32.algorithm | Показывает, какой вариант CRC используется этим состоянием. | Reports the CRC variant used by this state.
+crc32 | Считает CRC-32 массива для проверки целостности формата, требующего этот вариант суммы. | Computes a buffer’s CRC-32 for a format that uses this checksum.
+crc32c | Считает CRC-32C с полиномом Кастаньоли для форматов, требующих этот вариант. | Computes a CRC-32C Castagnoli checksum for formats that require this variant.
+crc32Range | Вычисляет CRC-32 на проверенном диапазоне от `start` до `end`, исключая правую границу. | Checks bounds and computes CRC-32 over the half-open range from `start` to `end`.
+crc32cRange | Вычисляет CRC-32C части массива с исключительной правой границей `end`. | Computes CRC-32C on a checked slice ending just before `end`.
+
+[std/hash/xxhash]
+XxHash64.make | Инициализирует потоковый XXH64 с указанным начальным значением для повторяемых результатов. | Initializes streaming XXH64 with a chosen seed for reproducible outputs.
+XxHash64.update | Продолжает вычисление XXH64 по следующей части входного потока. | Extends the XXH64 computation with the next input chunk.
+XxHash64.digest | Снимает 64-битное значение для уже прочитанной части потока. | Reads a 64-bit hash of the prefix processed so far.
+XxHash64.total | Показывает число байтов, учтённых текущим состоянием XXH64. | Counts input bytes processed by this XXH64 state.
+xxHash64 | Получает 64-битный XXH64 массива со стандартным начальным значением. | Computes a buffer’s XXH64 with the default seed.
+xxHash64Seed | Считает XXH64 с явно заданным начальным значением для совместимости с хешами другой системы. | Computes XXH64 with a chosen seed to match another system’s hash settings.
+xxHash64Range | Проверяет границы и хеширует байты с `start` включительно до `end` исключительно, используя переданный seed. | Validates the bounds and hashes bytes from `start` inclusive to `end` exclusive using the supplied seed.
+
+[std/text]
+utf8Length | Считает байты UTF-8 без создания массива. Возвращает ошибку при одиночном суррогате или переполнении `int`. | Count UTF-8 bytes without building an array. Unpaired surrogates and counts outside `int` return errors.

@@ -1,0 +1,14 @@
+import { Sha256, hex, sha256 } from "std/crypto/sha256_stream";
+import { expect } from "std/testing";
+
+test "streaming and one-shot hashing agree" {
+    let digest = Sha256.make();
+    const first: u8[] = [u8(97), u8(98)];
+    const last: u8[] = [u8(99)];
+    const whole: u8[] = [u8(97), u8(98), u8(99)];
+    digest.update(&first)?;
+    digest.update(&last)?;
+    const result = digest.finish()?;
+    expect(hex(&result)).toBe(hex(sha256(&whole)));
+    expect(hex(&result)).toBe("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+}

@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { generateCatalog } from './catalog.mjs';
@@ -23,7 +23,14 @@ function run(command, args, cwd) {
 const root = resolve(import.meta.dirname, '../..');
 const checkout = resolve(repository);
 const preview = resolve(distribution);
-const binary = join(preview, process.platform === 'win32' ? 'teyra.exe' : 'teyra');
+// The parser itself uses main's syntax. The Preview is the comparison data
+// and may be too old to compile a newer parser.
+const executable = process.platform === 'win32' ? 'teyra.exe' : 'teyra';
+const localCompiler = join(checkout, 'bin', executable);
+const override = process.env.TEYRA;
+const binary = override
+  ? (/[\\/]/.test(override) ? resolve(override) : override)
+  : (existsSync(localCompiler) ? localCompiler : join(preview, executable));
 const bundle = JSON.parse(readFileSync(join(preview, 'std/.teyra-standard-bundle.json'), 'utf8'));
 if (!version.startsWith('v' + bundle.compilerVersion + '-')) {
   throw new Error('Bundle version does not match ' + version);
@@ -49,7 +56,7 @@ try {
   const extractor = join(work, process.platform === 'win32' ? 'sdk-extract.exe' : 'sdk-extract');
   const recipe = 'tools/teyra_docs_extract.te';
   copyFileSync(join(import.meta.dirname, 'extract.te'), join(source, recipe));
-  run(binary, ['build', recipe, '--prod', '-o', extractor], source);
+  run(binary, ['build', recipe, '--dev', '-o', extractor], source);
   const output = join(work, 'sdk-api.json.gz');
   const report = generateCatalog({
     preview, source: local ? checkout : source, previewNative: join(released, 'native/sdk'), extractor, temp: work,

@@ -1,0 +1,33 @@
+import { clone, share, read, write } from "std/memory";
+import { HostPermissionBackend } from "std/system/host/mobile";
+import {
+    Permission,
+    PermissionState,
+    cancelPermission,
+    requestPermissionWith
+} from "std/system/permissions";
+import { expect } from "std/testing";
+
+test "a late reply cannot open the camera after leaving the screen" {
+    const reply = share<fn(PermissionState): void>(_ => {});
+    const backend = new HostPermissionBackend {
+        request: (name, id, resolve) => {
+            write(reply, callback => {
+                callback = clone(resolve);
+            });
+            return Ok(null);
+        },
+        cancel: id => {}
+    };
+
+    const token = requestPermissionWith(
+        Permission.Camera,
+        state => {
+            panic("screen is gone");
+        },
+        &backend
+    ) else return Err("request failed");
+
+    cancelPermission(token);
+    read(reply, callback => callback(PermissionState.Granted));
+}

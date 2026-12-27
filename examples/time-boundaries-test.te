@@ -1,0 +1,24 @@
+import { expect } from "std/testing";
+import { Duration, Instant, PlainDate } from "std/time";
+
+test "a negative duration still has a positive subsecond remainder" {
+    const delta = Duration.fromMilliseconds(i64(-500))?;
+    expect(delta.seconds()).toBe(i64(-1));
+    expect(delta.nanoseconds()).toBe(500000000);
+    expect(delta.totalNanoseconds()).toBe(i128(-500000000));
+}
+
+test "a calendar month respects the target month" {
+    const start = PlainDate.fromISO("2024-01-31")?;
+    const end = start.addMonths(i64(1))?;
+    expect(end.toISO()).toBe("2024-02-29");
+    expect(start.until(end)).toBe(i64(29));
+    expect(end.addYears(i64(1))?.toISO()).toBe("2025-02-28");
+}
+
+test "two offsets can describe the same instant" {
+    const local = Instant.parse("2026-01-01T01:30:00+02:00")?;
+    const utc = Instant.parse("2025-12-31T23:30:00Z")?;
+    expect(local.equals(utc)).toBeTrue();
+    expect(local.until(utc).isZero()).toBeTrue();
+}

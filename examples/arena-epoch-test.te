@@ -1,0 +1,30 @@
+import { Arena, ArenaError } from "std/mem/arena";
+import { expect, fail } from "std/testing";
+
+fn rewind(arena: &Arena): Result<null, ArenaError> {
+    const mark = arena.checkpoint()?;
+    const first = arena.allocate(8, 8)?;
+    arena.writeByte(first, 0, u8(42))?;
+    expect(arena.readByte(first, 0)?).toBe(u8(42));
+
+    arena.reset(mark)?;
+    const second = arena.allocate(8, 8)?;
+    expect(second.offset()).toBe(first.offset());
+    expect(second.sameAs(first)).toBeFalse();
+    expect(arena.readByte(first, 0)).toBeErr();
+    return Ok(null);
+}
+
+fn useArena(): Result<null, ArenaError> {
+    const arena = Arena.open(64)?;
+    const result = rewind(arena);
+    arena.close();
+    return result;
+}
+
+test "the same byte offset can belong to a new epoch" {
+    match useArena() {
+        Ok(_) => {},
+        Err(error) => { fail(error.rule); }
+    }
+}

@@ -1,0 +1,17 @@
+import { FftError, irfft, magnitude, rfft } from "std/math/fft";
+import { expect, fail } from "std/testing";
+
+fn checkSpectrum(): Result<null, FftError> {
+    const signal = [1.0, 0.0, 0.0, 0.0];
+    const spectrum = rfft(signal)?;
+    expect(magnitude(spectrum)).toEqual([1.0, 1.0, 1.0]);
+    expect(irfft(spectrum, signal.length)?).toEqual(signal);
+    return Ok(null);
+}
+
+test "an impulse has a flat spectrum" {
+    match checkSpectrum() {
+        Ok(_) => {},
+        Err(error) => { fail(error.message); }
+    }
+}

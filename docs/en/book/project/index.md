@@ -30,3 +30,7 @@ Use `--dev` for development and `--prod` for an optimized executable. In develop
 ## Choose a target
 
 You can name an exact target, for example `"linux": "x86_64-unknown-linux-gnu"`. Source checking and building for the target are separate steps. Building needs the matching SDK, system libraries, and linker.
+
+## For tool authors
+
+See the [state transfer and hot reload examples](/en/sdk/runtime/development/). They show how a failed migration preserves earlier data and how to let an old callback finish.

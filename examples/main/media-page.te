@@ -1,0 +1,12 @@
+import {
+    AssetPage, MediaError, MediaKinds, MediaLibrary, PageRequest
+} from "std/system/media_library";
+
+export async fn photos(library: MediaLibrary, album: string, cursor: string): Result<AssetPage, MediaError> {
+    return await library.page(new PageRequest {
+        album: album,
+        cursor: cursor,
+        kinds: new MediaKinds { videos: false },
+        limit: 24
+    });
+}

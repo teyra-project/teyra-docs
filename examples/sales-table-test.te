@@ -1,0 +1,36 @@
+import {
+    AggregateOp,
+    CompareOp,
+    DataFrameError,
+    aggregation,
+    fromColumns,
+    intColumn,
+    stringColumn
+} from "std/data/dataframe";
+import { expect, fail } from "std/testing";
+
+fn totals(): Result<null, DataFrameError> {
+    const sales = fromColumns([
+        stringColumn("shop", ["North", "East", "North", "South"])?,
+        intColumn("units", [i64(3), i64(7), i64(2), i64(0)])?
+    ])?;
+    const active = sales.filterInt("units", CompareOp.Greater, i64(0))?;
+    const grouped = active.groupBy(["shop"], [
+        aggregation(AggregateOp.Sum, "units", "total"),
+        aggregation(AggregateOp.Count, "", "orders")
+    ])?;
+    const ranked = grouped.sortBy("total", false)?;
+    expect(ranked.rowCount()).toBe(2);
+    expect(ranked.stringAt(0, "shop")?).toBe("East");
+    expect(ranked.intAt(1, "total")?).toBe(i64(5));
+    expect(ranked.intAt(1, "orders")?).toBe(i64(2));
+    expect(sales.rowCount()).toBe(4);
+    return Ok(null);
+}
+
+test "rank shops by total sales and preserve the original table" {
+    match totals() {
+        Ok(_) => {},
+        Err(error) => { fail(error.message); }
+    }
+}

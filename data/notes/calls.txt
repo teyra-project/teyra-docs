@@ -1,0 +1,262 @@
+
+[std/calls/arbitration]
+initializeCallArbitration | Готовит таблицы SQLite для сохранения приглашений, участников и первого принятого ответа. | Prepare SQLite tables for invitations, participating devices and the first accepted answer.
+openCallInvitation | Одной транзакцией фиксирует отправителя, 1–16 устройств и срок ответа до пяти минут. | Store the caller, 1–16 devices and a response deadline up to five minutes away in one transaction.
+claimCallAnswer | Пытается закрепить ответ за проверенным устройством. Отличает победу, повтор, ответ на другом устройстве и истечение срока. | Claim the answer for an authenticated device, distinguishing a win, replay, answer elsewhere or expiry.
+endCallInvitation | Закрывает сохранённое приглашение от имени инициатора или ответившего устройства и сообщает, изменилась ли запись. | Close a stored invitation as the caller or winning device and report whether a row changed.
+
+[std/calls/core]
+CallController.create | Создаёт реактивную модель звонков в заданном `Scope`. Команды для ОС и сети обрабатывают адаптеры. | Create a reactive call model in a `Scope`. Adapters process the resulting OS and network commands.
+CallController.snapshot | Читает текущее состояние звонков и признак закрытия контроллера для одного снимка интерфейса. | Read current calls and controller close state for a single UI snapshot.
+CallController.subscribe | Подписывает обработчик на изменения книги звонков. Сохраните возвращённую функцию для отписки. | Observe call book updates. Retain the returned function to unsubscribe.
+CallController.commands | Даёт поток команд для уведомлений, переговоров и управления медиа после изменения модели. | Get the command stream for notifications, signaling and media control after model updates.
+CallController.apply | Применяет событие к поколению звонка, отличая новое действие от повтора и устаревшего события. | Apply a call event to its generation, distinguishing a new action from a replay or stale update.
+CallController.expire | Передаёт истечение срока приглашения как событие таймера с идентификатором для защиты от повторов. | Submit invitation expiry as a timer event with a deduplication ID.
+CallController.close | Завершает оставшиеся звонки и закрывает реактивную модель с выдачей команд очистки. | Finish remaining calls and close the reactive model while emitting cleanup commands.
+
+[std/calls/invitations]
+makeInvitation | Связывает приглашение, звонок и пару устройств с общим сроком ответа в миллисекундах. | Bind an invitation, call and pair of devices to a common millisecond deadline.
+applyInvitationEvent | Вычисляет новое состояние одного устройства и действие для звонка. Повторы и устаревшие номера игнорируются. | Compute the next state and ringing action on one device. Replayed or stale sequences are ignored.
+
+[std/calls/invitations/payload]
+decodeCallInvitationPayload | Разбирает JSON приглашения с проверкой адресата, версии, времени и предела 3072 байта UTF-8. | Parse invitation JSON, checking recipient, version, timestamps and the 3072-byte UTF-8 limit.
+applyInvitationPayload | Сопоставляет идентификаторы и срок с локальным приглашением и рассчитывает переход состояния. | Match IDs and deadline against the local invitation before computing its state transition.
+encodeCallInvitationPayload | Записывает событие приглашения в JSON и проверяет результат теми же правилами, что использует получатель. | Encode an invitation event as JSON and check it against the same rules used by the receiver.
+
+[std/calls/multi_device]
+CallMultiDeviceCoordinator.make | Создаёт координатор в памяти для выбора первого ответившего устройства и постановки уведомлений в очередь. | Create an in-memory coordinator to select the first answering device and queue notifications.
+CallMultiDeviceCoordinator.devices | Перечисляет зарегистрированные устройства, признаки отзыва и поколения токенов. | List registered devices with token generations and revocation flags.
+CallMultiDeviceCoordinator.calls | Копирует список звонков со статусами, сроками и идентификаторами ответивших устройств. | Snapshot calls with statuses, deadlines and winning device IDs.
+CallMultiDeviceCoordinator.outboxDepth | Возвращает число сообщений, ожидающих подтверждения по всем устройствам. | Count outbound messages awaiting acknowledgment across all devices.
+CallMultiDeviceCoordinator.registerDevice | Регистрирует устройство или обновляет его токен. Предыдущее поколение и адресованные ему сообщения теряют силу. | Register a device or rotate its token. Retire the previous generation and messages addressed to it.
+CallMultiDeviceCoordinator.revokeDevice | Отзывает регистрацию и удаляет ожидающие отправки на устройство. Повторный отзыв даёт `false`. | Revoke a registration and remove pending deliveries to it. Repeated revocation returns `false`.
+CallMultiDeviceCoordinator.open | Создаёт приглашение максимум для 16 разных устройств и ставит каждому сообщение `Ring`. Срок ограничен пятью минутами. | Open an invitation for up to 16 distinct devices and queue a `Ring` for each. Lifetime is capped at five minutes.
+CallMultiDeviceCoordinator.answer | Закрепляет звонок за первым ответившим устройством и уведомляет остальные о прекращении звонка. | Assign the call to the first answering device and notify the others to stop ringing.
+CallMultiDeviceCoordinator.decline | Переводит ожидающий вызов в отклонённые и сообщает о решении остальным получателям. | Decline a pending call and notify the other recipients.
+CallMultiDeviceCoordinator.hangup | Завершает вызов по команде инициатора или ответившего устройства. Возвращает итог и число уведомлений. | End the call on behalf of the caller or winning device and report the decision and notification count.
+CallMultiDeviceCoordinator.expire | Завершает просроченные приглашения, рассылает событие истечения и считает затронутые вызовы. | Expire pending invitations past their deadlines, queue expiry events and count affected calls.
+CallMultiDeviceCoordinator.pendingDeliveries | Читает очередь текущего поколения устройства без удаления. Подтвердите доставленное через `ack`. | Inspect the current device generation’s queue without consuming it. Confirm delivery with `ack`.
+CallMultiDeviceCoordinator.ack | Удаляет конкретную доставку по устройству и номеру. Повторное подтверждение даёт `false`. | Remove one delivery by device ID and sequence. Repeated acknowledgment returns `false`.
+CallMultiDeviceCoordinator.close | Стирает регистрации, звонки и очередь в памяти и сообщает число снятых с отправки сообщений. | Clear in-memory registrations, calls and outbox and report how many deliveries were discarded.
+
+[std/calls/push]
+wrapCallInvitationPush | Упаковывает адресованное устройству приглашение в форму данных APNs VoIP или FCM. | Wrap a device-addressed invitation in the APNs VoIP or FCM data format.
+unwrapCallInvitationPush | Извлекает и проверяет приглашение из тела уведомления выбранного провайдера. | Extract and validate an invitation from a provider-specific push body.
+CallPushInbox.make | Готовит ограниченный журнал повторов для входящих уведомлений о звонках. | Initialize a bounded replay log for incoming call pushes.
+CallPushInbox.seenCount | Считает сохранённые записи для обнаружения повторов уведомлений. | Count retained entries used to detect duplicate pushes.
+CallPushInbox.accept | Проверяет провайдера, адресата и срок. Повтор одного приглашения в пятиминутном окне не инициирует новый звонок. | Validate provider, recipient and timing. A replay in the five-minute window cannot start a second ring.
+CallPushInbox.close | Очищает журнал уведомлений и возвращает число удалённых записей. | Clear the push history and return the number of entries removed.
+
+[std/calls/lifecycle]
+CallLifecycleConfig.make | Создаёт исходные настройки для платформы и исполнителя. Подставьте действующие разрешения и доступные аудиомаршруты устройства. | Initialize platform and executor settings. Supply actual device permissions and available audio routes before use.
+CallLifecycle.create | Подключает к открытому контроллеру адаптер выбранной ОС с ненулевым поколением и идентификатором исполнителя. | Attach the selected OS adapter to a live controller with a nonzero generation and executor ID.
+CallLifecycle.platform | Возвращает платформу активного набора адаптеров звонка. | Identify the platform selected for the active call adapters.
+CallLifecycle.isClosed | Проверяет, завершено ли обслуживание системных событий этим экземпляром. | Check whether this instance has finished handling system events.
+CallLifecycle.pushInboxSeen | Считает записи, которые используются для отсечения повторных уведомлений. | Count records retained to suppress repeated push notifications.
+CallLifecycle.pushKitRinging | Возвращает число приглашений iOS, по которым ещё идёт звонок. | Count iOS push invitations still ringing.
+CallLifecycle.pendingPushCompletions | Показывает число незавершённых подтверждений обработки PushKit. | Count outstanding PushKit completion obligations.
+CallLifecycle.pendingReports | Считает сообщения о входящих вызовах, ожидающие результата CallKit. | Count incoming call reports awaiting a CallKit result.
+CallLifecycle.iosAudioPhase | Читает текущую фазу аудиосессии iOS для согласования включения медиа. | Read the iOS audio session phase before enabling media.
+CallLifecycle.iosAudioRoute | Возвращает выбранный в аудиосессии iOS маршрут звука. | Read the currently selected iOS audio route.
+CallLifecycle.androidCalls | Получает снимок звонков, зарегистрированных в сервисе Android. | Snapshot calls registered with the Android service.
+CallLifecycle.androidNotifications | Перечисляет уведомления о звонках, подготовленные адаптером Android. | List call notifications prepared by the Android adapter.
+CallLifecycle.desktopNotifications | Читает состояния уведомлений о входящих вызовах для настольного интерфейса. | Read incoming call notification state for the desktop UI.
+CallLifecycle.receivePush | Проверяет входящее уведомление и возвращает действия для показа вызова. Дубликат не заставит устройство звонить повторно. | Validate an incoming push and return effects for presenting the call. Duplicates will not ring again.
+CallLifecycle.startOutgoing | Начинает исходящий звонок с указанным поколением, сроком и командами для платформы. | Start an outgoing call with a specific generation, deadline and platform effects.
+CallLifecycle.answer | Принимает вызов и подготавливает действия для передачи ответа и открытия медиа. | Accept the call and prepare effects for signaling the answer and starting media.
+CallLifecycle.hold | Ставит разговор на удержание с обновлением платформенного состояния и медиа. | Place a conversation on hold and update platform and media state.
+CallLifecycle.resume | Снимает удержание для текущего поколения звонка и выдаёт команды возобновления. | Resume the current call generation and produce effects for leaving hold.
+CallLifecycle.mute | Отключает передачу звука микрофона для указанного звонка. | Request microphone muting for the selected call.
+CallLifecycle.unmute | Возобновляет передачу микрофона и обновляет отображаемый статус звонка. | Request microphone unmuting and update the displayed call state.
+CallLifecycle.mediaConnected | Передаёт модели подтверждение от медиатранспорта и подготавливает системное уведомление о подключении. | Report media readiness to the model and prepare the platform’s connected notification.
+CallLifecycle.decline | Отказывает во входящем вызове и формирует ответ для собеседника. | Decline an incoming call and prepare the reply to the caller.
+CallLifecycle.end | Обрабатывает локальное завершение разговора и формирует команды отключения. | Process a local hangup and prepare teardown commands.
+CallLifecycle.remoteEnded | Применяет завершение со стороны собеседника, чтобы закрыть локальные ресурсы. | Process a remote hangup and release local call resources.
+CallLifecycle.expire | Обрабатывает дедлайн таймера приглашения для указанного вызова и поколения. | Apply an invitation timer deadline for the specified call and generation.
+CallLifecycle.completeIosReport | Однократно завершает отправку сведений о входящем звонке в CallKit. Позднее подтверждение даёт `false`. | Complete a pending CallKit report once. A late completion returns `false`.
+CallLifecycle.registerIosPushToken | Обновляет шестнадцатеричный токен VoIP для выбранного окружения доставки iOS. | Update the hexadecimal VoIP token for the selected iOS delivery environment.
+CallLifecycle.completePush | Снимает обязанность завершить обработку уведомления iOS по выданному токену. | Discharge an iOS push completion by its assigned token.
+CallLifecycle.iosAudioActivated | Подтверждает активацию аудиосессии iOS с фактическим маршрутом. | Acknowledge iOS audio session activation with the actual route.
+CallLifecycle.iosAudioDeactivated | Сообщает о деактивации аудиосессии iOS для приостановки медиа. | Report iOS audio deactivation so media can pause.
+CallLifecycle.close | Завершает звонки и освобождает адаптеры. Владельцу остаётся закрыть сам `CallController`. | End live calls and release platform adapters. The owner still closes the `CallController`.
+
+[std/calls/android]
+CoreTelecomBridge.create | Связывает контроллер с поколением Android-адаптера, последовательным исполнителем и владельцем обратных вызовов. | Bind a call controller to an Android adapter generation, serial executor and callback owner.
+CoreTelecomBridge.setupResults | Предоставляет события готовности, отказа или истечения срока создания системного вызова. | Observe readiness, failure or timeout of system call setup.
+CoreTelecomBridge.actionAcks | Выдаёт подтверждения обработки пользовательских действий из Telecom. | Observe acknowledgments for user actions received from Telecom.
+CoreTelecomBridge.callbackOwnerRetained | Проверяет, нужен ли ещё владелец нативных обработчиков для незавершённых действий. | Check whether outstanding work still retains the native callback owner.
+CoreTelecomBridge.isClosed | Сообщает, прекратил ли адаптер приём новых операций. | Check whether the bridge has stopped accepting new work.
+CoreTelecomBridge.pendingSetup | Показывает, ожидается ли завершение создания сеанса Telecom. | Test whether a Telecom session setup is still outstanding.
+CoreTelecomBridge.activeSessionCount | Считает активные сеансы адаптера для контроля освобождения ресурсов. | Count live bridge sessions when checking resource cleanup.
+CoreTelecomBridge.beginSetup | Готовит запрос для аудио- или видеозвонка с предельным временем ожидания пять секунд. | Prepare an audio or video call setup request with a five-second timeout.
+CoreTelecomBridge.postSetupCallback | Ставит результат системного создания вызова в очередь назначенного исполнителя. | Post the native call setup response to the designated executor’s queue.
+CoreTelecomBridge.expireSetup | По часам в миллисекундах завершает слишком долгое ожидание создания вызова. | Expire a pending setup against a clock in milliseconds.
+CoreTelecomBridge.postAction | Передаёт типизированное действие ответа, отключения или смены активности в очередь адаптера. | Queue a typed answer, disconnect or activity change from the Android adapter.
+CoreTelecomBridge.drain | Применяет накопленные события в потоке владельца и возвращает число обработанных. | Process queued events on the owner executor and report the count handled.
+CoreTelecomBridge.close | Завершает работу адаптера на его исполнителе и освобождает привязанные сеансы. | Shut down the bridge on its executor and release associated sessions.
+
+[std/calls/android/service]
+AndroidCallService.make | Строит модель Android-сервиса по версии SDK, текущим разрешениям, маршрутам и поколению адаптера. | Configure the Android service model from SDK version, permissions, available routes and adapter generation.
+AndroidCallService.sdk | Возвращает профиль версии Android, определяющий допустимые действия уведомлений. | Read the Android version profile that determines supported notification actions.
+AndroidCallService.permissions | Читает последнее известное сервису состояние разрешений. После изменения обновите его явно. | Inspect the last known permission snapshot. Refresh it explicitly when grants change.
+AndroidCallService.calls | Возвращает копии состояний звонков для отображения или последующего восстановления. | Copy service call states for display or later restoration.
+AndroidCallService.notifications | Перечисляет текущие описания входящих, активных и пропущенных вызовов. | List current incoming, ongoing and missed call notification descriptions.
+AndroidCallService.beginIncoming | Регистрирует входящий звонок и возвращает действие показа системного уведомления. | Register an incoming call and prepare the notification action for the host.
+AndroidCallService.beginOutgoing | Создаёт состояние исходящего соединения и выбирает действие уведомления для него. | Start an outgoing connection state and choose its notification action.
+AndroidCallService.answer | Переводит входящий вызов в разговор с проверкой доступных разрешений. | Accept an incoming call after checking required permissions.
+AndroidCallService.hold | Переводит текущий разговор на удержание и пересчитывает действие уведомления. | Put an ongoing call on hold and update the notification action.
+AndroidCallService.resume | Возвращает удерживаемый разговор в активную фазу. | Return a held call to the ongoing state.
+AndroidCallService.selectRoute | Проверяет доступность выбранного аудиовыхода и возвращает команду для Android. | Validate the requested audio output and return an Android route command.
+AndroidCallService.end | Завершает звонок с различением штатного отключения и ошибки. | Finish a call, distinguishing a normal disconnect from a failure.
+AndroidCallService.decline | Отклоняет входящий звонок и подготавливает изменение уведомления. | Decline an incoming call and prepare the notification change.
+AndroidCallService.restore | Восстанавливает уведомления после перезапуска процесса. Передайте новое поколение адаптера и сохранённые состояния. | Rebuild notifications after process restart from snapshots and a fresh adapter generation.
+AndroidCallService.updatePermissions | Применяет новые разрешения и выдаёт действия для затронутых звонков. | Apply changed permissions and return actions for affected calls.
+AndroidCallService.close | Освобождает состояния звонков и связанные с ними уведомления сервиса. | Release call state and its associated service notifications.
+
+[std/calls/android/telecom]
+androidTelecomAvailable | Проверяет наличие поддержки системных звонков в текущей Android Activity. | Probe system call support in the current Android Activity.
+reportAndroidTelecomCall | Регистрирует входящий или исходящий вызов в Android Telecom с именем и сроком ожидания. | Report an incoming or outgoing call to Android Telecom with a display name and deadline.
+updateAndroidTelecomCall | Передаёт Telecom новое состояние указанного поколения вызова, например удержание или завершение. | Send a state change such as hold or end to Telecom for the selected generation.
+pollAndroidTelecomEvent | Забирает очередное действие Android Telecom. Если событий нет, возвращает `Ok(null)`. | Read the next Android Telecom action. An empty queue returns `Ok(null)`.
+
+[std/calls/ios]
+CallKitBridge.create | Готовит очередь действий CallKit, привязанную к контроллеру, поколению, исполнителю и делегату. | Create a CallKit mailbox bound to a controller, generation, executor and delegate.
+CallKitBridge.actionAcks | Предоставляет решения о подтверждении или отказе для действий CallKit. | Observe fulfill or fail decisions for CallKit actions.
+CallKitBridge.reportResults | Предоставляет результаты отправки системных отчётов о входящих звонках. | Observe incoming call report outcomes from the system.
+CallKitBridge.providerEvents | Даёт подписку на события провайдера, в том числе сброс соединений. | Subscribe to provider events such as a reset.
+CallKitBridge.isClosed | Проверяет, завершён ли приём новых действий CallKit. | Check whether the bridge has stopped accepting CallKit actions.
+CallKitBridge.delegateRetained | Уточняет, удерживается ли делегат до завершения отложенных ответов. | Check whether pending callbacks are still keeping the delegate alive.
+CallKitBridge.postAction | Копирует системное действие в очередь для последующей обработки на назначенном исполнителе. | Copy a platform action into the mailbox for processing on the configured executor.
+CallKitBridge.beginIncomingReport | Резервирует место для ответа системы и готовит запрос показа входящего вызова. | Reserve completion capacity and build an incoming call report request.
+CallKitBridge.postReportCompletion | Ставит асинхронный результат отчёта о входящем звонке в очередь адаптера. | Queue an asynchronous incoming-call report completion.
+CallKitBridge.postProviderReset | Сообщает очереди о сбросе провайдера для конкретного поколения адаптера. | Notify the mailbox of a provider reset for this adapter generation.
+CallKitBridge.drain | Применяет пакеты на последовательном исполнителе и публикует ответы в порядке получения. | Process packets on the serial executor and publish acknowledgments in delivery order.
+CallKitBridge.close | Прекращает новые операции, сохраняя возможность завершить ожидающие системные ответы. | Stop new operations while allowing outstanding platform completions to finish.
+CallKitBridge.applyNativeAction | Обрабатывает действие на исполнителе владельца и сразу выдаёт решение для нативного делегата. | Apply an action on the owner executor and return an immediate decision for the native delegate.
+CallKitBridge.cancelIncomingReport | Отменяет резерв отчёта, если запрос не удалось передать нативному провайдеру. | Release a report reservation when submission to the native provider fails.
+CallKitBridge.postAudioSession | Ставит в очередь событие активации или отключения звука от CallKit. | Queue a CallKit audio activation or deactivation event.
+CallKitBridge.audioEvents | Даёт подписку на изменения активности аудиосессии, обработанные адаптером. | Observe processed changes in audio session activity.
+
+[std/calls/ios/audio]
+CallAudioSession.make | Готовит модель аудиосессии с профилем, разрешениями и доступными маршрутами устройства. | Build an audio session model from a profile, permissions and available device routes.
+CallAudioSession.snapshot | Возвращает снимок фазы, аудиомаршрута и настроек для интерфейса звонка. | Snapshot phase, route and audio settings for the call UI.
+CallAudioSession.generation | Читает поколение сессии для проверки асинхронного подтверждения от ОС. | Get the session generation for correlating an asynchronous OS acknowledgment.
+CallAudioSession.activate | Готовит команду включения звука с предпочтительным маршрутом. После ответа ОС нужен вызов `activated`. | Request activation with a preferred route. Call `activated` after the OS confirms success.
+CallAudioSession.activated | Подтверждает успешное включение с реально выбранным выходом устройства. | Acknowledge activation with the route selected by the device.
+CallAudioSession.interrupt | Приостанавливает звук на время системного прерывания и сохраняет данные для возврата. | Suspend audio during a system interruption and retain state for resumption.
+CallAudioSession.interruptionEnded | По признаку `shouldResume`, разрешениям и доступности маршрута определяет, возобновлять ли звук. | Use `shouldResume`, permissions and route availability to decide whether audio may resume.
+CallAudioSession.changeRoute | Проверяет и запрашивает смену выхода, например переход с динамика на гарнитуру. | Check and request an output change such as switching from the speaker to a headset.
+CallAudioSession.updatePermissions | Применяет изменения разрешений. Отзыв доступа к микрофону вызывает отключение звука. | Reconcile permission changes. Losing microphone access requests deactivation.
+CallAudioSession.deactivate | Выдаёт команду отключения аудиосессии для выполнения нативным адаптером. | Issue an audio deactivation command for the native adapter.
+CallAudioSession.deactivated | Завершает переход в неактивное состояние после системного подтверждения. | Finish entering the idle state after the system confirms deactivation.
+CallAudioSession.close | Сбрасывает сессию к обычному разговорному динамику и сообщает, требовалось ли освобождение. | Reset the session to the receiver route and indicate whether an active state was released.
+
+[std/calls/ios/push]
+CallPushKitCoordinator.make | Готовит учёт токена VoIP, повторов и обязательных подтверждений PushKit. | Start tracking the VoIP token, duplicate pushes and required PushKit completions.
+CallPushKitCoordinator.token | Возвращает копию последнего токена или `null` до регистрации. | Get the latest token or `null` before registration.
+CallPushKitCoordinator.ringing | Считает уведомления, ещё находящиеся в фазе входящего звонка. | Count notifications still in the ringing phase.
+CallPushKitCoordinator.pendingCompletions | Считает обязательные завершения PushKit, ожидающие вызова `complete`. | Count PushKit completions still awaiting `complete`.
+CallPushKitCoordinator.registerToken | Проверяет шестнадцатеричный токен, окружение и время обновления и сообщает о смене регистрации. | Check the hexadecimal token, environment and update time and report registration changes.
+CallPushKitCoordinator.accept | Проверяет адресованное устройству уведомление VoIP и выдаёт токен завершения обработки. | Validate a device-addressed VoIP push and obtain its completion token.
+CallPushKitCoordinator.complete | Однократно закрывает обязательство по токену. Повторное подтверждение возвращает `false`. | Discharge a completion token once. A repeat returns `false`.
+CallPushKitCoordinator.pendingExpired | Перечисляет незавершённые токены, возраст которых достиг заданного порога в миллисекундах. | Find pending tokens at least as old as the specified millisecond threshold.
+CallPushKitCoordinator.stopRinging | Снимает один активный звонок со счётчика. Если их уже нет, возвращает `false`. | Decrement the ringing count once. Return `false` if none remain.
+CallPushKitCoordinator.close | Сбрасывает регистрацию и историю и возвращает число оставшихся незавершённых подтверждений. | Clear registration and history and report outstanding completions at close.
+
+[std/calls/ios/provider]
+CallKitNativeProvider.create | Создаёт нативный провайдер CallKit на главном потоке iOS и связывает его с контроллером звонков. | Create a native CallKit provider on the iOS main thread and bind it to the call controller.
+CallKitNativeProvider.bridge | Возвращает связанный адаптер для обработки типизированных системных событий. | Get the attached bridge for handling typed system events.
+CallKitNativeProvider.actionAcks | Предоставляет результаты выполнения пользовательских действий через CallKit. | Observe the outcomes of CallKit user actions.
+CallKitNativeProvider.reportResults | Даёт подписку на результаты публикации входящих вызовов. | Subscribe to the results of reporting incoming calls.
+CallKitNativeProvider.providerEvents | Передаёт события жизненного цикла провайдера, включая системный сброс. | Observe provider lifecycle notifications including a system reset.
+CallKitNativeProvider.drain | Разбирает накопленные пакеты делегата на главном потоке приложения. | Drain pending delegate packets on the application’s main thread.
+CallKitNativeProvider.reportIncoming | Передаёт системе новый входящий вызов с отображаемым именем и адресом абонента. Результат приходит отдельно. | Report a new incoming call with caller name and handle. Observe its completion separately.
+CallKitNativeProvider.close | Завершает работу нативного провайдера и его адаптера на главном потоке. | Shut down the native provider and bridge on the main thread.
+vsdk_callkit_delivery | Нативная точка входа делегата для доставки накопленных действий в Teyra. | Native delegate entry point for delivering pending actions to Teyra.
+vsdk_callkit_report_completion | Принимает системное завершение отчёта о входящем звонке и передаёт результат на обработку. | Receive the system completion of an incoming call report and schedule its result.
+vsdk_callkit_report_delivery | Доставляет ранее сохранённый результат отчёта в потоке владельца провайдера. | Deliver a stored report completion on the provider owner thread.
+vsdk_callkit_answer | Принимает действие ответа абонента от системного интерфейса iOS. Вызывается делегатом. | Receive an answer action from the iOS call UI through its delegate.
+vsdk_callkit_end | Передаёт контроллеру запрос завершения вызова от CallKit. | Forward a CallKit end-call action to the controller.
+vsdk_callkit_set_held | Преобразует действие удержания или продолжения с нативной стороны в команду звонка. | Map a native hold or resume action to a call command.
+vsdk_callkit_set_muted | Передаёт выбранный в CallKit режим микрофона для текущего вызова. | Forward the mute state selected in CallKit for this call.
+vsdk_callkit_unsupported_action | Завершает неподдерживаемое действие CallKit с отказом, чтобы оно не оставалось ожидающим. | Fail an unsupported CallKit action so it cannot remain pending.
+vsdk_callkit_provider_reset | Принимает системное уведомление сброса провайдера и инициирует очистку сеансов. | Handle a provider reset notification and initiate session cleanup.
+vsdk_callkit_audio_activated | Передаёт нативное подтверждение активации аудиосессии от CallKit. | Forward the CallKit audio activation callback.
+vsdk_callkit_audio_deactivated | Уведомляет адаптер об отключении аудиосессии системой. | Notify the bridge when the system deactivates audio.
+
+[std/calls/ios/provider_core]
+CallKitProviderCore.create | Собирает логику провайдера из готовых адаптера и модели с указанием поколения и исполнителя. | Combine a bridge and controller into provider logic bound to a generation and executor.
+CallKitProviderCore.bridge | Выдаёт адаптер, через который ядро принимает и подтверждает действия. | Access the bridge used to receive and acknowledge actions.
+CallKitProviderCore.nextActionToken | Выделяет монотонный токен для сопоставления действия и ответа делегата. | Allocate a monotonic token to correlate a delegate action with its response.
+CallKitProviderCore.action | Проверяет и применяет действие для звонка, возвращая нативному провайдеру решение об успехе. | Validate and apply a call action and return the acknowledgment for the native provider.
+CallKitProviderCore.beginIncomingReport | Закрепляет поколение входящего вызова за резервом будущего системного ответа. | Pin the incoming call generation to a reserved system completion.
+CallKitProviderCore.cancelIncomingReport | Отменяет начатый отчёт и снимает резерв при ошибке до отправки. | Cancel the report and release its reservation on a pre-submission error.
+CallKitProviderCore.completeReport | Завершает ранее начатый отчёт с результатом и текстом системной ошибки при отказе. | Resolve a pending report with success or the system error on failure.
+CallKitProviderCore.close | Закрывает ядро провайдера и останавливает приём новых действий. | Close provider logic and stop accepting new actions.
+CallKitProviderCore.isClosed | Проверяет, можно ли ещё передавать ядру действия делегата. | Check whether the core has stopped accepting delegate actions.
+CallKitProviderCore.requiredSelectors | Перечисляет обязательные методы Objective-C для регистрации делегата CallKit. | List Objective-C selectors required for the CallKit delegate.
+CallKitProviderCore.validateRequiredSelectors | Проверяет список доступных методов до регистрации и сообщает, какого селектора не хватает. | Check the available methods before registration and report a missing selector.
+
+[std/calls/desktop]
+callDesktopCapabilities | Возвращает профиль системных возможностей для выбранной настольной ОС. | Read the system integration profile for a selected desktop OS.
+CallDesktopRuntime.make | Подключает контроллер к модели уведомлений, звука и системных действий рабочего стола. | Attach a controller to desktop notification, audio and action state.
+CallDesktopRuntime.capabilities | Читает возможности платформы, с которой создан текущий координатор. | Read the capabilities of this coordinator’s configured platform.
+CallDesktopRuntime.platform | Возвращает выбранную настольную ОС для привязки нативных обработчиков. | Identify the selected desktop platform when binding native handlers.
+CallDesktopRuntime.media | Читает текущую модель воспроизведения и аудиомаршрута звонка. | Read desktop playback and route state for the call.
+CallDesktopRuntime.notifications | Получает описания системных уведомлений, которыми управляет координатор. | Snapshot the notification records managed by the coordinator.
+CallDesktopRuntime.onIncomingInvite | Обрабатывает входящее приглашение и возвращает действия показа уведомления и начала звонка. | Handle an invitation and return notification and ringing effects.
+CallDesktopRuntime.onOutgoingStart | Передаёт в модель локальный запрос на звонок с ограниченным сроком действия. | Submit a local outgoing call request with an expiry deadline.
+CallDesktopRuntime.onMediaConnected | Обновляет состояние разговора после подтверждения соединения с медиапровайдером. | Update the desktop conversation state after the media provider reports connection.
+CallDesktopRuntime.onRemoteEnded | Обрабатывает отключение удалённой стороны и подготавливает очистку локальных уведомлений. | Process remote hangup and prepare local notification cleanup.
+CallDesktopRuntime.onInviteExpired | Останавливает индикацию неотвеченного вызова по событию таймера. | Stop presenting an unanswered invitation when its timer expires.
+CallDesktopRuntime.applyAction | Применяет действие пользователя из уведомления или окна с проверкой поколения звонка. | Apply a user action from a notification or window after checking the call generation.
+CallDesktopRuntime.setRoute | Выбирает аудиомаршрут и возвращает действия, которые должен выполнить адаптер. | Choose an audio route and return effects for the adapter to execute.
+CallDesktopRuntime.close | Очищает уведомления и останавливает воспроизведение в модели. Возвращает число снятых уведомлений. | Clear notifications and mark playback stopped in the model. Return the removed notification count.
+CallDesktopRuntime.onCallMediaEvent | Переводит событие медиапровайдера в изменение указанного поколения звонка. | Apply a media provider event to the specified call generation.
+applyDesktopCallMediaEffect | Исполняет поддерживаемое медиадействие настольного координатора на открытом сеансе. | Apply a supported desktop coordinator media effect to an open session.
+
+[std/calls/desktop_media]
+desktopCallProviderCapabilities | Читает битовую маску установленного провайдера для звука, видеокадров и выбора выхода. | Read the installed provider’s bitmask for audio, decoded frames and output selection.
+desktopCallOpen | Открывает настольный медиасеанс по идентификатору, роли и сериализованной конфигурации. | Open a desktop media session by ID, caller role and serialized configuration.
+desktopCallApply | Передаёт нативному провайдеру входящее сообщение переговоров выбранного вида. | Pass a signaling payload and its kind to the desktop provider.
+desktopCallCommand | Передаёт провайдеру код управления сеансом и его числовое значение. | Send a session control code and its numeric argument to the provider.
+desktopCallEvent | Забирает следующее сериализованное событие для разбора адаптером звонков. | Read the next serialized event for the call adapter to parse.
+desktopCallState | Снимает сведения о состоянии нативного соединения и проблемах устройства. | Snapshot native connection status and device problems.
+desktopCallOutputs | Перечисляет аудиовыходы настольного устройства с идентификаторами для переключения. | Enumerate desktop audio outputs and the IDs used for selection.
+desktopCallFrame | Забирает декодированный удалённый кадр или `null`, если он ещё не готов. | Get a decoded remote frame or `null` if no frame is ready.
+
+[std/calls/media]
+callMediaCapabilities | Проверяет дуплексный звук, декодированные кадры и выбор выхода в установленном провайдере. Доступ к устройству проверяется при открытии. | Probe duplex audio, decoded frames and output selection in the installed provider. Device access is checked when opening.
+
+[std/calls/mobile_media]
+openMobileCallMedia | Открывает соединение с ICE-серверами после получения доступа к микрофону. Для системного вызова iOS передайте принятое действие CallKit. | Open a connection with ICE servers after microphone permission. For an iOS system call supply the accepted CallKit action.
+mobileCallAudioRouteAvailable | Проверяет по маске из статуса наличие конкретного маршрута, например Bluetooth. | Test the status bitmask for an audio route such as Bluetooth.
+MobileCallMedia.apply | Передаёт предложение, ответ или ICE-кандидата от удалённого участника в медиасеанс. | Feed a remote offer, answer or ICE candidate to the media session.
+MobileCallMedia.poll | Читает одно событие переговоров или изменения состояния. Пустой опрос возвращает `Ok(null)`. | Read a signaling or state change event. An empty poll returns `Ok(null)`.
+MobileCallMedia.setMuted | Запрашивает включение или выключение передачи звука микрофона. | Request microphone muting or unmuting for this session.
+MobileCallMedia.setSpeaker | Переключает запрос вывода звука на громкую связь или обратно. | Request a switch to or from speakerphone output.
+MobileCallMedia.selectAudioRoute | Запрашивает маршрут звука. Фактический выбор ОС проверьте в следующем снимке `status`. | Request an audio route. Check the OS choice in a subsequent `status` snapshot.
+MobileCallMedia.setCamera | Явно включает или отключает передачу видео камеры. Для включения нужен доступ к камере. | Enable or disable camera video explicitly. Enabling capture requires camera access.
+MobileCallMedia.switchCamera | Переключает используемую камерой сторону устройства во время вызова. | Switch the active camera facing during a call.
+MobileCallMedia.close | Освобождает ресурсы текущего медиасеанса и прекращает передачу. | Release the current media session and stop transmission.
+MobileCallMedia.status | Получает фактический маршрут, доступные варианты и накопленные счётчики транспорта с номером замера. | Read observed route, available choices and cumulative transport counters with a sample number.
+MobileCallMedia.bindVideoAnchors | Привязывает локальное и удалённое видео к видимым узлам `Button`. Нулевой идентификатор снимает привязку. | Attach local and remote video to visible `Button` anchors. A zero ID detaches an anchor.
+MobileCallMedia.desktopState | Читает состояние настольного медиапровайдера, включая причину отказа. | Inspect the desktop provider state including the reported failure reason.
+MobileCallMedia.audioOutputs | Возвращает варианты вывода звука, доступные для выбора через настольный провайдер. | List selectable audio outputs supplied by the desktop provider.
+MobileCallMedia.selectAudioOutput | Выбирает аудиовыход по идентификатору из `audioOutputs`. | Select an output by its ID from `audioOutputs`.
+MobileCallMedia.remoteFrame | Получает следующий доступный видеокадр собеседника от настольного декодера. | Retrieve the next available remote video frame from the desktop decoder.
+MobileCallMedia.setHeld | Запрашивает удержание или возобновление медиа текущего разговора. | Request media hold or resumption for the call.
+MobileCallMedia.keepAndroidBackground | Запускает службу микрофона для активного разговора, пока окно Android ещё видно. | Start the microphone foreground service for an established call while the Android Activity is visible.
+MobileCallMedia.androidBackgroundActive | Проверяет, готова ли служба поддерживать разговор при уходе окна в фон. | Check whether the service is ready to keep the call alive in the background.
+MobileCallMedia.androidWindowRetained | При закрытии окна Android проверяет, сохранил ли процесс текущий разговор. | During Android window close check whether the process retained this call.
+MobileCallMedia.reattachAndroid | Привязывает сохранённый процессом звук и переговоры к новому окну Android. | Reattach process-owned audio and signaling to a new Android window.
+mobileCallMediaAvailable | Проверяет доступность провайдера медиасвязи в текущей установке. | Check for a working call media provider in this installation.
+mobileCallVideoAnchor | Читает идентификатор привязки собственного или удалённого видео для размещения поверхности. | Get the local or remote video anchor ID when positioning a surface.
+layoutMobileCallVideo | Размещает нативную видеоповерхность в прямоугольнике родительского окна. | Position a native video surface in a rectangle of the parent window.
+
+[std/calls/mobile_system]
+setMobileCallPushRecipient | Связывает системные вызовы с UUID устройства текущего сеанса. Пустая строка снимает привязку. | Bind system call pushes to the current device UUID. Pass an empty string to clear the binding.
+mobileVoipPushToken | Читает токен VoIP для темы приложения PushKit. Для FCM используйте обычный токен уведомлений. | Read the PushKit VoIP token for the application topic. FCM uses its regular push token.
+pollMobileSystemCall | Получает следующее системное действие с идентификатором звонка или `null` при пустой очереди. | Get the next system action with its call ID or `null` for an empty queue.
+updateMobileSystemCall | Передаёт интерфейсу ОС текущее состояние вызова с заданным UUID. | Report the current call state to the OS UI using its UUID.
+reportMobileOutgoingCall | Регистрирует инициированный пользователем исходящий вызов. `true` означает передачу запроса в ОС. | Register a user-initiated outgoing call. `true` means the OS transaction was submitted.

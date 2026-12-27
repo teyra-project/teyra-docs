@@ -1,0 +1,49 @@
+import { expect } from "std/testing";
+import { Button, Column, Node } from "std/ui";
+import { style } from "std/ui/styles";
+
+export style cards {
+    details: Column {
+        width: 50%;
+        height: fit;
+        gap: 1rem;
+        padding: 16px;
+
+        @media (width < 640px) {
+            width: fill;
+        }
+
+        @container (width <= 300px) {
+            padding: 8px;
+        }
+    }
+
+    action: Button {
+        size: 18px;
+        padding: 0.5em;
+        radius: pill;
+    }
+}
+
+fn Details(): Node => (
+    <Column style={cards.details}>
+        <Button key={1} style={cards.action}>Save</Button>
+    </Column>
+);
+
+test "percentages survive construction and em follows the font" {
+    const node = Details();
+    match &node {
+        Node.Column(box) => {
+            expect(box.widthPercent ?? 0.0).toBe(50.0);
+            expect(box.styleRules.length > 0).toBeTrue();
+            match &box.children[0] {
+                Node.Button(action) => {
+                    expect(action.padding).toBe(9.0);
+                },
+                _ => panic("expected a button")
+            }
+        },
+        _ => panic("expected a column")
+    }
+}

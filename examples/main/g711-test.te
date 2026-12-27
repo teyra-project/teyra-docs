@@ -1,0 +1,19 @@
+import { expect } from "std/testing";
+import { RtcTranscoder, RtcTranscodeCodec, RtcTranscodeFormat } from "std/webrtc/transcode";
+
+test "a mono PCM16 block becomes one A-law byte per sample" {
+    const input = new RtcTranscodeFormat {
+        codec: RtcTranscodeCodec.Pcm16S16Le,
+        sampleRate: 8000,
+        channels: 1
+    };
+    const output = new RtcTranscodeFormat {
+        codec: RtcTranscodeCodec.G711A,
+        sampleRate: 8000,
+        channels: 1
+    };
+    const encoder = RtcTranscoder.make(&input, &output)?;
+    const encoded = encoder.transcode([16, 0, 128, 0])?;
+    expect(encoded).toBe([0xd4, 0xdd]);
+    expect(encoder.transcode([16])).toBeErr();
+}

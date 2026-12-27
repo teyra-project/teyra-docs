@@ -1,0 +1,137 @@
+
+[std/platform]
+platform | Возвращает вариант `Platform` для целевой ОС. Используйте его в `match`, когда поведение зависит от семейства системы. | Return the target OS as a `Platform` variant for matching platform-specific behavior.
+architecture | Возвращает имя архитектуры целевой сборки, например для выбора набора нативных ресурсов. | Read the target architecture name when selecting native resources.
+environment | Читает переменную окружения процесса. Отсутствующее значение даёт `Ok(null)`, ошибка чтения — `Err`. | Read a process environment variable. Missing values yield `Ok(null)` and read failures yield `Err`.
+executablePath | Возвращает путь к запущенному исполняемому файлу, чтобы найти ресурсы рядом с ним. | Get the running executable path to locate adjacent resources.
+platformName | Даёт текстовое имя целевой платформы для журналов и диагностических отчётов. | Get the target platform’s text name for logs and diagnostic reports.
+
+[std/hardware]
+CpuFeatures.supports | Проверяет один флаг процессора перед выбором специализированной реализации. | Check one CPU feature before dispatching to a specialized implementation.
+CpuFeatures.none | Создаёт набор без активных расширений для проверки переносимой ветки кода. | Construct a feature set with every extension disabled to exercise the portable path.
+cpuFeatures | При первом вызове определяет возможности процессора и ОС. Повторные вызовы используют кэш процесса. | Detect CPU and OS capabilities once and reuse the process-wide result on later calls.
+cpuFeaturesFromX86Cpuid | Вычисляет возможности x86 по сохранённым листам CPUID и регистру XCR0, включая поддержку состояния в ОС. | Derive x86 features from saved CPUID leaves and XCR0 including OS support for extended state.
+cpuOverrideStatus | Показывает, как обработаны переопределения флагов через окружение, включая число отклонённых имён. | Inspect how environment overrides were applied, including rejected feature names.
+parseCpuFeature | Разбирает имя семейства инструкций без учёта регистра. Пустое, неизвестное или слишком длинное имя даёт типизированную ошибку. | Parse an instruction family name case-insensitively. Empty, unknown or oversized names produce a typed error.
+x86CpuidState | Читает используемые для определения расширений x86 регистры CPUID и состояние XCR0. | Read the CPUID registers and XCR0 state used for x86 feature detection.
+
+[std/mobile_navigation_layout]
+validateMetrics | Проверяет конечность размеров и неотрицательность отступов. После вычитания безопасной области должно остаться место для содержимого. | Validate finite dimensions and nonnegative insets. The safe area must leave space for content.
+widthClass | Выбирает обычную ширину при доступных 700 логических единицах и более, иначе компактную. | Choose regular width from 700 usable logical units upward and compact width below it.
+orientation | Сравнивает размеры окна. При равенстве ширины и высоты выбирает книжную ориентацию. | Compare viewport dimensions, treating a square viewport as portrait.
+tabPlacement | Выбирает верхние вкладки для широкого планшета при `preferTop`. На телефоне вкладки располагаются внизу. | Choose top tabs on a regular-width tablet when `preferTop` is set. Phones keep bottom tabs.
+sidebarRecommended | Рекомендует боковую панель для планшета с полезной шириной от 1000 логических единиц. | Recommend a sidebar for a tablet with at least 1000 usable logical units.
+splitMode | Выбирает одну, две или три колонки по типу устройства и ширине после вычета боковых отступов. | Pick one, two or three columns from device idiom and width after horizontal insets.
+tabBarHeight | Даёт высоту панели вкладок по умолчанию в логических единицах, 56 на телефоне и 48 на планшете. | Get the default tab bar height in logical units, 56 for phones and 48 for tablets.
+contentHeight | Вычитает верхний и нижний отступы и высоту панели вкладок. Возвращаемое значение не опускается ниже нуля. | Subtract vertical insets and tab bar height and clamp the content height to zero.
+preservesSelection | Проверяет, осталась ли выбранная вкладка в том же упорядоченном списке при изменении размеров окна. | Check that the selected tab belongs to an unchanged ordered tab list after a resize.
+
+[std/mobile_android_lifecycle]
+transition | Применяет событие NativeActivity к текущей фазе и отклоняет недопустимые переходы. | Apply a NativeActivity event to the current phase and reject invalid transitions.
+hostPhase | Сопоставляет состояние Activity с общей фазой владельца ресурсов приложения. | Map Android Activity state to the shared resource owner phase.
+hostEvent | Переводит действие Activity в событие жизненного цикла хоста с учётом исходной фазы. | Translate an Activity action into a host lifecycle event using the previous phase.
+
+[std/mobile_android_focus]
+androidFocusDispatchEnabled | Проверяет, допускает ли текущее состояние фокуса доставку ввода приложению. | Test whether current focus state permits input dispatch to the application.
+transitionAndroidFocus | Вычисляет следующее состояние фокуса и необходимые действия после системного события. | Compute the next focus state and required actions for a system event.
+
+[std/mobile_android_input]
+shouldHandleKeyCode | Проверяет клавишу в диагностическом адаптере NativeActivity. Обрабатывается только `KEYCODE_A` с номером 29. | Test a key in the diagnostic NativeActivity adapter. Only `KEYCODE_A`, code 29, is handled.
+
+[std/mobile_android_surface]
+transitionSurface | Применяет событие создания, изменения или потери поверхности и возвращает действия для рендера. | Reconcile native surface creation, change or loss and return renderer actions.
+
+[std/mobile_android_navigation]
+encodeAndroidNavigationSnapshot | Кодирует выбор вкладки и её стеки для сохранения состояния навигации Android. | Encode tab selection and navigation stacks for Android state restoration.
+decodeAndroidNavigationSnapshot | Разбирает сохранённые байты и проверяет структуру снимка вкладок и стеков. | Decode saved bytes and validate the tab and stack snapshot.
+openAndroidBackSession | Регистрирует навигатор и поведение в корне, возвращая идентификатор для системной кнопки «Назад». | Register a tab navigator and root policy and obtain a session ID for Android Back.
+androidBackSessionTabs | Возвращает навигатор открытого сеанса по его идентификатору. | Resolve an open back session ID to its tab navigator.
+androidBackAction | Определяет, снять ли верхний экран выбранной вкладки, завершить Activity или передать действие системе. | Decide whether to pop the selected stack, finish the Activity or delegate Back to the system.
+androidBackSessionAction | Вычисляет действие «Назад» для зарегистрированного навигатора с его сохранённой политикой корня. | Resolve Back for a registered navigator using its stored root policy.
+closeAndroidBackSession | Удаляет регистрацию навигатора при уничтожении Activity. | Remove the navigator registration when the Activity is destroyed.
+
+[std/mobile_android_ui_input]
+androidViewport | Преобразует пиксельные размеры и плотность Android в модель логической области вывода. | Convert Android pixel dimensions and density into a logical viewport.
+androidKeyEvent | Переводит действие клавиши и модификаторы с меткой в наносекундах. Для неподдержанного события допускается `null`. | Map a key action and modifiers with a nanosecond timestamp. Unsupported input may yield `null`.
+androidPointerEvent | Переводит координаты касания из пикселей, сопоставляет активный указатель и возвращает обновление ввода. | Convert touch coordinates from pixels and track the active pointer while producing an input update.
+androidResizeEvent | Создаёт событие изменения размеров по рассчитанной области вывода и метке в наносекундах. | Create a resize event from a computed viewport and a nanosecond timestamp.
+
+[std/mobile_ios_ui_input]
+iosViewport | Собирает область вывода iOS из размеров в точках, масштаба экрана и четырёх безопасных отступов. | Build an iOS viewport from point dimensions, display scale and four safe area insets.
+iosPointerEvent | Сопоставляет фазу и номер касания с активным указателем, переводя координаты в формат UI. | Match touch phase and identity to the active pointer and convert coordinates for the UI.
+iosKeyEvent | Переводит код HID и флаги модификаторов физической клавиатуры в событие нажатия или отпускания. | Translate a hardware keyboard HID usage and modifier flags into a key press or release.
+iosTextEvent | Формирует событие вставки подтверждённого текста с меткой времени iOS в секундах. | Create a committed text input event using the iOS timestamp in seconds.
+iosPreeditEvent | Обновляет промежуточный текст экранной клавиатуры до подтверждения ввода. | Report text still being composed by the keyboard before commitment.
+iosSelectionEvent | Проверяет позиции начала и конца выделения относительно длины текста и создаёт событие редактора. | Check the selection anchor and focus against text length and produce an editor event.
+iosAccessibilityFocusEvent | Передаёт изменение фокуса экранного диктора к элементу по его ключу. | Report screen reader focus moving to a keyed element.
+iosResizeEvent | Сравнивает область вывода с предыдущими метриками и при изменении выдаёт событие компоновки. | Compare the viewport to prior metrics and emit a layout event when it changes.
+
+[std/mobile_ios_accessibility]
+validateElement | Проверяет ключ, описание и прямоугольник элемента перед передачей в слой доступности iOS. | Validate an element’s key, description and bounds before submitting it to iOS accessibility.
+descriptor | Преобразует проверенный элемент в описание, пригодное для нативного адаптера доступности. | Convert a validated element into a descriptor for the native accessibility adapter.
+roleFor | Сопоставляет роль и состояние элемента Teyra с ролью для озвучивания в iOS. | Map a Teyra control role and state to the corresponding iOS accessibility role.
+elementFor | Собирает доступное описание из ключа, роли, состояния, подписи, подсказки и геометрии элемента. | Build an accessible element from a key, role, state, label, hint and frame.
+screenReaderKey | Проверяет, что ненулевой ключ элемента помещается в положительный знаковый 64-битный идентификатор. | Check that a nonzero element key fits a positive signed 64-bit identifier.
+focusOrder | Исключает скрытые элементы и возвращает порядок чтения видимых ключей сверху вниз и слева направо. | Skip hidden elements and order visible keys from top to bottom and left to right.
+announcementQueue | Создаёт очередь на восемь сообщений для последовательной передачи экранному диктору. | Create an eight-message queue for sequential screen reader announcements.
+IOSAnnouncementQueue.enqueue | Помещает сообщение с приоритетом в очередь. Одинаковые соседние объявления дают `false`. | Queue an announcement with priority. Consecutive identical announcements yield `false`.
+IOSAnnouncementQueue.next | Извлекает следующее сообщение для озвучивания или `null`, если ожидающих нет. | Take the next announcement or `null` when none is pending.
+IOSAnnouncementQueue.clear | Удаляет ожидающие сообщения с возможностью продолжить работу с очередью. | Discard pending announcements while keeping the queue usable.
+IOSAnnouncementQueue.close | Завершает приём объявлений и освобождает очередь. | Stop accepting announcements and release queued messages.
+IOSAnnouncementQueue.closed | Проверяет, закрыта ли очередь для будущих объявлений. | Check whether the queue is closed to new announcements.
+IOSAnnouncementQueue.pending | Считает объявления, ещё ожидающие озвучивания. | Count announcements still waiting to be spoken.
+
+[std/mobile_android_permissions std/mobile_ios_permissions]
+parseFeature | Сопоставляет текстовый идентификатор разрешения с поддерживаемой возможностью платформы. Неизвестному имени соответствует `null`. | Resolve a permission name to a platform feature. Unknown names yield `null`.
+featureName | Возвращает имя разрешения SDK для запроса через общий платформенный интерфейс. | Get the SDK permission name for use with the common platform interface.
+promptSupported | Проверяет, есть ли у адаптера путь системного запроса для выбранной возможности. | Check whether the adapter has a system prompt path for this feature.
+
+[std/mobile_android_permissions]
+manifestPermissions | Перечисляет разрешения манифеста Android для функции на заданном уровне API. | List Android manifest permissions for a feature at a specific API level.
+permissionState | Превращает логический ответ проверки Android в `Granted` или `Denied`. | Convert an Android permission check to `Granted` or `Denied`.
+androidPermissionBroker | Создаёт независимый диспетчер запросов разрешений с общей очередью для его копий. | Create a permission broker with a pending map shared by copies of its handle.
+AndroidPermissionBroker.request | Проверяет доступ и при необходимости регистрирует ожидание по уникальному коду 0–65 535. Обработчик может выполниться сразу. | Check access and register a pending request under a unique code from 0 to 65,535 if needed. The callback can run immediately.
+AndroidPermissionBroker.resolve | Вызывает обработчик ожидающего запроса ровно один раз. Неизвестный код возвращает `false`. | Resolve one pending request exactly once. Unknown codes return `false`.
+AndroidPermissionBroker.refresh | После возврата приложения на экран перепроверяет незавершённые запросы через платформу и считает полученные ответы. | Recheck pending requests on foreground return and count the results resolved by the platform.
+AndroidPermissionBroker.cancel | Снимает ожидающий запрос и сообщает обработчику состояние `Revoked`. | Remove a pending request and notify its callback with `Revoked`.
+AndroidPermissionBroker.pending | Показывает, сколько кодов запроса ещё зарезервировано для системных ответов. | Count request codes still awaiting platform callbacks.
+androidPermissionBackend | Возвращает адаптер Android для общего интерфейса разрешений хоста. | Get the Android implementation of the host permission interface.
+androidPermissionRefresh | Перепроверяет системные запросы штатного Android-адаптера после возобновления Activity. | Recheck the default Android adapter’s system requests after the Activity resumes.
+installAndroidPermissionActivity | Устанавливает способ временно получить текущую Activity для системных запросов приложения. | Install the host hook for entering the current Activity during system requests.
+withAndroidPermissionActivity | Выполняет переданную операцию в контексте текущей Activity в пределах вызова. | Run a callback with access to the current Activity for the duration of the call.
+androidPermissionState | Читает текущий статус именованного разрешения Android через подключённую Activity. | Read the state of a named Android permission through the attached Activity.
+
+[std/mobile_ios_permissions]
+permissionState | Переводит числовой ответ адаптера iOS в общий статус, сохраняя различие между ограниченным и полным доступом. | Translate an iOS adapter code into a shared state, distinguishing limited and full access.
+iosPermissionState | Запрашивает текущее состояние разрешения у нативной реализации iOS. | Read the current grant from the native iOS implementation.
+iosPermissionBackend | Подключает проверку и запрос разрешений iOS к общему интерфейсу хоста. | Supply iOS checks and prompts through the host permission interface.
+registerIosRemoteNotifications | Запрашивает у iOS регистрацию приложения для удалённых уведомлений. Токен приходит отдельно. | Ask iOS to register the application for remote notifications. Token delivery occurs separately.
+
+[std/retained_callback_mailbox]
+RetainedCallbackMailbox.make | Выделяет ограниченную очередь на 1–1 048 576 событий для передачи данных от нативных обработчиков владельцу. | Allocate a queue of 1–1,048,576 events from native callback producers to the owner.
+retainedCallbackMailboxContext | Получает адрес очереди для контекста нативного обработчика. Владелец обязан сохранить очередь до завершения всех вызовов. | Get the queue address for a native callback context. Keep the mailbox alive until every callback has returned.
+closeRetainedCallbackMailbox | Освобождает хранилище очереди после отключения источника и завершения всех его обработчиков. | Free mailbox storage after detaching its source and waiting for all callbacks to return.
+recordRetainedCallback | Записывает одно 32-битное беззнаковое значение из нативного обработчика по действующему адресу очереди. | Post an unsigned 32-bit event from a native callback using a live mailbox address.
+recordRetainedCallback64 | Передаёт 64-битное беззнаковое значение в очередь без сужения до 32 бит. | Post an unsigned 64-bit value without narrowing it to 32 bits.
+recordRetainedPeerStateCallback | Кладёт в очередь идентификатор соединения и новое состояние удалённого узла. | Queue a connection ID and its new peer state.
+recordRetainedGatheringStateCallback | Отдельной меткой записывает изменение состояния сбора ICE-кандидатов данного соединения. | Post a distinctly tagged ICE gathering transition for a peer connection.
+recordRetainedDataChannelCallback | Уведомляет владельца о новом канале данных по паре номеров соединения и канала. | Report a new data channel using peer and channel IDs.
+recordRetainedTrackCallback | Передаёт владельцу идентификаторы соединения и новой медиадорожки. Управление дорожкой остаётся у получателя. | Post peer and remote track IDs. The receiver manages the track’s lifetime.
+RetainedCallbackMailbox.drain | Извлекает на стороне владельца до `limit` накопленных записей для безопасной обработки. | Take up to `limit` queued events on the owner thread for processing.
+RetainedCallbackMailbox.dropped | Считает события, которые не удалось поместить в ограниченную очередь. | Read the count of events that could not be enqueued.
+
+[std/retained_callback_registration]
+makeRetainedCallbackRegistration | Связывает очередь с установкой обработчика и функцией, которая отключает источник и ждёт завершения вызовов. | Pair a callback mailbox with registration and a function that detaches delivery and waits for in-flight calls.
+makeRetainedCallbackRegistrationWithProvider | Удерживает нативный провайдер на время регистрации, чтобы код оставался доступен до завершения обработчиков. | Hold a provider lease for the registration so native code remains available until callbacks finish.
+makeRetainedCallbackRegistrationWithGeneration | Закрепляет провайдер и поколение загруженного кода за одной регистрацией обработчика. | Pin the provider and code generation together for a callback registration.
+retainedCallbackRegistrationContext | Получает действующий указатель контекста из регистрации для передачи в нативный API. | Resolve a live callback context pointer from a registration for a native API.
+RetainedCallbackRegistration.drain | Читает с ограничением числа записей очередь, принадлежащую открытой регистрации. | Consume a bounded batch from the registration’s mailbox.
+RetainedCallbackRegistration.dropped | Читает число потерь в очереди данной регистрации и сообщает об ошибке состояния. | Read the registration’s mailbox loss count or report invalid registration state.
+RetainedCallbackRegistration.stop | Останавливает нативную доставку и ждёт возврата активных вызовов. При отказе провайдера можно повторить попытку. | Stop native delivery and wait for outstanding callbacks. A provider failure permits retry.
+RetainedCallbackRegistration.close | Останавливает доставку и освобождает очередь и удерживаемые ресурсы. Копии дескриптора разделяют состояние закрытия. | Stop delivery and release the mailbox and pinned resources. Copied handles share close state.
+RetainedCallbackGeneration.make | Создаёт счётчик регистраций для одного поколения загруженного кода. | Start tracking active callback registrations for a code generation.
+RetainedCallbackGeneration.admit | Удерживает текущее поколение до освобождения выданного допуска. После начала вывода поколения новые запросы отклоняются. | Pin a generation until the admission is released. New admissions fail once retirement begins.
+RetainedCallbackAdmission.release | Однократно снимает удержание поколения. Повторное освобождение возвращает `false`. | Release one generation pin. Repeated release returns `false`.
+RetainedCallbackGeneration.retire | Блокирует новые регистрации. При наличии активных допусков вернёт ошибку, повторите после их освобождения. | Block new registrations. If live admissions remain, retry after releasing them.
+RetainedCallbackGeneration.retired | Подтверждает, что поколение успешно выведено из работы и его код больше не нужен этим обработчикам. | Check for completed generation retirement after its callbacks have released their pins.
+RetainedCallbackGeneration.live | Показывает число активных допусков, которые ещё препятствуют выгрузке поколения. | Count outstanding admissions still preventing generation retirement.

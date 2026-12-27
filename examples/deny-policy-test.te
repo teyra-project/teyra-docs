@@ -1,0 +1,20 @@
+import { PolicyError, policy } from "std/security/policy";
+import { expect } from "std/testing";
+
+fn must<T>(result: Result<T, PolicyError>): T => match result {
+    Ok(value) => value,
+    Err(_) => panic("invalid access rule"),
+};
+
+test "choose how to resolve two matching rules" {
+    let access = policy();
+    must(access.addAllow("editor", "read", "/draft"));
+    must(access.addDeny("*", "read", "/draft"));
+    const ordered = must(access.evaluate("editor", "read", "/draft"));
+    const strict = must(access.evaluateDenyOverride("editor", "read", "/draft"));
+    expect(ordered.allowed).toBeTrue();
+    expect(ordered.ruleIndex).toBe(0);
+    expect(strict.allowed).toBeFalse();
+    expect(strict.ruleIndex).toBe(1);
+    expect(must(access.evaluate("editor", "write", "/draft")).allowed).toBeFalse();
+}

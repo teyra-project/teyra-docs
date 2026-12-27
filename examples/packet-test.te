@@ -1,0 +1,28 @@
+import { BufferError, ByteCursor, ByteWriter } from "std/io/buffer";
+import { expect, fail } from "std/testing";
+
+fn packet(): Result<null, BufferError> {
+    let writer = ByteWriter.make(5)?;
+    writer.writeU16BE(u16(258))?;
+    writer.writeLengthPrefixedString("é")?;
+    expect(writer.writeByte(u8(0))).toBeErr();
+    expect(writer.written()).toBe(5);
+
+    const bytes = writer.finish();
+    expect(bytes).toEqual([u8(1), u8(2), u8(2), u8(195), u8(169)]);
+    let cursor = ByteCursor.make(&bytes);
+    expect(cursor.readU16BE()?).toBe(u16(258));
+    expect(cursor.readVarU32()?).toBe(u32(2));
+    expect(cursor.readBytes(3)).toBeErr();
+    expect(cursor.position()).toBe(3);
+    expect(cursor.readBytes(2)?).toEqual([u8(195), u8(169)]);
+    expect(cursor.isAtEnd()).toBeTrue();
+    return Ok(null);
+}
+
+test "a short read preserves the cursor" {
+    match packet() {
+        Ok(_) => {},
+        Err(error) => { fail(error.rule); }
+    }
+}

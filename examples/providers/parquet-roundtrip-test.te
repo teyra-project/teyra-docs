@@ -1,0 +1,67 @@
+import {
+    ParquetBatch,
+    ParquetColumn,
+    ParquetError,
+    ParquetField,
+    ParquetReader,
+    ParquetSchema,
+    ParquetType,
+    ParquetValue,
+    ParquetWriter,
+    providerAvailable
+} from "std/data/parquet";
+import { TempOptions, createDirectory } from "std/fs/temp";
+import { join } from "std/path";
+import { expect, fail } from "std/testing";
+
+fn storeReadings(path: &string): Result<null, ParquetError> {
+    const schema = new ParquetSchema {
+        fields: [new ParquetField { name: "degrees", dataType: ParquetType.Int32 }]
+    };
+    const column = new ParquetColumn {
+        index: 0,
+        name: "degrees",
+        dataType: ParquetType.Int32,
+        nullable: true,
+        values: [ParquetValue.Int32(i32(18)), ParquetValue.Null]
+    };
+    let writer = ParquetWriter.create(path, schema)?;
+    const batch = new ParquetBatch { rowCount: 2, columns: [column] };
+    const written = match writer.writeBatch(batch) {
+        Ok(_) => writer.finish(),
+        Err(error) => Err(error)
+    };
+    writer.close()?;
+    written?;
+    expect(writer.isFinished()).toBeTrue();
+
+    let reader = ParquetReader.open(path)?;
+    expect(reader.remaining()).toBe(2);
+    const data = reader.readBatch(10);
+    const remaining = reader.remaining();
+    reader.close()?;
+    const result = data?;
+    expect(result.rowCount).toBe(2);
+    expect(remaining).toBe(0);
+    match &result.columns[0].values[0] {
+        ParquetValue.Int32(n) => { expect(n).toBe(i32(18)); },
+        _ => { fail("expected 18"); }
+    }
+    match &result.columns[0].values[1] {
+        ParquetValue.Null => {},
+        _ => { fail("expected null"); }
+    }
+    return Ok(null);
+}
+
+test "finish a Parquet file before reading it" {
+    expect(providerAvailable()).toBeTrue();
+    const directory = createDirectory(new TempOptions {})?;
+    const path = join(directory.path(), "readings.parquet")?;
+    const result = storeReadings(path);
+    directory.cleanup()?;
+    match result {
+        Ok(_) => {},
+        Err(error) => { fail(error.rule); }
+    }
+}

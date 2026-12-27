@@ -1,0 +1,29 @@
+import { PushTokenRecord, pushTokenStore } from "std/notifications/push/backend/tokens";
+import { PushEnvironment, PushProviderKind, PushToken } from "std/notifications/push/core";
+import { expect } from "std/testing";
+
+test "a delayed rejection cannot disable a rotated token" {
+    const registry = pushTokenStore(16, 4)?;
+    let binding = new PushToken {
+        installationId: "phone",
+        accountId: "demo",
+        provider: PushProviderKind.Fcm,
+        environment: PushEnvironment.Production,
+        token: "device-token-old",
+        revision: 1,
+        issuedAtMillis: 50,
+        expiresAtMillis: null
+    };
+
+    const previous = registry.register(&binding, 100)?;
+    binding.token = "device-token-new";
+    binding.revision = 2;
+    binding.issuedAtMillis = 105;
+    const _ = registry.register(&binding, 110)?;
+
+    const _ = registry.invalidate(&previous.token, 120);
+    match registry.current("phone", "demo", PushProviderKind.Fcm) {
+        record: PushTokenRecord => { expect(record.token.revision).toBe(u64(2)); },
+        null => { panic("current binding was lost"); }
+    }
+}

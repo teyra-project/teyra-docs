@@ -1,0 +1,15 @@
+import { compile, SourceMode, SourceOptions, SourceProfile } from "std/interop/source";
+
+export fn quote(compiler: &string, root: &string, subtotal: i64): Result<i64, string> {
+    const options = new SourceOptions {
+        compiler: compiler,
+        workRoot: root,
+        target: "",
+        release: false,
+        timeoutMillis: 120000
+    };
+    const source = "export fn evaluate(value: i64): i64 => value - value / 10;";
+    const program = compile(&source, &options, SourceProfile.Sandbox, SourceMode.Integer)?;
+    defer { program.close(); }
+    return program.executeInteger(subtotal);
+}

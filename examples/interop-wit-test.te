@@ -1,0 +1,12 @@
+import { componentRuntimeAvailable, parseWit } from "std/interop/wasm";
+import { expect } from "std/testing";
+
+test "inspect a component contract without loading executable code" {
+    const wit = "package sample:price@1.0.0;\n"
+        + "world price {\n"
+        + "  export evaluate: func(value: s64) -> s64;\n"
+        + "}\n";
+    const world = parseWit(&wit)?;
+    expect(world.packageName).toBe("sample:price@1.0.0");
+    expect(componentRuntimeAvailable()).toBeFalse();
+}

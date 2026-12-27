@@ -1,0 +1,27 @@
+import { DbError } from "std/db/core";
+import { closeDuckDb, connect, disconnect, execute, finalize, openDuckDb, prepare } from "std/db/duckdb";
+import { expect } from "std/testing";
+
+fn must<T>(result: Result<T, DbError>): T => match result {
+    Ok(value) => value,
+    Err(error) => panic(error.message),
+};
+
+test "a missing reading is different from zero" {
+    const database = must(openDuckDb(":memory:"));
+    const connection = must(connect(&database));
+    const sql = "SELECT CAST(0 AS BIGINT) AS first, CAST(NULL AS BIGINT) AS second";
+    const statement = must(prepare(&connection, &sql));
+    const result = must(execute(&statement));
+    must(finalize(&statement));
+    must(disconnect(&connection));
+    must(closeDuckDb(&database));
+
+    expect(result.rowCount()).toBe(1);
+    expect(must(result.intAt(0, 0))).toBe(i64(0));
+    expect(must(result.isNull(0, 1))).toBeTrue();
+    match result.intAt(0, 1) {
+        Err(_) => {},
+        Ok(_) => panic("NULL should require explicit handling"),
+    }
+}

@@ -1,0 +1,39 @@
+import { eprint, print } from "std/io";
+import { args } from "std/process";
+import { TypedCliOutcome } from "std/schema/cli";
+import { Settings, commandLine } from "./settings";
+
+fn run(): Result<null, string> {
+    const arguments = args()?;
+    const spec = match commandLine() {
+        Ok(value) => value,
+        Err(error) => { return Err(error.message); }
+    };
+    const outcome = match spec.parseArgs<Settings>(arguments) {
+        Ok(value) => value,
+        Err(error) => { return Err(error.message); }
+    };
+    match outcome {
+        TypedCliOutcome.Parsed(options) => {
+            if options.port < 1 || options.port > 65535 {
+                return Err("Port must be between 1 and 65535");
+            }
+
+            print(options.port);
+        },
+        TypedCliOutcome.Help(text) => { print(text); },
+        TypedCliOutcome.Version(text) => { print(text); }
+    }
+
+    return Ok(null);
+}
+
+fn main(): int {
+    match run() {
+        Ok(_) => { return 0; },
+        Err(message) => {
+            eprint(message);
+            return 2;
+        }
+    }
+}

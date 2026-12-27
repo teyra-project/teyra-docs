@@ -1,0 +1,32 @@
+import {
+    Geofence, GeofenceEventKind, LocationPermission, geofenceManager
+} from "std/system/location";
+import { expect } from "std/testing";
+
+test "only one reminder per entry, per monitoring session" {
+    let zones = geofenceManager();
+    const station = new Geofence {
+        id: "station",
+        latitude: 48.88,
+        longitude: 2.35,
+        radiusMeters: 250.0,
+        notifyOnEntry: true,
+        notifyOnExit: false
+    };
+    match zones.add(station) {
+        Ok(_) => {},
+        Err(error) => { panic(error.message); }
+    }
+
+    const enter = GeofenceEventKind.Enter;
+    const access = LocationPermission.AuthorizedWhenInUse;
+    match zones.cross("station", enter, false, access) {
+        Ok(_) => {},
+        Err(error) => { panic(error.message); }
+    }
+
+    expect(zones.cross("station", enter, false, access)).toBeErr();
+    const saved = zones.restart();
+    expect(saved).toHaveLength(1);
+    expect(zones.generation()).toBe(u64(1));
+}

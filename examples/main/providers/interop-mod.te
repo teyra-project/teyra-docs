@@ -1,0 +1,28 @@
+import { createDirectory, TempOptions } from "std/fs/temp";
+import { ModHostOptions, ModKind, ModManifest, openModHost } from "std/interop/mods";
+
+export fn echoId(compiler: &string, value: i64, exact: bool): Result<i64, string> {
+    const root = createDirectory(new TempOptions {})?;
+    defer { const _ = root.cleanup(); }
+    const options = new ModHostOptions {
+        compiler: compiler,
+        workRoot: root.path(),
+        pythonLibrary: "",
+        release: false,
+        timeoutMillis: 10000
+    };
+    const host = openModHost(&options)?;
+    defer { const _ = host.close(); }
+
+    const manifest = new ModManifest {
+        id: "echo",
+        version: "1.0.0",
+        kind: ModKind.Node,
+        source: exact
+            ? "function transform(value) { return BigInt(value); }"
+            : "function transform(value) { return Number(value); }"
+    };
+    const mod = host.load(&manifest, true)?;
+    defer { const _ = mod.close(); }
+    return mod.evaluateInteger(value);
+}

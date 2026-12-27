@@ -2,7 +2,8 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
 import { site } from '../landing/src/site.mjs';
 import { book, pageLink, sdk } from '../docs/.vitepress/sections.mjs';
-import { readCatalog, referenceRoutes } from './sdk/site-api.mjs';
+import { readCatalog, referenceRoutes, variantId } from './sdk/site-api.mjs';
+import { isFunction } from './sdk/call-examples.mjs';
 
 const base = new URL(site.url);
 const dist = resolve(import.meta.dirname, '../dist');
@@ -21,28 +22,40 @@ function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
 
+const paths = new Map();
+const fragments = new Map();
+const collectIds = html => [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
+
 async function verifyLink(value, current) {
   const link = new URL(decode(value), current);
   if (link.origin !== base.origin || externalRelease.includes(link.pathname)) return;
   assert(link.pathname.startsWith(base.pathname), 'Link leaves the site mount at ' + current + ' → ' + link);
   let target = resolve(dist, decodeURIComponent(link.pathname.slice(base.pathname.length)));
   assert(target === dist || target.startsWith(dist + sep), 'Invalid path ' + link);
-  if ((await stat(target)).isDirectory()) target = resolve(target, 'index.html');
-  await stat(target);
+  if (!paths.has(target)) {
+    const file = (await stat(target)).isDirectory() ? resolve(target, 'index.html') : target;
+    if (file !== target) await stat(file);
+    paths.set(target, file);
+  }
+  target = paths.get(target);
   if (link.hash) {
-    const body = await readFile(target, 'utf8');
-    assert(body.includes('id="' + decodeURIComponent(link.hash.slice(1)) + '"'), 'Missing anchor ' + link);
+    if (!fragments.has(target)) fragments.set(target, new Set(collectIds(await readFile(target, 'utf8'))));
+    assert(fragments.get(target).has(decodeURIComponent(link.hash.slice(1))), 'Missing anchor ' + link);
   }
 }
 
 const catalog = await readCatalog();
 const apiPaths = referenceRoutes(catalog).map(route => route.url);
 const searchIndex = JSON.parse(await readFile(resolve(dist, 'assets/sdk-reference/search.json'), 'utf8'));
+const details = new Map(await Promise.all(['ru', 'en'].map(async locale => [
+  locale, JSON.parse(await readFile(resolve(dist, 'assets/sdk-reference/descriptions-' + locale + '.json'), 'utf8')),
+])));
 const symbolsByModule = new Map(searchIndex);
 assert(symbolsByModule.size === catalog.modules.length, 'API modules missing from search');
 const apiModules = new Map();
 let constants = 0;
-for (const module of catalog.modules) {
+for (const [mi, module] of catalog.modules.entries()) {
+  assert(searchIndex[mi][0] === module.path, 'Index order changed at ' + module.path);
   if (module.kind === 'standard') {
     for (const item of module.api) {
       assert(item.variants.every(variant => variant.versions & 2), 'Retired standard export in reference: ' + module.path + '.' + item.name);
@@ -51,14 +64,23 @@ for (const module of catalog.modules) {
   const search = symbolsByModule.get(module.path) ?? [];
   const entries = new Map(search.map(([name, kind, anchor]) => [name, { kind, anchor }]));
   assert(entries.size === module.api.length && entries.size === search.length, 'Invalid search entries for ' + module.path);
-  for (const item of module.api) {
+  for (const [ii, item] of module.api.entries()) {
     const indexed = entries.get(item.name);
+    assert(search[ii][0] === item.name && search[ii][3].length === item.variants.length, 'Variant list missing in ' + module.path);
+    for (const [vi, v] of item.variants.entries()) {
+      const [versions, mask, anchor] = search[ii][3][vi];
+      assert(versions === v.versions && mask === v.mask && (!anchor || anchor === variantId(module, item, v)), 'Stale variant ' + item.name);
+      for (const [language, descriptions] of details) {
+        const [purpose, sig] = descriptions[mi][ii][vi];
+        if (isFunction(v)) assert(purpose && sig, 'Missing ' + language + ' search description for ' + item.name);
+      }
+    }
     assert(indexed?.kind === item.variants[0].kind && indexed.anchor, 'Missing search entry for ' + module.path + ' ' + item.name);
     if (item.variants.some(variant => variant.kind === 'constant')) constants++;
   }
   for (const locale of ['ru', 'en']) {
     const route = pageLink(locale, 'sdk', 'api', ...module.path.split('/')).slice(1);
-    apiModules.set(route, search);
+    apiModules.set(route, { search, module });
   }
 }
 const isApi = url => /^(?:en\/)?sdk\/api\//.test(url.slice(base.href.length));
@@ -74,8 +96,19 @@ for (const canonical of expected) {
   assert(body.includes('rel="canonical" href="' + canonical + '"'), 'Canonical URL missing for ' + canonical);
   const indexed = apiModules.get(path);
   if (indexed) {
-    const anchors = new Set([...body.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]));
-    assert(indexed.every(([, , anchor]) => anchors.has(anchor)), 'Missing API anchor in ' + canonical);
+    const { module, search } = indexed;
+    const ids = collectIds(body);
+    const anchors = new Set(ids);
+    fragments.set(resolve(dist, path, 'index.html'), anchors);
+    assert(anchors.size === ids.length, 'Duplicate API anchor in ' + canonical);
+    assert(search.every(([, , anchor]) => anchors.has(anchor)), 'Missing API anchor in ' + canonical);
+    const calls = module.api.flatMap(it => it.variants.filter(isFunction)).length;
+    for (const item of module.api) for (const v of item.variants) {
+      assert(anchors.has(variantId(module, item, v)), 'Missing overload in ' + canonical + '#' + item.name);
+    }
+    for (const css of ['purpose', 'api-types', 'passed']) {
+      assert(body.split('class="' + css + '"').length - 1 === calls, 'Incomplete ' + css + ' in ' + canonical);
+    }
   }
   if (/^(?:en\/)?sdk\/api\/constants\/$/.test(path)) {
     const list = body.match(/<ul class="constant-list">([\s\S]*?)<\/ul>/)?.[1] ?? '';

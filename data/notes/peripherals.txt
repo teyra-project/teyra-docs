@@ -1,0 +1,181 @@
+
+[std/system/nearby]
+nearbyProtocolName | Переводит вариант протокола в короткое имя для вывода или конфигурации. | Convert a protocol variant to a short name for display or configuration.
+nearbyTargetName | Возвращает имя платформы в нижнем регистре для сопоставления с целью сборки. | Get a lowercase platform name to match against a build target.
+protocolSupported | Проверяет таблицу протоколов платформы. Наличие конкретного устройства нужно проверить отдельно. | Check the platform protocol table. Probe the actual device separately.
+nearbyCapability | Объединяет доступность протокола и состояние разрешения в описание возможностей. | Combine protocol availability and the permission state in a capability record.
+nearbyAssessment | Оценивает доступ к периферии с учётом цели сборки и известного разрешения. | Assess peripheral access for a target and its known permission.
+validatePeripheral | Проверяет идентификатор, имя, уровень сигнала и список объявленных служб устройства. | Check a peripheral’s ID, name, signal strength and advertised services.
+discoverySession | Создаёт локальный сеанс для сбора результатов системного поиска устройств выбранного протокола. | Create a local session for collecting platform discovery results for a protocol.
+DiscoverySession.protocol | Возвращает выбранный для поиска протокол связи. | Read the protocol selected for discovery.
+DiscoverySession.target | Показывает платформу, для которой сеанс проверяет поддержку протокола. | Get the target used for protocol support checks.
+DiscoverySession.state | Показывает, можно ли сейчас передавать сеансу результаты сканирования. | Inspect whether the session is ready to accept scan results.
+DiscoverySession.generation | Возвращает номер цикла поиска, изменяемый при вызове `restart`. | Read the scan generation advanced by `restart`.
+DiscoverySession.results | Снимает копию найденных устройств с последним описанием каждого идентификатора. | Snapshot the devices found with the latest descriptor for each ID.
+DiscoverySession.start | Проверяет протокол и разрешение, очищает предыдущие результаты и начинает их приём. | Check protocol and permission, clear previous results and start accepting observations.
+DiscoverySession.observe | Добавляет или обновляет устройство по идентификатору во время поиска. Лимит составляет 256 устройств. | Insert or update a peripheral by ID during a scan, up to 256 devices.
+DiscoverySession.stop | Завершает сбор данных, сохраняя результаты для выбора устройства. | Stop collecting observations while keeping the results for device selection.
+DiscoverySession.restart | После остановки начинает новый цикл поиска и заново проверяет разрешение. | Begin a new scan generation after stopping and recheck permission.
+DiscoverySession.close | Завершает сбор результатов и очищает список устройств. | Stop collecting results and clear the device list.
+peripheralConnection | Создаёт локальную модель соединения с лимитом от одного байта до 8 МиБ на подключение. | Create a local connection model with a budget of one byte to 8 MiB per connection.
+PeripheralConnection.descriptor | Возвращает копию описания выбранного устройства для обращения к драйверу. | Copy the selected device descriptor for use with a driver.
+PeripheralConnection.state | Проверяет состояние соединения перед передачей или повторным подключением. | Inspect connection state before transferring data or reconnecting.
+PeripheralConnection.transferred | Показывает число байтов, учтённых с последнего подключения. | Read the number of bytes accounted for since the last connection.
+PeripheralConnection.connect | Отмечает соединение установленным и сбрасывает счётчик переданных байтов. | Mark the connection established and reset the transfer counter.
+PeripheralConnection.transfer | Учитывает размер очередного блока с проверкой отмены и лимита. Сами данные передаёт драйвер. | Account for a chunk after checking cancellation and budget. The driver handles the actual data.
+PeripheralConnection.disconnect | Завершает текущее подключение, оставляя возможность подключиться заново. | Disconnect while allowing a later reconnect.
+PeripheralConnection.lost | Отмечает потерю связи с устройством, сохраняя его описание для новой попытки. | Record a lost connection and keep the descriptor for a retry.
+PeripheralConnection.close | Окончательно закрывает модель соединения и запрещает повторное подключение. | Close the connection model permanently and prevent reconnection.
+[std/system/nearby/platform]
+nearbyProviderSupport | Проверяет сочетание платформы и протокола и выбирает соответствующие системные службы. | Check the target and protocol combination and select its platform services.
+bleGattSessionPlan | Проверяет службу BLE и от 1 до 32 уникальных характеристик с разрешёнными операциями. | Check the BLE service and 1–32 unique characteristics with their permitted operations.
+bleAdvertisementPlan | Подготавливает BLE-анонс с именем, списком до восьми служб и данными производителя до 27 байт. | Prepare a BLE advertisement with a name, up to eight services and up to 27 bytes of manufacturer data.
+decodeNdefRecord | Разбирает запись NFC с текстом, ссылкой или данными MIME по формату, типу и полезной нагрузке. | Decode an NFC text, URI or MIME record from its format, type and payload.
+ndefMessagePlan | Проверяет от одной до восьми записей NDEF перед отправкой на метку, включая допустимые схемы ссылок. | Validate one to eight NDEF records before writing a tag, including allowed URI schemes.
+serialIoPlan | Проверяет путь к порту, скорость, число битов данных, стоп-биты и чётность перед открытием. | Validate the port path, baud rate, data bits, stop bits and parity before opening a serial port.
+hidReportPlan | Готовит исходящий отчёт HID с номером 0–255 и полезной нагрузкой 1–4096 байт. | Prepare an outgoing HID report with an ID from 0 to 255 and a payload of 1–4096 bytes.
+unsupportedNearbyIoPort | Создаёт порт, возвращающий ошибку при попытке работы без установленного драйвера. | Create a port that reports missing driver support on each operation.
+nearbyIoSession | Открывает GATT-сеанс по плану и сохраняет полученный от порта токен в общем состоянии. | Open a GATT session from its plan and keep the port’s token in shared state.
+NearbyIoSession.transferred | Возвращает число байтов, записанных через этот сеанс. | Count the bytes written through this session.
+NearbyIoSession.write | Возвращает фактическое число записанных байтов, которое может быть меньше длины блока. В `main` на сеанс доступно 8 МиБ записи. | Return the number of bytes written, which can be less than the block length. On `main` a session has an 8 MiB write budget.
+NearbyIoSession.read | Читает характеристику по UUID, задавая предел ответа до 4096 байт. | Read a characteristic by UUID with a response limit of up to 4096 bytes.
+NearbyIoSession.subscribe | Подписывается по UUID. В `main` проверяет активность сеанса и флаг `notifying` до обращения к драйверу. | Subscribe by UUID. On `main` the session must be active and the characteristic must declare `notifying` before the driver is called.
+NearbyIoSession.lost | Помечает сеанс отключённым, чтобы прекратить дальнейший обмен данными. | Mark the session disconnected to prevent further data transfer.
+NearbyIoSession.close | Освобождает токен порта. Повторное закрытие возвращает `false`. В `main` закрывайте сеанс и после `lost`, при ошибке вызов можно повторить. | Release the port token. Closing again returns `false`. On `main` close even after `lost` and retry if the driver reports an error.
+[std/system/nearby/ios std/system/nearby/android std/system/nearby/macos std/system/nearby/linux std/system/nearby/windows]
+nearbyProviderAvailability | Перечисляет доступные на этой платформе средства работы с периферийными устройствами. | Discover the peripheral device interfaces available on this platform.
+
+[std/system/nearby/android]
+androidBluetoothState | Возвращает числовое состояние системного `BluetoothAdapter`, включая переходные состояния. | Read the numeric `BluetoothAdapter` state, including transitions.
+androidBluetoothEnabled | Проверяет, включён ли системный адаптер Bluetooth. | Check whether the system Bluetooth adapter is enabled.
+androidBleScanStart | Запускает поиск BLE с глобальной JNI-ссылкой на `ScanCallback`. Сохраните её для остановки. | Start a BLE scan with a global JNI reference to a `ScanCallback`. Keep it to stop the scan.
+androidBleScanStop | Останавливает поиск BLE с той же ссылкой на обработчик, что и при запуске. | Stop BLE discovery using the same callback reference supplied at startup.
+androidBleConnect | Запускает GATT-подключение по адресу. После работы закройте `BluetoothGatt` и освободите возвращённую глобальную ссылку. | Start a GATT connection by address. Close `BluetoothGatt` and release the returned global reference when finished.
+androidNfcAvailable | Проверяет наличие адаптера NFC в контексте приложения. | Check for an NFC adapter in the application context.
+androidNfcEnableReaderMode | Включает режим чтения NFC для Activity с указанными флагами и глобальной ссылкой на `ReaderCallback`. | Enable NFC reader mode for the Activity with the supplied flags and a global `ReaderCallback` reference.
+androidBleSession | Открывает GATT по адресу из плана подключения и передаёт события обработчику Android. | Connect to the address in a GATT plan and route events to the Android callback.
+androidUsbOpen | Проверяет разрешение и открывает USB-устройство по ссылкам на него и обе конечные точки. | Check permission and open a USB device using references to the device and both endpoints.
+AndroidUsbSession.active | Проверяет, открыто ли ещё USB-соединение Android. | Check whether the Android USB connection is still open.
+AndroidUsbSession.transferred | Возвращает общий объём принятых и отправленных по USB данных в байтах. | Read the total bytes received and sent over USB.
+AndroidUsbSession.read | Получает до 4096 байт с входной точки USB с заданным тайм-аутом в миллисекундах. | Read up to 4096 bytes from the USB input endpoint with a timeout in milliseconds.
+AndroidUsbSession.write | Передаёт блок в 1–4096 байт на выходную точку USB и сообщает фактический объём записи. | Send a 1–4096 byte block to the USB output endpoint and return the actual count.
+AndroidUsbSession.close | Закрывает соединение USB и освобождает ссылки, которыми владеет сеанс. | Close the USB connection and release the references owned by this session.
+[std/system/nearby/apple]
+appleBluetoothState | Создаёт центральный менеджер Core Bluetooth и читает его состояние, включая ограничения доступа. | Create a Core Bluetooth central manager and read its state, including authorization restrictions.
+appleBleSession | Подключается к периферийному устройству и ищет запрошенные службы и характеристики с ограниченным временем ожидания. | Connect to a peripheral and discover the requested services and characteristics with a bounded wait.
+AppleBleSession.connected | Проверяет, остаётся ли подключение к периферийному устройству активным. | Check whether the peripheral connection remains active.
+AppleBleSession.transferred | Показывает объём записанных в характеристики данных в байтах. | Read the number of bytes written to characteristics.
+AppleBleSession.read | Запрашивает значение характеристики Core Bluetooth по UUID с ограничением размера ответа. | Request a Core Bluetooth characteristic by UUID with a limit on response size.
+AppleBleSession.write | Записывает данные в характеристику по UUID с учётом поддерживаемого режима подтверждения. | Write a characteristic by UUID using its supported acknowledgement mode.
+AppleBleSession.subscribe | Включает уведомления или индикации для характеристики, поддерживающей обновления. | Enable notifications or indications on a characteristic that supports updates.
+AppleBleSession.lost | Отмечает потерю связи для локальных владельцев BLE-сеанса. | Record disconnection for local holders of the BLE session.
+AppleBleSession.close | Завершает соединение с периферией и освобождает ресурсы сеанса Core Bluetooth. | Terminate the peripheral connection and release Core Bluetooth session resources.
+appleBleAdvertisement | Запускает BLE-анонс по плану и ожидает ответа менеджера периферии в пределах заданного времени. | Start a BLE advertisement from its plan and wait for a peripheral manager response within the timeout.
+AppleBleAdvertisement.active | Проверяет состояние запущенного BLE-анонса. | Inspect the active state of this BLE advertisement.
+AppleBleAdvertisement.close | Прекращает передачу BLE-анонса и освобождает менеджер периферии. | Stop BLE advertising and release the peripheral manager.
+vsdk_nearby_ble_central_state | Передаёт в сеанс обновлённое состояние центрального менеджера Core Bluetooth. | Forward central manager state changes to the Core Bluetooth session.
+vsdk_nearby_ble_connected | Подтверждает соединение делегату, ожидающему подключения к устройству. | Signal a successful peripheral connection to the waiting session.
+vsdk_nearby_ble_connect_failed | Записывает ошибку начального подключения к устройству. | Record a failure of the initial peripheral connection.
+vsdk_nearby_ble_disconnected | Обрабатывает разрыв установленного BLE-соединения. | Handle disconnection of an established BLE link.
+vsdk_nearby_ble_services | Сообщает о завершении поиска BLE-служб или ошибке поиска. | Report completion or failure of BLE service discovery.
+vsdk_nearby_ble_characteristics | Передаёт результат поиска характеристик внутри обнаруженной службы. | Record the outcome of characteristic discovery for a service.
+vsdk_nearby_ble_value | Сообщает о получении нового значения характеристики или ошибке чтения. | Report a characteristic value update or read error.
+vsdk_nearby_ble_write | Передаёт подтверждение записи характеристики или ошибку операции. | Record a characteristic write acknowledgement or failure.
+vsdk_nearby_ble_notify | Сообщает о результате изменения режима уведомлений характеристики. | Signal completion of a characteristic notification state change.
+vsdk_nearby_ble_adv_state | Сообщает о смене состояния менеджера, публикующего BLE-анонс. | Forward state changes from the BLE advertising manager.
+vsdk_nearby_ble_adv_started | Принимает от делегата результат запуска BLE-анонса. | Receive the delegate’s result for an advertising start request.
+vsdk_nearby_ble_adv_service | Принимает результат добавления службы к локальному BLE-устройству. | Receive the result of adding a service to the local BLE peripheral.
+[std/system/nearby/ios]
+iosNfcRead | Запускает чтение метки Core NFC, ограничивает ожидание и возвращает разобранные записи NDEF. | Start a Core NFC tag read, bound the wait and return decoded NDEF records.
+iosNfcWrite | Записывает проверенное NDEF-сообщение на доступную для записи NFC-метку. | Write a validated NDEF message to a writable NFC tag.
+iosNfcCancel | Сообщает об отсутствии активного дескриптора чтения. В текущем адаптере этот вызов возвращает `Err`. | Report the lack of an active reader handle. The current adapter returns `Err` for this call.
+vsdk_nearby_nfc_messages | Принимает обнаруженные сообщения NDEF у делегата Core NFC. | Collect detected NDEF messages from the Core NFC delegate.
+vsdk_nearby_nfc_invalidated | Сообщает о завершении или ошибке системного сеанса чтения NFC. | Report termination or failure of a Core NFC reader session.
+vsdk_nearby_nfc_active | Отмечает переход NFC-считывателя в активное состояние. | Handle the NFC reader becoming active.
+vsdk_nearby_nfc_tags | Обрабатывает обнаруженные метки и выбирает метку для подключения. | Process detected tags and select a tag for connection.
+vsdk_nearby_nfc_connected | После соединения запрашивает у метки состояние NDEF или завершает операцию с ошибкой. | Request NDEF status after connection or finish with a connection error.
+vsdk_nearby_nfc_status | Проверяет доступность записи и вместимость метки перед отправкой сообщения. | Check writability and tag capacity before sending the message.
+vsdk_nearby_nfc_written | Передаёт результат асинхронной записи NDEF ожидающему сеансу. | Deliver the asynchronous NDEF write result to the waiting session.
+
+[std/system/nearby/macos]
+macSerialOpen | Открывает и настраивает последовательный порт macOS по параметрам `SerialIoPlan`. | Open and configure a serial port on macOS with the supplied `SerialIoPlan`.
+MacSerialSession.active | Проверяет, остаётся ли последовательный порт открытым. | Check whether the serial port is still open.
+MacSerialSession.transferred | Считает байты, прочитанные из порта и записанные в него за время сеанса. | Count bytes read and written during this serial session.
+MacSerialSession.read | Читает из последовательного порта не более `maximum` байт. | Read at most `maximum` bytes from the serial port.
+MacSerialSession.write | Передаёт буфер в последовательный порт и возвращает число записанных байтов. | Send a buffer to the serial port and return the number of bytes written.
+MacSerialSession.close | Освобождает дескриптор последовательного порта и сбрасывает счётчик обмена. | Release the serial port handle and reset the byte counter.
+macHidOpen | Открывает устройство HID по идентификатору из плана отчёта на macOS. | Open a HID device on macOS by the identifier in its report plan.
+MacHidSession.close | Закрывает HID-устройство и освобождает системные ресурсы сеанса. | Close the HID device and release session resources.
+MacUsbSession.close | Закрывает устройство USB и освобождает полученные при открытии дескрипторы. | Close the USB device and release its handles.
+MacHidSession.active | Показывает, доступно ли открытое HID-устройство для работы с отчётами. | Inspect whether the HID session is open for reports.
+MacHidSession.reports | Возвращает число успешно отправленных исходящих отчётов HID. | Count successfully sent HID output reports.
+MacUsbSession.active | Проверяет, остаётся ли устройство USB открытым. | Check whether the USB device remains open.
+[std/system/nearby/linux]
+linuxSerialOpen | Открывает и настраивает последовательный порт Linux по параметрам `SerialIoPlan`. | Open and configure a serial port on Linux with the supplied `SerialIoPlan`.
+LinuxSerialSession.active | Проверяет, остаётся ли последовательный порт открытым. | Check whether the serial port is still open.
+LinuxSerialSession.transferred | Считает байты, прочитанные из порта и записанные в него за время сеанса. | Count bytes read and written during this serial session.
+LinuxSerialSession.read | Читает из последовательного порта не более `maximum` байт. | Read at most `maximum` bytes from the serial port.
+LinuxSerialSession.write | Передаёт буфер в последовательный порт и возвращает число записанных байтов. | Send a buffer to the serial port and return the number of bytes written.
+LinuxSerialSession.close | Освобождает дескриптор последовательного порта и сбрасывает счётчик обмена. | Release the serial port handle and reset the byte counter.
+linuxHidOpen | Открывает устройство HID по идентификатору из плана отчёта на Linux. | Open a HID device on Linux by the identifier in its report plan.
+LinuxHidSession.close | Закрывает HID-устройство и освобождает системные ресурсы сеанса. | Close the HID device and release session resources.
+LinuxUsbSession.close | Закрывает устройство USB и освобождает полученные при открытии дескрипторы. | Close the USB device and release its handles.
+
+[std/system/nearby/windows]
+windowsSerialOpen | Открывает и настраивает последовательный порт Windows по параметрам `SerialIoPlan`. | Open and configure a serial port on Windows with the supplied `SerialIoPlan`.
+WindowsSerialSession.active | Проверяет, остаётся ли последовательный порт открытым. | Check whether the serial port is still open.
+WindowsSerialSession.transferred | Считает байты, прочитанные из порта и записанные в него за время сеанса. | Count bytes read and written during this serial session.
+WindowsSerialSession.read | Читает из последовательного порта не более `maximum` байт. | Read at most `maximum` bytes from the serial port.
+WindowsSerialSession.write | Передаёт буфер в последовательный порт и возвращает число записанных байтов. | Send a buffer to the serial port and return the number of bytes written.
+WindowsSerialSession.close | Освобождает дескриптор последовательного порта и сбрасывает счётчик обмена. | Release the serial port handle and reset the byte counter.
+windowsHidOpen | Открывает устройство HID по идентификатору из плана отчёта на Windows. | Open a HID device on Windows by the identifier in its report plan.
+WindowsHidSession.close | Закрывает HID-устройство и освобождает системные ресурсы сеанса. | Close the HID device and release session resources.
+WindowsUsbSession.close | Закрывает устройство USB и освобождает полученные при открытии дескрипторы. | Close the USB device and release its handles.
+WindowsHidSession.active | Показывает, доступно ли открытое HID-устройство для работы с отчётами. | Inspect whether the HID session is open for reports.
+WindowsHidSession.reports | Возвращает число успешно отправленных исходящих отчётов HID. | Count successfully sent HID output reports.
+WindowsUsbSession.active | Проверяет, остаётся ли устройство USB открытым. | Check whether the USB device remains open.
+[std/system/nearby/linux]
+bluezAdapterPresent | Проверяет доступность Bluetooth-адаптера в службе BlueZ через D-Bus. | Check for a Bluetooth adapter exposed by BlueZ over D-Bus.
+bluezStartDiscovery | Просит адаптер BlueZ начать поиск устройств. Завершите вызовом `bluezStopDiscovery`. | Ask BlueZ to scan for devices. Finish with `bluezStopDiscovery`.
+bluezStopDiscovery | Отменяет запрос на поиск устройств, отправленный в BlueZ. | End the current BlueZ discovery request.
+bluezGattRead | Считывает до `maximum` байт характеристики по пути объекта BlueZ в D-Bus. | Read up to `maximum` characteristic bytes by BlueZ D-Bus object path.
+bluezGattWrite | Передаёт байты характеристике по пути объекта GATT в BlueZ. | Write bytes to a GATT characteristic identified by its BlueZ object path.
+bluezGattStartNotify | Включает уведомления об изменении характеристики по пути объекта BlueZ. | Start change notifications for a characteristic at a BlueZ object path.
+bluezGattStopNotify | Снимает подписку на уведомления характеристики BlueZ. | Stop notifications for the selected BlueZ characteristic.
+LinuxHidSession.write | Передаёт исходящий отчёт устройству через HIDAPI и возвращает размер записи. | Send an output report through HIDAPI and return the byte count.
+LinuxHidSession.read | Ожидает входной отчёт HID с ограничениями по размеру и времени ожидания. | Wait for a HID input report with size and time bounds.
+linuxUsbOpen | Ищет и открывает через libusb устройство с заданными кодами производителя и продукта. | Find and open a device through libusb by vendor and product ID.
+LinuxUsbSession.control | Отправляет управляющий запрос USB с заданными полями пакета настройки и буфером. | Send a USB control transfer with the supplied setup fields and data buffer.
+LinuxUsbSession.read | Читает данные с конечной точки USB до заданного предела с тайм-аутом в миллисекундах. | Read up to the requested byte limit from a USB endpoint with a timeout in milliseconds.
+LinuxUsbSession.write | Передаёт данные на конечную точку USB с ограниченным временем ожидания. | Write to a USB endpoint with a bounded wait.
+[std/system/nearby/macos]
+serialPorts | Перечисляет доступные пути последовательных устройств macOS без их открытия. | List macOS serial callout device paths without opening them.
+MacSerialSession.path | Возвращает путь устройства, выбранного для текущего последовательного соединения. | Read the device path used by this serial session.
+MacHidSession.write | Передаёт выходной отчёт HID с указанным номером отчёта. | Send a HID output report using the specified report ID.
+MacHidSession.read | Запрашивает у HID-устройства отчёт по номеру с ограничением длины ответа. | Request a HID report by ID with a bound on response length.
+usbDevices | Перечисляет USB-устройства и их идентификаторы через IOKit для выбора перед подключением. | List USB devices and their IDs through IOKit for selection before opening.
+macUsbOpen | Открывает USB-устройство по кодам производителя и продукта с тайм-аутом управляющих запросов. | Open a USB device by vendor and product ID with a timeout for control requests.
+MacUsbSession.transferred | Показывает суммарное число принятых и отправленных байтов управляющих передач USB. | Read the total control transfer byte count in both directions.
+MacUsbSession.vendorId | Возвращает идентификатор производителя открытого USB-устройства. | Get the open USB device’s vendor ID.
+MacUsbSession.productId | Возвращает идентификатор модели открытого USB-устройства. | Get the open USB device’s product ID.
+MacUsbSession.controlIn | Отправляет управляющий запрос на чтение и возвращает полученные от устройства байты. | Issue an inbound USB control request and return the received bytes.
+MacUsbSession.controlOut | Передаёт данные устройству управляющим запросом USB и сообщает объём записи. | Send an outbound USB control transfer and return the byte count.
+[std/system/nearby/windows]
+WindowsHidSession.write | Записывает исходящий HID-отчёт через дескриптор Windows и возвращает число байтов. | Write a HID output report through the Windows device handle and return its byte count.
+windowsUsbOpen | Открывает устройство WinUSB по пути к интерфейсу устройства. | Open a WinUSB device by its device interface path.
+WindowsUsbSession.control | Выполняет управляющую передачу WinUSB с заданными полями запроса. | Perform a WinUSB control transfer with the supplied request fields.
+WindowsUsbSession.read | Читает до `maximum` байт из входного канала WinUSB. | Read up to `maximum` bytes from a WinUSB input pipe.
+WindowsUsbSession.write | Отправляет буфер в указанный канал WinUSB и возвращает объём записи. | Write a buffer to the selected WinUSB pipe and return the byte count.
+windowsBleAdvertisementStart | Запускает наблюдение за BLE-анонсами через WinRT. Для публикации предназначена отдельная функция. | Start a WinRT watcher for BLE advertisements. Use the separate publisher to advertise.
+windowsBleAdvertisementPublisherStart | Запускает системный издатель BLE-анонсов. Параметр `localName` проходит проверку длины. | Start the system BLE advertisement publisher. The adapter checks the length of `localName`.
+WindowsBleAdvertisement.active | Проверяет локальное состояние наблюдателя или издателя BLE-анонсов. | Inspect the local active state of the BLE watcher or publisher.
+WindowsBleAdvertisement.close | Останавливает наблюдатель или издатель BLE-анонсов. | Stop the BLE advertisement watcher or publisher.
+windowsGattRead | Открывает временный сеанс GATT по адресу и UUID службы и характеристики, читает значение и закрывает сеанс. | Open a temporary GATT session by address, service and characteristic UUIDs, read the value and close it.
+windowsGattWrite | Записывает данные в выбранную характеристику через временный GATT-сеанс. | Write bytes to a selected characteristic through a temporary GATT session.
+windowsGattOpen | Подключается к характеристике WinRT по адресу периферии и UUID с тайм-аутом в миллисекундах. | Open a WinRT characteristic by peripheral address and UUIDs with a timeout in milliseconds.
+WindowsGattSession.active | Проверяет, допускает ли сеанс операции над выбранной характеристикой. | Check whether the session still allows characteristic operations.
+WindowsGattSession.transferred | Считает байты, полученные и отправленные через характеристику в текущем сеансе. | Count bytes read from and written to the characteristic in this session.
+WindowsGattSession.read | Читает значение выбранной характеристики в пределах заданного размера. | Read the selected characteristic within a supplied byte limit.
+WindowsGattSession.write | Записывает новое значение выбранной характеристики GATT и возвращает число байтов. | Write a new GATT characteristic value and return the byte count.
+WindowsGattSession.subscribe | Сообщает через `Err` о необходимости обработчика `TypedEventHandler` со стороны хоста WinRT. | Return `Err` to signal that notification delivery requires a WinRT `TypedEventHandler` host.
+WindowsGattSession.close | Отмечает GATT-сеанс закрытым и возвращает `false` при повторном закрытии. | Mark the GATT session closed and return `false` if already closed.

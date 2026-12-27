@@ -1,0 +1,32 @@
+import { expect } from "std/testing";
+import {
+    MemoryRateLimitStore, RateLimitError, RateLimitMode, RateLimitPolicy, rateLimitCheck,
+} from "std/web/rate_limit";
+
+fn must<T>(result: Result<T, RateLimitError>): T => match result {
+    Ok(value) => value,
+    Err(error) => panic(error.message),
+};
+
+test "a sliding window expires only the oldest admission" {
+    const store = must(MemoryRateLimitStore.make(4, 2));
+    const counter = store.counter();
+    const policy = new RateLimitPolicy {
+        limit: 2,
+        windowMillis: i64(1000),
+        mode: RateLimitMode.Sliding,
+        maxKeys: 4,
+    };
+    const key = "reports";
+    expect(must(rateLimitCheck(&counter, &policy, &key, i64(0))).remaining).toBe(1);
+    expect(must(rateLimitCheck(&counter, &policy, &key, i64(500))).remaining).toBe(0);
+
+    const blocked = must(rateLimitCheck(&counter, &policy, &key, i64(999)));
+    expect(blocked.allowed).toBeFalse();
+    expect(blocked.retryAfterSeconds).toBe(i64(1));
+
+    const next = must(rateLimitCheck(&counter, &policy, &key, i64(1000)));
+    expect(next.allowed).toBeTrue();
+    expect(next.remaining).toBe(0);
+    expect(next.resetAtMillis).toBe(i64(1500));
+}

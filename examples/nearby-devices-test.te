@@ -1,0 +1,33 @@
+import {
+    NearbyPermission, NearbyProtocol, NearbyTarget,
+    PeripheralDescriptor, discoverySession
+} from "std/system/nearby";
+import { expect } from "std/testing";
+
+test "a new advertisement refreshes the same device" {
+    let scan = discoverySession(NearbyProtocol.Ble, NearbyTarget.Android);
+    match scan.start(NearbyPermission.Granted) {
+        Ok(_) => {},
+        Err(error) => { panic(error.message); }
+    }
+
+    let sensor = new PeripheralDescriptor {
+        id: "sensor-1",
+        name: "Desk",
+        rssi: -72,
+        services: ["180f"]
+    };
+    for (let sample = 0; sample < 2; sample += 1) {
+        sensor.rssi += 5;
+        match scan.observe(&sensor) {
+            Ok(_) => {},
+            Err(error) => { panic(error.message); }
+        }
+    }
+
+    scan.stop();
+    const devices = scan.results();
+    expect(devices).toHaveLength(1);
+    expect(devices[0].rssi).toBe(-62);
+    scan.close();
+}

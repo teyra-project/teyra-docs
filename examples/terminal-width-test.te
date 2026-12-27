@@ -1,0 +1,29 @@
+import { LineEditor, LineError } from "std/console/line";
+import { TermLimits, measure, truncate } from "std/console/term";
+import { expect } from "std/testing";
+
+fn edit(): Result<null, LineError> {
+    let line = LineEditor.default()?;
+    line.insert("e\u0301界")?;
+    expect(line.length()).toBe(3);
+    expect(line.graphemeCount()).toBe(2);
+    line.select(0, 2)?;
+    expect(line.selectedText()).toBe("e\u0301");
+    line.insert("A")?;
+    expect(line.text()).toBe("A界");
+    expect(line.undo()).toBeTrue();
+    expect(line.selectedText()).toBe("e\u0301");
+    return Ok(null);
+}
+
+test "cursor offsets and display columns serve different purposes" {
+    match edit() {
+        Ok(_) => {},
+        Err(error) => panic(error.message)
+    }
+
+    const limits = new TermLimits {};
+    expect(measure("e\u0301", limits)?).toBe(1);
+    expect(measure("界", limits)?).toBe(2);
+    expect(truncate("e\u0301界XY", 4, "…", limits)?).toBe("e\u0301界…");
+}

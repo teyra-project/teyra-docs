@@ -1,0 +1,48 @@
+import { parse } from "std/json";
+import { createScope } from "std/reactivity";
+import { MediaBridge } from "std/system/internal/media_bridge";
+import { ImageFit, MediaLibrary, PageRequest, PermissionState } from "std/system/media_library";
+import { Poll, runReady } from "std/tasks";
+import { expect } from "std/testing";
+
+test "load one photo under limited access" {
+    const scope = createScope();
+    const bridge = new MediaBridge {
+        call: text => {
+            const packet = parse(text)?;
+            return match packet.textOr("op", "") {
+                "watch" => Ok("{}"),
+                "access" => Ok("{\"photos\":\"limited\",\"videos\":\"denied\",\"revision\":1}"),
+                "page" => Ok("{\"items\":[{\"id\":\"oak\",\"kind\":\"photo\"}],\"cursor\":\"p2\"}"),
+                _ => Err("unexpected operation")
+            };
+        }
+    };
+
+    const library = match MediaLibrary.connect(scope, bridge) {
+        Ok(value) => value,
+        Err(error) => { panic(error.message); }
+    };
+    match library.refresh() {
+        Ok(status) => { expect(status.photos == PermissionState.Limited).toBeTrue(); },
+        Err(error) => { return Err(error.message); }
+    }
+
+    const request = library.page(new PageRequest { limit: 1 });
+    const _ = runReady(512)?;
+    const result = match request.poll() {
+        Poll.Ready(value) => value,
+        _ => { return Err("the test bridge did not answer"); }
+    };
+    const page = match result {
+        Ok(value) => value,
+        Err(error) => { panic(error.message); }
+    };
+    expect(page.cursor).toBe("p2");
+    expect(page.items[0].id).toBe("oak");
+
+    const image = library.thumbnail(&page.items[0], 80, 80, ImageFit.Cover);
+    expect(image.valid()).toBeTrue();
+    scope.dispose()?;
+    expect(image.valid()).toBeFalse();
+}

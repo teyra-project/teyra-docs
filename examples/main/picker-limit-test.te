@@ -1,0 +1,17 @@
+import { mediaFileRequest } from "std/system/documents";
+import { documentPanelPlan } from "std/system/documents/platform";
+import { expect } from "std/testing";
+
+test "one cover image and a mixed attachment list" {
+    const cover = mediaFileRequest(1, true, false)?;
+    const single = documentPanelPlan("windows", &cover)?;
+    expect(single.allowMultiple).toBeFalse();
+    expect(single.mimeTypes[0]).toBe("image/*");
+
+    const attachments = mediaFileRequest(4, true, true)?;
+    const batch = documentPanelPlan("android", &attachments)?;
+    expect(batch.allowMultiple).toBeTrue();
+    expect(batch.maximumItems).toBe(4);
+    expect(batch.mimeTypes[1]).toBe("video/*");
+    expect(mediaFileRequest(33, true, true)).toBeErr();
+}
