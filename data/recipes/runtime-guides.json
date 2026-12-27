@@ -1,0 +1,643 @@
+[
+  {
+    "module": "std/interop/apple",
+    "symbols": [
+      "appleClass",
+      "allocateClassObject",
+      "initializeObject",
+      "AppleObject.asText",
+      "AppleObject.close"
+    ],
+    "question": [
+      "Как получить обычную строку Teyra из объекта Foundation на macOS?",
+      "How do I read a Foundation object as a Teyra string on macOS?"
+    ],
+    "answer": [
+      "Вызовите `readEmptyString()` на macOS с системной Foundation. Найдите `NSMutableString`, выполните `alloc` и `init` на потоке владельца. После каждого успешного шага добавьте `defer` для освобождения объекта.",
+      "Call `readEmptyString()` on macOS with the system Foundation framework. Resolve `NSMutableString` and run `alloc` and `init` on the owning thread. Add cleanup with `defer` after each successful acquisition."
+    ],
+    "file": "main/providers/interop-apple.te",
+    "expect": [
+      "Вызов `asText()` возвращает `Ok(\"\")`. Программа получает независимое строковое значение до освобождения нативных объектов.",
+      "`asText()` returns `Ok(\"\")`. The program receives an independent text value before the native objects are released."
+    ],
+    "guide": "runtime/bridges",
+    "platforms": [
+      "macos"
+    ]
+  },
+  {
+    "module": "std/interop/foreign",
+    "symbols": [
+      "guid",
+      "ComGuid.equal",
+      "ComGuid.toBytes"
+    ],
+    "question": [
+      "Как проверить порядок байтов GUID без запуска Windows?",
+      "How do I verify GUID byte order without running Windows?"
+    ],
+    "answer": [
+      "Соберите IID `IAsyncInfo` из четырёх чисел, объединив последние две группы в одно 64-битное значение. Сравните с `iidAsyncInfo()` и проверьте байты через `toBytes`. Тест не инициализирует WinRT.",
+      "Construct the `IAsyncInfo` IID from four integers, combining the last two groups into one 64-bit value. Compare it with `iidAsyncInfo()` and inspect `toBytes`. The test does not initialize WinRT."
+    ],
+    "file": "main/interop-guid-test.te",
+    "expect": [
+      "GUID совпадает с эталоном. Массив содержит `16` байтов. На позициях `0`, `8` и `15` находятся `0x36`, `0xc0` и `0x46`.",
+      "The GUID matches the reference. The array contains `16` bytes, with `0x36`, `0xc0` and `0x46` at indices `0`, `8` and `15`."
+    ],
+    "guide": "runtime/bridges"
+  },
+  {
+    "module": "std/interop/winrt",
+    "symbols": [
+      "roInitialize",
+      "hstring",
+      "HString.text",
+      "HString.close",
+      "roUninitialize"
+    ],
+    "question": [
+      "Как передать строку в WinRT и освободить её на том же потоке?",
+      "How do I pass text to WinRT and release it on the same thread?"
+    ],
+    "answer": [
+      "На Windows вызовите `roundTrip` в потоке, инициализацией которого управляет приложение. После `roInitialize()` создайте `hstring`. Запишите действия очистки в порядке захвата ресурсов, чтобы они выполнились в обратном порядке.",
+      "On Windows call `roundTrip` on a thread whose initialization the app controls. Create an `hstring` after `roInitialize()`. Register cleanup in acquisition order so it runs in reverse."
+    ],
+    "file": "main/interop-winrt.te",
+    "expect": [
+      "При аргументе `\"Orbit\"` функция возвращает `Ok(\"Orbit\")`. `close()` освобождает строку раньше вызова `roUninitialize()`.",
+      "Passing `\"Orbit\"` returns `Ok(\"Orbit\")`. `close()` releases the string before `roUninitialize()` runs."
+    ],
+    "guide": "runtime/bridges",
+    "platforms": [
+      "windows"
+    ]
+  },
+  {
+    "module": "std/dev/package",
+    "symbols": [
+      "parseSemver",
+      "parseVersionRange",
+      "maxSatisfyingVersion",
+      "formatSemver"
+    ],
+    "question": [
+      "Как выбрать последнюю совместимую версию пакета из локального списка?",
+      "How do I select the newest compatible package version from an offline list?"
+    ],
+    "answer": [
+      "Разберите доступные версии и диапазон `^1.2.0`, затем вызовите `maxSatisfyingVersion`. Сформируйте читаемую строку через `formatSemver`. Для этой проверки не требуется реестр пакетов.",
+      "Parse the available versions and the `^1.2.0` range. Call `maxSatisfyingVersion`, then turn the selected value into text with `formatSemver`. This check needs no package registry."
+    ],
+    "file": "dev-versions-test.te",
+    "expect": [
+      "Для этих кандидатов выбрана `1.4.1`. Если совместимых версий нет, обработайте `null`.",
+      "The sample selects `1.4.1`. Handle `null` when no compatible version is available."
+    ],
+    "guide": "runtime/development"
+  },
+  {
+    "module": "std/dev/state",
+    "symbols": [
+      "DevStateStore.make",
+      "DevStateStore.get",
+      "DevStateStore.migrate",
+      "DevStateStore.snapshot"
+    ],
+    "question": [
+      "Как изменить тип сохранённого состояния без потери данных при ошибке миграции?",
+      "How can I change a saved state type without losing data if migration fails?"
+    ],
+    "answer": [
+      "Сохраните ключ `visits` и увеличьте версию дескриптора. Сначала верните ошибку из функции преобразования и проверьте снимок. Затем преобразуйте число в подпись и восстановите хранилище из закодированного снимка.",
+      "Keep the `visits` key and raise the descriptor version. First return an error from the conversion callback and inspect the snapshot. Then convert the integer to a label and restore the store from an encoded snapshot."
+    ],
+    "file": "dev-migration-test.te",
+    "expect": [
+      "После неудачи сохраняется версия `1`. После успешного обновления и восстановления версия `2` возвращает `Visits: 7`.",
+      "Version `1` survives the failed attempt. After successful migration and restoration, version `2` returns `Visits: 7`."
+    ],
+    "guide": "runtime/development"
+  },
+  {
+    "module": "std/dev/hmr",
+    "symbols": [
+      "makeHost",
+      "HmrHost.add",
+      "HmrHost.activate",
+      "HmrGeneration.lease",
+      "HmrHost.retire",
+      "HmrLease.release",
+      "HmrHost.shutdown"
+    ],
+    "question": [
+      "Как заменить код, пока обработчик ещё использует предыдущую версию?",
+      "How can I switch code while a callback still needs the previous version?"
+    ],
+    "answer": [
+      "Возьмите `lease` первой версии, добавьте вторую и активируйте её. Попробуйте вывести первую из работы. После завершения обработчика освободите `lease` и повторите `retire`. Тест моделирует жизненный цикл без загрузки внешней библиотеки.",
+      "Acquire a lease on generation one, add generation two and activate it. Try to retire the first generation. After the callback finishes, release its lease and call `retire` again. This test models the lifecycle without loading an external library."
+    ],
+    "file": "dev-lease-test.te",
+    "expect": [
+      "Текущий ID уже равен `2`, но первая попытка `retire` возвращает `Err`. После `release()` первую версию можно выгрузить.",
+      "The active ID is already `2`, but the first `retire` returns `Err`. After `release()` the earlier generation can be retired."
+    ],
+    "guide": "runtime/development"
+  },
+  {
+    "module": "std/dev/service",
+    "symbols": [
+      "makeDevLogRing",
+      "DevLogRing.append",
+      "DevLogRing.count",
+      "DevLogRing.dropped",
+      "DevLogRing.entries"
+    ],
+    "question": [
+      "Как ограничить журнал разработки и узнать число потерянных записей?",
+      "How can I bound a development log and count evicted entries?"
+    ],
+    "answer": [
+      "Создайте кольцевой журнал с пределом в две записи и общим текстовым бюджетом `128`. Запишите два информационных сообщения и предупреждение. Запросите только последнюю запись через `entries(1)`.",
+      "Create a ring log with capacity for two entries and a total text budget of `128`. Append two informational messages and one warning. Request the latest entry using `entries(1)`."
+    ],
+    "file": "dev-logs-test.te",
+    "expect": [
+      "В памяти остаются две записи, `dropped()` равен `1`, последняя запись содержит `slow request`.",
+      "Two entries remain, `dropped()` returns `1` and the latest entry contains `slow request`."
+    ],
+    "guide": "runtime/development"
+  },
+  {
+    "module": "std/interop/node",
+    "symbols": [
+      "runIsolated",
+      "supportedNodeModuleVersion"
+    ],
+    "question": [
+      "Как получить число из дочернего процесса Node отдельно от его консольного вывода?",
+      "How do I receive a number from a child Node process separately from console output?"
+    ],
+    "answer": [
+      "Нужен `node` в `PATH` с ABI модулей `147` и доступная временная папка. Передайте доверенный сценарий в `runIsolated`. Сценарий берёт `21` из `process.argv[3]` и записывает результат в `globalThis.__teyraResult`. Проверьте статус процесса перед чтением `result`.",
+      "Use `node` on `PATH` with module ABI `147` and a writable temporary directory. Pass trusted code to `runIsolated`. The script reads `21` from `process.argv[3]` and assigns its result to `globalThis.__teyraResult`. Check the exit status before reading `result`."
+    ],
+    "file": "providers/interop-node-test.te",
+    "expect": [
+      "Процесс завершается со статусом `0`. Из `response.result` извлекается целое `42`. Проверка ABI проходит.",
+      "The process exits with status `0`. `response.result` contains the integer `42`, and the ABI check passes."
+    ],
+    "guide": "runtime/engines",
+    "platforms": [
+      "macos",
+      "linux",
+      "windows"
+    ]
+  },
+  {
+    "module": "std/interop/python",
+    "symbols": [
+      "openPython",
+      "PythonEngine.call",
+      "PythonEngine.close"
+    ],
+    "question": [
+      "Как вызвать функцию из стандартной библиотеки Python и получить `i64`?",
+      "How do I call a Python standard-library function and receive an `i64`?"
+    ],
+    "answer": [
+      "Передайте в `factorial` путь к совместимой динамической библиотеке CPython и значение `5`. Вызовите `math.factorial` с массивом из одного `PythonValue.Integer`, затем проверьте тип результата. Закройте движок через `defer`.",
+      "Pass the path to a compatible CPython shared library and `5` to `factorial`. Call `math.factorial` with a single `PythonValue.Integer`, then check the result variant. Close the engine through `defer`."
+    ],
+    "file": "providers/interop-python.te",
+    "expect": [
+      "Для `5` вернётся `Ok(120)`. Для больших аргументов учитывайте предел представления результата в `i64`.",
+      "The input `5` returns `Ok(120)`. For larger inputs account for the `i64` range of the result."
+    ],
+    "guide": "runtime/engines",
+    "platforms": [
+      "macos",
+      "linux",
+      "windows"
+    ]
+  },
+  {
+    "module": "std/interop/engines",
+    "symbols": [
+      "wasmEngine",
+      "WasmEngine.evalInteger"
+    ],
+    "question": [
+      "Как проверить точность 64-битного результата WebAssembly выше `2^53`?",
+      "How do I check that a WebAssembly result above `2^53` keeps its full 64-bit value?"
+    ],
+    "answer": [
+      "Для запуска нужны `node` и временная папка. Декодируйте встроенный модуль и вызовите экспорт `evaluate` для малого и большого аргументов. Внутри модуля вычисляется `2 * n + 1`.",
+      "The example requires `node` and a writable temporary directory. Decode the embedded module and invoke its `evaluate` export with a small and a large argument. The module computes `2 * n + 1`."
+    ],
+    "file": "main/providers/interop-wasm-test.te",
+    "expect": [
+      "При `20` получается `41`. Для `4503599627370496` возвращается точное нечётное число `9007199254740993`.",
+      "The input `20` yields `41`. Passing `4503599627370496` returns the exact odd value `9007199254740993`."
+    ],
+    "guide": "runtime/engines"
+  },
+  {
+    "module": "std/interop/mods",
+    "symbols": [
+      "openModHost",
+      "ModHost.load",
+      "Mod.evaluateInteger",
+      "Mod.close",
+      "ModHost.close"
+    ],
+    "question": [
+      "Как передать большой идентификатор в расширение Node без округления?",
+      "How can I pass a large ID to a Node extension without rounding it?"
+    ],
+    "answer": [
+      "На macOS или Linux укажите абсолютный путь к компилятору Teyra и обеспечьте доступ к `node`. Передайте `9007199254740993` в `echoId` с `exact = true`, затем с `false`. Пример загружает локальный доверенный модуль.",
+      "On macOS or Linux supply an absolute path to the Teyra compiler and make `node` available. Pass `9007199254740993` to `echoId` with `exact = true`, then with `false`. The example loads trusted local code."
+    ],
+    "file": "main/providers/interop-mod.te",
+    "expect": [
+      "Вариант с `BigInt` сохраняет все цифры. Преобразование в `Number` теряет точность, поэтому хост возвращает `Err`.",
+      "The `BigInt` version preserves every digit. Conversion to `Number` loses precision, so the host returns `Err`."
+    ],
+    "guide": "runtime/engines",
+    "platforms": [
+      "macos",
+      "linux"
+    ]
+  },
+  {
+    "module": "std/interop/wasm",
+    "symbols": [
+      "parseWit",
+      "componentRuntimeAvailable"
+    ],
+    "question": [
+      "Как прочитать интерфейс компонента до запуска WebAssembly?",
+      "How do I inspect a component interface before executing WebAssembly?"
+    ],
+    "answer": [
+      "Передайте текст описания в `parseWit`. Проверьте имя пакета и отдельно узнайте через `componentRuntimeAvailable`, можно ли выполнять компоненты в этой версии. Для чтения контракта движок не нужен.",
+      "Pass the interface text to `parseWit`. Check its package name, then separately use `componentRuntimeAvailable` to query runtime support in this version. Reading the contract requires no execution engine."
+    ],
+    "file": "interop-wit-test.te",
+    "expect": [
+      "Парсер возвращает пакет `sample:price@1.0.0`. Проверка доступности среды выполнения компонентов даёт `false`.",
+      "The parser reports package `sample:price@1.0.0`. Component runtime availability is `false`."
+    ],
+    "guide": "runtime/engines"
+  },
+  {
+    "module": "std/interop/core",
+    "symbols": [
+      "openInteropSession",
+      "InteropSession.put",
+      "InteropSession.retain",
+      "InteropSession.release",
+      "InteropSession.readValue",
+      "InteropSession.close"
+    ],
+    "question": [
+      "Как передать значение второму владельцу, если первый уже освобождает свою ссылку?",
+      "How do I share a value with a second owner while the first releases its handle?"
+    ],
+    "answer": [
+      "Откройте сеанс ABI `1.0`, сохраните число `42` и вызовите `retain` для первого идентификатора. Освободите его и прочитайте значение через второй идентификатор в том же сеансе.",
+      "Open an ABI `1.0` session, store `42` and call `retain` on the first handle. Release it and read the value through the second handle in the same session."
+    ],
+    "file": "interop-session-test.te",
+    "expect": [
+      "Чтение по освобождённому идентификатору возвращает ошибку. Второй остаётся действительным до своего `release`.",
+      "Reading through the released handle fails. The second one remains valid until its own `release`."
+    ],
+    "guide": "runtime/extensions"
+  },
+  {
+    "module": "std/interop/source",
+    "symbols": [
+      "compile",
+      "SourceProgram.executeInteger",
+      "SourceProgram.close"
+    ],
+    "question": [
+      "Как скомпилировать правило скидки и вызвать его из приложения?",
+      "How do I compile a discount rule and invoke it from an application?"
+    ],
+    "answer": [
+      "Передайте в `quote` абсолютный путь к компилятору Teyra, отдельную рабочую папку с правом записи и сумму в минимальных денежных единицах. Для `SourceMode.Integer` экспортируйте `evaluate` с входом и результатом `i64`.",
+      "Pass an absolute Teyra compiler path, a dedicated writable working directory and an amount in minor units to `quote`. With `SourceMode.Integer`, export `evaluate` taking and returning `i64`."
+    ],
+    "file": "interop-source.te",
+    "expect": [
+      "Функция вычитает целую десятую часть суммы. Аргумент `210` даёт `Ok(189)`. После вычисления `defer` закрывает программу.",
+      "The function subtracts one tenth using integer division. Passing `210` yields `Ok(189)`. The `defer` block closes the program after evaluation."
+    ],
+    "guide": "runtime/extensions"
+  },
+  {
+    "module": "std/schedule",
+    "symbols": [
+      "CronSchedule.parse",
+      "Scheduler.makeDefault",
+      "Scheduler.add",
+      "Scheduler.tick",
+      "Scheduler.complete"
+    ],
+    "question": [
+      "Что делать, если следующий запуск по расписанию уже наступил, а отчёт ещё строится?",
+      "What happens when the next scheduled run is due while a report is still running?"
+    ],
+    "answer": [
+      "Разберите поминутное расписание в UTC и разрешите один ожидающий запуск. Передайте в `tick` несколько отметок времени в секундах. Завершите первый запуск через `complete` и заберите следующую работу из результата.",
+      "Parse a per-minute UTC schedule and allow one queued run. Call `tick` with successive timestamps in seconds. Finish the first invocation with `complete` and take the next run from the result."
+    ],
+    "file": "schedule-overlap-test.te",
+    "expect": [
+      "На секунде `60` отчёт стартует. Запуск `120` попадает в очередь, запуск `180` пропускается. После `complete` возвращается работа с исходным `scheduledAt = 120`.",
+      "The report starts at second `60`. The `120` run is queued and the `180` run is skipped. `complete` returns the pending run with its original `scheduledAt = 120`."
+    ],
+    "guide": "runtime/jobs"
+  },
+  {
+    "module": "std/jobs",
+    "symbols": [
+      "memoryJobBackend",
+      "openJobQueue",
+      "JobQueue.enqueue",
+      "JobQueue.claimAt",
+      "JobQueue.ackAt",
+      "JobQueue.stats"
+    ],
+    "question": [
+      "Как исключить дубли задания и игнорировать подтверждение от просроченного исполнителя?",
+      "How can I deduplicate a job and reject an expired worker’s acknowledgement?"
+    ],
+    "answer": [
+      "Задайте `idempotencyKey` для задания создания миниатюры. Получите первую аренду на `100` мс и после срока запросите повторную. Передайте обе попытки в `ackAt` по очереди. Для проверки достаточно очереди в памяти.",
+      "Set an `idempotencyKey` on a thumbnail job. Claim it for `100` ms and reclaim it after that deadline. Try both leases with `ackAt` in sequence. The example uses an in-memory queue."
+    ],
+    "file": "job-lease-test.te",
+    "expect": [
+      "Повторный `enqueue` возвращает тот же ID. В `1099` мс работа занята, в `1101` выдаётся с новым токеном. Первое подтверждение отклоняется, второе доводит `done` до `1`.",
+      "A repeated `enqueue` returns the same ID. The job is busy at `1099` ms and receives a fresh token at `1101`. The first acknowledgement fails, the second raises `done` to `1`."
+    ],
+    "guide": "runtime/jobs"
+  },
+  {
+    "module": "std/jobs",
+    "symbols": [
+      "openJobQueue",
+      "JobQueue.enqueue",
+      "JobQueue.claim",
+      "JobQueue.ack",
+      "JobQueue.prune",
+      "JobQueue.get"
+    ],
+    "question": [
+      "Как удалить завершённые задания и сохранить ещё не взятые в работу?",
+      "How do I prune finished jobs while keeping unclaimed work?"
+    ],
+    "answer": [
+      "Создайте очередь в SQLite с `:memory:` и временем `0`. Завершите первое задание и поставьте второе без захвата. Вызовите `prune(0, 10)`, чтобы проверить включительную границу времени с лимитом удаления.",
+      "Use a SQLite queue backed by `:memory:` with the clock fixed at `0`. Complete the first job and enqueue a second without claiming it. Call `prune(0, 10)` to check an inclusive cutoff with a deletion limit."
+    ],
+    "file": "main/job-prune-test.te",
+    "expect": [
+      "Удаляется одна запись, завершённая ровно в момент `0`. Задание `notify` остаётся доступным через `get`.",
+      "One record completed exactly at time `0` is removed. The `notify` job remains accessible through `get`."
+    ],
+    "guide": "runtime/jobs"
+  },
+  {
+    "module": "std/observability/metrics",
+    "symbols": [
+      "Metrics.makeDefault",
+      "Metrics.histogram",
+      "Histogram.observe",
+      "Histogram.bucketCounts",
+      "Histogram.count",
+      "Histogram.sum",
+      "Metrics.seriesCount"
+    ],
+    "question": [
+      "Как посчитать запросы с задержкой до 10 и 100 миллисекунд?",
+      "How do I count requests taking at most 10 and 100 milliseconds?"
+    ],
+    "answer": [
+      "Создайте гистограмму `latency_ms` с двумя границами и постоянной меткой маршрута `/notes`. Запишите значения `10`, `35` и `120`. Для каждого порога прочитайте накопленное число наблюдений.",
+      "Create a `latency_ms` histogram with two boundaries and a shared `/notes` route label. Observe `10`, `35` and `120`, then inspect the cumulative counts for each threshold."
+    ],
+    "file": "metric-buckets-test.te",
+    "expect": [
+      "В первую группу попадает одно измерение, во вторую два. Всего три наблюдения с суммой `165` мс в одном временном ряду.",
+      "One observation falls at or below the first boundary and two at or below the second. There are three observations totaling `165` ms in one series."
+    ],
+    "guide": "runtime/observability"
+  },
+  {
+    "module": "std/observability/log",
+    "symbols": [
+      "Logger.makeDefault",
+      "Logger.enabled",
+      "Logger.debug",
+      "Logger.info",
+      "LogRecord.renderJson",
+      "LogRecord.redactedFields",
+      "Logger.emitted"
+    ],
+    "question": [
+      "Как проверить уровень журнала и скрытие чувствительных полей в JSON?",
+      "How do I test the log level and redaction of sensitive JSON fields?"
+    ],
+    "answer": [
+      "Задайте часы и `LogSink.discard()`, затем отправьте сообщения `Debug` и `Info`. Прочитайте возвращённую запись `Info` и проверьте `renderJson()` с тестовым полем `token`.",
+      "Set a fixed clock and `LogSink.discard()`, then emit `Debug` and `Info` messages. Inspect the returned `Info` record and its `renderJson()` output with a sample `token` field."
+    ],
+    "file": "structured-logs-test.te",
+    "expect": [
+      "Запись `Debug` отфильтрована. У единственной принятой записи время `1250` мс и одно скрытое поле. В JSON присутствует `[REDACTED]`, исходное значение отсутствует.",
+      "The `Debug` record is filtered out. The only accepted record has timestamp `1250` ms and one redacted field. The JSON contains `[REDACTED]` with the original value absent."
+    ],
+    "guide": "runtime/observability"
+  },
+  {
+    "module": "std/trace",
+    "symbols": [
+      "Tracer.makeDefault",
+      "Tracer.span",
+      "Tracer.spanWith",
+      "Span.inSpan",
+      "currentSpanId",
+      "Tracer.activeSpans",
+      "Tracer.records"
+    ],
+    "question": [
+      "Как связать чтение из базы с запросом и восстановить родительскую операцию?",
+      "How can I link a database read to a request and restore the parent span?"
+    ],
+    "answer": [
+      "Откройте `GET /notes` через `inSpan`. Внутри создайте `read` с полем `table`, проверьте его `parentId` и текущий ID. После выхода из вложенного блока снова прочитайте `currentSpanId`.",
+      "Enter `GET /notes` through `inSpan`. Create `read` inside it with a `table` field and inspect its `parentId` and current ID. After the inner block exits, read `currentSpanId` again."
+    ],
+    "file": "trace-tree-test.te",
+    "expect": [
+      "Текущая операция снова указывает на запрос. После обоих блоков активных операций нет. В завершённых первой идёт `read`, затем `GET /notes`.",
+      "The request becomes current again. No spans remain active after both blocks. The completed records list `read` first, then `GET /notes`."
+    ],
+    "guide": "runtime/observability"
+  },
+  {
+    "module": "std/app_otel",
+    "symbols": [
+      "OtelMemoryExporter.make",
+      "OtelDeps.fixed",
+      "OtelHttp.make",
+      "OtelHttp.plugin",
+      "OtelMemoryExporter.count",
+      "OtelMemoryExporter.spans"
+    ],
+    "question": [
+      "Как продолжить входящую трассу HTTP и проверить её без внешнего сборщика?",
+      "How do I continue an incoming HTTP trace and test it without an external collector?"
+    ],
+    "answer": [
+      "Создайте экспортёр в памяти, подключите плагин `OtelHttp` к `App` и вызовите `dispatch` с тестовым `traceparent`. Проверьте имя операции, идентификатор трассы и идентификатор родителя в сохранённом результате.",
+      "Create an in-memory exporter, mount the `OtelHttp` plugin on `App` and call `dispatch` with a sample `traceparent`. Inspect the operation name, trace ID and parent ID in the captured span."
+    ],
+    "file": "server-span-test.te",
+    "expect": [
+      "Ответ имеет статус `200`. Получена одна операция `GET /notes` без строки запроса, с идентификаторами трассы и родителя из входящего заголовка.",
+      "The response has status `200`. One `GET /notes` span is captured without the query string and with the trace and parent IDs from the incoming header."
+    ],
+    "guide": "runtime/observability"
+  },
+  {
+    "module": "std/observability/propagation",
+    "symbols": [
+      "with",
+      "current",
+      "clear",
+      "TraceContext.withSampling",
+      "TraceContext.sampled"
+    ],
+    "question": [
+      "Как временно убрать текущий контекст трассы и восстановить его после блока?",
+      "How can I hide the current trace temporarily and restore it after a block?"
+    ],
+    "answer": [
+      "Установите внешний `TraceContext` через `with`. Создайте вариант без выборки и проверьте флаги. Во вложенной области вызовите `clear()` и проверьте `current()` внутри блока и после выхода.",
+      "Install an outer `TraceContext` with `with`. Create an unsampled variant and inspect its flags. In the inner scope call `clear()` and check `current()` both inside and after the block."
+    ],
+    "file": "main/trace-scope-test.te",
+    "expect": [
+      "После отключения выборки флаги равны `2`. Во вложенной области текущий контекст равен `null`, затем внешний восстанавливается. После завершения внешней области контекст снова пуст.",
+      "Turning off sampling leaves flags set to `2`. The inner scope sees `null`, then the outer context returns. Leaving the outer scope clears the context again."
+    ],
+    "guide": "runtime/observability"
+  },
+  {
+    "module": "std/console/progress",
+    "symbols": [
+      "ProgressBar.make",
+      "ProgressBar.increment",
+      "ProgressBar.percentage",
+      "ProgressBar.etaMillisAt",
+      "ProgressBar.emitAt",
+      "ProgressBar.setCurrent"
+    ],
+    "question": [
+      "Как вывести прогресс копирования и не печатать строку на каждое изменение?",
+      "How can I show copy progress without printing on every update?"
+    ],
+    "answer": [
+      "Создайте `ProgressBar` на четыре шага с фиксированным временем начала. После первого шага проверьте процент и оставшееся время. Передавайте время в `emitAt`, чтобы проверить ограничение частоты. Тест не требует интерактивного терминала.",
+      "Create a four-step `ProgressBar` with a fixed start. After one step, inspect the percentage and estimated time remaining. Pass timestamps to `emitAt` to test rate limiting. No interactive terminal is needed."
+    ],
+    "file": "terminal-progress-test.te",
+    "expect": [
+      "После одной секунды пройдено `25%`, осталось примерно `3000` мс. Следующее обновление через `10` мс пропускается. После четвёртого шага выставлен `complete`.",
+      "After one second the bar shows `25%` with an estimated `3000` ms remaining. The update `10` ms later is suppressed. The fourth step sets `complete`."
+    ],
+    "guide": "runtime/terminal"
+  },
+  {
+    "module": "std/console/term",
+    "symbols": [
+      "measure",
+      "truncate"
+    ],
+    "question": [
+      "Как обрезать строку по ширине терминала и сохранить целые символы?",
+      "How can I truncate text to terminal width without splitting characters?"
+    ],
+    "answer": [
+      "Сравните позиции `LineEditor` с количеством графем и шириной через `measure`. Для ограничения ширины вызовите `truncate` с многоточием. Пример одновременно проверяет замену выделения и `undo`.",
+      "Compare `LineEditor` offsets with the grapheme count and width from `measure`. Use `truncate` with an ellipsis to limit columns. The example also tests replacing a selection and undoing the edit."
+    ],
+    "file": "terminal-width-test.te",
+    "expect": [
+      "Буква с комбинируемым ударением занимает одну колонку, `界` занимает две. В четырёх колонках помещается `é界…`. Отмена восстанавливает исходное выделение.",
+      "The accented letter with a combining mark occupies one column, and `界` occupies two. Four columns fit `é界…`. Undo restores the original selection."
+    ],
+    "guide": "runtime/terminal"
+  },
+  {
+    "module": "std/console/prompt",
+    "symbols": [
+      "Prompt.make",
+      "Prompt.submit",
+      "PromptAnswer.isSecret",
+      "PromptAnswer.displayText",
+      "Prompt.clearAnswer",
+      "Prompt.hasAnswer"
+    ],
+    "question": [
+      "Как показать ответ на секретный вопрос, не выводя введённую строку?",
+      "How can I display a secret answer without showing the original input?"
+    ],
+    "answer": [
+      "Установите `secret` и передайте тестовую строку в `submit`. Для отображения используйте `displayText()`. После обработки вызовите `clearAnswer()`. Здесь строка уже прочитана, управление эхом терминала остаётся у вызывающего кода.",
+      "Set `secret` and submit a sample string. Use `displayText()` for the displayed answer. Call `clearAnswer()` after handling it. The example receives an already-read string, so terminal echo is controlled by the caller."
+    ],
+    "file": "terminal-prompt-test.te",
+    "expect": [
+      "Ответ отмечен как секретный. Его представление отличается от введённого текста. После очистки `hasAnswer()` возвращает `false`.",
+      "The answer is marked secret and its display form differs from the input. After clearing, `hasAnswer()` returns `false`."
+    ],
+    "guide": "runtime/terminal"
+  },
+  {
+    "module": "std/console/tui",
+    "symbols": [
+      "TuiBuffer.make",
+      "TuiBuffer.write",
+      "TuiBuffer.snapshot",
+      "TuiBuffer.set",
+      "TuiDiff.make",
+      "TuiDiff.count",
+      "TuiDiff.changes",
+      "TuiDiff.isEmpty"
+    ],
+    "question": [
+      "Как перерисовать только изменившуюся цифру в терминале?",
+      "How do I repaint just one changed digit in a terminal?"
+    ],
+    "answer": [
+      "Запишите `Jobs: 1` в буфер, сохраните снимок и замените цифру через `set`. Сравните снимки одинакового размера через `TuiDiff.make`. Для проверки достаточно буфера в памяти.",
+      "Write `Jobs: 1` to a buffer, snapshot it and replace the digit with `set`. Compare snapshots of the same size using `TuiDiff.make`. The test runs against an in-memory buffer."
+    ],
+    "file": "terminal-diff-test.te",
+    "expect": [
+      "Изменена одна ячейка с координатой `x = 6`. Сравнение кадра с самим собой даёт пустой набор изменений.",
+      "One cell changes at `x = 6`. Comparing a frame with itself produces an empty set of changes."
+    ],
+    "guide": "runtime/terminal"
+  }
+]
