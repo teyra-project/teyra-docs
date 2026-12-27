@@ -1,0 +1,1285 @@
+[
+  {
+    "module": "std/media/svg",
+    "symbols": [
+      "inspectSvg",
+      "renderSvg"
+    ],
+    "question": [
+      "Как рассчитать память для растрового SVG-значка?",
+      "How much memory does a rasterized SVG icon need?"
+    ],
+    "answer": [
+      "Передайте `inspectSvg` размеры и три лимита для исходника, пикселей и байтов RGBA. На каждый пиксель нужно четыре байта. Для `renderSvg` нужен программный рендерер ThorVG из SDK. В Preview 6 на Apple Silicon цель сборки должна совпадать с архивом.",
+      "Pass dimensions and three limits for input bytes, pixels and RGBA bytes to `inspectSvg`. Each pixel needs four bytes. `renderSvg` uses the SDK’s ThorVG software renderer. On Apple Silicon with Preview 6, match the target to the archive."
+    ],
+    "file": "svg-pixels-test.te",
+    "expect": [
+      "Для значка 2 × 1 лимит 7 байт отклоняется. При 8 байтах оба пикселя имеют цвет `[51, 102, 153, 255]`.",
+      "For a 2 × 1 icon a seven-byte limit fails. With eight bytes both pixels are `[51, 102, 153, 255]`."
+    ],
+    "guide": "media/animation"
+  },
+  {
+    "module": "std/media/lottie/player",
+    "symbols": [
+      "LottieTimeline",
+      "LottieLoopMode",
+      "lottiePlayback",
+      "lottieFramePacer",
+      "LottieFramePacer.tick"
+    ],
+    "question": [
+      "Нужно ли рисовать анимацию 30 кадров/с на каждом обновлении экрана 60 Гц?",
+      "Must I redraw a 30 fps animation on every 60 Hz refresh?"
+    ],
+    "answer": [
+      "Задайте частоту композиции и частоту дисплея отдельно. Передавайте в `tick` время в микросекундах. Когда `duplicate` истинен, оставьте готовый растр. Для выбора кадра реальный дисплей не требуется.",
+      "Set the animation rate and display rate separately. Pass microseconds to `tick`. Reuse the existing raster when `duplicate` is true. This frame selection test needs no actual display."
+    ],
+    "file": "lottie-player-test.te",
+    "expect": [
+      "В 0 и 16 667 мкс используется кадр 0. В 50 000 мкс выбран кадр 1 и отмечен один пропущенный интервал дисплея.",
+      "Frame 0 appears at 0 μs and is reused at 16,667 μs. At 50,000 μs frame 1 is selected and one display interval was missed."
+    ],
+    "guide": "media/animation"
+  },
+  {
+    "module": "std/media/lottie/pacing",
+    "symbols": [
+      "lottieDisplayPacer",
+      "LottieDisplayPacer.observe",
+      "LottieDisplayPacer.acceptsMeasuredHz",
+      "LottieDisplayPacer.trace",
+      "lottiePacingAdvance"
+    ],
+    "question": [
+      "Как заметить пропуски обновлений на экране 120 Гц?",
+      "How do I detect missed refreshes on a 120 Hz display?"
+    ],
+    "answer": [
+      "Задайте целевую частоту, затем передавайте `observe` фактические отметки в наносекундах. Первая задаёт начало отсчёта. В тесте экран заменён последовательностью отметок. Для `lottiePacingAdvance` используйте длительность в микросекундах.",
+      "Set the target rate, then supply observed nanosecond timestamps to `observe`. The first sets the reference. The test uses synthetic timestamps. Give `lottiePacingAdvance` a duration in microseconds."
+    ],
+    "file": "main/lottie-refresh-test.te",
+    "expect": [
+      "Интервал около 8,33 мс занимает один слот, следующий интервал 25 мс занимает три. `trace().droppedSlots` показывает два пропуска.",
+      "About 8.33 ms uses one slot, then 25 ms spans three. `trace().droppedSlots` reports two misses."
+    ],
+    "guide": "media/animation"
+  },
+  {
+    "module": "std/media/rive",
+    "symbols": [
+      "inspectRive"
+    ],
+    "question": [
+      "Как проверить заголовок Rive без запуска рендерера?",
+      "How can I inspect a Rive header without starting a renderer?"
+    ],
+    "answer": [
+      "Сначала определите формат по байтам. Для `Rive` вызовите `inspectRive` с ограничением размера. Заголовок сообщает версию и границу содержимого. Для чтения префикса графический движок не нужен.",
+      "Detect the container from its bytes. For `Rive`, call `inspectRive` with a byte limit. The header reports its version and payload boundary. This prefix check needs no graphics engine."
+    ],
+    "file": "main/rive-header-test.te",
+    "expect": [
+      "В префиксе указаны основная версия 7 и ID файла 129. Заголовок занимает 9 байт, остаётся 1 байт данных. Лимита 8 байт недостаточно.",
+      "The prefix gives major version 7 and file ID 129. The header occupies nine bytes, leaving one payload byte. An eight-byte limit fails."
+    ],
+    "guide": "media/animation"
+  },
+  {
+    "module": "std/media/audio/wav",
+    "symbols": [
+      "inspectWav",
+      "decodeWav"
+    ],
+    "question": [
+      "Как оценить память WAV до декодирования?",
+      "How do I budget WAV memory before decoding?"
+    ],
+    "answer": [
+      "Через `inspectWav` проверьте исходный размер, число кадров и бюджет результата. Для выходных отсчётов умножьте число кадров на число каналов и четыре байта. В тесте волна тишины собирается в памяти без аудиоустройства.",
+      "Use `inspectWav` to check source size, frame count and output budget. Multiply frames by channels and four bytes per decoded sample. The test synthesizes silence in memory without an audio device."
+    ],
+    "file": "audio-wav-test.te",
+    "expect": [
+      "Одна секунда моно при 8 кГц даёт 8000 отсчётов и 32 000 байт. Первый отсчёт равен 0, а уменьшение лимита на байт отклоняется.",
+      "One second of 8 kHz mono yields 8,000 samples and needs 32,000 bytes. The first sample is zero. Reducing the limit by one byte fails."
+    ],
+    "guide": "media/audio"
+  },
+  {
+    "module": "std/media/audio/session",
+    "symbols": [
+      "audioRoute",
+      "audioSession",
+      "AudioSession.observeQueue",
+      "AudioSession.writable",
+      "AudioSession.observeRoute",
+      "AudioSession.reconfigure",
+      "AudioSession.close",
+      "AudioSessionAction"
+    ],
+    "question": [
+      "Как сменить динамики на гарнитуру с другой частотой без записи в старый поток?",
+      "How do I switch to a headset with another sample rate without writing to the old stream?"
+    ],
+    "answer": [
+      "Передайте новый маршрут в `observeRoute`. При `Reconfigure` остановите прежний вывод и откройте новый поток, затем подтвердите формат через `reconfigure`. Здесь тестируется состояние очереди с заданными маршрутами, гарнитура не нужна.",
+      "Pass the new route to `observeRoute`. On `Reconfigure`, stop the old output and open the new stream before confirming its format with `reconfigure`. This queue test uses simulated routes and needs no headset."
+    ],
+    "file": "main/audio-route-test.te",
+    "expect": [
+      "На время смены маршрута запись блокируется. Для очереди 10 мс при 44,1 кГц становятся доступны 441 кадр. После закрытия запоздалое событие даёт `Closed`.",
+      "Writes pause during the switch. A 10 ms queue at 44.1 kHz then has 441 writable frames. A late event after closure returns `Closed`."
+    ],
+    "guide": "media/audio"
+  },
+  {
+    "module": "std/calls/multi_device",
+    "symbols": [
+      "CallMultiDeviceCoordinator.make",
+      "CallMultiDeviceCoordinator.registerDevice",
+      "CallMultiDeviceCoordinator.open",
+      "CallMultiDeviceCoordinator.pendingDeliveries",
+      "CallMultiDeviceCoordinator.ack",
+      "CallMultiDeviceCoordinator.answer",
+      "MultiDeviceOutcome",
+      "MultiDeviceReason"
+    ],
+    "question": [
+      "Как прекратить звонок на телефоне после ответа с ноутбука?",
+      "How do I stop ringing the phone after an answer on the laptop?"
+    ],
+    "answer": [
+      "Зарегистрируйте оба устройства у одного координатора. Подтвердите доставку `Ring` по её номеру и передайте поколение токена отвечающего устройства в `answer`. Пример обрабатывает события в памяти. Доставку на реальные устройства выполняет приложение.",
+      "Register both devices with one coordinator. Acknowledge `Ring` by sequence and pass the answering device’s token generation to `answer`. The example works in memory. The app delivers events to real devices."
+    ],
+    "file": "calls-answer-test.te",
+    "expect": [
+      "Ответ ноутбука принят. Телефон получает `StopRinging`. Его запоздалый ответ возвращает `AlreadyAnswered`.",
+      "The laptop answer is accepted. The phone receives `StopRinging` and a late answer returns `AlreadyAnswered`."
+    ],
+    "guide": "media/calls"
+  },
+  {
+    "module": "std/calls/invitations/payload",
+    "symbols": [
+      "applyInvitationPayload"
+    ],
+    "question": [
+      "Как завершить уже начавшийся звонок по истечении приглашения?",
+      "How do I stop an incoming ring when its invitation expires?"
+    ],
+    "answer": [
+      "Примените первое приглашение к локальной модели и сохраните `transition.state`. После `expire` на сервере примените полученное обновление именно к этому состоянию. Действие `transition.action` передайте интерфейсу. Настоящий телефон для теста не нужен.",
+      "Apply the first invitation to the local model and keep `transition.state`. After the server calls `expire`, apply the update to that state. Forward `transition.action` to the UI. The test needs no phone."
+    ],
+    "file": "main/calls-expiry-test.te",
+    "expect": [
+      "Первое действие — `Ring`. При достижении срока 500 сервер закрывает одно приглашение. Следующее состояние — `Expired`, действие — `StopRinging`.",
+      "The initial action is `Ring`. At deadline 500 one invitation expires. The next state is `Expired` with action `StopRinging`."
+    ],
+    "guide": "media/calls"
+  },
+  {
+    "module": "std/calls/arbitration",
+    "symbols": [
+      "initializeCallArbitration",
+      "openCallInvitation",
+      "claimCallAnswer",
+      "CallAnswerDecision",
+      "endCallInvitation"
+    ],
+    "question": [
+      "Как определить первое ответившее устройство, если запросы приходят в разные обработчики?",
+      "How do I decide which device answered first across request handlers?"
+    ],
+    "answer": [
+      "Используйте общую базу SQLite для регистрации приглашения и решения через `claimCallAnswer`. В тесте база находится в памяти. Для восстановления после перезапуска откройте файл. Идентификатор устройства должен поступать из его сессии.",
+      "Use a shared SQLite database to register invitations and claim an answer with `claimCallAnswer`. This test uses an in-memory database. Open a file to survive restarts. Derive each device ID from its session."
+    ],
+    "file": "calls-claim-test.te",
+    "expect": [
+      "Телефон получает `Won`, планшет — `AnsweredElsewhere`. Повторная попытка с телефона даёт `AlreadyWon`. Затем инициатор звонка завершает приглашение.",
+      "The phone gets `Won` and the tablet gets `AnsweredElsewhere`. Retrying on the phone gives `AlreadyWon`. The caller then ends the invitation."
+    ],
+    "guide": "media/calls"
+  },
+  {
+    "module": "std/webrtc/capture_platform",
+    "symbols": [
+      "injectedRtcCaptureBackend",
+      "RtcCapturePlatform.make",
+      "RtcCapturePlatform.request",
+      "RtcCapturePlatform.createSurface",
+      "RtcCapturePlatform.attachSurface",
+      "RtcCapturePlatform.nextFrame",
+      "RtcCapturePlatform.suspend",
+      "RtcCapturePlatform.resume",
+      "RtcCapturePlatform.pushFrame",
+      "RtcCapturePlatform.revoke",
+      "RtcCapturePlatform.close"
+    ],
+    "question": [
+      "Как отфильтровать старые кадры после возобновления камеры?",
+      "How do I discard stale frames when a camera resumes?"
+    ],
+    "answer": [
+      "Сохраните поколение, которое вернул `resume`, и заново привяжите поверхность. Для каждого `pushFrame` передавайте поколение, известное отправителю кадра. Тест подставляет источник из четырёх байт и обходится без камеры. Он проверяет маршрутизацию кадров.",
+      "Keep the generation returned by `resume` and reattach the surface. Pass the generation captured by the frame producer into `pushFrame`. The test injects a four-byte source to check frame routing without a camera."
+    ],
+    "file": "main/capture-frames-test.te",
+    "expect": [
+      "Старый кадр затрагивает 0 поверхностей, новый — 1. С учётом первого кадра счётчик равен 2. После `revoke` чтение отклонено.",
+      "The stale frame reaches zero surfaces and the current frame reaches one. Including the first frame, the counter becomes 2. Reads fail after `revoke`."
+    ],
+    "guide": "media/capture"
+  },
+  {
+    "module": "std/system/capture",
+    "symbols": [
+      "CapturePermission",
+      "CaptureSourceKind",
+      "capturePermissionFromAuthorization",
+      "capturePermissionAllows"
+    ],
+    "question": [
+      "Даёт ли ограниченный доступ к экрану право читать камеру?",
+      "Does limited screen access grant camera access?"
+    ],
+    "answer": [
+      "Преобразуйте полученный код в `CapturePermission`. Проверьте его для каждого типа источника отдельно через `capturePermissionAllows`. В этом примере код задан вручную. Системный запрос выполняется в приложении.",
+      "Convert the authorization code to `CapturePermission`. Use `capturePermissionAllows` for each source independently. This example supplies a code directly. Your app handles the system prompt."
+    ],
+    "file": "capture-grants-test.te",
+    "expect": [
+      "Код 4 соответствует `Limited`. Он подходит для `Screen`, а для `Camera` даёт `false`. Неизвестный код 255 возвращает ошибку.",
+      "Code 4 maps to `Limited`. It passes for `Screen` and returns `false` for `Camera`. Unknown code 255 returns an error."
+    ],
+    "guide": "media/capture"
+  },
+  {
+    "module": "std/rtc/encoder",
+    "symbols": [
+      "rtcEncoderAvailability",
+      "RtcEncoderConfig",
+      "RtcVideoEncoder.make",
+      "RtcVideoEncoder.encodeI420",
+      "RtcVideoEncoder.close"
+    ],
+    "question": [
+      "Как получить короткую запись VP8 из кадров I420?",
+      "How do I turn I420 frames into a short VP8 recording?"
+    ],
+    "answer": [
+      "На macOS или Linux с ARM64 либо x86-64 понадобится libvpx 1.17.0. Проверьте `rtcEncoderAvailability().vp8`. Для 64 × 48 передайте 3072 байта Y и по 768 байт U и V. При 30 кадрах/с шаг записи на шкале 90 кГц равен 3000. Закройте кодировщик и проверьте результат.",
+      "On macOS or Linux with ARM64 or x86-64, the encoder needs libvpx 1.17.0. Check `rtcEncoderAvailability().vp8`. For 64 × 48 supply 3,072 Y bytes and 768 bytes each for U and V. At 30 fps the 90 kHz timestamp step is 3,000. Close the encoder and inspect the result."
+    ],
+    "file": "main/providers/rtc-video-test.te",
+    "expect": [
+      "Синтетические плоскости дают IVF с десятью кадрами. В файле есть данные после 32-байтного заголовка.",
+      "The synthetic planes produce an IVF recording with ten frames. Data follows its 32-byte header."
+    ],
+    "guide": "media/codecs",
+    "platforms": [
+      "macos",
+      "linux"
+    ]
+  },
+  {
+    "module": "std/rtc/audio_route",
+    "symbols": [
+      "fileRtcPcmSource",
+      "RtcPcmSource"
+    ],
+    "question": [
+      "Как читать PCM16 блоками и не потерять остаток при коротком чтении?",
+      "How do I read PCM16 blocks without losing the tail after a short read?"
+    ],
+    "answer": [
+      "Создайте источник из готовых байтов. В `next` передайте количество кадров и число каналов. Для моно один кадр занимает два байта. После отказа на большой запрос повторите чтение меньшим блоком.",
+      "Create a source from the supplied bytes. Pass frame and channel counts to `next`. One mono frame uses two bytes. After an oversized read fails, retry with a smaller block."
+    ],
+    "file": "main/pcm-file-test.te",
+    "expect": [
+      "Первые два кадра занимают четыре байта. Запрос ещё трёх отклонён. Оставшиеся два читаются без перемотки, затем источник исчерпан.",
+      "The first two frames use four bytes. A request for three more fails. The final two are still available without rewinding, then the source is exhausted."
+    ],
+    "guide": "media/codecs"
+  },
+  {
+    "module": "std/webrtc/pacer",
+    "symbols": [
+      "RtcPacerLimits",
+      "RtcPacer.make",
+      "RtcPacer.admit",
+      "RtcPacer.recordSent",
+      "RtcPacer.profile"
+    ],
+    "question": [
+      "Почему отправляется 1 Мбит/с, а принимается только 500 кбит/с?",
+      "Why do I send 1 Mbps but deliver only 500 kbps?"
+    ],
+    "answer": [
+      "Получите разрешение через `admit`, фиксируйте фактическую отправку через `recordSent`. Считайте доставку и потери отдельно в `RtcPerformanceWindow` за тот же интервал. Тест воспроизводит потерю без сетевого соединения.",
+      "Check `admit` and report actual sends through `recordSent`. Count delivery and drops separately in `RtcPerformanceWindow` over the same interval. The test simulates loss without a network connection."
+    ],
+    "file": "main/rtc-delivery-test.te",
+    "expect": [
+      "Два пакета по 1250 байт расходуют запас на 20 мс. Через 1 мкс для следующего байта нужно подождать ещё 7 мкс. Один пакет из двух потерян, доля потерь равна 50%.",
+      "Two 1,250-byte packets use the 20 ms budget. At 1 μs the next byte requires a further 7 μs wait. One of two packets was dropped, giving 50% loss."
+    ],
+    "guide": "media/delivery"
+  },
+  {
+    "module": "std/webrtc/connection",
+    "symbols": [
+      "makeRtcConnectionPolicy",
+      "RtcConnectionSupervisor.make",
+      "RtcConnectionSupervisor.begin",
+      "RtcConnectionSupervisor.generation",
+      "RtcConnectionSupervisor.onTransport",
+      "RtcConnectionSupervisor.reconnectDue",
+      "RtcConnectionSupervisor.beginReconnect",
+      "RtcConnectionSupervisor.status"
+    ],
+    "question": [
+      "Как отбрасывать запоздалые сообщения прежнего соединения?",
+      "How do I discard late callbacks from a previous connection?"
+    ],
+    "answer": [
+      "Запомните `generation()` при создании обработчиков транспорта. После разрыва проверяйте `reconnectDue` и используйте новое поколение от `beginReconnect` для следующего транспорта. В тесте события отправляются вручную.",
+      "Capture `generation()` when registering transport callbacks. After disconnection, check `reconnectDue` and use the new generation from `beginReconnect` for the replacement. The test feeds events manually."
+    ],
+    "file": "main/rtc-reconnect-test.te",
+    "expect": [
+      "На отметке 109 возобновлять соединение рано. После 110 ответ старого транспорта отклоняется, ответ нового принимается. Счётчик `staleEvents` равен 1.",
+      "At timestamp 109 it is too early to retry. After 110 the old transport is ignored and the new one is accepted. `staleEvents` equals 1."
+    ],
+    "guide": "media/delivery"
+  },
+  {
+    "module": "std/media/markdown",
+    "symbols": [
+      "markdownLimits",
+      "parseMarkdown",
+      "markdownPlainText",
+      "markdownLinks"
+    ],
+    "question": [
+      "Как из одной заметки получить обычный текст, ссылки и строки карточки?",
+      "How can I extract plain text, links and card layout from one note?"
+    ],
+    "answer": [
+      "Один раз выполните `parseMarkdown`. Передайте результат в `markdownPlainText`, `markdownLinks` и `layoutMarkdown`. Тест использует одинаковую ширину символов ASCII. Для реального шрифта подключите измеритель интерфейса.",
+      "Parse once with `parseMarkdown`. Feed the result into `markdownPlainText`, `markdownLinks` and `layoutMarkdown`. The test uses fixed ASCII widths. Use your UI text measurer for real fonts."
+    ],
+    "file": "markdown-card-test.te",
+    "expect": [
+      "Список ссылок содержит `#intro`. При ширине 80 под заголовком идут две строки, `Read page` и `two`.",
+      "The link list contains `#intro`. At width 80 the heading is followed by two lines, `Read page` and `two`."
+    ],
+    "guide": "media/documents"
+  },
+  {
+    "module": "std/media/rich_text/ui",
+    "symbols": [
+      "defaultRichTextStyle",
+      "layoutMarkdown"
+    ],
+    "question": [
+      "Как скрыть спойлер с заголовком и показать его по нажатию?",
+      "How do I hide a multi-block spoiler and reveal it on tap?"
+    ],
+    "answer": [
+      "Включите `directives` при разборе Markdown. Для раскрытия повторите раскладку того же документа с `revealSpoilers = true`. `maxBytes` ограничивает размер UTF-8, поэтому считайте байты отдельно от видимых символов.",
+      "Enable `directives` when parsing Markdown. To reveal the spoiler lay out the same document with `revealSpoilers = true`. `maxBytes` limits UTF-8 bytes, so count them separately from visible characters."
+    ],
+    "file": "main/markdown-preview-test.te",
+    "expect": [
+      "Скрытый текст отображается как `▒▒▒`, ссылка `Go` остаётся. После раскрытия виден `Secret`. При лимите 3 байта `☕` проходит, а `ёж` отклоняется.",
+      "The spoiler appears as `▒▒▒` while `Go` remains visible. Revealing it shows `Secret`. A three-byte limit admits `☕` and rejects `ёж`."
+    ],
+    "guide": "media/documents"
+  },
+  {
+    "module": "std/media/pdf",
+    "symbols": [
+      "inspectPdf",
+      "renderPdfPage"
+    ],
+    "question": [
+      "Как отрисовать вторую страницу PDF в пределах 16 байт результата?",
+      "How do I render the second PDF page within a 16-byte output budget?"
+    ],
+    "answer": [
+      "Подготовьте тестовый файл `examples/assets/two-page-rgb.pdf` и проверьте `pdfProviderStatus`. Нужен доступный провайдер, например CoreGraphics на macOS или PDFium в `main` на Linux и Windows. Передайте индекс 1 и размер 2 × 2 в `renderPdfPage`.",
+      "Use the fixture `examples/assets/two-page-rgb.pdf` and check `pdfProviderStatus`. A provider such as CoreGraphics on macOS or PDFium with `main` on Linux and Windows is required. Pass index 1 and size 2 × 2 to `renderPdfPage`."
+    ],
+    "file": "providers/pdf-page-test.te",
+    "expect": [
+      "В файле две страницы. Первый пиксель второй страницы зелёный `[0, 255, 0, 255]`. При бюджете 15 байт операция отклоняется.",
+      "The file has two pages. The first pixel of page two is green `[0, 255, 0, 255]`. A 15-byte budget is rejected."
+    ],
+    "guide": "media/documents"
+  },
+  {
+    "module": "std/media/ffmpeg",
+    "symbols": [
+      "FfmpegEncoderConfig",
+      "FfmpegTimeBase",
+      "planFfmpegEncoding"
+    ],
+    "question": [
+      "Как запланировать ключевые кадры раз в секунду?",
+      "How do I schedule one keyframe per second?"
+    ],
+    "answer": [
+      "Задайте шкалу 1/30 секунды, 60 кадров и интервал ключевых кадров 30. Для проверки плана не нужны видеофайл и кодировщик. Нумерация кадров начинается с нуля.",
+      "Set a 1/30 second time base, 60 frames and a keyframe interval of 30 frames. This planning check needs no video file or encoder. Frame indices start at zero."
+    ],
+    "file": "video-plan-test.te",
+    "expect": [
+      "Кадр 29 обычный, кадр 30 ключевой. Метка показа последнего кадра равна 59.",
+      "Frame 29 is ordinary and frame 30 is a keyframe. The last frame’s presentation timestamp is 59."
+    ],
+    "guide": "media/encoding"
+  },
+  {
+    "module": "std/media/ffmpeg",
+    "symbols": [
+      "FfmpegTimeBase",
+      "rescaleTimestamp"
+    ],
+    "question": [
+      "Как перевести длинную метку времени из наносекунд в тики 90 кГц?",
+      "How can I convert a large nanosecond timestamp to 90 kHz ticks?"
+    ],
+    "answer": [
+      "Опишите обе шкалы через `FfmpegTimeBase` и передайте их в `rescaleTimestamp`. Прямое промежуточное умножение большого числа наносекунд на 90 000 может выйти за границы `i64`.",
+      "Describe both time bases with `FfmpegTimeBase` and pass them to `rescaleTimestamp`. Multiplying a large nanosecond value by 90,000 directly can overflow an intermediate `i64`."
+    ],
+    "file": "main/video-timebase-test.te",
+    "expect": [
+      "Десять суток дают 77 760 000 000 тиков. В примере −1000 нс преобразуются в 0 тиков.",
+      "Ten days produce 77,760,000,000 ticks. The sample converts −1,000 ns to zero ticks."
+    ],
+    "guide": "media/encoding"
+  },
+  {
+    "module": "std/media/ffmpeg/encode",
+    "symbols": [
+      "ffmpegEncodeMuxBoundary",
+      "ffmpegInterruptFlag",
+      "encodeFramesToNut",
+      "FfmpegEncodeResult"
+    ],
+    "question": [
+      "Как сохранить последовательность RGBA с альфа-каналом без потерь?",
+      "How can I save an RGBA sequence losslessly with alpha?"
+    ],
+    "answer": [
+      "Подключите отдельный модуль записи для FFmpeg 9.0.2 с поддержкой FFV1 и NUT и проверьте `symbolsPresent` и `fieldsPresent`. Передайте кадры общего размера с возрастающими неотрицательными метками и путь для записи. Синхронную операцию выполняйте вне отрисовки. Закройте флаг прерывания и затем проверьте результат.",
+      "Load the separate encoding module for FFmpeg 9.0.2 with FFV1 and NUT support and check `symbolsPresent` and `fieldsPresent`. Supply equally sized frames with increasing nonnegative timestamps and a writable path. Run this synchronous work off the render path. Close the interrupt flag before inspecting the result."
+    ],
+    "file": "main/providers/ffv1.te",
+    "expect": [
+      "При успехе получается файл NUT с одной дорожкой FFV1 без звука в пределах 8 МиБ. Если модуль недоступен, функция возвращает `bridge.reason`.",
+      "Success produces a NUT file with one FFV1 video track, no audio and an 8 MiB limit. An unavailable module returns `bridge.reason`."
+    ],
+    "guide": "media/encoding"
+  },
+  {
+    "module": "std/media/image_transform",
+    "symbols": [
+      "make",
+      "RgbaImage.resizeNearest"
+    ],
+    "question": [
+      "Как увеличить пиксельную иконку без размытия?",
+      "How do I enlarge pixel art without blurring it?"
+    ],
+    "answer": [
+      "Соберите исходное изображение из RGBA-байтов и передайте точный размер в `resizeNearest`. Метод выбирает ближайший исходный пиксель, сохраняя резкую границу цветов.",
+      "Build the source from RGBA bytes and pass the exact output size to `resizeNearest`. Sampling the nearest source pixel preserves hard color boundaries."
+    ],
+    "file": "image-nearest-test.te",
+    "expect": [
+      "Полоска 2 × 1 превращается в 4 × 1. Получаются два красных и два синих пикселя, всего 16 байт.",
+      "A 2 × 1 strip becomes 4 × 1. Two red and two blue pixels occupy 16 bytes."
+    ],
+    "guide": "media/image"
+  },
+  {
+    "module": "std/media/image_transform",
+    "symbols": [
+      "make",
+      "RgbaImage.resizeContain"
+    ],
+    "question": [
+      "Как вписать широкую миниатюру в квадрат и оставить поля прозрачными?",
+      "How do I fit a wide thumbnail into a square with transparent margins?"
+    ],
+    "answer": [
+      "Вызовите `resizeContain`, сохраните результат в PNG и декодируйте его для проверки альфа-канала. Для сборки декодера может понадобиться версия zlib из SDK. Бюджет растра считайте отдельно от размера PNG.",
+      "Call `resizeContain`, encode the result as PNG and decode it to check alpha. Building the decoder may require the SDK’s zlib version. Budget the decoded raster separately from the PNG size."
+    ],
+    "file": "main/image-letterbox-test.te",
+    "expect": [
+      "Квадрат 4 × 4 занимает 64 байта. Сверху и снизу альфа равна 0, внутри полоски — 255. Лимит 63 байта отклоняется.",
+      "The 4 × 4 square takes 64 bytes. Alpha is zero at the top and bottom and 255 inside the strip. A 63-byte budget fails."
+    ],
+    "guide": "media/image"
+  },
+  {
+    "module": "std/media/webp/timeline",
+    "symbols": [
+      "WebPAnimationTimeline",
+      "WebPLoopMode",
+      "webpPlayback",
+      "WebPPlayback.advance",
+      "WebPPlayback.advanceRated",
+      "WebPPlayback.cancel",
+      "WebPPlayback.sample"
+    ],
+    "question": [
+      "Как выбрать кадр WebP при обратной прокрутке через начало?",
+      "How do I select a WebP frame when reversing past the start?"
+    ],
+    "answer": [
+      "Запишите в `timestamps` времена окончания кадров в миллисекундах и включите `Loop`. Для движения назад с обычной скоростью используйте `advanceRated` со значением −1000. Этот пример проверяет часы без декодера.",
+      "Supply frame end times in milliseconds through `timestamps` and enable `Loop`. Use `advanceRated` with −1000 for normal-speed reverse playback. This timing example needs no decoder."
+    ],
+    "file": "webp-timeline-test.te",
+    "expect": [
+      "Ровно на 80 мс выбран кадр 1. После перемотки на 90 мс назад позиция равна 290 мс, кадр 2. После `cancel()` чтение отклоняется.",
+      "Exactly 80 ms selects frame 1. Moving back 90 ms wraps to 290 ms and frame 2. After `cancel()`, sampling fails."
+    ],
+    "guide": "media/image"
+  },
+  {
+    "module": "std/system/media_library",
+    "symbols": [
+      "MediaLibrary",
+      "MediaLibrary.page",
+      "AssetPage",
+      "MediaKinds",
+      "PageRequest"
+    ],
+    "question": [
+      "Как показать только фотографии альбома по 24 за страницу?",
+      "How do I page through an album 24 photos at a time?"
+    ],
+    "answer": [
+      "Откройте `MediaLibrary` в мобильном приложении с доступом к фото. Начните с пустого курсора. Передайте `id` альбома или пустую строку для всей медиатеки. Для продолжения сохраните альбом и фильтр и передайте курсор из ответа.",
+      "Open `MediaLibrary` in a mobile host with photo access. Start with an empty cursor. Use an album ID or an empty string for the full library. Keep the album and filter unchanged when passing the returned cursor."
+    ],
+    "file": "main/media-page.te",
+    "expect": [
+      "Возвращается до 24 записей о фото без видео. Пустой `cursor` означает конец. При `Stale` начните с первой страницы.",
+      "Returns up to 24 photo records excluding videos. An empty `cursor` marks the end. On `Stale`, restart from page one."
+    ],
+    "guide": "media/library",
+    "platforms": [
+      "ios",
+      "android"
+    ]
+  },
+  {
+    "module": "std/system/media_library",
+    "symbols": [
+      "MediaLibrary.connect",
+      "MediaLibrary.refresh",
+      "PermissionState",
+      "PageRequest",
+      "MediaLibrary.page",
+      "MediaLibrary.thumbnail",
+      "ImageFit"
+    ],
+    "question": [
+      "Как проверить выдачу фотографий при частичном доступе и срок жизни миниатюры?",
+      "How do I test limited photo access and a thumbnail’s lifetime?"
+    ],
+    "answer": [
+      "Подставьте в `connect` тестовый источник метаданных. После `refresh` запросите одну запись и создайте источник миниатюры 80 × 80. Тест работает без телефона, доступа к личным фотографиям и чтения пикселей. Для приложения используйте `MediaLibrary.open`.",
+      "Supply a test metadata bridge through `connect`. After `refresh` request one item and create an 80 × 80 thumbnail source. This test needs no phone, private photo access or pixel decoding. Use `MediaLibrary.open` in an application."
+    ],
+    "file": "main/media-library-test.te",
+    "expect": [
+      "Статус фото равен `Limited`, страница содержит `oak` и курсор `p2`. Источник миниатюры действителен до закрытия реактивной области.",
+      "Photo access is `Limited`. The page contains `oak` and cursor `p2`. The thumbnail source remains valid until the reactive scope closes."
+    ],
+    "guide": "media/library"
+  },
+  {
+    "module": "std/rtc/vp8_frame",
+    "symbols": [
+      "packetizeRtcVp8Frame",
+      "makeRtcVp8FrameAssembler",
+      "pushRtcVp8FramePacket"
+    ],
+    "question": [
+      "Как собрать кадр VP8, если номер RTP-пакета перешёл через ноль?",
+      "How do I reassemble a VP8 frame across an RTP sequence wrap?"
+    ],
+    "answer": [
+      "Разбейте один кадр с начальным номером 65 535. Закодируйте и декодируйте пакеты, затем передавайте их одному сборщику по порядку. Время кадра остаётся общим. `null` означает, что нужны следующие части.",
+      "Packetize one frame starting at sequence 65,535. Encode and decode each packet and feed them to the same assembler in order. Keep the frame timestamp fixed. A `null` result waits for further parts."
+    ],
+    "file": "rtp-video-test.te",
+    "expect": [
+      "Первый пакет ожидает продолжения. У второго номер 0, а отметка обоих равна 3000. Сборщик возвращает все 1400 исходных байт.",
+      "The first packet leaves the frame incomplete. The second has sequence zero and both timestamps equal 3,000. The assembler returns all 1,400 original bytes."
+    ],
+    "guide": "media/packets"
+  },
+  {
+    "module": "std/rtc/rtcp_feedback",
+    "symbols": [
+      "RtcTwccStatus",
+      "encodeRtcTwcc",
+      "parseRtcFeedback",
+      "RtcFeedback",
+      "rtcFeedbackLossPermille"
+    ],
+    "question": [
+      "Как посчитать процент пропавших пакетов по отчёту TWCC?",
+      "How do I compute packet loss from a TWCC report?"
+    ],
+    "answer": [
+      "Укажите получение для каждой позиции последовательности. Разберите RTCP через `parseRtcFeedback` и используйте вариант `Twcc`. Функция возвращает тысячные доли. Для процентов разделите её результат на 10.",
+      "Mark receipt for each sequence position. Parse RTCP with `parseRtcFeedback` and select the `Twcc` branch. The loss unit is per mille. Divide by 10 to get a percentage."
+    ],
+    "file": "rtcp-loss-test.te",
+    "expect": [
+      "Из пакетов 87–90 отсутствует 89. Получено 3 из 4, результат 250 промилле соответствует 25%.",
+      "Packet 89 is missing in the range 87–90. Three of four arrived, so 250 per mille means 25%."
+    ],
+    "guide": "media/packets"
+  },
+  {
+    "module": "std/media/video/clock",
+    "symbols": [
+      "videoClock",
+      "VideoClock.anchorAudio",
+      "VideoClock.generation",
+      "VideoClock.setPaused",
+      "VideoClock.position",
+      "VideoClock.schedule",
+      "VideoClock.seek",
+      "VideoFrameAction"
+    ],
+    "question": [
+      "Как синхронизировать кадры с уже услышанным звуком?",
+      "How do I sync a frame to audio that has already played?"
+    ],
+    "answer": [
+      "Переведите `positionMillis` в `i64` до умножения на 1000. Свяжите позицию звука с одновременной монотонной отметкой через `anchorAudio`. Сохраните текущее поколение. В примере замеры заданы вручную, аудиоустройство не нужно.",
+      "Convert `positionMillis` to `i64` before multiplying by 1,000. Use `anchorAudio` to pair the audible position with a simultaneous monotonic timestamp. Retain the current generation. The test supplies both readings without an audio device."
+    ],
+    "file": "playback-lesson-sync-test.te",
+    "expect": [
+      "Через 50 мс после отметки 1250 мс кадр 1300 мс получает `Present`. После перемотки на 45 секунд старый аудиозамер отклоняется.",
+      "Fifty milliseconds after the 1,250 ms anchor, the 1,300 ms frame gets `Present`. A seek to 45 seconds rejects the old audio anchor."
+    ],
+    "guide": "media/playback"
+  },
+  {
+    "module": "std/system/media_session",
+    "symbols": [
+      "MediaMetadata",
+      "MediaSessionBackend",
+      "mediaSessionController",
+      "MediaSessionController.play",
+      "MediaSessionController.seek",
+      "MediaSessionController.pause",
+      "MediaSessionController.snapshot",
+      "MediaSessionController.stop",
+      "MediaSessionController.close"
+    ],
+    "question": [
+      "Как сохранить позицию на паузе и сбросить только при остановке?",
+      "How can I preserve the playback position on pause and reset it on stop?"
+    ],
+    "answer": [
+      "Создайте контроллер с длительностью в миллисекундах. После `seek` сравните снимки состояния у `pause` и `stop`. Тестовый обработчик принимает публикации в памяти без файла и звука.",
+      "Create a controller with duration in milliseconds. After `seek`, compare snapshots for `pause` and `stop`. An in-memory publisher accepts the updates without a media file or audio device."
+    ],
+    "file": "playback-test.te",
+    "expect": [
+      "Пауза сохраняет позицию 45 000 мс при длительности 90 000 мс. После `stop()` позиция равна нулю.",
+      "Pause preserves 45,000 ms in a 90,000 ms track. `stop()` resets the position to zero."
+    ],
+    "guide": "media/playback"
+  },
+  {
+    "module": "std/system/media_session",
+    "symbols": [
+      "MediaSessionBackend",
+      "MediaSessionController.seek",
+      "MediaSessionController.interrupt",
+      "MediaSessionController.command",
+      "MediaSessionController.resume",
+      "MediaSessionController.snapshot",
+      "PlaybackState"
+    ],
+    "question": [
+      "Как обработать неудачную перемотку или прерывание телефонным звонком?",
+      "How do I handle a failed seek or an incoming call interruption?"
+    ],
+    "answer": [
+      "Проверяйте результат публикации перед обновлением прогресса. Во время звонка вызовите `interrupt` и отложите возобновление до `resume()`. Пример моделирует отказ при публикации любой положительной позиции.",
+      "Check the publication result before advancing the progress display. Call `interrupt` for the phone call and defer resumption until `resume()`. The example rejects any positive position in the publisher."
+    ],
+    "file": "main/playback-rollback-test.te",
+    "expect": [
+      "Отклонённый переход на 2000 мс сохраняет позицию 0 и ревизию. Команда `Toggle` в состоянии `Interrupted` отклоняется.",
+      "Rejected seeking to 2,000 ms leaves position zero and the revision unchanged. A `Toggle` command is rejected while `Interrupted`."
+    ],
+    "guide": "media/playback"
+  },
+  {
+    "module": "std/system/media_session/platform",
+    "symbols": [
+      "MediaRemoteBackend",
+      "MediaRemoteCommandEvent",
+      "mediaRemoteSurface",
+      "MediaRemoteSurface.events",
+      "MediaRemoteSurface.route",
+      "MediaRemoteSurface.lastError",
+      "MediaRemoteSurface.close"
+    ],
+    "question": [
+      "Как узнать, выполнилась ли команда с кнопки на гарнитуре?",
+      "How do I tell if a remote media command was accepted?"
+    ],
+    "answer": [
+      "Подключите разрешённые команды через `mediaRemoteSurface`, подпишитесь на `events()` и проверяйте `accepted`. `route` обрабатывает входное событие, а причину последнего отказа можно прочитать в `lastError()`. Здесь события MPRIS моделируются без системной шины.",
+      "Enable commands through `mediaRemoteSurface`, subscribe to `events()` and check `accepted`. `route` handles the incoming event. Inspect `lastError()` for the last rejection. This test simulates MPRIS without a system session bus."
+    ],
+    "file": "playback-lesson-remote-test.te",
+    "expect": [
+      "Приняты корректная перемотка и `Next`. Просроченная команда, неподключённая пауза и позиция за концом трека отклонены. Название трека приложение меняет самостоятельно.",
+      "A valid seek and `Next` are accepted. A stale command, disabled pause and seek past the end are rejected. The application still owns the track title change."
+    ],
+    "guide": "media/playback"
+  },
+  {
+    "module": "std/system/media_session",
+    "symbols": [
+      "AudioRoute",
+      "AudioRouteKind",
+      "audioRouteSnapshot",
+      "applyAudioRouteChange",
+      "PlaybackState"
+    ],
+    "question": [
+      "Как прервать звук при отключении наушников, не затронув уже поставленный на паузу трек?",
+      "How do I handle headphones unplugging while preserving a paused track?"
+    ],
+    "answer": [
+      "Передайте предыдущий и новый снимки маршрута вместе с состоянием воспроизведения. Если `interrupted` истинен, приостановите вывод и обработайте прерывание в приложении. Пример использует модель маршрута без физических устройств.",
+      "Pass previous and new route snapshots along with playback state. When `interrupted` is true, suspend output and handle the interruption in the app. The example models routes without physical devices."
+    ],
+    "file": "playback-lesson-route-test.te",
+    "expect": [
+      "Переход с наушников на динамик меняет выход в обоих случаях. Прерывание выставляется только при `Playing`.",
+      "Switching from headphones to a speaker changes the output in both cases. Only `Playing` triggers an interruption."
+    ],
+    "guide": "media/playback"
+  },
+  {
+    "module": "std/system/media_session/linux",
+    "symbols": [
+      "linuxMediaPublisher",
+      "linuxMediaRemoteBackend",
+      "linuxMediaPump",
+      "linuxMediaRemoteLastError",
+      "linuxMediaClose"
+    ],
+    "question": [
+      "Как подключить кнопки воспроизведения к панели Linux через MPRIS?",
+      "How do I wire playback controls into the Linux desktop over MPRIS?"
+    ],
+    "answer": [
+      "На Linux с пользовательской шиной D-Bus запустите программу с `--serve`. Используйте одинаковое имя для публикации и приёма команд. Цикл вызывает `linuxMediaPump`, проверяет ошибку и засыпает на 50 мс. Пример публикует состояние без вывода звука.",
+      "On Linux with a D-Bus session bus, run the program with `--serve`. Use the same name for publishing and receiving commands. The loop calls `linuxMediaPump`, checks errors and waits 50 ms. This example publishes state without playing audio."
+    ],
+    "file": "main/playback-lesson-linux.te",
+    "expect": [
+      "На время опроса появляется `TeyraLesson` с паузой на 45-й секунде. При получении команд программа выводит позицию. Без флага она печатает подсказку.",
+      "During polling, `TeyraLesson` appears paused at 45 seconds. Processing commands prints the position. Without the flag the program prints usage guidance."
+    ],
+    "guide": "media/playback",
+    "platforms": [
+      "linux"
+    ]
+  },
+  {
+    "module": "std/webrtc/sfu_endpoint",
+    "symbols": [
+      "RtcSfuEndpointBridge.make",
+      "RtcSfuEndpointBridge.admit",
+      "RtcSfuEndpointBridge.publish",
+      "RtcSfuEndpointBridge.subscribe",
+      "RtcSfuEndpointBridge.forward",
+      "RtcSfuEndpointBridge.stats",
+      "RtcSfuEndpointBridge.drain",
+      "RtcSfuEndpointBridge.close"
+    ],
+    "question": [
+      "Как передать RTP-пакет зрителю под его идентификатором потока?",
+      "How do I relay an RTP packet under a subscriber-specific stream ID?"
+    ],
+    "answer": [
+      "Зарегистрируйте издателя и зрителя в комнате. В `subscribe` сопоставьте исходный SSRC с выходным и номером дорожки. После `forward` обработайте очередь зрителя через `drain`. Входной пакет создаётся прямо в памяти.",
+      "Admit a publisher and subscriber. In `subscribe`, map the input SSRC to an output SSRC and track. After `forward`, drain the subscriber’s queue. The input packet is constructed in memory."
+    ],
+    "file": "rtc-room-test.te",
+    "expect": [
+      "Исходный SSRC 900 превращается в 91 на дорожке 3. Полезные байты сохраняются. Счётчик доставок меняется с 0 на 1 только после обработки очереди.",
+      "Input SSRC 900 becomes 91 on track 3. Payload bytes remain intact. Delivered count changes from 0 to 1 only after the queue is drained."
+    ],
+    "guide": "media/rooms"
+  },
+  {
+    "module": "std/webrtc/server/endpoint",
+    "symbols": [
+      "RtcEndpointLimits",
+      "RtcServerEndpoint.make",
+      "RtcServerEndpoint.admit",
+      "RtcServerEndpoint.enqueueData",
+      "RtcServerEndpoint.drainData",
+      "RtcServerEndpoint.stats",
+      "RtcServerEndpoint.close"
+    ],
+    "question": [
+      "Как продолжить обработку очереди после ошибки хранилища без повторной отправки первого элемента?",
+      "How do I resume a queue after a storage failure without repeating its first item?"
+    ],
+    "answer": [
+      "Сохраните токен и поколение подключения. Для каждого обработанного сообщения возвращайте `Ok(true)` из функции `drainData`. При сбое верните `Err` и после восстановления снова вызовите `drainData` на той же очереди.",
+      "Keep the admission token and generation. Return `Ok(true)` from the `drainData` callback for each processed message. On failure return `Err`, then call `drainData` on the same queue after recovery."
+    ],
+    "file": "main/rtc-queue-test.te",
+    "expect": [
+      "Первый элемент доставлен один раз. Второй остаётся в очереди до повтора. После повторного прохода остаток равен 0.",
+      "The first item is delivered once. The second stays queued for retry. After retry the queue is empty."
+    ],
+    "guide": "media/rooms"
+  },
+  {
+    "module": "std/webrtc/server/mcu",
+    "symbols": [
+      "RtcMcuLimits",
+      "RtcMcuMixer.make",
+      "RtcMcuMixer.join",
+      "RtcMcuMixer.setGain",
+      "RtcMcuMixer.push",
+      "RtcMcuMixer.mix",
+      "RtcWavRecording.make",
+      "RtcWavRecording.append",
+      "RtcWavRecording.finish",
+      "RtcMcuMixer.close"
+    ],
+    "question": [
+      "Как свести голос гостя вдвое тише ведущего и записать WAV?",
+      "How can I mix a guest at half gain and save a WAV?"
+    ],
+    "answer": [
+      "Для обоих участников передайте моно PCM16 одного интервала. Установите гостю коэффициент 128 из 256, вызовите `mix`, затем добавьте непустой блок в запись 48 кГц. Микрофон для теста не нужен.",
+      "Supply mono PCM16 for both participants in the same time window. Set the guest gain to 128 out of 256, mix, then append the nonempty block to a 48 kHz recording. No microphone is needed for this test."
+    ],
+    "file": "rtc-mix-test.te",
+    "expect": [
+      "К отсчётам 100 и 200 добавляются 10 и 20. Результат 110 и 220 занимает 4 байта. С заголовком WAV получается 48 байт.",
+      "The mix adds 10 and 20 to samples 100 and 200. The result 110 and 220 occupies four bytes, or 48 bytes including the WAV header."
+    ],
+    "guide": "media/rooms"
+  },
+  {
+    "module": "std/webrtc/signaling",
+    "symbols": [
+      "SignalEnvelope",
+      "SignalKind",
+      "SignalReceiverState.make",
+      "encodeSignal",
+      "decodeSignal",
+      "acceptSignal"
+    ],
+    "question": [
+      "Как отфильтровать повторный ICE-кандидат и учесть его номер?",
+      "How can I suppress a duplicate ICE candidate while advancing the sequence?"
+    ],
+    "answer": [
+      "Создайте состояние приёмника для сеанса. Передавайте в `decodeSignal` и `acceptSignal` время от общего начала сеанса в миллисекундах. Сохраняйте возвращённое состояние даже при `deliver = false`.",
+      "Create a receiver state for the session. Pass elapsed milliseconds from a shared session origin to `decodeSignal` and `acceptSignal`. Retain the returned state even when `deliver = false`."
+    ],
+    "file": "rtc-signaling-test.te",
+    "expect": [
+      "Первый кандидат передан, второй с теми же данными отброшен. Последний номер стал 2. На границе срока 100 мс исходное сообщение отклоняется.",
+      "The first candidate is delivered and its repeated payload is skipped. The last sequence reaches 2. At the 100 ms expiration boundary the original message is rejected."
+    ],
+    "guide": "media/signaling"
+  },
+  {
+    "module": "std/media/video/mp4",
+    "symbols": [
+      "inspectMp4VideoFile",
+      "inspectMp4Video"
+    ],
+    "question": [
+      "Как узнать размер и длительность ролика до запуска декодера?",
+      "How can I get a clip’s dimensions and duration before decoding?"
+    ],
+    "answer": [
+      "Используйте файл `examples/assets/one-second.mp4` размером 1694 байта. Для пути вызовите `inspectMp4VideoFile`, для уже загруженных байтов — `inspectMp4Video`. В обоих случаях задайте подходящий лимит чтения.",
+      "Use the 1,694-byte fixture `examples/assets/one-second.mp4`. Call `inspectMp4VideoFile` with a path or `inspectMp4Video` with bytes already in memory. Supply an appropriate read limit."
+    ],
+    "file": "video-metadata-test.te",
+    "expect": [
+      "В файле одна секунда видео размером 16 × 16. Лимит буфера 1024 байта отклоняет ролик. Без этого ограничения обе версии показывают 1000 мс.",
+      "The file contains one second of 16 × 16 video. A 1,024-byte buffer limit rejects it. With enough space both APIs report 1,000 ms."
+    ],
+    "guide": "media/video"
+  },
+  {
+    "module": "std/ui/video",
+    "symbols": [
+      "VideoView"
+    ],
+    "question": [
+      "Как встроить видео в JSX и сохранить плеер между обновлениями?",
+      "How do I embed video in JSX without reopening the player on updates?"
+    ],
+    "answer": [
+      "Проверьте `videoViewAvailable` на устройстве. Откройте файл через `openVideoFile` один раз и держите плеер в модели экрана. В `preview` передайте его копию через `clone` со стабильным ключом `identity()`. Кнопки воспроизведения добавьте в интерфейс отдельно.",
+      "Check `videoViewAvailable` on the device. Open the file once with `openVideoFile` and keep the player in the screen model. Pass a cloned handle in `preview` with a stable `identity()` key. Supply playback controls separately."
+    ],
+    "file": "main/video-view.te",
+    "expect": [
+      "Компонент возвращает узел видео высотой 180 с подписью `Clip`. Снятие смонтированного узла закрывает плеер. Если первый показ не состоялся, закройте его вручную.",
+      "The component returns a video node with height 180 and label `Clip`. Removing the mounted node closes the player. Close it manually if it never mounts."
+    ],
+    "guide": "media/video"
+  },
+  {
+    "module": "std/media/video/ranges",
+    "symbols": [
+      "verifiedVideoSource",
+      "VideoSource.inspect",
+      "VideoSource.cachedBytes",
+      "VideoSource.read",
+      "VideoSource.close"
+    ],
+    "question": [
+      "Как читать MP4 частями и проверять целостность кэша?",
+      "How do I read an MP4 in chunks and check cache integrity?"
+    ],
+    "answer": [
+      "Подготовьте `examples/assets/one-second.mp4`. Используйте размер и контрольные суммы из манифеста этой версии файла. В примере транспорт заменён срезом буфера, а часть размером 16 КиБ вмещает ролик целиком. Закройте источник через `defer`.",
+      "Use `examples/assets/one-second.mp4`. Supply the size and checksums from this file version’s manifest. A buffer slice stands in for transport and a single 16 KiB part holds the entire clip. Close the source with `defer`."
+    ],
+    "file": "main/video-range-test.te",
+    "expect": [
+      "После анализа длительность равна 1000 мс, ширина 16 и в кэше 1694 байта. Чтение ещё одного байта с позиции 1694 возвращает ошибку.",
+      "Inspection gives 1,000 ms duration, width 16 and 1,694 cached bytes. Reading one byte at offset 1,694 returns an error."
+    ],
+    "guide": "media/video"
+  },
+  {
+    "module": "std/media/video/clock",
+    "symbols": [
+      "mediaTimeMicros",
+      "videoClock",
+      "VideoClock.setPaused",
+      "VideoClock.generation",
+      "VideoClock.schedule",
+      "VideoClock.seek",
+      "VideoFrameAction"
+    ],
+    "question": [
+      "Как отличить слишком ранний кадр от устаревшего после перемотки?",
+      "How do I distinguish an early frame from a stale one after seeking?"
+    ],
+    "answer": [
+      "Сохраните поколение часов при постановке кадра в очередь. Переведите PTS в микросекунды через `mediaTimeMicros` и спросите `schedule`, что делать. После `seek` передавайте сохранённое поколение старого кадра без изменений.",
+      "Capture the clock generation when queueing a frame. Convert its PTS with `mediaTimeMicros` and ask `schedule` what to do. After a seek, keep passing the old frame’s original generation."
+    ],
+    "file": "video-clock-test.te",
+    "expect": [
+      "Сначала действие `Wait` сообщает об ожидании 20 000 мкс. После перемотки тот же кадр получает `DropStale`.",
+      "The first decision is `Wait` for 20,000 μs. After seeking the same frame gets `DropStale`."
+    ],
+    "guide": "media/video"
+  },
+  {
+    "module": "std/media/video/playback",
+    "symbols": [
+      "videoSequencePlayer",
+      "VideoSequencePlayer.advance",
+      "VideoSequencePlayer.seek",
+      "VideoSequencePlayer.statistics"
+    ],
+    "question": [
+      "Как повторно показать последовательность, которая уже закончилась?",
+      "How do I replay a sequence after it has finished?"
+    ],
+    "answer": [
+      "Соберите `videoSequencePlayer` из часов, готовых кадров и бюджета. Используйте `seek` самого плеера для возврата курсора в начало. В тесте достаточно одного красного пикселя и синтетической отметки системного времени.",
+      "Construct `videoSequencePlayer` from a clock, decoded frames and a budget. Call the player’s own `seek` to reset its cursor. A single red pixel and a synthetic host timestamp suffice for the test."
+    ],
+    "file": "main/video-seek-test.te",
+    "expect": [
+      "После первого `advance` последовательность завершена. Возврат к нулю и повторный `advance` дают `Present`. Счётчик показов равен 2.",
+      "The sequence finishes on its first `advance`. Seeking to zero and advancing again gives `Present`. The presentation count reaches 2."
+    ],
+    "guide": "media/video"
+  },
+  {
+    "module": "std/webrtc/pcm",
+    "symbols": [
+      "RtcPcmFramer.make",
+      "RtcPcmFramer.push",
+      "RtcPcmFramer.take",
+      "RtcPcmWindow.epoch",
+      "RtcPcmFramer.setMuted",
+      "RtcPcmFramer.acceptsEpoch",
+      "RtcPcmFramer.close"
+    ],
+    "question": [
+      "Как не отправить звук из очереди после выключения микрофона?",
+      "How do I prevent sending a buffered frame after muting?"
+    ],
+    "answer": [
+      "Сохраните `epoch()` рядом с полученным окном PCM и перед передачей проверьте `acceptsEpoch`. В примере 3840 байт стерео PCM16 дают 960 кадров, или 20 мс при 48 кГц. Используются синтетические байты без микрофона.",
+      "Keep `epoch()` with each PCM window and check `acceptsEpoch` immediately before sending. Here 3,840 bytes of stereo PCM16 contain 960 frames, or 20 ms at 48 kHz. Synthetic bytes replace the microphone."
+    ],
+    "file": "pcm-mute-test.te",
+    "expect": [
+      "До `setMuted(true)` метка принимается. После выключения та же метка устарела и пакет следует отбросить.",
+      "Before `setMuted(true)` the stamp is accepted. After muting, the same stamp is stale and the packet should be discarded."
+    ],
+    "guide": "media/voice"
+  },
+  {
+    "module": "std/webrtc/transcode",
+    "symbols": [
+      "RtcTranscodeFormat",
+      "RtcTranscodeCodec",
+      "RtcTranscoder.make",
+      "RtcTranscoder.transcode"
+    ],
+    "question": [
+      "Как преобразовать моно PCM16 в G.711 A-law?",
+      "How do I convert mono PCM16 into G.711 A-law?"
+    ],
+    "answer": [
+      "Задайте одинаковые 8 кГц и один канал на входе и выходе. Для исходных данных выберите `Pcm16S16Le`, для результата `G711A`. Передавайте целые 16-битные отсчёты в порядке от младшего байта к старшему.",
+      "Use 8 kHz mono at both ends. Choose `Pcm16S16Le` as input and `G711A` as output. Pass complete 16-bit samples in little-endian order."
+    ],
+    "file": "main/g711-test.te",
+    "expect": [
+      "Из `[16, 0, 128, 0]` получаются байты `[0xd4, 0xdd]`. Одиночный байт отклоняется как неполный отсчёт.",
+      "Input `[16, 0, 128, 0]` produces `[0xd4, 0xdd]`. A lone byte is rejected as an incomplete sample."
+    ],
+    "guide": "media/voice"
+  },
+  {
+    "module": "std/game/asset",
+    "symbols": [
+      "defaultAssetLimits",
+      "AssetCache.make",
+      "AssetId.make",
+      "decodeAsset",
+      "AssetCache.insert",
+      "AssetCache.acquire",
+      "AssetCache.refCount",
+      "AssetRef.release",
+      "AssetCache.evictUnused",
+      "AssetRef.record",
+      "AssetRecord.encoded",
+      "AssetCache.usedBytes"
+    ],
+    "question": [
+      "Как разделить ресурс между сценой и редактором и освободить его вовремя?",
+      "How do I share an asset between a scene and an editor and release it safely?"
+    ],
+    "answer": [
+      "Создайте один кэш, декодируйте данные и сохраните ссылку, которую вернул `insert`. Получите вторую через `acquire` с тем же относительным путём. Каждый пользователь вызывает свой `release`.",
+      "Create one cache, decode the data and retain the handle returned by `insert`. Use `acquire` with the same relative path for a second handle. Each consumer releases its own handle."
+    ],
+    "file": "game-assets-test.te",
+    "expect": [
+      "С двумя ссылками счётчик равен 2. Закрытие сцены сохраняет данные редактора. После освобождения обеих ссылок `evictUnused` удаляет одну запись, занято 0 байт.",
+      "The reference count starts at 2. Closing the scene keeps the editor’s data available. After both releases `evictUnused` removes one entry and leaves zero bytes in use."
+    ],
+    "guide": "game/assets"
+  },
+  {
+    "module": "std/game/audio",
+    "symbols": [
+      "defaultAudioConfig",
+      "AudioDevice.open",
+      "AudioDevice.frameBytes",
+      "AudioDevice.queue",
+      "AudioDevice.pendingBytes",
+      "AudioDevice.pump",
+      "AudioDevice.resume",
+      "AudioDevice.paused",
+      "AudioDevice.close"
+    ],
+    "question": [
+      "Как отправить стереозвук, не оборвав кадр посередине?",
+      "How do I queue stereo audio without splitting a frame?"
+    ],
+    "answer": [
+      "Нужна аудиоподсистема SDL 3. Подойдёт виртуальный аудиодрайвер. Узнайте `frameBytes`, передавайте в `queue` целые кадры, затем вызовите `pump` и снимите паузу через `resume`.",
+      "An SDL 3 audio subsystem is required. A dummy audio driver works. Read `frameBytes`, queue complete frames, call `pump` and resume the device."
+    ],
+    "file": "providers/game-audio-test.te",
+    "expect": [
+      "Три байта отклоняются, а четыре байта тишины принимаются. После `pump` очередь Teyra пуста. Устройство может ещё воспроизводить переданные данные.",
+      "Three bytes are rejected and four bytes of silence are accepted. The Teyra queue is empty after `pump`. The device may still be playing queued data."
+    ],
+    "guide": "game/assets"
+  },
+  {
+    "module": "std/game/raylib",
+    "symbols": [
+      "RaylibCamera3D.perspective",
+      "RaylibWindow.beginFrame",
+      "RaylibWindow.beginTarget",
+      "RaylibWindow.beginCamera3D",
+      "RaylibWindow.drawGrid",
+      "RaylibWindow.drawCube",
+      "RaylibWindow.endCamera",
+      "RaylibWindow.endTarget",
+      "RaylibWindow.drawTarget",
+      "RaylibWindow.endFrame"
+    ],
+    "question": [
+      "Как встроить трёхмерный предпросмотр в окно редактора?",
+      "How do I embed a 3D preview in an editor window?"
+    ],
+    "answer": [
+      "Передайте `drawPreview` открытое окно raylib и созданную в нём текстуру для рендера. Нужен графический контекст. Начните кадр, проход в текстуру и работу с камерой. Закройте их в обратном порядке, оставив `defer` на случай ошибки.",
+      "Pass `drawPreview` an open raylib window and a render target created in that window. A graphics context is required. Begin a frame, a target pass and a camera. End them in reverse order, using `defer` for early errors."
+    ],
+    "file": "game-pass.te",
+    "expect": [
+      "Оранжевый куб стоит на сетке. Готовая текстура выводится с отступом 8 по обеим осям. После ошибки обработчик закрывает активные режимы окна.",
+      "An orange cube rests on the grid. The completed texture is drawn at an offset of 8 on each axis. On failure the cleanup closes active drawing modes."
+    ],
+    "guide": "game/drawing"
+  },
+  {
+    "module": "std/game",
+    "symbols": [
+      "FrameTimer.make",
+      "FrameTimer.tick",
+      "FrameTimer.delayNanos",
+      "FrameTimer.frameIndex"
+    ],
+    "question": [
+      "Как рассчитать остаток времени кадра при частоте 50 Гц?",
+      "How do I measure remaining frame time at 50 Hz?"
+    ],
+    "answer": [
+      "Задайте частоту в `FrameTimer.make`. Передавайте монотонные отметки в наносекундах. `delayNanos` только вычисляет остаток, за ожидание отвечает игровой цикл. В тесте время задаётся вручную.",
+      "Set the rate with `FrameTimer.make`. Supply monotonic nanosecond timestamps. `delayNanos` reports the remaining budget and the loop manages waiting. The test supplies timestamps directly."
+    ],
+    "file": "main/game-time-test.te",
+    "expect": [
+      "После 8 мс работы из бюджета 20 мс остаётся 12 мс. Интервал 25 мс не включает `behind`, а 45 мс включает. После третьего кадра следующий индекс равен 3.",
+      "After 8 ms of work a 20 ms budget leaves 12 ms. A 25 ms interval keeps `behind` false and a 45 ms interval sets it. After three frames the next index is 3."
+    ],
+    "guide": "game/frames"
+  },
+  {
+    "module": "std/game",
+    "symbols": [
+      "Sdl3.init",
+      "Renderer.open",
+      "Camera2D.make",
+      "Renderer.beginFrame",
+      "Renderer.setCamera",
+      "Renderer.drawRect",
+      "Renderer.worldToScreen",
+      "Camera2D.screenToWorld",
+      "Renderer.endFrame",
+      "Renderer.close"
+    ],
+    "question": [
+      "Как сопоставить координаты клика с объектом при увеличении камеры?",
+      "How do I map a click back to a world object after zooming?"
+    ],
+    "answer": [
+      "Откройте скрытое окно SDL 3. Для теста подходит виртуальный видеодрайвер с программным рендером. Примените к прямоугольнику камеру со смещением и масштабом. Для обратного перевода возьмите камеру того же кадра.",
+      "Open a hidden SDL 3 window. A dummy video driver with software rendering is sufficient for the test. Draw a rectangle with camera offset and zoom. Use that frame’s camera for the inverse conversion."
+    ],
+    "file": "providers/game-frame-test.te",
+    "expect": [
+      "При смещении `(10, 5)` и масштабе 2 мировая точка `(40, 25)` видна в `(60, 40)`. Обратное преобразование возвращает X, равный 40.",
+      "With offset `(10, 5)` and zoom 2 the world point `(40, 25)` appears at `(60, 40)`. Mapping back restores X to 40."
+    ],
+    "guide": "game/frames"
+  },
+  {
+    "module": "std/game/ecs",
+    "symbols": [
+      "World.make",
+      "ComponentId.make",
+      "World.register",
+      "World.create",
+      "ComponentStore.add",
+      "World.query",
+      "ComponentStore.get",
+      "CommandBuffer.make",
+      "CommandBuffer.destroy",
+      "CommandBuffer.apply",
+      "World.isAlive",
+      "Entity.index"
+    ],
+    "question": [
+      "Как удалить погибшие сущности после обхода мира?",
+      "How do I remove defeated entities after traversing the world?"
+    ],
+    "answer": [
+      "Выберите сущности с компонентом здоровья. В цикле добавляйте команды `destroy` для нулевого здоровья. После обхода примените буфер к миру. Храните полный ID с поколением, поскольку индекс используется повторно.",
+      "Query entities with a health component. Enqueue `destroy` when health reaches zero. Apply the buffer after traversal. Retain the complete entity ID including generation because indices can be reused."
+    ],
+    "file": "world-commands-test.te",
+    "expect": [
+      "Перед `apply` игрок жив. Затем запись здоровья исчезает, а новый игрок занимает тот же индекс. Старый ID остаётся недействительным.",
+      "The player stays alive until `apply`. The health record then disappears, and a new player reuses the index. The old ID remains invalid."
+    ],
+    "guide": "game/world"
+  },
+  {
+    "module": "std/game/math",
+    "symbols": [
+      "Vec2.make",
+      "Ray2.make",
+      "Rect2.make",
+      "Ray2.intersectsRect2",
+      "Rect2.contains"
+    ],
+    "question": [
+      "Почему параметр попадания луча отличается от расстояния?",
+      "Why is a ray hit parameter different from distance?"
+    ],
+    "answer": [
+      "После проверки `hit` используйте равенство `point = origin + direction * t`. Если нужна длина пути, нормализуйте направление заранее или измерьте расстояние до `point`.",
+      "After checking `hit`, use `point = origin + direction * t`. For distance, normalize the direction first or measure directly to `point`."
+    ],
+    "file": "game-ray-test.te",
+    "expect": [
+      "При старте в `(2, 3)` с направлением `(2, 0)` попадание на границе X = 10 даёт `t = 4`. Пройденное расстояние равно 8.",
+      "Starting at `(2, 3)` with direction `(2, 0)` hits X = 10 at `t = 4`. The distance covered is 8."
+    ],
+    "guide": "game/world"
+  }
+]
