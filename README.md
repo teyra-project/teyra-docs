@@ -62,7 +62,7 @@ Exit status 0 means a match or help, 1 means no match (`results: []` in JSON), a
 
 ## Verify the book
 
-Use a desktop Teyra compiler with its matching standard library and native toolchain. These shell examples assume sibling directories for a built `main` checkout and an unpacked `v0.106.0-preview.7` release. Adjust the paths for your machine.
+Use a desktop Teyra compiler with its matching standard library and native toolchain. These shell examples assume sibling directories for a built `main` checkout and an unpacked `v0.106.0-preview.8` release. Adjust the paths for your machine.
 
 ~~~sh
 MAIN=../teyra/bin/teyra
@@ -106,7 +106,7 @@ On macOS, invoke Node directly for this test. A package script may launch a syst
 Only run this when updating the saved data. The compiler repository must contain the local `main` branch and the Preview tag. Verify the archive against the installer manifest before unpacking it. The development and release compilers can print the same `--version` string. Use a compiler built from the same `main` revision for the main checks. The Preview pass requires the executable from the unpacked release, including its matching standard library.
 
 ~~~sh
-TEYRA="$MAIN" pnpm run refresh:api ../teyra ../teyra-preview/bin v0.106.0-preview.7
+TEYRA="$MAIN" pnpm run refresh:api ../teyra ../teyra-preview/bin v0.106.0-preview.8
 TEYRA="$MAIN" pnpm run check:calls --write
 TEYRA="$MAIN" pnpm run refresh:examples ../teyra
 TEYRA="$MAIN" pnpm run check:typed --all --write

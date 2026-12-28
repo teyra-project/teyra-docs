@@ -27,6 +27,6 @@ Save this as `hello.te`. Running `teyra run hello.te` prints `Hello, Teyra!`. In
 
 ## Chapters
 
-Examples marked `main` require a build from source. Start with the shared examples if you installed Preview. For a particular function, open the [SDK](/en/sdk/) to see signatures, parameters, target availability and calls.
+To follow the examples, [install Preview 8 or update with `teyra self-update`](/en/book/getting-started/). For a particular function, open the [SDK](/en/sdk/) to see signatures, parameters, target availability and calls.
 
 <GuideDirectory kind="book" />

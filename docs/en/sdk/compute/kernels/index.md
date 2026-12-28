@@ -18,6 +18,14 @@ The group tracks each resource’s slot and generation. If you close a buffer an
 
 ## Verify it
 
-In the Teyra source tree on macOS run `sh native/gpu/build_metal.sh build/gpu-native --library-only`. Set `TEYRA_METAL_LIBRARY` to the absolute path of the resulting `libteyra_metal.dylib`. From the documentation directory run `pnpm run check:examples --metal gpu-metal.te`. This mode compiles the shader, runs it, compares all four bytes and checks for leaked memory.
+On macOS, Preview 8 ships the Metal library next to the compiler. To run your program from a different directory, set the library path in your shell.
+
+~~~sh
+export TEYRA_METAL_LIBRARY="$(dirname "$(realpath "$(command -v teyra)")")/libteyra_metal.dylib"
+~~~
+
+For a source build, run `sh native/gpu/build_metal.sh build/gpu-native --library-only` from the Teyra repository root and set `TEYRA_METAL_LIBRARY` to the absolute path of the resulting library.
+
+From the documentation source directory, `pnpm run check:examples --metal gpu-metal.te` finds the bundled Preview library automatically. It compiles and runs the shader, compares all four bytes and checks for leaked memory.
 
 Inside a loop, reuse the device, pipeline and allocated buffers. Split data into independent blocks and wait only when the CPU needs the result.

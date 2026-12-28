@@ -139,8 +139,8 @@
       "How do I run a Metal compute kernel and read back the modified buffer?"
     ],
     "answer": [
-      "Для запуска нужен Mac с Metal и `TEYRA_METAL_LIBRARY`, указывающая на собранную библиотеку. Вызовите `makeKernel` и передайте полученный пакет в `addThree`. Используйте слот `0` во всех привязках, запустите одну группу и дождитесь `fence` перед чтением.",
-      "Run on a Mac with Metal and set `TEYRA_METAL_LIBRARY` to the built library. Call `makeKernel` and pass the bundle to `addThree`. Use slot `0` across bindings, dispatch one group and wait on the fence before reading."
+      "На Mac с Metal укажите в `TEYRA_METAL_LIBRARY` абсолютный путь к `libteyra_metal.dylib`. В Preview 8 она лежит рядом с `teyra`. Вызовите `makeKernel` и передайте полученный пакет в `addThree`. Используйте слот `0` во всех привязках, запустите одну группу и дождитесь `fence` перед чтением.",
+      "On a Mac with Metal, set `TEYRA_METAL_LIBRARY` to the absolute path of `libteyra_metal.dylib`. Preview 8 includes it next to the `teyra` executable. Call `makeKernel` and pass the bundle to `addThree`. Use slot `0` across bindings, dispatch one group and wait on the fence before reading."
     ],
     "file": "gpu-metal.te",
     "expect": [

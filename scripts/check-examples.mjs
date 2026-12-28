@@ -17,15 +17,23 @@ function resolveCompiler(command) {
 }
 const compiler = resolveCompiler(input);
 
-// The native image service lives beside the installed compiler. Test binaries
-// run in a temporary tree, so resolve the matching service for image tests.
-function imageService() {
-  if (process.env.TEYRA_UI_LIBRARY) return {};
-  const name = { darwin: 'libteyra_ui_native.dylib', linux: 'libteyra_ui_native.so', win32: 'teyra_ui_native.dll' }[process.platform];
-  if (!name) return {};
-  const library = resolve(compiler, '..', name);
+// The release bundles services beside the executable. Compiled examples
+// live in a separate temporary directory. Respect explicit provider paths.
+function bundledService(file) {
+  if (file === 'gpu-metal.te' && process.platform === 'darwin') {
+    return servicePath('TEYRA_METAL_LIBRARY', 'libteyra_metal.dylib');
+  }
+  if (file.endsWith('/image-timeline-test.te')) {
+    const name = { darwin: 'libteyra_ui_native.dylib', linux: 'libteyra_ui_native.so', win32: 'teyra_ui_native.dll' }[process.platform];
+    return servicePath('TEYRA_UI_LIBRARY', name);
+  }
+  return {};
+}
 
-  return existsSync(library) ? { TEYRA_UI_LIBRARY: library } : {};
+function servicePath(variable, name) {
+  if (!name || process.env[variable]) return {};
+  const library = resolve(compiler, '..', name);
+  return existsSync(library) ? { [variable]: library } : {};
 }
 
 const preview = process.argv.includes('--preview');
@@ -120,7 +128,7 @@ try {
     }
     const result = spawnSync(compiler, args, {
       cwd: work, encoding: 'utf8', timeout: 300000,
-      env: { ...process.env, TEYRA_EXAMPLE_COMPILER: compiler, TMPDIR: work, TMP: work, TEMP: work, ...(name.endsWith('/image-timeline-test.te') ? imageService() : {}),
+      env: { ...process.env, TEYRA_EXAMPLE_COMPILER: compiler, TMPDIR: work, TMP: work, TEMP: work, ...bundledService(name),
         ...(name.startsWith('providers/game-') ? headlessVideo : {}), TEYRA_BUILD_WORKER: 'off', NO_COLOR: '1' },
     });
     if (result.status !== 0) {

@@ -2,7 +2,7 @@
 
 Build a program that prints one line. First run it with `teyra run`, then produce an executable you can launch directly.
 
-The examples use **Teyra Release Preview 7** (`v0.106.0-preview.7`). The [SDK](/en/sdk/) lists the imports, signatures and supported platforms for each library.
+The examples use **Teyra Release Preview 8** (`v0.106.0-preview.8`). The [SDK](/en/sdk/) lists the imports, signatures and supported platforms for each library.
 
 ## 1. Check your tools
 
@@ -25,7 +25,7 @@ teyra --version
 clang --version
 ~~~
 
-The first command checks that your shell can find `teyra`. Previews 6 and 7 both print `teyra 0.106.0 (release preview)`.
+The first command checks that your shell can find `teyra`. Previews 7 and 8 both print `teyra 0.106.0 (release preview)`.
 
 The second command checks for Clang. Building a native program also requires your platform's system libraries and linker. If you installed Clang in a different location, set the `TEYRA_CLANG` environment variable to its path.
 
@@ -33,9 +33,15 @@ The second command checks for Clang. Building a native program also requires you
 
 If you used the installer on this page, run `teyra self-update --check`. This compares your installation to the Preview channel and leaves your files in place.
 
-- `v0.106.0-preview.7 is up to date` means you already have Preview 7.
+- `v0.106.0-preview.8 is up to date` means you already have Preview 8.
 - If you see `is available`, run `teyra self-update`, then repeat `teyra self-update --check`. Restart the language server in your editor to pick up the new version.
 - If you see `installed outside the release channel`, check which executable your shell starts. Run `type -a teyra` in Bash or Zsh, or `Get-Command teyra -All` in PowerShell. Rebuild source installations from the checkout. If you also installed a release, check the order of directories in `PATH`.
+
+### Updating a Preview 7 project
+
+Preview 8 changes 39 import paths. For example, the HTTP service documentation module now lives in `std/app/docs`, and the TCP server lives in `std/net/tcp/server`. Updating the SDK leaves your project files in place.
+
+Find the module in the [SDK library list](/en/sdk/) and copy the path from the import block. Update imports and re-exports in your project, then run `teyra check` in the directory containing `project.json`. To check a standalone file, include its name, for example `teyra check main.te`.
 
 When upgrading from Preview 6, see [`take` on a nullable field](/en/book/memory/), [mobile device selection](/en/sdk/ui/app/) and [test coverage](/en/book/testing/).
 

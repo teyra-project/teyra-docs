@@ -415,8 +415,8 @@
       "How do I render the second PDF page within a 16-byte output budget?"
     ],
     "answer": [
-      "Подготовьте тестовый файл `examples/assets/two-page-rgb.pdf` и проверьте `pdfProviderStatus`. Нужен доступный провайдер, например CoreGraphics на macOS или PDFium в `main` на Linux и Windows. Передайте индекс 1 и размер 2 × 2 в `renderPdfPage`.",
-      "Use the fixture `examples/assets/two-page-rgb.pdf` and check `pdfProviderStatus`. A provider such as CoreGraphics on macOS or PDFium with `main` on Linux and Windows is required. Pass index 1 and size 2 × 2 to `renderPdfPage`."
+      "Подготовьте тестовый файл `examples/assets/two-page-rgb.pdf` и проверьте `pdfProviderStatus`. Нужен доступный провайдер, например CoreGraphics на macOS или PDFium на Linux и Windows. Передайте индекс 1 и размер 2 × 2 в `renderPdfPage`.",
+      "Use the fixture `examples/assets/two-page-rgb.pdf` and check `pdfProviderStatus`. A provider such as CoreGraphics on macOS or PDFium on Linux and Windows is required. Pass index 1 and size 2 × 2 to `renderPdfPage`."
     ],
     "file": "providers/pdf-page-test.te",
     "expect": [

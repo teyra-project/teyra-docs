@@ -14,11 +14,11 @@ import { data } from '../../.vitepress/guide-index.data.mjs'
 
 ## Reading the examples
 
-These pages describe `main` <code>{{ data.revision || 'local' }}</code> and compare declarations against <code>{{ data.release }}</code>. The output of `teyra --version` can be identical for Preview and a build from source. The search above lets you filter declarations by release and platform.
+These pages describe `main` <code>{{ data.revision || 'local' }}</code> and compare declarations against <code>{{ data.release }}</code>. Use `teyra --version` for the base compiler version and `teyra self-update --check` for the exact Preview release. The search above lets you filter declarations by release and platform.
 
-Modules are grouped by library. For example, [`std/app`](/en/sdk/std/app/) includes [HTTP service documentation](/en/sdk/std/app/docs/) and [request tracing](/en/sdk/std/app/otel/). Import paths marked `main` require a build from source.
+Modules are grouped by library. For example, [`std/app`](/en/sdk/std/app/) includes [HTTP service documentation](/en/sdk/std/app/docs/) and [request tracing](/en/sdk/std/app/otel/). Both paths work in Preview 8. Run `teyra check` to verify imports in an existing project.
 
-If you used the [Preview installer](/en/book/getting-started/), run `teyra self-update --check` to check the release. [Preview compatibility](/en/sdk/compatibility/) shows how many examples passed type checking in each version and links to any signatures that differ in the checks. A call marked `main · Preview` passed type checking with both editions on the indicated target.
+If you used the [Preview installer](/en/book/getting-started/), run `teyra self-update` to update the SDK. [Preview compatibility](/en/sdk/compatibility/) shows how many examples passed type checking in each version and links to any signatures that differ in the checks. A call marked `main · Preview` passed type checking with both editions on the indicated target.
 
 - **Signature** shows which inputs the function owns, what it borrows and what it returns. The [references chapter](/en/book/references/) explains `&` and `&mut`.
 - **Call** shows how to write an expression. Supply variables such as `request` and `session` from your program. Expand the full example for types and imports.

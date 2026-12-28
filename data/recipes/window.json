@@ -133,8 +133,8 @@
       "How can I test lifecycle handlers without opening a window?"
     ],
     "answer": [
-      "В тесте передайте события в `app.lifecycle` и сохраните порядок действий. Это проверка чистой логики подписки. Для собственного хоста в `main` используйте `dispatchLifecycle`, чтобы обновлялись также системные настройки.",
-      "In a test, send events to `app.lifecycle` and record their order. This isolates subscription logic. In a custom host on `main`, use `dispatchLifecycle` to synchronize system preferences as well."
+      "В тесте передайте события в `app.lifecycle` и сохраните порядок действий. Это проверка чистой логики подписки. Для собственного хоста используйте `dispatchLifecycle`, чтобы обновлялись также системные настройки.",
+      "In a test, send events to `app.lifecycle` and record their order. This isolates subscription logic. In a custom host, use `dispatchLifecycle` to synchronize system preferences as well."
     ],
     "expect": [
       "После `Started` журнал содержит `open load `, событие `WindowMounted` ничего не добавляет. Завершение дописывает `close`.",

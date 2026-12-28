@@ -377,8 +377,8 @@
       "How do I remove a list node from an owning field and clear that link?"
     ],
     "answer": [
-      "В `main` передайте изменяемое поле `Owned<Entry> | null` в `take`. В первой ветке получите сам `Entry`. Вторым `match` заимствуйте поле и проверьте его после извлечения.",
-      "On `main` pass a mutable `Owned<Entry> | null` field to `take`. Match the extracted `Entry` directly, then borrow the field in a second `match` to verify the removal."
+      "Передайте изменяемое поле `Owned<Entry> | null` в `take`. В первой ветке получите сам `Entry`. Вторым `match` заимствуйте поле и проверьте его после извлечения.",
+      "Pass a mutable `Owned<Entry> | null` field to `take`. Match the extracted `Entry` directly, then borrow the field in a second `match` to verify the removal."
     ],
     "expect": [
       "Вывод содержит `42` и `cleared`. В Preview 6 повторный заимствующий `match` после такого `take` вызывает сбой. Для этой версии используйте пример с `replace`.",
@@ -401,8 +401,8 @@
       "Replace the field with `null` using `replace<Owned<Entry> | null>`. Handle the old value as `Owned<Entry>` and check the cleared field with a borrowing `match`."
     ],
     "expect": [
-      "И в Preview 6, и в `main` программа печатает `42` и `cleared`. Если поле уже было пустым, прежнее значение равно `null`.",
-      "Both Preview 6 and `main` print `42` and `cleared`. An already empty field returns `null` as its previous value."
+      "Программа печатает `42` и `cleared`. Если поле уже было пустым, прежнее значение равно `null`.",
+      "The program prints `42` and `cleared`. An already empty field returns `null` as its previous value."
     ],
     "file": "replace-owned-field.te"
   },

@@ -297,8 +297,8 @@
       "How do I give two frames different durations and keep the last one until the loop ends?"
     ],
     "answer": [
-      "В настольной сборке `main` передайте моменты начала кадров и отдельную границу конца в миллисекундах. В `advance` передавайте время с прошлого вызова. Закройте проигрыватель через `defer`.",
-      "On desktop with `main`, provide each frame’s start time and a separate end boundary in milliseconds. Pass the time since the previous call to `advance`. Use `defer` to close the player."
+      "В настольной сборке передайте моменты начала кадров и отдельную границу конца в миллисекундах. В `advance` передавайте время с прошлого вызова. Закройте проигрыватель через `defer`.",
+      "On desktop, provide each frame’s start time and a separate end boundary in milliseconds. Pass the time since the previous call to `advance`. Use `defer` to close the player."
     ],
     "file": "main/image-timeline-test.te",
     "expect": [
@@ -444,8 +444,8 @@
       "How do I adjust gain by tenths and verify the text on screen?"
     ],
     "answer": [
-      "Используйте `NumberInput` с шагом `0.1` и общим редактором. После изменения проверяйте строку редактора и число из `parsedValue()`. В `main` десятичные шаги поддерживают до девяти знаков после запятой.",
-      "Use a `NumberInput` with a step of `0.1` and a shared editor. After a step, check both the editor text and `parsedValue()`. On `main`, decimal steps support up to nine fractional digits."
+      "Используйте `NumberInput` с шагом `0.1` и общим редактором. После изменения проверяйте строку редактора и число из `parsedValue()`. Десятичные шаги поддерживают до девяти знаков после запятой.",
+      "Use a `NumberInput` with a step of `0.1` and a shared editor. After a step, check both the editor text and `parsedValue()`. Decimal steps support up to nine fractional digits."
     ],
     "file": "main/decimal-input-test.te",
     "expect": [

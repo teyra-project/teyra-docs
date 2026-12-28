@@ -151,8 +151,8 @@
       "How do I change an amount in a pair while preserving its currency?"
     ],
     "answer": [
-      "В `main` передайте `auto` для вывода типов кортежа и константный индекс для выбора элемента. Прочитайте сумму через `get<auto, 0>`, примените скидку и запишите результат через `set<auto, 0>`.",
-      "On `main` pass `auto` to infer the tuple types and a constant index to select an element. Read the amount with `get<auto, 0>`, apply the discount and write it with `set<auto, 0>`."
+      "Передайте `auto` для вывода типов кортежа и константный индекс для выбора элемента. Прочитайте сумму через `get<auto, 0>`, примените скидку и запишите результат через `set<auto, 0>`.",
+      "Pass `auto` to infer the tuple types and a constant index to select an element. Read the amount with `get<auto, 0>`, apply the discount and write it with `set<auto, 0>`."
     ],
     "expect": [
       "Сумма меняется с `1200` на `1000`, валютой остаётся `EUR`. В Preview 6 обе функции дают ошибку при специализации. В обычной функции распакуйте `const [cents, currency] = price` и верните `(cents - 200, currency)`.",
@@ -507,8 +507,8 @@
       "Request one byte with `randomBytes(1)` and take its remainder modulo four. Each color has exactly 64 of the 256 possible input values. The WASI branch writes the name with `writeStdout` and returns an error code if either operation fails."
     ],
     "expect": [
-      "Проверка типов для WASI проходит. Сборка для WASI на описанных версиях `main` и Preview 6 останавливается на операции копирования `vobj_clone`. На компьютере `teyra run recipe-core-random.te` проверяет только крайние значения `0` и `255` и завершается с кодом `0`.",
-      "The WASI type check passes. The WASI build stops at the `vobj_clone` copy operation on the documented `main` and Preview 6 versions. On a desktop, `teyra run recipe-core-random.te` checks only the end values `0` and `255` and exits with code `0`."
+      "На WASI программа выводит `coral`, `jade`, `indigo` или `amber` и завершается с кодом `0`. Если хост не выдал случайный байт или не принял запись, программа возвращает код ошибки хоста. На компьютере `teyra run recipe-core-random.te` проверяет только крайние значения `0` и `255` и завершается с кодом `0`.",
+      "On WASI the program prints `coral`, `jade`, `indigo` or `amber` and exits with code `0`. If the host fails to supply a random byte or write the output, the program returns the host error code. On a desktop, `teyra run recipe-core-random.te` checks only the end values `0` and `255` and exits with code `0`."
     ],
     "file": "recipe-core-random.te",
     "platforms": [
