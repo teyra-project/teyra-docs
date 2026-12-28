@@ -240,7 +240,7 @@ defaultPrometheusConfig | Возвращает ограничения и пар�
 render | Преобразует готовый снимок метрик в текст Prometheus без повторного чтения реестра. | Renders a metrics snapshot as Prometheus text without rereading the registry.
 renderMetrics | Снимает текущее состояние реестра и формирует текст для выдачи сборщику метрик. | Captures the registry and renders its current state for a metrics scraper.
 
-[std/app_otel]
+[std/app/otel]
 OtelIdsSource.system | Генерирует новые идентификаторы трасс и операций из системного источника случайных байтов. | Generates fresh trace and span IDs from system randomness.
 OtelIdsSource.fixed | Воспроизводит последовательность идентификаторов по начальному значению для тестирования. | Reproduces a sequence of IDs from a test seed.
 OtelDeps.system | Выбирает монотонные часы, системные идентификаторы и пустой обработчик экспорта. | Selects a monotonic clock, system IDs and a no-op exporter.
@@ -280,7 +280,7 @@ OtelHttp.prometheusHandler | Формирует обработчик выдач�
 OtelHttp.metricsPlugin | Регистрирует GET-маршрут для сбора метрик по указанному пути. | Registers a GET endpoint at the supplied path for scraping metrics.
 currentTrace | Читает контекст активной трассы или возвращает `null` вне неё. | Reads the active trace context or returns `null` outside one.
 requestLogFields | Подготавливает поля корреляции запроса с трассой, исключая содержимое `baggage`. | Builds request log correlation fields without copying baggage.
-[std/app_otel_client]
+[std/app/otel/client]
 OtelClient.make | Проверяет настройки исходящих запросов и связывает их с общей трассировкой. | Validates outbound request settings and connects them to shared tracing.
 OtelClient.perform | Синхронно выполняет запрос через `CurlClient` с дочерней операцией и возвращает результат транспорта. | Runs a synchronous `CurlClient` request in a client span and returns the transport result.
 OtelClient.inject | Копирует запрос с заголовками трассы согласно политике клиента, без отправки. | Copies the request with trace headers according to client policy without sending it.

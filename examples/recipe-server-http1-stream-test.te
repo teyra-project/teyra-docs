@@ -2,8 +2,8 @@ import {
     Http1StreamBudget,
     encodeHttp1ChunkPrefix,
     encodeHttp1ResponseHeaders
-} from "std/http1/stream";
-import { HttpHeader } from "std/http1_request";
+} from "std/net/http1/stream";
+import { HttpHeader } from "std/net/http1/request";
 import { expect } from "std/testing";
 import { utf8 } from "std/text";
 

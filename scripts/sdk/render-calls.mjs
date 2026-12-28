@@ -233,6 +233,7 @@ export function typedSample(probe) {
 export function previewWarning(locale, check) {
   const place = check.location ? ' (`' + check.location + '`)' : '';
   const issue = explainIssue(check.ref, check.location ?? check.diagnostic)?.[locale];
+  if (issue && check.diagnostic?.startsWith('!import:')) return issue;
   const reason = issue ? ' ' + issue : '';
   return locale === 'ru'
     ? 'В `' + check.ref + '` объявление есть, но пример не прошёл проверку типов для `' +

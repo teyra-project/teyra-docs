@@ -5,7 +5,7 @@ import {
     hostSnapshotOf,
     hostSnapshotRouter,
     hostSnapshotSync
-} from "std/router_host_sync";
+} from "std/router/host";
 
 test "separate a host echo from a genuine history change" {
     const pages = routerFromRoutes([route("/"), route("/books")]);

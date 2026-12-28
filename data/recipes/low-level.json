@@ -1,6 +1,6 @@
 [
   {
-    "module": "std/io_loop",
+    "module": "std/io/loop",
     "file": "recipe-runtime-wait-test.te",
     "symbols": [
       "IoLoop.make",
@@ -23,7 +23,7 @@
     ]
   },
   {
-    "module": "std/retained_callback_mailbox",
+    "module": "std/ffi/callback/mailbox",
     "file": "recipe-runtime-mailbox-test.te",
     "symbols": [
       "RetainedCallbackMailbox.make",
@@ -68,7 +68,7 @@
     ]
   },
   {
-    "module": "std/fs_private",
+    "module": "std/fs/private",
     "file": "recipe-runtime-private-dir-test.te",
     "symbols": [
       "createPrivateDirectory"

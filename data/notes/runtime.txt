@@ -58,7 +58,7 @@ Channel.close | Запрещает новые отправки и будит о�
 select2 | Возвращает первый готовый результат и отменяет второе ожидание. Отдельно сообщает об отмене обоих. | Returns the first ready result and cancels the other wait. Reports when both inputs were cancelled.
 withTimeout | Ограничивает ожидание миллисекундами и различает результат, таймаут и отмену. По таймауту отменяет входную операцию. | Bounds a wait in milliseconds and distinguishes completion, timeout and cancellation. Cancels the input on timeout.
 
-[std/io_loop]
+[std/io/loop]
 IoLoop.make | Создаёт цикл ожидания дескрипторов и таймеров с ручным управлением. | Creates a manually driven event loop for file descriptors and timers.
 IoLoop.waitReadable | Регистрирует ожидание готовности дескриптора к чтению в этом цикле. | Registers a descriptor read-readiness wait on this loop.
 IoLoop.waitWritable | Регистрирует ожидание готовности дескриптора к записи в этом цикле. | Registers a descriptor write-readiness wait on this loop.

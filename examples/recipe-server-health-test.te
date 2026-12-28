@@ -1,4 +1,4 @@
-import { RequestLimits } from "std/http1_request";
+import { RequestLimits } from "std/net/http1/request";
 import { Router, ServiceHealth } from "std/server";
 import { HttpTestClient } from "std/server/test";
 import { expect } from "std/testing";

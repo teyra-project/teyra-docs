@@ -494,7 +494,7 @@
     "guide": "runtime/observability"
   },
   {
-    "module": "std/app_otel",
+    "module": "std/app/otel",
     "symbols": [
       "OtelMemoryExporter.make",
       "OtelDeps.fixed",

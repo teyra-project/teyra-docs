@@ -34,7 +34,7 @@ Application code receives normalized UI events. Perform conversion at the platfo
 
 | Adapter | Coordinates | Time | Identifier |
 | --- | --- | --- | --- |
-| [`androidPointerEvent`](/en/sdk/std/mobile_android_ui_input/#item-androidPointerEvent) | Pixels with density in `androidViewport` | Nanoseconds | `activePointerId` |
-| [`iosPointerEvent`](/en/sdk/std/mobile_ios_ui_input/#item-iosPointerEvent) | Points with scale in `iosViewport` | Seconds | `activeTouchId` |
+| [`androidPointerEvent`](/en/sdk/std/mobile/android/input/#item-androidPointerEvent) | Pixels with density in `androidViewport` | Nanoseconds | `activePointerId` |
+| [`iosPointerEvent`](/en/sdk/std/mobile/ios/input/#item-iosPointerEvent) | Points with scale in `iosViewport` | Seconds | `activeTouchId` |
 
-Keep the returned active ID for the next event. Reset the gesture on cancellation. On Android check [window focus](/en/sdk/std/mobile_android_focus/) before dispatch. On iOS the screen reader has [its own focus order](/en/sdk/std/mobile_ios_accessibility/#item-focusOrder).
+Keep the returned active ID for the next event. Reset the gesture on cancellation. On Android check [window focus](/en/sdk/std/mobile/android/focus/) before dispatch. On iOS the screen reader has [its own focus order](/en/sdk/std/mobile/ios/accessibility/#item-focusOrder).

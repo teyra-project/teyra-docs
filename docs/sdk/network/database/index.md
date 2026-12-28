@@ -40,7 +40,7 @@
 
 ## Документы и сетевые пакеты
 
-Для поиска документа используйте [`findFirst`](/sdk/std/db/mongodb/collection/#item-findFirst). Для обработки записанных пакетов доступны [BSON](/sdk/std/mongodb/bson/) и [OP_MSG](/sdk/std/mongodb/opmsg/). Они работают в памяти без подключения к MongoDB. В тесте сначала приходит пакет без последнего байта. Сохраните его целиком до следующего чтения. После `Complete` можно убрать из буфера ровно `consumed` байтов.
+Для поиска документа используйте [`findFirst`](/sdk/std/db/mongodb/collection/#item-findFirst). Для обработки записанных пакетов доступны [BSON](/sdk/std/db/mongodb/bson/) и [OP_MSG](/sdk/std/db/mongodb/opmsg/). Они работают в памяти без подключения к MongoDB. В тесте сначала приходит пакет без последнего байта. Сохраните его целиком до следующего чтения. После `Complete` можно убрать из буфера ровно `consumed` байтов.
 
 <<< @/../examples/bson-message-test.te{te}
 

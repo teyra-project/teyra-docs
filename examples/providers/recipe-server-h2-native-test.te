@@ -3,7 +3,7 @@ import {
     H2NativeHeader,
     H2NativeSession,
     newH2NativeEventSession
-} from "std/http2/nghttp2";
+} from "std/net/http2/nghttp2";
 import { expect } from "std/testing";
 import { utf8Lossy } from "std/text";
 

@@ -1,12 +1,12 @@
 
-[std/http1/stream]
+[std/net/http1/stream]
 encodeHttp1ResponseHeaders | Проверяет и сериализует до 64 заголовков приложения для ответа HTTP/1. | Validate and serialize up to 64 application headers for an HTTP/1 response.
 encodeHttp1ChunkPrefix | Записывает длину порции в шестнадцатеричном виде с CRLF для передачи по частям. | Format a hexadecimal chunk length followed by CRLF for chunked transfer.
 Http1StreamBudget.make | Создаёт счётчик ограничений для одного потокового ответа HTTP/1. | Start budget accounting for one HTTP/1 streaming response.
 Http1StreamBudget.beginPull | Учитывает обращение к производителю и отклоняет вызов сверх лимита. | Count a producer pull and reject pulls beyond the call budget.
 Http1StreamBudget.account | Учитывает размер порции до 64 КиБ. Пустой фрагмент допускается только в конце. | Account for a chunk of up to 64 KiB. Only a final chunk may be empty.
 serveHttp1AsyncStream | Обслуживает запрос HTTP/1 на переданном потоке с обработчиком и абсолютным сроком. | Serve HTTP/1 on the transferred stream with a handler and absolute deadline.
-[std/http2/driver]
+[std/net/http2/driver]
 newH2SessionDriver | Соединяет сессию HTTP/2 с асинхронными чтением, записью и закрытием транспорта. | Bind an HTTP/2 session to async transport reads, writes and shutdown.
 H2SessionDriver.withSession | Выполняет переданную операцию над сессией под управлением драйвера. | Run a supplied operation against the driver-managed session.
 H2SessionDriver.flush | Отправляет готовый вывод сессии транспорту до заданного срока. | Flush available session output to the transport by a deadline.
@@ -14,7 +14,7 @@ H2SessionDriver.nextEvent | Ожидает следующее событие, п
 H2SessionDriver.close | Останавливает драйвер и инициирует закрытие его ресурсов. | Stop the driver and initiate resource shutdown.
 H2SessionDriver.waitDataRetired | Ждёт освобождения отправляемых DATA у доступного для записи потока. Чтение событий должно продолжаться. | Wait for pending DATA on a writable stream to retire while the event reader continues.
 H2SessionDriver.waitDataSourceRetired | Ждёт освобождения источника DATA даже после END_STREAM. Для отправки выхода отдельно вызовите `flush`. | Wait for DATA source retirement even after END_STREAM. Flush output separately.
-[std/http2/frame]
+[std/net/http2/frame]
 defaultH2Limits | Задаёт стандартные границы кадров, заголовков и состояния соединения HTTP/2. | Get default bounds for HTTP/2 frames, headers and connection state.
 newH2FrameParser | Создаёт ограниченный парсер последовательности кадров HTTP/2. | Create a bounded HTTP/2 frame parser.
 newH2Connection | Начинает разбор соединения с учётом роли клиента или сервера. | Initialize connection parsing for the client or server role.
@@ -23,10 +23,10 @@ encodeH2ClientPreface | Собирает начальную последоват
 encodeH2ServerPreface | Готовит начальные параметры сервера HTTP/2 для отправки клиенту. | Prepare initial HTTP/2 server settings to send to the client.
 feedH2FrameParser | Добавляет входные байты и извлекает закончившиеся на этом шаге кадры. | Feed bytes and collect the frames completed by this chunk.
 feedH2Connection | Разбирает порцию входа с учётом текущего состояния соединения и возвращает пакет результатов. | Process incoming bytes against connection state and return a batch of results.
-[std/http2/hpack]
+[std/net/http2/hpack]
 createHpackDecoder | Выделяет декодер HPACK с пределом динамической таблицы в байтах. | Create an HPACK decoder with a dynamic table byte limit.
 HpackDecoder.decodeHeaderBlock | Распаковывает блок заголовков и обновляет таблицу для следующих блоков соединения. | Decode a header block and update the table for subsequent blocks on the connection.
-[std/http2/nghttp2]
+[std/net/http2/nghttp2]
 newH2NativeSession | Открывает клиентскую или серверную сессию nghttp2 с ограничением потоков. | Open an nghttp2 client or server session with a stream bound.
 newH2NativeEventSession | Создаёт нативную сессию с очередью событий ограниченного объёма. | Create a native session with a byte-bounded event queue.
 H2NativeSession.close | Закрывает сессию и освобождает нативное состояние HTTP/2. | Close the session and release native HTTP/2 state.
@@ -48,7 +48,7 @@ H2NativeSession.dataSourcePending | Проверяет, удерживает л�
 H2NativeSession.acknowledgeConnection | Возвращает кредит управления потоком только на уровне соединения. | Restore flow control credit at connection level only.
 H2NativeSession.acknowledgeStream | Возвращает кредит управления потоком только для указанного потока. | Restore flow control credit for the specified stream only.
 H2NativeSession.pendingData | Проверяет ожидающие DATA для потока с доступной стороной записи. | Check for outstanding DATA on a writable stream.
-[std/http2/nghttp2_callbacks]
+[std/net/http2/nghttp2_callbacks]
 vhttp2_header_v1 | Переносит имя и значение заголовка из нативного вызова в очередь событий. | Copy a header name and value from the native callback into the event queue.
 vhttp2_data_v1 | Принимает данные кадра для указанного потока из обратного вызова nghttp2. | Receive a stream's DATA payload from the nghttp2 callback.
 vhttp2_frame_v1 | Регистрирует завершение разбора кадра в очереди нативных событий. | Record frame completion in the native event queue.
@@ -60,7 +60,7 @@ H2NativeEventQueue.pointer | Возвращает указатель очере�
 H2NativeEventQueue.poll | Забирает одно необработанное событие без ожидания. | Dequeue a single raw event without waiting.
 H2NativeEventQueue.close | Освобождает память очереди после прекращения обратных вызовов. | Release queue storage after callbacks have stopped.
 
-[std/http2/server]
+[std/net/http2/server]
 newH2ServerConnection | Создаёт серверный обработчик HTTP/2 поверх управляемого TLS-соединения. | Create an HTTP/2 server driver over the supplied TLS connection.
 H2ServerConnection.serve | Принимает потоки и запускает их обработчики до завершения соединения. | Accept streams and run their handlers until connection shutdown.
 H2ServerConnection.drain | Прекращает приём новых потоков для штатного завершения активных. | Stop accepting new streams to let active requests drain.
@@ -77,7 +77,7 @@ H2ServerStream.reset | Останавливает обработку отдел�
 H2ServerStream.response | Посылает заголовки ответа HTTP/2 с возможностью сразу завершить поток. | Send response headers and optionally end the stream immediately.
 H2ServerStream.write | Асинхронно посылает байты ответа в пределах срока с опциональным END_STREAM. | Write response bytes by a deadline with optional END_STREAM.
 H2ServerStream.trailers | Завершает ответ дополнительными полями заголовка до заданного срока. | End a response with trailer fields before the specified deadline.
-[std/http2/session]
+[std/net/http2/session]
 newH2ServerSession | Готовит состояние сервера для одного ограниченного обмена HTTP/2. | Initialize a server session for one bounded HTTP/2 exchange.
 serverH2Preface | Формирует начальный блок сервера с настройками HTTP/2. | Build the server preface with HTTP/2 settings.
 feedH2ServerSession | Обрабатывает входные кадры и возвращает результаты шага серверного сеанса. | Process input frames and collect the server session batch.
@@ -90,7 +90,7 @@ beginH2ServerStreamResponse | Кодирует начальные заголов
 availableH2ServerStreamDataBytes | Вычисляет объём следующей отправки DATA с учётом текущих ограничений. | Compute the current byte allowance for the next DATA write.
 writeH2ServerStreamData | Упаковывает допустимую часть буфера начиная со смещения в кадр ответа. | Frame a permitted portion of the response buffer starting at an offset.
 finishH2ServerStreamResponse | Завершает потоковый ответ с заданными завершающими заголовками. | Finish the streaming response with the supplied trailers.
-[std/http2/tls]
+[std/net/http2/tls]
 newH2TlsConnection | Передаёт владение TLS-потоком соединению HTTP/2. При ошибке создания поток закрывается. | Transfer a TLS stream into HTTP/2. Construction failure closes the transferred stream.
 H2TlsConnection.driver | Возвращает драйвер сессии, обслуживающий HTTP/2 на этом соединении. | Get the driver servicing HTTP/2 on this connection.
 H2TlsConnection.info | Предоставляет сведения о защищённом байтовом потоке. | Read metadata about the secure byte stream.

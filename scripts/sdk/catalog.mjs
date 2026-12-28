@@ -468,7 +468,11 @@ export function generateCatalog({ preview, source, previewNative, extractor, tem
       const item = standard ? standardItem(exported, ...records, scope) : apiItem(exported, ...records);
       if (item.variants.length) api.push(item);
     }
-    entries.push({ path: name, kind: release?.kind ?? development?.kind ?? 'standard', api });
+    // A facade can exist in both editions even if all its re-exports moved.
+    // Import availability comes from the manifest, independently of signatures.
+    const mainOnly = standard && !released.has(name);
+    entries.push({ path: name, kind: release?.kind ?? development?.kind ?? 'standard', api,
+      ...(mainOnly && { mainOnly }) });
   }
   entries.sort((a, b) => a.path.localeCompare(b.path, 'en'));
   // Preserve the meaning of type names at their declaration site. A local

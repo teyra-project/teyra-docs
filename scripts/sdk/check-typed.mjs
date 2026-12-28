@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { allProbes } from './probes.mjs';
+import { importDiagnostic, mainOnlyModules } from './preview-issues.mjs';
 import { readCatalog } from './site-api.mjs';
 import { typedSample } from './render-calls.mjs';
 import { isFunction } from './call-examples.mjs';
@@ -31,6 +32,7 @@ if ((resolveOnly && !(save && preview && all)) || (save && !all) || (all && sele
 }
 const dir = save ? stagingData() : undefined;
 const catalog = await readCatalog(dir);
+const mainOnly = mainOnlyModules(catalog);
 const edition = preview ? 'preview' : 'main';
 for (const name of selected) {
   if (!catalog.modules.some(m => m.path === name)) throw new Error('Unknown SDK module ' + name);
@@ -94,7 +96,8 @@ async function check(batch) {
       return;
     }
     const message = e.stderr.trim().split('\n')[0];
-    failures.set(first.name, sdkFailure(catalog.version, first.name, message));
+    const missing = preview ? importDiagnostic(first, message, mainOnly) : null;
+    failures.set(first.name, missing ?? sdkFailure(catalog.version, first.name, message));
     console.error(first.module + '#' + first.symbol, first.target, first.name,
       message.replaceAll(work, '<example>'));
   }

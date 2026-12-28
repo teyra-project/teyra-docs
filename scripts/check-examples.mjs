@@ -2,6 +2,8 @@ import { existsSync, realpathSync, cpSync, copyFileSync, mkdirSync, mkdtempSync,
 import { spawnSync } from 'node:child_process';
 import { checkEntry, exampleTarget } from './sdk/example-commands.mjs';
 import { tmpdir } from 'node:os';
+import { readCatalog } from './sdk/site-api.mjs';
+import { readScenarios } from './sdk/recipes.mjs';
 import { basename, resolve, join } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
@@ -27,6 +29,11 @@ function imageService() {
 }
 
 const preview = process.argv.includes('--preview');
+// Only exclude workflows with an actual dependency absent in this Preview.
+const requiresMain = new Map();
+if (preview) for (const recipe of readScenarios(await readCatalog()).all) {
+  if (recipe.requiresMain.length) requiresMain.set(recipe.file, recipe.requiresMain);
+}
 const skipProviders = process.argv.includes('--skip-providers');
 const display = process.argv.includes('--display');
 const headlessVideo = {
@@ -72,6 +79,10 @@ try {
   }
   for (const name of sources(examples)) {
     if (filters.length && !filters.some(filter => name.includes(filter))) continue;
+    if (requiresMain.has(name)) {
+      console.log('Requires main: ' + name + ' (' + requiresMain.get(name).join(', ') + ')');
+      continue;
+    }
     const source = join(examples, name);
     if (display && name === 'game-pass.te') {
       appendFileSync(source, readFileSync(join(root, 'scripts/fixtures/game-pass-test.te'), 'utf8'));

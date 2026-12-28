@@ -1,11 +1,11 @@
-import { RouteFact } from "std/app_docs";
-import { playgroundPageCss, playgroundPageJs } from "std/app_docs_assets";
+import { RouteFact } from "std/app/docs";
+import { playgroundPageCss, playgroundPageJs } from "std/app/docs/assets";
 import {
     PlaygroundOptions,
     buildPlaygroundPage,
     matchesRoute,
     parsePlaygroundCall
-} from "std/app_playground";
+} from "std/app/playground";
 import { expect } from "std/testing";
 
 test "preview a local request without dispatching it" {

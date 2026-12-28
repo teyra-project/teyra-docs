@@ -43,8 +43,8 @@ Use a [layout session](/en/sdk/std/ui/layout/tree/) for repeated passes over a t
 
 ## Choose columns after safe area insets
 
-[`std/mobile_navigation_layout`](/en/sdk/std/mobile_navigation_layout/) provides a tablet navigation policy. Subtract two insets of 12 from a viewport width of 720 to get 696. A second column needs 700. A window width of 724 is enough.
+[`std/mobile/navigation`](/en/sdk/std/mobile/navigation/) provides a tablet navigation policy. Subtract two insets of 12 from a viewport width of 720 to get 696. A second column needs 700. A window width of 724 is enough.
 
 <<< @/../examples/mobile-columns-test.te{te}
 
-The numbers describe two test configurations. In an application supply current window metrics and insets from the host. Keep the selected tab and its stack through rotation. If tab membership or order changes, `preservesSelection` returns `false`. Android also supports [tab snapshots and Back handling](/en/sdk/std/mobile_android_navigation/).
+The numbers describe two test configurations. In an application supply current window metrics and insets from the host. Keep the selected tab and its stack through rotation. If tab membership or order changes, `preservesSelection` returns `false`. Android also supports [tab snapshots and Back handling](/en/sdk/std/mobile/android/navigation/).

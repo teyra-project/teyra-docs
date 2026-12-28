@@ -9,7 +9,7 @@ import {
     decodeAndroidNavigationSnapshot,
     encodeAndroidNavigationSnapshot,
     openAndroidBackSession
-} from "std/mobile_android_navigation";
+} from "std/mobile/android/navigation";
 
 test "restore the selected page and let Android handle Back at the root" {
     const pages = routerFromRoutes([route("/"), route("/book/:id")]);

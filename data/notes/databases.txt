@@ -166,11 +166,11 @@ findFirst | Читает первый подходящий документ. П�
 insertOne | Вставляет один BSON-документ и проверяет ответ сервера об ошибках записи. | Insert one BSON document and check the reply for write errors.
 deleteOne | Удаляет не более одного совпадения и сообщает, был ли документ удалён. | Delete at most one match and report whether a document was removed.
 updateOne | Меняет один документ. С флагом `upsert` допускает вставку при отсутствии совпадения. | Update one document. Enable `upsert` to allow insertion when no document matches.
-[std/mongodb/bson]
+[std/db/mongodb/bson]
 defaultBsonLimits | Задаёт пределы размера и вложенности BSON для локального кодека. | Get size and nesting bounds for the standalone BSON codec.
 encodeBson | Сериализует типизированные поля документа в BSON в пределах лимитов кодека. | Encode typed document fields as BSON under the supplied limits.
 decodeBson | Разбирает байты BSON в типизированный документ и проверяет границы вложенных значений. | Parse BSON bytes into a typed document and validate nested value boundaries.
-[std/mongodb/opmsg]
+[std/db/mongodb/opmsg]
 defaultOpMsgLimits | Возвращает максимальный размер сообщения для стандартной конфигурации OP_MSG. | Get the default maximum size of an OP_MSG wire message.
 crc32cOpMsg | Вычисляет контрольную сумму CRC-32C для проверки целостности байтов сообщения. | Calculate the CRC-32C checksum of message bytes for an integrity check.
 encodeOpMsg | Формирует пакет OP_MSG из заголовка и тела BSON для передачи по сети. | Frame a header and BSON body as an OP_MSG packet for transport.

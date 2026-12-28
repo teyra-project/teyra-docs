@@ -355,10 +355,17 @@ ${options}
 <a class="back-top" href="#content">↑ ${copy.toIndex}</a>
 </aside>`;
   const intro = language(contracts?.intro ?? context.descriptions?.[module.path], locale);
+  const availability = module.mainOnly
+    ? '<p class="api-origin" data-import-main><span class="api-tag">main</span> ' + (ru
+      ? 'Для этого пути импорта соберите Teyra из исходников <code>main</code>.'
+      : 'Build Teyra from <code>main</code> to use this import path.') +
+      ' <a href="' + apiHref(locale, 'compatibility') + '">' + copy.compatibility + '</a></p>'
+    : '';
   const content = `
 <div class="module-layout">${nav}<div class="api-entries sdk-cards">
 ${breadcrumbs(locale, module.path)}
 <h1><code>${escape(module.path)}</code></h1>
+${availability}
 ${intro ? '<p class="module-intro">' + inline(intro, link) + '</p>' : ''}
 <div class="module-jump">
 ${cases.length ? '<a href="#usage">' + usage + '</a>' : ''}
@@ -452,6 +459,7 @@ export function compatibilityPage(locale, catalog, context) {
       'Only the main SDK has call checks for this version.') + '</p>');
   } else {
     const failures = readers.preview.errors.size;
+    const newerImports = [...readers.preview.errors.values()].filter(code => code?.startsWith('!import:')).length;
     const row = (name, report) => '<dt><code>' + name + '</code></dt><dd>' + number(report.checked) +
       (ru ? ' из ' : ' of ') + number(report.total) + (ru ? ' примеров прошли проверку типов' : ' examples passed type checking') +
       '</dd>';
@@ -459,6 +467,11 @@ export function compatibilityPage(locale, catalog, context) {
     sections.push('<p>' + (ru
       ? 'У каждого примера свой файл с импортами. Компилятор проверяет его для цели, указанной в раскрытом примере. В подсчёт не входят точки входа нативного хоста. Для проверки драйверов, разрешений и работы с оборудованием запустите приложение на устройстве.'
       : 'Each example has its own file and imports. The compiler checks the target shown in the expanded example. Native host callbacks are excluded. Test drivers, permissions and hardware access in a running application on the device.') + '</p>');
+    if (newerImports) {
+      sections.push('<p>' + (ru
+        ? 'Для ' + number(newerImports) + ' примеров нужны пути импорта из <code>main</code>. Ниже для каждого вызова указан модуль, который нужно подключить.'
+        : number(newerImports) + ' examples require import paths from <code>main</code>. Each entry below identifies the module used by the example.') + '</p>');
+    }
     if (failures) {
       sections.push('<h2>' + (ru ? 'Где Preview отклоняет пример' : 'Examples rejected by Preview') + ' · ' + number(failures) + '</h2>');
       sections.push('<p>' + (ru

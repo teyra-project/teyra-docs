@@ -1,5 +1,5 @@
 import { ClientCertificatePolicy, TlsServerProtocol, newTlsServerContext } from "std/server/tls";
-import { TcpListener } from "std/tcp_server";
+import { TcpListener } from "std/net/tcp/server";
 import { expect } from "std/testing";
 
 test "reject an invalid port and incomplete client certificate settings" {

@@ -6,7 +6,7 @@ import {
     iosSelectionEvent,
     iosTextEvent,
     iosViewport
-} from "std/mobile_ios_ui_input";
+} from "std/mobile/ios/input";
 
 test "keep logical coordinates and follow the original finger" {
     const area = iosViewport(390.0, 844.0, 3.0, 47.0, 34.0, 0.0, 0.0)?;

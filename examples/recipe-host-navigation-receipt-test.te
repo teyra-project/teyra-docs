@@ -1,6 +1,6 @@
 import { expect } from "std/testing";
 import { NavigationOrigin, route, routerFromRoutes } from "std/router";
-import { HostNavigationKind, hostSync } from "std/router_host_sync";
+import { HostNavigationKind, hostSync } from "std/router/host";
 
 test "accept one host callback and ignore late duplicates" {
     const pages = routerFromRoutes([route("/"), route("/books")]);

@@ -3,7 +3,7 @@ import {
     decodeQuery,
     pathParameters,
     queryParameters
-} from "std/app_typed";
+} from "std/app/typed";
 import { Params } from "std/routing";
 import { Schema } from "std/schema";
 import { expect } from "std/testing";

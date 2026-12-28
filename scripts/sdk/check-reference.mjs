@@ -68,8 +68,10 @@ if (context.readers) {
     assert(where, 'Review Preview example or import ' + key);
     assert(explainIssue(catalog.version, where), 'Missing Preview diagnosis at ' + where);
   }
+  const imports = [...preview.errors.values()].filter(code => code.startsWith('!import:')).length;
   console.log('Independent examples accepted on main ' + main.checked + '/' + main.total +
-    ', Preview ' + preview.checked + '/' + preview.total + '. SDK errors in Preview ' + preview.errors.size + '.');
+    ', Preview ' + preview.checked + '/' + preview.total + '. Imports requiring main ' + imports +
+    '. Other Preview errors ' + (preview.errors.size - imports) + '.');
 }
 console.log('Verified SDK ' + catalog.revision.slice(0, 12) + ' against ' + catalog.version, counts);
 console.log('teyra check accepted ' + context.checks.checked + ' calls. Test snippets came from ' +

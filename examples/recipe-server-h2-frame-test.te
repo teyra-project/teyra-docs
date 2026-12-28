@@ -4,7 +4,7 @@ import {
     encodeH2Frame,
     feedH2FrameParser,
     newH2FrameParser
-} from "std/http2/frame";
+} from "std/net/http2/frame";
 import { expect } from "std/testing";
 
 test "read an HTTP/2 data frame split inside its header" {

@@ -1,7 +1,7 @@
 import { Pointer, fromAddress } from "std/ffi";
-import { H2ServerConnection, H2ServerLimits, newH2ServerConnection } from "std/http2/server";
-import { newH2TlsConnection } from "std/http2/tls";
-import { IoLoop } from "std/io_loop";
+import { H2ServerConnection, H2ServerLimits, newH2ServerConnection } from "std/net/http2/server";
+import { newH2TlsConnection } from "std/net/http2/tls";
+import { IoLoop } from "std/io/loop";
 import { OwnedByteStream, StreamRole } from "std/net/stream";
 import { allocate, loadI32, release } from "std/raw";
 import { ownAcceptedSocket } from "std/server/socket";

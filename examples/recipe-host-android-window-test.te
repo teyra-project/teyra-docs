@@ -3,12 +3,12 @@ import {
     ActivityEvent,
     ActivityState,
     transition
-} from "std/mobile_android_lifecycle";
+} from "std/mobile/android/lifecycle";
 import {
     SurfaceEvent,
     SurfaceState,
     transitionSurface
-} from "std/mobile_android_surface";
+} from "std/mobile/android/surface";
 
 test "release a window separately from its activity" {
     const started = transition(ActivityState.Created, ActivityEvent.Start)?;

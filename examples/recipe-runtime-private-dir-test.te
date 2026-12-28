@@ -1,6 +1,6 @@
 import { removeDirectory } from "std/fs";
 import { TempOptions, createDirectory } from "std/fs/temp";
-import { createPrivateDirectory } from "std/fs_private";
+import { createPrivateDirectory } from "std/fs/private";
 import { join } from "std/path";
 import { expect } from "std/testing";
 

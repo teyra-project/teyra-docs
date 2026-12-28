@@ -6,7 +6,7 @@ import {
     AndroidPermissionPlatform,
     androidPermissionBroker,
     manifestPermissions
-} from "std/mobile_android_permissions";
+} from "std/mobile/android/permissions";
 
 test "route a delayed permission response to its original request" {
     const notifications = AndroidPermissionFeature.Notifications;

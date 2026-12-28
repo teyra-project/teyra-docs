@@ -6,7 +6,7 @@ import {
     contentHeight,
     preservesSelection,
     splitMode
-} from "std/mobile_navigation_layout";
+} from "std/mobile/navigation";
 
 test "a tablet chooses columns using the safe width" {
     let viewport = new MobileNavigationMetrics {

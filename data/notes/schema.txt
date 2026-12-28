@@ -45,7 +45,7 @@ TypedJson.has | Ищет в нормализованном объекте клю
 TypedJson.jsonField | Возвращает поддерево под проверенным именем поля. Если ключ переименован, обратитесь к `json()` с внешним именем. | Retrieves the subtree under a checked field name. For renamed keys, use the wire name with `json()`.
 TypedJson.field | Декодирует значение ключа по собственной схеме типа поля. Вложенная структура должна поддерживать эту схему. | Decodes a key using the field type's own schema. A nested record must support that schema.
 
-[std/schema_value]
+[std/schema/value]
 defaultLimits | Задаёт стандартные ограничения на размер и глубину схемы, входные данные и объём работы при проверке. | Supplies the default limits for schema size and depth, input data and validation work.
 SchemaValue.any | Допускает любое значение JSON в пределах общих ограничений проверки. | Accepts any JSON value within the overall validation limits.
 SchemaValue.never | Задаёт заведомо недопустимое значение для запрета ветки в динамической схеме. | Builds a schema that rejects every value, useful for disabling a dynamic branch.

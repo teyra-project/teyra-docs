@@ -38,11 +38,11 @@ A `routes` block from [`std/net/routes`](/en/sdk/std/net/routes/) supplies the r
 
 <<< @/../examples/main/declared-routes-test.te{te}
 
-An ordinary route can use `app.docs` without a `routes` block too. The built-in [request playground](/en/sdk/std/app_playground/) is a separate feature. Consider who can access it when selecting the environment and bind address.
+An ordinary route can use `app.docs` without a `routes` block too. The built-in [request playground](/en/sdk/std/app/playground/) is a separate feature. Consider who can access it when selecting the environment and bind address.
 
 ## When HTTP/2 fails to load
 
-[Two sessions can exchange frames](/en/sdk/std/http2/nghttp2/#use-providers-recipe-server-h2-native-test) entirely in memory. Both sessions need a native library. If the loader cannot find `libnghttp2.14.dylib`, check the file and supply the directory just for this test. On macOS with Homebrew’s `libnghttp2` installed, run the following commands. Copy the linked example into `http2-test.te`.
+[Two sessions can exchange frames](/en/sdk/std/net/http2/nghttp2/#use-providers-recipe-server-h2-native-test) entirely in memory. Both sessions need a native library. If the loader cannot find `libnghttp2.14.dylib`, check the file and supply the directory just for this test. On macOS with Homebrew’s `libnghttp2` installed, run the following commands. Copy the linked example into `http2-test.te`.
 
 ```sh
 nghttp2="$(brew --prefix libnghttp2)/lib"
@@ -50,7 +50,7 @@ test -r "$nghttp2/libnghttp2.14.dylib" && \
   DYLD_FALLBACK_LIBRARY_PATH="$nghttp2:/usr/local/lib:/usr/lib" teyra test http2-test.te
 ```
 
-On Linux the loader looks for `libnghttp2.so.14`. The [frame codec](/en/sdk/std/http2/frame/) can inspect a frame without opening a native session.
+On Linux the loader looks for `libnghttp2.so.14`. The [frame codec](/en/sdk/std/net/http2/frame/) can inspect a frame without opening a native session.
 
 ## A slow SSE subscriber
 

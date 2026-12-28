@@ -503,7 +503,7 @@
     "file": "pool-slot-test.te"
   },
   {
-    "module": "std/retained_callback_registration",
+    "module": "std/ffi/callback/registration",
     "symbols": [
       "RetainedCallbackGeneration.make",
       "RetainedCallbackGeneration.admit",

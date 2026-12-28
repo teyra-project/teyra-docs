@@ -1,5 +1,5 @@
 import { expect } from "std/testing";
-import { RetainedCallbackGeneration } from "std/retained_callback_registration";
+import { RetainedCallbackGeneration } from "std/ffi/callback/registration";
 
 test "old callbacks keep their code alive" {
     const generation = RetainedCallbackGeneration.make();

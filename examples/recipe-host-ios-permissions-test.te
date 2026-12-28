@@ -6,7 +6,7 @@ import {
     parseFeature,
     permissionState,
     promptSupported
-} from "std/mobile_ios_permissions";
+} from "std/mobile/ios/permissions";
 
 test "keep limited photo access distinct from a full grant" {
     const photos = IOSPermissionFeature.Photos;

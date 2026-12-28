@@ -1,5 +1,5 @@
-import { newH2SessionDriver } from "std/http2/driver";
-import { newH2NativeSession } from "std/http2/nghttp2";
+import { newH2SessionDriver } from "std/net/http2/driver";
+import { newH2NativeSession } from "std/net/http2/nghttp2";
 import { Future } from "std/tasks";
 import { expect } from "std/testing";
 

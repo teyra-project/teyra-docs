@@ -615,7 +615,7 @@
     "guide": "ui/layout"
   },
   {
-    "module": "std/mobile_navigation_layout",
+    "module": "std/mobile/navigation",
     "symbols": [
       "MobileIdiom",
       "MobileNavigationMetrics",

@@ -3,8 +3,8 @@ import {
     DocsTheme,
     RouteFact,
     buildDocs
-} from "std/app_docs";
-import { designCss, docsPageCss, docsPageJs } from "std/app_docs_assets";
+} from "std/app/docs";
+import { designCss, docsPageCss, docsPageJs } from "std/app/docs/assets";
 import { expect } from "std/testing";
 
 test "build a self-contained API page and its machine-readable document" {

@@ -16,11 +16,11 @@ Teyra ships packages for AppKit, Foundation, UIKit, Win32, POSIX, Android, and s
 
 A function may return before the final event arrives. If an external API keeps a function pointer, its code and context must stay available until all callbacks have returned. This includes module replacement during development.
 
-Here a [generation](/en/sdk/std/retained_callback_registration/#item-RetainedCallbackGeneration.make) represents one loaded version. The first `retire` attempt blocks further registrations but fails while an admission remains active. After `release` the second attempt succeeds.
+Here a [generation](/en/sdk/std/ffi/callback/registration/#item-RetainedCallbackGeneration.make) represents one loaded version. The first `retire` attempt blocks further registrations but fails while an admission remains active. After `release` the second attempt succeeds.
 
 <<< @/../examples/retained-generation-test.te{te}
 
-For a real registration use [`makeRetainedCallbackRegistrationWithGeneration`](/en/sdk/std/retained_callback_registration/#item-makeRetainedCallbackRegistrationWithGeneration). A native callback puts scalar values into the [mailbox](/en/sdk/std/retained_callback_mailbox/). The owner calls `drain` and monitors `dropped`.
+For a real registration use [`makeRetainedCallbackRegistrationWithGeneration`](/en/sdk/std/ffi/callback/registration/#item-makeRetainedCallbackRegistrationWithGeneration). A native callback puts scalar values into the [mailbox](/en/sdk/std/ffi/callback/mailbox/). The owner calls `drain` and monitors `dropped`.
 
 The `stopAndQuiesce` contract requires detaching the source and waiting for all in-flight calls to finish. If this fails, retain the registration and retry the stop. Release the mailbox and unload the provider only after stop is confirmed. In an `unsafe` adapter the author must uphold this contract.
 

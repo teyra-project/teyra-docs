@@ -18,7 +18,7 @@ readFileTextBounded | Ограничивает чтение файла знач�
 readFileRange | Читает до `limit` байтов обычного файла со смещения `start` без перехода по ссылкам. В конце файла результат пуст, за концом — ошибка. Файл может измениться между вызовами. | Reads up to `limit` bytes from byte offset `start` in a regular file without following links. Starting at the end returns an empty array. Starting beyond it returns an error. The file can change between calls.
 readFileRangeSupported | Проверяет наличие на целевой платформе чтения диапазона обычного файла без перехода по ссылкам. | Checks whether the target supports no-follow range reads on regular files.
 readPreopenedChunk | Читает порцию данных по пути относительно заранее открытого каталога WASI. Код ошибки возвращается числом. | Reads a chunk relative to a preopened WASI directory, reporting a numeric error code.
-[std/fs_private]
+[std/fs/private]
 createPrivateDirectory | Запрашивает создание каталога с правами владельца. Существующую запись оставляет нетронутой. | Requests an owner-only directory and leaves any existing entry untouched.
 [std/fs/atomic]
 writeBytesAtomic | Записывает данные во временный файл рядом с целью. Режим `CreateNew` отклоняет занятую цель, `Replace` заменяет её. | Stages bytes next to the destination. `CreateNew` rejects an occupied path and `Replace` replaces it.

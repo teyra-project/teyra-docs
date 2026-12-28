@@ -1,5 +1,5 @@
-import { BsonDocument, BsonElement, BsonValue } from "std/mongodb/bson";
-import { OpMsg, OpMsgDecode, decodeOpMsg, defaultOpMsgLimits, encodeOpMsg } from "std/mongodb/opmsg";
+import { BsonDocument, BsonElement, BsonValue } from "std/db/mongodb/bson";
+import { OpMsg, OpMsgDecode, decodeOpMsg, defaultOpMsgLimits, encodeOpMsg } from "std/db/mongodb/opmsg";
 import { expect } from "std/testing";
 
 test "a message split across two reads keeps its request ID" {

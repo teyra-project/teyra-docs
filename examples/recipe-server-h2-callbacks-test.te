@@ -1,4 +1,4 @@
-import { newH2NativeEventQueue } from "std/http2/nghttp2_callbacks";
+import { newH2NativeEventQueue } from "std/net/http2/nghttp2_callbacks";
 import { expect } from "std/testing";
 
 test "distinguish an empty HTTP/2 callback queue from a closed one" {

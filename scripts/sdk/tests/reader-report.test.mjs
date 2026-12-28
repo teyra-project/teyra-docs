@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { explainIssue, indexIssues } from '../preview-issues.mjs';
+import { explainIssue, importDiagnostic, indexIssues, mainOnlyModules } from '../preview-issues.mjs';
 import { previewWarning } from '../render-calls.mjs';
 import {
   readerCommand, readerProgram, resolveFailures, sdkFailure, sdkLocation, unresolvedReaders,
@@ -112,4 +112,32 @@ test('a focused classification never upgrades a rejected example to accepted or 
   assert.throws(() => resolveFailures(prior, new Map()), /Unconfirmed/);
   assert.throws(() => resolveFailures(prior, new Map([['one', null]])), /Unconfirmed/);
   assert.throws(() => resolveFailures(prior, new Map([['one', second], ['two', second]])), /Unexpected/);
+});
+
+test('a moved import is bound to the failing example and the current SDK manifest', () => {
+  const module = 'std/app/docs';
+  const release = { ...catalog, modules: [
+    { path: module, mainOnly: true },
+    { path: 'std/net/http1', api: [{ variants: [{ versions: 2 }] }] },
+  ] };
+  const paths = mainOnlyModules(release);
+  assert.deepEqual([...paths], [module]);
+  const name = '0123456789abcdef1234';
+  const probe = { name, target: 'linux', readerImports: [['DocsOptions', [module, 'DocsOptions']]] };
+  const message = "error: scratch/run-" + name + ".te:2:1: standard module 'std/app/docs' is not implemented in this prototype";
+  const code = importDiagnostic(probe, message, paths);
+  assert.equal(code, '!import:' + module);
+  assert.equal(importDiagnostic(probe, message, new Set()), null);
+  assert.equal(importDiagnostic(probe, message + ' in another file', paths), null);
+  assert.equal(importDiagnostic({ ...probe, name: 'other' }, message, paths), null);
+  assert.equal(importDiagnostic({ ...probe, readerImports: [] }, message, paths), null);
+  const record = readerReport(release, 'preview', [probe], source, [[name, code]]);
+  assert.equal(validateReaders(release, 'preview', [probe], source, record).checked, 0);
+  assert.throws(() => validateReaders(catalog, 'preview', [probe], source, record), /Invalid/);
+  assert.throws(() => validateReaders(release, 'preview', [{ ...probe, readerImports: [] }], source, record), /Invalid/);
+  for (const locale of ['ru', 'en']) {
+    const warning = previewWarning(locale, { ref: release.version, diagnostic: code });
+    assert.ok(warning.includes(module) && warning.includes('main'));
+    assert.doesNotMatch(warning, /scratch|!import:/);
+  }
 });

@@ -58,4 +58,4 @@ The second test builds a schema at runtime. A note can have three distinct state
 
 When a service sends a large tree and you need a small part, [`project<T>`](/en/sdk/std/schema/#item-project) permits extra keys at every level. Known fields are still checked. For an update request, a strict schema often helps surface typos.
 
-The runtime [`SchemaValue`](/en/sdk/std/schema_value/) supports a subset of JSON Schema. See its methods for specific constraints. Distinguish `UnsupportedKeyword` while loading a contract from a failure to validate an input document.
+The runtime [`SchemaValue`](/en/sdk/std/schema/value/) supports a subset of JSON Schema. See its methods for specific constraints. Distinguish `UnsupportedKeyword` while loading a contract from a failure to validate an input document.

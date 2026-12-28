@@ -125,7 +125,7 @@ Response.bytes | Собирает HTTP-ответ из бинарного тел
 Response.withHeader | Возвращает перемещённый ответ с добавленным или заменённым заголовком. | Consume and return the response after adding or replacing a header.
 Response.setHeader | Меняет первый одноимённый заголовок без учёта регистра либо добавляет новый на месте. | Update the first case-insensitive header match in place or append a new header.
 Response.withStatus | Заменяет статус, сохраняя тело и заголовки перемещённого ответа. | Replace the status while retaining the moved response body and headers.
-[std/app_docs]
+[std/app/docs]
 DocsTheme.default | Возвращает исходное оформление страницы документации приложения. | Get the default theme for the application's documentation page.
 buildDocs | Собирает комплект документации по сведениям о маршрутах и параметрам страницы. | Build documentation assets from route facts and page options.
 buildApiDocument | Формирует документ OpenAPI по маршрутам, моделям, серверам и описаниям операций. | Construct an OpenAPI document from routes, models, servers and operation metadata.
@@ -133,13 +133,13 @@ validateDocsOptions | Проверяет настройки и адреса пу
 escapeHtml | Экранирует пользовательский текст для включения в содержимое HTML. | Escape plain text for inclusion in HTML content.
 escapeAttribute | Экранирует строку для значения атрибута HTML. | Escape a string for an HTML attribute value.
 validateFeaturePath | Проверяет путь служебной страницы и включает название функции в сообщение об ошибке. | Validate a feature page path using the supplied label in diagnostics.
-[std/app_docs_assets]
+[std/app/docs/assets]
 designCss | Собирает базовые стили служебных страниц с заданными цветами, скруглением и масштабом текста. | Build shared page CSS with configurable colors, radius and font scale.
 docsPageCss | Возвращает стили интерфейса справочника маршрутов. | Get the CSS for the route documentation page.
 docsPageJs | Возвращает клиентский сценарий интерактивной страницы документации. | Get the browser script for interactive documentation.
 playgroundPageCss | Возвращает стили встроенного редактора запросов. | Get the CSS for the embedded request playground.
 playgroundPageJs | Возвращает код браузера для отправки запросов из редактора. | Get the browser script for submitting playground requests.
-[std/app_playground]
+[std/app/playground]
 isSensitiveHeader | Определяет, какие заголовки исключать из ссылок и экспортируемой истории запросов. | Identify sensitive headers to omit from shared links and history exports.
 validatePlaygroundOptions | Проверяет доступность редактора и его ограничения для выбранного окружения. | Check playground availability and bounds in the selected environment.
 parsePlaygroundCall | Разбирает локальный запрос редактора, проверяя путь, метод, число заголовков и размер тела. | Decode a local playground call with path, method, header count and body size checks.
@@ -147,14 +147,14 @@ matchesRoute | Проверяет соответствие метода и пу�
 encodePlaygroundResponse | Собирает результат вызова для редактора со статусом, временем, заголовками и ограниченным телом. | Encode status, timing, headers and a bounded response body for the playground.
 tokenMatches | Сверяет переданный токен доступа к редактору с ожидаемым значением. | Compare a supplied playground access token with the configured value.
 buildPlaygroundPage | Генерирует HTML редактора по маршрутам с учётом окружения и удалённого доступа. | Generate playground HTML from routes, environment and remote access settings.
-[std/app_typed]
+[std/app/typed]
 schemaModels | Выводит модели OpenAPI из схемы входного типа и имени компонента. | Derive OpenAPI models from an input schema and component name.
 schemaIsNull | Проверяет, допускает ли маршрут форму входа `null` для отсутствующего тела. | Test for a `null` input schema used by routes without a body.
 decodeQuery | Разбирает параметры строки запроса в типизированную запись с проверкой схемы. | Decode query parameters into a schema-checked record.
 decodeParams | Приводит значения шаблона пути к типу параметров обработчика. | Convert captured path values into the handler's parameter type.
 queryParameters | Описывает скалярные поля типизированного запроса как параметры OpenAPI. | Describe scalar query fields as OpenAPI parameters.
 pathParameters | Формирует параметры OpenAPI из схемы и шаблона пути. | Build OpenAPI path parameters from a schema and route template.
-[std/http1_request]
+[std/net/http1/request]
 RequestLimits.defaults | Задаёт начальные ограничения для разбора HTTP-запросов. | Get the default bounds for parsing HTTP requests.
 RequestParser.make | Создаёт пошаговый парсер HTTP/1 с явными лимитами. | Create an incremental HTTP/1 request parser with explicit limits.
 RequestParser.default | Создаёт парсер запросов со штатными ограничениями. | Start a request parser with default limits.
@@ -205,7 +205,7 @@ Router.setObserver | Назначает наблюдателя за резуль
 Router.serve | Запускает цикл обслуживания маршрутов на переданном TCP-сокете. | Run the router's serving loop on the supplied TCP listener.
 Router.serveConnections | Ограничивает цикл сервера заданным числом подключений и возвращает статистику. | Serve up to a specified connection count and return statistics.
 generateOpenApiVersion | Сериализует описание API с выбранной версией формата OpenAPI. | Render an API document using the selected OpenAPI format version.
-[std/tcp_server.macos std/tcp_server.windows std/tcp_server.linux]
+[std/net/tcp/server/macos std/net/tcp/server/windows std/net/tcp/server/linux]
 TcpListener.bindIpv4 | Привязывает TCP-сервер к адресу IPv4. При порте 0 запросите выбранный номер через `localPort`. | Bind a TCP listener to IPv4. With port zero, read the assigned port via `localPort`.
 TcpListener.localPort | Возвращает номер порта, назначенный слушающему сокету. | Get the port assigned to the listening socket.
 TcpListener.close | Пробует освободить слушающий сокет, когда он не занят обслуживанием запроса. | Try to release the listening socket when it is idle.
@@ -219,11 +219,11 @@ TcpListener.serveConnectionsKeepAliveWith | Ограничивает и числ
 TcpListener.acceptTlsByteStream | Принимает TLS-соединение с заданным контекстом и возвращает управляемый поток до срока. | Accept a TLS connection with a supplied context as an owned byte stream by a deadline.
 TcpListener.serveConcurrentWith | Обслуживает HTTP-подключения конкурентно с заданными ограничениями ресурсов. | Serve concurrent HTTP connections under explicit resource limits.
 TcpListener.acceptByteStream | Ожидает входящее соединение и передаёт вызывающему коду владение потоком. | Await an incoming connection and transfer ownership of its byte stream.
-[std/tcp_server.linux std/tcp_server.windows]
+[std/net/tcp/server/linux std/net/tcp/server/windows]
 TcpListener.bindTlsIpv4 | Создаёт слушающий сокет IPv4 и контекст TLS из файлов сертификата и ключа. | Bind an IPv4 listener with a TLS context built from certificate and key files.
-[std/tcp_server.macos std/tcp_server.windows]
+[std/net/tcp/server/macos std/net/tcp/server/windows]
 TcpListener.serveOne | Отвечает на один запрос переданными статусом и телом. | Answer one request with a supplied status and body.
-[std/tcp_server.macos]
+[std/net/tcp/server/macos]
 TcpListener.serveH2OneWith | Обслуживает один запрос HTTP/2 с заданными протокольными лимитами. | Handle one HTTP/2 request under explicit protocol limits.
 TcpListener.serveH2StreamWith | Открывает потоковый ответ HTTP/2 с заданными заголовками и производителем данных. | Open an HTTP/2 response stream with supplied headers and a data producer.
 TcpListener.serveH2ClientStreamWith | Передаёт обработчику заголовки и поток входящих данных клиента HTTP/2. | Pass HTTP/2 request headers and a client data stream to the handler.

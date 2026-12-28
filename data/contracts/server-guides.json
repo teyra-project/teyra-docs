@@ -1,5 +1,5 @@
 {
-  "std/app_docs": {
+  "std/app/docs": {
     "calls": {
       "DocsTheme.default": {
         "returns": [
@@ -171,7 +171,7 @@
       }
     }
   },
-  "std/app_docs_assets": {
+  "std/app/docs/assets": {
     "calls": {
       "designCss": {
         "returns": [
@@ -231,7 +231,7 @@
       "These functions return local CSS and JavaScript for embedding in a page. `buildDocs` and `buildPlaygroundPage` include them automatically."
     ]
   },
-  "std/app_otel_client": {
+  "std/app/otel/client": {
     "calls": {
       "OtelClient.make": {
         "returns": [
@@ -311,7 +311,7 @@
       }
     }
   },
-  "std/app_playground": {
+  "std/app/playground": {
     "calls": {
       "buildPlaygroundPage": {
         "returns": [
@@ -509,7 +509,7 @@
       }
     }
   },
-  "std/app_typed": {
+  "std/app/typed": {
     "calls": {
       "decodeParams": {
         "returns": [
@@ -857,7 +857,7 @@
       }
     }
   },
-  "std/schema_value": {
+  "std/schema/value": {
     "calls": {
       "SchemaValue.integer": {
         "returns": [
@@ -967,7 +967,7 @@
       }
     }
   },
-  "std/http1_request": {
+  "std/net/http1/request": {
     "calls": {
       "RequestLimits.defaults": {
         "returns": [
@@ -1145,7 +1145,7 @@
       }
     }
   },
-  "std/http1/stream": {
+  "std/net/http1/stream": {
     "calls": {
       "encodeHttp1ResponseHeaders": {
         "returns": [
@@ -1661,7 +1661,7 @@
       }
     }
   },
-  "std/tcp_server": {
+  "std/net/tcp/server": {
     "calls": {
       "TcpListener.bindIpv4": {
         "returns": [
@@ -1839,7 +1839,7 @@
       }
     }
   },
-  "std/http2/frame": {
+  "std/net/http2/frame": {
     "calls": {
       "defaultH2Limits": {
         "returns": [
@@ -1985,7 +1985,7 @@
       }
     }
   },
-  "std/http2/hpack": {
+  "std/net/http2/hpack": {
     "calls": {
       "createHpackDecoder": {
         "returns": [
@@ -2053,7 +2053,7 @@
       }
     }
   },
-  "std/http2/session": {
+  "std/net/http2/session": {
     "calls": {
       "newH2ServerSession": {
         "returns": [
@@ -2251,7 +2251,7 @@
       }
     }
   },
-  "std/http2/nghttp2": {
+  "std/net/http2/nghttp2": {
     "calls": {
       "newH2NativeSession": {
         "returns": [
@@ -2431,7 +2431,7 @@
       }
     }
   },
-  "std/http2/nghttp2_callbacks": {
+  "std/net/http2/nghttp2_callbacks": {
     "calls": {
       "newH2NativeEventQueue": {
         "returns": [
@@ -2511,7 +2511,7 @@
       }
     }
   },
-  "std/http2/driver": {
+  "std/net/http2/driver": {
     "calls": {
       "newH2SessionDriver": {
         "returns": [
@@ -2589,7 +2589,7 @@
       }
     }
   },
-  "std/http2/tls": {
+  "std/net/http2/tls": {
     "calls": {
       "newH2TlsConnection": {
         "returns": [
@@ -2633,7 +2633,7 @@
       }
     }
   },
-  "std/http2/server": {
+  "std/net/http2/server": {
     "calls": {
       "newH2ServerConnection": {
         "returns": [

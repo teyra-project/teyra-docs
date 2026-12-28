@@ -8289,7 +8289,7 @@
       }
     }
   },
-  "std/mobile_navigation_layout": {
+  "std/mobile/navigation": {
     "intro": [
       "Для собственного мобильного контейнера передайте размеры и безопасные отступы хоста. Геометрия рассчитывается в логических пунктах. Для готовых вкладок используйте `TabsNavigator.renderAdaptive`.",
       "Supply host size and safe insets for a custom mobile container. Geometry uses logical points. For built-in tabs use `TabsNavigator.renderAdaptive`."

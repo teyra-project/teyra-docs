@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { data, root } from './snapshot.mjs';
-import { explainIssue, reviewedDiagnostic } from './preview-issues.mjs';
+import { explainIssue, mainOnlyModules, requiresImport, reviewedDiagnostic } from './preview-issues.mjs';
 
 // A standalone file requires a main entry point, even for a type check.
 // It intentionally does not invoke code that could request access to a device.
@@ -76,11 +76,16 @@ export function validateReaders(catalog, edition, probes, sample, report) {
     throw new Error('Stale reader examples for ' + edition + '. Run check:typed --all again.');
   }
   const errors = new Map();
+  const mainOnly = mainOnlyModules(catalog);
+  const byName = new Map(probes.map(p => [p.name, p]));
   for (const entry of report.errors) {
     if (!Array.isArray(entry) || entry.length !== 2) throw new Error('Invalid reader diagnostic');
     const [key, where] = entry;
-    const withoutPosition = typeof where === 'string' && where.startsWith('!') &&
-      explainIssue(catalog.version, where)?.match?.probe === key;
+    const withoutPosition = typeof where === 'string' && where.startsWith('!') && (
+      explainIssue(catalog.version, where)?.match?.probe === key ||
+      (edition === 'preview' && where.startsWith('!import:') && byName.has(key) &&
+        requiresImport(byName.get(key), where.slice('!import:'.length), mainOnly))
+    );
     if (!names.has(key) || errors.has(key) || (where !== null && !withoutPosition &&
         (typeof where !== 'string' || sdkLocation('@embedded:' + where + ':') !== where))) {
       throw new Error('Invalid reader diagnostic');

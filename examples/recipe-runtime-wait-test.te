@@ -1,4 +1,4 @@
-import { IoLoop } from "std/io_loop";
+import { IoLoop } from "std/io/loop";
 import { expect } from "std/testing";
 
 test "cancel a pending timer when a view closes" {

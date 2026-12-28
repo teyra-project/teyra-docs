@@ -34,7 +34,7 @@
 
 | Адаптер | Координаты | Время | Идентификатор |
 | --- | --- | --- | --- |
-| [`androidPointerEvent`](/sdk/std/mobile_android_ui_input/#item-androidPointerEvent) | Пиксели, плотность задаётся в `androidViewport` | Наносекунды | `activePointerId` |
-| [`iosPointerEvent`](/sdk/std/mobile_ios_ui_input/#item-iosPointerEvent) | Точки, масштаб задаётся в `iosViewport` | Секунды | `activeTouchId` |
+| [`androidPointerEvent`](/sdk/std/mobile/android/input/#item-androidPointerEvent) | Пиксели, плотность задаётся в `androidViewport` | Наносекунды | `activePointerId` |
+| [`iosPointerEvent`](/sdk/std/mobile/ios/input/#item-iosPointerEvent) | Точки, масштаб задаётся в `iosViewport` | Секунды | `activeTouchId` |
 
-Сохраняйте возвращённый активный идентификатор до следующего события. При отмене сбросьте состояние жеста. На Android перед отправкой в UI проверьте [фокус окна](/sdk/std/mobile_android_focus/). На iOS для экранного диктора есть [отдельный порядок фокуса](/sdk/std/mobile_ios_accessibility/#item-focusOrder).
+Сохраняйте возвращённый активный идентификатор до следующего события. При отмене сбросьте состояние жеста. На Android перед отправкой в UI проверьте [фокус окна](/sdk/std/mobile/android/focus/). На iOS для экранного диктора есть [отдельный порядок фокуса](/sdk/std/mobile/ios/accessibility/#item-focusOrder).

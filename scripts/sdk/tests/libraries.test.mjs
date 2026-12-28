@@ -36,6 +36,27 @@ test('all standard library sections have a short summary in both languages', () 
   }
 });
 
+test('the active catalog groups nested modules and platform providers under their SDK library', () => {
+  const tree = loadLibraries();
+  for (const name of tree.roots.std) assert.match(name, /^std\/[a-z][a-z0-9]*$/);
+  const summaries = libraryDescriptions(tree);
+  for (const section of Object.keys(summaries)) assert.ok(tree.nodes.has(section), 'Stale section ' + section);
+  for (const path of [
+    'std/app/docs/assets', 'std/app/otel/client', 'std/mobile/ios/input', 'std/mobile/android/permissions',
+    'std/net/tcp/server/windows', 'std/net/http2/frame', 'std/router/host', 'std/ffi/callback/registration',
+    'std/db/mongodb/opmsg', 'std/io/loop', 'std/schema/value',
+  ]) {
+    assert.ok(tree.nodes.get(path)?.package, 'Missing import ' + path);
+    const [library, ...children] = [...parentPaths(path), path];
+    assert.ok(tree.roots.std.includes(library));
+    let parent = library;
+    for (const child of children) {
+      assert.ok(tree.nodes.get(parent).children.includes(child), parent + ' → ' + child);
+      parent = child;
+    }
+  }
+});
+
 test('syntax imports include inherited controls and required fields without pretending to be callable modules', () => {
   const tree = loadLibraries();
   const input = tree.nodes.get('std/ui/styles');

@@ -106,7 +106,7 @@ HistoryBinding.closed HostSnapshotBinding.closed | Проверяет, откл�
 HistoryBinding.close HostSnapshotBinding.close | Отключает получателя событий хоста и освобождает привязку {owner}. | Detaches the host event listener and releases the {owner} binding.
 HistoryBinding.reconcile | Применяет снимок внешней истории через механизм восстановления маршрутизатора. | Reconciles an external history snapshot through the router's restore flow.
 HostSnapshotBinding.stats | Даёт счётчики принятых, устаревших и повторных снимков для диагностики синхронизации. | Reports statistics on adopted, stale and echoed snapshots for diagnosing synchronization.
-[std/router_host_sync]
+[std/router/host]
 hostSync | Начинает отслеживать запросы хоста в заданном поколении маршрутизатора. | Starts tracking host navigation requests for one router generation.
 HostSync.begin | Регистрирует вид перехода, URL и время для последующего подтверждения по токену. | Records navigation kind, URL and issue time and returns a token for acknowledgement.
 HostSync.acknowledge | Сверяет результат перехода с ожидаемыми токеном, поколением, URL и источником. | Matches a navigation result against its token, generation, URL and origin.

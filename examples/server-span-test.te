@@ -1,7 +1,7 @@
 import { App, Response } from "std/app";
-import { OtelDeps, OtelHttp, OtelHttpConfig, OtelHttpError, OtelMemoryExporter } from "std/app_otel";
+import { OtelDeps, OtelHttp, OtelHttpConfig, OtelHttpError, OtelMemoryExporter } from "std/app/otel";
 import { encodeHex } from "std/encoding";
-import { HttpHeader, HttpRequest } from "std/http1_request";
+import { HttpHeader, HttpRequest } from "std/net/http1/request";
 import { expect } from "std/testing";
 
 fn must<T>(result: Result<T, OtelHttpError>): T => match result {

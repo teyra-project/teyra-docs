@@ -1,4 +1,4 @@
-import { HttpRequest, RequestParser } from "std/http1_request";
+import { HttpRequest, RequestParser } from "std/net/http1/request";
 import { expect } from "std/testing";
 import { fromUtf8, utf8 } from "std/text";
 

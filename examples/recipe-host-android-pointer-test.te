@@ -1,17 +1,17 @@
 import { clone } from "std/memory";
 import { expect } from "std/testing";
-import { shouldHandleKeyCode } from "std/mobile_android_input";
+import { shouldHandleKeyCode } from "std/mobile/android/keys";
 import {
     AndroidFocusEvent,
     AndroidFocusState,
     androidFocusDispatchEnabled,
     transitionAndroidFocus
-} from "std/mobile_android_focus";
+} from "std/mobile/android/focus";
 import {
     androidKeyEvent,
     androidPointerEvent,
     androidViewport
-} from "std/mobile_android_ui_input";
+} from "std/mobile/android/input";
 
 test "losing focus cancels a pointer in a live Android window" {
     const ready = new AndroidFocusState {

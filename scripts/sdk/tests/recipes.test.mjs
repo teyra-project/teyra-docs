@@ -143,3 +143,16 @@ test('show the command that checks the intended branch and do not suggest launch
   assert.equal(exampleCommand('cli/app.te', 'async fn main() {}', 'app.te'), 'teyra run app.te');
   assert.equal(exampleCommand('a/tests/model.te', 'test "run me" {}', 'tests/model.te'), 'teyra test tests/model.te');
 });
+
+test('a workflow in a shared module inherits dependencies from its companion files', t => {
+  const { root, read, recipe, catalog } = fixture(t);
+  catalog.modules.push({ path: 'std/app/docs', api: [], mainOnly: true });
+  const shared = { ...recipe, file: 'shared.te' };
+  writeFileSync(join(root, 'examples/shared.te'), 'import { config } from "./helper";');
+  writeFileSync(join(root, 'examples/helper.te'), 'import { DocsOptions } from "std/app/docs";');
+  const [record] = read([shared]).all;
+  assert.equal(record.main, true);
+  assert.deepEqual(record.requiresMain, ['std/app/docs']);
+  delete catalog.modules[1].mainOnly;
+  assert.equal(read([shared]).all[0].main, false);
+});

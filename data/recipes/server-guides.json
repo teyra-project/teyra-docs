@@ -1,7 +1,7 @@
 [
   {
     "file": "recipe-server-api-docs-test.te",
-    "module": "std/app_docs",
+    "module": "std/app/docs",
     "symbols": [
       "DocsTheme.default",
       "buildDocs"
@@ -11,8 +11,8 @@
       "How do I generate an API reference and OpenAPI document from one route list without a running server?"
     ],
     "answer": [
-      "Создайте два `RouteFact` для коллекции заметок и передайте их в `buildDocs` с темой из `DocsTheme.default()`. Проверьте `openApiJson` для инструментов и `html` для читателей. Тест дополнительно проверяет, что страница содержит CSS и JavaScript из `std/app_docs_assets`.",
-      "Create two `RouteFact` entries for the notes collection and pass them to `buildDocs` with `DocsTheme.default()`. Inspect `openApiJson` for tools and `html` for readers. The test also checks that the page embeds CSS and JavaScript from `std/app_docs_assets`."
+      "Создайте два `RouteFact` для коллекции заметок и передайте их в `buildDocs` с темой из `DocsTheme.default()`. Проверьте `openApiJson` для инструментов и `html` для читателей. Тест дополнительно проверяет, что страница содержит CSS и JavaScript из `std/app/docs/assets`.",
+      "Create two `RouteFact` entries for the notes collection and pass them to `buildDocs` with `DocsTheme.default()`. Inspect `openApiJson` for tools and `html` for readers. The test also checks that the page embeds CSS and JavaScript from `std/app/docs/assets`."
     ],
     "expect": [
       "В документе две операции для `/notes`. В HTML присутствуют заголовок `Notes`, стили темы и скрипт страницы.",
@@ -26,7 +26,7 @@
   },
   {
     "file": "recipe-server-playground-test.te",
-    "module": "std/app_playground",
+    "module": "std/app/playground",
     "symbols": [
       "buildPlaygroundPage",
       "parsePlaygroundCall",
@@ -52,7 +52,7 @@
   },
   {
     "file": "recipe-server-trace-forward-test.te",
-    "module": "std/app_otel_client",
+    "module": "std/app/otel/client",
     "symbols": [
       "OtelClient.make",
       "OtelClient.inject"
@@ -77,7 +77,7 @@
   },
   {
     "file": "recipe-server-typed-fields-test.te",
-    "module": "std/app_typed",
+    "module": "std/app/typed",
     "symbols": [
       "decodeParams",
       "decodeQuery",
@@ -123,7 +123,7 @@
   },
   {
     "file": "recipe-server-http1-request-test.te",
-    "module": "std/http1_request",
+    "module": "std/net/http1/request",
     "symbols": [
       "RequestParser.default",
       "RequestParser.feed",
@@ -145,7 +145,7 @@
   },
   {
     "file": "recipe-server-http1-stream-test.te",
-    "module": "std/http1/stream",
+    "module": "std/net/http1/stream",
     "symbols": [
       "encodeHttp1ResponseHeaders",
       "Http1StreamBudget.make",
@@ -244,7 +244,7 @@
   },
   {
     "file": "recipe-server-custom-response-test.te",
-    "module": "std/tcp_server",
+    "module": "std/net/tcp/server",
     "symbols": [
       "HttpResponse",
       "HttpResponseHeader"
@@ -290,7 +290,7 @@
   },
   {
     "file": "recipe-server-schema-limits-test.te",
-    "module": "std/schema_value",
+    "module": "std/schema/value",
     "symbols": [
       "SchemaValue.integer",
       "SchemaValue.min",
@@ -315,7 +315,7 @@
   },
   {
     "file": "recipe-server-h2-frame-test.te",
-    "module": "std/http2/frame",
+    "module": "std/net/http2/frame",
     "symbols": [
       "defaultH2Limits",
       "newH2FrameParser",
@@ -337,7 +337,7 @@
   },
   {
     "file": "recipe-server-h2-response-test.te",
-    "module": "std/http2/session",
+    "module": "std/net/http2/session",
     "symbols": [
       "newH2ServerSession",
       "feedH2ServerSession",
@@ -358,7 +358,7 @@
   },
   {
     "file": "providers/recipe-server-h2-native-test.te",
-    "module": "std/http2/nghttp2",
+    "module": "std/net/http2/nghttp2",
     "symbols": [
       "newH2NativeEventSession",
       "H2NativeSession.requestHeaders",
@@ -386,7 +386,7 @@
   },
   {
     "file": "providers/recipe-server-h2-driver-test.te",
-    "module": "std/http2/driver",
+    "module": "std/net/http2/driver",
     "symbols": [
       "newH2SessionDriver",
       "H2SessionDriver.withSession",
@@ -411,7 +411,7 @@
   },
   {
     "file": "recipe-server-h2-callbacks-test.te",
-    "module": "std/http2/nghttp2_callbacks",
+    "module": "std/net/http2/nghttp2_callbacks",
     "symbols": [
       "newH2NativeEventQueue",
       "H2NativeEventQueue.poll",
@@ -436,7 +436,7 @@
   },
   {
     "file": "recipe-server-h2-transport-test.te",
-    "module": "std/http2/tls",
+    "module": "std/net/http2/tls",
     "symbols": [
       "newH2TlsConnection"
     ],

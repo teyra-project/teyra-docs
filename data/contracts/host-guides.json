@@ -1,5 +1,5 @@
 {
-  "std/router_host_sync": {
+  "std/router/host": {
     "intro": [
       "Для авторов хоста навигации. Свяжите отдельные переходы с ответами через `hostSync`, а при обмене целой историей сравнивайте снимки через `hostSnapshotSync`. Время переходов задаётся в секундах, время снимков в миллисекундах.",
       "For navigation host authors. Correlate individual actions with callbacks via `hostSync`. Use `hostSnapshotSync` to compare full histories. Navigation timestamps use seconds and snapshot timestamps use milliseconds."
@@ -491,7 +491,7 @@
       }
     }
   },
-  "std/mobile_android_lifecycle": {
+  "std/mobile/android/lifecycle": {
     "intro": [
       "Для авторов Android-хоста. Храните состояние Activity отдельно от окна. Передавайте каждый полученный вызов в `transition` и сохраняйте `current` для следующего. Проверить последовательность можно без устройства.",
       "For Android host authors. Keep activity state separate from window state. Feed each callback into `transition` and retain `current` for the next one. You can test the sequence without a device."
@@ -629,7 +629,7 @@
       }
     }
   },
-  "std/mobile_android_surface": {
+  "std/mobile/android/surface": {
     "intro": [
       "События окна Android превращаются в команды для отрисовки. Хост сам создаёт поверхность, рисует кадр и освобождает ресурсы по возвращённым флагам.",
       "Android window callbacks become rendering instructions. The host creates the surface, draws frames and releases resources according to the returned flags."
@@ -723,10 +723,10 @@
       }
     }
   },
-  "std/mobile_android_input": {
+  "std/mobile/android/keys": {
     "intro": [
-      "Минимальная проверка клавиши для диагностики NativeActivity. Для ввода в приложении используйте `androidKeyEvent` из `std/mobile_android_ui_input`.",
-      "Minimal diagnostic key check for NativeActivity. For application input, use `androidKeyEvent` from `std/mobile_android_ui_input`."
+      "Минимальная проверка клавиши для диагностики NativeActivity. Для ввода в приложении используйте `androidKeyEvent` из `std/mobile/android/input`.",
+      "Minimal diagnostic key check for NativeActivity. For application input, use `androidKeyEvent` from `std/mobile/android/input`."
     ],
     "calls": {
       "shouldHandleKeyCode": {
@@ -743,7 +743,7 @@
       }
     }
   },
-  "std/mobile_android_focus": {
+  "std/mobile/android/focus": {
     "intro": [
       "Для собственного хоста Android. Сводите события окна, фокуса и Activity в одно состояние. Ввод разрешён только после подтверждения размеров окна. При `cancelPointer` завершите текущий жест в UI.",
       "For custom Android hosts. Combine window, focus and activity callbacks into a single state. Input requires confirmed viewport dimensions. End the current UI gesture on `cancelPointer`."
@@ -897,7 +897,7 @@
       }
     }
   },
-  "std/mobile_android_ui_input": {
+  "std/mobile/android/input": {
     "intro": [
       "Преобразуйте пиксели и наносекунды из NativeActivity в логические координаты и секунды `std/ui`. Хост хранит ID активного касания и передаёт события в дерево UI только при разрешённом вводе.",
       "Convert pixels and nanoseconds from NativeActivity into `std/ui` logical coordinates and seconds. The host retains the active pointer ID and forwards events to the UI tree only while input is enabled."
@@ -1075,7 +1075,7 @@
       }
     }
   },
-  "std/mobile_ios_ui_input": {
+  "std/mobile/ios/input": {
     "intro": [
       "Хост iOS передаёт размеры, отступы и касания в точках, время в секундах. `IOSViewport.scale` сохраняет плотность экрана для снимков, а события `std/ui` приходят с `scale` равным `1`.",
       "The iOS host supplies dimensions, insets and touches in points and timestamps in seconds. `IOSViewport.scale` preserves display density for snapshots and `std/ui` events use `scale` of `1`."
@@ -1405,7 +1405,7 @@
       }
     }
   },
-  "std/mobile_android_navigation": {
+  "std/mobile/android/navigation": {
     "intro": [
       "Адаптер Android выбирает действие кнопки «Назад» по истории текущей вкладки и сохраняет стеки в байтах. Сам переход выполняет вызывающий код. Логику можно проверить без JNI и телефона.",
       "The Android adapter selects a Back action from the active tab’s history and serializes tab stacks to bytes. The caller performs navigation. You can test this logic without JNI or a phone."
@@ -1573,7 +1573,7 @@
       }
     }
   },
-  "std/mobile_android_permissions": {
+  "std/mobile/android/permissions": {
     "intro": [
       "Для хоста Android. Выберите разрешение по имени возможности и уровню API, свяжите ответ Activity с ожидающим запросом. Для автономного теста передайте свои `check` и `request`. Реальный диалог требует Android и активной Activity.",
       "For Android hosts. Choose permissions by capability and API level, then match the activity result to a pending request. Pass custom `check` and `request` functions for offline tests. A real prompt requires Android and an active activity."
@@ -1865,7 +1865,7 @@
       }
     }
   },
-  "std/mobile_ios_permissions": {
+  "std/mobile/ios/permissions": {
     "intro": [
       "Для iOS-хоста. Имена и коды статусов можно проверить без устройства. Чтение текущих прав, запросы и регистрация уведомлений требуют iOS. Обрабатывайте `Limited` и `Unknown` отдельно от полного доступа.",
       "For iOS hosts. Test feature names and status codes without a device. Reading live permissions, prompting and registering for notifications require iOS. Handle `Limited` and `Unknown` separately from a full grant."
@@ -1995,7 +1995,7 @@
       }
     }
   },
-  "std/mobile_ios_accessibility": {
+  "std/mobile/ios/accessibility": {
     "intro": [
       "Подготовьте данные для экранного диктора. Адаптер проверяет подписи и рамки, вычисляет порядок обхода и хранит объявления. Хост передаёт описания в iOS и сам отправляет сообщения диктору.",
       "Prepare screen reader data. The adapter checks labels and frames, computes traversal order and queues announcements. The host passes descriptors to iOS and delivers messages to the screen reader."

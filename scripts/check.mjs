@@ -192,6 +192,8 @@ for (const canonical of expected) {
   const indexed = apiModules.get(path);
   if (indexed) {
     const { module, search } = indexed;
+    assert(body.includes('data-import-main') === Boolean(module.mainOnly),
+      'Wrong SDK import availability at ' + canonical);
     const ids = collectIds(body);
     const anchors = new Set(ids);
     fragments.set(resolve(dist, path, 'index.html'), anchors);

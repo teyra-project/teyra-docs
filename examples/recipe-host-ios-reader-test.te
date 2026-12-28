@@ -8,7 +8,7 @@ import {
     descriptor,
     focusOrder,
     traitButton
-} from "std/mobile_ios_accessibility";
+} from "std/mobile/ios/accessibility";
 
 fn action(key: u64, title: string, top: float): IOSAccessibilityElement => new IOSAccessibilityElement {
     key: key,

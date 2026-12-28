@@ -3,7 +3,7 @@ import {
     closeRetainedCallbackMailbox,
     recordRetainedCallback,
     retainedCallbackMailboxContext
-} from "std/retained_callback_mailbox";
+} from "std/ffi/callback/mailbox";
 import { expect } from "std/testing";
 
 test "account for events dropped before the next poll" {

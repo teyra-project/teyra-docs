@@ -23,7 +23,7 @@ Two builds for one OS can target different architectures. Computers of the same 
 | Can I import a native symbol for this target? | Module variant or an adapter’s `@cfg` condition |
 | Which OS and architecture does this build target? | [`platform` and `architecture`](/en/sdk/std/platform/) |
 | Is a CPU extension available? | [`cpuFeatures`](/en/sdk/std/hardware/#item-cpuFeatures) |
-| How many columns fit right now? | [Window context](/en/sdk/ui/layout/) and [navigation policy](/en/sdk/std/mobile_navigation_layout/) |
+| How many columns fit right now? | [Window context](/en/sdk/ui/layout/) and [navigation policy](/en/sdk/std/mobile/navigation/) |
 
 The example tests branch selection without executing any specialized instruction. The first `cpuFeatures` call populates a process-wide cache. Subsequent calls read the cached result.
 

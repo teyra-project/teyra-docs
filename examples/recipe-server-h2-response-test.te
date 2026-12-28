@@ -5,8 +5,8 @@ import {
     encodeH2Frame,
     feedH2FrameParser,
     newH2FrameParser
-} from "std/http2/frame";
-import { createHpackDecoder } from "std/http2/hpack";
+} from "std/net/http2/frame";
+import { createHpackDecoder } from "std/net/http2/hpack";
 import {
     H2Request,
     H2Response,
@@ -14,7 +14,7 @@ import {
     feedH2ServerSession,
     newH2ServerSession,
     respondH2ServerSession
-} from "std/http2/session";
+} from "std/net/http2/session";
 import { expect } from "std/testing";
 import { fromUtf8, utf8 } from "std/text";
 

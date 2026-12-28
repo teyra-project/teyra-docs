@@ -1,5 +1,5 @@
-import { OtelDeps, OtelHttp, OtelHttpConfig } from "std/app_otel";
-import { OtelClient, OtelClientConfig } from "std/app_otel_client";
+import { OtelDeps, OtelHttp, OtelHttpConfig } from "std/app/otel";
+import { OtelClient, OtelClientConfig } from "std/app/otel/client";
 import { CurlMethod, CurlRequest } from "std/net/libcurl";
 import { TraceContext } from "std/observability/propagation";
 import { expect } from "std/testing";

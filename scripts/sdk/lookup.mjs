@@ -110,7 +110,7 @@ export function lookup(catalog, context, options) {
   const qualified = query.match(/^([^#\s]+)#(.+)$/);
   const path = (qualified?.[1] ?? query).toLowerCase();
   const scoped = Boolean(qualified) || catalog.modules.some(m => m.path.toLowerCase() === path);
-  // A known module can contain a dot, e.g. std/tcp_server.linux. Keep
+  // A module name can include punctuation. Keep
   // the path out of the member parser when listing that module's exports.
   const needle = qualified?.[2].replace(/^item-/, '') ?? (scoped ? '' : query);
   const name = needle.replace(/\(.*\)$/u, '').trim();

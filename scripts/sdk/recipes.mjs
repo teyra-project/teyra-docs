@@ -2,6 +2,7 @@ import { lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { groupFor, guideFor } from './groups.mjs';
+import { mainOnlyModules } from './preview-issues.mjs';
 import { isFunction, parameterNames } from './call-examples.mjs';
 import { sdk } from '../../docs/.vitepress/sections.mjs';
 
@@ -172,6 +173,7 @@ export function memberContract(scenarios, module, item, variant) {
 
 export function readScenarios(catalog, root = defaultRoot) {
   const modules = new Map(catalog.modules.map(m => [m.path, m]));
+  const mainOnly = mainOnlyModules(catalog);
   const contracts = new Map(), byModule = new Map(), byGuide = new Map(), byImport = new Map(), all = [];
   for (const [file, data] of records(root, 'contracts')) for (const [path, entry] of Object.entries(data)) {
     const m = modules.get(path);
@@ -204,6 +206,8 @@ export function readScenarios(catalog, root = defaultRoot) {
     add(byModule, record.module, example);
     if (guide) add(byGuide, guide, example);
     example.imports = scenarioImports(example);
+    example.requiresMain = [...example.imports.keys()].filter(path => mainOnly.has(path));
+    if (example.requiresMain.length) example.main = true;
     for (const key of example.imports.keys()) {
       if (!byImport.has(key)) byImport.set(key, []);
       byImport.get(key).push(example);

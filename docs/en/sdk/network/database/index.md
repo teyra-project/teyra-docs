@@ -40,7 +40,7 @@ Run this test with libduckdb installed. The program owns its materialized result
 
 ## Documents and wire messages
 
-Use [`findFirst`](/en/sdk/std/db/mongodb/collection/#item-findFirst) to look up a document. For recorded packets, [BSON](/en/sdk/std/mongodb/bson/) and [OP_MSG](/en/sdk/std/mongodb/opmsg/) work in memory without a MongoDB connection. In the test, the first read lacks the last byte. Keep the entire prefix until the next read. After `Complete`, discard exactly `consumed` bytes from the buffer.
+Use [`findFirst`](/en/sdk/std/db/mongodb/collection/#item-findFirst) to look up a document. For recorded packets, [BSON](/en/sdk/std/db/mongodb/bson/) and [OP_MSG](/en/sdk/std/db/mongodb/opmsg/) work in memory without a MongoDB connection. In the test, the first read lacks the last byte. Keep the entire prefix until the next read. After `Complete`, discard exactly `consumed` bytes from the buffer.
 
 <<< @/../examples/bson-message-test.te{te}
 

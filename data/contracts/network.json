@@ -6885,7 +6885,7 @@
       "Parse Redis replies in batches. When pushes can arrive between replies, use `drainReplies` and keep all bytes after `consumed`."
     ]
   },
-  "std/mongodb/opmsg": {
+  "std/db/mongodb/opmsg": {
     "calls": {
       "defaultOpMsgLimits": {
         "returns": [

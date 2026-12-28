@@ -551,7 +551,7 @@
     "guide": "network/orm"
   },
   {
-    "module": "std/mongodb/opmsg",
+    "module": "std/db/mongodb/opmsg",
     "symbols": [
       "defaultOpMsgLimits",
       "encodeOpMsg",

@@ -47,7 +47,28 @@ export function reviewedDiagnostic(ref, probe, message) {
   return entry && entry.message === message ? entry.code : null;
 }
 
+// The declaration can be shared while a type used by its standalone example
+// requires a newer module. Never store the compiler's temporary file path.
+export function mainOnlyModules(catalog) {
+  return new Set((catalog.modules ?? []).filter(m => m.mainOnly).map(m => m.path));
+}
+
+export function requiresImport(probe, path, paths) {
+  return paths.has(path) && probe.readerImports?.some(([, [from]]) => from === path);
+}
+
+export function importDiagnostic(probe, message, paths) {
+  const match = /^error: (?:.*[\\/])?run-([a-f0-9]{20})\.te:[1-9]\d*:[1-9]\d*: standard module '(std(?:\/[a-z0-9_]+)+)' is not implemented in this prototype$/.exec(message);
+  if (!match || match[1] !== probe.name || !requiresImport(probe, match[2], paths)) return null;
+  return '!import:' + match[2];
+}
+
 export function explainIssue(ref, location) {
+  const path = /^!import:(std(?:\/[a-z0-9_]+)+)$/.exec(location)?.[1];
+  if (path) return {
+    ru: 'Объявление доступно в Preview. Пример использует новый путь `' + path + '`. Чтобы запустить его без изменений, соберите Teyra из `main`.',
+    en: 'The declaration exists in Preview. The example imports `' + path + '`. Build Teyra from `main` to run it as written.',
+  };
   if (!location) return;
   // The column may differ between specializations of one expression.
   return issues.get(ref + '#' + location.replace(/:\d+$/, ''));

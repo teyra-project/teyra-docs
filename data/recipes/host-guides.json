@@ -1,6 +1,6 @@
 [
   {
-    "module": "std/mobile_android_lifecycle",
+    "module": "std/mobile/android/lifecycle",
     "guide": "system/host",
     "symbols": [
       "transition",
@@ -23,7 +23,7 @@
     "file": "recipe-host-android-window-test.te"
   },
   {
-    "module": "std/mobile_android_focus",
+    "module": "std/mobile/android/focus",
     "guide": "ui/gestures",
     "symbols": [
       "AndroidFocusState",
@@ -46,7 +46,7 @@
     "file": "recipe-host-android-pointer-test.te"
   },
   {
-    "module": "std/mobile_ios_ui_input",
+    "module": "std/mobile/ios/input",
     "guide": "ui/gestures",
     "symbols": [
       "iosViewport",
@@ -70,7 +70,7 @@
     "file": "recipe-host-ios-input-test.te"
   },
   {
-    "module": "std/mobile_android_navigation",
+    "module": "std/mobile/android/navigation",
     "guide": "ui/navigation",
     "symbols": [
       "AndroidBackRootPolicy",
@@ -96,7 +96,7 @@
     "file": "recipe-host-android-back-test.te"
   },
   {
-    "module": "std/router_host_sync",
+    "module": "std/router/host",
     "guide": "ui/navigation",
     "symbols": [
       "hostSync",
@@ -122,7 +122,7 @@
     "file": "recipe-host-navigation-receipt-test.te"
   },
   {
-    "module": "std/router_host_sync",
+    "module": "std/router/host",
     "guide": "ui/navigation",
     "symbols": [
       "hostSnapshotSync",
@@ -149,7 +149,7 @@
     "file": "recipe-host-history-echo-test.te"
   },
   {
-    "module": "std/mobile_android_permissions",
+    "module": "std/mobile/android/permissions",
     "guide": "system/capabilities",
     "symbols": [
       "AndroidPermissionFeature",
@@ -175,7 +175,7 @@
     "file": "recipe-host-android-permissions-test.te"
   },
   {
-    "module": "std/mobile_ios_permissions",
+    "module": "std/mobile/ios/permissions",
     "guide": "system/capabilities",
     "symbols": [
       "IOSPermissionFeature",
@@ -199,7 +199,7 @@
     "file": "recipe-host-ios-permissions-test.te"
   },
   {
-    "module": "std/mobile_ios_accessibility",
+    "module": "std/mobile/ios/accessibility",
     "guide": "ui/accessibility",
     "symbols": [
       "IOSAccessibilityElement",

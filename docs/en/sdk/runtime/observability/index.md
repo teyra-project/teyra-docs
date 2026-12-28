@@ -26,14 +26,14 @@ Redaction matches field names case-insensitively. Defaults include `token` and `
 
 ## Follow a request across services
 
-[`std/app_otel`](/en/sdk/std/app_otel/) supplies a [server](/en/sdk/network/server/) plugin. Here `dispatch` invokes the handler in process. The incoming header links the server span to its parent. The name contains the path without the query string.
+[`std/app/otel`](/en/sdk/std/app/otel/) supplies a [server](/en/sdk/network/server/) plugin. Here `dispatch` invokes the handler in process. The incoming header links the server span to its parent. The name contains the path without the query string.
 
 <<< @/../examples/server-span-test.te{te}
 
 `OtelDeps.fixed` gives tests a fixed clock and repeatable IDs. In an application use `OtelDeps.system().withExporter(…)`. The default export callback does nothing. A full `OtelMemoryExporter` drops new spans. Inspect `dropped()` even after `clear()`.
 
 - Include `requestLogFields()` in logs inside a handler to search for records by trace and span ID.
-- For an outbound `CurlClient` call use [`OtelClient.perform`](/en/sdk/std/app_otel_client/#item-OtelClient.perform). It runs synchronously.
+- For an outbound `CurlClient` call use [`OtelClient.perform`](/en/sdk/std/app/otel/client/#item-OtelClient.perform). It runs synchronously.
 - Register `metricsPlugin` at a chosen path for scraping or format a `snapshot()` through [`render`](/en/sdk/std/observability/prometheus/#item-render).
 
 ## Isolate nested work

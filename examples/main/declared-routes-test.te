@@ -1,6 +1,6 @@
 import { App } from "std/app";
-import { DocsOptions } from "std/app_docs";
-import { HttpRequest } from "std/http1_request";
+import { DocsOptions } from "std/app/docs";
+import { HttpRequest } from "std/net/http1/request";
 import { routes } from "std/net/routes";
 import { Schema } from "std/schema";
 import { expect } from "std/testing";

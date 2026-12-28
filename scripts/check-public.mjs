@@ -5,7 +5,9 @@ import { resolve } from 'node:path';
 import { site } from '../landing/src/site.mjs';
 
 const both = ['', 'book/', 'book/ownership/', 'book/references/', 'sdk/', 'sdk/std/ui/', 'sdk/std/ui/application/', 'sdk/std/system/battery/',
-  'sdk/std/ui/styles/', 'sdk/std/net/packets/', 'sdk/std/console/commands/', 'sdk/std/tcp_server.windows/',
+  'sdk/std/app/', 'sdk/std/app/docs/', 'sdk/std/app/docs/assets/', 'sdk/std/mobile/android/',
+  'sdk/std/net/http2/frame/', 'sdk/std/router/host/', 'sdk/std/ffi/callback/mailbox/', 'sdk/std/db/mongodb/bson/',
+  'sdk/std/ui/styles/', 'sdk/std/net/packets/', 'sdk/std/console/commands/', 'sdk/std/net/tcp/server/windows/',
   'sdk/std/ui/kit/', 'sdk/compatibility/', 'sdk/std/text/', 'sdk/std/forms/', 'sdk/std/reactivity/'];
 const resources = ['search.js', 'search.json', 'tasks.json', 'style.css', 'library.js', 'cards.css', 'cards.js', 'descriptions-ru.json', 'descriptions-en.json'];
 const pages = [
