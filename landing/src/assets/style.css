@@ -280,6 +280,25 @@ h3 { font-size: 19px; line-height: 1.5; font-weight: 500; letter-spacing: -.4px;
 .install-command button[hidden] { display: none; }
 .install-platforms { margin: 13px auto 0; color: #aa98b8; font-size: 13px; line-height: 1.65; }
 
+.github-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 15px;
+  border: 1px solid #c6a3ed45;
+  border-radius: 999px;
+  background: #c6a3ed0a;
+  color: #f0e7f8;
+  font-size: 14px;
+  font-weight: 550;
+  transition: background-color .18s, border-color .18s;
+}
+.github-button img { filter: invert(1); }
+.github-button:is(:hover, :focus-visible) { background: #c6a3ed1a; border-color: #c6a3ed99; }
+
 .documentation-nav { display: flex; align-items: center; gap: clamp(12px, 2.8vw, 28px); margin-left: auto; white-space: nowrap; }
 .documentation-nav a { color: #dfd3e6; padding: 10px 0; }
 .documentation-nav a:is(:hover, :focus-visible) { color: white; }
@@ -287,4 +306,16 @@ h3 { font-size: 19px; line-height: 1.5; font-weight: 500; letter-spacing: -.4px;
   .site-header { gap: 14px; }
   .site-header .languages { margin-left: 0; gap: 6px; font-size: 13px; }
   .documentation-nav { font-size: 14px; }
+  .github-button { width: 40px; padding: 0; }
+  .github-button span { display: none; }
+}
+@media (max-width: 425px) {
+  .site-header { gap: 9px; padding-inline: 16px; }
+  .site-header .brand { gap: 3px; }
+  .site-header .brand img { width: 29px; height: 29px; }
+  .site-header .brand > span { font-size: 22px; }
+  .site-header .languages { gap: 4px; }
+}
+@media (max-width: 359px) {
+  .site-header .brand > span { display: none; }
 }

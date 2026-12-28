@@ -12,7 +12,7 @@ const both = ['', 'book/', 'book/ownership/', 'book/references/', 'sdk/', 'sdk/s
 const resources = ['search.js', 'search.json', 'tasks.json', 'style.css', 'library.js', 'cards.css', 'cards.js', 'descriptions-ru.json', 'descriptions-en.json'];
 const pages = [
   ...both, ...both.map(path => 'en/' + path),
-  ...resources.map(path => 'assets/sdk/' + path), 'sitemap.xml',
+  ...resources.map(path => 'assets/sdk/' + path), 'assets/github.svg', 'assets/style.css', 'sitemap.xml',
 ];
 const dist = resolve(import.meta.dirname, '../dist');
 

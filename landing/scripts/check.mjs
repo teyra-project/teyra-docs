@@ -53,8 +53,11 @@ for (const lang of ['ru', 'en']) {
     const expected = pageUrl(alternate === 'en' ? 'en' : 'ru');
     requireValue(html.includes(`hreflang="${alternate}" href="${expected}"`), `${lang}: incorrect alternate ${alternate}`);
   }
+  const github = html.match(/<a class="github-button"[^>]+>/g) ?? [];
+  requireValue(github.length === 1 && github[0].includes('href="' + site.repository + '"'), lang + ': missing GitHub button');
   for (const match of html.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
     const url = new URL(decode(match[1]), current);
+    if (match[0] === 'href="' + site.repository + '"') continue;
     if (!combined && /\/(?:en\/)?(?:book|sdk)\//.test(url.pathname)) continue;
     await checkResource(match[1], current);
     links++;

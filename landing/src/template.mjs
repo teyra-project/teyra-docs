@@ -1,4 +1,4 @@
-import { site, pageUrl, assetUrl } from "./site.mjs";
+import { site, pageUrl, assetUrl, repositoryLabel } from "./site.mjs";
 
 const esc = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 
@@ -126,6 +126,9 @@ export function renderPage(c) {
     <header class="site-header wrap">
       <a href="#top" class="brand" aria-label="Teyra"><img src="${base}assets/logo.svg" width="34" height="34" alt="" /><span>teyra</span></a>
       <nav class="documentation-nav" aria-label="${documentation}"><a href="./book/">${book}</a><a href="./sdk/">SDK</a></nav>
+      <a class="github-button" href="${site.repository}" target="_blank" rel="noopener noreferrer" aria-label="${repositoryLabel(c.lang)}">
+        <img src="${base}assets/github.svg" width="18" height="18" alt="" /><span>GitHub</span>
+      </a>
       <nav class="languages" aria-label="${esc(c.language)}"><a href="${base}" lang="ru" hreflang="ru" data-language ${c.lang === 'ru' ? 'aria-current="page"' : ''}>RU</a><span aria-hidden="true">/</span><a href="${base}en/" lang="en" hreflang="en" data-language ${c.lang === 'en' ? 'aria-current="page"' : ''}>EN</a></nav>
     </header>
     <main id="main">

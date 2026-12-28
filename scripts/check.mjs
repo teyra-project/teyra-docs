@@ -12,6 +12,7 @@ import { findTasks } from './sdk/assets/tasks.mjs';
 import { isFunction } from './sdk/call-examples.mjs';
 
 const base = new URL(site.url);
+assert(site.repository === 'https://github.com/teyra-project/teyra', 'Wrong public Teyra repository');
 const dist = resolve(import.meta.dirname, '../dist');
 const decode = text => text
   .replaceAll('&amp;', '&').replaceAll('&quot;', '"').replaceAll('&#39;', "'");
@@ -163,6 +164,13 @@ for (const canonical of expected) {
   const path = canonical.slice(base.href.length);
   const body = await readFile(resolve(dist, path, 'index.html'), 'utf8');
   assert(body.includes('rel="canonical" href="' + canonical + '"'), 'Canonical URL missing for ' + canonical);
+  const header = body.match(/<header\b[^>]*>[\s\S]*?<\/header>/)?.[0] ?? '';
+  const repository = [...header.matchAll(/<a\s[^>]+>/g)].filter(([tag]) => tag.includes('href="' + site.repository + '"'));
+  assert(repository.length === 1, 'Expected one GitHub link in the header at ' + canonical);
+  const [github] = repository[0];
+  const label = path.startsWith('en/') ? 'Teyra on GitHub' : 'Teyra на GitHub';
+  assert(github.includes('aria-label="' + label + '"') && github.includes('target="_blank"') &&
+    github.includes('rel="noopener noreferrer"'), 'Incorrect GitHub link at ' + canonical);
   if (/^(?:en\/)?(?:book|sdk)\/$/.test(path) && catalog.revision) {
     assert(body.includes(catalog.revision.slice(0, 8)) && body.includes(catalog.version),
       'Page built against a different SDK snapshot at ' + canonical);

@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { data as snapshot } from './snapshot.mjs';
 import { pageLink, sdk, book } from '../../docs/.vitepress/sections.mjs';
-import { site } from '../../landing/src/site.mjs';
+import { site, repositoryLabel } from '../../landing/src/site.mjs';
 import { syntaxArticle, syntaxIntros } from './render-syntax.mjs';
 import { libraries, parentPaths, libraryDescriptions } from './libraries.mjs';
 import { groupFor, guideFor } from './groups.mjs';
@@ -112,6 +112,9 @@ function shell(locale, path, title, content, description) {
       ${to(copy.guides, href(locale, 'sdk'), ' aria-current="page"')}
       ${to(locale === 'ru' ? 'Установка' : 'Install', href(locale) + '#install')}
     </nav>
+    <a class="github-link" href="${site.repository}" target="_blank" rel="noopener noreferrer" aria-label="${repositoryLabel(locale)}" title="${repositoryLabel(locale)}">
+      <img src="${base.pathname}assets/github.svg" width="20" height="20" alt="">
+    </a>
     <button type="button" data-theme class="appearance" aria-label="${locale === 'ru' ? 'Сменить тему' : 'Toggle color theme'}" hidden></button>
     ${to(other.toUpperCase(), apiHref(other, ...path), ' hreflang="' + other + '" class="language"')}
   </div>

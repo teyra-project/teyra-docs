@@ -27,6 +27,9 @@ p { margin: 10px 0 14px; }
 .api-nav :is(a,button) { color: var(--sdk-body); }
 .api-nav a:hover, .api-nav nav a[aria-current] { color: var(--sdk-accent); text-decoration: none; }
 .api-nav .brand { display: inline-flex; gap: 9px; align-items: center; font-size: 19px; letter-spacing: -.045em; font-weight: 640; margin-right: auto; color: var(--text); }
+.github-link { display: grid; place-items: center; flex: none; width: 36px; height: 40px; border-radius: 8px; }
+.github-link:is(:hover, :focus-visible) { background: var(--sdk-panel); }
+.dark .github-link img { filter: invert(1); }
 .appearance { display: flex; align-items: center; justify-content: center; background: transparent; border: 0; border-left: 1px solid var(--border); padding: 0 4px 0 20px; height: 23px; }
 .appearance:hover { color: var(--sdk-accent); }
 .appearance::after { content: ""; width: 18px; height: 18px; background: currentColor; -webkit-mask: var(--icon) center/contain; mask: var(--icon) center/contain; }
@@ -103,6 +106,11 @@ p { margin: 10px 0 14px; }
   .search-tools { grid-template-columns: 1fr 1fr; }
   .search-tools select[name="kind"] { grid-column: 1/-1; }
   .search-tools.issue-tools { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 430px) {
+  .api-nav { gap: 6px; width: calc(100% - 24px); }
+  .api-nav nav { gap: 9px; }
+  .appearance { padding-left: 6px; }
 }
 @media (max-width: 380px) { .api-nav nav a:first-child { display: none; } }
 @media print {

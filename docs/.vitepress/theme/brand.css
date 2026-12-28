@@ -23,6 +23,22 @@
 }
 
 .VPNavBarTitle .logo { width: 27px; height: 27px; }
+.VPNavBar .github-link {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin-left: 16px;
+  border-radius: 8px;
+  color: var(--vp-c-brand-1);
+}
+.VPNavBar .github-link:is(:hover, :focus-visible) { background: var(--vp-c-brand-soft); }
+.VPNavBar .github-link:focus-visible { outline: 2px solid currentColor; }
+.dark .VPNavBar .github-link img { filter: invert(1); }
+@media (max-width: 767px) {
+  .VPNavBar .github-link { margin-left: 0; }
+}
 .vp-doc h1 { letter-spacing: -.035em; }
 .vp-doc h2 { letter-spacing: -.02em; }
 .vp-doc a { text-underline-offset: .19em; }
