@@ -73,7 +73,17 @@ node scripts/sdk/export-cli.mjs --compiler ../teyra --check
 The exporter reads the active book snapshot and checks its pinned SDK inputs against the
 compiler checkout. Refresh the snapshot first if those sources differ. Commit the generated
 `compiler/sdk/catalog_data.te` with the compiler. Rebuild Teyra to update the bundled index.
-Users can then search without Node.js or a copy of this repository.
+After rebuilding, compare the running compiler against the snapshot over MCP.
+
+```sh
+node scripts/sdk/check-cli.mjs --teyra ../teyra/build/teyra
+node scripts/sdk/check-cli.mjs --teyra ../teyra/build/teyra --lang ru
+```
+
+Each pass verifies the localized descriptions, imports, signatures and targets, follows paginated
+responses and compares the source of scenarios and previously checked calls.
+It verifies the contents of the index. Use the example test suites to execute
+the code. Users can search offline without Node.js or a copy of this repository.
 
 ```sh
 teyra sdk search "virtual list"

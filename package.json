@@ -17,6 +17,7 @@
     "check:public": "node scripts/check-public.mjs",
     "check:api": "node scripts/sdk/check-reference.mjs",
     "export:cli": "node scripts/sdk/export-cli.mjs",
+    "check:cli": "node scripts/sdk/check-cli.mjs",
     "lookup:api": "node scripts/sdk/lookup.mjs",
     "test:api": "node --test scripts/sdk/tests/*.test.mjs",
     "check:calls": "node scripts/sdk/check-calls.mjs",
