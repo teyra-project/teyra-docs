@@ -93,6 +93,28 @@
   {
     "module": "std/net",
     "symbols": [
+      "Request.get",
+      "fetch",
+      "Response.ok"
+    ],
+    "question": [
+      "Как проверить локальный HTTP-сервис и прочитать ответ?",
+      "How do I check a local HTTP service and read its response?"
+    ],
+    "answer": [
+      "Передайте порт своего сервиса в `localHealth`. Функция запрашивает `/health` на этом компьютере. `fetch` работает с обычным HTTP. Для HTTPS используйте `fetchHttps`.",
+      "Pass the local service port to `localHealth`. It requests `/health` on this machine. `fetch` handles plain HTTP. Use `fetchHttps` for HTTPS."
+    ],
+    "file": "recipe-network-local-fetch.te",
+    "expect": [
+      "При статусе `200` и теле `ready` вызов вернёт `Ok(\"ready\")`. Статус `503` даст `Err(\"HTTP 503\")`. Ошибка соединения вернётся через `?`.",
+      "A status of `200` with the body `ready` yields `Ok(\"ready\")`. A `503` yields `Err(\"HTTP 503\")`. Connection errors propagate through `?`."
+    ],
+    "guide": "network/fetch"
+  },
+  {
+    "module": "std/net",
+    "symbols": [
       "Request.json",
       "Request.withHeader",
       "Response.ok",

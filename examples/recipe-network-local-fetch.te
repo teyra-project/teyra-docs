@@ -1,0 +1,17 @@
+import { fetch, Request } from "std/net";
+import { toString } from "std/text";
+
+export async fn localHealth(port: int): Result<string, string> {
+    if port < 1 || port > 65535 {
+        return Err("Invalid port");
+    }
+
+    const url = "http://127.0.0.1:" + toString(port) + "/health";
+    const request = Request.get(&url);
+    const response = (await fetch(&request))?;
+    if !response.ok() {
+        return Err("HTTP " + toString(response.status));
+    }
+
+    return Ok(response.body);
+}
