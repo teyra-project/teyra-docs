@@ -1,0 +1,27 @@
+import { read, share, write } from "std/memory";
+import { store } from "std/reactivity";
+import { expect } from "std/testing";
+import { toString } from "std/text";
+import { Text } from "std/ui";
+import { VirtualList } from "std/ui/kit/virtual";
+
+test "scrolling a large list builds only the current window" {
+    const built = share(0);
+    const offset = store(600000.0);
+    const list = new VirtualList {
+        key: 1,
+        count: 50000,
+        rowHeight: 20.0,
+        height: 45.0,
+        offset,
+        overscan: 1,
+        keyAt: index => Ok(u64(index + 2)),
+        row: (index, key) => {
+            write(built, count => { count += 1; });
+            return Ok(<Text key={key} value={"Item " + toString(index + 1)} />);
+        }
+    };
+
+    const tree = list.build()?;
+    expect(read(built, count => count)).toBe(5);
+}

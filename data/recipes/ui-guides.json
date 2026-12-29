@@ -664,6 +664,27 @@
   {
     "module": "std/ui/kit/virtual",
     "symbols": [
+      "VirtualList",
+      "VirtualList.build"
+    ],
+    "question": [
+      "Как сделать виртуальный список из 50 000 строк одинаковой высоты?",
+      "How do I build a virtual list with 50,000 fixed-height rows?"
+    ],
+    "answer": [
+      "Храните смещение в одном `Store<float>`. Задайте высоту строки и видимой области. В `keyAt` верните устойчивый уникальный ключ, отличный от ключа списка. Для неизменного порядка подходит индекс со сдвигом. Если записи меняются местами, используйте их идентификаторы. Создавайте узлы только в `row`.",
+      "Keep the scroll offset in one `Store<float>`. Set the row and viewport heights. Return a stable, unique key distinct from the list key in `keyAt`. An offset index works for fixed ordering. For reorderable data, use record IDs. Create nodes inside `row`."
+    ],
+    "file": "main/virtual-list-test.te",
+    "expect": [
+      "При смещении 600 000 видны две полные строки и часть третьей. С запасом в одну строку с каждой стороны `build()` вызывает `row` пять раз.",
+      "At offset 600,000 the viewport shows two full rows and part of a third. With one extra row on each side, `build()` calls `row` five times."
+    ],
+    "guide": "ui/lists"
+  },
+  {
+    "module": "std/ui/kit/virtual",
+    "symbols": [
       "VirtualGrid",
       "VirtualGrid.visible",
       "VirtualGrid.build"
