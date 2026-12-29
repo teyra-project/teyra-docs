@@ -1,6 +1,6 @@
 // The task list is small and independent of the large signature index.
 // Search questions and exact imports from the same compact SDK index.
-export const omit = new Set(('как что где зачем можно ли нужно мне у в и или для я на из по со без ' +
+export const omit = new Set(('как что где зачем можно ли нужно мне у в и или для я на из по со без к с ' +
   'how can could do does i my to with is an a the of for on or and what where in').split(' '));
 const words = value => value.toLowerCase().replaceAll('ё', 'е').match(/[\p{L}\p{N}]+/gu) ?? [];
 function key(word) {

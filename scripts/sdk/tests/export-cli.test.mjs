@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { packPage } from '../export-cli.mjs';
+import { packPage, typeExamples, validateTasks } from '../export-cli.mjs';
 import { resolveSymbol } from '../catalog.mjs';
 
 // Decode independently using the compiler's documented byte format.
@@ -51,4 +51,31 @@ test('a local fallback keeps disjoint public platform exports and masks private 
   ]);
   const rows = resolveSymbol(name, 'api', { paths }, parsed);
   assert.deepEqual(rows.map(v => [v.definingModule, v.mask]), [['api', 0xc00], ['ios', 0xc0]]);
+});
+
+test('link inferred types only to matching returns or owners with compatible targets', () => {
+  const type = { kind: 'struct', versions: 2, mask: 3 };
+  const factory = { kind: 'function', versions: 2, mask: 3, call: { result: 'Store<T>' } };
+  const unrelated = { ...factory, call: { result: 'StoredValue<T>' } };
+  const method = { kind: 'method', versions: 2, mask: 2, call: { result: 'void' } };
+  const module = {
+    api: Object.entries({ Store: type, store: factory, storeValue: unrelated, 'Store.set': method })
+      .map(([name, variant]) => ({ name, variants: [variant] })),
+  };
+  const samples = new Map([[method, 11], [unrelated, 12]]);
+  const tasks = [
+    { targets: 1, address: 0, symbols: ['store', 'Store.set'] },
+    { targets: 2, address: 1, symbols: ['Store'] },
+  ];
+  const available = new Map([['Store', 3]]);
+  assert.deepEqual(typeExamples(module, available, tasks, samples), ['1\t0\t|Store|\tstore\tcase']);
+  assert.deepEqual(typeExamples(module, available, [], samples), ['2\t11\t|Store|\tStore.set\tsample']);
+});
+
+test('task aliases cannot point to missing, renamed or unavailable declarations', () => {
+  const available = new Map([['std/fs', new Map([['readText', 1], ['removed', 0]])]]);
+  validateTasks({ 'std/fs#readText': 'read a file' }, available);
+  for (const ref of ['std/fs#read', 'std/fs#removed', 'std/fs#readText#invalid', 'std/io#readText']) {
+    assert.throws(() => validateTasks({ [ref]: 'read a file' }, available), /Invalid SDK search reference/);
+  }
 });

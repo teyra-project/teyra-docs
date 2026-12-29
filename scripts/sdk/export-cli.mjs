@@ -8,6 +8,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { hints, omit } from './assets/tasks.mjs';
+import { tasksByRef } from './search-tasks.mjs';
 import { site } from '../../landing/src/site.mjs';
 import { signatureShape } from './catalog.mjs';
 import { checkCommand, checkEntry, exampleCommand } from './example-commands.mjs';
@@ -129,12 +130,26 @@ function variantRecord(catalog, context, scenarios, module, item, variant) {
   };
 }
 
+export function validateTasks(tasks, allowed) {
+  for (const [ref, words] of Object.entries(tasks)) {
+    const [path, name, extra] = ref.split('#');
+    if (!allowed.get(path)?.get(name) || extra !== undefined || !words.trim()) {
+      throw new Error('Invalid SDK search reference ' + ref);
+    }
+  }
+}
+
+function descriptionTerms(info) {
+  const terms = info.description ?? [];
+  return uniqueWords(terms).split(' ').filter(term => term.length >= 3 && !omit.has(term)).join(' ');
+}
+
 // One logical entry per variant, including declarations without an example.
 // The line-oriented index has no source code. The original case matters when
 // a module exports both a constructor and a type (byteParts vs ByteParts).
-function entry(name, mask, address, sample, extra = [], related = []) {
+function entry(name, mask, address, sample, extra = [], related = [], task = '') {
   if (/[|\t\n]/.test(name) || !mask) throw new Error('invalid SDK entry: ' + name);
-  return [name, mask, address, Number(Boolean(sample)), name.toLowerCase(), uniqueWords(extra), uniqueWords(related)].join('\t');
+  return [name, mask, address, Number(Boolean(sample)), name.toLowerCase(), uniqueWords(extra), uniqueWords(related), uniqueWords([task])].join('\t');
 }
 
 function syntaxEntries(catalog) {
@@ -200,6 +215,50 @@ function bridgeTargets(root, modules, targets) {
   return result;
 }
 
+// Type names rarely occur in examples that use inference. Index the owner of
+// a method and the declared return type of a factory, retaining the real
+// callable as the example reference. A spelling similarity proves nothing.
+export function typeExamples(module, available, scenarios, typed) {
+  const types = new Set(module.api.filter(i => i.variants.some(v => main(v) &&
+    ['struct', 'enum', 'type', 'interface'].includes(v.kind))).map(i => i.name));
+  if (!types.size) return [];
+  const direct = new Map();
+  for (const { targets, symbols } of scenarios) for (const name of symbols) {
+    direct.set(name, (direct.get(name) ?? 0) | targets);
+  }
+  const links = [];
+  for (const item of module.api) for (const v of item.variants.filter(main)) {
+    if (!v.call || v.call.native) continue;
+    const returns = /^(?:Result<\s*)?(\w+)(?=\s*[,<]|$)/.exec(v.call.result)?.[1];
+    const owner = v.kind === 'method' ? item.name.split('.')[0] : undefined;
+    for (const name of new Set([returns, owner])) {
+      if (!types.has(name)) continue;
+      const mask = v.mask & available.get(name) & ~(direct.get(name) ?? 0);
+      if (!mask) continue;
+      links.push({ name, mask, key: item.name, factory: name === returns, variant: v });
+    }
+  }
+  links.sort((a, b) => Number(b.factory) - Number(a.factory));
+  const rows = [], used = new Set();
+  const add = (link, address, targets, kind) => {
+    const mask = targets & link.mask;
+    const id = link.name + ':' + address;
+    if (mask && !used.has(id)) {
+      rows.push([mask, address, '|' + link.name + '|', link.key, kind].join('\t'));
+      used.add(id);
+    }
+  };
+  for (const link of links) {
+    for (const example of scenarios) {
+      if (example.symbols.includes(link.key)) add(link, example.address, example.targets, 'case');
+    }
+  }
+  for (const link of links) {
+    if (typed.has(link.variant)) add(link, typed.get(link.variant), link.mask, 'sample');
+  }
+  return rows;
+}
+
 export function exportCatalog(catalog, manifest, root) {
   const context = prepare(catalog, apiHref);
   const scenarios = readScenarios(catalog);
@@ -215,6 +274,7 @@ export function exportCatalog(catalog, manifest, root) {
   const targetsFor = v => v.mask | maskOf(branches.get(v) ?? []);
   const allowed = new Map(modules.map(m => [m.path,
     new Map(m.api.map(i => [i.name, i.variants.filter(main).reduce((mask, v) => mask | targetsFor(v), 0)]))]));
+  validateTasks(tasksByRef, allowed);
   for (const record of scenarios.all) {
     let targets = allTargets;
     if (record.platforms) targets = catalog.targets.reduce((mask, [os], i) =>
@@ -234,11 +294,12 @@ export function exportCatalog(catalog, manifest, root) {
     const mask = [...available.values()].reduce((a, b) => a | b, 0);
     if (!mask) continue;
     const { primary, related } = moduleCases(scenarios, module);
-    const examples = [], topics = new Map();
+    const examples = [], topics = new Map(), tasks = [], typed = new Map();
     for (const record of [...primary, ...related]) {
       const { address, targets } = scenariosById.get(record.id);
       const symbols = record.symbols.filter(name => available.get(name) & targets);
       if (!symbols.length) continue;
+      tasks.push({ targets, address, symbols });
       examples.push([targets, address, '|' + symbols.join('|') + '|'].join('\t'));
       if (record.module === path || kind === 'syntax') {
         for (const name of symbols) topics.set(name, [...(topics.get(name) ?? []), ...record.question, hints[record.id] ?? '']);
@@ -251,13 +312,16 @@ export function exportCatalog(catalog, manifest, root) {
       const info = kind === 'syntax' ? syntaxRecord(path, item.name, variant.syntax)
         : variantRecord(catalog, context, scenarios, module, item, variant);
       const keywords = topics.get(item.name) ?? [];
-      const fields = [];
-      // Field and parameter descriptions contain task terms absent from the
+      const fields = [descriptionTerms(info)];
+      // Field descriptions contain task terms absent from the
       // symbol itself (e.g. setting the title of the application window).
       if (info.members) fields.push(...Object.keys(info.members[0]),
         ...Object.values(info.members[0]), ...Object.values(info.members[1]));
       if (branches.has(variant)) info.platformSources = branches.get(variant).map(({ os, file, line }) => ({ os, file, line }));
-      rows.push(entry(item.name, targetsFor(variant), blocks.add(info), info.sample, keywords, fields));
+      const address = blocks.add(info);
+      if (info.sample) typed.set(variant, address);
+      const task = tasksByRef[path + '#' + item.name];
+      rows.push(entry(item.name, targetsFor(variant), address, info.sample, keywords, fields, task));
       if (kind !== 'syntax') metrics.declarations++;
       if (info.sample) metrics.examples++;
     }
@@ -265,6 +329,7 @@ export function exportCatalog(catalog, manifest, root) {
     else metrics.modules++;
     paths.push(path);
     index.push(rows.join('\n'));
+    examples.push(...typeExamples(module, available, tasks, typed));
     cases.push(examples.join('\n'));
   }
   blocks.flush();
@@ -308,7 +373,7 @@ export function exportCatalog(catalog, manifest, root) {
     array('SDK_TARGETS', catalog.targets.map(([os, arch]) => os + '-' + arch)),
     array('SDK_PATHS', paths),
     lazy('sdkRows', index),
-    array('SDK_CASES', cases),
+    lazy('sdkCases', cases),
     array('SDK_SIZES', blocks.sizes, 'int'),
     lazy('sdkPage', blocks.encoded),
   ].join('\n');
