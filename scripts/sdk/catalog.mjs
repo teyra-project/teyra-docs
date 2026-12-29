@@ -222,7 +222,7 @@ function runExtractor(extractor, filenames, temp) {
   }));
 }
 
-function resolveSymbol(name, moduleName, modules, parsed, seen = new Set()) {
+export function resolveSymbol(name, moduleName, modules, parsed, seen = new Set()) {
   const identity = moduleName + '\t' + name;
   if (seen.has(identity)) return [];
   seen.add(identity);
@@ -240,9 +240,8 @@ function resolveSymbol(name, moduleName, modules, parsed, seen = new Set()) {
       doc: item.doc, source, line: item.line, definingModule: moduleName,
       call: alias ? { ...item.call, arrayMethod: true } : item.call,
     }));
-    if (resolved.length) return resolved;
     const dot = name.indexOf('.');
-    if (dot > 0 && ast) {
+    if (!resolved.length && dot > 0 && ast) {
       const owner = name.slice(0, dot);
       const member = name.slice(dot + 1);
       for (const item of ast.symbols.get(owner) ?? []) {
@@ -252,9 +251,13 @@ function resolveSymbol(name, moduleName, modules, parsed, seen = new Set()) {
         });
       }
     }
-    if (resolved.length) return resolved;
+    // A local fallback can coexist with platform-specific re-exports. Only
+    // suppress an import on targets already covered by a local declaration.
+    const local = resolved.reduce((bits, variant) => bits | variant.mask, 0);
+    if (local === allTargets) return resolved;
     if (!ast) return special ? [special] : [];
     for (const item of ast.imports) {
+      if (!(item.mask & ~local) || (local && !item.exported)) continue;
       let original = item.bindings.find(([, alias]) => alias === name)?.[0];
       if (original === undefined && name.includes('.')) {
         const [owner, ...members] = name.split('.');
@@ -271,7 +274,7 @@ function resolveSymbol(name, moduleName, modules, parsed, seen = new Set()) {
         if (dependency === moduleName) continue;
         const alternatives = resolveSymbol(original, dependency, modules, parsed, seen);
         for (const variant of alternatives) {
-          const mask = variant.mask & item.mask;
+          const mask = variant.mask & item.mask & ~local;
           if (mask) resolved.push({
             ...variant, mask,
             importName: original === name ? variant.importName : original,

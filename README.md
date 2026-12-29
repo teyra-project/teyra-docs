@@ -60,6 +60,32 @@ For callable exports, `import` and `call` show usage. Save `example` as `example
 
 Exit status 0 means a match or help, 1 means no match (`results: []` in JSON), and 2 means invalid arguments or inconsistent SDK data. Diagnostics go to standard error.
 
+### Export the offline CLI reference
+
+In a matching Teyra source checkout, generate the standard manifest with
+`teyra run tools/generate_std_bundle.te -- --project .`. From this docs checkout run
+
+```sh
+node scripts/sdk/export-cli.mjs --compiler ../teyra
+node scripts/sdk/export-cli.mjs --compiler ../teyra --check
+```
+
+The exporter reads the active book snapshot and checks its pinned SDK inputs against the
+compiler checkout. Refresh the snapshot first if those sources differ. Commit the generated
+`compiler/sdk/catalog_data.te` with the compiler. Rebuild Teyra to update the bundled index.
+Users can then search without Node.js or a copy of this repository.
+
+```sh
+teyra sdk search "virtual list"
+teyra sdk inspect 'std/ui/kit/virtual#VirtualList' --target ios --json
+teyra sdk examples 'std/ui/kit/virtual#VirtualList' --lang ru
+```
+
+A scenario includes the original files and command. A project snippet has an
+`appendForCheck` entry for a standalone check. A `typecheck` example has an empty
+`main` and its checked target. It only demonstrates a valid call. The CLI omits
+unchecked calls and callbacks that are invoked by the native host.
+
 ## Verify the book
 
 Use a desktop Teyra compiler with its matching standard library and native toolchain. These shell examples assume sibling directories for a built `main` checkout and an unpacked `v0.106.0-preview.8` release. Adjust the paths for your machine.

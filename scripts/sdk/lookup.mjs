@@ -60,7 +60,7 @@ function source(ref, file, line) {
   return sourceLocation(file, line) ? { ref, file, line } : { ref, file: null, line: null };
 }
 
-function describe(catalog, { module, item, variant: v, data, anchor, description }, { version, lang }) {
+export function describe(catalog, { module, item, variant: v, data, anchor, description }, { version, lang }) {
   const sources = {};
   for (const [edition, bit] of Object.entries(editions)) {
     if (!(v.versions & bit) || (version && edition !== version)) continue;

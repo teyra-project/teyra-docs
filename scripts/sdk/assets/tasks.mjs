@@ -1,17 +1,17 @@
 // The task list is small and independent of the large signature index.
 // Search questions and exact imports from the same compact SDK index.
-const omit = new Set(('как что где зачем можно ли нужно мне у в и или для я на из по со без ' +
+export const omit = new Set(('как что где зачем можно ли нужно мне у в и или для я на из по со без ' +
   'how can could do does i my to with is an a the of for on or and what where in').split(' '));
 const words = value => value.toLowerCase().replaceAll('ё', 'е').match(/[\p{L}\p{N}]+/gu) ?? [];
 function key(word) {
   return word.length < 5 ? word : word.replace(/(?:иями|ями|ами|ого|его|ому|ему|ую|ий|ый|ая|яя|ой|ей|ах|ях|ам|ям|ом|ем|ия|ии|ов|ев|ые|ие|ую|ые|а|е|у|ы|ю|я|и)$/u, '');
 }
-const hints = {
+export const hints = {
   'use-fetch': 'отправить запрос получить ответ сеть HTTP GET ошибка код статуса send request fetch response status code',
   'use-state-search-test': 'ввод поиск отменить запрос задержка debounce search while typing cancellation',
   'use-window-titlebar': 'рамка окна нативный верхний бар скрыть выключить отключить убрать шапка своя панель заголовок titlebar custom frame borderless title bar hide native controls decorations toolbar compactTitleBar',
   'use-window-focus': 'события подписка жизненный цикл окна фокус переключение закрыть закрытие завершение on focus events window mounted active inactive background terminate',
-  'use-counter': 'запуск окно открыть приложение создать desktop start open window',
+  'use-counter': 'запуск окно открыть приложение создать заголовок окна установить задать desktop start open window set title',
   'use-power-battery-percent': 'сколько осталось заряд батарея батарейки аккумулятор индикатор уровень заряда процент уровень battery level percentage',
   'use-power-battery-watch-test': 'батарея аккумулятор заряд отслеживать подписаться отписаться изменения events subscribe unsubscribe monitor battery level updates',
 };
